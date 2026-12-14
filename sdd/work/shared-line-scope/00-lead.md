@@ -63,5 +63,6 @@ None (no comments on either issue).
 - Implementer 06 (5e04e7f): change in BlankLineCodeFixUtilities.cs; 89/89 handed tests pass; one existing RH5412 test disputed → row 10.
 - Spec author 07 (b0bb685): SHARED-EMPTY-006/-009 amended, change doc Accepted. Test implementer 08 (9f0f029): row-10 test updated; re-search found nothing else; full analyzer 16581/16581.
 - Cleaner 09 (e78e9a3): clean; Release 0 warnings; focused RH5417|RH5412 421/421 (result reported in hand-back, missing from the file).
-- Next: spec checker (10).
+- Spec checker 10 (dbe62c5): one finding (check 8): SHARED-EMPTY-006 example lacks a tagged test → repair round 1 (same requirement), owner test implementer.
+- Next: test implementer 11 (tag), cleaner 12, spec checker 13, then auditor.
 - PR Review notes must list rows 1-3 as Before/After (rare-shape decisions).
