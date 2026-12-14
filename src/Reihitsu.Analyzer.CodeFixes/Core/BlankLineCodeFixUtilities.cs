@@ -141,10 +141,12 @@ internal static class BlankLineCodeFixUtilities
     /// <summary>
     /// Gives a member lines of its own (SHARED-FIX-007, shared line) and then hands it to the caller to format: a gap on one
     /// line of the text to a sibling member on the member's first or last line gets a line break, and the code behind that
-    /// line break starts with the whitespace of the line where the member's chain starts. Gaps are broken only when that line
-    /// begins with a member of the same list (<see cref="TryGetMemberColumn"/>); on any other line, such as one that begins
-    /// with the header of a type written on one line or with the tail of a comment that starts on an earlier line, no gap is
-    /// broken, and the separators around the member stay as written. How a gap is broken is <see cref="BreakGaps"/>'s
+    /// line break starts with the whitespace of the line where the member's chain starts; the closing brace of the member's
+    /// list that stands behind the member on its last line gets a line of its own as well (SHARED-FIX-007, the closing brace
+    /// of the list). Gaps are broken only when that line begins with a member of the same list
+    /// (<see cref="TryGetMemberColumn"/>); on any other line, such as one that begins with the header of a type written on
+    /// one line or with the tail of a comment that starts on an earlier line, no gap is broken, and the separators and the
+    /// closing brace around the member stay as written. How a gap is broken is <see cref="BreakGaps"/>'s
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="member">Member</param>
@@ -165,7 +167,7 @@ internal static class BlankLineCodeFixUtilities
         }
 
         var separates = TryGetMemberColumn(sourceText, root, member, out var indentation);
-        var newDocument = BreakGaps(document, root, member, indentation ?? string.Empty, separates, out var annotation);
+        var newDocument = BreakGaps(document, root, member, indentation ?? string.Empty, separates, separates, out var annotation);
         var node = (await newDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false))?.GetAnnotatedNodes(annotation).FirstOrDefault();
 
         return node == null
@@ -239,7 +241,7 @@ internal static class BlankLineCodeFixUtilities
 
         return root == null
                    ? document
-                   : BreakGaps(document, root, member, indentation, true, out _);
+                   : BreakGaps(document, root, member, indentation, true, false, out _);
     }
 
     /// <summary>
@@ -258,21 +260,26 @@ internal static class BlankLineCodeFixUtilities
 
     /// <summary>
     /// Writes a line break into each gap on one line of the text between a member and a sibling member on its first or last
-    /// line (SHARED-FIX-007, shared line). The line break goes where the trivia that the token in front of the gap owns
-    /// ends and the trivia that the token behind the gap owns begins: every comment the token in front owns stays behind
-    /// it, with the whitespace in front of it as written, and the whitespace behind the last of them goes; the token
-    /// behind keeps every comment it owns, behind the given indentation, which replaces the whitespace in front of them.
+    /// line (SHARED-FIX-007, shared line), and in front of the closing brace of the member's list where that brace stands
+    /// behind the member on its last line, and in front of each closing brace of a list around that one that stands
+    /// directly behind a brace so moved on its line (SHARED-FIX-007, the closing brace of the list,
+    /// <see cref="GetClosingBracesToSeparate"/>). The line break goes where the trivia that the token in front of the gap
+    /// owns ends and the trivia that the token behind the gap owns begins: every comment the token in front owns stays
+    /// behind it, with the whitespace in front of it as written, and the whitespace behind the last of them goes; the token
+    /// behind keeps every comment it owns, behind the given indentation, which replaces the whitespace in front of them. A
+    /// moved closing brace starts with the whitespace of the line on which the declaration that owns it starts instead.
     /// Where the document is parsed with documentation comments, a documentation comment in the gap is the leading trivia
     /// of the token behind it and so moves with that token
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="root">Syntax root of <paramref name="document"/></param>
     /// <param name="member">Member</param>
-    /// <param name="indentation">Whitespace that starts each line the line breaks begin</param>
-    /// <param name="separates">Whether gaps are broken at all; without, only the annotation is added</param>
+    /// <param name="indentation">Whitespace that starts each line the line breaks in front of a sibling member begin</param>
+    /// <param name="separates">Whether gaps to sibling members are broken; without, only the annotation is added</param>
+    /// <param name="separatesClosingBraces">Whether the closing braces behind the member are given lines of their own</param>
     /// <param name="annotation">Annotation the member carries in the result</param>
     /// <returns>The updated document</returns>
-    private static Document BreakGaps(Document document, SyntaxNode root, MemberDeclarationSyntax member, string indentation, bool separates, out SyntaxAnnotation annotation)
+    private static Document BreakGaps(Document document, SyntaxNode root, MemberDeclarationSyntax member, string indentation, bool separates, bool separatesClosingBraces, out SyntaxAnnotation annotation)
     {
         var endOfLine = SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root));
         var firstToken = member.GetFirstToken();
@@ -281,6 +288,8 @@ internal static class BlankLineCodeFixUtilities
         var nextToken = lastToken.GetNextToken();
         var breaksBefore = separates && SharesLineWithSiblingMember(member, previousToken, firstToken);
         var breaksAfter = separates && SharesLineWithSiblingMember(member, lastToken, nextToken);
+        var closingBraces = separatesClosingBraces ? GetClosingBracesToSeparate(member) : [];
+        var endsLine = breaksAfter || closingBraces.Count > 0;
 
         var newMember = member.ReplaceTokens([firstToken, lastToken],
                                              (original, rewritten) =>
@@ -290,20 +299,77 @@ internal static class BlankLineCodeFixUtilities
                                                      rewritten = rewritten.WithLeadingTrivia(CreateLineStartLeadingTrivia(rewritten, indentation));
                                                  }
 
-                                                 return original == lastToken && breaksAfter ? rewritten.WithTrailingTrivia(CreateLineEndTrailingTrivia(rewritten, endOfLine)) : rewritten;
+                                                 return original == lastToken && endsLine ? rewritten.WithTrailingTrivia(CreateLineEndTrailingTrivia(rewritten, endOfLine)) : rewritten;
                                              });
         var memberAnnotation = new SyntaxAnnotation();
+        var sourceText = root.GetText();
+        var outerTokens = new Dictionary<SyntaxToken, SyntaxToken>();
+
+        if (breaksBefore)
+        {
+            outerTokens[previousToken] = previousToken.WithTrailingTrivia(CreateLineEndTrailingTrivia(previousToken, endOfLine));
+        }
+
+        if (breaksAfter)
+        {
+            outerTokens[nextToken] = nextToken.WithLeadingTrivia(CreateLineStartLeadingTrivia(nextToken, indentation));
+        }
+
+        for (var index = 0; index < closingBraces.Count; index++)
+        {
+            var closingBrace = closingBraces[index];
+            var braceIndentation = GetLineIndentation(sourceText, sourceText.Lines.GetLineFromPosition(closingBrace.Parent.SpanStart));
+            var newClosingBrace = closingBrace.WithLeadingTrivia(CreateLineStartLeadingTrivia(closingBrace, braceIndentation));
+
+            outerTokens[closingBrace] = index < closingBraces.Count - 1
+                                            ? newClosingBrace.WithTrailingTrivia(CreateLineEndTrailingTrivia(newClosingBrace, endOfLine))
+                                            : newClosingBrace;
+        }
 
         annotation = memberAnnotation;
 
         return document.WithSyntaxRoot(root.ReplaceSyntax([member],
                                                           (_, _) => newMember.WithAdditionalAnnotations(memberAnnotation),
-                                                          new[] { breaksBefore ? previousToken : default, breaksAfter ? nextToken : default }.Where(obj => obj.RawKind != 0),
-                                                          (original, _) => original == previousToken
-                                                                               ? original.WithTrailingTrivia(CreateLineEndTrailingTrivia(original, endOfLine))
-                                                                               : original.WithLeadingTrivia(CreateLineStartLeadingTrivia(original, indentation)),
+                                                          outerTokens.Keys,
+                                                          (original, _) => outerTokens[original],
                                                           [],
                                                           (_, rewritten) => rewritten));
+    }
+
+    /// <summary>
+    /// Gets the closing braces that the shared-line separation gives lines of their own behind a member (SHARED-FIX-007,
+    /// the closing brace of the list): the token behind the member's last token, when it is the closing brace of the type,
+    /// the extension block, or the namespace whose list holds the member and the gap to it stands on one line of the text,
+    /// and then, outward, each token behind a brace so taken that is the closing brace of the declaration around that
+    /// brace's owner across a gap on one line of the text, whatever comments that gap holds. Any other token behind a brace,
+    /// such as a semicolon or a member of the list around, and a gap that does not stand on one line of the text, also one
+    /// whose only line break lies inside a multi-line comment, end the run
+    /// </summary>
+    /// <param name="member">Member</param>
+    /// <returns>The closing braces, innermost first</returns>
+    private static List<SyntaxToken> GetClosingBracesToSeparate(MemberDeclarationSyntax member)
+    {
+        var closingBraces = new List<SyntaxToken>();
+        var owner = member.Parent;
+        var token = member.GetLastToken();
+
+        while (owner is BaseTypeDeclarationSyntax or NamespaceDeclarationSyntax)
+        {
+            var nextToken = token.GetNextToken();
+
+            if (nextToken.IsKind(SyntaxKind.CloseBraceToken) == false
+                || nextToken.Parent != owner
+                || TokenGapUtilities.HasLineBreakBetween(token, nextToken))
+            {
+                break;
+            }
+
+            closingBraces.Add(nextToken);
+            token = nextToken;
+            owner = owner.Parent;
+        }
+
+        return closingBraces;
     }
 
     /// <summary>
