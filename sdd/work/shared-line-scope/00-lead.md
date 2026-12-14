@@ -57,5 +57,6 @@ None (no comments on either issue).
 
 - Spec author 01: shape question; decided as rows 1-3 (no maintainer stop: all rare shapes).
 - Spec author 02: draft written (d534681). Skeptic 03 (b7f3ef7): rows 5-9.
-- Next: fresh spec author amendment (04) for rows 5-8; then accept change doc, test implementer.
+- Spec author 04: amendments done (fff3094). Lead accepts the change doc `sdd/changes/2026-12/shared-line-scope.md`; every visible output change it lists is a rare shape decided under rows 1-3, 6-8, so no output-question stop before tests. Status: Accepted to be set by the spec author in a status-only pass before the spec checker.
+- Next: test implementer (05).
 - PR Review notes must list rows 1-3 as Before/After (rare-shape decisions).
