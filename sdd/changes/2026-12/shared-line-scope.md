@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-007 (changed: *Shared line* lists the fixes it applies to, and separates the closing brace of the list), SHARED-FIX-006 (*Shared line* bullet names the closing brace), RH5417-003 (changed: the closing brace behind the fixed member) |
+| Affected requirements | SHARED-FIX-007 (changed: *Shared line* lists the fixes it applies to, and separates the closing brace of the list), SHARED-FIX-006 (*Shared line* bullet names the closing brace), RH5417-003 (changed: the closing brace behind the fixed member), SHARED-EMPTY-006 (changed: *Behind the semicolon* names the containing closing brace that SHARED-FIX-007 separates), SHARED-EMPTY-009 (clarified: the reason for withholding defers to SHARED-FIX-007) |
 
 ## What
 
@@ -347,7 +347,55 @@ class C
     } int _x; }
 ```
 
-Unchanged: a closing brace behind another member than the changed one (RH5417 on `void M() { } int _x; }` still gives `int _x; }` on the line below `M`), a type written on one line (`class C { void M() { } }`), a brace behind a multi-line comment whose only line break lies inside the comment (RH5417 on `void M() { } /* a⏎    b */ }` still gives `    } /* a⏎    b */ }`), a fix that lays out no member (RH6024 on `int _c = 3+4; }` gives `int _c = 3 + 4; }`), and the attribute-placement fixes (RH5511 on `int _x; [Obsolete] C() { } }` gives `[Obsolete]⏎    C() { } }`).
+RH5412, the closing brace of the containing namespace behind an empty type converted to a semicolon declaration — the same for the RH5413 to RH5416 and RH5418 fixes; SHARED-EMPTY-006 (*Behind the semicolon*) now defers to SHARED-FIX-007 for the brace:
+
+```csharp
+namespace N
+{
+    class A { } }
+```
+
+```csharp
+// before
+namespace N
+{
+    class A; }
+```
+
+```csharp
+// after
+namespace N
+{
+    class A;
+}
+```
+
+RH5412, the same brace behind a comment of the gap between the closing brace and the semicolon:
+
+```csharp
+namespace N
+{
+    class A
+    {
+    } /* note */; }
+```
+
+```csharp
+// before
+namespace N
+{
+    class A; /* note */ }
+```
+
+```csharp
+// after
+namespace N
+{
+    class A; /* note */
+}
+```
+
+Unchanged: a closing brace behind another member than the changed one (RH5417 on `void M() { } int _x; }` still gives `int _x; }` on the line below `M`), a type written on one line (`class C { void M() { } }`), a brace behind a multi-line comment whose only line break lies inside the comment (RH5417 on `void M() { } /* a⏎    b */ }` still gives `    } /* a⏎    b */ }`), a fix that lays out no member (RH6024 on `int _c = 3+4; }` gives `int _c = 3 + 4; }`), a containing closing brace that the RH5412 fix's semicolon removal would put at the start of a line behind a `//` comment of the gap (`} // note⏎    ; }` is still reported without a fix, SHARED-EMPTY-009), and the attribute-placement fixes (RH5511 on `int _x; [Obsolete] C() { } }` gives `[Obsolete]⏎    C() { } }`).
 
 ## Decisions
 
@@ -384,6 +432,10 @@ Decided by the lead as rare shapes (no corpus hit, no damage):
 - The brace moves also on a line the fix does not edit, such as the namespace's brace behind a type the RH5110 fix changes, as a member on that line moves today.
 - A brace behind a multi-line comment whose only line break lies inside the comment stays, as on `main`.
 
+### The empty-type fixes follow the rule for the brace
+
+The fixes of RH5412 to RH5416 and RH5418 are on the list, so the containing type's or namespace's closing brace that stays on the converted declaration's line after the conversion — behind the new semicolon, or behind a comment of the gap between the old closing brace and the semicolon — goes to its own line as for every other listed fix. SHARED-EMPTY-006 (*Behind the semicolon*) said only that what stood behind the semicolon stays behind what precedes it on its line, and an existing test expected `class A; /* note */ }`; SHARED-EMPTY-006 now defers to SHARED-FIX-007 for the brace. SHARED-EMPTY-009 still withholds the fix where the removal puts the brace at the start of a line; its reason now says that SHARED-FIX-007 decides only the brace that shares the line. Decided by the lead as a rare shape (no corpus hit, no damage): one rule for every listed fix, without a guard for the empty-type fixes (`sdd/policy.md`, *Special cases do not grow the source*). Examples under *Visible output changes*.
+
 Examples under *Visible output changes*.
 
 ## Alternatives considered
@@ -395,4 +447,5 @@ Examples under *Visible output changes*.
 - **The brace starts in the column of the line on which its list's opening brace stands** — rejected: for a type whose head spans lines and whose opening brace stands on a later line, that is a continuation's column, which RH5204 reports, and it differs from where formatting the document and the RH5404 fix put the brace.
 - **The brace moves only where the fix edits the line it stands on** — rejected: the member rule separates a member on such a line today, and a second condition for the brace would split one rule in two.
 - **The brace starts in the column of the line where the changed member's chain starts** — rejected: that is a member's column, one level deeper than the brace's own list, where the formatter puts the brace.
+- **The empty-type fixes keep the containing brace behind the converted declaration** — rejected: it would need a guard that only these fixes take, a special case of the one rule, and it leaves the shape formatting the result changes again.
 - **A member of the list around behind a nested type's moved brace is separated too** — rejected: it belongs to another list than the changed member, and the rule separates only the changed member's own list.
