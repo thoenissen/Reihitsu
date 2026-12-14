@@ -226,9 +226,15 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
             return node;
         }
 
-        node = node.WithStatement(WrapWithBraces(node.Statement, statementNextToken, _context.EndOfLine));
+        // A body that belongs to a part that keeps its code in the layout-only mode stays unbraced, also where the part is
+        // a run of the target's own tokens, such as the header of the target (FMT-PIPE-035)
+        if (KeptParts.IsInKeptNode(node.Statement) == false)
+        {
+            node = node.WithStatement(WrapWithBraces(node.Statement, statementNextToken, _context.EndOfLine));
+        }
 
-        if (node.Else is { Statement: not null and not BlockSyntax and not IfStatementSyntax } elseClause)
+        if (node.Else is { Statement: not null and not BlockSyntax and not IfStatementSyntax } elseClause
+            && KeptParts.IsInKeptNode(elseClause.Statement) == false)
         {
             node = node.WithElse(elseClause.WithStatement(WrapWithBraces(elseClause.Statement, elseNextToken, _context.EndOfLine)));
         }

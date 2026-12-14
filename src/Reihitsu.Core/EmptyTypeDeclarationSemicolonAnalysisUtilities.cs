@@ -250,7 +250,7 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// <summary>
     /// Determines whether a declaration owns a semicolon behind its closing brace (<see cref="IsSemicolonBehindClosingBrace"/>)
     /// and a comment, a directive, or disabled text lies between that brace and that semicolon, in the brace's trailing trivia or the semicolon's leading trivia.
-    /// The fixes that format a type declaration or an enum are withheld for it (RH5110-005, RH5404-004)
+    /// A fix that would move the semicolon withholds itself for it (RH5404-004)
     /// </summary>
     /// <param name="declaration">Type declaration, enum, or extension block</param>
     /// <returns><see langword="true"/> if such trivia lies in front of the declaration's own semicolon; otherwise, <see langword="false"/></returns>

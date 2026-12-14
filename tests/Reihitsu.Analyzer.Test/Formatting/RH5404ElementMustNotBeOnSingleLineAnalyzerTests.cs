@@ -1306,13 +1306,13 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the fix of a single-line union formats the whole union through the formatter, so the union's
-    /// attribute list with two attributes is split into one list per attribute as the formatter splits it
+    /// Verifies that the fix of a single-line union keeps the union's header, so its attribute list with two attributes stays
+    /// one list on the header's line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-003")]
-    public async Task FixOfSingleLineUnionSplitsItsAttributeListAsTheFormatterDoes()
+    public async Task FixOfSingleLineUnionKeepsItsAttributeListOnTheHeadersLine()
     {
         const string testCode = """
                                 using System;
@@ -1323,9 +1323,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedCode = """
                                  using System;
 
-                                 [Serializable]
-                                 [Obsolete]
-                                 union U(int, string)
+                                 [Serializable, Obsolete] union U(int, string)
                                  {
                                      public int X => 1;
                                  }

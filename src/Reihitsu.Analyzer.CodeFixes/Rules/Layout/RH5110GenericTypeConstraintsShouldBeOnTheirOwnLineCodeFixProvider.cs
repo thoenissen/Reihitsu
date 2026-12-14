@@ -1,11 +1,14 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Composition;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -39,7 +42,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
 
     /// <summary>
     /// Applies the code fix. A member that shares its line with another member is first separated from it, so that both stand
-    /// on lines of their own (SHARED-FIX-007); then the declaration is formatted through the formatter
+    /// on lines of their own (SHARED-FIX-007); then the declaration is laid out around the code in front of its first
+    /// constraint clause and the code behind its last one, which keep their code and every line break inside them (RH5110-003,
+    /// FMT-PIPE-038)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="diagnosticSpan">Diagnostic span</param>
@@ -57,9 +62,80 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
         return FindDeclaration(root, diagnosticSpan) switch
                {
                    null => document,
-                   MemberDeclarationSyntax member => await BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, member, cancellationToken).ConfigureAwait(false),
-                   var declaration => (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, declaration, cancellationToken).ConfigureAwait(false)).Output
+                   MemberDeclarationSyntax member => await BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
+                                                                                                                      member,
+                                                                                                                      static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, keepsLinesAboveParts: false, keepsLineBreaksInParts: true, token),
+                                                                                                                      cancellationToken)
+                                                                                    .ConfigureAwait(false),
+                   var declaration => await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, declaration, GetParts, keepsLinesAboveParts: false, keepsLineBreaksInParts: true, cancellationToken).ConfigureAwait(false)
                };
+    }
+
+    /// <summary>
+    /// Gets the parts of the declaration (RH5110-003): the code in front of its first constraint clause, and the code behind
+    /// its last one — a body, an expression body, or the declaration's semicolon, a semicolon behind its closing brace
+    /// included. The construct's own tokens are only the tokens of its constraint clauses
+    /// </summary>
+    /// <param name="declaration">The construct</param>
+    /// <returns>The spans of the parts</returns>
+    private static IEnumerable<TextSpan> GetParts(SyntaxNode declaration)
+    {
+        var clauses = GetConstraintClauses(declaration);
+
+        if (clauses.Count == 0)
+        {
+            return [];
+        }
+
+        return ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, default, clauses[0].WhereKeyword)
+                                             .Concat(ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, clauses[clauses.Count - 1].GetLastToken(), default));
+    }
+
+    /// <summary>
+    /// Gets the constraint clauses of a declaration
+    /// </summary>
+    /// <param name="declaration">The declaration</param>
+    /// <returns>The constraint clauses, in their order</returns>
+    private static SyntaxList<TypeParameterConstraintClauseSyntax> GetConstraintClauses(SyntaxNode declaration)
+    {
+        return declaration switch
+               {
+                   TypeDeclarationSyntax typeDeclaration => typeDeclaration.ConstraintClauses,
+                   MethodDeclarationSyntax method => method.ConstraintClauses,
+                   LocalFunctionStatementSyntax localFunction => localFunction.ConstraintClauses,
+                   DelegateDeclarationSyntax delegateDeclaration => delegateDeclaration.ConstraintClauses,
+                   _ => default
+               };
+    }
+
+    /// <summary>
+    /// Determines whether the body's opening brace stands on the line on which the last constraint clause ends, also behind a
+    /// comment, where the fix is withheld (RH5110-003): the formatter starts a line with that brace, so it cannot stay
+    /// behind the clause the fix moves
+    /// </summary>
+    /// <param name="declaration">The declaration</param>
+    /// <returns><see langword="true"/> if the opening brace stands on the last clause's line</returns>
+    private static bool HasOpeningBraceOnLastClauseLine(SyntaxNode declaration)
+    {
+        var clauses = GetConstraintClauses(declaration);
+
+        if (clauses.Count == 0)
+        {
+            return false;
+        }
+
+        var openBrace = declaration switch
+                        {
+                            TypeDeclarationSyntax typeDeclaration => typeDeclaration.OpenBraceToken,
+                            BaseMethodDeclarationSyntax { Body: { } body } => body.OpenBraceToken,
+                            LocalFunctionStatementSyntax { Body: { } body } => body.OpenBraceToken,
+                            _ => default
+                        };
+        var lastClauseToken = clauses[clauses.Count - 1].GetLastToken();
+
+        return openBrace.IsKind(SyntaxKind.OpenBraceToken)
+               && lastClauseToken.GetNextToken() == openBrace
+               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(lastClauseToken, openBrace) == false;
     }
 
     #endregion // Methods
@@ -92,15 +168,14 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
             return;
         }
 
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
         foreach (var diagnostic in context.Diagnostics)
         {
-            // No fix is offered for a type declaration with a comment, a directive, or disabled text between its closing
-            // brace and its own semicolon: once formatting removes the semicolon, that trivia lies behind the declaration,
-            // outside the code the fix formats (RH5110-005). A declaration without a body keeps its semicolon.
             if (FindDeclaration(root, diagnostic.Location.SourceSpan) is { } declaration
-                && (ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null
-                    || (declaration is BaseTypeDeclarationSyntax typeDeclaration
-                        && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(typeDeclaration))))
+                && (HasOpeningBraceOnLastClauseLine(declaration)
+                    || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, declaration, GetParts, keepsLinesAboveParts: false)
+                    || ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null))
             {
                 continue;
             }

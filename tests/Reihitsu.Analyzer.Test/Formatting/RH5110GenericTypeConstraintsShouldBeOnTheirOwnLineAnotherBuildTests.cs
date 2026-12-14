@@ -1,4 +1,4 @@
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -18,17 +18,16 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
     #region Tests
 
     /// <summary>
-    /// Verifies the specification example of a nested class's semicolon that another build reads as the end of the
-    /// declaration in disabled text, parsed without a symbol <c>X</c>: the fix keeps that semicolon, in the column of the
-    /// nested class's closing brace
+    /// Verifies that a nested class's semicolon that another build reads as the end of the declaration in disabled text, parsed
+    /// without a symbol <c>X</c>, stays as written: the fix moves only the clause and keeps the body behind it
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5110-005")]
+    [Requirement("RH5110-003")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifySpecificationExampleOfKeptSemicolonOfANestedClassIsFixed(string endOfLine)
+    public async Task VerifyFixKeepsTheSemicolonOfANestedClassThatAnotherBuildReadsDifferently(string endOfLine)
     {
         const string testData = """
                                 class C<T> {|RH5110:where|} T : class
@@ -62,14 +61,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
     }
 
     /// <summary>
-    /// Verifies the example of FMT-STRUCT-018 for an empty class the fix formats alone, parsed without a symbol <c>X</c>: the
-    /// disabled text behind its closing brace lies outside the formatted class and keeps the braces, as formatting the whole
-    /// document keeps them
+    /// Verifies that the fix of an empty class followed by disabled text that holds a semicolon, parsed without a symbol
+    /// <c>X</c>, moves only the clause and keeps the braces and the disabled text as written
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-STRUCT-018")]
+    [Requirement("RH5110-003")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     public async Task VerifyEmptyClassFollowedByDisabledTextKeepsItsBracesInTheFix(string endOfLine)
@@ -96,13 +94,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
     }
 
     /// <summary>
-    /// Verifies that a nested empty class followed by disabled text that holds a semicolon, inside the class the fix formats,
-    /// keeps its braces, parsed without a symbol <c>X</c>
+    /// Verifies that a nested empty class followed by disabled text that holds a semicolon, inside the body the fix keeps, keeps
+    /// its braces, parsed without a symbol <c>X</c>
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-STRUCT-018")]
+    [Requirement("RH5110-003")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     public async Task VerifyNestedEmptyClassFollowedByDisabledTextKeepsItsBracesInTheFix(string endOfLine)
@@ -136,12 +134,12 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
 
     /// <summary>
     /// Verifies that the fix keeps the semicolon of a nested class whose body holds a conditional directive, parsed without a
-    /// symbol <c>DEBUG</c>, in the column of the nested class's closing brace (FMT-STRUCT-031)
+    /// symbol <c>DEBUG</c>, as written, because the nested class belongs to the body behind the clause
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-STRUCT-031")]
+    [Requirement("RH5110-003")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     public async Task VerifySemicolonOfANestedClassWithADirectiveInsideStaysInTheFix(string endOfLine)
@@ -176,14 +174,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the formatted class's own semicolon on its closing brace's line where the class's body holds
-    /// a conditional directive and only the brace stands in front of the semicolon, parsed without a symbol <c>DEBUG</c>
-    /// (FMT-STRUCT-031)
+    /// Verifies that the fix keeps the class's own semicolon on its closing brace's line where the class's body holds a
+    /// conditional directive, parsed without a symbol <c>DEBUG</c>: it moves only the clause
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-STRUCT-031")]
+    [Requirement("RH5110-003")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     public async Task VerifyOwnSemicolonOfAClassWithADirectiveInsideStaysInTheFix(string endOfLine)
@@ -247,7 +244,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnotherBuildTests
                                  #endif
                                  """;
 
-        // Each empty class is followed by disabled text that holds a semicolon, so each fix keeps the braces it formats
+        // Each fix moves only its clause, so each empty class keeps its braces and the disabled text behind them
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat, 2));
