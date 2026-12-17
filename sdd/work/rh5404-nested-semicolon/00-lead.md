@@ -30,16 +30,19 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Intake | RH5404 fix on a nested type, with its braces on their own lines, followed by a semicolon: keep the semicolon (A, as RH5404-003's text says) or remove it (B, as the code does) | B: the code stays; the spec states what it does — the semicolon is removed when the fix lays the nested type out because it cannot keep its lines (FMT-PIPE-035), and kept when the nested type keeps its lines (boundary found by the spec author, 01-spec-author.md) | The issue recommends B; the fix then gives the result whole-document formatting gives (FMT-STRUCT-031); with A a stray `;` line remains that RH5404 no longer reports | Rare shape (no corpus hit, no damage to user code): an output question of a rare shape is the lead's (`squad/maintainer.md`); the PR lists it under Review notes with input and output | — |
+| 1 | Intake | RH5404 fix on a nested type, with its braces on their own lines, followed by a semicolon: keep the semicolon (A, as RH5404-003's text says) or remove it (B, as the code does) | B: the code stays; the spec states what it does — a nested type the fix lays out (FMT-PIPE-035, either trigger) loses or keeps its semicolon as FMT-STRUCT-031 decides (another-build exception included); a nested type that keeps its code keeps its semicolon (refined after 01-spec-author.md and 02-skeptic.md) | The issue recommends B; the fix then gives the result whole-document formatting gives (FMT-STRUCT-031); with A a stray `;` line remains that RH5404 no longer reports | Rare shape (no corpus hit, no damage to user code): an output question of a rare shape is the lead's (`squad/maintainer.md`); the PR lists it under Review notes with input and output | — |
 | 2 | Intake | Change doc or clarification | Change doc | RH5404-003's text is changed, not only added to | Internal | — |
 | 2a | Spec author | Drop the change doc as a clarification (spec author's alternative) | Keep the change doc | It records which of two readings of RH5404-003 was chosen | Internal | d1d20dc |
+| 4 | Skeptic | Architecture finding: RH5404-003 restates FMT-PIPE-035 and FMT-STRUCT-031, and d1d20dc adds a second, already wrong restatement | Fix narrowly within the run: amend RH5404-003/004, the Why, and the change doc to refer to FMT-PIPE-035 and FMT-STRUCT-031 instead of restating them (skeptic's amendment) | Removes the restatement in the rule the run changes; no code changes | Spec wording only; outputs unchanged and decided by unchanged requirements plus row 1 | — |
+| 5 | Skeptic | RH5107 and RH5109 also restate FMT-PIPE-035's fallback with only the column trigger | Cleanup → deferred register | A rule stated in more than one place, outside the run (`findings.md`, *Cleanups are not follow-up issues*) | Internal | — |
 | 3 | Intake | Implementer | Skipped unless a new test fails | Decision 1 keeps the code | Internal | — |
 
 ## Follow-up candidates
 
-None yet.
+- RH5107 and RH5109 restate FMT-PIPE-035's fallback with only the column trigger (02-skeptic.md) — `register` (cleanup).
 
 ## Worklist / next step
 
 - Done: spec author (d1d20dc), verdict change doc written, no output questions, no follow-ups.
-- Next: skeptic on the spec diff.
+- Done: skeptic (6df5ea3), verdict proceed after amendment; no output questions; refuse options none.
+- Next: spec author amendment (fresh agent), then test implementer.
