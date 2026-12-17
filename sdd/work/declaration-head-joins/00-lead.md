@@ -54,12 +54,15 @@ Both issues carry one comment under the maintainer's account with the agent foot
 | 23 | spec author (18) | `typeof(ref⏎int)` (a `ref` type outside a declaration, no trivia) becomes `typeof(ref int)`; `main` keeps two lines | Keep the join; listed in change doc *Visible output changes* 9 | Rare shape: only non-compiling code holds it, no damage, no corpus hit; role recommends it; follows decision row 2's reason | Rare shape | f63399b |
 | 24 | spec author (19) | Row 23's reason also joins `using R = ref⏎int;` and `typeof(ref readonly⏎int)` (main keeps two lines) | Extend row 23: joined; listed in change doc section 9 | Rare shape (non-compiling code), no damage, no corpus hit | Rare shape | c22fe53 |
 | 25 | spec author (19) | Reason text for the widened FMT-UNSUP-024 refusal outside a declaration | Keep `a comment or directive inside a declaration's type` (answered pattern of the row-22 answer, which widens that requirement) | Role recommends; changing it would also change the reason the existing cases report | Answered pattern / rare shape; named in the PR | c22fe53 |
+| 26 | auditor (23) | Finding 2 (medium, FC-046): precheck time is quadratic in the nesting depth of `ref` types (depth 1500: +2 s; depth 400: milliseconds) | Accept the cost; no code change; register entry | Only absurd, non-compiling nesting holds it (a `ref` type nested in a `ref` type is a compiler error); no damage, no corpus hit; a fix would cost a third repair round for a rare input class | No output changes; timing only on absurd input | — |
+| 27 | auditor (23) | Findings 3 and 4 (low, comment/doc only) | Audit counts as passed with comment/doc findings: cleaner fixes the code comments (`JoinedGap` summaries, CLI test summaries), spec author fixes `sdd/formatter-architecture.md` line 18; prove with `scripts/verify-text-only.sh --base 70151133 --head worktree`, no second audit | `lead.md` section 7 | Text only | pending |
 
 ## Follow-up candidates
 
 - `extension⏎<TA>(…)` keeps its break while `extension⏎(` is joined (`02-spec-author.md`): no damage, no corpus hit → `register`.
 - `~⏎C()` keeps its break (`03-skeptic.md`, row 10): no damage, no corpus hit → `register`.
 - Extend thoenissen/Reihitsu#1550: its wrapped-`ref` join is delivered by this run, its spacing question stays open (`03-skeptic.md`, row 13) → `issue` (extend).
+- Precheck cost quadratic in nested `ref`-type depth (`23-auditor.md`, finding 2; row 26): no damage, no corpus hit → `register`.
 
 ## Worklist / next step
 
@@ -86,3 +89,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Cleaner 21 clean (d7fd32c). Next: spec checker (22).
 - Spec checker 22 consistent (c70ac12). Next: auditor on the repair (23).
 - Merged origin/main 74577ea cleanly (tooling/timing changes, RH5404); build green. Next: auditor on repair (23).
+- Auditor 23 (a819b49, audited 70151133 on base 74577ea): #1 closed; #2 accepted (row 26); #3/#4 text-only (row 27). Audited SHA for publish: 70151133080fa0c7ef0b441ef6f4d223413bfb8c. Next: cleaner (24) + spec author (25) text fixes, verify-text-only, validator (26), publish.
