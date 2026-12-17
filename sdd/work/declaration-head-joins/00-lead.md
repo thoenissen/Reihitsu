@@ -46,6 +46,7 @@ Both issues carry one comment under the maintainer's account with the agent foot
 | 16 | implementer (06) | RH5110 test expects `class C<T>` joined, but RH5110-003 keeps the lines in front of the first clause | Test is wrong: RH5110's output stays as on `main`; test implementer turns the test into an unchanged-output test (or drops it if an existing test pins it), spec author removes the RH5110 bullet from the change doc's *Code-fix results* | Unchanged requirement RH5110-003 decides | Unchanged requirement decides | 011b0a1, e066354 |
 | 17 | implementer (06) | `FindUnsupportedSyntaxAnswersForABuiltNode` builds a null node via `ParseMemberDeclaration` for a namespace | Test construction is wrong; test implementer builds the node so it is not null (assertion unchanged) | Test bug, not behavior | Internal | 011b0a1 |
 | 18 | implementer (06) | Extra `WouldJoinAcrossUnjoinableTrivia` guard on the `ref`/`scoped` type gap | Remove it | It only serves a bare `RefTypeSyntax`/`ScopedTypeSyntax` formatting root, which no caller passes (`03-skeptic.md`, 16 call sites checked; `sdd/policy.md`, *Supported inputs*); every reachable owner is refused by FMT-UNSUP-024 | No caller reaches it | 6a6ba92 |
+| 19 | spec checker (11) | Repair round 1 (one text finding: change doc line 37 says code-fix results are unmeasured) | Spec author rewords; cleaner skipped for this round (no C# or build file changes); spec checker re-runs on the repair | `repairs.md`; nothing to format or build | Change-doc text is internal | pending |
 
 ## Follow-up candidates
 
@@ -66,3 +67,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Test implementer 07 done (011b0a1): rows 16 (test part) and 17 carried out. Release build fails on RH2009 in JoinedGapUtilities.cs:259 (this run's code) → cleaner. Next: implementer (08) row 18 and spec author (09) row 16 change-doc bullet, in parallel; then cleaner (10).
 - Implementer 08 (6a6ba92) and spec author 09 (e066354) done; all Debug tests pass. Spec author 09 also reworded one *What* sentence (accepted). Next: cleaner (10) — includes RH2009 at JoinedGapUtilities.cs:259 in Release.
 - Cleaner 10 done (82a9e43): Release build 0 warnings. Next: spec checker (11).
+- Spec checker 11 (734d93b): one text finding → repair round 1: spec author (12), spec checker (13). Then auditor.
