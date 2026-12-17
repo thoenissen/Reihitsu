@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-066, FMT-BREAK-067, FMT-UNSUP-017, FMT-BREAK-056 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-034 (clarified) |
+| Affected requirements | FMT-BREAK-066, FMT-BREAK-067, FMT-UNSUP-017, FMT-BREAK-056 (clarified), FMT-BREAK-028 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-034 (clarified) |
 | Depends on | [declaration-head-joins.md](declaration-head-joins.md), [unsupported-declaration-head-trivia.md](unsupported-declaration-head-trivia.md) |
 
 ## What
@@ -20,13 +20,15 @@ It also joins the gap between a recursive pattern (property or positional, with 
 
 Before this change, the line behind each of these gaps stayed a continuation line (FMT-INDENT-034).
 
-A comment, a directive, or disabled text behind a type declaration's or a namespace's keyword, or in front of a recursive or list pattern's designation, is now unsupported: three new rows of FMT-UNSUP-017. The formatter refuses the input, the CLI leaves the file unchanged and reports it, and every code fix whose formatted node holds the shape is withheld (SHARED-FIX-010). A comment inside a `ref` or `scoped` type was already refused (FMT-UNSUP-024), and so was a comment behind a using declaration's `using` (FMT-UNSUP-004). A directive or disabled text behind that `using` is not refused; the join does not cross it (FMT-BREAK-001).
+A comment, a directive, or disabled text behind a type declaration's or a namespace's keyword, or in front of a recursive or list pattern's designation, and a directive or disabled text behind a using declaration's `using`, are now unsupported: four new rows of FMT-UNSUP-017. The formatter refuses the input, the CLI leaves the file unchanged and reports it, and every code fix whose formatted node holds the shape is withheld (SHARED-FIX-010). A comment inside a `ref` or `scoped` type was already refused (FMT-UNSUP-024), and so was a comment behind a using declaration's `using` (FMT-UNSUP-004), which keeps its reason.
+
+A `case` label's `when` guard behind a designation the formatter joins stays on the label's line, as it already did behind a declaration pattern's joined designation (FMT-BREAK-028, clarified).
 
 A code fix that formats one of these declarations or patterns through the formatter now joins the gap; *Code-fix results* lists the fixes measured.
 
 ## Why
 
-thoenissen/Reihitsu#2117 and thoenissen/Reihitsu#2118 asked whether these gaps should be joined. The formatter already joined every other gap of a declaration's head: the modifiers (FMT-BREAK-041), the type and the name (FMT-BREAK-056), and the `delegate`, `event`, and `operator` keywords (FMT-BREAK-057). It also joined the designation of a declaration pattern onto its type (FMT-BREAK-056). The gaps in this change were the last ones left split, and the name, type, or designation behind them stood on a continuation line that read as a line of its own.
+thoenissen/Reihitsu#2117 and thoenissen/Reihitsu#2118 asked whether these gaps should be joined. The formatter already joined the other gaps of a declaration's head that follow a keyword, a modifier, or a type: the modifiers (FMT-BREAK-041), the type and the name (FMT-BREAK-056), and the `delegate`, `event`, and `operator` keywords (FMT-BREAK-057). It also joined the designation of a declaration pattern onto its type (FMT-BREAK-056). In the gaps of this change, the name, type, or designation stood on a continuation line that read as a line of its own. They are not the last gaps of a head left split: the gap behind a finalizer's `~` stays as written (see *Decisions*).
 
 Both issues are `agent-filed`. The run checked their premise on `main` (e9b2395): every gap they name keeps its line break with a continuation indent. The shapes are rare: no file of this repository's `src/` or of `thoenissen/Scruffy` holds one.
 
@@ -201,7 +203,7 @@ class C
 
 ### 3. The gaps next to the joined ones
 
-The gap in front of a type parameter list, the gap behind the `using` of a using statement, and a conditional group behind the `using` of a using declaration keep their line breaks. Only the type's keyword gap changes:
+The gap in front of a type parameter list and the gap behind the `using` of a using statement keep their line breaks. Only the type's keyword gap changes:
 
 ```csharp
 class
@@ -214,11 +216,6 @@ class
             (var w = new System.IO.MemoryStream())
         {
         }
-
-        using
-#if X
-#endif
-            var v = new System.IO.MemoryStream();
     }
 }
 ```
@@ -237,11 +234,6 @@ class C
             (var w = new System.IO.MemoryStream())
         {
         }
-
-        using
-#if X
-#endif
-            var v = new System.IO.MemoryStream();
     }
 }
 ```
@@ -430,9 +422,63 @@ Before: formatted, unchanged; exit code 0.
 
 After: unchanged, and the CLI reports `error: <path>(5,22): unsupported syntax: a comment or directive in front of the designation of a pattern. The file was left unchanged.`; exit code 2. The same holds behind a list pattern's `]` and a positional pattern's `)`, in a `case` label and a switch arm, and on one line (`o is { } /* c */ r`).
 
+```csharp
+class C
+{
+    void M()
+    {
+        using
+#if X
+#endif
+            var w = new System.IO.MemoryStream();
+    }
+}
+```
+
+Before: formatted, unchanged; exit code 0.
+
+After: unchanged, and the CLI reports `error: <path>(6,1): unsupported syntax: a comment or directive between using and its declaration's type. The file was left unchanged.`; exit code 2. The same holds behind the `using` of an `await using` declaration. A comment there keeps the reason it has on `main`, `a comment between a variable declaration's own tokens` (FMT-UNSUP-004).
+
 No code fix whose formatted node holds one of these shapes is offered on that code any more. For example, RH5412 offers `class /* c */ C;` on `main` for `class /* c */ C⏎{⏎}`, and offers no fix after this change.
 
-### 7. A region directive in the new gaps gets the new reason
+### 7. A `when` guard behind a joined designation stays on the label's line
+
+```csharp
+class C
+{
+    record R(object P);
+
+    void M(R o)
+    {
+        switch (o)
+        {
+            case { }
+                c when c.P != null:
+                break;
+        }
+    }
+}
+```
+
+Before:
+
+```csharp
+            case { }
+                c
+                when c.P != null:
+                break;
+```
+
+After:
+
+```csharp
+            case { } c when c.P != null:
+                break;
+```
+
+A pattern that FMT-BREAK-022 lays out over several lines still puts the `when` on a line of its own, as on `main`.
+
+### 8. A region directive in the new gaps gets the new reason
 
 ```csharp
 namespace N
@@ -503,17 +549,18 @@ These fixes format a node that holds a joined gap. The list is the fixes measure
                    ] l)
   ```
 
+- **RH5401** and **RH5419** go from withheld to offered. On a property `ref⏎int P =>⏎ref s_f;` and an indexer `ref readonly⏎int this[int i] =>⏎ref s_f;`, the diagnostics are reported on `main`, but no fix is offered: formatted, the declaration keeps `ref⏎int` on two lines (RH5401-004, RH5419-004). After this change, the formatter puts each on one line, and the fixes are offered (RH5401-003, RH5419-003), with the results `ref int P => ref s_f;` and `ref readonly int this[int i] => ref s_f;`.
 - **RH5111** is unchanged. It formats a declarator, and the `using` of `using⏎var w =⏎new …;` lies outside that node, so its result keeps `using⏎var w = new …;` as on `main`.
 
 ## Special cases
 
 ### Deleted
 
-None. No phase had a special case for a comment, a directive, or disabled text in the gaps the three new rows of FMT-UNSUP-017 declare. A search of the formatter found no code that reads the trivia between a type declaration's or a namespace's keyword and its name, or between a pattern and its designation. The only code that reads the designation of a recursive or list pattern is `DeclaredNameSpacingRule`, which reads no trivia. Declaring the gaps keeps the two new joins free of a refusal of their own, the `LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` check they would otherwise need. The maintainer chose to declare the shapes knowing that nothing existing is deleted.
+None. No phase had a special case for a comment, a directive, or disabled text in the gaps the four new rows of FMT-UNSUP-017 declare. A search of the formatter found no code that reads the trivia between a type declaration's or a namespace's keyword and its name, between a using declaration's `using` and its type, or between a pattern and its designation. The only code that reads the designation of a recursive or list pattern is `DeclaredNameSpacingRule`, which reads no trivia. Declaring the gaps keeps the new joins free of a refusal of their own, the `LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` check they would otherwise need, the join behind a using declaration's `using` included. The maintainer chose to declare the shapes knowing that nothing existing is deleted.
 
 ### Checked and kept
 
-- **`LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` in the `JoinedGap.StatementSemicolon` arm of `ContinuationJoinRewriter.IsJoinedGap`.** A directive or disabled text in front of a statement's `;` stays supported (FMT-UNSUP-017). The same check also serves the gap behind a using declaration's `using`, where a directive or disabled text is not declared.
+- **`LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` in the `JoinedGap.StatementSemicolon` arm of `ContinuationJoinRewriter.IsJoinedGap`.** A directive or disabled text in front of a statement's `;` stays supported (FMT-UNSUP-017). The gap behind a using declaration's `using` does not use it: a directive there is declared.
 - **FMT-UNSUP-023's refusal of a region directive in the header of a type or a namespace and inside a member.** It serves every other place of a header and a member. In the new gaps, the new rows give the reason, because the region shape is listed after every other.
 - **`DeclaredNameSpacingRule`.** It writes the space between a pattern and its designation and reads no trivia.
 
@@ -527,9 +574,9 @@ The type and namespace keyword gaps, the `using` of a using declaration, and the
 
 The file-scoped namespace, `record⏎class`, `record class⏎R`, `ref⏎readonly`, `delegate ref⏎int`, `ref readonly⏎int`, `scoped⏎ref`, and a lambda's `ref⏎int ()` are joined. The gap in front of a type's type parameter list (`class C⏎<T>`) and the `(` of a using statement (`using⏎(`) keep their line breaks: the gap behind a type's name belongs to the name, and the `(` belongs to a statement.
 
-### `union` and `await using` follow the answered pattern (proposed, lead)
+### `union` and `await using` follow the answered pattern (lead, answered pattern)
 
-`union⏎U` and `await using⏎var` were not named in the question. Both are covered by its reason: a type declaration's keyword, and the `using` of a using declaration.
+`union⏎U` and `await using⏎var` were not named in the question. Both are covered by its reason, which gives one output for each: a type declaration's keyword, and the `using` of a using declaration, are joined, and a comment behind `union` is refused with the type declaration row's reason.
 
 ### Join a designation behind a recursive or list pattern (lead, rare shape)
 
@@ -543,17 +590,25 @@ The maintainer chose to declare the shape unsupported in this change, as a new r
 
 The maintainer chose to declare the shape unsupported in this change, as a new row of FMT-UNSUP-017, as between a declaration pattern's type and its designation. The reason text `a comment or directive in front of the designation of a pattern` is the one shown with the question.
 
-### The namespace's reason text (proposed, lead, rare shape)
+### The namespace's reason text (lead, rare shape)
 
 A namespace is not a type declaration, so its gap is a row of its own with the reason `a comment or directive between namespace and its name`.
 
-### A directive behind a using declaration's `using` keeps the line break (proposed; declaring it is asked of the maintainer)
+### Declare a directive or disabled text behind a using declaration's `using` (maintainer, answer a)
 
-A comment there is refused already (FMT-UNSUP-004). A directive or disabled text is not refused by any requirement, so the join does not cross it (FMT-BREAK-001), as in front of a statement's `;`.
+The maintainer chose to declare the shape unsupported in this change, as a new row of FMT-UNSUP-017 with the reason `a comment or directive between using and its declaration's type`, rather than keep the conditional group and skip the join across it. A comment there keeps FMT-UNSUP-004's reason, as it does on `main`.
 
-### A `ref` in front of a tuple type joins like any other (proposed, lead, rare shape)
+### A `ref` in front of a tuple type joins like any other (lead, rare shape)
 
-`ref⏎(int, int) r` becomes `ref(int, int) r`: the join writes the minimal separator, and the space behind a `ref` in front of a tuple type in a declaration is not decided by this change. A later decision on that space applies to the joined line as to one written so.
+`ref⏎(int, int) r` becomes `ref(int, int) r`: the join writes the minimal separator, and the space behind a `ref` in front of a tuple type in a declaration is not decided by this change. A later decision on that space applies to the joined line as to one written so. This delivers the wrapped-`ref` part of thoenissen/Reihitsu#1550; its spacing question stays open.
+
+### A finalizer's `~` keeps its line break (lead, rare shape)
+
+`~⏎C()` stays as written: the `~` is no keyword this change joins, and joining it would raise its own question for a comment between `~` and the name. The neighbours' list of the decision above stays complete for keywords; the finalizer is outside it.
+
+### A `when` guard behind a joined designation stays on the label's line (lead, rare shape)
+
+`case { }⏎c when c.P != null:` becomes `case { } c when c.P != null:`. FMT-BREAK-028 judges the pattern on the line it becomes once the designation is joined, as it already does on `main` for `case int⏎i when i > 0:`, which FMT-BREAK-056 joins. Judging the pattern as written would put the `when` on its own line behind one join and not behind the other.
 
 ### Two new requirements
 
@@ -561,7 +616,10 @@ Each issue gets one new requirement in `formatter/line-breaks-joins.md`. FMT-BRE
 
 ## Alternatives considered
 
-- **Keep the gaps as written** (option B of each question) — rejected: these would be the only gaps of a head, and the only designations, left on a continuation line.
+- **Keep the gaps as written** (option B of each question) — rejected: the name, type, or designation would stay on a continuation line, away from the keyword or pattern that declares it, while the neighbouring gaps of a head and a declaration pattern's designation are joined.
 - **Keep a comment in the type, namespace, and designation gaps, and skip the join across it** — rejected by the maintainer (1a, 2a).
+- **Keep a directive behind a using declaration's `using`, and skip the join across it** — rejected by the maintainer (answer a).
+- **Also join the gap behind a finalizer's `~`** — rejected: no corpus file holds it, and a comment there would need a decision of its own.
+- **Judge a `case` pattern as written for its `when` guard** — rejected: it would treat a designation joined onto a type and one joined onto a recursive pattern differently.
 - **Also join the gap behind a type's name (`class C⏎<T>`)** — rejected: that gap is not the keyword's.
 - **Widen FMT-BREAK-056 and FMT-BREAK-057** instead of adding requirements — rejected: each already records one decision with its own reason.

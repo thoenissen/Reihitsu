@@ -2183,15 +2183,15 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 The conditions, each with both sides:
 
 - **Only the gap behind the keyword.** The gaps in front of a type declaration's keyword are other requirements': an attribute list (FMT-BREAK-027) and a modifier (FMT-BREAK-041) — the `ref` of a `ref struct` and the `partial` of a `partial class` are modifiers. The gaps behind the name are decided as anywhere else: the gap in front of a type parameter list is not this requirement's, and `class⏎C⏎<T>` becomes `class C⏎<T>`, the type parameter list on its line; the gap in front of a parameter list is FMT-BREAK-011's, the gaps next to the `.` of a namespace's name are FMT-BREAK-052's, and the gap behind a using declaration's type is FMT-BREAK-056's. The gaps inside the type a `ref` or `scoped` type holds are decided as anywhere else.
-- **A declaration with a name behind its keyword.** The keyword of a delegate declaration is FMT-BREAK-057's, and the gaps of an extension block's head, which has no name, are not this requirement's.
+- **A declaration with a name behind its keyword.** The keyword of a delegate declaration is FMT-BREAK-057's, and the gaps of an extension block's head, which has no name, are not this requirement's. A finalizer's `~` is no keyword of this requirement either: the gap between it and the finalizer's name is not joined, and `~⏎C()` keeps its line break.
 - **A using declaration, not a using statement.** The `using` of a using statement stands in front of its `(`: `using⏎(var w = …)` is not this requirement's and keeps its line break. The gap between the `await` and the `using` of an `await using` declaration is FMT-BREAK-041's.
 - **A `ref` or `scoped` type, not a modifier.** The `ref`, `readonly`, and `scoped` that modify a parameter, a function-pointer parameter, or a type declaration are modifiers (FMT-BREAK-015, FMT-BREAK-041), and the `ref` of a ref expression (`return ref⏎s_f;`) is not this requirement's.
 
-A comment, a directive, or disabled text behind a type declaration's or a namespace's keyword, or behind a record's `class` or `struct`, refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, and so does one inside a `ref` or `scoped` type (FMT-UNSUP-024); inside a variable declaration, a comment gives FMT-UNSUP-004's reason. Behind a using declaration's `using`, a comment refuses the input (FMT-UNSUP-004), but a directive or disabled text does not: the join is refused across it (FMT-BREAK-001), and the type stays on its own line, a continuation line (FMT-INDENT-034).
+A comment, a directive, or disabled text behind a type declaration's, a namespace's, or a using declaration's keyword, or behind a record's `class` or `struct`, refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, and so does one inside a `ref` or `scoped` type (FMT-UNSUP-024), so the join never meets one; inside a variable declaration, a comment gives FMT-UNSUP-004's reason, also behind a using declaration's `using`.
 
 The join writes the minimal separator (FMT-BREAK-031), and the spaces of the joined gap are FMT-SPACE's, as for the same tokens written on one line (FMT-SPACE-002). This requirement is the one owner of these gaps wherever they stand: inside a list element, FMT-BREAK-015 leaves them to it.
 
-Why: The keywords of a type declaration, a namespace, and a using declaration, and the keywords of a `ref` or `scoped` type, belong to the head of the declaration as much as its modifiers, its type, and the keywords of a delegate, an event, or an operator head do. With those gaps joined (FMT-BREAK-041, FMT-BREAK-056, FMT-BREAK-057), these were the last gaps of a head that no requirement owned, and the name or the type behind them stood on a continuation line that read as a line of its own. The gaps inside a `ref` or `scoped` type are part of a declaration's type, as FMT-UNSUP-024 counts it. The gap behind a type's name belongs to the name and what follows it, not to the keyword, and the `(` of a using statement belongs to a statement; neither is part of this decision. A comment behind a type declaration's or a namespace's keyword was declared unsupported with the join, on the maintainer's answer, as in every other gap of a head (FMT-UNSUP-017): it is no place for a comment, and with it refused, the join needs no refusal of its own there.
+Why: The keywords of a type declaration, a namespace, and a using declaration, and the keywords of a `ref` or `scoped` type, belong to the head of the declaration as much as its modifiers, its type, and the keywords of a delegate, an event, or an operator head do. With those gaps joined (FMT-BREAK-041, FMT-BREAK-056, FMT-BREAK-057), these gaps were left to no requirement, and the name or the type behind them stood on a continuation line that read as a line of its own. They are not the last such gaps: the gap behind a finalizer's `~` stays as written, a shape nobody writes, whose join would raise its own question for a comment there. The gaps inside a `ref` or `scoped` type are part of a declaration's type, as FMT-UNSUP-024 counts it. The gap behind a type's name belongs to the name and what follows it, not to the keyword, and the `(` of a using statement belongs to a statement; neither is part of this decision. A comment behind a type declaration's or a namespace's keyword, and a directive or disabled text behind a using declaration's `using`, were declared unsupported with the join, on the maintainer's answers, as in every other gap of a head (FMT-UNSUP-017): it is no place for a comment or a conditional group, and with it refused, the join needs no refusal of its own there.
 
 Example:
 
@@ -2350,7 +2350,7 @@ class C
 }
 ```
 
-Example — the other side: the gap in front of a type parameter list and the gap behind the `using` of a using statement are not joined, and a conditional group behind the `using` of a using declaration keeps the line break:
+Example — the other side: the gap in front of a type parameter list and the gap behind the `using` of a using statement are not joined:
 
 ```csharp
 class
@@ -2363,11 +2363,6 @@ class
             (var w = new System.IO.MemoryStream())
         {
         }
-
-        using
-#if X
-#endif
-            var v = new System.IO.MemoryStream();
     }
 }
 ```
@@ -2382,11 +2377,6 @@ class C
             (var w = new System.IO.MemoryStream())
         {
         }
-
-        using
-#if X
-#endif
-            var v = new System.IO.MemoryStream();
     }
 }
 ```
@@ -2399,7 +2389,7 @@ The conditions, each with both sides:
 
 - **A pattern that declares a designation.** The gap lies between the pattern and the designation it declares (`o is { }⏎r`). The designation of a declaration pattern and of a `var` pattern stands behind a type or a `var`, and that gap is FMT-BREAK-056's. A pattern without a designation has no such gap: a line break behind its last token, in front of a combinator, a `when`, a switch arm's `=>`, or a `case` label's `:`, is not this requirement's.
 - **Wherever the pattern stands.** The gap is joined in an `is` expression, in a `case` label (`case { }⏎c:`), in a switch arm (`{ }⏎s => 1`), and inside a list element (`N(o is { }⏎r)`), where FMT-BREAK-015 leaves it to this requirement, the one owner of the gap.
-- **The pattern keeps its layout.** A pattern written on one line stays on one line, and a pattern written over several lines keeps the layout FMT-BREAK-022 gives it, with the designation joined behind its closing `}`, `)`, or `]`. The removed line break lies behind that closing token, outside the braces, brackets, or parentheses FMT-BREAK-022 lays out, so it does not make the pattern span several lines: `[1, 2]⏎l` becomes `[1, 2] l`.
+- **The pattern keeps its layout.** A pattern written on one line stays on one line, and a pattern written over several lines keeps the layout FMT-BREAK-022 gives it, with the designation joined behind its closing `}`, `)`, or `]`. The removed line break lies behind that closing token, outside the braces, brackets, or parentheses FMT-BREAK-022 lays out, so it does not make the pattern span several lines: `[1, 2]⏎l` becomes `[1, 2] l`. The same holds for the `when` guard of a `case` label behind the designation: the pattern is judged on the line it becomes (FMT-BREAK-028), so `case { }⏎c when c != null:` becomes `case { } c when c != null:`, while a pattern that FMT-BREAK-022 lays out over several lines puts the `when` on a line of its own.
 
 A comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one. The join writes the minimal separator (FMT-BREAK-031), and the space between the pattern and its designation is FMT-SPACE-021's.
 
@@ -2544,6 +2534,51 @@ class C
 
     void N(bool b)
     {
+    }
+}
+```
+
+Example — a `case` label's `when` guard stays on the label's line behind a joined designation, and starts its own line behind a pattern laid out over several lines (FMT-BREAK-028):
+
+```csharp
+class C
+{
+    record R(object P);
+
+    void M(R o)
+    {
+        switch (o)
+        {
+            case { }
+                c when c.P != null:
+                break;
+
+            case { P: { }
+                x } when x != null:
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    record R(object P);
+
+    void M(R o)
+    {
+        switch (o)
+        {
+            case { } c when c.P != null:
+                break;
+
+            case {
+                     P: { } x
+                 }
+                when x != null:
+                break;
+        }
     }
 }
 ```
