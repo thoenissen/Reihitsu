@@ -22,6 +22,7 @@ Both issues carry one comment under the maintainer's account with the agent foot
 
 - Escalation 10, Q3 of `01-spec-author.md` (#2117): a comment or directive between a type declaration's (or namespace's) keyword(s) and its name — the maintainer chose **A**: declare the shape unsupported, in this work (new row of FMT-UNSUP-017's gaps table). The lead had recommended B.
 - Escalation 10, Q5 of `01-spec-author.md` (#2118): a comment or directive between a recursive or list pattern and its designation — the maintainer chose **A**: declare the shape unsupported, in this work (new row of FMT-UNSUP-017's gaps table). The lead had recommended B.
+- Escalation 10, Q1 of `02-spec-author.md` (#2117): a directive or disabled text between a using declaration's `using` and its type — the maintainer chose **A**: declare it unsupported in this work, reason `a comment or directive between using and its declaration's type`; a comment there keeps FMT-UNSUP-004's reason. (Answer given: "a".)
 
 ## Decisions taken
 
@@ -35,7 +36,7 @@ Both issues carry one comment under the maintainer's account with the agent foot
 | 6 | spec author (02) | `ref⏎(int, int) r` (tuple behind `ref`) under FMT-BREAK-066 | A, join (`ref(int, int) r`); the PR states that #1550's space question stays open | Rare shape (no corpus hit in `src/`); role recommends A | Rare shape, `maintainer.md`, *Rare shapes* | 082880a |
 | 7 | spec author (02) | Reason text for a comment behind `namespace` | Own text: `a comment or directive between namespace and its name` | A namespace is not a type declaration; rare shape; role recommends it | Rare shape | 082880a |
 | 8 | spec author (02) | `union` type keyword and `await using` | Joined, as answered-pattern cases of row 1 / answer 1A (a comment there is refused as for the other type keywords) | Row 1's reason (every head gap joins) gives one output | Answered pattern | 082880a |
-| 9 | spec author (02) | Directive between a using declaration's `using` and its type | Escalation 10 asked with the batch before the test implementer; meanwhile the draft refuses locally (break kept) | `lead.md`, escalation 10 | Asked | — |
+| 9 | spec author (02) | Directive between a using declaration's `using` and its type | Escalation 10 asked with the batch before the test implementer; meanwhile the draft refuses locally (break kept) | `lead.md`, escalation 10 | Answered A (see Maintainer answers) | pending (spec author 04) |
 | 10 | skeptic (03) | Destructor `~⏎C()`, a head gap no requirement owns | B: leave it as written; correct the "last gaps of a head" claim in FMT-BREAK-066 and the change doc, and row 2's "complete" list excludes it | Rare shape, no corpus hit; skeptic recommends B; joining would raise a new comment question | Rare shape | pending (spec author 04) |
 | 11 | skeptic (03) | Change doc misses RH5401/RH5419 withheld→offered on `ref⏎int P =>⏎ref s_f;` and the `ref readonly` indexer | Spec author adds them to the change doc's visible output changes | RH5401-003/RH5419-003 decide the output from the formatter result; nothing new in question | Follows unchanged requirements | pending (spec author 04) |
 | 12 | skeptic (03) | `case { }⏎c when c != null:` and FMT-BREAK-028's `when` guard | A: `case { } c when c != null:`; written into FMT-BREAK-067 (or 028) | Rare shape; matches `main` for FMT-BREAK-056's `case int⏎i when i > 0:` | Rare shape | pending (spec author 04) |
@@ -53,3 +54,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Maintainer answered 1A 2A (both declared unsupported). Next: fresh spec author for the full draft (`02-spec-author.md`).
 - Spec author full draft done (`02-spec-author.md`, 082880a). Change doc `sdd/changes/2026-12/declaration-keyword-and-designation-joins.md`. Open: escalation 10 on a directive behind a using declaration's `using` (ask with batch before test implementer). Next: skeptic (`03-skeptic.md`).
 - Skeptic done (`03-skeptic.md`, 8be6039): proceed; amendments rows 10–12 plus the test update it names. Escalation 10 (directive behind a using declaration's `using`) asked to the maintainer as the batch before the test implementer; waiting. Next: fresh spec author (04) with the answer and rows 10–12, then test implementer.
+- Maintainer answered "a". Next: fresh spec author (04) for the answer and rows 10–12.
