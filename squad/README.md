@@ -74,6 +74,7 @@ Most issues are written by agents, not by the maintainer. An issue an agent writ
 
 - Commit your own files and your handover with a subject ending in `[skip ci]`; stage only the files you wrote, never `git add -A`. Only the lead pushes, at the points [`lead.md`](lead.md#pushes) names, and manages the pull request; only the issue manager writes issues.
 - Use the repository scripts (`scripts/README.md`), not hand-written `dotnet` commands; use focused `--filter` runs while working.
+- Record every `scripts/build.sh` and `scripts/test.sh` run in the run's timing log: put `SQUAD_ROLE=<your role> REIHITSU_TIMING_LOG=<repository root>/sdd/work/<slug>/timing.log` in front of the command, with the absolute path ([`scripts/README.md`](../scripts/README.md#the-timing-log)). The log is never staged; the lead reads it for the run's note.
 - Never silence, skip, or `[Ignore]` a test, and never change `TargetFramework` or add a `global.json`.
 - Edit nothing outside the run's scope; an out-of-scope find goes into your handover as a follow-up candidate, unless no caller of the repository reaches it (`sdd/policy.md`, *Supported inputs*). A candidate about code behavior, and an output question, state the facts the follow-up filter reads (`sdd/policy.md`, [*Follow-up filter*](../sdd/policy.md#follow-up-filter)).
 - Source carries no `TODO` and no reference to this repository's issue or PR numbers (`AGENTS.md`).

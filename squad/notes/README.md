@@ -4,6 +4,7 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 
 ## Rules
 
+- **Every run's note carries its time.** Under `Time`, the lead records where the run's wall-clock time went: each spawn's duration from `scripts/usage.sh`, and the builds and test runs from the timing log the roles write to `sdd/work/<slug>/timing.log` ([`../../scripts/README.md`](../../scripts/README.md#the-timing-log)).
 - **Every run's note carries its usage.** The lead pastes the output of `scripts/usage.sh` under `Usage`, so tokens are recorded per spawn and per model tier. The script names tiers (large, medium, small, as `.claude/agents/README.md` assigns them), never a model identifier, so its output can be pushed from every session unchanged. Prices are not recorded; they are applied when the notes are evaluated, from the tier and the note's date.
 - **One note per run**, `yyyy-mm-dd-<slug>.md`, dated by the day the run publishes its pull request. The lead writes it before publishing ([`../lead.md`](../lead.md), *Publish*) and commits it with the PR, so it survives the deletion of `sdd/work/`. One file per run keeps parallel PRs from conflicting.
 - **Other sessions may add one.** A session that works on the agent process, or that hits a process problem worth keeping, may write a note in the same form, named after its topic.
@@ -35,6 +36,10 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 ## Usage
 
 <the output of `scripts/usage.sh`, pasted unchanged: one row per spawn, then the totals per model tier. It covers the run up to the note; the CI watch after publishing is not in it>
+
+## Time
+
+<the duration of every spawn, from the `Duration` column of `scripts/usage.sh`; then, from the run's timing log, the number of full and of focused runs per test project, and the summed duration of builds and of test runs per role. A run continued in a fresh session has only the log lines written since, and says so>
 
 ## Decisions taken
 

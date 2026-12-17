@@ -9,8 +9,8 @@ Paths are resolved against **your** working directory, not the repository root: 
 | Script | Purpose |
 |---|---|
 | `prepare.sh` | Verify the toolchain, installing the SDK only if needed |
-| `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug` |
-| `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout) |
+| `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug`, optionally recorded in the [timing log](#the-timing-log) |
+| `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout), optionally recorded in the [timing log](#the-timing-log) |
 | `format.sh` | Format the given paths through `Reihitsu.Cli` |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
@@ -186,6 +186,31 @@ On Linux, `test.sh` passes every test host the glibc malloc setting `GLIBC_TUNAB
 
 Without it, the analyzer test host grows to about 9 GiB over a whole-project run, and a machine with little more memory than that, such as a cloud sandbox, kills it. The growth is native memory the test host has already freed and glibc keeps in its arenas: calling `malloc_trim(0)` in the running host at 7.0 GiB brought it down to 0.7 GiB, while the managed heap stayed near 250 MiB. It does not depend on the worker count, since one worker grew as fast per test as four. With the setting, the same run peaks at about 4.5 GiB and takes as long as before.
 
+## The timing log
+
+`build.sh` and `test.sh` record their wall-clock time when `REIHITSU_TIMING_LOG` names a file. The log is opt-in: unset or empty, the scripts write nothing anywhere. A relative path is resolved against your working directory, like every other path. Each line is appended, the file is never truncated, and a failed write is reported on standard error without changing the script's exit code.
+
+| Variable | Meaning |
+|---|---|
+| `REIHITSU_TIMING_LOG` | The log file; unset or empty writes no log |
+| `SQUAD_ROLE` | The calling squad role, written to every line; empty outside a squad run |
+
+`test.sh` writes one line per test project it runs — the default run writes one per project, in run order, and a run that stops at a failing project still writes that project's line. `build.sh` writes one line per invocation. A line is tab-separated `key=value` fields in this order:
+
+| Key | Value |
+|---|---|
+| `start` | Start time, UTC, `yyyy-MM-ddTHH:mm:ssZ` |
+| `seconds` | Duration in whole seconds |
+| `script` | `test.sh` or `build.sh` |
+| `project` | The test project's file name without `.csproj`, such as `Reihitsu.Tooling.Test`; `Reihitsu.sln` for a build |
+| `configuration` | `Release` or `Debug` |
+| `scope` | `full` for a whole test project, `focused` with `--filter`; `-` for a build |
+| `result` | `success` when `dotnet` exited with 0, otherwise `failure` |
+| `passed`, `failed`, `skipped` | The counts of the `dotnet test` summary line; `-` when the run printed none, such as a test project that does not compile, and always `-` for a build |
+| `role` | The value of `SQUAD_ROLE` |
+
+With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal; standard error and the exit code are unchanged. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
+
 ## The text-only proof
 
 `verify-text-only` answers one question mechanically: **can this change affect compiled behavior?** The squad uses it through `lane-check`, which runs it before classifying a diff ([The lane check](#the-lane-check) says which C# files it can make text), and to prove that a comment cleanup after a passing audit did not invalidate the audit.
@@ -251,7 +276,8 @@ This table is the one statement of the classification, and other documents link 
 - **Responses are counted once.** The transcript holds one line per content block of an API response, all with the same usage, so the report counts per message id.
 - **No prices.** The transcript carries tokens, not costs. Every row names its model so a cost can be computed from the counts.
 - **Context growth.** A response's context is its whole prompt: input, cache read, and cache write added together. Every spawn carries the context of its first and of its latest response, over all its prompts and tiers, and the growth between them; the Markdown table shows the first context in its *First context* column and the growth in its *Context growth* column, both repeated on each tier row of a spawn. The lead reads the growth as the agent's size when it chooses between continuing an agent and spawning a fresh one (`squad/lead.md`, section 4).
+- **Duration.** Every spawn carries its wall-clock duration: the whole seconds from its earliest to its latest response, over all its prompts and tiers. The Markdown table shows it as `H:MM:SS`, with hours that do not wrap at 24, in its *Duration* column, repeated on each tier row of a spawn; `--json` holds it as `duration_seconds`, `null` for a spawn without a response.
 - **Cache writes by lifetime.** Next to the whole *Cache write*, the Markdown table shows its two parts, *Cache write 5m* and *Cache write 1h*, the tokens written with a 5-minute and with a 1-hour cache lifetime, on every spawn row, every tier row, and the total.
-- **`--json` holds everything the transcripts record:** cache writes by lifetime (per model of a spawn, per tier, and in the total), thinking tokens, web search and fetch requests, effort levels, and the first and last message of each model; and per spawn `first_context_tokens`, `last_context_tokens`, `context_growth_tokens`, and `last_response_at`, the time of the spawn's latest response.
+- **`--json` holds everything the transcripts record:** cache writes by lifetime (per model of a spawn, per tier, and in the total), thinking tokens, web search and fetch requests, effort levels, and the first and last message of each model; and per spawn `first_context_tokens`, `last_context_tokens`, `context_growth_tokens`, `last_response_at`, the time of the spawn's latest response, and `duration_seconds`.
 
 Exit codes are `0` when the report is printed and `2` for bad arguments, a missing transcript, or a missing `jq`. The report covers the session up to the moment it runs; a pull request's CI repairs after that are not in it.

@@ -29,13 +29,16 @@
 # continue-or-spawn rule (squad/lead.md, section 4) reads as the agent's size; the Markdown table shows the first
 # context and the growth in a "First context" and a "Context growth" column, repeated on each tier row of a spawn.
 #
+# Every spawn also carries its duration: the whole seconds from its earliest to its latest response, over all its prompts
+# and tiers; the Markdown table shows it as H:MM:SS in a "Duration" column, repeated on each tier row of a spawn.
+#
 # Cache writes are recorded by lifetime: the Markdown table shows the whole cache write and its 5-minute and 1-hour
 # parts in the columns "Cache write", "Cache write 5m", and "Cache write 1h", per spawn, per tier, and in the total.
 #
 # Output is Markdown by default; --json prints every field the transcripts hold (cache writes split
 # by lifetime, thinking tokens, web search and fetch requests, effort levels, first and last message), and per
-# spawn first_context_tokens, last_context_tokens, context_growth_tokens, and last_response_at, the time of the
-# spawn's latest response.
+# spawn first_context_tokens, last_context_tokens, context_growth_tokens, last_response_at, the time of the
+# spawn's latest response, and duration_seconds.
 #
 # Requires jq. Exit codes: 0 report printed, 2 bad arguments, missing transcript, or missing jq.
 set -uo pipefail
@@ -129,15 +132,18 @@ turns_of="$responses_def"'
     })
   | sort_by(.started)'
 
-# The context of one transcript: a response's context is its whole prompt, input + cache read + cache write. First and
-# last are taken by timestamp over every prompt and model tier; the growth between them is what the transcript added to
-# the context the agent started from. A transcript without a response has no context.
+# The context and duration of one transcript: a response's context is its whole prompt, input + cache read + cache write.
+# First and last are taken by timestamp over every prompt and model tier; the growth between them is what the transcript
+# added to the context the agent started from, and the duration is the whole seconds between them. A transcript without a
+# response has no context and no duration.
 context_of="$responses_def"'
+  def epoch_ms: (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) * 1000 + ((capture("\\.(?<f>[0-9]+)Z$").f // "0") | (. + "00")[0:3] | tonumber);
   responses
   | map({ timestamp, context: ((.usage.input_tokens // 0) + (.usage.cache_read_input_tokens // 0) + (.usage.cache_creation_input_tokens // 0)) })
   | sort_by(.timestamp)
-  | if length == 0 then { first_context_tokens: null, last_context_tokens: null, context_growth_tokens: null, last_response_at: null }
-    else { first_context_tokens: .[0].context, last_context_tokens: .[-1].context, context_growth_tokens: (.[-1].context - .[0].context), last_response_at: .[-1].timestamp }
+  | if length == 0 then { first_context_tokens: null, last_context_tokens: null, context_growth_tokens: null, last_response_at: null, duration_seconds: null }
+    else { first_context_tokens: .[0].context, last_context_tokens: .[-1].context, context_growth_tokens: (.[-1].context - .[0].context), last_response_at: .[-1].timestamp,
+           duration_seconds: (((.[-1].timestamp | epoch_ms) - (.[0].timestamp | epoch_ms)) / 1000 | floor) }
     end'
 
 # One object per model tier of one transcript.
@@ -223,14 +229,15 @@ fi
 
 printf '%s' "$report" | jq -r '
   def n: if type == "number" and . < 0 then "-" + (-. | n) else tostring | [match("\\d"; "g").string] | reverse | [range(0; length; 3) as $i | .[$i:$i+3] | reverse | join("")] | reverse | join(".") end;
+  def hms: "\(. / 3600 | floor):\(. % 3600 / 60 | floor | tostring | if length < 2 then "0" + . else . end):\(. % 60 | tostring | if length < 2 then "0" + . else . end)";
   def cols: "| \(.responses | n) | \(.input_tokens | n) | \(.output_tokens | n) | \(.thinking_tokens | n) | \(.cache_read_tokens | n) | \(.cache_write_tokens | n) | \(.cache_write_5m_tokens | n) | \(.cache_write_1h_tokens | n) |";
   "## Usage",
   "",
   "Session `\(.session)`. Responses counted once per message id. Models are named by tier (large, medium, small), as `.claude/agents/README.md` assigns them. Prices are not applied; compute a cost from the tokens and the tier.",
   "",
-  "| Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth |",
-  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
-  (.spawns[] as $s | $s.models[] | "| \($s.agent) | \($s.spawn) | \($s.agent_id // "-") | \($s.description // "-") | \(.model) | \(.efforts | join(", ") | if . == "" then "-" else . end) | \($s.turns | length) \(cols) \($s.first_context_tokens | if . == null then "-" else n end) | \($s.context_growth_tokens | if . == null then "-" else n end) |"),
+  "| Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth | Duration |",
+  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+  (.spawns[] as $s | $s.models[] | "| \($s.agent) | \($s.spawn) | \($s.agent_id // "-") | \($s.description // "-") | \(.model) | \(.efforts | join(", ") | if . == "" then "-" else . end) | \($s.turns | length) \(cols) \($s.first_context_tokens | if . == null then "-" else n end) | \($s.context_growth_tokens | if . == null then "-" else n end) | \($s.duration_seconds | if . == null then "-" else hms end) |"),
   "",
   "| Tier | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h |",
   "|---|---|---|---|---|---|---|---|---|",
