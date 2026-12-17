@@ -45,4 +45,5 @@ None yet.
 - Done: test implementer (4747152, 17 runs fail for the missing feature).
 - Done: implementer (aa91db0, handover dac31bf); slowest-classes measurement in `02-implementer.md`, copy into the run note.
 - Done: cleaner (f724b36, clean).
-- Next: spec checker.
+- Done: spec checker (3faf5bb, consistent).
+- Next: auditor.
