@@ -47,6 +47,7 @@ Both issues carry one comment under the maintainer's account with the agent foot
 | 17 | implementer (06) | `FindUnsupportedSyntaxAnswersForABuiltNode` builds a null node via `ParseMemberDeclaration` for a namespace | Test construction is wrong; test implementer builds the node so it is not null (assertion unchanged) | Test bug, not behavior | Internal | 011b0a1 |
 | 18 | implementer (06) | Extra `WouldJoinAcrossUnjoinableTrivia` guard on the `ref`/`scoped` type gap | Remove it | It only serves a bare `RefTypeSyntax`/`ScopedTypeSyntax` formatting root, which no caller passes (`03-skeptic.md`, 16 call sites checked; `sdd/policy.md`, *Supported inputs*); every reachable owner is refused by FMT-UNSUP-024 | No caller reaches it | 6a6ba92 |
 | 19 | spec checker (11) | Repair round 1 (one text finding: change doc line 37 says code-fix results are unmeasured) | Spec author rewords; cleaner skipped for this round (no C# or build file changes); spec checker re-runs on the repair | `repairs.md`; nothing to format or build | Change-doc text is internal | 96a303a |
+| 20 | lead (merge) | Run the cleaner after the conflict resolution? | Skip | Resolution was additive; test implementer ran `scripts/format.sh` on the four files (no change); `scripts/build.sh` Release on the merged head: 0 warnings, 0 errors | Process only | 56f6151 |
 
 ## Follow-up candidates
 
@@ -69,3 +70,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Cleaner 10 done (82a9e43): Release build 0 warnings. Next: spec checker (11).
 - Spec checker 11 (734d93b): one text finding → repair round 1: spec author (12), spec checker (13). Then auditor.
 - Spec author 12 done (96a303a). Next: spec checker (13) on the repair.
+- Merged origin/main (56f6151); conflicts resolved by spec author (14) and test implementer (15). Build green. Next: auditor (16).
