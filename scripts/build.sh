@@ -3,6 +3,9 @@
 #
 #   scripts/build.sh [--configuration <Release|Debug>] [--no-install] [<extra dotnet build arguments>...]
 #
+# With REIHITSU_TIMING_LOG set, every build appends one line to that log;
+# scripts/README.md, "The timing log", states the format.
+#
 # The solution is addressed by absolute path, so the caller's working directory
 # is never changed and relative arguments keep their meaning.
 set -euo pipefail
@@ -11,6 +14,8 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck source=lib/dotnet-env.sh
 . "$script_dir/lib/dotnet-env.sh"
+# shellcheck source=lib/timing.sh
+. "$script_dir/lib/timing.sh"
 
 configuration="Release"
 install_arguments=()
@@ -40,4 +45,22 @@ done
 
 reihitsu_ensure_dotnet "${install_arguments[@]+"${install_arguments[@]}"}" --quiet
 
-dotnet build "$(reihitsu_repo_root)/Reihitsu.sln" -c "$configuration" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}"
+build_command=(dotnet build "$(reihitsu_repo_root)/Reihitsu.sln" -c "$configuration" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}")
+
+if ! reihitsu_timing_enabled; then
+    "${build_command[@]}"
+    exit $?
+fi
+
+start="$(reihitsu_timing_now)"
+status=0
+"${build_command[@]}" || status=$?
+
+if [[ "$status" -eq 0 ]]; then
+    result="success"
+else
+    result="failure"
+fi
+
+reihitsu_timing_write "$start" "build.sh" "Reihitsu.sln" "$configuration" "-" "$result" "-" "-" "-"
+exit "$status"
