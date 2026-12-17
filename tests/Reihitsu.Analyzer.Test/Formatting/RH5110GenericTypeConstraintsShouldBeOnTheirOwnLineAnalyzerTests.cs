@@ -3590,6 +3590,34 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats the whole type declaration, so the line break behind the
+    /// <c>class</c> keyword is joined while the constraint clause moves onto its own line, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyFixJoinsTheLineBreakBehindTheClassKeyword(string endOfLine)
+    {
+        const string testData = """
+                                class
+                                    C<T> {|RH5110:where|} T : class
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C<T>
+                                     where T : class
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

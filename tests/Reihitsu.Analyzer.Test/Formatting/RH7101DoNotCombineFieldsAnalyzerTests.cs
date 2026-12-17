@@ -1556,6 +1556,36 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats each field it splits, so the line break behind the <c>ref</c>
+    /// of a <c>ref readonly</c> field's type is joined in both fields, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyFixJoinsTheLineBreakInsideARefReadonlyFieldType(string endOfLine)
+    {
+        const string testData = """
+                                ref struct S
+                                {
+                                    ref
+                                        readonly int F, {|RH7101:G|};
+                                }
+                                """;
+        const string fixedData = """
+                                 ref struct S
+                                 {
+                                     ref readonly int F;
+                                     ref readonly int G;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

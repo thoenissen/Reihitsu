@@ -2216,6 +2216,42 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats the whole method, so the line break behind the
+    /// <c>readonly</c> of its <c>ref readonly</c> return type is joined, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyFixJoinsTheLineBreakInsideARefReadonlyReturnType(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static int s_f;
+
+                                    ref readonly
+                                        int M() {|RH5417:{|} return ref s_f; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int s_f;
+
+                                     ref readonly int M()
+                                     {
+                                         return ref s_f;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

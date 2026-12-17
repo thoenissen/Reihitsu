@@ -1330,6 +1330,43 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
         Assert.AreEqual(ConvertEndOfLine(resultData, endOfLine), actual);
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats the logical expression, so the designation behind a property
+    /// pattern joins the pattern, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-067")]
+    public async Task VerifyFixJoinsTheDesignationOfAPropertyPattern(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    bool M(object o, bool b)
+                                    {
+                                        return o is { }
+                                            r && b
+                                            {|RH5302:|||} b;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     bool M(object o, bool b)
+                                     {
+                                         return o is { } r && b
+                                                || b;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

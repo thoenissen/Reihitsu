@@ -2631,6 +2631,42 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: an indexer whose <c>ref readonly</c> return type is wrapped is offered the fix,
+    /// because the formatter joins the line break behind the <c>readonly</c>, and the fixed indexer stands on one line, under LF and
+    /// CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5419-003")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyIndexerWithAWrappedRefReadonlyReturnTypeIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static int s_f;
+
+                                    {|RH5419:ref readonly
+                                        int this[int i] =>
+                                        ref s_f;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int s_f;
+
+                                     ref readonly int this[int i] => ref s_f;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
