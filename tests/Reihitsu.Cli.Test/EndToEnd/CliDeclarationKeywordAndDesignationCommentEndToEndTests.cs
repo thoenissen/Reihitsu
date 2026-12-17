@@ -57,13 +57,13 @@ public class CliDeclarationKeywordAndDesignationCommentEndToEndTests
     private const string NeighboursSource = "// c1\nnamespace N\n{\n    // c2\n    class C<T> // c3\n    {\n        void M(object o)\n        {\n            if (o is { /* c4 */ } r) // c5\n            {\n            }\n\n            using /* c6 */ (var w = new System.IO.MemoryStream())\n            {\n            }\n\n            using\n#if X\n#endif\n                (var v = new System.IO.MemoryStream())\n            {\n            }\n        }\n    }\n}";
 
     /// <summary>
-    /// The auditor's example of an end-of-line comment behind the <c>ref</c> of a using alias's <c>ref</c> type, which starts in
+    /// An end-of-line comment behind the <c>ref</c> of a using alias's <c>ref</c> type, which starts in
     /// line 1, column 15
     /// </summary>
     private const string RefTypeUsingAliasSource = "using R = ref // c\n    int;\n\nclass C;\n";
 
     /// <summary>
-    /// The auditor's example of a conditional group with disabled text behind the <c>ref</c> of a <c>ref</c> type in a
+    /// A conditional group with disabled text behind the <c>ref</c> of a <c>ref</c> type in a
     /// <c>typeof</c> expression, whose <c>#if X</c> starts in line 6, column 1
     /// </summary>
     private const string RefTypeTypeofSource = "class C\n{\n    object M()\n    {\n        return typeof(ref\n#if X\n        bogus\n#endif\n            int);\n    }\n}\n";

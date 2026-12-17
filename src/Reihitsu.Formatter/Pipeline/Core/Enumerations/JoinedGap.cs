@@ -6,7 +6,7 @@
 /// opening delimiter of a parameter list that the line-break phase joins onto the declaration's line (FMT-BREAK-011,
 /// FMT-BREAK-045). The precheck refuses each of them when it holds a comment, a directive, or disabled text (FMT-UNSUP-017) —
 /// in front of a statement's <c>;</c> and of the <c>;</c> of a converted expression body only a comment —, except the gaps
-/// inside a <c>ref</c> or <c>scoped</c> type, which it refuses inside a declaration's type (FMT-UNSUP-024)
+/// inside a <c>ref</c> or <c>scoped</c> type, which it refuses wherever the type stands (FMT-UNSUP-024)
 /// </summary>
 internal enum JoinedGap
 {
@@ -190,8 +190,8 @@ internal enum JoinedGap
 
     /// <summary>
     /// Behind the <c>ref</c> or <c>readonly</c> keyword of a <c>ref</c> type, or behind the <c>scoped</c> keyword of a
-    /// <c>scoped</c> type; joined by FMT-BREAK-066 and refused by FMT-UNSUP-024, not by FMT-UNSUP-017, where the type is a
-    /// declaration's type
+    /// <c>scoped</c> type; joined by FMT-BREAK-066 and refused by FMT-UNSUP-024, not by FMT-UNSUP-017, wherever the
+    /// type stands
     /// </summary>
     RefTypeKeyword,
 
