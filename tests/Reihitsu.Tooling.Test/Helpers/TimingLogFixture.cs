@@ -40,7 +40,8 @@ internal sealed class TimingLogFixture : IDisposable
 
     /// <summary>
     /// The stand-in <c>dotnet</c>: it reports a .NET 11 SDK, and for every other command optionally sleeps, prints the
-    /// text of <c>FAKE_DOTNET_OUTPUT</c>, and exits with <c>FAKE_DOTNET_EXIT</c>
+    /// text of <c>FAKE_DOTNET_OUTPUT</c> followed by a line feed unless <c>FAKE_DOTNET_UNTERMINATED</c> is set, and exits
+    /// with <c>FAKE_DOTNET_EXIT</c>
     /// </summary>
     private const string FakeDotnetScript = "#!/usr/bin/env bash\n"
                                             + "case \"${1:-}\" in\n"
@@ -48,7 +49,8 @@ internal sealed class TimingLogFixture : IDisposable
                                             + "    --version) echo \"11.0.100\"; exit 0 ;;\n"
                                             + "esac\n"
                                             + "if [[ -n \"${FAKE_DOTNET_SLEEP:-}\" ]]; then sleep \"$FAKE_DOTNET_SLEEP\"; fi\n"
-                                            + "if [[ -n \"${FAKE_DOTNET_OUTPUT:-}\" ]]; then printf '%s\\n' \"$FAKE_DOTNET_OUTPUT\"; fi\n"
+                                            + "if [[ -n \"${FAKE_DOTNET_OUTPUT:-}\" ]]; then printf '%s' \"$FAKE_DOTNET_OUTPUT\"; fi\n"
+                                            + "if [[ -n \"${FAKE_DOTNET_OUTPUT:-}\" && -z \"${FAKE_DOTNET_UNTERMINATED:-}\" ]]; then printf '\\n'; fi\n"
                                             + "exit \"${FAKE_DOTNET_EXIT:-0}\"\n";
 
     #endregion // Constants
@@ -97,6 +99,7 @@ internal sealed class TimingLogFixture : IDisposable
                           [RoleVariable] = null,
                           ["FAKE_DOTNET_OUTPUT"] = null,
                           ["FAKE_DOTNET_EXIT"] = null,
+                          ["FAKE_DOTNET_UNTERMINATED"] = null,
                           ["FAKE_DOTNET_SLEEP"] = null
                       };
     }
@@ -181,6 +184,14 @@ internal sealed class TimingLogFixture : IDisposable
     {
         Environment["FAKE_DOTNET_OUTPUT"] = output;
         Environment["FAKE_DOTNET_EXIT"] = exitCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Makes the stand-in <c>dotnet</c> end its output without a line feed after the last line
+    /// </summary>
+    internal void LeaveLastLineUnterminated()
+    {
+        Environment["FAKE_DOTNET_UNTERMINATED"] = "1";
     }
 
     /// <summary>

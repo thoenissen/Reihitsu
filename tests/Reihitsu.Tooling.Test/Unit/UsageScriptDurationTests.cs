@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 
@@ -65,26 +66,31 @@ public sealed class UsageScriptDurationTests
     private const string SkepticTranscript = "{\"type\":\"user\",\"promptId\":\"p4\",\"timestamp\":\"2026-12-16T14:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"challenge\"}}\n";
 
     /// <summary>
-    /// A spawn continued once: its first prompt's responses span 9 minutes and 55 seconds, then four hours pass before the
-    /// continuation, whose responses span 9 minutes and 55 seconds again
+    /// A spawn continued once: its first prompt's responses span 9 minutes and 54.8 seconds, then four hours pass before
+    /// the continuation, whose responses span 9 minutes and 54.8 seconds again. The exact sum, 1189.6 seconds, floors to
+    /// 1189; the per-prompt floors would sum to 1188, and the whole seconds of the timestamps to 1190
     /// </summary>
     private const string ContinuedTranscript = "{\"type\":\"user\",\"promptId\":\"c1\",\"timestamp\":\"2026-12-16T10:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"specify\"}}\n"
-                                               + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:05.000Z\",\"message\":{\"id\":\"cont-1\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
-                                               + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:10:00.000Z\",\"message\":{\"id\":\"cont-2\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
+                                               + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:00:05.500Z\",\"message\":{\"id\":\"cont-1\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
+                                               + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T10:10:00.300Z\",\"message\":{\"id\":\"cont-2\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
                                                + "{\"type\":\"user\",\"promptId\":\"c2\",\"timestamp\":\"2026-12-16T14:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"answer\"}}\n"
-                                               + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T14:00:05.000Z\",\"message\":{\"id\":\"cont-3\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
-                                               + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T14:10:00.000Z\",\"message\":{\"id\":\"cont-4\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n";
+                                               + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T14:00:05.500Z\",\"message\":{\"id\":\"cont-3\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
+                                               + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T14:10:00.300Z\",\"message\":{\"id\":\"cont-4\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n";
 
     /// <summary>
-    /// A spawn with three prompts: the first one's responses span one minute, the second one has no response, and the
-    /// third one has a single response
+    /// A spawn with four prompts: the first one's responses span 60.6 seconds, the second one has no response, the third
+    /// one has a single response, and the fourth one's responses span 0.7 seconds. The exact sum, 61.3 seconds, floors to
+    /// 61; the per-prompt floors would sum to 60, and the whole seconds of the timestamps to 62
     /// </summary>
-    private const string ThreePromptTranscript = "{\"type\":\"user\",\"promptId\":\"t1\",\"timestamp\":\"2026-12-16T15:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"write tests\"}}\n"
-                                                 + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T15:00:10.000Z\",\"message\":{\"id\":\"three-1\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
-                                                 + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T15:01:10.000Z\",\"message\":{\"id\":\"three-2\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
+    private const string MixedPromptTranscript = "{\"type\":\"user\",\"promptId\":\"t1\",\"timestamp\":\"2026-12-16T15:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"write tests\"}}\n"
+                                                 + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T15:00:10.700Z\",\"message\":{\"id\":\"mixed-1\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
+                                                 + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T15:01:11.300Z\",\"message\":{\"id\":\"mixed-2\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
                                                  + "{\"type\":\"user\",\"promptId\":\"t2\",\"timestamp\":\"2026-12-16T16:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"stop\"}}\n"
                                                  + "{\"type\":\"user\",\"promptId\":\"t3\",\"timestamp\":\"2026-12-16T17:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"resume\"}}\n"
-                                                 + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T17:00:30.000Z\",\"message\":{\"id\":\"three-3\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n";
+                                                 + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T17:00:30.700Z\",\"message\":{\"id\":\"mixed-3\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
+                                                 + "{\"type\":\"user\",\"promptId\":\"t4\",\"timestamp\":\"2026-12-16T18:00:00.000Z\",\"message\":{\"role\":\"user\",\"content\":\"finish\"}}\n"
+                                                 + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T18:00:00.300Z\",\"message\":{\"id\":\"mixed-4\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n"
+                                                 + "{\"type\":\"assistant\",\"timestamp\":\"2026-12-16T18:00:01.000Z\",\"message\":{\"id\":\"mixed-5\",\"model\":\"claude-opus-fixture\",\"usage\":{\"input_tokens\":10,\"output_tokens\":5}}}\n";
 
     /// <summary>
     /// A spawn whose first and last responses have different millisecond fractions: 1.2 seconds apart, while their whole
@@ -195,14 +201,15 @@ public sealed class UsageScriptDurationTests
     /// <summary>
     /// Verifies that the JSON report gives a spawn the sum, over its prompts, of the whole time from each prompt's first to
     /// its last response, counted to the millisecond: the waits between prompts are not part of it, a prompt without a
-    /// response or with a single one adds nothing, and the whole seconds are taken of the exact time
+    /// response or with a single one adds nothing, and the whole seconds are taken once, of the exact sum, not of each
+    /// prompt's span
     /// </summary>
     /// <param name="agent">Agent type of the spawn, which selects its transcript</param>
     /// <param name="expectedSeconds">Expected duration in whole seconds</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    [DataRow("spec-author", 1190L)]
-    [DataRow("test-implementer", 60L)]
+    [DataRow("spec-author", 1189L)]
+    [DataRow("test-implementer", 61L)]
     [DataRow("auditor", 1L)]
     public async Task JsonReportsTheDurationOfASpawnAsTheSumOfItsPrompts(string agent, long expectedSeconds)
     {
@@ -236,8 +243,8 @@ public sealed class UsageScriptDurationTests
     /// <param name="expectedClock">Expected duration as the Markdown table shows it</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    [DataRow("spec-author", "0:19:50")]
-    [DataRow("test-implementer", "0:01:00")]
+    [DataRow("spec-author", "0:19:49")]
+    [DataRow("test-implementer", "0:01:01")]
     [DataRow("auditor", "0:00:01")]
     public async Task MarkdownShowsTheDurationOfASpawnAsTheSumOfItsPrompts(string agent, string expectedClock)
     {
@@ -274,6 +281,63 @@ public sealed class UsageScriptDurationTests
     }
 
     /// <summary>
+    /// Verifies that every fixture of this class with more than one prompt tells the single floor of the exact sum from
+    /// the sum of per-prompt floors, so no duration test of several prompts passes under either rounding
+    /// </summary>
+    [TestMethod]
+    public void EveryMultiPromptFixtureTellsTheFloorOfTheSumFromTheSumOfFloors()
+    {
+        // Arrange
+        var fixtures = typeof(UsageScriptDurationTests).GetFields(BindingFlags.NonPublic | BindingFlags.Static)
+                                                       .Where(field => field.IsLiteral && field.FieldType == typeof(string) && field.Name.EndsWith("Transcript", StringComparison.Ordinal))
+                                                       .Select(field => (field.Name, Spans: PromptSpansOf((string)field.GetRawConstantValue())))
+                                                       .Where(fixture => fixture.Spans.Length > 1)
+                                                       .ToArray();
+
+        // Assert
+        Assert.IsNotEmpty(fixtures);
+
+        foreach (var (name, spans) in fixtures)
+        {
+            var floorOfSum = Math.Floor(spans.Sum(span => span.TotalMilliseconds) / 1000);
+            var sumOfFloors = spans.Sum(span => Math.Floor(span.TotalMilliseconds / 1000));
+
+            Assert.AreNotEqual(sumOfFloors, floorOfSum, $"{name} gives the same whole seconds under both roundings.");
+        }
+    }
+
+    /// <summary>
+    /// Gets, for every prompt of a transcript, the time from its first to its last response, where a response belongs to
+    /// the latest prompt that started before it
+    /// </summary>
+    /// <param name="transcript">Transcript lines</param>
+    /// <returns>One span per prompt; zero for a prompt with fewer than two responses</returns>
+    private static TimeSpan[] PromptSpansOf(string transcript)
+    {
+        var prompts = new List<(DateTimeOffset Start, List<DateTimeOffset> Responses)>();
+
+        foreach (var line in transcript.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            using (var entry = JsonDocument.Parse(line))
+            {
+                var timestamp = DateTimeOffset.Parse(entry.RootElement.GetProperty("timestamp").GetString(), System.Globalization.CultureInfo.InvariantCulture);
+
+                if (entry.RootElement.GetProperty("type").GetString() == "user")
+                {
+                    prompts.Add((timestamp, []));
+                }
+                else
+                {
+                    prompts.Last(prompt => prompt.Start <= timestamp).Responses.Add(timestamp);
+                }
+            }
+        }
+
+        return prompts.Select(prompt => prompt.Responses.Count < 2 ? TimeSpan.Zero : prompt.Responses.Max() - prompt.Responses.Min())
+                      .ToArray();
+    }
+
+    /// <summary>
     /// Gets the transcript of a spawn whose duration is the sum over its prompts
     /// </summary>
     /// <param name="agent">Agent type of the spawn</param>
@@ -283,7 +347,7 @@ public sealed class UsageScriptDurationTests
         return agent switch
                {
                    "spec-author" => ContinuedTranscript,
-                   "test-implementer" => ThreePromptTranscript,
+                   "test-implementer" => MixedPromptTranscript,
                    "auditor" => FractionTranscript,
                    _ => throw new ArgumentOutOfRangeException(nameof(agent), agent, "No transcript for this agent.")
                };

@@ -308,6 +308,53 @@ public sealed class TestScriptTimingLogTests
     }
 
     /// <summary>
+    /// Verifies that a summary on a last line without a line feed is read like any other line: its counts are recorded,
+    /// the line reaches the caller whole and terminated, nothing of the exit-code bookkeeping leaks into the output, and
+    /// the script exits with the test run's exit code
+    /// </summary>
+    /// <param name="summary">The summary line the test run ends with</param>
+    /// <param name="dotnetExitCode">Exit code of the test run</param>
+    /// <param name="expectedResult">Expected result field</param>
+    /// <param name="expectedPassed">Expected passed count</param>
+    /// <param name="expectedFailed">Expected failed count</param>
+    /// <param name="expectedSkipped">Expected skipped count</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow(TimingLogFixture.PassedSummary, 0, "success", "7", "0", "0")]
+    [DataRow(TimingLogFixture.FailedSummary, 3, "failure", "15", "2", "3")]
+    [DataRow(TimingLogFixture.SkippedSummary, 0, "success", "0", "0", "2")]
+    public async Task UnterminatedLastSummaryLineIsRecordedAndPassedThrough(string summary, int dotnetExitCode, string expectedResult, string expectedPassed, string expectedFailed, string expectedSkipped)
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult($"Test run for Reihitsu.Tooling.Test.dll (.NETCoreApp,Version=v11.0)\n{summary}", dotnetExitCode);
+            fixture.LeaveLastLineUnterminated();
+
+            // Act
+            var (exitCode, output, _) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(dotnetExitCode, exitCode);
+            Assert.Contains($"{summary}\n", output);
+            Assert.DoesNotContain("\u001e", output);
+            Assert.DoesNotContain("exit=", output);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+            Assert.AreEqual(expectedResult, lines[0].Values["result"]);
+            Assert.AreEqual(expectedPassed, lines[0].Values["passed"]);
+            Assert.AreEqual(expectedFailed, lines[0].Values["failed"]);
+            Assert.AreEqual(expectedSkipped, lines[0].Values["skipped"]);
+        }
+    }
+
+    /// <summary>
     /// Verifies that a run that ends without a test summary, such as a test project that does not compile, is recorded as
     /// a failure with unknown counts, and that the script still exits with the test run's exit code
     /// </summary>
