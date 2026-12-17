@@ -43,6 +43,9 @@ Both issues carry one comment under the maintainer's account with the agent foot
 | 13 | skeptic (03) | Row 6 and open #1550 | Keep row 6; issue manager extends #1550 noting the join part is delivered and the spacing question stays open | Issue text, not code behavior | Issue text is internal | — |
 | 14 | spec author (04) | FMT-BREAK-063's "does not count" list gains the case label's pattern | Accept | Keeps the list complete under row 12; same output as row 12 | Follows row 12 | ef1afd8 |
 | 15 | lead | Change doc acceptance | Accepted (`Status: Accepted` set in ef1afd8) after skeptic amendments | All visible changes answered or decided | — | ef1afd8 |
+| 16 | implementer (06) | RH5110 test expects `class C<T>` joined, but RH5110-003 keeps the lines in front of the first clause | Test is wrong: RH5110's output stays as on `main`; test implementer turns the test into an unchanged-output test (or drops it if an existing test pins it), spec author removes the RH5110 bullet from the change doc's *Code-fix results* | Unchanged requirement RH5110-003 decides | Unchanged requirement decides | pending |
+| 17 | implementer (06) | `FindUnsupportedSyntaxAnswersForABuiltNode` builds a null node via `ParseMemberDeclaration` for a namespace | Test construction is wrong; test implementer builds the node so it is not null (assertion unchanged) | Test bug, not behavior | Internal | pending |
+| 18 | implementer (06) | Extra `WouldJoinAcrossUnjoinableTrivia` guard on the `ref`/`scoped` type gap | Remove it | It only serves a bare `RefTypeSyntax`/`ScopedTypeSyntax` formatting root, which no caller passes (`03-skeptic.md`, 16 call sites checked; `sdd/policy.md`, *Supported inputs*); every reachable owner is refused by FMT-UNSUP-024 | No caller reaches it | pending |
 
 ## Follow-up candidates
 
@@ -59,3 +62,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Maintainer answered "a". Next: fresh spec author (04) for the answer and rows 10–12.
 - Spec author 04 done (ef1afd8): amendments in, change doc Accepted, no open output questions → no stop. Next: test implementer (`05-test-implementer.md`).
 - Test implementer done (`05-test-implementer.md`, 990fcc9): new-behavior tests fail on unchanged code as expected; the removed RH5412 test (`class /* c */ A;` fixed) is decided by maintainer answer 1A (shape declared unsupported → fix withheld). Next: implementer (`06-implementer.md`).
+- Implementer done (`06-implementer.md`, 91282cd): all tests pass except 3 disputed. Repair worklist (rows 16–18): test implementer (07) for rows 16–17, implementer (08) for row 18, spec author (09) for row 16's change-doc bullet. Then cleaner.
