@@ -35,7 +35,7 @@ None yet.
 | 2a | Spec author | Drop the change doc as a clarification (spec author's alternative) | Keep the change doc | It records which of two readings of RH5404-003 was chosen | Internal | d1d20dc |
 | 4 | Skeptic | Architecture finding: RH5404-003 restates FMT-PIPE-035 and FMT-STRUCT-031, and d1d20dc adds a second, already wrong restatement | Fix narrowly within the run: amend RH5404-003/004, the Why, and the change doc to refer to FMT-PIPE-035 and FMT-STRUCT-031 instead of restating them (skeptic's amendment) | Removes the restatement in the rule the run changes; no code changes | Spec wording only; outputs unchanged and decided by unchanged requirements plus row 1 | — |
 | 5 | Skeptic | RH5107 and RH5109 also restate FMT-PIPE-035's fallback with only the column trigger | Cleanup → deferred register | A rule stated in more than one place, outside the run (`findings.md`, *Cleanups are not follow-up issues*) | Internal | — |
-| 3 | Intake | Implementer | Skipped unless a new test fails | Decision 1 keeps the code | Internal | — |
+| 3 | Intake | Implementer | Skipped unless a new test fails | Decision 1 keeps the code; every new test passes on unchanged code (04-test-implementer.md) | Internal | c6badc0 |
 
 ## Follow-up candidates
 
@@ -46,4 +46,5 @@ None yet.
 - Done: spec author (d1d20dc), verdict change doc written, no output questions, no follow-ups.
 - Done: skeptic (6df5ea3), verdict proceed after amendment; no output questions; refuse options none.
 - Done: spec author amendment (2761d93), change doc Accepted; no output questions.
-- Next: test implementer (no output questions open, so no batch stop).
+- Done: test implementer (c6badc0), 28 tests, all pass on unchanged code; implementer skipped (row 3).
+- Next: cleaner.
