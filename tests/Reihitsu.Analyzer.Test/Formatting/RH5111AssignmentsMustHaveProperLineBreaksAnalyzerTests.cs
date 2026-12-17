@@ -2878,6 +2878,97 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
+    /// Verifies the SHARED-FIX-007 example: the fix lays out a field's variable declarator within its declaration and keeps
+    /// the member behind it on its line, and lays out a property declaration and gives the member behind it the next line,
+    /// one fix at a time and with Fix All, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheMemberBehindADeclaratorAndSeparatesTheMemberBehindAProperty(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int {|RH5111:_b =
+                                        1|}; private int _a;
+
+                                    {|RH5111:public int P { get; } =
+                                        1;|} private int _c;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _b = 1; private int _a;
+
+                                     public int P { get; } = 1;
+                                     private int _c;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of the type behind a property declaration that the fix lays out gets a line of its own,
+    /// in the column of the line on which the type starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheTypeBehindAPropertyALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5111:public int P { get; } =
+                                        1;|} }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     public int P { get; } = 1;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of the type behind a field whose variable declarator the fix lays out within its
+    /// declaration stays behind the field, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfTheTypeBehindAFieldsDeclarator(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int {|RH5111:_b =
+                                        1|}; }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _b = 1; }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the change doc's code-fix result: the fix formats the declarator only, so the line break behind the <c>using</c> of
     /// a using declaration, which lies outside that node, stays as written, under LF and CRLF line endings
     /// </summary>

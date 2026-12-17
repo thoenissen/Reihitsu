@@ -1477,6 +1477,61 @@ public class RH5115IndexAccessMustStayOnExpressionLineAnalyzerTests : BatchCodeF
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the change doc's example: a comment in front of the opening brace of the property's list of auto accessors withholds
+    /// the fix for an element access that ends a chain in its initializer, because the fix formats the chain's member, which the
+    /// formatter refuses (FMT-UNSUP-025), and the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAChainInTheInitializerOfAPropertyWithACommentInFrontOfItsAccessorList(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  char P /* p */ { get; } = "ab".Trim()
+                                                                .ToUpper()
+                                      {|RH5115:[|}0];
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's other side: the plain join of an element access outside a chain does not go through the formatter,
+    /// so a comment in front of the opening brace of the property's list of auto accessors does not withhold it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedOutsideAChainInTheInitializerOfAPropertyWithACommentInFrontOfItsAccessorList(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    char P /* p */ { get; } = "ab"
+                                        {|RH5115:[|}0];
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     char P /* p */ { get; } = "ab"[0];
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -16,21 +16,41 @@ class C
 
 ## Output today
 
+A list of plain auto accessors, as in the input above, is now refused as a whole (FMT-UNSUP-025):
+
+```text
+error: A.cs(3,19): unsupported syntax: a comment or directive in front of the { of an accessor list. The file was left unchanged.
+```
+
+The shape remains for a property or indexer list whose accessors have bodies, and for an event's list; both still get the blank line:
+
 ```csharp
 class C
 {
+    private int _r;
+
+    public int P3 /** d3 */ { get { return _r; } }
+}
+```
+
+gives
+
+```csharp
+class C
+{
+    private int _r;
+
     public int P3
 
     /** d3 */ {
-        get;
-        set;
+        get => _r;
     }
 }
 ```
 
-The comment keeps its place between the name and `{`. An indexer and an event with accessors get the same blank line. A `/* d3 */` comment in the same place gives `public int P3 /* d3 */` with `{` on the next line and no blank line. The method form, `int M1 /** d6 */ () => 1;`, is refused: `error: C.cs(3,12): unsupported syntax: a comment or directive in front of the ( of a parameter list. The file was left unchanged.`
+and `event Action E /** e */ { add { _h += value; } remove { _h -= value; } }` gives `event Action E`, a blank line, then `/** e */ {` with the accessors spread below. A `/* d3 */` comment in the same place gives `public int P3 /* d3 */` with `{` on the next line and no blank line. The method form, `int M1 /** d6 */ () => 1;`, is refused: `error: C.cs(3,12): unsupported syntax: a comment or directive in front of the ( of a parameter list. The file was left unchanged.`
 
-Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs`.
+Observed with `scripts/format.sh --dry-run` on the tree of the pull request that declared FMT-UNSUP-025 (thoenissen/Reihitsu#2318).
 
 ## Question
 
@@ -77,3 +97,4 @@ Why A: it is the layout a `/* */` comment in the same place gets today, and it k
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-12 | issue #2303 | #2278 |
+| 2026-12-17 | issue #2136 | #2318 |

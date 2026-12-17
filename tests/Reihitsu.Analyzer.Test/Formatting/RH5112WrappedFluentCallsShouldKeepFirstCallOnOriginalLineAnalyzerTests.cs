@@ -1860,6 +1860,32 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzerTe
         Assert.AreEqual(CodeFixResources.RH5112Title, actions[0].Title);
     }
 
+    /// <summary>
+    /// Verifies the change doc's example: a comment in front of the opening brace of the property's list of auto accessors withholds
+    /// the fix for the chain in its initializer, because the formatter refuses the property the fix formats (FMT-UNSUP-025), and
+    /// the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAChainInTheInitializerOfAPropertyWithACommentInFrontOfItsAccessorList(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  string P /* p */ { get; } = "a"
+                                      {|RH5112:.|}Trim()
+                                      .ToUpper();
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

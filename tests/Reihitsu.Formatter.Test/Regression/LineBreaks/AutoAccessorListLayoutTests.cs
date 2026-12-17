@@ -434,13 +434,13 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an auto indexer whose signature comment prevents the collapse places each accessor on its own line,
-    /// and that the comment is not crossed
+    /// Verifies that an auto indexer with a comment between its closing bracket and the opening brace of its accessor list
+    /// refuses the input, which is returned unchanged
     /// </summary>
     [TestMethod]
-    public void AutoIndexerWithSignatureCommentIsLaidOut()
+    [Requirement("FMT-UNSUP-025")]
+    public void AutoIndexerWithSignatureCommentIsUnsupported()
     {
-        // Arrange
         const string input = """
                              interface I
                              {
@@ -448,19 +448,8 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
                                  { get; set; }
                              }
                              """;
-        const string expected = """
-                                interface I
-                                {
-                                    int this[int index] // note
-                                    {
-                                        get;
-                                        set;
-                                    }
-                                }
-                                """;
 
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(AccessorListGapCommentReason, input, "// note");
     }
 
     /// <summary>

@@ -2135,17 +2135,20 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the containing namespace's closing brace behind the semicolon on the closing brace's line, behind a block
-    /// comment that does not end its line, keeps the fix: the removal does not put the brace at the start of a line, so it
-    /// stays behind the comment that follows the new semicolon, under LF and CRLF
+    /// Verifies the specification example of the containing namespace's closing brace behind the semicolon on the closing
+    /// brace's line, behind a block comment that does not end its line: the fix is kept because the removal does not put the
+    /// brace at the start of a line, and the brace, which still shares the converted declaration's line, gets a line of its
+    /// own in the column of the namespace's line while the comment stays behind the new semicolon, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
     [Requirement("SHARED-EMPTY-009")]
+    [Requirement("SHARED-FIX-007")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyContainingClosingBraceThatStaysBehindABlockCommentOnItsLineKeepsTheFix(string endOfLine)
+    public async Task VerifyContainingClosingBraceBehindABlockCommentOnItsLineKeepsTheFixAndGetsALineOfItsOwn(string endOfLine)
     {
         const string testData = """
                                 namespace N
@@ -2157,7 +2160,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         const string fixedData = """
                                  namespace N
                                  {
-                                     class A; /* note */ }
+                                     class A; /* note */
+                                 }
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
@@ -3204,6 +3208,33 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
 
         await VerifyNoCodeFixIsOffered(testData,
                                        test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of the namespace behind the class declaration converted to a semicolon declaration gets
+    /// a line of its own, in the column of the line on which the namespace starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheNamespaceBehindTheConvertedClassALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    class {|RH5412:D|} { } }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     class D;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

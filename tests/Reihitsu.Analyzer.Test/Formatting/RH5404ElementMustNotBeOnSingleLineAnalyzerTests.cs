@@ -3470,6 +3470,56 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change doc's example: a comment in front of the opening brace of a list of auto accessors withholds the fix,
+    /// because the formatter refuses the type it would format (FMT-UNSUP-025), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheOpeningBraceOfAnAccessorList(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:C|} { int P /* p */ { get; set; } }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example: the closing brace of the namespace behind the type that the fix lays out over
+    /// several lines gets a line of its own, in the column of the line on which the namespace starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheNamespaceBehindTheLaidOutTypeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    class {|RH5404:D|} { int _x; } }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     class D
+                                     {
+                                         int _x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -50,10 +50,10 @@ internal sealed class AccessorListLayout
     /// placement that follows never meets a list that is neither single-line nor laid out. An unattributed list
     /// collapses onto the line the declaration ends on, the line of the token in front of its opening brace, whether
     /// the declaration is on one line or stays over several lines, so the lines in front of that token do not count
-    /// (FMT-BREAK-024). A comment, a directive, or disabled text in the gap in front of the opening brace
-    /// (<see cref="SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia"/>) is not crossed: such a list is laid out
-    /// like every other list. The initializer of a property follows the accessor list and is laid out by other
-    /// subphases, so a multi-line initializer does not keep the list apart.
+    /// (FMT-BREAK-024). The precheck refuses an input with a comment, a directive, or disabled text in the gap in front
+    /// of the opening brace of such a list (FMT-UNSUP-025), so the collapse never meets one there. The initializer of a
+    /// property follows the accessor list and is laid out by other subphases, so a multi-line initializer does not keep
+    /// the list apart.
     /// </remarks>
     public TNode Apply<TNode>(TNode node)
         where TNode : BasePropertyDeclarationSyntax
@@ -74,8 +74,7 @@ internal sealed class AccessorListLayout
                     return node;
                 }
             }
-            else if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(SyntaxTokenNavigationUtilities.GetPreviousToken(accessorList.OpenBraceToken),
-                                                                           accessorList.OpenBraceToken) == false)
+            else
             {
                 return CollapseAutoAccessorList(node);
             }

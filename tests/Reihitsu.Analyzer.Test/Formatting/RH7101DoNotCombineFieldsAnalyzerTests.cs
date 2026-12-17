@@ -1586,6 +1586,35 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, whose rule states its own shared-line handling, gives the split fields and the members on their
+    /// line lines of their own and keeps the closing brace of the type behind the last member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheFieldsAndKeepsTheClosingBraceBehindTheLastMember(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _x; int _a, {|RH7101:_b|}; int _c; }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _x;
+                                     int _a;
+                                     int _b;
+                                     int _c; }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

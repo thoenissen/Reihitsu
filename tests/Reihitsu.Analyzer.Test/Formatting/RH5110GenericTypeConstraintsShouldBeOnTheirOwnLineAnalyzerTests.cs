@@ -3620,6 +3620,40 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the SHARED-FIX-007 example: the fix moves only the type's constraint clause, and the closing brace of the
+    /// namespace behind the type's closing brace, on a line the fix does not edit, gets a line of its own, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheNamespaceOnALineTheFixDoesNotEditALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    class D<T> {|RH5110:where|} T : class
+                                    {
+                                        T _x;
+                                    } }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     class D<T>
+                                         where T : class
+                                     {
+                                         T _x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
