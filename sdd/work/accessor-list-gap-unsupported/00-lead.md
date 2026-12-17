@@ -31,6 +31,7 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 
 | 4 | spec author 03 | RH5417 was in the withheld list shown to the maintainer; under B it is not affected (its fix formats a member with an accessor body, never refused) | Accept: RH5417 not withheld; PR must not list it | Follows from answer B itself; the listed fixes were consequences, not the answer | The answer (B) decides it; RH5417 keeps today's output | b970f1c |
 | 5 | implementer 05 | `CommentBeforeBraceBlankLineTests.RemovesBlankLineBetweenCommentAndEveryNamedBraceOrBracket` holds `int P⏎// accessor⏎⏎{⏎get;⏎}`, which FMT-UNSUP-025 refuses; the test pins the deleted guard (FC-042) | The test is wrong: the test implementer takes the accessor-list member out of that test's input (the other constructs stay); the refusal of an own-line comment in the gap is covered by the new matrix | Answer B refuses the input; FMT-BLANK-020's examples hold no such member | Answer B decides the output (refused) | (test-implementer repair) |
+| 6 | test implementer 06 | No test pins FMT-BLANK-020 for an own-line comment in front of a still-formatted (bodied/attributed) property list's `{` | No test in this run: that output (blank line above the comment) is unchanged by the run and is the registered candidate's shape (deferred entry `doc-comment-between-property-name-and-accessors.md`, sighting) | Out of the run's change; FMT-BLANK-020 stays covered by its other tests | Run does not change that output | 2bc18d8 |
 
 ## Follow-up candidates
 
@@ -49,6 +50,7 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 - Spec author follow-up done (b970f1c): FMT-UNSUP-025 narrowed to answer B; FMT-STRUCT-015 and SHARED-GETONLY-003/007 reverted; change doc Accepted, decisions 1–3 carried out. Lane check after push.
 - Test implementer done (48c7acb): tests written; new tests fail for the right reason, others pass.
 - Implementer done (55cf9ca): verdict test disputed (decision 5); everything else passes.
-- Next: fresh test implementer for decision 5 (06-test-implementer.md), then the cleaner.
+- Test implementer repair done (2bc18d8): formatter 9673/9673.
+- Next: cleaner (07-cleaner.md).
 - After the answer: one spec-author follow-up (fresh — spec author is large) carrying the answer plus decisions 1–3; then status Accepted; then the test implementer.
 - Follow-up candidate: event list with own-line or `/** */` comment in the gap gets a blank line above it — sighting for `squad/deferred/doc-comment-between-property-name-and-accessors.md` (rare, no damage, no corpus hit) → `register`; that entry's *Output today* needs correcting.
