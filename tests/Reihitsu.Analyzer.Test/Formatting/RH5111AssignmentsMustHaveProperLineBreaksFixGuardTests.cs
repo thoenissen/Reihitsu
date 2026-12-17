@@ -1087,6 +1087,31 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                             });
     }
 
+    /// <summary>
+    /// Verifies the change doc's example: a comment in front of the opening brace of the property's list of auto accessors
+    /// withholds the fix, because the fix formats the property, which the formatter refuses (FMT-UNSUP-025), while the
+    /// diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForACommentInFrontOfTheOpeningBraceOfTheAccessorList(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH5111:int V /* v */ { get; set; } =
+                                      5;|}
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

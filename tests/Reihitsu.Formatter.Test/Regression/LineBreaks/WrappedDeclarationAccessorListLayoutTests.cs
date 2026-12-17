@@ -449,42 +449,31 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Characterizes a <c>/* */</c> comment between a one-line declaration and the opening brace of its list, which the
-    /// accessor-list requirement leaves undecided: the list is laid out over several lines, as before
+    /// Verifies that a <c>/* */</c> comment between a one-line declaration and the opening brace of its list of auto accessors,
+    /// which the list would join across, refuses the input, which is returned unchanged
     /// </summary>
     [TestMethod]
-    public void ListBehindADelimitedCommentInFrontOfTheOpeningBraceIsLaidOut()
+    [Requirement("FMT-UNSUP-025")]
+    public void ListBehindADelimitedCommentInFrontOfTheOpeningBraceIsUnsupported()
     {
-        // Arrange
         const string input = """
                              class C
                              {
                                  int Q /* q */ { get; set; }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int Q /* q */
-                                    {
-                                        get;
-                                        set;
-                                    }
-                                }
-                                """;
 
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(AccessorListGapCommentReason, input, "/* q */");
     }
 
     /// <summary>
-    /// Characterizes a <c>/* */</c> comment in front of the opening brace of a list behind a declaration that stays over
-    /// several lines, which the accessor-list requirement leaves undecided: the list is laid out over several lines, as before
+    /// Verifies that a <c>/* */</c> comment in front of the opening brace of a list of auto accessors behind a declaration that
+    /// stays over several lines refuses the input, which is returned unchanged
     /// </summary>
     [TestMethod]
-    public void ListBehindADelimitedCommentInFrontOfTheOpeningBraceOfAWrappedDeclarationIsLaidOut()
+    [Requirement("FMT-UNSUP-025")]
+    public void ListBehindADelimitedCommentInFrontOfTheOpeningBraceOfAWrappedDeclarationIsUnsupported()
     {
-        // Arrange
         const string input = """
                              interface I
                              {
@@ -492,30 +481,18 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
                                           int b] /* gap */ { get; set; }
                              }
                              """;
-        const string expected = """
-                                interface I
-                                {
-                                    int this[int a, // a
-                                             int b] /* gap */
-                                    {
-                                        get;
-                                        set;
-                                    }
-                                }
-                                """;
 
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(AccessorListGapCommentReason, input, "/* gap */");
     }
 
     /// <summary>
-    /// Characterizes a directive on its own line in front of the opening brace of a list behind a declaration that stays over
-    /// several lines, which the accessor-list requirement leaves undecided: the list is laid out over several lines, as before
+    /// Verifies that a directive on its own line in front of the opening brace of a list of auto accessors behind a declaration
+    /// that stays over several lines refuses the input, which is returned unchanged
     /// </summary>
     [TestMethod]
-    public void ListBehindADirectiveInFrontOfTheOpeningBraceOfAWrappedDeclarationIsLaidOut()
+    [Requirement("FMT-UNSUP-025")]
+    public void ListBehindADirectiveInFrontOfTheOpeningBraceOfAWrappedDeclarationIsUnsupported()
     {
-        // Arrange
         const string input = """
                              interface I
                              {
@@ -530,8 +507,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
                              }
                              """;
 
-        // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(AccessorListGapCommentReason, input, "#if X");
     }
 
     /// <summary>

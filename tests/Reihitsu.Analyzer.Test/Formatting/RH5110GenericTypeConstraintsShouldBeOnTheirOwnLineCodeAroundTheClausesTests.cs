@@ -1515,6 +1515,30 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change doc's example: a comment in front of the opening brace of a list of auto accessors in the type withholds
+    /// the fix, because the formatter refuses the type the fix formats (FMT-UNSUP-025), while the diagnostic stays, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedInATypeThatHoldsACommentInFrontOfTheOpeningBraceOfAnAccessorList(string endOfLine)
+    {
+        const string source = """
+                              class C<T> {|RH5110:where|} T : class
+                              {
+                                  int P /* p */ { get; set; }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
