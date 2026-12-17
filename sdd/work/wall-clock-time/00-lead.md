@@ -32,6 +32,8 @@ None yet.
 |---|---|---|---|---|---|---|
 | 1 | Lane | Run the test implementer although the scripts have no tests today | Run it | The issue's "Done when" requires tests covering the timing line format and the opt-in path | Tooling only | — |
 | 3 | Test implementer | Opt-in log only (`REIHITSU_TIMING_LOG` unset or empty writes nothing) instead of the issue's default location outside the repository; the line format and `usage.sh` duration contract the tests pin | Accept as pinned in `01-test-implementer.md` | A default file would be written on every developer and CI run; the issue's own "Done when" calls it an opt-in path; the PR states the departure | Tooling only | 4747152 |
+| 4 | Implementer | Extra rule in `squad/README.md` (*Rules for every role*) that roles run `build.sh`/`test.sh` with `SQUAD_ROLE` and `REIHITSU_TIMING_LOG=sdd/work/<slug>/timing.log` | Accept; the log stays unstaged | Without it the `Time` section has no source; committing the log on every stage push adds churn for little gain | Tooling only | aa91db0 |
+| 5 | Implementer | Terminal colors are lost while the timing log is on (output goes through a pipe) | Accept, documented | Off by default, so ordinary use is unchanged | Tooling only | aa91db0 |
 | 2 | Lane | Where the slowest-test-classes measurement (proposal item 4) is recorded | The implementer runs it once and records the 20 slowest classes in its handover; the lead copies them into the run's note | Only the issue manager writes to the tracker, and only for follow-ups; the issue allows "a note" | Tooling only | — |
 
 ## Follow-up candidates
@@ -41,4 +43,5 @@ None yet.
 ## Worklist
 
 - Done: test implementer (4747152, 17 runs fail for the missing feature).
-- Next: implementer.
+- Done: implementer (aa91db0, handover dac31bf); slowest-classes measurement in `02-implementer.md`, copy into the run note.
+- Next: cleaner.
