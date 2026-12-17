@@ -46,6 +46,7 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 - Skeptic done (ab115f0): verdict output question — scope reading A (every property/indexer list, the draft) vs. B (only the auto-accessor lists the deleted guard served; recommended by skeptic).
 - Batch 1 answered: B.
 - Spec author follow-up done (b970f1c): FMT-UNSUP-025 narrowed to answer B; FMT-STRUCT-015 and SHARED-GETONLY-003/007 reverted; change doc Accepted, decisions 1–3 carried out. Lane check after push.
-- Next: test implementer (04-test-implementer.md).
+- Test implementer done (48c7acb): tests written; new tests fail for the right reason, others pass.
+- Next: implementer (05-implementer.md).
 - After the answer: one spec-author follow-up (fresh — spec author is large) carrying the answer plus decisions 1–3; then status Accepted; then the test implementer.
 - Follow-up candidate: event list with own-line or `/** */` comment in the gap gets a blank line above it — sighting for `squad/deferred/doc-comment-between-property-name-and-accessors.md` (rare, no damage, no corpus hit) → `register`; that entry's *Output today* needs correcting.
