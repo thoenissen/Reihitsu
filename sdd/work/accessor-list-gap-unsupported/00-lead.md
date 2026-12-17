@@ -36,10 +36,11 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 ## Follow-up candidates
 
 - Event accessor list with own-line or `/** */` comment in front of `{` gets a blank line above the comment (02-skeptic.md) — `register` (sighting in `doc-comment-between-property-name-and-accessors.md`; rare, no damage, no corpus hit). Under reading B, property lists with bodies too.
+- Cleanup: the joined-list condition (two Core predicates) is spelled out in `AccessorListLayout.Apply`, `PrecheckPhase.FindTriviaInFrontOfAccessorList`, and the RH5408 analyzer (09-auditor.md) — `register` (cleanup: a rule stated in more than one place; findings.md).
 
 ## Audited SHA
 
-(none yet)
+348758c (auditor pass, no findings; handover 1226d76)
 
 ## Open worklist / next step
 
@@ -53,6 +54,7 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 - Test implementer repair done (2bc18d8): formatter 9673/9673.
 - Cleaner done (42230f9): clean, Release 0 warnings.
 - Spec checker done (7d58e2f): consistent, no findings.
-- Next: auditor (09-auditor.md).
+- Auditor done (1226d76): pass.
+- Next: validator (10-validator.md); then note, register entries (sighting + correct *Output today* in `doc-comment-between-property-name-and-accessors.md`; new cleanup entry), delete sdd/work, trigger commit, PR. No `issue` candidates, so no issue manager.
 - After the answer: one spec-author follow-up (fresh — spec author is large) carrying the answer plus decisions 1–3; then status Accepted; then the test implementer.
 - Follow-up candidate: event list with own-line or `/** */` comment in the gap gets a blank line above it — sighting for `squad/deferred/doc-comment-between-property-name-and-accessors.md` (rare, no damage, no corpus hit) → `register`; that entry's *Output today* needs correcting.
