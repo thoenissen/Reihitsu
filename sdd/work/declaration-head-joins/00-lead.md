@@ -55,7 +55,7 @@ Both issues carry one comment under the maintainer's account with the agent foot
 | 24 | spec author (19) | Row 23's reason also joins `using R = ref⏎int;` and `typeof(ref readonly⏎int)` (main keeps two lines) | Extend row 23: joined; listed in change doc section 9 | Rare shape (non-compiling code), no damage, no corpus hit | Rare shape | c22fe53 |
 | 25 | spec author (19) | Reason text for the widened FMT-UNSUP-024 refusal outside a declaration | Keep `a comment or directive inside a declaration's type` (answered pattern of the row-22 answer, which widens that requirement) | Role recommends; changing it would also change the reason the existing cases report | Answered pattern / rare shape; named in the PR | c22fe53 |
 | 26 | auditor (23) | Finding 2 (medium, FC-046): precheck time is quadratic in the nesting depth of `ref` types (depth 1500: +2 s; depth 400: milliseconds) | Accept the cost; no code change; register entry | Only absurd, non-compiling nesting holds it (a `ref` type nested in a `ref` type is a compiler error); no damage, no corpus hit; a fix would cost a third repair round for a rare input class | No output changes; timing only on absurd input | — |
-| 27 | auditor (23) | Findings 3 and 4 (low, comment/doc only) | Audit counts as passed with comment/doc findings: cleaner fixes the code comments (`JoinedGap` summaries, CLI test summaries), spec author fixes `sdd/formatter-architecture.md` line 18; prove with `scripts/verify-text-only.sh --base 70151133 --head worktree`, no second audit | `lead.md` section 7 | Text only | pending |
+| 27 | auditor (23) | Findings 3 and 4 (low, comment/doc only) | Audit counts as passed with comment/doc findings: cleaner fixes the code comments (`JoinedGap` summaries, CLI test summaries), spec author fixes `sdd/formatter-architecture.md` line 18; prove with `scripts/verify-text-only.sh --base 70151133 --head worktree`, no second audit | `lead.md` section 7 | Text only | 07296f7, c8ea3aa (TEXT-ONLY PROOF: PASS vs 7015113) |
 
 ## Follow-up candidates
 
@@ -90,3 +90,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Spec checker 22 consistent (c70ac12). Next: auditor on the repair (23).
 - Merged origin/main 74577ea cleanly (tooling/timing changes, RH5404); build green. Next: auditor on repair (23).
 - Auditor 23 (a819b49, audited 70151133 on base 74577ea): #1 closed; #2 accepted (row 26); #3/#4 text-only (row 27). Audited SHA for publish: 70151133080fa0c7ef0b441ef6f4d223413bfb8c. Next: cleaner (24) + spec author (25) text fixes, verify-text-only, validator (26), publish.
+- Text fixes 24/25 done; proof passes. Reference SHA for the publish diff check: c8ea3aa (audited 7015113 + proven text-only fixes). Next: validator (26).
