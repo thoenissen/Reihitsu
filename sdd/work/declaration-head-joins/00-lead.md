@@ -81,3 +81,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Spec author 18 done (f63399b). Note for the run's note: the lead's repair prompts named the intended fix (the guard) — a process slip; the spec author derived the behavior independently. Waiting for test implementer 17.
 - Maintainer answered row 22: A (declare). Repair round 2 is redirected: spec author (19) widens FMT-UNSUP-024 and rewrites f63399b's FMT-BREAK-066/FMT-INDENT-034/change-doc text; test implementer turns the regression tests into refusal tests; implementer widens the precheck, no guard on the `ref`-type gap.
 - Spec author 19 done (c22fe53). Waiting for the resumed test implementer (17) to switch its tests to refusal; then implementer (20).
+- Test implementer 17 refusal pass done (0bcc701); a test-file deletion landed in spec commit c22fe53 via the shared index (content correct, attribution only). Next: implementer (20).
