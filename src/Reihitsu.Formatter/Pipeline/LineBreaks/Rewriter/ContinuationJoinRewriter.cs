@@ -42,11 +42,10 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// pattern, or an initializer that was written over several lines is decided as written, a line break in a gap this rewriter
 /// joins included (FMT-BREAK-022, FMT-BREAK-056), and before the list, property-layout, binary-operator, and chain rewriters
 /// and the conditional rewriter's second run, so they decide on the joined lines. No gap it joins holds a comment, a
-/// directive, or disabled text: the precheck refuses an input that holds one in these gaps (FMT-UNSUP-011, FMT-UNSUP-017,
-/// FMT-UNSUP-024), except in front of a statement's <c>;</c>, where it refuses only a comment, and inside a <c>ref</c> or
-/// <c>scoped</c> type whose declaration lies outside the root (FMT-UNSUP-003); there the join is refused across a directive,
-/// disabled text, or a comment (FMT-BREAK-001, FMT-BREAK-051), and the token behind the gap keeps its line. A gap is joined
-/// only when the root holds both of its tokens. A join writes the minimal separator
+/// directive, or disabled text, except the gap in front of a statement's <c>;</c>: the precheck refuses an input that holds
+/// one in the other gaps (FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-024); in front of a statement's <c>;</c> it refuses only a
+/// comment, so that join is refused across a directive or disabled text (FMT-BREAK-001, FMT-BREAK-051), and the <c>;</c>
+/// keeps its line below it. A gap is joined only when the root holds both of its tokens. A join writes the minimal separator
 /// (<see cref="LineBreakTriviaUtilities.CreateJoinSeparator"/>). A gap whose token in front lies outside the root is not
 /// joined.
 /// </para>
@@ -90,10 +89,8 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     /// FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067). The token behind the gap belongs to the node this rewriter visits, whose
     /// parents are intact, so FMT-BREAK-022's case-label condition is read from them and, at the formatting root, from the
     /// root's facts. The gap in front of a statement's <c>;</c> is not joined across a directive or disabled text, which the
-    /// precheck leaves supported there (FMT-BREAK-051). The gaps inside a <c>ref</c> or <c>scoped</c> type are refused by the
-    /// precheck only through the declaration that owns the type (FMT-UNSUP-024), which a root inside the type does not hold
-    /// (FMT-UNSUP-003), so they are not joined across a comment, a directive, or disabled text either. The gaps in front of a parameter list's opening delimiter are joined by the parameter-list layout
-    /// (FMT-BREAK-011, FMT-BREAK-045), not here
+    /// precheck leaves supported there (FMT-BREAK-051). The gaps in front of a parameter list's opening delimiter are joined by
+    /// the parameter-list layout (FMT-BREAK-011, FMT-BREAK-045), not here
     /// </summary>
     /// <param name="gap">The gap</param>
     /// <param name="previousToken">The token in front of the gap</param>
@@ -132,9 +129,9 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
                    or JoinedGap.TypeDeclarationKeyword
                    or JoinedGap.NamespaceKeyword
                    or JoinedGap.UsingDeclarationKeyword
+                   or JoinedGap.RefTypeKeyword
                    or JoinedGap.PatternDesignation => true,
-                   JoinedGap.StatementSemicolon
-                   or JoinedGap.RefTypeKeyword => LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false,
+                   JoinedGap.StatementSemicolon => LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false,
                    _ => false
                };
     }
