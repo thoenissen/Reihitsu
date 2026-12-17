@@ -21,8 +21,8 @@
 # .claude/agents/README.md assigns to the roles: large (opus), medium (sonnet), small (haiku); a model of no
 # known tier is reported as "other".
 #
-# A "prompt" is one instruction the agent received: a spawn has one, and each SendMessage continuation adds
-# one, so a row with several prompts was resumed. The JSON output breaks every row down per prompt.
+# A row's prompts, its per-prompt JSON rows, and its duration spans are grouped by the transcript's prompt ids, as
+# prompted_responses below assigns them; scripts/README.md ("Prompts") holds the one definition of a prompt.
 #
 # A response's context is its whole prompt: input + cache read + cache write. Every spawn carries the context of its
 # first and of its latest response, over all its prompts and tiers, and the growth between them, which the lead's
@@ -32,9 +32,8 @@
 # Every spawn also carries its duration: the sum, over its prompts, of the span from each prompt's first to its last
 # response, over all tiers, so the waits between a continued spawn's prompts (the maintainer's answer, other roles) are
 # not counted. The spans are summed in exact milliseconds and the sum is floored to whole seconds once. The Markdown
-# table shows it as H:MM:SS in a "Duration" column, repeated on each tier row of a spawn. The duration has known limits:
-# two continuations within one lead prompt share a prompt id and form one span, a message sent to a running agent leaves
-# the gap around it uncounted, and the lead's duration includes foreground subagents; scripts/README.md describes them.
+# table shows it as H:MM:SS in a "Duration" column, repeated on each tier row of a spawn. Its limits follow from the
+# definition of a prompt; scripts/README.md ("Duration") describes them.
 #
 # Cache writes are recorded by lifetime: the Markdown table shows the whole cache write and its 5-minute and 1-hour
 # parts in the columns "Cache write", "Cache write 5m", and "Cache write 1h", per spawn, per tier, and in the total.
@@ -119,8 +118,8 @@ responses_def='
     | map({ timestamp: (map(.timestamp) | min), model: .[0].message.model, effort: (map(.effort // empty) | first), usage: (map(.message.usage) | max_by(.output_tokens)) });'
 
 # The responses of one transcript, each with the prompt it belongs to, the one assignment every per-prompt filter below
-# uses. A spawn is its first prompt; every later prompt is a continuation (SendMessage) that writes to the same
-# transcript. A response belongs to the latest prompt that started before it, and to "-" when none did.
+# uses: a prompt is the user lines that share one promptId, starting at the earliest of them, and a response belongs to
+# the latest prompt that started at or before it, and to "-" when none did (scripts/README.md, "Prompts").
 prompts_def="$responses_def"'
   def prompted_responses:
     ([ .[] | select(.type == "user" and .promptId != null) ] | group_by(.promptId) | map({ prompt_id: .[0].promptId, start: (map(.timestamp) | min) }) | sort_by(.start)) as $prompts
