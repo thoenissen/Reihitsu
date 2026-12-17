@@ -77,5 +77,6 @@ None (no comments on either issue).
 - Implementer 23 (6d52f34f): row 13 + finding #3 done; analyzer 16615/16615.
 - Cleaner 24 clean (06512f89); spec checker 25 consistent (d71b1521).
 - Auditor 26 (00570d7c) on 834d38b2: pass both. Audited SHA: 834d38b2 (tree after 00570d7c identical except sdd/work).
-- Next: validator 27, then publish. PR Review notes: rare-shape rows 1-3, 6-8, 10, 13 as Before/After.
+- Validator 27 (cf933169) on bd53e539: pass (analyzer 16615, formatter 9603, core 1007, cli 495+1 skipped, arch 302, tooling 365, playground 175; line-count 18/18).
+- Next: issue manager 28 (extend #1394), note, delete sdd/work, trigger, PR. PR Review notes: rare-shape rows 1-3, 6-8, 10, 13 as Before/After.
 
