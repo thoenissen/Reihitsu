@@ -51,4 +51,4 @@ None yet.
 - Done: cleaner (f724b36, clean).
 - Done: spec checker (3faf5bb, consistent).
 - Done: audit 1 (7e7a962, block, 4 findings). Audited base 5281c52.
-- Repair round 1: test implementer done (4cad1b6, 5 tests fail as intended); (findings 1, 2, 3, 4 per decision 7, cleanup per decision 8) → implementer → cleaner → spec checker → auditor (repair only) → validator.
+- Repair round 1: test implementer done (4cad1b6); implementer done (b99f6cd, tests pass); next cleaner → (findings 1, 2, 3, 4 per decision 7, cleanup per decision 8) → implementer → cleaner → spec checker → auditor (repair only) → validator.
