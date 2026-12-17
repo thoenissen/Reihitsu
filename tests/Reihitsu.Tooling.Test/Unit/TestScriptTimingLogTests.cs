@@ -1,0 +1,425 @@
+using System.IO;
+using System.Threading.Tasks;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Tooling.Test.Helpers;
+
+namespace Reihitsu.Tooling.Test.Unit;
+
+/// <summary>
+/// Tests for the timing log of <c>scripts/test.sh</c>: one line per test project it runs, appended to the file the
+/// <c>REIHITSU_TIMING_LOG</c> variable names, and nothing written anywhere without that variable
+/// </summary>
+[TestClass]
+public sealed class TestScriptTimingLogTests
+{
+    #region Constants
+
+    /// <summary>
+    /// The script under test
+    /// </summary>
+    private const string Script = "test.sh";
+
+    #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// The test projects of the default run, in the order the script runs them
+    /// </summary>
+    private static readonly string[] _defaultRunProjects = [
+                                                               "Reihitsu.Analyzer.Test",
+                                                               "Reihitsu.Formatter.Test",
+                                                               "Reihitsu.Core.Test",
+                                                               "Reihitsu.Cli.Test",
+                                                               "Reihitsu.ArchitectureTests",
+                                                               "Reihitsu.Tooling.Test",
+                                                               "Reihitsu.Playground.Test"
+                                                           ];
+
+    #endregion // Fields
+
+    #region Properties
+
+    /// <summary>
+    /// Test context for the current test
+    /// </summary>
+    public TestContext TestContext { get; set; }
+
+    #endregion // Properties
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies that a run without the log variable, or with it empty, writes no file into the working directory or the
+    /// home directory, and still passes the test result on
+    /// </summary>
+    /// <param name="logVariable">Value of the log variable; <see langword="null"/> leaves it unset</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    public async Task RunWithoutTheLogVariableWritesNoFile(string logVariable)
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+            fixture.Environment[TimingLogFixture.LogVariable] = logVariable;
+            fixture.Environment[TimingLogFixture.RoleVariable] = "implementer";
+
+            // Act
+            var (exitCode, output, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+            Assert.Contains(TimingLogFixture.PassedSummary, output);
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.WorkingDirectory));
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.HomeDirectory));
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.LogDirectory));
+        }
+    }
+
+    /// <summary>
+    /// Verifies the line of a passing whole-project run: every field in its fixed order, the counts from the test summary,
+    /// and an empty role outside a squad run; the test output still reaches the caller
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task WholeProjectRunAppendsOneLineWithTheSummaryCounts()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+
+            var before = DateTimeOffset.UtcNow;
+
+            // Act
+            var (exitCode, output, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            var after = DateTimeOffset.UtcNow;
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+            Assert.Contains(TimingLogFixture.PassedSummary, output);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+
+            var line = lines[0];
+
+            line.AssertTiming(before, after);
+            Assert.AreEqual("test.sh", line.Values["script"]);
+            Assert.AreEqual("Reihitsu.Tooling.Test", line.Values["project"]);
+            Assert.AreEqual("Release", line.Values["configuration"]);
+            Assert.AreEqual("full", line.Values["scope"]);
+            Assert.AreEqual("success", line.Values["result"]);
+            Assert.AreEqual("7", line.Values["passed"]);
+            Assert.AreEqual("0", line.Values["failed"]);
+            Assert.AreEqual("0", line.Values["skipped"]);
+            Assert.AreEqual(string.Empty, line.Values["role"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a run with <c>--filter</c> is recorded as focused
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task FilteredRunIsRecordedAsFocused()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+
+            // Act
+            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling", "--filter", "FullyQualifiedName~Sample Name"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+            Assert.AreEqual("focused", lines[0].Values["scope"]);
+            Assert.AreEqual("Reihitsu.Tooling.Test", lines[0].Values["project"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the line names the Debug configuration when the run asks for it
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task DebugRunIsRecordedWithItsConfiguration()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+
+            // Act
+            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, ["--project", "core", "--configuration", "Debug"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+            Assert.AreEqual("Debug", lines[0].Values["configuration"]);
+            Assert.AreEqual("Reihitsu.Core.Test", lines[0].Values["project"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the line names the calling role from the role variable
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task RunInsideASquadRunRecordsTheRole()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+            fixture.Environment[TimingLogFixture.RoleVariable] = "validator";
+
+            // Act
+            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+            Assert.AreEqual("validator", lines[0].Values["role"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a run with failing tests is recorded as a failure with its counts, and that the script still exits
+    /// with the test run's exit code
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task FailingRunIsRecordedWithItsCountsAndKeepsItsExitCode()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult(TimingLogFixture.FailedSummary, 1);
+
+            var before = DateTimeOffset.UtcNow;
+
+            // Act
+            var (exitCode, output, _) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            var after = DateTimeOffset.UtcNow;
+
+            // Assert
+            Assert.AreEqual(1, exitCode);
+            Assert.Contains(TimingLogFixture.FailedSummary, output);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+
+            var line = lines[0];
+
+            line.AssertTiming(before, after);
+            Assert.AreEqual("failure", line.Values["result"]);
+            Assert.AreEqual("15", line.Values["passed"]);
+            Assert.AreEqual("2", line.Values["failed"]);
+            Assert.AreEqual("3", line.Values["skipped"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a run that ends without a test summary, such as a test project that does not compile, is recorded as
+    /// a failure with unknown counts
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task RunWithoutASummaryIsRecordedWithUnknownCounts()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult("error CS1002: ; expected", 1);
+
+            // Act
+            var (exitCode, _, _) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(1, exitCode);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+            Assert.AreEqual("failure", lines[0].Values["result"]);
+            Assert.AreEqual("-", lines[0].Values["passed"]);
+            Assert.AreEqual("-", lines[0].Values["failed"]);
+            Assert.AreEqual("-", lines[0].Values["skipped"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the default run writes one line per test project, in the order it runs them
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task DefaultRunAppendsOneLinePerTestProject()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+
+            // Act
+            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, [], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.AreSequenceEqual(_defaultRunProjects, lines.Select(line => line.Values["project"]).ToArray());
+            Assert.IsTrue(lines.All(line => line.Values["scope"] == "full" && line.Values["result"] == "success"));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the log is appended to: a line already in the file stays unchanged in front of the new one
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task RunAppendsToAnExistingLog()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+            var existing = "start=2026-01-01T00:00:00Z\tseconds=5\tscript=build.sh\tproject=Reihitsu.sln\tconfiguration=Release\tscope=-\tresult=success\tpassed=-\tfailed=-\tskipped=-\trole=\n";
+
+            await File.WriteAllTextAsync(log, existing, TestContext.CancellationToken);
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+
+            // Act
+            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+
+            var content = await File.ReadAllTextAsync(log, TestContext.CancellationToken);
+
+            Assert.StartsWith(existing, content);
+
+            var lines = TimingLogLine.ParseAll(content);
+
+            Assert.HasCount(2, lines);
+            Assert.AreEqual("test.sh", lines[1].Values["script"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a relative log path is resolved against the caller's working directory
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task RelativeLogPathIsResolvedAgainstTheWorkingDirectory()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            fixture.Environment[TimingLogFixture.LogVariable] = "timing.log";
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+
+            // Act
+            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+
+            var lines = await TimingLogLine.ReadAllAsync(Path.Combine(fixture.WorkingDirectory, "timing.log"), TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the duration covers the time the test run took
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task DurationCoversTheTestRun()
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
+            fixture.Environment["FAKE_DOTNET_SLEEP"] = "2";
+
+            var before = DateTimeOffset.UtcNow;
+
+            // Act
+            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            var after = DateTimeOffset.UtcNow;
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+            lines[0].AssertTiming(before, after);
+            Assert.IsGreaterThanOrEqualTo(2, int.Parse(lines[0].Values["seconds"], System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    #endregion // Methods
+}
