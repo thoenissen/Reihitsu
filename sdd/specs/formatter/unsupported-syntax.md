@@ -2411,7 +2411,7 @@ class D
 
 The location is the span of `#region Setup`, which starts in line 3, column 1.
 
-### FMT-UNSUP-024 — Comments and directives inside a declaration's type are unsupported
+### FMT-UNSUP-024 — Comments and directives inside a declaration's type or a `ref` type are unsupported
 
 An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between two tokens of one of these types: in the trailing trivia of a token of the type other than its last token, or in the leading trivia of a token of the type other than its first token. The types — called a declaration's type in this requirement — are:
 
@@ -2419,21 +2419,22 @@ An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, i
 - the type of a parameter, of every parameter list — of a method, a constructor, a finalizer, an operator, a conversion operator, a delegate, a local function, an indexer, an anonymous method, a lambda, a type with a primary constructor, a union, and an extension block;
 - the explicit return type of a parenthesized lambda;
 - the type of a conversion operator, which stands behind its `operator` keyword;
-- the name of the explicit interface specifier of a method, a property, an indexer, an event, an operator, or a conversion operator, in front of the `.` that ends it.
+- the name of the explicit interface specifier of a method, a property, an indexer, an event, an operator, or a conversion operator, in front of the `.` that ends it;
+- a `ref` or `scoped` type wherever it stands, also where it is none of the types above and no part of one: a type argument, the type of a `typeof`, a `default`, a `sizeof`, a cast, an `as`, or a `stackalloc`, the type of a using alias, a base type, a constraint's type, and the type of a `catch` declaration without a name. Only code the compiler rejects holds a `ref` type there (CS1073, CS9130), but the parser gives it no syntax error, so the formatter formats it (FMT-PIPE-005 leaves only code with syntax errors untouched).
 
 The type is the whole type node, with every type nested in it: a generic name with its type argument list, a qualified or alias-qualified name, an array type with its rank specifiers, a nullable type, a pointer type, a tuple type with its elements and their names, a function-pointer type, and a `ref` or `scoped` type. The conditions, each with both sides:
 
 - **Between two tokens of the type.** In front of the type's first token and behind its last token is not this requirement's: a comment above the declaration or in front of its first token is supported (`/* c */ List<int> P { get; set; }`, `void N(/* c */ List<int> a)`), the gap behind a modifier is FMT-UNSUP-017's (`public /* c */ List<int> P`), and so are the gap between a declaration's type and its name (`List<int> /* c */ P`), the gap in front of the `(` behind a lambda's return type or a conversion operator's type (`List<int> /* c */ () => null`), and the gaps next to the `.` that ends an explicit interface specifier (`I<int> /* c */ .M()`). The gap between a parameter's type and its name is no gap inside the type, and no requirement of this spec refuses it (`void M(List<int> /* c */ a)`).
-- **These types only.** A type that is none of these is not this requirement's, also where it stands inside a declaration: a type inside an expression — of an object creation (`new List<int /* c */>()`), a cast, a `typeof`, a `default`, a `sizeof`, a `stackalloc`, a type test with `is` or `as`, or a type argument list of an invocation or a member access —, the type of a type pattern or of a recursive pattern (`o is List<int /* c */> { Count: 1 }`), the type of a `catch` declaration without a name, a base type, a constraint's type, and the type of a using alias. A lambda is an expression, but its parameters and its return type are this requirement's wherever the lambda stands, as the parameters of an anonymous method are. A type nested in one of these types is part of it: `List<List<int /* c */>> P` is refused, and so is a type argument of a function-pointer parameter inside a parameter's type.
+- **These types only.** A type that is none of these is not this requirement's, also where it stands inside a declaration, unless it is a `ref` or `scoped` type or part of one: a type inside an expression — of an object creation (`new List<int /* c */>()`), a cast, a `typeof`, a `default`, a `sizeof`, a `stackalloc`, a type test with `is` or `as`, or a type argument list of an invocation or a member access —, the type of a type pattern or of a recursive pattern (`o is List<int /* c */> { Count: 1 }`), the type of a `catch` declaration without a name, a base type, a constraint's type, and the type of a using alias. A `ref` type in one of these places is this requirement's, nested types included, and nothing around it is: `typeof(ref // c⏎int)` and `typeof(ref List<int /* c */>)` are refused, `typeof(List<int /* c */>)` and `typeof(/* c */ ref int)` are not. A lambda is an expression, but its parameters and its return type are this requirement's wherever the lambda stands, as the parameters of an anonymous method are. A type nested in one of these types is part of it: `List<List<int /* c */>> P` is refused, and so is a type argument of a function-pointer parameter inside a parameter's type.
 - **On any line.** Whether the trivia holds a line break does not matter: `List<int /* c */> P` on one line is refused like `List<int // c⏎> P`.
 
-A node-level input holds the shape only when it holds the node the type belongs to — the declaration, the parameter, the lambda, the conversion operator, or the member whose explicit interface specifier it is —; an input that holds only the type, or a part of it, does not (FMT-UNSUP-003).
+A node-level input holds the shape only when it holds the node the type belongs to — the declaration, the parameter, the lambda, the conversion operator, or the member whose explicit interface specifier it is —; an input that holds only the type, or a part of it, does not (FMT-UNSUP-003). A `ref` or `scoped` type is the node its shape belongs to: an input that holds it holds the shape wherever it stands, also as a declaration's type or a part of one, and an input that holds only a part of it does not (`int` of `ref // c⏎int` alone).
 
 Where another requirement of this spec other than FMT-UNSUP-023 refuses the same comment, directive, or disabled text, both shapes start at it, and FMT-UNSUP-001's first shape in the text does not decide; the reason and the location are then the other requirement's. They meet, for example, in a variable declaration's type, where FMT-UNSUP-004 refuses every comment (`List<int /* c */> l = null;`) and FMT-UNSUP-010 every directive and disabled text of a field declaration with several declarators; between a type argument or a tuple element and a comma on a later line, which FMT-UNSUP-009 refuses (`(int a // c⏎, int b) M()`, `void M(Dictionary<int // c⏎, int> a)`); next to the `.` or `::` of a qualified name, also inside an explicit interface specifier, and in front of an array rank specifier, which FMT-UNSUP-017 refuses (`System. /* c */ String P`, `int /* c */ [] P`); and behind the modifier of a function-pointer parameter inside the type, which FMT-UNSUP-017 refuses as the gap behind a modifier (`delegate*<ref // c⏎int, void> Pointer => null;`). FMT-UNSUP-023 is listed after every other shape, so a region directive between two tokens of one of these types gives this requirement's reason and location, not FMT-UNSUP-023's.
 
 The reason the formatter gives for this shape is `a comment or directive inside a declaration's type`, and its location is the span of the first comment, directive, or disabled text in that place.
 
-Why: The maintainer declared a comment inside a declaration's type unsupported together with the gap between the type and the name (FMT-UNSUP-017): the type is part of the declaration's head, which the formatter puts on one line (FMT-BREAK-056), and a comment inside it keeps a line break there, behind which the rest of the type stands on a continuation line (FMT-INDENT-034) or aligned to a list (FMT-INDENT-015) and the name stays below its type. Asked how far the types reach, the maintainer added a parameter's type, a lambda's return type, a conversion operator's type, and the name of an explicit interface specifier, because a comment there cannot be formatted sensibly either, and kept a type inside an expression formatted. Such a comment is no place for a comment: one that explains the type belongs above the declaration or behind its line, and inside a type argument list or a tuple type RH5046 reports it. Directives and disabled text are part of the shape, as in the gap behind a declaration's type: a type that differs between builds is written as a conditional group around the whole declaration. Unlike the gaps of FMT-UNSUP-017, this shape lets no special case of a phase go: the guards that keep a comment's line inside a type argument list or a tuple type serve the same lists in every other type, and stay. The maintainer chose to declare it all the same.
+Why: The maintainer declared a comment inside a declaration's type unsupported together with the gap between the type and the name (FMT-UNSUP-017): the type is part of the declaration's head, which the formatter puts on one line (FMT-BREAK-056), and a comment inside it keeps a line break there, behind which the rest of the type stands on a continuation line (FMT-INDENT-034) or aligned to a list (FMT-INDENT-015) and the name stays below its type. Asked how far the types reach, the maintainer added a parameter's type, a lambda's return type, a conversion operator's type, and the name of an explicit interface specifier, because a comment there cannot be formatted sensibly either, and kept a type inside an expression formatted. Such a comment is no place for a comment: one that explains the type belongs above the declaration or behind its line, and inside a type argument list or a tuple type RH5046 reports it. Directives and disabled text are part of the shape, as in the gap behind a declaration's type: a type that differs between builds is written as a conditional group around the whole declaration. Unlike the gaps of FMT-UNSUP-017, this shape lets no special case of a phase go: the guards that keep a comment's line inside a type argument list or a tuple type serve the same lists in every other type, and stay. The maintainer chose to declare it all the same. A `ref` or `scoped` type outside these types was added later, when the line-break phase began to join the gaps inside it (FMT-BREAK-066): asked whether a comment or directive inside a `ref` type outside a declaration is declared unsupported, the maintainer chose to widen this requirement to every `ref` type, so the join needs no refusal of its own there. Only code the compiler rejects holds such a type.
 
 Example — a comment, a directive, or disabled text between two tokens of a declaration's type is refused, in a property's type argument list and tuple type, behind a comma in a method's tuple return type, and in a declaration pattern's type argument list, where a conditional group stands:
 
@@ -2503,6 +2504,34 @@ class C : List<int /* c1 */>
     }
 }
 ```
+
+Example — a comment, a directive, or disabled text inside a `ref` type that is no declaration's type, in code the compiler rejects, is refused alike: in a using alias, in a `typeof`, on one line, and in a type argument:
+
+```csharp
+using R = ref // c1
+    int;
+
+class C
+{
+    void M()
+    {
+        var a = typeof(ref readonly
+#if X
+            bogus
+#endif
+            int);
+        var b = typeof(ref /* c2 */ int);
+        N<ref // c3
+            int>();
+    }
+
+    void N<T>()
+    {
+    }
+}
+```
+
+The location is the span of `// c1`, which starts in line 1, column 15.
 
 ### FMT-UNSUP-025 — Comments and directives in front of an accessor list's opening brace are unsupported
 
