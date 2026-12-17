@@ -121,9 +121,12 @@ public sealed class BuildScriptTimingLogTests
     /// <summary>
     /// Verifies that a failed build is recorded as a failure and that the script still exits with the build's exit code
     /// </summary>
+    /// <param name="dotnetExitCode">Exit code of the build</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task FailedBuildIsRecordedAndKeepsItsExitCode()
+    [DataRow(1)]
+    [DataRow(3)]
+    public async Task FailedBuildIsRecordedAndKeepsItsExitCode(int dotnetExitCode)
     {
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
@@ -132,7 +135,7 @@ public sealed class BuildScriptTimingLogTests
         {
             var log = fixture.EnableLog();
 
-            fixture.SetDotnetResult("error CS1002: ; expected", 1);
+            fixture.SetDotnetResult("error CS1002: ; expected", dotnetExitCode);
 
             var before = DateTimeOffset.UtcNow;
 
@@ -142,7 +145,7 @@ public sealed class BuildScriptTimingLogTests
             var after = DateTimeOffset.UtcNow;
 
             // Assert
-            Assert.AreEqual(1, exitCode);
+            Assert.AreEqual(dotnetExitCode, exitCode);
 
             var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
 
@@ -150,6 +153,40 @@ public sealed class BuildScriptTimingLogTests
 
             lines[0].AssertTiming(before, after);
             Assert.AreEqual("failure", lines[0].Values["result"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a log that cannot be appended to is reported on standard error, creates no file, and leaves the
+    /// script's exit code the build's, for a successful and for a failed build
+    /// </summary>
+    /// <param name="output">Output of the build</param>
+    /// <param name="dotnetExitCode">Exit code of the build</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow(BuildOutput, 0)]
+    [DataRow("error CS1002: ; expected", 3)]
+    public async Task UnwritableLogIsReportedAndKeepsTheExitCode(string output, int dotnetExitCode)
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableUnwritableLog();
+
+            fixture.SetDotnetResult(output, dotnetExitCode);
+
+            // Act
+            var (exitCode, standardOutput, error) = await fixture.RunAsync(bash, Script, [], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(dotnetExitCode, exitCode, error);
+            Assert.Contains(output, standardOutput);
+            Assert.Contains(log, error);
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.LogDirectory));
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.WorkingDirectory));
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.HomeDirectory));
         }
     }
 

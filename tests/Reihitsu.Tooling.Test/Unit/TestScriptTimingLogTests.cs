@@ -224,9 +224,12 @@ public sealed class TestScriptTimingLogTests
     /// Verifies that a run with failing tests is recorded as a failure with its counts, and that the script still exits
     /// with the test run's exit code
     /// </summary>
+    /// <param name="dotnetExitCode">Exit code of the test run</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task FailingRunIsRecordedWithItsCountsAndKeepsItsExitCode()
+    [DataRow(1)]
+    [DataRow(3)]
+    public async Task FailingRunIsRecordedWithItsCountsAndKeepsItsExitCode(int dotnetExitCode)
     {
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
@@ -235,7 +238,7 @@ public sealed class TestScriptTimingLogTests
         {
             var log = fixture.EnableLog();
 
-            fixture.SetDotnetResult(TimingLogFixture.FailedSummary, 1);
+            fixture.SetDotnetResult(TimingLogFixture.FailedSummary, dotnetExitCode);
 
             var before = DateTimeOffset.UtcNow;
 
@@ -245,7 +248,7 @@ public sealed class TestScriptTimingLogTests
             var after = DateTimeOffset.UtcNow;
 
             // Assert
-            Assert.AreEqual(1, exitCode);
+            Assert.AreEqual(dotnetExitCode, exitCode);
             Assert.Contains(TimingLogFixture.FailedSummary, output);
 
             var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
@@ -263,12 +266,12 @@ public sealed class TestScriptTimingLogTests
     }
 
     /// <summary>
-    /// Verifies that a run that ends without a test summary, such as a test project that does not compile, is recorded as
-    /// a failure with unknown counts
+    /// Verifies that a run whose every test ended skipped or inconclusive is recorded with the counts of its
+    /// <c>Skipped!</c> summary line, not as a run without a summary
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task RunWithoutASummaryIsRecordedWithUnknownCounts()
+    public async Task SkippedRunIsRecordedWithItsSummaryCounts()
     {
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
@@ -277,13 +280,58 @@ public sealed class TestScriptTimingLogTests
         {
             var log = fixture.EnableLog();
 
-            fixture.SetDotnetResult("error CS1002: ; expected", 1);
+            fixture.SetDotnetResult(TimingLogFixture.SkippedSummary, 0);
+
+            var before = DateTimeOffset.UtcNow;
+
+            // Act
+            var (exitCode, output, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling", "--filter", "FullyQualifiedName~UsageScriptDurationTests"], TestContext.CancellationToken);
+
+            var after = DateTimeOffset.UtcNow;
+
+            // Assert
+            Assert.AreEqual(0, exitCode, error);
+            Assert.Contains(TimingLogFixture.SkippedSummary, output);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+
+            var line = lines[0];
+
+            line.AssertTiming(before, after);
+            Assert.AreEqual("success", line.Values["result"]);
+            Assert.AreEqual("0", line.Values["passed"]);
+            Assert.AreEqual("0", line.Values["failed"]);
+            Assert.AreEqual("2", line.Values["skipped"]);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a run that ends without a test summary, such as a test project that does not compile, is recorded as
+    /// a failure with unknown counts, and that the script still exits with the test run's exit code
+    /// </summary>
+    /// <param name="dotnetExitCode">Exit code of the test run</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow(1)]
+    [DataRow(3)]
+    public async Task RunWithoutASummaryIsRecordedWithUnknownCounts(int dotnetExitCode)
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+
+            fixture.SetDotnetResult("error CS1002: ; expected", dotnetExitCode);
 
             // Act
             var (exitCode, _, _) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
 
             // Assert
-            Assert.AreEqual(1, exitCode);
+            Assert.AreEqual(dotnetExitCode, exitCode);
 
             var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
 
@@ -383,6 +431,40 @@ public sealed class TestScriptTimingLogTests
             var lines = await TimingLogLine.ReadAllAsync(Path.Combine(fixture.WorkingDirectory, "timing.log"), TestContext.CancellationToken);
 
             Assert.HasCount(1, lines);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a log that cannot be appended to is reported on standard error, creates no file, and leaves the
+    /// script's exit code the test run's, for a passing and for a failing run
+    /// </summary>
+    /// <param name="summary">Summary line the test run prints</param>
+    /// <param name="dotnetExitCode">Exit code of the test run</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow(TimingLogFixture.PassedSummary, 0)]
+    [DataRow(TimingLogFixture.FailedSummary, 3)]
+    public async Task UnwritableLogIsReportedAndKeepsTheExitCode(string summary, int dotnetExitCode)
+    {
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableUnwritableLog();
+
+            fixture.SetDotnetResult(summary, dotnetExitCode);
+
+            // Act
+            var (exitCode, output, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling"], TestContext.CancellationToken);
+
+            // Assert
+            Assert.AreEqual(dotnetExitCode, exitCode, error);
+            Assert.Contains(summary, output);
+            Assert.Contains(log, error);
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.LogDirectory));
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.WorkingDirectory));
+            Assert.IsEmpty(TimingLogFixture.ListFiles(fixture.HomeDirectory));
         }
     }
 

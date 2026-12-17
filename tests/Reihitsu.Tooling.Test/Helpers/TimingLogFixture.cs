@@ -33,6 +33,12 @@ internal sealed class TimingLogFixture : IDisposable
     internal const string FailedSummary = "Failed!  - Failed:     2, Passed:    15, Skipped:     3, Total:    20, Duration: 1 s - Reihitsu.Tooling.Test.dll (net11.0)";
 
     /// <summary>
+    /// The summary line <c>dotnet test</c> prints at minimal verbosity for a test project whose every run test ended
+    /// skipped or inconclusive, verbatim from a real run: one space in front of the dash
+    /// </summary>
+    internal const string SkippedSummary = "Skipped! - Failed:     0, Passed:     0, Skipped:     2, Total:     2, Duration: 61 ms - Reihitsu.Tooling.Test.dll (net11.0)";
+
+    /// <summary>
     /// The stand-in <c>dotnet</c>: it reports a .NET 11 SDK, and for every other command optionally sleeps, prints the
     /// text of <c>FAKE_DOTNET_OUTPUT</c>, and exits with <c>FAKE_DOTNET_EXIT</c>
     /// </summary>
@@ -147,6 +153,19 @@ internal sealed class TimingLogFixture : IDisposable
     internal string EnableLog()
     {
         var path = System.IO.Path.Combine(LogDirectory, "timing.log");
+
+        Environment[LogVariable] = path;
+
+        return path;
+    }
+
+    /// <summary>
+    /// Points the timing log at a file in a directory that does not exist, so no line can be appended
+    /// </summary>
+    /// <returns>The full path of the timing log</returns>
+    internal string EnableUnwritableLog()
+    {
+        var path = System.IO.Path.Combine(LogDirectory, "missing", "timing.log");
 
         Environment[LogVariable] = path;
 

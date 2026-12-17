@@ -42,27 +42,6 @@ internal static class RepositoryScriptRunner
     }
 
     /// <summary>
-    /// Finds the repository root from the test output directory
-    /// </summary>
-    /// <returns>Absolute repository-root path</returns>
-    internal static string FindRepositoryRoot()
-    {
-        var current = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (current != null)
-        {
-            if (File.Exists(Path.Combine(current.FullName, "Reihitsu.sln")))
-            {
-                return current.FullName;
-            }
-
-            current = current.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Reihitsu repository root.");
-    }
-
-    /// <summary>
     /// Returns the Bash executable, or ends the test as inconclusive where none is available
     /// </summary>
     /// <returns>The full path of Bash</returns>
@@ -98,7 +77,7 @@ internal static class RepositoryScriptRunner
                             UseShellExecute = false
                         };
 
-        startInfo.ArgumentList.Add(Path.Combine(FindRepositoryRoot(), "scripts", scriptName));
+        startInfo.ArgumentList.Add(Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", scriptName));
 
         foreach (var argument in arguments)
         {
