@@ -45,4 +45,5 @@ None yet.
 
 - Done: spec author (d1d20dc), verdict change doc written, no output questions, no follow-ups.
 - Done: skeptic (6df5ea3), verdict proceed after amendment; no output questions; refuse options none.
-- Next: spec author amendment (fresh agent), then test implementer.
+- Done: spec author amendment (2761d93), change doc Accepted; no output questions.
+- Next: test implementer (no output questions open, so no batch stop).
