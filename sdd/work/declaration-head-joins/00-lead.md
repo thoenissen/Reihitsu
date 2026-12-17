@@ -65,3 +65,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Implementer done (`06-implementer.md`, 91282cd): all tests pass except 3 disputed. Repair worklist (rows 16–18): test implementer (07) for rows 16–17, implementer (08) for row 18, spec author (09) for row 16's change-doc bullet. Then cleaner.
 - Test implementer 07 done (011b0a1): rows 16 (test part) and 17 carried out. Release build fails on RH2009 in JoinedGapUtilities.cs:259 (this run's code) → cleaner. Next: implementer (08) row 18 and spec author (09) row 16 change-doc bullet, in parallel; then cleaner (10).
 - Implementer 08 (6a6ba92) and spec author 09 (e066354) done; all Debug tests pass. Spec author 09 also reworded one *What* sentence (accepted). Next: cleaner (10) — includes RH2009 at JoinedGapUtilities.cs:259 in Release.
+- Cleaner 10 done (82a9e43): Release build 0 warnings. Next: spec checker (11).
