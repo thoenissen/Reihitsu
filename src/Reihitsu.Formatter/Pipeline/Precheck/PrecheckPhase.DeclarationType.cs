@@ -6,7 +6,8 @@ using Reihitsu.Formatter.Pipeline.Core.Utilities;
 namespace Reihitsu.Formatter.Pipeline.Precheck;
 
 /// <summary>
-/// The shape of the precheck for a comment, a directive, or disabled text inside a declaration's type (FMT-UNSUP-024)
+/// The shape of the precheck for a comment, a directive, or disabled text inside a declaration's type or a <c>ref</c> or
+/// <c>scoped</c> type (FMT-UNSUP-024)
 /// </summary>
 internal sealed partial class PrecheckPhase
 {
@@ -16,9 +17,11 @@ internal sealed partial class PrecheckPhase
     /// Finds the first comment, directive, or disabled text between two tokens of a type that a node owns (FMT-UNSUP-024): the
     /// type of a declaration whose type stands in front of what it declares (FMT-BREAK-056,
     /// <see cref="JoinedGapUtilities.GetDeclaredType"/>), the type of a parameter, the explicit return type of a parenthesized
-    /// lambda, the type of a conversion operator, and the name of the explicit interface specifier of a member. The node is the
-    /// owner of the type, so an input that holds only the type, or a part of it, holds no owner and is not looked at
-    /// (FMT-UNSUP-003). No type of one owner lies inside the type of another, so every token is looked at once
+    /// lambda, the type of a conversion operator, the name of the explicit interface specifier of a member, and a <c>ref</c> or
+    /// <c>scoped</c> type, which owns itself wherever it stands. The node is the owner of the type, so an input that holds only
+    /// the type of a declaration, or a part of it, holds no owner and is not looked at, and neither is one that holds only a part
+    /// of a <c>ref</c> or <c>scoped</c> type (FMT-UNSUP-003). A <c>ref</c> or <c>scoped</c> type that is a declaration's type, or
+    /// lies inside one, is looked at by both owners; the caller keeps the first trivia, so both give the same answer
     /// </summary>
     /// <param name="node">The node that may own such a type</param>
     /// <returns>The first such trivia, or <see langword="null"/></returns>
@@ -41,7 +44,10 @@ internal sealed partial class PrecheckPhase
                                 _ => null
                             };
 
-        return SelectFirst(FindTriviaBetweenTokensOfType(type), FindTriviaBetweenTokensOfType(interfaceName));
+        var refType = node is RefTypeSyntax or ScopedTypeSyntax ? (TypeSyntax)node : null;
+
+        return SelectFirst(SelectFirst(FindTriviaBetweenTokensOfType(type), FindTriviaBetweenTokensOfType(interfaceName)),
+                           FindTriviaBetweenTokensOfType(refType));
     }
 
     /// <summary>
