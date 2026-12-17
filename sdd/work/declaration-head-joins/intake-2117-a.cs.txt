@@ -1,0 +1,19 @@
+namespace
+    N
+{
+    class
+        C
+    {
+        ref int R()
+        {
+            using
+                var w = new System.IO.MemoryStream();
+            ref
+                int q = ref s_f;
+
+            return ref q;
+        }
+
+        static int s_f;
+    }
+}

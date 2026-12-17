@@ -1,0 +1,34 @@
+namespace N
+{
+    struct
+        S
+    {
+    }
+
+    interface
+        I
+    {
+    }
+
+    enum
+        E
+    {
+    }
+
+    record
+        R1;
+
+    record class
+        R2;
+
+    record struct
+        R3;
+
+    class C
+    {
+        ref
+            int M() => ref s_f;
+
+        static int s_f;
+    }
+}

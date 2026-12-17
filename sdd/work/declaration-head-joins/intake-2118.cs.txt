@@ -1,0 +1,15 @@
+class C
+{
+    void M(object o)
+    {
+        if (o is { }
+            r)
+        {
+        }
+
+        if (o is []
+            l)
+        {
+        }
+    }
+}
