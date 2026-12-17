@@ -34,7 +34,7 @@ Both issues are `agent-filed`. The run checked their premise on `main` (e9b2395)
 
 ## Visible output changes
 
-Every *before* below is the output of `main` at e9b2395, produced with `scripts/format.sh` or `scripts/apply-fix.sh`. Every *after* of the formatter was written by hand from the requirements and checked to be a fixed point of `scripts/format.sh`. Every *after* under *Code-fix results* is derived from the requirements and was not measured, since the change is not built yet.
+Every *before* below is the output of `main` at e9b2395, produced with `scripts/format.sh` or `scripts/apply-fix.sh`. Every *after* of the formatter is the output of `scripts/format.sh` on the built change, and is a fixed point of it. Every *after* under *Code-fix results* is the result of the built fix, and the code-fix tests of the named rules pin it.
 
 ### 1. The keywords of a type, a namespace, a using declaration, and a `ref` type are joined
 
