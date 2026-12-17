@@ -49,3 +49,7 @@ Six. Worth the maintainer's eye: the reason a `#region` in the gap now reports (
 
 - The spec author's first draft cited the agent-filed issue as the record of the maintainer's answer; the record was an accepted change doc. A spec-author pass for an issue that carries an earlier answer could be told to locate the accepted record first, so the answer's scope is read from it and not from the issue's paraphrase.
 - The test implementer's search for tests that pin a deleted guard (FC-042) missed a test that held the shape as one member among ten in a regression test; a search by input shape over the whole test tree, not only by test names, would have caught it before the implementer.
+
+## After publishing
+
+`main` moved (4b65ffc) and conflicted in the RH5404 analyzer test file, where both sides added a test. The test implementer kept both; `scripts/format.sh` changed nothing and the Release build had no warnings, so the cleaner was not spawned again. The merged tree relied on CI instead of a second audit and validator run (`lead.md`, section 6).
