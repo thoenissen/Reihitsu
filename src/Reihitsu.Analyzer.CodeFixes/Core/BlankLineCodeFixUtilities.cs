@@ -142,8 +142,9 @@ internal static class BlankLineCodeFixUtilities
     /// Gives a member lines of its own (SHARED-FIX-007, shared line) and then hands it to the caller to format: a gap on one
     /// line of the text to a sibling member on the member's first or last line gets a line break, and the code behind that
     /// line break starts with the whitespace of the line where the member's chain starts; the closing brace of the member's
-    /// list that stands behind the member on its last line gets a line of its own as well (SHARED-FIX-007, the closing brace
-    /// of the list). Gaps are broken only when that line begins with a member of the same list
+    /// list that stands behind the member on its last line gets a line of its own as well, where the chain of the
+    /// declaration that owns it starts on a line that begins with a member (SHARED-FIX-007, the closing brace of the list,
+    /// <see cref="GetClosingBracesToSeparate"/>). Gaps are broken only when that line begins with a member of the same list
     /// (<see cref="TryGetMemberColumn"/>); on any other line, such as one that begins with the header of a type written on
     /// one line or with the tail of a comment that starts on an earlier line, no gap is broken, and the separators and the
     /// closing brace around the member stay as written. How a gap is broken is <see cref="BreakGaps"/>'s
@@ -262,7 +263,8 @@ internal static class BlankLineCodeFixUtilities
     /// owns ends and the trivia that the token behind the gap owns begins: every comment the token in front owns stays
     /// behind it, with the whitespace in front of it as written, and the whitespace behind the last of them goes; the token
     /// behind keeps every comment it owns, behind the given indentation, which replaces the whitespace in front of them. A
-    /// moved closing brace starts with the whitespace of the line on which the declaration that owns it starts instead.
+    /// moved closing brace starts with the whitespace of the line where the chain of the declaration that owns it starts
+    /// instead (<see cref="TryGetMemberColumn"/>).
     /// Where the document is parsed with documentation comments, a documentation comment in the gap is the leading trivia
     /// of the token behind it and so moves with that token
     /// </summary>
@@ -312,8 +314,8 @@ internal static class BlankLineCodeFixUtilities
 
         for (var index = 0; index < closingBraces.Count; index++)
         {
-            var closingBrace = closingBraces[index];
-            var braceIndentation = GetLineIndentation(sourceText, sourceText.Lines.GetLineFromPosition(closingBrace.Parent.SpanStart));
+            var (closingBrace, braceIndentation) = closingBraces[index];
+
             var newClosingBrace = closingBrace.WithLeadingTrivia(CreateLineStartLeadingTrivia(closingBrace, braceIndentation));
 
             outerTokens[closingBrace] = index < closingBraces.Count - 1
@@ -336,20 +338,21 @@ internal static class BlankLineCodeFixUtilities
     /// the closing brace of the list): the token behind the member's last token, when it is the closing brace of the type,
     /// the extension block, or the namespace whose list holds the member and the gap to it stands on one line of the text,
     /// and then, outward, each token behind a brace so taken that is the closing brace of the declaration around that
-    /// brace's owner across a gap on one line of the text, whatever comments that gap holds. A brace is taken only where the
-    /// line on which its owner starts, as it stands, begins with a member of the list that holds the owner
-    /// (<see cref="BeginsWithMemberOf"/>), because only there does that line's whitespace give the owner's column. Any other
-    /// token behind a brace, such as a semicolon or a member of the list around, a gap that does not stand on one line of
-    /// the text, also one whose only line break lies inside a multi-line comment, and a brace whose owner starts on a line
-    /// that begins with other code end the run; the braces taken before stay taken
+    /// brace's owner across a gap on one line of the text, whatever comments that gap holds. The owner is a member of the
+    /// list around it, so a brace is taken only where the line where the owner's chain starts begins with a member of that
+    /// list, and it then starts with that line's whitespace (<see cref="TryGetMemberColumn"/>, the rule the changed member
+    /// is separated by). The chain is followed back, so a fix of a sibling in front of the owner does not change whether
+    /// the brace is taken. Any other token behind a brace, such as a semicolon or a member of the list around, a gap that
+    /// does not stand on one line of the text, also one whose only line break lies inside a multi-line comment, and a brace
+    /// whose owner's chain starts on a line that begins with other code end the run; the braces taken before stay taken
     /// </summary>
     /// <param name="sourceText">Text of the document that contains <paramref name="member"/></param>
     /// <param name="root">Syntax root that contains <paramref name="member"/></param>
     /// <param name="member">Member</param>
-    /// <returns>The closing braces, innermost first</returns>
-    private static List<SyntaxToken> GetClosingBracesToSeparate(SourceText sourceText, SyntaxNode root, MemberDeclarationSyntax member)
+    /// <returns>The closing braces, innermost first, each with the whitespace that starts its new line</returns>
+    private static List<(SyntaxToken ClosingBrace, string Indentation)> GetClosingBracesToSeparate(SourceText sourceText, SyntaxNode root, MemberDeclarationSyntax member)
     {
-        var closingBraces = new List<SyntaxToken>();
+        var closingBraces = new List<(SyntaxToken ClosingBrace, string Indentation)>();
         var owner = member.Parent;
         var token = member.GetLastToken();
 
@@ -360,12 +363,12 @@ internal static class BlankLineCodeFixUtilities
             if (nextToken.IsKind(SyntaxKind.CloseBraceToken) == false
                 || nextToken.Parent != owner
                 || TokenGapUtilities.HasLineBreakBetween(token, nextToken)
-                || BeginsWithMemberOf(sourceText, root, sourceText.Lines.GetLineFromPosition(owner.SpanStart), owner.Parent) == false)
+                || TryGetMemberColumn(sourceText, root, (MemberDeclarationSyntax)owner, out var indentation) == false)
             {
                 break;
             }
 
-            closingBraces.Add(nextToken);
+            closingBraces.Add((nextToken, indentation));
             token = nextToken;
             owner = owner.Parent;
         }
