@@ -2205,18 +2205,6 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
-    /// </summary>
-    /// <param name="testCode">The source with markup and LF line endings</param>
-    /// <param name="fixedCode">The fixed source with LF line endings</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyUnderBothLineEndings(string testCode, string fixedCode)
-    {
-        await Verify(testCode, fixedCode);
-        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
-    }
-
-    /// <summary>
     /// Verifies the change doc's code-fix result: the fix formats the whole method, so the line break behind the
     /// <c>readonly</c> of its <c>ref readonly</c> return type is joined, under LF and CRLF line endings
     /// </summary>
@@ -2268,6 +2256,18 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         return solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
                    ? solution.WithProjectParseOptions(projectId, parseOptions.WithLanguageVersion(languageVersion))
                    : solution;
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="testCode">The source with markup and LF line endings</param>
+    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnderBothLineEndings(string testCode, string fixedCode)
+    {
+        await Verify(testCode, fixedCode);
+        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
     }
 
     #endregion // Methods

@@ -296,12 +296,22 @@ internal static class JoinedGapUtilities
                                                       _ => JoinedGap.None
                                                   },
                    SyntaxKind.OpenParenToken => GetParameterListOpenParenGap(token),
-                   SyntaxKind.IdentifierToken or SyntaxKind.UnderscoreToken => parent is SingleVariableDesignationSyntax or DiscardDesignationSyntax
-                                                                               && parent.Parent is RecursivePatternSyntax or ListPatternSyntax
-                                                                                   ? JoinedGap.PatternDesignation
-                                                                                   : JoinedGap.None,
+                   SyntaxKind.IdentifierToken or SyntaxKind.UnderscoreToken => GetPatternDesignationGap(token),
                    _ => JoinedGap.None
                };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of the designation of a recursive or list pattern (FMT-BREAK-067)
+    /// </summary>
+    /// <param name="token">The identifier or discard token</param>
+    /// <returns><see cref="JoinedGap.PatternDesignation"/>, or <see cref="JoinedGap.None"/> for any other token</returns>
+    private static JoinedGap GetPatternDesignationGap(SyntaxToken token)
+    {
+        return token.Parent is SingleVariableDesignationSyntax or DiscardDesignationSyntax
+               && token.Parent.Parent is RecursivePatternSyntax or ListPatternSyntax
+                   ? JoinedGap.PatternDesignation
+                   : JoinedGap.None;
     }
 
     /// <summary>

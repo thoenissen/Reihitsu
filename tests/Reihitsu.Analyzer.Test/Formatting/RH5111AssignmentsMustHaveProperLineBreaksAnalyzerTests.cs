@@ -32,6 +32,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     #region Methods
 
     /// <summary>
+    /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="testData">The source with LF line endings</param>
+    /// <param name="fixedData">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
+    {
+        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that applying the first RH5111 code fix produces the same bytes as formatting the source
     /// </summary>
     /// <param name="source">Source containing one RH5111 diagnostic</param>
@@ -2863,18 +2875,6 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
-    /// </summary>
-    /// <param name="testData">The source with LF line endings</param>
-    /// <param name="fixedData">The fixed source with LF line endings</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
-    {
-        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

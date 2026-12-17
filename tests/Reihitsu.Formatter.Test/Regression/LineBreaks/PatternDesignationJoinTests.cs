@@ -12,6 +12,152 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 [TestClass]
 public class PatternDesignationJoinTests : FormatterTestsBase
 {
+    #region Constants
+
+    /// <summary>
+    /// The source of the nesting test
+    /// </summary>
+    private const string EnclosingPatternsInput = """
+                                                  class C
+                                                  {
+                                                      record R(int X, int Y)
+                                                      {
+                                                          public object P => null;
+                                                      }
+
+                                                      void M(object o, int[] a, R n, (int, int) p2)
+                                                      {
+                                                          if (o is { }
+                                                              _)
+                                                          {
+                                                          }
+
+                                                          if (n is { P: { }
+                                                              x })
+                                                          {
+                                                          }
+
+                                                          if (a is [{ }
+                                                              y, ..])
+                                                          {
+                                                          }
+
+                                                          if (o is ({ }
+                                                              z))
+                                                          {
+                                                          }
+
+                                                          if (o is { }
+                                                              w and not null)
+                                                          {
+                                                          }
+
+                                                          if (p2 is (1, 2)
+                                                              t)
+                                                          {
+                                                          }
+
+                                                          if (o is R(1, 2) { X: 1 }
+                                                              u)
+                                                          {
+                                                          }
+
+                                                          if (a is [1, .. []
+                                                              v])
+                                                          {
+                                                          }
+
+                                                          switch (o)
+                                                          {
+                                                              case { }
+                                                                  c when c != null:
+                                                                  break;
+                                                          }
+
+                                                          var k = o switch
+                                                                  {
+                                                                      { }
+                                                                          s when s != null => 1,
+                                                                      _ => 0,
+                                                                  };
+                                                      }
+                                                  }
+                                                  """;
+
+    /// <summary>
+    /// The expected result of the nesting test
+    /// </summary>
+    private const string EnclosingPatternsExpected = """
+                                                     class C
+                                                     {
+                                                         record R(int X, int Y)
+                                                         {
+                                                             public object P => null;
+                                                         }
+
+                                                         void M(object o, int[] a, R n, (int, int) p2)
+                                                         {
+                                                             if (o is { } _)
+                                                             {
+                                                             }
+
+                                                             if (n is
+                                                                   {
+                                                                       P: { } x
+                                                                   })
+                                                             {
+                                                             }
+
+                                                             if (a is [
+                                                                          { } y,
+                                                                          ..
+                                                                      ])
+                                                             {
+                                                             }
+
+                                                             if (o is
+                                                                   (
+                                                                       { } z
+                                                                   ))
+                                                             {
+                                                             }
+
+                                                             if (o is { } w and not null)
+                                                             {
+                                                             }
+
+                                                             if (p2 is (1, 2) t)
+                                                             {
+                                                             }
+
+                                                             if (o is R(1, 2) { X: 1 } u)
+                                                             {
+                                                             }
+
+                                                             if (a is [
+                                                                          1,
+                                                                          .. [] v
+                                                                      ])
+                                                             {
+                                                             }
+
+                                                             switch (o)
+                                                             {
+                                                                 case { } c when c != null:
+                                                                     break;
+                                                             }
+
+                                                             var k = o switch
+                                                                     {
+                                                                         { } s when s != null => 1,
+                                                                         _ => 0,
+                                                                     };
+                                                         }
+                                                     }
+                                                     """;
+
+    #endregion // Constants
+
     #region Methods
 
     /// <summary>
@@ -286,140 +432,8 @@ public class PatternDesignationJoinTests : FormatterTestsBase
     public void DesignationJoinsInEveryParentAndEnclosingPatternsKeepTheirLayout()
     {
         // Arrange
-        const string input = """
-                             class C
-                             {
-                                 record R(int X, int Y)
-                                 {
-                                     public object P => null;
-                                 }
-
-                                 void M(object o, int[] a, R n, (int, int) p2)
-                                 {
-                                     if (o is { }
-                                         _)
-                                     {
-                                     }
-
-                                     if (n is { P: { }
-                                         x })
-                                     {
-                                     }
-
-                                     if (a is [{ }
-                                         y, ..])
-                                     {
-                                     }
-
-                                     if (o is ({ }
-                                         z))
-                                     {
-                                     }
-
-                                     if (o is { }
-                                         w and not null)
-                                     {
-                                     }
-
-                                     if (p2 is (1, 2)
-                                         t)
-                                     {
-                                     }
-
-                                     if (o is R(1, 2) { X: 1 }
-                                         u)
-                                     {
-                                     }
-
-                                     if (a is [1, .. []
-                                         v])
-                                     {
-                                     }
-
-                                     switch (o)
-                                     {
-                                         case { }
-                                             c when c != null:
-                                             break;
-                                     }
-
-                                     var k = o switch
-                                             {
-                                                 { }
-                                                     s when s != null => 1,
-                                                 _ => 0,
-                                             };
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    record R(int X, int Y)
-                                    {
-                                        public object P => null;
-                                    }
-
-                                    void M(object o, int[] a, R n, (int, int) p2)
-                                    {
-                                        if (o is { } _)
-                                        {
-                                        }
-
-                                        if (n is
-                                              {
-                                                  P: { } x
-                                              })
-                                        {
-                                        }
-
-                                        if (a is [
-                                                     { } y,
-                                                     ..
-                                                 ])
-                                        {
-                                        }
-
-                                        if (o is
-                                              (
-                                                  { } z
-                                              ))
-                                        {
-                                        }
-
-                                        if (o is { } w and not null)
-                                        {
-                                        }
-
-                                        if (p2 is (1, 2) t)
-                                        {
-                                        }
-
-                                        if (o is R(1, 2) { X: 1 } u)
-                                        {
-                                        }
-
-                                        if (a is [
-                                                     1,
-                                                     .. [] v
-                                                 ])
-                                        {
-                                        }
-
-                                        switch (o)
-                                        {
-                                            case { } c when c != null:
-                                                break;
-                                        }
-
-                                        var k = o switch
-                                                {
-                                                    { } s when s != null => 1,
-                                                    _ => 0,
-                                                };
-                                    }
-                                }
-                                """;
+        const string input = EnclosingPatternsInput;
+        const string expected = EnclosingPatternsExpected;
 
         // Act & Assert
         AssertRuleResult(input, expected);
