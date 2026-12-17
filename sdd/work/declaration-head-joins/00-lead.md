@@ -84,3 +84,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Test implementer 17 refusal pass done (0bcc701); a test-file deletion landed in spec commit c22fe53 via the shared index (content correct, attribution only). Next: implementer (20).
 - Implementer 20 done (6512523): default test set green in Release, 0 warnings. Next: cleaner (21), spec checker (22), auditor on the repair (23), validator (24).
 - Cleaner 21 clean (d7fd32c). Next: spec checker (22).
+- Spec checker 22 consistent (c70ac12). Next: auditor on the repair (23).
