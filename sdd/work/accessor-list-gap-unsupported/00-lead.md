@@ -34,4 +34,6 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 
 ## Open worklist / next step
 
-- Next: spawn the spec author (change doc, spec diff, docs).
+- Spec author done (967619a): change doc `sdd/changes/2026-12/unsupported-accessor-list-gap.md` (Draft), FMT-UNSUP-025. Lane check: confirmed.
+- Pending output questions for the batch before the test implementer: (1) scope — every property/indexer accessor list (bodies, attributes, get-only, directive) vs. only auto-accessor lists FMT-BREAK-024 joins; (2) the CLI reason text; events excluded shown as neighbour. Sections 1 and 4 of the change doc follow from the carried answer.
+- Next: skeptic running (02-skeptic.md), then the output-question batch.
