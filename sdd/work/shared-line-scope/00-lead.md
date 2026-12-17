@@ -74,5 +74,6 @@ None (no comments on either issue).
 - Cleaner 18 clean (d5e8cabb); spec checker 19 consistent (f4cfcf20).
 - Auditor 20 (634294a4): #1773 pass; #1443 finding #2 (order dependence, repeats #1) + #3 (comment) → row 13.
 - Spec author 21 (3beeb85b), test implementer 22 (c6a7bd20): 16 cases fail on head.
-- Next: implementer 23 (incl. finding #3 summary), cleaner 24, spec checker 25, auditor 26 (row 13 only), validator.
+- Implementer 23 (6d52f34f): row 13 + finding #3 done; analyzer 16615/16615.
+- Next: cleaner 24, spec checker 25, auditor 26 (row 13 only), validator.
 - PR Review notes must list rows 1-3 as Before/After (rare-shape decisions).
