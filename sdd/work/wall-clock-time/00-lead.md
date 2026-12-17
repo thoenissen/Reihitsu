@@ -1,0 +1,42 @@
+# Lead — wall-clock-time
+
+| | |
+|---|---|
+| Issue | thoenissen/Reihitsu#2320 — Record wall-clock time of builds and test runs in squad runs (`agent-filed`: goals are proposals) |
+| Slug | wall-clock-time |
+| Branch | claude/zen-cannon-9wq68u (session-designated) |
+| Draft PR | thoenissen/Reihitsu#2321 |
+| Lane | tooling |
+
+## Intake check
+
+The goal is behavior of repository scripts (`scripts/test.sh`, `scripts/build.sh`, `scripts/usage.sh`) and process text (`squad/notes/README.md`, `squad/lead.md`). Read on `main` (e9b2395): no script writes a timing line, `usage.sh` reports no duration, and the note form has no `Time` section. The goal does not hold yet; the run goes on.
+
+## Lane and reason
+
+Tooling: every path the issue names is under `scripts/**`, `squad/**`, or `src/Reihitsu.Tooling/**` / `tests/Reihitsu.Tooling.Test/**`, which the lane-check table classifies as tooling (tests next to tooling stay tooling). No visible surface is touched.
+
+Roles run: test implementer (the issue's "Done when" asks for tests of the line format and the opt-in path), implementer, cleaner (only if a C# or build file changes), spec checker, auditor, validator. Skipped: spec author and skeptic (not in the tooling lane).
+
+## Maintainer clarifications
+
+None — the issue has no comments.
+
+## Maintainer answers
+
+None yet.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Lane | Run the test implementer although the scripts have no tests today | Run it | The issue's "Done when" requires tests covering the timing line format and the opt-in path | Tooling only | — |
+| 2 | Lane | Where the slowest-test-classes measurement (proposal item 4) is recorded | The implementer runs it once and records the 20 slowest classes in its handover; the lead copies them into the run's note | Only the issue manager writes to the tracker, and only for follow-ups; the issue allows "a note" | Tooling only | — |
+
+## Follow-up candidates
+
+None yet.
+
+## Worklist
+
+- Next: test implementer.
