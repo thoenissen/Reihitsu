@@ -32,12 +32,17 @@ Both issues carry one comment under the maintainer's account with the agent foot
 | 3 | spec author | Q4 (#2118): designation joins a recursive (property, positional) or list pattern, also in `case` labels and switch arms; a multi-line pattern keeps its layout and the designation joins its closing token | A, join | Rare shape, no corpus hit; role recommends A | Rare shape, as row 1 | pending (spec author) |
 | 4 | spec author | Where the requirements live | One new FMT-BREAK requirement per issue in `formatter/line-breaks-joins.md`; FMT-BREAK-056/057 boundary sentences point at them | Role's recommendation; each existing requirement keeps one decision | Spec structure is internal | pending (spec author) |
 | 5 | spec author | Continue the first spec author for the full draft? | Fresh agent | `scripts/usage.sh`: context growth 101k, cache cold — above the 50k threshold | Process only | — |
+| 6 | spec author (02) | `ref⏎(int, int) r` (tuple behind `ref`) under FMT-BREAK-066 | A, join (`ref(int, int) r`); the PR states that #1550's space question stays open | Rare shape (no corpus hit in `src/`); role recommends A | Rare shape, `maintainer.md`, *Rare shapes* | 082880a |
+| 7 | spec author (02) | Reason text for a comment behind `namespace` | Own text: `a comment or directive between namespace and its name` | A namespace is not a type declaration; rare shape; role recommends it | Rare shape | 082880a |
+| 8 | spec author (02) | `union` type keyword and `await using` | Joined, as answered-pattern cases of row 1 / answer 1A (a comment there is refused as for the other type keywords) | Row 1's reason (every head gap joins) gives one output | Answered pattern | 082880a |
+| 9 | spec author (02) | Directive between a using declaration's `using` and its type | Escalation 10 asked with the batch before the test implementer; meanwhile the draft refuses locally (break kept) | `lead.md`, escalation 10 | Asked | — |
 
 ## Follow-up candidates
 
-(none yet)
+- `extension⏎<TA>(…)` keeps its break while `extension⏎(` is joined (`02-spec-author.md`): no damage, no corpus hit → `register`.
 
 ## Worklist / next step
 
 - Spec author handed over shape questions (`01-spec-author.md`). Q1, Q2, Q4 decided as rare shapes (rows 1–3). Q3 and Q5 (escalation 10: declare a comment in the new gaps unsupported) asked to the maintainer as the first batch; waiting.
 - Maintainer answered 1A 2A (both declared unsupported). Next: fresh spec author for the full draft (`02-spec-author.md`).
+- Spec author full draft done (`02-spec-author.md`, 082880a). Change doc `sdd/changes/2026-12/declaration-keyword-and-designation-joins.md`. Open: escalation 10 on a directive behind a using declaration's `using` (ask with batch before test implementer). Next: skeptic (`03-skeptic.md`).
