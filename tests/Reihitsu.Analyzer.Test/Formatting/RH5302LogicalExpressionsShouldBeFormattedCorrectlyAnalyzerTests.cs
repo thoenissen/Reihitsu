@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -1365,6 +1366,98 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a logical expression whose operand holds a <c>ref</c> type that is no declaration's type, which only
+    /// code the compiler rejects but parses holds, keeps an end-of-line comment behind the type's <c>ref</c> and the type behind it
+    /// on their own lines, so the type is not taken into the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-066")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsACommentBehindTheRefOfARefTypeInTheOperand(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    bool M(bool b)
+                                    {
+                                        return typeof({|CS1073:ref|} // c
+                                                      int) == null {|RH5302:&&|}
+                                               b;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     bool M(bool b)
+                                     {
+                                         return typeof({|CS1073:ref|} // c
+                                             int) == null
+                                                && b;
+                                     }
+                                 }
+                                 """;
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
+
+        await Verify(source, fixedSource, test => test.FixedState.MarkupHandling = MarkupMode.Allow);
+
+        Assert.AreEqual(RemoveMarkup(fixedSource), await ApplyCodeFixAsync(RemoveMarkup(source)));
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a logical expression whose operand holds a <c>ref</c> type that is no declaration's type, which only
+    /// code the compiler rejects but parses holds, keeps a conditional directive with disabled text behind the type's <c>ref</c> on
+    /// its lines, so the directive stays a directive and the disabled text does not become code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-066")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsADirectiveBehindTheRefOfARefTypeInTheOperand(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    bool M(bool b)
+                                    {
+                                        return typeof({|CS1073:ref|}
+                                #if X
+                                        bogus
+                                #endif
+                                                      int) == null {|RH5302:&&|}
+                                               b;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     bool M(bool b)
+                                     {
+                                         return typeof({|CS1073:ref|}
+                                 #if X
+                                         bogus
+                                 #endif
+                                             int) == null
+                                                && b;
+                                     }
+                                 }
+                                 """;
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
+
+        await Verify(source, fixedSource, test => test.FixedState.MarkupHandling = MarkupMode.Allow);
+
+        Assert.AreEqual(RemoveMarkup(fixedSource), await ApplyCodeFixAsync(RemoveMarkup(source)));
     }
 
     #endregion // Tests
