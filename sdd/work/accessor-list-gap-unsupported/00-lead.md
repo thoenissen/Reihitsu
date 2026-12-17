@@ -29,6 +29,8 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 | 2 | skeptic | Where the maintainer's answer is recorded | Cite `sdd/changes/2026-12/parenthesized-conditionals-and-case-patterns.md`, *Decisions*, Item 15 (thoenissen/Reihitsu#1442, first batch, answer C), not the agent-filed issue | Accepted record of the answer | Change-doc text only | (spec author amendment) |
 | 3 | skeptic | Change doc section 4 misses withheld fixes RH5404, RH5110, the chain fixes (RH5201, RH5112, attached-part base) | Amend section 4 to list them with before/after; withholding follows SHARED-FIX-010 under the carried answer | Visible change that follows from the declaration; must be listed | Follows the carried answer (declaring implies SHARED-FIX-010) | (spec author amendment) |
 
+| 4 | spec author 03 | RH5417 was in the withheld list shown to the maintainer; under B it is not affected (its fix formats a member with an accessor body, never refused) | Accept: RH5417 not withheld; PR must not list it | Follows from answer B itself; the listed fixes were consequences, not the answer | The answer (B) decides it; RH5417 keeps today's output | b970f1c |
+
 ## Follow-up candidates
 
 - Event accessor list with own-line or `/** */` comment in front of `{` gets a blank line above the comment (02-skeptic.md) — `register` (sighting in `doc-comment-between-property-name-and-accessors.md`; rare, no damage, no corpus hit). Under reading B, property lists with bodies too.
@@ -43,6 +45,7 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 - Pending output questions for the batch before the test implementer: (1) scope — every property/indexer accessor list (bodies, attributes, get-only, directive) vs. only auto-accessor lists FMT-BREAK-024 joins; (2) the CLI reason text; events excluded shown as neighbour. Sections 1 and 4 of the change doc follow from the carried answer.
 - Skeptic done (ab115f0): verdict output question — scope reading A (every property/indexer list, the draft) vs. B (only the auto-accessor lists the deleted guard served; recommended by skeptic).
 - Batch 1 answered: B.
-- Next: fresh spec author with the answer + decisions 1–3, Status Accepted; then the test implementer.
+- Spec author follow-up done (b970f1c): FMT-UNSUP-025 narrowed to answer B; FMT-STRUCT-015 and SHARED-GETONLY-003/007 reverted; change doc Accepted, decisions 1–3 carried out. Lane check after push.
+- Next: test implementer (04-test-implementer.md).
 - After the answer: one spec-author follow-up (fresh — spec author is large) carrying the answer plus decisions 1–3; then status Accepted; then the test implementer.
 - Follow-up candidate: event list with own-line or `/** */` comment in the gap gets a blank line above it — sighting for `squad/deferred/doc-comment-between-property-name-and-accessors.md` (rare, no damage, no corpus hit) → `register`; that entry's *Output today* needs correcting.
