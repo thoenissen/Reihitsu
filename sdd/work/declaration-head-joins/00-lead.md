@@ -68,3 +68,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Implementer 08 (6a6ba92) and spec author 09 (e066354) done; all Debug tests pass. Spec author 09 also reworded one *What* sentence (accepted). Next: cleaner (10) — includes RH2009 at JoinedGapUtilities.cs:259 in Release.
 - Cleaner 10 done (82a9e43): Release build 0 warnings. Next: spec checker (11).
 - Spec checker 11 (734d93b): one text finding → repair round 1: spec author (12), spec checker (13). Then auditor.
+- Spec author 12 done (96a303a). Next: spec checker (13) on the repair.
