@@ -26,6 +26,10 @@ Both issues carry one comment under the maintainer's account with the agent foot
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Q1 (#2117): join `namespace⏎N`, type keyword⏎name, `using⏎var`, `ref⏎int` | A, join | Rare shape (no corpus hit, `01-spec-author.md`, *Whole run*); the raising role recommends A | Rare shape: the lead's under `maintainer.md`, *Rare shapes*; listed in the PR's Review notes | pending (spec author) |
+| 2 | spec author | Q2 (#2117): neighbours — file-scoped `namespace⏎N;`, `record⏎class`, `record class⏎R`, `ref⏎readonly`, `delegate ref⏎int`, `ref readonly⏎int`, `scoped⏎ref`, lambda `ref⏎int ()` join; `using⏎(` statement and `class E⏎<T>` stay kept | A, join every listed row; the list is complete | Rare shape, no corpus hit; role recommends A | Rare shape, as row 1 | pending (spec author) |
+| 3 | spec author | Q4 (#2118): designation joins a recursive (property, positional) or list pattern, also in `case` labels and switch arms; a multi-line pattern keeps its layout and the designation joins its closing token | A, join | Rare shape, no corpus hit; role recommends A | Rare shape, as row 1 | pending (spec author) |
+| 4 | spec author | Where the requirements live | One new FMT-BREAK requirement per issue in `formatter/line-breaks-joins.md`; FMT-BREAK-056/057 boundary sentences point at them | Role's recommendation; each existing requirement keeps one decision | Spec structure is internal | pending (spec author) |
 
 ## Follow-up candidates
 
@@ -33,4 +37,5 @@ Both issues carry one comment under the maintainer's account with the agent foot
 
 ## Worklist / next step
 
-- Next: spawn the spec author.
+- Spec author handed over shape questions (`01-spec-author.md`). Q1, Q2, Q4 decided as rare shapes (rows 1–3). Q3 and Q5 (escalation 10: declare a comment in the new gaps unsupported) asked to the maintainer as the first batch; waiting.
+- Next after the answer: continue the spec author (agent from `01`) with the answers and decisions rows 1–4 for the full draft.
