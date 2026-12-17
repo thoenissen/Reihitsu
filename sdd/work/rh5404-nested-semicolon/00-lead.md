@@ -48,4 +48,5 @@ None yet.
 - Done: spec author amendment (2761d93), change doc Accepted; no output questions.
 - Done: test implementer (c6badc0), 28 tests, all pass on unchanged code; implementer skipped (row 3).
 - Done: cleaner (4c4f070), clean; Release build 0 warnings.
-- Next: spec checker.
+- Done: spec checker (1d74c2c), consistent, no findings. main not ahead.
+- Next: auditor.
