@@ -1379,6 +1379,36 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, FieldsChainedBehindTheirSemicolonsFixed, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change doc's example: the closing brace of the type behind the semicolon that the fix moves onto the
+    /// declaration's line gets a line of its own, in the column of the line on which the type starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceThatTheMovedSemicolonReachesALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a;
+                                    int _b
+                                        {|RH5113:;|} }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a;
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

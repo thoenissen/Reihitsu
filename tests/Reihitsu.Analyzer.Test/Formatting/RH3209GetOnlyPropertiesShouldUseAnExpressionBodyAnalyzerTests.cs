@@ -2643,6 +2643,33 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
         await VerifyFixAllInOneIterationWithEndOfLine(source, ChainedPropertiesFixed, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the closing brace of the type behind the converted property on its line gets a line of its own, in the
+    /// column of the line on which the type starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheTypeBehindTheConvertedPropertyALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P {|RH3209:{ get { return 1; } }|} }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int P => 1;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

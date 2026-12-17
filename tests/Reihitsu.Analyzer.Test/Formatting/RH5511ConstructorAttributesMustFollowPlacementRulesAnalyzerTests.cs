@@ -1041,6 +1041,38 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, whose rule states its own shared-line handling, separates the constructor from the member in
+    /// front of it and keeps the closing brace of the type behind the constructor, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheMemberInFrontAndKeepsTheClosingBraceBehindTheConstructor(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    int _x; {|RH5511:[Obsolete]|} C() { } }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int _x;
+                                     [Obsolete]
+                                     C() { } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
