@@ -5,7 +5,7 @@
 | ID prefix | FMT-UNSUP |
 | Status | Active |
 | Code owners | `PrecheckPhase`, `FormattingResult<T>`, `UnsupportedSyntax`, `SyntaxNotSupportedException` |
-| Uses | FMT-BREAK-001, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-FIX-010 |
+| Uses | FMT-BREAK-001, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-FIX-010 |
 
 This spec covers the formatter's *Unsupported* outcome: the input shapes the formatter refuses as a whole, the precheck phase that finds them before any other phase runs (FMT-PIPE-001), a phase's refusal of a shape the precheck does not find, what every entry point returns for a refused input, and the query that tells a code fix whether the formatter refuses a node. Each unsupported shape is a requirement of this spec; a shape is declared here so that no phase has to handle it.
 
@@ -2408,6 +2408,149 @@ class C : List<int /* c1 */>
         var b = new List<int /* c3 */>();
         var t = typeof(List<int /* c4 */>);
         var d = (List<int /* c5 */>)null;
+    }
+}
+```
+
+### FMT-UNSUP-025 — Comments and directives in front of an accessor list's opening brace are unsupported
+
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `{` of the accessor list of a property or an indexer and the token in front of that `{`: in the trailing trivia of the token in front of it, or in the leading trivia of the `{`. The token in front of the `{` is the property's name or the `]` of the indexer's parameter list. The conditions, each with both sides:
+
+- **Between the token in front of the `{` and the `{`.** Trivia in any other gap of the declaration is not this requirement's. A comment above the declaration is supported (`// c⏎int P { get; set; }`), and so is one behind the `{` or elsewhere inside the list, which keeps the list over several lines (`int P⏎{ // c⏎get;⏎set;⏎}`, FMT-BREAK-025), and one behind the declaration's last token (`int P { get; set; } // c`). The gaps of the declaration's head in front of its name are other requirements' (FMT-UNSUP-017, FMT-UNSUP-024).
+- **The accessor list of a property or an indexer, whatever its accessors.** Every such list counts: one of auto accessors, one whose accessors have a block body or an expression body, one whose accessor carries an attribute, and the list of an interface member or of an abstract member; an initializer behind the list does not matter (`int V /* v */ { get; set; } = 5;`). The accessor list of an event is not this requirement's: in `event Action E /* e */ { add { } remove { } }` the formatter puts the `{` on a line of its own behind the comment (FMT-BREAK-025), and the input is formatted.
+- **On any line.** Whether the trivia holds a line break does not matter: `int Q /* q */ { get; set; }` on one line is refused like `int R // r⏎{ get; set; }`. Whitespace and line breaks alone do not refuse the input: `int P⏎{⏎get;⏎set;⏎}` is formatted to `int P { get; set; }` (FMT-BREAK-024).
+
+A node-level input holds the shape only when it holds the property or indexer declaration; an input that holds the accessor list, or one of its accessors, without the declaration does not, also when the comment stands in the leading trivia of the list's `{` (FMT-UNSUP-003).
+
+A region directive in this gap is also one inside a member (FMT-UNSUP-023). Both shapes then start at the same directive, and FMT-UNSUP-001's first shape in the text does not decide; FMT-UNSUP-023 is listed after every other shape, so the reason and the location are this requirement's.
+
+The reason the formatter gives for this shape is `a comment or directive in front of the { of an accessor list`, and its location is the span of the first comment, directive, or disabled text in that place.
+
+Why: The maintainer declared this shape unsupported instead of deciding its layout. The line-break phase puts a list of auto accessors on the line the declaration ends on (FMT-BREAK-024), and a comment, a directive, or disabled text in front of the `{` kept it from joining: the phase laid such a list out over several lines as a case of its own, so the same list got two layouts by a comment that says nothing about its accessors. A comment there describes the property and belongs above it or behind its line. Directives and disabled text are part of the shape, as in the other gaps of a declaration's head: a property that differs between builds is written as a conditional group around the whole declaration. The shape is stated for the list of every property and indexer, not only for the lists FMT-BREAK-024 joins, so that the precheck decides it from the declaration's tokens without restating the conditions under which the line-break phase joins a list. An event's accessor list is never joined onto its declaration's line (FMT-BREAK-025), so no case of the formatter serves a comment in front of it, and it stays supported.
+
+Example — a comment, a directive, or disabled text between the token in front of the `{` and the `{` is refused, on one line and on lines of its own, with an initializer behind the list, and in front of an indexer's list:
+
+```csharp
+abstract class C
+{
+    int Q /* q */ { get; set; }
+
+    int R // r
+    { get; set; }
+
+    int S /* s */
+    {
+        get;
+        set;
+    }
+
+    int T /* t */ { get;
+        set; }
+
+    int V /* v */ { get; set; } = 5;
+
+    public abstract int this[int a] /* i */ { get; }
+}
+```
+
+The location is the span of `/* q */`, which starts in line 3, column 11.
+
+Example — the same holds for a conditional group in front of the `{`, for accessors with bodies, and for an accessor with an attribute:
+
+```csharp
+using System;
+
+class C
+{
+    private int _r;
+
+    int P
+#if X
+        // x
+#endif
+    {
+        get;
+        set;
+    }
+
+    int B /* b */ { get { return _r; } set { _r = value; } }
+
+    int W /* w */ { [Obsolete] get; set; }
+}
+```
+
+The location is the span of `#if X`, which starts in line 8, column 1.
+
+Example — and for the members of an interface:
+
+```csharp
+interface I
+{
+    int P /* p */ { get; }
+
+    int this[int a] // a
+    {
+        get;
+    }
+}
+```
+
+The location is the span of `/* p */`, which starts in line 3, column 11.
+
+Example — the other side: a comment above the declaration, behind the `{`, and behind the declaration's last token, and a comment in front of an event's accessor list, do not refuse the input under this requirement, and the input is formatted:
+
+```csharp
+using System;
+
+class C
+{
+    private Action _h;
+
+    // p
+    int P
+    {
+        get; set;
+    }
+
+    int Q
+    { // q
+        get; set;
+    }
+
+    int R { get; set; } // r
+
+    event Action E /* e */ { add { _h += value; } remove { _h -= value; } }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    private Action _h;
+
+    // p
+    int P { get; set; }
+
+    int Q
+    { // q
+        get;
+        set;
+    }
+
+    int R { get; set; } // r
+
+    event Action E /* e */
+    {
+        add
+        {
+            _h += value;
+        }
+        remove
+        {
+            _h -= value;
+        }
     }
 }
 ```
