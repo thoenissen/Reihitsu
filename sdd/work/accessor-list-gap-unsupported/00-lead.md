@@ -19,6 +19,8 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 
 - (earlier run, carried by the issue) Declare "trivia between the token in front of an accessor list's `{` and the `{`" (properties and indexers) unsupported, in a change of its own. Scope of the answer: the shape as the issue states it; boundary cases the answer does not name stay in question.
 
+- Batch 1, question 1 (scope, this run): **B**, "as recommended". Only the accessor lists the deleted guard served — lists of plain auto accessors (no accessor attribute, no comment or directive inside the list) of properties and indexers — are refused when a comment, directive, or disabled text stands between the token in front of `{` and `{`. Lists with accessor bodies, attributed accessors, get-only bodies, or interior comments stay formatted as today and keep their fixes; events stay formatted. CLI line as shown: `error: <path>(L,C): unsupported syntax: a comment or directive in front of the { of an accessor list. The file was left unchanged.` Withheld fixes on refused code: RH5111, RH5417, RH7101, RH5404, RH5110, chain line-break fixes.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -40,6 +42,7 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 - Spec author done (967619a): change doc `sdd/changes/2026-12/unsupported-accessor-list-gap.md` (Draft), FMT-UNSUP-025. Lane check: confirmed.
 - Pending output questions for the batch before the test implementer: (1) scope — every property/indexer accessor list (bodies, attributes, get-only, directive) vs. only auto-accessor lists FMT-BREAK-024 joins; (2) the CLI reason text; events excluded shown as neighbour. Sections 1 and 4 of the change doc follow from the carried answer.
 - Skeptic done (ab115f0): verdict output question — scope reading A (every property/indexer list, the draft) vs. B (only the auto-accessor lists the deleted guard served; recommended by skeptic).
-- Asked batch 1 (output question 1: scope, with the CLI line and neighbours). Waiting for the maintainer.
+- Batch 1 answered: B.
+- Next: fresh spec author with the answer + decisions 1–3, Status Accepted; then the test implementer.
 - After the answer: one spec-author follow-up (fresh — spec author is large) carrying the answer plus decisions 1–3; then status Accepted; then the test implementer.
 - Follow-up candidate: event list with own-line or `/** */` comment in the gap gets a blank line above it — sighting for `squad/deferred/doc-comment-between-property-name-and-accessors.md` (rare, no damage, no corpus hit) → `register`; that entry's *Output today* needs correcting.
