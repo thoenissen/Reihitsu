@@ -83,3 +83,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Spec author 19 done (c22fe53). Waiting for the resumed test implementer (17) to switch its tests to refusal; then implementer (20).
 - Test implementer 17 refusal pass done (0bcc701); a test-file deletion landed in spec commit c22fe53 via the shared index (content correct, attribution only). Next: implementer (20).
 - Implementer 20 done (6512523): default test set green in Release, 0 warnings. Next: cleaner (21), spec checker (22), auditor on the repair (23), validator (24).
+- Cleaner 21 clean (d7fd32c). Next: spec checker (22).
