@@ -39,7 +39,7 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 
 ## Time
 
-<the duration of every spawn, from the `Duration` column of `scripts/usage.sh`; then, from the run's timing log, the number of full and of focused runs per test project, and the summed duration of builds and of test runs per role. A run continued in a fresh session has only the log lines written since, and says so>
+<the duration of every spawn, from the `Duration` column of `scripts/usage.sh`, which sums each prompt's span and leaves out the waits between a continued spawn's prompts; then, from the run's timing log, the number of full and of focused runs per test project, and the summed duration of builds and of test runs per role. A run continued in a fresh session has only the log lines written since, and says so>
 
 ## Decisions taken
 

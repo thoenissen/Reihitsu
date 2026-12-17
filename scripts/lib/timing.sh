@@ -48,9 +48,10 @@ reihitsu_timing_write()
 # Runs a command with its standard output passed through line by line, and
 # returns its exit code. It sets REIHITSU_TIMING_PASSED, REIHITSU_TIMING_FAILED,
 # and REIHITSU_TIMING_SKIPPED to the counts of the last `dotnet test` summary
-# line the command wrote ("Passed!  - Failed: N, Passed: N, Skipped: N, ..." or
-# "Failed!  - ..."), or each to "-" when it wrote none, as a test project that
-# does not compile.
+# line the command wrote ("Passed!  - Failed: N, Passed: N, Skipped: N, ...",
+# whatever its indicator: "Passed!", "Failed!", or "Skipped!"), or each to "-"
+# when it wrote none, as a test project that does not compile. A last line
+# without a line feed is passed through and read like every other line.
 # Standard error is not touched.
 #
 #   reihitsu_timing_run_test <command> [<argument>...]
@@ -71,19 +72,17 @@ reihitsu_timing_run_test()
             status="${line##*"$marker"}"
             line="${line%"$marker"*}"
 
-            if [[ -n "$line" ]]; then
-                printf '%s\n' "$line"
+            if [[ -z "$line" ]]; then
+                continue
             fi
-
-            continue
         fi
 
         printf '%s\n' "$line"
 
-        if [[ "$line" =~ (Passed|Failed)!\ +-\ +Failed:\ *([0-9]+),\ *Passed:\ *([0-9]+),\ *Skipped:\ *([0-9]+) ]]; then
-            REIHITSU_TIMING_FAILED="${BASH_REMATCH[2]}"
-            REIHITSU_TIMING_PASSED="${BASH_REMATCH[3]}"
-            REIHITSU_TIMING_SKIPPED="${BASH_REMATCH[4]}"
+        if [[ "$line" =~ [A-Za-z]+!\ +-\ +Failed:\ *([0-9]+),\ *Passed:\ *([0-9]+),\ *Skipped:\ *([0-9]+) ]]; then
+            REIHITSU_TIMING_FAILED="${BASH_REMATCH[1]}"
+            REIHITSU_TIMING_PASSED="${BASH_REMATCH[2]}"
+            REIHITSU_TIMING_SKIPPED="${BASH_REMATCH[3]}"
         fi
     done < <(if "$@"; then printf '%s0\n' "$marker"; else printf '%s%s\n' "$marker" "$?"; fi)
 

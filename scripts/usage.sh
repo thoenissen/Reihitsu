@@ -29,8 +29,10 @@
 # continue-or-spawn rule (squad/lead.md, section 4) reads as the agent's size; the Markdown table shows the first
 # context and the growth in a "First context" and a "Context growth" column, repeated on each tier row of a spawn.
 #
-# Every spawn also carries its duration: the whole seconds from its earliest to its latest response, over all its prompts
-# and tiers; the Markdown table shows it as H:MM:SS in a "Duration" column, repeated on each tier row of a spawn.
+# Every spawn also carries its duration: the sum, over its prompts, of the span from each prompt's first to its last
+# response, over all tiers, so the waits between a continued spawn's prompts (the maintainer's answer, other roles) are
+# not counted. The spans are summed in exact milliseconds and the sum is floored to whole seconds once. The Markdown
+# table shows it as H:MM:SS in a "Duration" column, repeated on each tier row of a spawn.
 #
 # Cache writes are recorded by lifetime: the Markdown table shows the whole cache write and its 5-minute and 1-hour
 # parts in the columns "Cache write", "Cache write 5m", and "Cache write 1h", per spawn, per tier, and in the total.
@@ -114,12 +116,18 @@ responses_def='
     | group_by(.message.id)
     | map({ timestamp: (map(.timestamp) | min), model: .[0].message.model, effort: (map(.effort // empty) | first), usage: (map(.message.usage) | max_by(.output_tokens)) });'
 
-# One object per prompt of one transcript. A spawn is its first prompt; every later prompt is a continuation
-# (SendMessage) that writes to the same transcript. A response belongs to the latest prompt that started before it.
-turns_of="$responses_def"'
-  ([ .[] | select(.type == "user" and .promptId != null) ] | group_by(.promptId) | map({ prompt_id: .[0].promptId, start: (map(.timestamp) | min) }) | sort_by(.start)) as $prompts
-  | responses
-  | map(. as $r | $r + { prompt_id: ([ $prompts[] | select(.start <= $r.timestamp) ] | last | .prompt_id // "-") })
+# The responses of one transcript, each with the prompt it belongs to, the one assignment every per-prompt filter below
+# uses. A spawn is its first prompt; every later prompt is a continuation (SendMessage) that writes to the same
+# transcript. A response belongs to the latest prompt that started before it, and to "-" when none did.
+prompts_def="$responses_def"'
+  def prompted_responses:
+    ([ .[] | select(.type == "user" and .promptId != null) ] | group_by(.promptId) | map({ prompt_id: .[0].promptId, start: (map(.timestamp) | min) }) | sort_by(.start)) as $prompts
+    | responses
+    | map(. as $r | $r + { prompt_id: ([ $prompts[] | select(.start <= $r.timestamp) ] | last | .prompt_id // "-") });'
+
+# One object per prompt of one transcript.
+turns_of="$prompts_def"'
+  prompted_responses
   | group_by(.prompt_id)
   | map({
       prompt_id: .[0].prompt_id,
@@ -134,16 +142,18 @@ turns_of="$responses_def"'
 
 # The context and duration of one transcript: a response's context is its whole prompt, input + cache read + cache write.
 # First and last are taken by timestamp over every prompt and model tier; the growth between them is what the transcript
-# added to the context the agent started from, and the duration is the whole seconds between them. A transcript without a
-# response has no context and no duration.
-context_of="$responses_def"'
+# added to the context the agent started from. The duration is the sum, over the prompts, of the span from each prompt's
+# first to its last response, over every model tier, so the waits between prompts are not counted; the spans are summed in
+# exact milliseconds and the sum is floored to whole seconds once. A transcript without a response has no context and no
+# duration.
+context_of="$prompts_def"'
   def epoch_ms: (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) * 1000 + ((capture("\\.(?<f>[0-9]+)Z$").f // "0") | (. + "00")[0:3] | tonumber);
-  responses
-  | map({ timestamp, context: ((.usage.input_tokens // 0) + (.usage.cache_read_input_tokens // 0) + (.usage.cache_creation_input_tokens // 0)) })
-  | sort_by(.timestamp)
+  prompted_responses
+  | map({ timestamp, prompt_id, ms: (.timestamp | epoch_ms), context: ((.usage.input_tokens // 0) + (.usage.cache_read_input_tokens // 0) + (.usage.cache_creation_input_tokens // 0)) })
+  | sort_by(.ms)
   | if length == 0 then { first_context_tokens: null, last_context_tokens: null, context_growth_tokens: null, last_response_at: null, duration_seconds: null }
     else { first_context_tokens: .[0].context, last_context_tokens: .[-1].context, context_growth_tokens: (.[-1].context - .[0].context), last_response_at: .[-1].timestamp,
-           duration_seconds: (((.[-1].timestamp | epoch_ms) - (.[0].timestamp | epoch_ms)) / 1000 | floor) }
+           duration_seconds: (group_by(.prompt_id) | map((map(.ms) | max) - (map(.ms) | min)) | add / 1000 | floor) }
     end'
 
 # One object per model tier of one transcript.
