@@ -32,7 +32,9 @@
 # Every spawn also carries its duration: the sum, over its prompts, of the span from each prompt's first to its last
 # response, over all tiers, so the waits between a continued spawn's prompts (the maintainer's answer, other roles) are
 # not counted. The spans are summed in exact milliseconds and the sum is floored to whole seconds once. The Markdown
-# table shows it as H:MM:SS in a "Duration" column, repeated on each tier row of a spawn.
+# table shows it as H:MM:SS in a "Duration" column, repeated on each tier row of a spawn. The duration has known limits:
+# two continuations within one lead prompt share a prompt id and form one span, a message sent to a running agent leaves
+# the gap around it uncounted, and the lead's duration includes foreground subagents; scripts/README.md describes them.
 #
 # Cache writes are recorded by lifetime: the Markdown table shows the whole cache write and its 5-minute and 1-hour
 # parts in the columns "Cache write", "Cache write 5m", and "Cache write 1h", per spawn, per tier, and in the total.
