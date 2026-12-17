@@ -56,4 +56,5 @@ None yet.
 - Done: audit 1 (7e7a962, block, 4 findings). Audited base 5281c52.
 - Repair round 1 (findings 1–4, decisions 7–9, cleanup 8): test implementer 4cad1b6; implementer b99f6cd; cleaner 1544f39 (clean); spec checker 364c7d0 (consistent); auditor 36583d0 (finding #5 repeats #3 → decision 10). Audited base 2520fdd.
 - Architecture fix (decisions 10, 11; no repair round used): test implementer 34cf3c0; implementer 632f298 (docs); cleaner bd1660f (clean); spec checker 946afd2 (consistent); main merged (05fd46a); auditor d8fa3a2 pass with text finding #6. Audited SHA 05fd46a.
-- Repair round 2 (decision 12): implementer 7ac4e27 (docs and comments only); spec checker 88dfe9f (consistent); next spec checker → auditor (repair only) → validator.
+- Repair round 2 (decision 12): implementer 7ac4e27 (docs and comments only); spec checker 88dfe9f (consistent); auditor 7fb4cea pass. Audited SHA 4a06fb3.
+- Next: validator, then publish.
