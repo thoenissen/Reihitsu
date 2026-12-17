@@ -24,7 +24,7 @@ A comment, a directive, or disabled text behind a type declaration's or a namesp
 
 A `case` label's `when` guard behind a designation the formatter joins stays on the label's line, as it already did behind a declaration pattern's joined designation (FMT-BREAK-028, clarified).
 
-A code fix that formats one of these declarations or patterns through the formatter now joins the gap; *Code-fix results* lists the fixes measured.
+A code fix that formats one of these declarations or patterns through the formatter now joins the gap; *Code-fix results* lists the fixes measured. A fix that keeps the line breaks of the code it does not lay out keeps them in these gaps too: the RH5110 fix keeps the code in front of a type's first constraint clause as written (RH5110-003), so its result does not change.
 
 ## Why
 
@@ -502,25 +502,6 @@ After: unchanged, and the CLI reports `error: <path>(5,1): unsupported syntax: a
 These fixes format a node that holds a joined gap. The list is the fixes measured, not a complete list.
 
 - **RH5412** (and RH5413 to RH5418, which share its fix) formats the whole type declaration. On `class⏎C⏎{⏎}` inside a namespace, the result is `class⏎    C;` on `main` and `class C;` after.
-- **RH5110** formats the whole type declaration. On `class⏎C<T> where T : class⏎{⏎}`, the result on `main` is:
-
-  ```csharp
-  class
-      C<T>
-      where T : class
-  {
-  }
-  ```
-
-  After:
-
-  ```csharp
-  class C<T>
-      where T : class
-  {
-  }
-  ```
-
 - **RH7101** formats each field it splits. On `ref⏎readonly int F, G;` in a `ref struct`, the result is two fields `ref⏎readonly int F;` and `ref⏎readonly int G;` on `main`, and `ref readonly int F;` and `ref readonly int G;` after.
 - **RH5417** formats the whole method. On `ref readonly⏎int M() { return ref s_f; }`, the result is the method with its head on two lines on `main`, and `ref readonly int M()` followed by its block after.
 - **RH5302** formats the `&&`/`||` chain. On `return o is { }⏎r && b⏎|| b;`, the result on `main` keeps `r && b` on a continuation line, and after it is:
