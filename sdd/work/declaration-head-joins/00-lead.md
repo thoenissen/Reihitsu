@@ -58,3 +58,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 - Skeptic done (`03-skeptic.md`, 8be6039): proceed; amendments rows 10–12 plus the test update it names. Escalation 10 (directive behind a using declaration's `using`) asked to the maintainer as the batch before the test implementer; waiting. Next: fresh spec author (04) with the answer and rows 10–12, then test implementer.
 - Maintainer answered "a". Next: fresh spec author (04) for the answer and rows 10–12.
 - Spec author 04 done (ef1afd8): amendments in, change doc Accepted, no open output questions → no stop. Next: test implementer (`05-test-implementer.md`).
+- Test implementer done (`05-test-implementer.md`, 990fcc9): new-behavior tests fail on unchanged code as expected; the removed RH5412 test (`class /* c */ A;` fixed) is decided by maintainer answer 1A (shape declared unsupported → fix withheld). Next: implementer (`06-implementer.md`).
