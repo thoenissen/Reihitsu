@@ -3,6 +3,7 @@ using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Tooling.Enumerations;
+using Reihitsu.Tooling.Test.Helpers;
 
 namespace Reihitsu.Tooling.Test.Unit;
 
@@ -158,7 +159,7 @@ public sealed class LaneClassifierTests
     public void ClassifyPathClassifiesEveryRootMarkdownFile()
     {
         // Arrange
-        var rootMarkdownFiles = Directory.GetFiles(FindRepositoryRoot())
+        var rootMarkdownFiles = Directory.GetFiles(RepositoryPaths.FindRepositoryRoot())
                                          .Select(Path.GetFileName)
                                          .Where(name => name.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
                                          .ToList();
@@ -436,27 +437,6 @@ public sealed class LaneClassifierTests
         // Assert
         Assert.IsTrue(parsed);
         Assert.AreEqual(lane, result);
-    }
-
-    /// <summary>
-    /// Finds the repository root from the test output directory
-    /// </summary>
-    /// <returns>Absolute repository-root path</returns>
-    private static string FindRepositoryRoot()
-    {
-        var current = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (current != null)
-        {
-            if (File.Exists(Path.Combine(current.FullName, "Reihitsu.sln")))
-            {
-                return current.FullName;
-            }
-
-            current = current.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Reihitsu repository root.");
     }
 
     #endregion // Methods
