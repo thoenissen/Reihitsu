@@ -2187,11 +2187,16 @@ The conditions, each with both sides:
 - **A using declaration, not a using statement.** The `using` of a using statement stands in front of its `(`: `using⏎(var w = …)` is not this requirement's and keeps its line break. The gap between the `await` and the `using` of an `await using` declaration is FMT-BREAK-041's.
 - **A `ref` or `scoped` type, not a modifier.** The `ref`, `readonly`, and `scoped` that modify a parameter, a function-pointer parameter, or a type declaration are modifiers (FMT-BREAK-015, FMT-BREAK-041), and the `ref` of a ref expression (`return ref⏎s_f;`) is not this requirement's.
 
-A comment, a directive, or disabled text behind a type declaration's, a namespace's, or a using declaration's keyword, or behind a record's `class` or `struct`, refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, and so does one inside a `ref` or `scoped` type (FMT-UNSUP-024), so the join never meets one; inside a variable declaration, a comment gives FMT-UNSUP-004's reason, also behind a using declaration's `using`.
+A comment, a directive, or disabled text behind a type declaration's, a namespace's, or a using declaration's keyword, or behind a record's `class` or `struct`, refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one there; inside a variable declaration, a comment gives FMT-UNSUP-004's reason, also behind a using declaration's `using`.
+
+Inside a `ref` or `scoped` type, the refusal depends on the node that owns the type, not on the gap:
+
+- **A declaration's type.** Where the type is a declaration's type as FMT-UNSUP-024 names it — the type of a variable declaration, a method's or a local function's return type, a parameter's type, a lambda's return type, among others — a comment, a directive, or disabled text in a gap of this requirement refuses the input (FMT-UNSUP-024), so the join never meets one (`ref // c⏎int q = ref s_f;` is refused).
+- **Any other type.** Where the `ref` type is no declaration's type — a type argument, the type of a `typeof`, a `default`, a `sizeof`, a cast, an `as`, or a `stackalloc`, the type of a using alias, a base type, a constraint's type, the type of a `catch` declaration without a name, code the compiler rejects but parses —, the input is formatted, and the join is refused across a comment, a directive, or disabled text in the gap (FMT-BREAK-001): the gap keeps its line breaks as written, the comment and the directive keep their lines, and the token behind the gap keeps its line (`typeof(ref // c⏎int)` stays on two lines). Without one, the gap is joined as anywhere else (`typeof(ref⏎int)` becomes `typeof(ref int)`).
 
 The join writes the minimal separator (FMT-BREAK-031), and the spaces of the joined gap are FMT-SPACE's, as for the same tokens written on one line (FMT-SPACE-002). This requirement is the one owner of these gaps wherever they stand: inside a list element, FMT-BREAK-015 leaves them to it.
 
-Why: The keywords of a type declaration, a namespace, and a using declaration, and the keywords of a `ref` or `scoped` type, belong to the head of the declaration as much as its modifiers, its type, and the keywords of a delegate, an event, or an operator head do. With those gaps joined (FMT-BREAK-041, FMT-BREAK-056, FMT-BREAK-057), these gaps were left to no requirement, and the name or the type behind them stood on a continuation line that read as a line of its own. They are not the last such gaps: the gap behind a finalizer's `~` stays as written, a shape nobody writes, whose join would raise its own question for a comment there. The gaps inside a `ref` or `scoped` type are part of a declaration's type, as FMT-UNSUP-024 counts it. The gap behind a type's name belongs to the name and what follows it, not to the keyword, and the `(` of a using statement belongs to a statement; neither is part of this decision. A comment behind a type declaration's or a namespace's keyword, and a directive or disabled text behind a using declaration's `using`, were declared unsupported with the join, on the maintainer's answers, as in every other gap of a head (FMT-UNSUP-017): it is no place for a comment or a conditional group, and with it refused, the join needs no refusal of its own there.
+Why: The keywords of a type declaration, a namespace, and a using declaration, and the keywords of a `ref` or `scoped` type, belong to the head of the declaration as much as its modifiers, its type, and the keywords of a delegate, an event, or an operator head do. With those gaps joined (FMT-BREAK-041, FMT-BREAK-056, FMT-BREAK-057), these gaps were left to no requirement, and the name or the type behind them stood on a continuation line that read as a line of its own. They are not the last such gaps: the gap behind a finalizer's `~` stays as written, a shape nobody writes, whose join would raise its own question for a comment there. The gaps inside a `ref` or `scoped` type that is a declaration's type are part of that type, as FMT-UNSUP-024 counts it; a `ref` type elsewhere, which only code the compiler rejects holds, has no refusal of its own, so a comment or a conditional group there stays where it is written and its line break with it, as for every join (FMT-BREAK-001), rather than taking the code behind it into the comment or off the directive's line. The gap behind a type's name belongs to the name and what follows it, not to the keyword, and the `(` of a using statement belongs to a statement; neither is part of this decision. A comment behind a type declaration's or a namespace's keyword, and a directive or disabled text behind a using declaration's `using`, were declared unsupported with the join, on the maintainer's answers, as in every other gap of a head (FMT-UNSUP-017): it is no place for a comment or a conditional group, and with it refused, the join needs no refusal of its own there.
 
 Example:
 
@@ -2377,6 +2382,63 @@ class C
             (var w = new System.IO.MemoryStream())
         {
         }
+    }
+}
+```
+
+Example — a `ref` type that is no declaration's type, in code the compiler rejects: behind a comment, a directive, or disabled text, the gap keeps its line break, and without one it is joined:
+
+```csharp
+using R = ref // c
+    int;
+
+class C
+{
+    void M()
+    {
+        var a = typeof(ref // c
+            int);
+        var b = typeof(ref readonly
+#if X
+            bogus
+#endif
+            int);
+        N<ref // c
+            int>();
+        var d = typeof(ref
+            int);
+    }
+
+    void N<T>()
+    {
+    }
+}
+```
+
+```csharp
+using R = ref // c
+    int;
+
+class C
+{
+    void M()
+    {
+        var a = typeof(ref // c
+            int);
+        var b = typeof(ref readonly
+#if X
+            bogus
+#endif
+            int);
+
+        N<ref // c
+          int>();
+
+        var d = typeof(ref int);
+    }
+
+    void N<T>()
+    {
     }
 }
 ```
