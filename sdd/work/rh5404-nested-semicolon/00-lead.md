@@ -50,4 +50,5 @@ None yet.
 - Done: cleaner (4c4f070), clean; Release build 0 warnings.
 - Done: spec checker (1d74c2c), consistent, no findings. main not ahead.
 - Done: auditor (3e757d8) on audited SHA 68e502500bbcfe1f651c6f648fb65f65633077d2 against main 4b65ffc: pass, text cleanup (2 doc findings: RH5404.md example column sentence; change doc *Why* "every probe" sentence).
-- Next: spec author fixes the two doc findings; prove text-only with verify-text-only.sh --base 68e5025; then validator.
+- Done: spec author doc fixes (4972f92); text-only proof vs 68e5025 PASS (lead re-ran).
+- Next: validator on final tree.
