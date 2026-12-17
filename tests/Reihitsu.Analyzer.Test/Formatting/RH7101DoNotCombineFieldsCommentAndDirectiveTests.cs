@@ -2797,6 +2797,60 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the change doc's example: the fix is withheld for a combined declaration in a type that holds a property with a
+    /// comment in front of the opening brace of its list of auto accessors, because the fix formats the type, which the formatter
+    /// refuses (FMT-UNSUP-025), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedInATypeThatHoldsACommentInFrontOfTheOpeningBraceOfAnAccessorList(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int _a, {|RH7101:_b|};
+
+                                  int P /* p */ { get; set; }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side: a comment in front of the opening brace of a list with an accessor body, which the formatter does
+    /// not refuse, does not withhold the fix for a combined declaration in the same type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-025")]
+    public async Task FixIsOfferedInATypeThatHoldsACommentInFrontOfTheOpeningBraceOfABodiedAccessorList()
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int _a, _b;
+
+                                  int G /* g */ { get { return _a; } }
+                              }
+                              """;
+
+        var actions = await GetCodeFixActionsAsync(source,
+                                                   RH7101DoNotCombineFieldsAnalyzer.DiagnosticId,
+                                                   root => root.DescendantNodes()
+                                                               .OfType<VariableDeclaratorSyntax>()
+                                                               .Last()
+                                                               .GetLocation());
+
+        Assert.IsNotEmpty(actions);
+    }
+
     #endregion // Tests
 
     #region Methods

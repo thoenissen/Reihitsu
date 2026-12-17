@@ -256,6 +256,11 @@ public abstract class FormatterTestsBase
     /// </summary>
     protected const string DeclarationTypeCommentReason = "a comment or directive inside a declaration's type";
 
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the opening brace of an accessor list (FMT-UNSUP-025)
+    /// </summary>
+    protected const string AccessorListGapCommentReason = "a comment or directive in front of the { of an accessor list";
+
     #endregion // Constants
 
     #region Fields
