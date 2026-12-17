@@ -7,8 +7,8 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// A comment that trails the accessor list of an auto-property sits outside that list and is
 /// never rewritten by the single-line collapse, so it must not force the accessor list apart.
-/// Trivia the collapse would cross - inside the accessor list, or in the gap between the
-/// property signature and the opening brace - remains a join barrier
+/// Trivia the collapse would cross inside the accessor list remains a join barrier, and trivia in
+/// the gap between the property signature and the opening brace makes the input unsupported
 /// </summary>
 [TestClass]
 public class AutoPropertyTrailingCommentTests : FormatterTestsBase
@@ -255,13 +255,13 @@ public class AutoPropertyTrailingCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment in the gap between the property signature and the accessor-list
-    /// opening brace still prevents the collapse and is not crossed
+    /// Verifies that an end-of-line comment in the gap between the property signature and the accessor-list opening brace
+    /// refuses the input, which is returned unchanged
     /// </summary>
     [TestMethod]
-    public void CommentInSignatureGapIsNotCrossed()
+    [Requirement("FMT-UNSUP-025")]
+    public void CommentInSignatureGapIsUnsupported()
     {
-        // Arrange
         const string input = """
                              internal class TestClass
                              {
@@ -269,29 +269,18 @@ public class AutoPropertyTrailingCommentTests : FormatterTestsBase
                                  { get; set; }
                              }
                              """;
-        const string expected = """
-                                internal class TestClass
-                                {
-                                    public int Value // note
-                                    {
-                                        get;
-                                        set;
-                                    }
-                                }
-                                """;
 
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(AccessorListGapCommentReason, input, "// note");
     }
 
     /// <summary>
-    /// Verifies that a comment on its own line before the accessor-list opening brace still prevents
-    /// the collapse and is not crossed
+    /// Verifies that a comment on its own line before the accessor-list opening brace refuses the input, which is returned
+    /// unchanged
     /// </summary>
     [TestMethod]
-    public void CommentOnOwnLineBeforeAccessorListIsNotCrossed()
+    [Requirement("FMT-UNSUP-025")]
+    public void CommentOnOwnLineBeforeAccessorListIsUnsupported()
     {
-        // Arrange
         const string input = """
                              internal class TestClass
                              {
@@ -300,21 +289,8 @@ public class AutoPropertyTrailingCommentTests : FormatterTestsBase
                                  { get; set; }
                              }
                              """;
-        const string expected = """
-                                internal class TestClass
-                                {
-                                    public int Value
 
-                                    // note
-                                    {
-                                        get;
-                                        set;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(AccessorListGapCommentReason, input, "// note");
     }
 
     /// <summary>
