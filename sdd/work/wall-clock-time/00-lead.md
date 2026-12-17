@@ -37,6 +37,7 @@ None yet.
 | 6 | Audit 1 | Repair worklist from `05-auditor.md` (7e7a962): #1 `Skipped!` summary, #2 untested exit-code guarantees, #3 millisecond term untested — all PR-introduced, same requirement | Repair round 1: test implementer adds the tests, implementer fixes | PR-introduced | Tooling only | — |
 | 7 | Audit 1 | Finding #4: a continued spawn's Duration includes waits between prompts | A spawn's Duration is the sum, over its prompts, of each prompt's first-to-last response span; documented as such | The `Time` section is meant to show where the run's time went; waits for the maintainer or other roles would distort it. The issue's "first to last message" is an `agent-filed` proposal | Tooling only | — |
 | 8 | Audit 1 | Hint: `RepositoryScriptRunner.FindRepositoryRoot` duplicates the helper in `LaneClassifierTests` | Adjacent cleanup in this run: one shared helper in the test project | Same project, few lines, the run touches it anyway | Tooling only | — |
+| 9 | Repair 1 | Whole seconds of a multi-prompt Duration: floor of the summed exact milliseconds, or sum of per-prompt floors | Floor of the summed exact milliseconds; documented in `scripts/README.md` and the `usage.sh` header | One rounding step, no accumulated truncation | Tooling only | — |
 | 2 | Lane | Where the slowest-test-classes measurement (proposal item 4) is recorded | The implementer runs it once and records the 20 slowest classes in its handover; the lead copies them into the run's note | Only the issue manager writes to the tracker, and only for follow-ups; the issue allows "a note" | Tooling only | — |
 
 ## Follow-up candidates
@@ -50,4 +51,4 @@ None yet.
 - Done: cleaner (f724b36, clean).
 - Done: spec checker (3faf5bb, consistent).
 - Done: audit 1 (7e7a962, block, 4 findings). Audited base 5281c52.
-- Repair round 1: test implementer (findings 1, 2, 3, 4 per decision 7, cleanup per decision 8) → implementer → cleaner → spec checker → auditor (repair only) → validator.
+- Repair round 1: test implementer done (4cad1b6, 5 tests fail as intended); (findings 1, 2, 3, 4 per decision 7, cleanup per decision 8) → implementer → cleaner → spec checker → auditor (repair only) → validator.
