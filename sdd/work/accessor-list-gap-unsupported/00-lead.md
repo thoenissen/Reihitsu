@@ -51,6 +51,7 @@ Ran the issue's input (Q, R, S, T, V properties and an indexer, each with a comm
 - Test implementer done (48c7acb): tests written; new tests fail for the right reason, others pass.
 - Implementer done (55cf9ca): verdict test disputed (decision 5); everything else passes.
 - Test implementer repair done (2bc18d8): formatter 9673/9673.
-- Next: cleaner (07-cleaner.md).
+- Cleaner done (42230f9): clean, Release 0 warnings.
+- Next: spec checker (08-spec-checker.md).
 - After the answer: one spec-author follow-up (fresh — spec author is large) carrying the answer plus decisions 1–3; then status Accepted; then the test implementer.
 - Follow-up candidate: event list with own-line or `/** */` comment in the gap gets a blank line above it — sighting for `squad/deferred/doc-comment-between-property-name-and-accessors.md` (rare, no damage, no corpus hit) → `register`; that entry's *Output today* needs correcting.
