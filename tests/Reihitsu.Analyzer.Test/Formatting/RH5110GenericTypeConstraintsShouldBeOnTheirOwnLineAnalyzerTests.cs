@@ -3591,16 +3591,17 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies the change doc's code-fix result: the fix formats the whole type declaration, so the line break behind the
-    /// <c>class</c> keyword is joined while the constraint clause moves onto its own line, under LF and CRLF line endings
+    /// Verifies that the fix keeps the line break behind the <c>class</c> keyword in front of the clause, which formatting the
+    /// document would join: the code in front of the first clause keeps its lines while the clause moves onto its own line,
+    /// under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">The line break of the source and the fixed source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("FMT-BREAK-066")]
-    public async Task VerifyFixJoinsTheLineBreakBehindTheClassKeyword(string endOfLine)
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixKeepsTheLineBreakBehindTheClassKeyword(string endOfLine)
     {
         const string testData = """
                                 class
@@ -3609,7 +3610,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                 }
                                 """;
         const string fixedData = """
-                                 class C<T>
+                                 class
+                                     C<T>
                                      where T : class
                                  {
                                  }

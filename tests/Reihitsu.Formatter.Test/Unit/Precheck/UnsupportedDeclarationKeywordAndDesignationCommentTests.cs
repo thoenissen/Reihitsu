@@ -616,7 +616,7 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
     public void FindUnsupportedSyntaxAnswersForABuiltNode()
     {
         AssertBuiltNode(TypeKeywordReason, SyntaxFactory.ParseMemberDeclaration("class /* c */ D;"), SyntaxFactory.ParseMemberDeclaration("class D;"));
-        AssertBuiltNode(NamespaceKeywordReason, SyntaxFactory.ParseMemberDeclaration("namespace /* c */ N { }"), SyntaxFactory.ParseMemberDeclaration("namespace N { }"));
+        AssertBuiltNode(NamespaceKeywordReason, SyntaxFactory.ParseCompilationUnit("namespace /* c */ N { }").Members[0], SyntaxFactory.ParseCompilationUnit("namespace N { }").Members[0]);
         AssertBuiltNode(PatternDesignationReason, SyntaxFactory.ParseExpression("o is { } /* c */ r"), SyntaxFactory.ParseExpression("o is { } r"));
     }
 
