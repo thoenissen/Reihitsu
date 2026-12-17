@@ -30,8 +30,9 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Intake | RH5404 fix on a nested type, with its braces on their own lines, followed by a semicolon: keep the semicolon (A, as RH5404-003's text says) or remove it (B, as the code does) | B: the code stays; the spec states the removal | The issue recommends B; the fix then gives the result whole-document formatting gives (FMT-STRUCT-031); with A a stray `;` line remains that RH5404 no longer reports | Rare shape (no corpus hit, no damage to user code): an output question of a rare shape is the lead's (`squad/maintainer.md`); the PR lists it under Review notes with input and output | — |
+| 1 | Intake | RH5404 fix on a nested type, with its braces on their own lines, followed by a semicolon: keep the semicolon (A, as RH5404-003's text says) or remove it (B, as the code does) | B: the code stays; the spec states what it does — the semicolon is removed when the fix lays the nested type out because it cannot keep its lines (FMT-PIPE-035), and kept when the nested type keeps its lines (boundary found by the spec author, 01-spec-author.md) | The issue recommends B; the fix then gives the result whole-document formatting gives (FMT-STRUCT-031); with A a stray `;` line remains that RH5404 no longer reports | Rare shape (no corpus hit, no damage to user code): an output question of a rare shape is the lead's (`squad/maintainer.md`); the PR lists it under Review notes with input and output | — |
 | 2 | Intake | Change doc or clarification | Change doc | RH5404-003's text is changed, not only added to | Internal | — |
+| 2a | Spec author | Drop the change doc as a clarification (spec author's alternative) | Keep the change doc | It records which of two readings of RH5404-003 was chosen | Internal | d1d20dc |
 | 3 | Intake | Implementer | Skipped unless a new test fails | Decision 1 keeps the code | Internal | — |
 
 ## Follow-up candidates
@@ -40,4 +41,5 @@ None yet.
 
 ## Worklist / next step
 
-- Next: spec author (change doc + spec diff).
+- Done: spec author (d1d20dc), verdict change doc written, no output questions, no follow-ups.
+- Next: skeptic on the spec diff.
