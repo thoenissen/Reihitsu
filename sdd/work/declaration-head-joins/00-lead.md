@@ -20,7 +20,8 @@ Both issues carry one comment under the maintainer's account with the agent foot
 
 ## Maintainer answers
 
-(none yet)
+- Escalation 10, Q3 of `01-spec-author.md` (#2117): a comment or directive between a type declaration's (or namespace's) keyword(s) and its name — the maintainer chose **A**: declare the shape unsupported, in this work (new row of FMT-UNSUP-017's gaps table). The lead had recommended B.
+- Escalation 10, Q5 of `01-spec-author.md` (#2118): a comment or directive between a recursive or list pattern and its designation — the maintainer chose **A**: declare the shape unsupported, in this work (new row of FMT-UNSUP-017's gaps table). The lead had recommended B.
 
 ## Decisions taken
 
@@ -30,6 +31,7 @@ Both issues carry one comment under the maintainer's account with the agent foot
 | 2 | spec author | Q2 (#2117): neighbours — file-scoped `namespace⏎N;`, `record⏎class`, `record class⏎R`, `ref⏎readonly`, `delegate ref⏎int`, `ref readonly⏎int`, `scoped⏎ref`, lambda `ref⏎int ()` join; `using⏎(` statement and `class E⏎<T>` stay kept | A, join every listed row; the list is complete | Rare shape, no corpus hit; role recommends A | Rare shape, as row 1 | pending (spec author) |
 | 3 | spec author | Q4 (#2118): designation joins a recursive (property, positional) or list pattern, also in `case` labels and switch arms; a multi-line pattern keeps its layout and the designation joins its closing token | A, join | Rare shape, no corpus hit; role recommends A | Rare shape, as row 1 | pending (spec author) |
 | 4 | spec author | Where the requirements live | One new FMT-BREAK requirement per issue in `formatter/line-breaks-joins.md`; FMT-BREAK-056/057 boundary sentences point at them | Role's recommendation; each existing requirement keeps one decision | Spec structure is internal | pending (spec author) |
+| 5 | spec author | Continue the first spec author for the full draft? | Fresh agent | `scripts/usage.sh`: context growth 101k, cache cold — above the 50k threshold | Process only | — |
 
 ## Follow-up candidates
 
@@ -38,4 +40,4 @@ Both issues carry one comment under the maintainer's account with the agent foot
 ## Worklist / next step
 
 - Spec author handed over shape questions (`01-spec-author.md`). Q1, Q2, Q4 decided as rare shapes (rows 1–3). Q3 and Q5 (escalation 10: declare a comment in the new gaps unsupported) asked to the maintainer as the first batch; waiting.
-- Next after the answer: continue the spec author (agent from `01`) with the answers and decisions rows 1–4 for the full draft.
+- Maintainer answered 1A 2A (both declared unsupported). Next: fresh spec author for the full draft (`02-spec-author.md`).
