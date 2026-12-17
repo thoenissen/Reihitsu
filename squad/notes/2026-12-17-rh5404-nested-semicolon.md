@@ -45,7 +45,7 @@ Session `6d755c91-efa7-5c21-988e-8653999b47f9`. Responses counted once per messa
 
 ## Decisions taken
 
-Seven rows. The one the maintainer may want to see is row 1: removing the semicolon of a nested type the fix lays out (rare shape), refined after the spec author and the skeptic found the real boundary (FMT-PIPE-035's two triggers, FMT-STRUCT-031's another-build exception). Others: change doc kept rather than treating the edit as a clarification; the skeptic's architecture finding (RH5404-003 restated two formatter requirements) fixed narrowly by referring instead of restating; the RH5107/RH5109 restatement sent to the deferred register as a cleanup; implementer skipped.
+Eight rows. After publishing, `main` moved (9e8e845, accessor-list gap declared unsupported); no file overlaps this PR, so the lead merged it and relied on CI without a second audit or a local validator run. The one the maintainer may want to see is row 1: removing the semicolon of a nested type the fix lays out (rare shape), refined after the spec author and the skeptic found the real boundary (FMT-PIPE-035's two triggers, FMT-STRUCT-031's another-build exception). Others: change doc kept rather than treating the edit as a clarification; the skeptic's architecture finding (RH5404-003 restated two formatter requirements) fixed narrowly by referring instead of restating; the RH5107/RH5109 restatement sent to the deferred register as a cleanup; implementer skipped.
 
 ## Suggestions
 
