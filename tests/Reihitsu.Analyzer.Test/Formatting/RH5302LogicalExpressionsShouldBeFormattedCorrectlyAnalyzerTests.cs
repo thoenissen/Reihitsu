@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -1369,95 +1368,22 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that the fix of a logical expression whose operand holds a <c>ref</c> type that is no declaration's type, which only
-    /// code the compiler rejects but parses holds, keeps an end-of-line comment behind the type's <c>ref</c> and the type behind it
-    /// on their own lines, so the type is not taken into the comment
+    /// Verifies that the fix is withheld while the diagnostic is still reported when the logical expression it formats holds a
+    /// comment or a conditional group with disabled text inside a <c>ref</c> type that is no declaration's type, which only code
+    /// the compiler rejects but parses holds: the formatter refuses that shape
     /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="testData">The source text with markup for every expected diagnostic</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-BREAK-066")]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    public async Task VerifyFixKeepsACommentBehindTheRefOfARefTypeInTheOperand(string endOfLine)
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow("class C\n{\n    bool M(bool b)\n    {\n        return typeof({|CS1073:ref|} // c\n                      int) == null {|RH5302:&&|}\n               b;\n    }\n}", DisplayName = "Comment behind the ref")]
+    [DataRow("class C\n{\n    bool M(bool b)\n    {\n        return typeof({|CS1073:ref|}\n#if X\n        bogus\n#endif\n                      int) == null {|RH5302:&&|}\n               b;\n    }\n}", DisplayName = "Conditional group with disabled text behind the ref")]
+    [DataRow("class C\n{\n    bool M(bool b)\n    {\n        return typeof({|CS1073:ref|} /* c */ int) == null {|RH5302:&&|}\n               b;\n    }\n}", DisplayName = "Block comment on one line behind the ref")]
+    public async Task VerifyTriviaInsideARefTypeInTheFormattedExpressionWithholdsFix(string testData)
     {
-        const string testData = """
-                                class C
-                                {
-                                    bool M(bool b)
-                                    {
-                                        return typeof({|CS1073:ref|} // c
-                                                      int) == null {|RH5302:&&|}
-                                               b;
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     bool M(bool b)
-                                     {
-                                         return typeof({|CS1073:ref|} // c
-                                             int) == null
-                                                && b;
-                                     }
-                                 }
-                                 """;
-        var source = ConvertEndOfLine(testData, endOfLine);
-        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
-
-        await Verify(source, fixedSource, test => test.FixedState.MarkupHandling = MarkupMode.Allow);
-
-        Assert.AreEqual(RemoveMarkup(fixedSource), await ApplyCodeFixAsync(RemoveMarkup(source)));
-    }
-
-    /// <summary>
-    /// Verifies that the fix of a logical expression whose operand holds a <c>ref</c> type that is no declaration's type, which only
-    /// code the compiler rejects but parses holds, keeps a conditional directive with disabled text behind the type's <c>ref</c> on
-    /// its lines, so the directive stays a directive and the disabled text does not become code
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("FMT-BREAK-066")]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    public async Task VerifyFixKeepsADirectiveBehindTheRefOfARefTypeInTheOperand(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    bool M(bool b)
-                                    {
-                                        return typeof({|CS1073:ref|}
-                                #if X
-                                        bogus
-                                #endif
-                                                      int) == null {|RH5302:&&|}
-                                               b;
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     bool M(bool b)
-                                     {
-                                         return typeof({|CS1073:ref|}
-                                 #if X
-                                         bogus
-                                 #endif
-                                             int) == null
-                                                && b;
-                                     }
-                                 }
-                                 """;
-        var source = ConvertEndOfLine(testData, endOfLine);
-        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
-
-        await Verify(source, fixedSource, test => test.FixedState.MarkupHandling = MarkupMode.Allow);
-
-        Assert.AreEqual(RemoveMarkup(fixedSource), await ApplyCodeFixAsync(RemoveMarkup(source)));
+        await VerifyNoCodeFixIsOffered(testData);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     #endregion // Tests

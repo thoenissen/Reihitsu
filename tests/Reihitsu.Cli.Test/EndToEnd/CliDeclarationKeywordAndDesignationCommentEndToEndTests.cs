@@ -57,6 +57,24 @@ public class CliDeclarationKeywordAndDesignationCommentEndToEndTests
     private const string NeighboursSource = "// c1\nnamespace N\n{\n    // c2\n    class C<T> // c3\n    {\n        void M(object o)\n        {\n            if (o is { /* c4 */ } r) // c5\n            {\n            }\n\n            using /* c6 */ (var w = new System.IO.MemoryStream())\n            {\n            }\n\n            using\n#if X\n#endif\n                (var v = new System.IO.MemoryStream())\n            {\n            }\n        }\n    }\n}";
 
     /// <summary>
+    /// The auditor's example of an end-of-line comment behind the <c>ref</c> of a using alias's <c>ref</c> type, which starts in
+    /// line 1, column 15
+    /// </summary>
+    private const string RefTypeUsingAliasSource = "using R = ref // c\n    int;\n\nclass C;\n";
+
+    /// <summary>
+    /// The auditor's example of a conditional group with disabled text behind the <c>ref</c> of a <c>ref</c> type in a
+    /// <c>typeof</c> expression, whose <c>#if X</c> starts in line 6, column 1
+    /// </summary>
+    private const string RefTypeTypeofSource = "class C\n{\n    object M()\n    {\n        return typeof(ref\n#if X\n        bogus\n#endif\n            int);\n    }\n}\n";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment, a directive, or disabled text inside a <c>ref</c> type that is no
+    /// declaration's type
+    /// </summary>
+    private const string RefTypeReason = "a comment or directive inside a declaration's type";
+
+    /// <summary>
     /// The reason the formatter gives for a comment, a directive, or disabled text behind the keyword of a type declaration
     /// </summary>
     private const string TypeKeywordReason = "a comment or directive between a type declaration's keyword and its name";
@@ -138,6 +156,32 @@ public class CliDeclarationKeywordAndDesignationCommentEndToEndTests
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.IsEmpty(Lines(error));
             Assert.AreEqual(NeighboursSource, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a file with a comment or a conditional group inside a <c>ref</c> type that is no declaration's type is left
+    /// unchanged, reported with the reason and the first comment's or directive's line and column, and the run exits with code 2
+    /// </summary>
+    /// <param name="source">The file's text</param>
+    /// <param name="line">The reported line</param>
+    /// <param name="column">The reported column</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow(RefTypeUsingAliasSource, 1, 15, DisplayName = "Comment behind the ref of a using alias's type")]
+    [DataRow(RefTypeTypeofSource, 6, 1, DisplayName = "Conditional group behind the ref of a typeof expression's type")]
+    public async Task TriviaInsideARefTypeOutsideADeclarationIsReportedAsUnsupported(string source, int line, int column)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            var filePath = tempDir.CreateFile("r.cs", source);
+
+            var (exitCode, _, error) = await Run([filePath]);
+
+            Assert.AreEqual(ExitCodes.Error, exitCode);
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: {RefTypeReason}. The file was left unchanged." }, Lines(error));
+            Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
 

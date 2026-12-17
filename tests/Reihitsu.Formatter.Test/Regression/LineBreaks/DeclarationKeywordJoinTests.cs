@@ -585,5 +585,54 @@ public class DeclarationKeywordJoinTests : FormatterTestsBase
         AssertLineBreakIsKept(input, "return ref", "s_f;");
     }
 
+    /// <summary>
+    /// Verifies that the keywords of a <c>ref</c> type that is no declaration's type, which only code the compiler rejects but
+    /// parses holds, join the token behind them as anywhere else: the type of a using alias, of a <c>typeof</c> and a
+    /// <c>default</c> expression, and a type argument, behind <c>ref</c> and behind <c>readonly</c>, also across a blank line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-066")]
+    public void KeywordsOfARefTypeOutsideADeclarationsTypeJoinTheTokenBehindThem()
+    {
+        // Arrange
+        const string input = """
+                             using R = ref
+                                 int;
+
+                             class C
+                             {
+                                 static void M<T>()
+                                 {
+                                     _ = typeof(ref
+                                         int);
+                                     _ = typeof(ref readonly
+                                         int);
+                                     _ = default(ref
+
+                                         int);
+                                     M<ref
+                                         int>();
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using R = ref int;
+
+                                class C
+                                {
+                                    static void M<T>()
+                                    {
+                                        _ = typeof(ref int);
+                                        _ = typeof(ref readonly int);
+                                        _ = default(ref int);
+                                        M<ref int>();
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }
