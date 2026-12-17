@@ -256,8 +256,8 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
     /// <summary>
     /// Verifies that every kind of trivia between a property's name and the opening brace of its list refuses the input: a block
     /// comment on one line, a block comment on a line of its own, a delimited documentation comment on one line and on a line of
-    /// its own, an end-of-line comment, a comment on a line of its own, a conditional group, a conditional group with disabled
-    /// text, and a <c>#pragma</c>
+    /// its own, an end-of-line comment, a comment on a line of its own, also above a blank line in front of the opening brace, a
+    /// conditional group, a conditional group with disabled text, and a <c>#pragma</c>
     /// </summary>
     /// <param name="member">The member of <c>C</c></param>
     /// <param name="reported">The text that is reported</param>
@@ -269,6 +269,7 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
     [DataRow("    int P\n    /** c */\n    { get; set; }", "/** c */", DisplayName = "Delimited documentation comment on a line of its own")]
     [DataRow("    int P // c\n    {\n        get;\n        set;\n    }", "// c", DisplayName = "End-of-line comment")]
     [DataRow("    int P\n    // c\n    { get; set; }", "// c", DisplayName = "Comment on a line of its own")]
+    [DataRow("    int P\n    // c\n\n    {\n        get;\n    }", "// c", DisplayName = "Comment on a line of its own above a blank line")]
     [DataRow("    int P\n#if X\n#endif\n    { get; set; }", "#if X", DisplayName = "Conditional group")]
     [DataRow("    int P\n#if false\n    // c\n#endif\n    { get; set; }", "#if false", DisplayName = "Conditional group with disabled text")]
     [DataRow("    int P\n#pragma warning disable CS0168\n    { get; set; }", "#pragma warning disable CS0168", DisplayName = "Pragma")]
