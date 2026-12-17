@@ -19,7 +19,10 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// declaration's head — between a declaration's type and the name it declares (FMT-BREAK-056), behind the <c>delegate</c>,
 /// <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of a declaration head
 /// (FMT-BREAK-057), between an indexer's <c>this</c> and its <c>[</c>, and in front of the <c>(</c> of a parameter list behind
-/// the token of its owner (FMT-BREAK-011, FMT-BREAK-045) —, which the precheck refuses as well. Each gap lies between two
+/// the token of its owner (FMT-BREAK-011, FMT-BREAK-045), and behind the keyword of a type declaration, a namespace, a using
+/// declaration, or a <c>ref</c> or <c>scoped</c> type (FMT-BREAK-066) —, which the precheck refuses as well, the gaps inside a
+/// <c>ref</c> or <c>scoped</c> type as the inside of a declaration's type (FMT-UNSUP-024), and of the gap in front of the
+/// designation of a recursive or list pattern (FMT-BREAK-067), which the precheck refuses as well. Each gap lies between two
 /// neighbouring tokens and is decided by the syntax tree alone, from the roles of those two tokens
 /// </summary>
 internal static class JoinedGapUtilities
@@ -170,7 +173,9 @@ internal static class JoinedGapUtilities
     /// <c>new</c>, <c>stackalloc</c>, <c>is</c>, <c>and</c>, <c>or</c>, <c>not</c>, and the <c>in</c> of a <c>foreach</c>
     /// statement; behind the <c>var</c> of a <c>var</c> pattern, which stands in front of its designation as a type does
     /// (FMT-BREAK-056); and behind the <c>delegate</c>, <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or
-    /// <c>checked</c> keyword of a declaration head (FMT-BREAK-057)
+    /// <c>checked</c> keyword of a declaration head (FMT-BREAK-057); and behind the keyword of a type declaration, a record's
+    /// <c>class</c> or <c>struct</c>, the <c>namespace</c> of a namespace, the <c>using</c> of a using declaration, and the
+    /// <c>ref</c>, <c>readonly</c>, or <c>scoped</c> keyword of a <c>ref</c> or <c>scoped</c> type (FMT-BREAK-066)
     /// </summary>
     /// <param name="previousToken">The token in front of the gap</param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -193,7 +198,33 @@ internal static class JoinedGapUtilities
                    (SyntaxKind.EventKeyword, EventFieldDeclarationSyntax or EventDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
                    (SyntaxKind.ImplicitKeyword or SyntaxKind.ExplicitKeyword, ConversionOperatorDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
                    (SyntaxKind.OperatorKeyword or SyntaxKind.CheckedKeyword, OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
+                   (SyntaxKind.NamespaceKeyword, BaseNamespaceDeclarationSyntax) => JoinedGap.NamespaceKeyword,
+                   (SyntaxKind.UsingKeyword, LocalDeclarationStatementSyntax) => JoinedGap.UsingDeclarationKeyword,
+                   (SyntaxKind.RefKeyword or SyntaxKind.ReadOnlyKeyword, RefTypeSyntax) => JoinedGap.RefTypeKeyword,
+                   (SyntaxKind.ScopedKeyword, ScopedTypeSyntax) => JoinedGap.RefTypeKeyword,
+                   (_, BaseTypeDeclarationSyntax typeDeclaration) when IsTypeDeclarationKeyword(previousToken, typeDeclaration) => JoinedGap.TypeDeclarationKeyword,
                    _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines whether a token is the keyword of a type declaration that stands in front of its name (FMT-BREAK-066): the
+    /// <c>class</c>, <c>struct</c>, <c>interface</c>, <c>record</c>, or <c>union</c> keyword of a type declaration, the
+    /// <c>class</c> or <c>struct</c> keyword of a record, or the <c>enum</c> keyword of an enum. An extension block has no name
+    /// behind its keyword, so its keyword is none of these
+    /// </summary>
+    /// <param name="token">The token in front of the gap, whose parent is the type declaration</param>
+    /// <param name="typeDeclaration">The type declaration</param>
+    /// <returns><see langword="true"/> if the token is such a keyword; otherwise, <see langword="false"/></returns>
+    private static bool IsTypeDeclarationKeyword(SyntaxToken token, BaseTypeDeclarationSyntax typeDeclaration)
+    {
+        return typeDeclaration switch
+               {
+                   ExtensionBlockDeclarationSyntax => false,
+                   RecordDeclarationSyntax record => token == record.Keyword || token == record.ClassOrStructKeyword,
+                   TypeDeclarationSyntax type => token == type.Keyword,
+                   EnumDeclarationSyntax enumDeclaration => token == enumDeclaration.EnumKeyword,
+                   _ => false
                };
     }
 
@@ -220,7 +251,8 @@ internal static class JoinedGapUtilities
     }
 
     /// <summary>
-    /// Determines the joined gap in front of a token, decided by the role of the token behind the gap
+    /// Determines the joined gap in front of a token, decided by the role of the token behind the gap; among them the gap in
+    /// front of the designation of a recursive or list pattern (FMT-BREAK-067), whose one token is the token behind the gap
     /// </summary>
     /// <param name="token">The token behind the gap</param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -264,6 +296,10 @@ internal static class JoinedGapUtilities
                                                       _ => JoinedGap.None
                                                   },
                    SyntaxKind.OpenParenToken => GetParameterListOpenParenGap(token),
+                   SyntaxKind.IdentifierToken or SyntaxKind.UnderscoreToken => parent is SingleVariableDesignationSyntax or DiscardDesignationSyntax
+                                                                               && parent.Parent is RecursivePatternSyntax or ListPatternSyntax
+                                                                                   ? JoinedGap.PatternDesignation
+                                                                                   : JoinedGap.None,
                    _ => JoinedGap.None
                };
     }

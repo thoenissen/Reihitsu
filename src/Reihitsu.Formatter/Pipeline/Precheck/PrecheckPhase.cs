@@ -199,6 +199,30 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     internal const string DeclarationHeadKeywordCommentReason = "a comment or directive behind delegate, event, implicit, explicit, operator, or checked in a declaration";
 
     /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the keyword of a type declaration or behind the
+    /// <c>class</c> or <c>struct</c> keyword of a record (FMT-UNSUP-017)
+    /// </summary>
+    internal const string TypeDeclarationKeywordCommentReason = "a comment or directive between a type declaration's keyword and its name";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the <c>namespace</c> keyword of a namespace
+    /// declaration (FMT-UNSUP-017)
+    /// </summary>
+    internal const string NamespaceKeywordCommentReason = "a comment or directive between namespace and its name";
+
+    /// <summary>
+    /// The reason given for a directive or disabled text behind the <c>using</c> keyword of a using declaration
+    /// (FMT-UNSUP-017); a comment there gives the reason of a comment inside a variable declaration (FMT-UNSUP-004)
+    /// </summary>
+    internal const string UsingDeclarationKeywordCommentReason = "a comment or directive between using and its declaration's type";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the designation of a recursive or list pattern
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string PatternDesignationCommentReason = "a comment or directive in front of the designation of a pattern";
+
+    /// <summary>
     /// The reason given for a comment, a directive, or disabled text between an indexer's <c>this</c> and the <c>[</c> of its
     /// parameter list (FMT-UNSUP-017)
     /// </summary>

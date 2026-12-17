@@ -2,10 +2,11 @@
 
 /// <summary>
 /// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041,
-/// FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057), and the gaps in front of the opening delimiter of a parameter
-/// list that the line-break phase joins onto the declaration's line (FMT-BREAK-011, FMT-BREAK-045). The precheck refuses each
-/// of them when it holds a comment, a directive, or disabled text (FMT-UNSUP-017) — in front of a statement's <c>;</c> and of
-/// the <c>;</c> of a converted expression body only a comment
+/// FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067), and the gaps in front of the
+/// opening delimiter of a parameter list that the line-break phase joins onto the declaration's line (FMT-BREAK-011,
+/// FMT-BREAK-045). The precheck refuses each of them when it holds a comment, a directive, or disabled text (FMT-UNSUP-017) —
+/// in front of a statement's <c>;</c> and of the <c>;</c> of a converted expression body only a comment —, except the gaps
+/// inside a <c>ref</c> or <c>scoped</c> type, which it refuses inside a declaration's type (FMT-UNSUP-024)
 /// </summary>
 internal enum JoinedGap
 {
@@ -169,6 +170,36 @@ internal enum JoinedGap
     /// a declaration head; joined by FMT-BREAK-057
     /// </summary>
     DeclarationHeadKeyword,
+
+    /// <summary>
+    /// Behind the <c>class</c>, <c>struct</c>, <c>interface</c>, <c>enum</c>, <c>record</c>, or <c>union</c> keyword of a type
+    /// declaration, and behind the <c>class</c> or <c>struct</c> keyword of a record; joined by FMT-BREAK-066
+    /// </summary>
+    TypeDeclarationKeyword,
+
+    /// <summary>
+    /// Behind the <c>namespace</c> keyword of a namespace or a file-scoped namespace declaration; joined by FMT-BREAK-066
+    /// </summary>
+    NamespaceKeyword,
+
+    /// <summary>
+    /// Behind the <c>using</c> keyword of a using declaration; joined by FMT-BREAK-066. A comment there is refused with the
+    /// reason of a comment inside a variable declaration (FMT-UNSUP-004), which is listed in front of FMT-UNSUP-017
+    /// </summary>
+    UsingDeclarationKeyword,
+
+    /// <summary>
+    /// Behind the <c>ref</c> or <c>readonly</c> keyword of a <c>ref</c> type, or behind the <c>scoped</c> keyword of a
+    /// <c>scoped</c> type; joined by FMT-BREAK-066 and refused by FMT-UNSUP-024, not by FMT-UNSUP-017, where the type is a
+    /// declaration's type
+    /// </summary>
+    RefTypeKeyword,
+
+    /// <summary>
+    /// Between the last token of a recursive pattern or of a list pattern and the first token of its designation; joined by
+    /// FMT-BREAK-067
+    /// </summary>
+    PatternDesignation,
 
     /// <summary>
     /// Between an indexer's <c>this</c> and the <c>[</c> of its parameter list; joined by FMT-BREAK-011 in the line-break
