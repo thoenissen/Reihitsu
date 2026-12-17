@@ -2,30 +2,30 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-UNSUP-025 (new), FMT-BREAK-024 (changed: a comment, a directive, or disabled text in front of the list's opening brace refuses the input; the sentence that left it undecided is replaced), FMT-STRUCT-015 (changed: the same in front of the opening brace refuses the input instead of keeping the list; example changed), SHARED-GETONLY-003 (clarified: the formatter refuses such a comment, the member is still reported without a fix), SHARED-GETONLY-007 (clarified: the same for a directive or disabled text) |
-| Depends on | [An auto-accessor list joins the line a wrapped declaration ends on](accessor-list-wrapped-declaration.md), [A comment or directive in a declaration's head is unsupported](unsupported-declaration-head-trivia.md) |
+| Affected requirements | FMT-UNSUP-025 (new), FMT-BREAK-024 (changed: a comment, a directive, or disabled text in front of the opening brace of a list the requirement's first sentence joins refuses the input; the sentence that left it undecided is replaced) |
+| Depends on | [An auto-accessor list joins the line a wrapped declaration ends on](accessor-list-wrapped-declaration.md), [A comment or directive in a declaration's head is unsupported](unsupported-declaration-head-trivia.md), [Parenthesized nested conditionals are spread, and a `case` label keeps the parenthesis of its pattern](parenthesized-conditionals-and-case-patterns.md) |
 
 ## What
 
-The formatter declares a comment, a directive, or disabled text between the `{` of a property's or an indexer's accessor list and the token in front of it — the property's name or the indexer's `]` — unsupported (FMT-UNSUP-025): in the trailing trivia of that token or in the leading trivia of the `{`, on one line and on lines of their own alike. Every accessor list of a property or an indexer counts, whatever its accessors — auto accessors, accessors with a body, accessors with an attribute, the members of an interface and abstract members — and an initializer behind the list does not matter.
+The formatter declares a comment, a directive, or disabled text between the `{` of an accessor list that the line-break phase joins onto its declaration's line and the token in front of that `{` — the property's name or the indexer's `]` — unsupported (FMT-UNSUP-025): in the trailing trivia of that token or in the leading trivia of the `{`, on one line and on lines of their own alike. Such a list is the accessor list of a property or an indexer in which every accessor has neither a block body nor an expression body, no accessor carries an attribute, and nothing — no comment, directive, or disabled text — stands between the list's braces (FMT-BREAK-024's first sentence). The members of an interface and abstract members count like any other, and an initializer behind the list does not matter.
 
-Every formatting entry point refuses an input that holds the shape, returns it unchanged, and reports it with the reason `a comment or directive in front of the { of an accessor list` and the location of the first comment, directive, or disabled text in that place; the CLI leaves the file unchanged and reports it; every code fix whose formatted node holds the shape is withheld (SHARED-FIX-010), its diagnostic staying. A node-level input holds the shape only when it holds the declaration (FMT-UNSUP-003). A region directive in the gap gives this shape's reason, not that of a region directive inside a member (FMT-UNSUP-023).
+Every formatting entry point refuses an input that holds the shape, returns it unchanged, and reports it with the reason `a comment or directive in front of the { of an accessor list` and the location of the first comment, directive, or disabled text in that place; the CLI leaves the file unchanged and reports it; every code fix whose formatted node holds the shape is withheld (SHARED-FIX-010), its diagnostic staying. A node-level input holds the shape only when it holds the declaration (FMT-UNSUP-003). A region directive in front of such a list gives this shape's reason, not that of a region directive inside a member (FMT-UNSUP-023).
 
-FMT-BREAK-024 no longer leaves such a list undecided: the join of a list onto the declaration's line never meets a comment there. FMT-STRUCT-015 no longer keeps a get-only member's accessor list for a comment in front of its opening brace, and its example of one moves the comment behind the brace. SHARED-GETONLY-003 and SHARED-GETONLY-007 state that the formatter now refuses such a member's input; RH3209 and RH3210 still report it without a fix.
+FMT-BREAK-024 no longer leaves such a list undecided: the join of a list onto the declaration's line never meets a comment there.
 
-Not refused: a comment above the declaration, behind the `{` or elsewhere inside the list, or behind the declaration's last token, and a comment in front of an event's accessor list.
+Not refused, and formatted as today: a comment above the declaration, behind the `{` or elsewhere inside the list, or behind the declaration's last token; a comment in front of a list with an accessor body (a get-only member's included), of a list with an attributed accessor, of a list that holds a comment or directive between its braces, and of an event's accessor list.
 
 No analyzer rule is added or changed, no diagnostic changes, and no rule page changes.
 
 ## Why
 
-thoenissen/Reihitsu#2136 carries the maintainer's answer from an earlier run: the shape is declared unsupported, in a change of its own, instead of its layout being decided. [accessor-list-wrapped-declaration.md](accessor-list-wrapped-declaration.md) left such a list out of FMT-BREAK-024.
+The maintainer decided, in the first batch of questions on thoenissen/Reihitsu#1442 (answer C), to declare the remaining shape of that issue's item 15 — "an accessor list that cannot be joined", `int Q /* q */ { get; set; }` — unsupported in a change of its own instead of deciding its layout; [parenthesized-conditionals-and-case-patterns.md](parenthesized-conditionals-and-case-patterns.md) records the answer under *Decisions*, *Item 15*. This change is that change; thoenissen/Reihitsu#2136 is its issue. [accessor-list-wrapped-declaration.md](accessor-list-wrapped-declaration.md) left such a list out of FMT-BREAK-024.
 
-On `main` the line-break phase joins a list of auto accessors onto the line the declaration ends on (FMT-BREAK-024), but refuses to join across a comment, a directive, or disabled text in front of the `{` and lays the list out over several lines instead, as a case of its own: `int Q /* q */ { get; set; }` becomes four lines, while `int Q { get; set; }` stays one. With the shape refused, the accessor-list layout loses that refusal (*Special cases*).
+On `main` the line-break phase joins a list of auto accessors without attributes and without anything between its braces onto the line the declaration ends on (FMT-BREAK-024), but refuses to join across a comment, a directive, or disabled text in front of the `{` and lays the list out over several lines instead, as a case of its own: `int Q /* q */ { get; set; }` becomes four lines, while `int Q { get; set; }` stays one. With the shape refused, the accessor-list layout loses that refusal (*Special cases*).
 
-The shape is stated for every property's and indexer's list, not only for the lists FMT-BREAK-024 joins, so that the precheck decides it from the declaration's tokens alone, without restating which lists the line-break phase joins. An event's accessor list is never joined onto its declaration's line (FMT-BREAK-025); no case of the formatter serves a comment in front of it, so declaring it would delete nothing, and the answer names properties and indexers only.
+Every other accessor list is laid out the same way whatever stands in front of its `{` — a list with a body, one that holds a comment between its braces, and an event's list over several lines, one with an attributed accessor on its line or over several lines by the declaration's own lines — so no case of the formatter serves a comment in front of it, and declaring it would delete nothing (`sdd/policy.md`, *Special cases do not grow the source*).
 
 ## Visible output changes
 
@@ -135,17 +135,13 @@ interface I
 
 After: unchanged, and the CLI reports `error: <path>(3,11): unsupported syntax: a comment or directive in front of the { of an accessor list. The file was left unchanged.`
 
-### 2. A directive, and a comment in front of a list with bodies or with an attribute, refuse the file
+### 2. A directive in front of a list of auto accessors refuses the file
 
 Input:
 
 ```csharp
-using System;
-
 class C
 {
-    private int _r;
-
     int P
 #if X
         // x
@@ -154,79 +150,46 @@ class C
         get;
         set;
     }
-
-    int B /* b */ { get { return _r; } set { _r = value; } }
-
-    int W /* w */ { [Obsolete] get; set; }
 }
 ```
 
-Before: `P` and `W` are unchanged; the list of `B` is laid out over several lines, its accessor bodies becoming expression bodies (FMT-STRUCT-009).
+Before: unchanged — the list stays over several lines.
+
+After: unchanged, and the CLI reports `error: <path>(4,1): unsupported syntax: a comment or directive in front of the { of an accessor list. The file was left unchanged.`
+
+### 3. A region directive in front of a list of auto accessors gives the new reason
+
+The input is refused already today, as a region directive inside a member (FMT-UNSUP-023); only the reason changes.
+
+Input:
 
 ```csharp
-using System;
-
 class C
 {
-    private int _r;
-
     int P
-#if X
-        // x
-#endif
-    {
-        get;
-        set;
-    }
-
-    int B /* b */
-    {
-        get => _r;
-        set => _r = value;
-    }
-
-    int W /* w */ { [Obsolete] get; set; }
+    #region r
+    #endregion
+    { get; set; }
 }
 ```
 
-After: the input unchanged, and the CLI reports `error: <path>(8,1): unsupported syntax: a comment or directive in front of the { of an accessor list. The file was left unchanged.`
+Before: unchanged, and the CLI reports `error: <path>(4,5): unsupported syntax: a region directive inside a member. The file was left unchanged.`
 
-Input — a get-only property:
+After: unchanged, and the CLI reports `error: <path>(4,5): unsupported syntax: a comment or directive in front of the { of an accessor list. The file was left unchanged.`
 
-```csharp
-class C
-{
-    private int _r;
+In front of a list this change does not refuse, such as `int G⏎#region r⏎#endregion⏎{ get { return _r; } }`, the CLI reports `a region directive inside a member`, before and after.
 
-    int G /* g */ { get { return _r; } }
-}
-```
+### 4. Neighbours that stay formatted
 
-Before: the accessor list is kept (FMT-STRUCT-015) and laid out over several lines.
-
-```csharp
-class C
-{
-    private int _r;
-
-    int G /* g */
-    {
-        get => _r;
-    }
-}
-```
-
-After: unchanged, and the CLI reports `error: <path>(5,11): unsupported syntax: a comment or directive in front of the { of an accessor list. The file was left unchanged.`
-
-### 3. Neighbours that stay formatted
-
-A comment above the declaration, behind the `{`, behind the declaration's last token, and in front of an event's accessor list:
+A comment above the declaration, behind the `{`, behind the declaration's last token, in front of a list that holds a comment between its braces, in front of a list with accessor bodies, a get-only one included, in front of a list with an attributed accessor, and in front of an event's accessor list:
 
 ```csharp
 using System;
 
 class C
 {
+    private int _r;
+
     private Action _h;
 
     // p
@@ -241,6 +204,18 @@ class C
     }
 
     int R { get; set; } // r
+
+    int X /* x */
+    {
+        get; // g
+        set;
+    }
+
+    int B /* b */ { get { return _r; } set { _r = value; } }
+
+    int G /* g */ { get { return _r; } }
+
+    int W /* w */ { [Obsolete] get; set; }
 
     event Action E /* e */ { add { _h += value; } remove { _h -= value; } }
 }
@@ -253,6 +228,8 @@ using System;
 
 class C
 {
+    private int _r;
+
     private Action _h;
 
     // p
@@ -265,6 +242,25 @@ class C
     }
 
     int R { get; set; } // r
+
+    int X /* x */
+    {
+        get; // g
+        set;
+    }
+
+    int B /* b */
+    {
+        get => _r;
+        set => _r = value;
+    }
+
+    int G /* g */
+    {
+        get => _r;
+    }
+
+    int W /* w */ { [Obsolete] get; set; }
 
     event Action E /* e */
     {
@@ -280,11 +276,11 @@ class C
 }
 ```
 
-### 4. Code fixes that format a node holding the shape are withheld
+### 5. Code fixes that format a node holding the shape are withheld
 
-Their diagnostics stay (SHARED-FIX-010).
+Their diagnostics stay (SHARED-FIX-010). The node a fix formats decides: a fix that formats the property, the type that declares it, or the statement or member around a chain in its initializer is withheld wherever that node holds the declaration with the shape.
 
-RH5111 (`Assignments must have proper line breaks`), input:
+RH5111 (`Assignments must have proper line breaks`), which formats the property; input:
 
 ```csharp
 class C
@@ -309,41 +305,7 @@ class C
 
 After: no fix offered.
 
-RH5417 (`Function and accessor body braces must not share line`), input:
-
-```csharp
-class C
-{
-    private int _r;
-
-    int P /* p */ { get { return _r; } set { _r = value; } }
-}
-```
-
-Before: the fix is offered and gives
-
-```csharp
-class C
-{
-    private int _r;
-
-    int P /* p */
-    {
-        get
-        {
-            return _r;
-        }
-        set
-        {
-            _r = value;
-        }
-    }
-}
-```
-
-After: no fix offered.
-
-RH7101 (`Do not combine fields`), input:
+RH7101 (`Do not combine fields`), which formats the type; input:
 
 ```csharp
 class C
@@ -354,59 +316,178 @@ class C
 }
 ```
 
-Before: the fix is offered and splits the field into `private int _a;` and `private int _b;`. After: no fix offered; the fix formats the whole type, so the shape anywhere in the type withholds it.
+Before: the fix is offered and splits the field into `private int _a;` and `private int _b;`. After: no fix offered; the shape anywhere in the type withholds it.
 
-RH5417 formats the whole property also for an accessor whose list already stands over several lines, so the same holds there; input:
+RH5404 (`Element must not be on a single line`), which formats the type; input:
+
+```csharp
+class C { int P /* p */ { get; set; } }
+```
+
+Before: the fix is offered and gives
 
 ```csharp
 class C
 {
-    private int _r;
-
-    int P /* p */
-    {
-        get { return _r; }
-    }
+    int P /* p */ { get; set; }
 }
 ```
 
-Before: the fix is offered and puts the getter's braces on lines of their own (`get`, `{`, `return _r;`, `}`). After: no fix offered.
+After: no fix offered.
 
-The same holds for every other fix that formats through the formatter, wherever the node it formats holds the declaration with the shape; a fix whose formatted node holds the accessor list or an accessor without the declaration keeps its fix (FMT-UNSUP-003). Unchanged as well: RH5408 does not report a property with the shape (RH5408-003); RH3209 and RH3210 report a get-only member with it and withhold the fix already, because the conversion would delete the comment (SHARED-GETONLY-003, SHARED-GETONLY-007); RH2001 withholds its fix already, because the field it builds would not carry the comment (RH2001-007). No rule page changes: the rules lose their fix only for the refused shape, which `documentation/rules/general-notes.md` covers ("A diagnostic without a code fix").
+RH5110 (`Generic type constraints should be on their own line with proper indentation`), which formats the type; input:
+
+```csharp
+class C<T> where T : class
+{
+    int P /* p */ { get; set; }
+}
+```
+
+Before: the fix is offered and gives
+
+```csharp
+class C<T>
+    where T : class
+{
+    int P /* p */ { get; set; }
+}
+```
+
+After: no fix offered.
+
+RH5201 (`Member-access chains should be aligned.`), which formats the member around the chain — here the property; input:
+
+```csharp
+class C
+{
+    string P /* p */ { get; } = "a".Trim()
+        .ToUpper()
+            .ToLower();
+}
+```
+
+Before: the fix is offered and gives
+
+```csharp
+class C
+{
+    string P /* p */ { get; } = "a".Trim()
+                                   .ToUpper()
+                                   .ToLower();
+}
+```
+
+After: no fix offered.
+
+RH5112 (`Wrapped chains should keep the first member access on the original line.`), through the same chain formatting; input:
+
+```csharp
+class C
+{
+    string P /* p */ { get; } = "a"
+        .Trim()
+        .ToUpper();
+}
+```
+
+Before: the fix is offered and gives
+
+```csharp
+class C
+{
+    string P /* p */ { get; } = "a".Trim()
+                                   .ToUpper();
+}
+```
+
+After: no fix offered.
+
+RH5115 (`Index access must stay on the line of its expression`) and RH5116 (`Null-forgiving operator must stay on the line of its expression`) format the chain the same way when the part they join ends a chain with links; their plain join, outside a chain, does not go through the formatter and stays offered. RH5115, input:
+
+```csharp
+class C
+{
+    char P /* p */ { get; } = "ab".Trim()
+                                  .ToUpper()
+        [0];
+}
+```
+
+Before: the fix is offered and gives
+
+```csharp
+class C
+{
+    char P /* p */ { get; } = "ab".Trim()
+                                  .ToUpper()[0];
+}
+```
+
+After: no fix offered. RH5116, input:
+
+```csharp
+#nullable enable
+class C
+{
+    static string? S;
+
+    string P /* p */ { get; } = S!.Trim()
+                                  .ToUpper()
+        !;
+}
+```
+
+Before: the fix is offered and gives
+
+```csharp
+#nullable enable
+class C
+{
+    static string? S;
+
+    string P /* p */ { get; } = S!.Trim()
+                                 .ToUpper()!;
+}
+```
+
+After: no fix offered.
+
+The same holds for every other fix that formats through the formatter, wherever the node it formats holds the declaration with the shape; a fix whose formatted node holds the accessor list or an accessor without the declaration keeps its fix (FMT-UNSUP-003). RH5417 (`Function and accessor body braces must not share line`) is not affected: it formats the member that holds the body, and a property whose accessor has a body is not refused. Unchanged as well: RH5408 does not report a property with the shape (RH5408-003); RH3209 and RH3210 do not report a list of auto accessors (SHARED-GETONLY-001) and keep withholding their fix for a get-only member with a body and a comment in front of the `{` (SHARED-GETONLY-003, SHARED-GETONLY-007); RH2001 withholds its fix already, because the field it builds would not carry the comment (RH2001-007). No rule page changes: the rules lose their fix only for the refused shape, which `documentation/rules/general-notes.md` covers ("A diagnostic without a code fix").
 
 ## Special cases
 
 ### Deleted
 
-- **The accessor-list layout's refusal to join across the gap** — `AccessorListLayout.Apply` collapses a list of auto accessors onto the declaration's line only when `SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` finds no comment, directive, or disabled text between the token in front of the `{` and the `{`, and lays the list out over several lines otherwise. `Apply` receives the property or indexer declaration, which holds both tokens of the gap, so the precheck refuses every input in which the collapse would meet one.
-- **The spec text that left the case undecided or kept the list** — FMT-BREAK-024's sentence that it does not decide a list with trivia in the gap, FMT-STRUCT-015's "after the signature" and the opening brace's leading trivia among the places that keep a get-only member's list, and FMT-STRUCT-015's example of a comment in front of the brace.
+- **The accessor-list layout's refusal to join across the gap** — `AccessorListLayout.Apply` collapses a list of auto accessors without attributes and without anything between its braces onto the declaration's line only when `SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia` finds no comment, directive, or disabled text between the token in front of the `{` and the `{`, and lays the list out over several lines otherwise. `Apply` receives the property or indexer declaration, which holds both tokens of the gap, and the precheck refuses exactly the lists that reach that branch — the ones `SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective` accepts and `SyntaxNodeUtilities.HasAttributedAccessor` rejects — so the collapse never meets one.
+- **The spec text that left the case undecided** — FMT-BREAK-024's sentence that it does not decide a list with trivia in the gap.
 
 ### Checked and kept
 
-- **The gap check of `GetOnlyMemberExpressionBodyRewriteUtilities.HasLayoutOnlySeams`** — the trailing trivia of the token in front of the list and the leading trivia of the `{` are seams the conversion deletes. The formatter's conversion no longer meets a comment there, but RH3209's and RH3210's fixes convert the member as written and format the converted member, which no longer holds the gap; the check is what withholds those fixes (SHARED-GETONLY-003, SHARED-GETONLY-007).
+- **The gap check of `GetOnlyMemberExpressionBodyRewriteUtilities.HasLayoutOnlySeams`** — the trailing trivia of the token in front of the list and the leading trivia of the `{` are seams the get-only conversion deletes. The conversion applies to a getter with a body, whose list this change does not refuse, so the check still keeps the list in the formatter (FMT-STRUCT-015) and withholds RH3209's and RH3210's fixes (SHARED-GETONLY-003, SHARED-GETONLY-007).
 - **`SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList`** — it decides what RH5408 reports, not how anything is formatted, and it keeps RH5408 silent on the shape (RH5408-003).
-- **The gap normalization in front of a spread list's `{` in `LineBreakBlockRewriter`** — it places the brace of every list laid out over several lines, an event's included, and holds no case for the shape.
+- **The gap normalization in front of a spread list's `{` in `LineBreakBlockRewriter`** — it places the brace of every list laid out over several lines — a list with a body, one with something between its braces, an event's — and holds no case for the shape.
 
 ## Decisions
 
-### Declare the shape (maintainer, earlier run, carried by thoenissen/Reihitsu#2136)
+### Declare the shape (maintainer, first batch of thoenissen/Reihitsu#1442, answer C)
 
-The maintainer decided to declare a comment, a directive, or disabled text between the token in front of a property's or an indexer's accessor-list `{` and the `{` unsupported, in a change of its own, instead of deciding its layout.
+The maintainer decided to declare a comment, a directive, or disabled text between the token in front of an accessor list's `{` and the `{` unsupported, in a change of its own, instead of deciding its layout. The accepted record of the answer is [parenthesized-conditionals-and-case-patterns.md](parenthesized-conditionals-and-case-patterns.md), *Decisions*, *Item 15*; thoenissen/Reihitsu#2136 is the agent-filed issue that carries it.
 
-### Every accessor list of a property or an indexer
+### Only the lists the line-break phase joins (maintainer, this change, first batch, answer B)
 
-The answer names the accessor list of a property or an indexer, and the shape is stated by that cause: the precheck refuses the list of every property and indexer, not only a list FMT-BREAK-024 would join. Narrowing it to those lists would make the precheck restate the line-break phase's conditions — accessor kinds, bodies, attributes, comments inside the list — on top of the gap. The visible changes of section 2 are listed for the maintainer.
+Asked which accessor lists a comment in front of `{` refuses, the maintainer chose B: only the lists the deleted refusal served — lists of a property or an indexer whose accessors all have no body, none with an attribute, and with no comment or directive between the braces — are refused. Lists with accessor bodies, get-only members with a body, lists with an attributed accessor, and lists with a comment or directive inside stay formatted as today and keep their fixes; an event's list stays formatted. The CLI line is `error: <path>(L,C): unsupported syntax: a comment or directive in front of the { of an accessor list. The file was left unchanged.` The fixes withheld on refused code are those of section 5. The precheck decides the scope with the two predicates `AccessorListLayout.Apply` reads, so the precheck does not restate the line-break phase's conditions.
 
-### Not an event's accessor list
+### A region directive in front of such a list gives this shape's reason
 
-The answer names properties and indexers. An event's list is laid out over several lines whatever stands in front of its `{`, so no special case serves the gap, and a shape that deletes nothing is not declared (`sdd/policy.md`, *Special cases do not grow the source*).
+A region directive in the gap of a list FMT-UNSUP-025 refuses is also one inside a member (FMT-UNSUP-023). FMT-UNSUP-023 is listed after every other shape, so the reason and location are FMT-UNSUP-025's, as for FMT-UNSUP-024 (section 3). The input is refused before and after; only the reason text changes, and the shape is rare — no find in this repository's `src/` or in `thoenissen/Scruffy`.
 
 ### A requirement of its own
 
-The shape is FMT-UNSUP-025, not a row of FMT-UNSUP-017: FMT-UNSUP-017 lists gaps the line-break phase joins, and this gap is joined only for some lists.
+The shape is FMT-UNSUP-025, not a row of FMT-UNSUP-017: FMT-UNSUP-017's gaps are stated once in `JoinedGapUtilities.GetGap`, which is not what `AccessorListLayout.Apply` reads, and this gap is joined only for some lists.
 
 ## Alternatives considered
 
 - **Keep the list on one line wherever its `{` stands, and join the `{` onto the declaration's line only when no comment is between them; or leave a list that cannot join as written** — rejected by the maintainer, who chose to declare the shape unsupported.
-- **Refuse only the lists FMT-BREAK-024 joins** — rejected: the precheck would restate the line-break phase's conditions (*Every accessor list of a property or an indexer*).
+- **Refuse the gap in front of every property's and indexer's accessor list, with bodies, attributed accessors, and comments inside included** — rejected by the maintainer (first batch, answer A not chosen): it refuses lists whose layout no special case decides by the gap, so it deletes nothing for them.
 - **Refuse the gap in front of an event's accessor list too** — rejected: it deletes no special case, and the answer does not name it.

@@ -2414,19 +2414,22 @@ class C : List<int /* c1 */>
 
 ### FMT-UNSUP-025 — Comments and directives in front of an accessor list's opening brace are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `{` of the accessor list of a property or an indexer and the token in front of that `{`: in the trailing trivia of the token in front of it, or in the leading trivia of the `{`. The token in front of the `{` is the property's name or the `]` of the indexer's parameter list. The conditions, each with both sides:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `{` of an accessor list that FMT-BREAK-024 joins onto its declaration's line and the token in front of that `{`: in the trailing trivia of the token in front of it, or in the leading trivia of the `{`. Such a list is the accessor list of a property or an indexer in which every accessor has neither a block body nor an expression body, no accessor carries an attribute, and no comment, directive, or disabled text stands between the list's `{` and its `}`. The token in front of the `{` is the property's name or the `]` of the indexer's parameter list. The conditions, each with both sides:
 
 - **Between the token in front of the `{` and the `{`.** Trivia in any other gap of the declaration is not this requirement's. A comment above the declaration is supported (`// c⏎int P { get; set; }`), and so is one behind the `{` or elsewhere inside the list, which keeps the list over several lines (`int P⏎{ // c⏎get;⏎set;⏎}`, FMT-BREAK-025), and one behind the declaration's last token (`int P { get; set; } // c`). The gaps of the declaration's head in front of its name are other requirements' (FMT-UNSUP-017, FMT-UNSUP-024).
-- **The accessor list of a property or an indexer, whatever its accessors.** Every such list counts: one of auto accessors, one whose accessors have a block body or an expression body, one whose accessor carries an attribute, and the list of an interface member or of an abstract member; an initializer behind the list does not matter (`int V /* v */ { get; set; } = 5;`). The accessor list of an event is not this requirement's: in `event Action E /* e */ { add { } remove { } }` the formatter puts the `{` on a line of its own behind the comment (FMT-BREAK-025), and the input is formatted.
+- **Every accessor without a body.** A list of auto accessors is refused, also the list of an interface member or of an abstract member, whose accessors are written the same way (`int P /* p */ { get; }`), and an initializer behind the list does not matter (`int V /* v */ { get; set; } = 5;`). A list in which one accessor has a block body or an expression body is not this requirement's, and the input is formatted: in `int B /* b */ { get { return _r; } set { _r = value; } }` and in `int G /* g */ { get { return _r; } }` the list is laid out over several lines behind the comment (FMT-BREAK-025).
+- **No accessor with an attribute.** `int W /* w */ { [Obsolete] get; set; }` is not this requirement's, and the input is formatted: the list stays on its line (FMT-BREAK-024).
+- **Nothing between the list's braces.** A comment, directive, or disabled text between the `{` and the `}` takes the list out of this requirement, whatever stands in front of the `{`: `int X /* x */⏎{⏎get; // g⏎set;⏎}` is formatted, and the list stays over several lines (FMT-BREAK-025).
+- **A property or an indexer.** The accessor list of an event is not this requirement's: in `event Action E /* e */ { add { } remove { } }` the formatter puts the `{` on a line of its own behind the comment (FMT-BREAK-025), and the input is formatted.
 - **On any line.** Whether the trivia holds a line break does not matter: `int Q /* q */ { get; set; }` on one line is refused like `int R // r⏎{ get; set; }`. Whitespace and line breaks alone do not refuse the input: `int P⏎{⏎get;⏎set;⏎}` is formatted to `int P { get; set; }` (FMT-BREAK-024).
 
 A node-level input holds the shape only when it holds the property or indexer declaration; an input that holds the accessor list, or one of its accessors, without the declaration does not, also when the comment stands in the leading trivia of the list's `{` (FMT-UNSUP-003).
 
-A region directive in this gap is also one inside a member (FMT-UNSUP-023). Both shapes then start at the same directive, and FMT-UNSUP-001's first shape in the text does not decide; FMT-UNSUP-023 is listed after every other shape, so the reason and the location are this requirement's.
+A region directive in this gap is also one inside a member (FMT-UNSUP-023). Where this requirement refuses the list, both shapes start at the same directive, and FMT-UNSUP-001's first shape in the text does not decide; FMT-UNSUP-023 is listed after every other shape, so the reason and the location are this requirement's (`int P⏎#region r⏎#endregion⏎{ get; set; }`). In front of a list this requirement does not refuse, the region directive is FMT-UNSUP-023's alone (`int G⏎#region r⏎#endregion⏎{ get { return _r; } }`).
 
 The reason the formatter gives for this shape is `a comment or directive in front of the { of an accessor list`, and its location is the span of the first comment, directive, or disabled text in that place.
 
-Why: The maintainer declared this shape unsupported instead of deciding its layout. The line-break phase puts a list of auto accessors on the line the declaration ends on (FMT-BREAK-024), and a comment, a directive, or disabled text in front of the `{` kept it from joining: the phase laid such a list out over several lines as a case of its own, so the same list got two layouts by a comment that says nothing about its accessors. A comment there describes the property and belongs above it or behind its line. Directives and disabled text are part of the shape, as in the other gaps of a declaration's head: a property that differs between builds is written as a conditional group around the whole declaration. The shape is stated for the list of every property and indexer, not only for the lists FMT-BREAK-024 joins, so that the precheck decides it from the declaration's tokens without restating the conditions under which the line-break phase joins a list. An event's accessor list is never joined onto its declaration's line (FMT-BREAK-025), so no case of the formatter serves a comment in front of it, and it stays supported.
+Why: The maintainer declared this shape unsupported instead of deciding its layout, for the lists the line-break phase would join. The line-break phase puts a list of auto accessors without attributes and without anything between its braces on the line the declaration ends on (FMT-BREAK-024), and a comment, a directive, or disabled text in front of the `{` kept it from joining: the phase laid such a list out over several lines as a case of its own, so the same list got two layouts by a comment that says nothing about its accessors. A comment there describes the property and belongs above it or behind its line. Directives and disabled text are part of the shape, as in the other gaps of a declaration's head: a property that differs between builds is written as a conditional group around the whole declaration. Every other accessor list — one with a body, one with an attributed accessor, one with something between its braces, and an event's — is laid out the same way whatever stands in front of its `{`, so no case of the formatter serves a comment there, and those lists stay supported.
 
 Example — a comment, a directive, or disabled text between the token in front of the `{` and the `{` is refused, on one line and on lines of its own, with an initializer behind the list, and in front of an indexer's list:
 
@@ -2455,15 +2458,11 @@ abstract class C
 
 The location is the span of `/* q */`, which starts in line 3, column 11.
 
-Example — the same holds for a conditional group in front of the `{`, for accessors with bodies, and for an accessor with an attribute:
+Example — the same holds for a conditional group in front of the `{`:
 
 ```csharp
-using System;
-
 class C
 {
-    private int _r;
-
     int P
 #if X
         // x
@@ -2472,14 +2471,10 @@ class C
         get;
         set;
     }
-
-    int B /* b */ { get { return _r; } set { _r = value; } }
-
-    int W /* w */ { [Obsolete] get; set; }
 }
 ```
 
-The location is the span of `#if X`, which starts in line 8, column 1.
+The location is the span of `#if X`, which starts in line 4, column 1.
 
 Example — and for the members of an interface:
 
@@ -2497,13 +2492,15 @@ interface I
 
 The location is the span of `/* p */`, which starts in line 3, column 11.
 
-Example — the other side: a comment above the declaration, behind the `{`, and behind the declaration's last token, and a comment in front of an event's accessor list, do not refuse the input under this requirement, and the input is formatted:
+Example — the other side: a comment above the declaration, behind the `{`, and behind the declaration's last token, a comment in front of a list that holds a comment between its braces, of a list with accessor bodies, of a list with an attributed accessor, and of an event's accessor list, do not refuse the input under this requirement, and the input is formatted:
 
 ```csharp
 using System;
 
 class C
 {
+    private int _r;
+
     private Action _h;
 
     // p
@@ -2519,6 +2516,18 @@ class C
 
     int R { get; set; } // r
 
+    int X /* x */
+    {
+        get; // g
+        set;
+    }
+
+    int B /* b */ { get { return _r; } set { _r = value; } }
+
+    int G /* g */ { get { return _r; } }
+
+    int W /* w */ { [Obsolete] get; set; }
+
     event Action E /* e */ { add { _h += value; } remove { _h -= value; } }
 }
 ```
@@ -2528,6 +2537,8 @@ using System;
 
 class C
 {
+    private int _r;
+
     private Action _h;
 
     // p
@@ -2540,6 +2551,25 @@ class C
     }
 
     int R { get; set; } // r
+
+    int X /* x */
+    {
+        get; // g
+        set;
+    }
+
+    int B /* b */
+    {
+        get => _r;
+        set => _r = value;
+    }
+
+    int G /* g */
+    {
+        get => _r;
+    }
+
+    int W /* w */ { [Obsolete] get; set; }
 
     event Action E /* e */
     {
