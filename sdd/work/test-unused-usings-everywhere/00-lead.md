@@ -6,7 +6,7 @@
 | Branch | `claude/relaxed-einstein-jsghoc` (session-designated) |
 | Draft PR | thoenissen/Reihitsu#2328 |
 | Lane | behavior-change (widened from the issue's proposed `tooling`, see Decisions taken #1) |
-| Audited SHA | 0baac96 (repair audit 15, 223ff16: findings #3 architecture, #4, #5); earlier 3b9c5a8 (10) |
+| Audited SHA | c258d23 (audit 19 pass, e733995); earlier 0baac96 (15), 3b9c5a8 (10) |
 
 ## Issue and intake
 
@@ -63,4 +63,4 @@ None yet.
 
 ## Worklist / next step
 
-Repair round 3: test implementer 16 (5e12029), cleaner 17 clean (25b5c88, no change besides its handover), spec checker 18 consistent (5170334; it ran in parallel with the cleaner and did not see 17, which changed no file it checks). Next: auditor 19 (repair 0baac96..head), validator 20.
+Audit 19: pass, all five findings closed (hints only). Next: validator 20, then publish (note, delete sdd/work, trigger commit, PR body).
