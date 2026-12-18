@@ -48,4 +48,6 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Test implementer 04 (73736058): tests written; 92 analyzer + 5 formatter tests fail as expected; formatter test project needs FindUnsupportedSyntax(target, context).
 - Implementer 05 (3adf2c3d): tests pass (analyzer 16771, formatter 10298, architecture 302, CLI 509).
 - Cleaner 06 (d23544ae): clean; Release 0 warnings; ReihitsuFormatter made partial (RH2111) with ReihitsuFormatter.SplitField.cs; CS0419 crefs fixed in 24 test files.
-- Next: spec checker.
+- Spec checker 07 (2d9111c3): consistent, no findings.
+- Before auditor: main not moved; no open output questions; build green.
+- Next: auditor.
