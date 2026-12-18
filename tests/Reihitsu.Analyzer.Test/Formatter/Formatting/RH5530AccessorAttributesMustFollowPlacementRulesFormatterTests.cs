@@ -55,5 +55,39 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
                               Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter keeps an attributed accessor list on the property's line behind an initializer over
+    /// several lines, and that the analyzer does not report the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterKeepsAttributedAccessorListOfPropertyWithMultiLineInitializerOnItsLine()
+    {
+        const string input = """
+                             sealed class AAttribute : System.Attribute;
+                             class X
+                             {
+                                 public int A { get; set; }
+                             }
+                             class C
+                             {
+                                 X P { [A] get; set; } = new X
+                                                         {
+                                                             A = 1
+                                                         };
+
+                                 int U { [A] get; set; } = Compute(1,
+                                                                   2);
+
+                                 private static int Compute(int a, int b)
+                                 {
+                                     return a + b;
+                                 }
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
     #endregion // Tests
 }

@@ -775,6 +775,234 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
                      Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the example of the requirement: on a property whose initializer spans two lines, the second list of an
+    /// accessor's target is reported and a merged list is not, because what follows the accessor list does not count
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-002")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyDiagnosticForFollowingListOfAccessorOfPropertyWithInitializerOverTwoLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int U { [A] {|#0:[B]|} get; set; } = Compute(1,
+                                                                          2);
+
+                                    int V { [A, B] get; set; } = Compute(1,
+                                                                         2);
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a list of two attributes on an accessor of a property whose object creation spans several lines is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-001")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyNoDiagnosticForMergedListOfAccessorOfPropertyWithObjectCreationOverSeveralLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    X R { [A, B] get; set; } = new X
+                                                               {
+                                                                   A = 1
+                                                               };
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                class X
+                                {
+                                    public int A { get; set; }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the code fix merges the lists of an accessor of a property whose initializer spans several lines into
+    /// the first list, for several properties of one document, and leaves the initializers as written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-002")]
+    [Requirement("RH5531-005")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyCodeFixMergesListsOfAccessorsOfPropertiesWithInitializersOverSeveralLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    X T { [A] {|#0:[B]|} get; set; } = new X
+                                                                {
+                                                                    A = 1
+                                                                };
+
+                                    int U { [A] {|#1:[B]|} get; set; } = Compute(1,
+                                                                          2);
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                class X
+                                {
+                                    public int A { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     X T { [A, B] get; set; } = new X
+                                                                 {
+                                                                     A = 1
+                                                                 };
+
+                                     int U { [A, B] get; set; } = Compute(1,
+                                                                           2);
+
+                                     static int Compute(int a, int b) => a + b;
+                                 }
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 class X
+                                 {
+                                     public int A { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that a list of two attributes in an accessor list written over several lines is reported also when an
+    /// initializer over two lines follows the list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-001")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyDiagnosticForMergedListOfMultiLineAccessorListWithInitializerOverTwoLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int W
+                                    {
+                                        {|#0:[A, B]|}
+                                        get;
+                                        set;
+                                    } = Compute(1,
+                                                2);
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the rule judges the code as written: a list of two attributes on an accessor of an indexer whose
+    /// parameter's attribute list is wrapped from its parameter is reported, also where the formatter joins the indexer onto
+    /// one line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-001")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyDiagnosticForMergedListOfAccessorOfIndexerWithWrappedParameterAttributeList()
+    {
+        const string testData = """
+                                abstract class C
+                                {
+                                    public abstract int this[[A]
+                                                             long a] { {|#0:[A, B]|} get; }
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the example of the requirement under CRLF: on a property whose initializer spans two lines, the second list of
+    /// an accessor's target is reported and a merged list is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-002")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyDiagnosticForFollowingListOfAccessorOfPropertyWithInitializerOverTwoLinesCrLf()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int U { [A] {|#0:[B]|} get; set; } = Compute(1,
+                                                                          2);
+
+                                    int V { [A, B] get; set; } = Compute(1,
+                                                                         2);
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

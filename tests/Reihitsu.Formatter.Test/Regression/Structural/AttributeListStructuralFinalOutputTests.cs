@@ -1001,6 +1001,8 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
                                  int S { [A] [B] get; set; } =
                                      1;
+
+                                 X T { [A] [B] get; set; } = new X { A = 1 };
                              }
                              """;
         const string expected = """
@@ -1026,6 +1028,11 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     }
 
                                     int S { [A, B] get; set; } = 1;
+
+                                    X T { [A, B] get; set; } = new X
+                                                               {
+                                                                   A = 1
+                                                               };
                                 }
                                 """;
 
