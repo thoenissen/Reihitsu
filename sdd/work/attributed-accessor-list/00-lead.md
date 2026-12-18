@@ -16,7 +16,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Maintainer clarifications
 
-- Triage comment on #2059 (maintainer-decided, 2026-12-01): milestone 1.8.0, one run together with #1552 because they share the open question on FMT-BREAK-024, after #2058 (closed).
+- Triage comment on #2059 (carries the agent footer, so agent text under *Issue intake*; superseded by the maintainer's answers in this run): milestone 1.8.0, one run together with #1552 because they share the open question on FMT-BREAK-024, after #2058 (closed).
 - Later agent comment on #2059 (agent text, not a clarification): FMT-BREAK-058 now joins wrapped indexer parameter lists, so more indexers reach the question; not run against the two readings.
 
 ## Maintainer answers
@@ -33,16 +33,22 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 4 | Spec author 02 | RH5531 newly reports the second list of `[A] [B]` on such a property (merge, as the formatter does) | Report it | Follows 1A (`[A, B]` stays merged; analyzer follows formatter); rare shape | Answered pattern of 1A; rare shape, listed in PR Review notes | a439a0b |
 | 5 | Spec author 02 | RH5111 fix result changes because it formats the whole property | Accept | Fix result follows the formatter output 1A decided; rare shape | Answered pattern of 1A; rare shape, listed in PR Review notes | a439a0b |
 | 6 | Spec author 02 | New conditions inside FMT-BREAK-024 vs new ID; rule pages RH5527/28/30/31 unchanged | As recommended | Keeps test tags; pages stay true | Internal | a439a0b |
+| 7 | Skeptic 03 | Change doc understates #2059: every head wrap joined by a rewriter that runs after the accessor-list layout (FMT-BREAK-027, FMT-BREAK-019/-061 joins: wrapped member access in a default value or attribute argument, several wrapped parameter attribute lists, `long` case with end-of-line comment after the list) | Amend the change doc's *What* and visible output changes to state the class by its cause | Follows answer 2A; rare shapes, no corpus hit | Answered pattern of 2A; listed in PR Review notes | pending |
+| 8 | Skeptic 03 | Architecture finding: `AccessorListLayout.Apply` and `AttributeTargetFormattingRewriter.ShouldKeepAccessorListsSingleLine` both decide whether an attributed accessor list stays on the declaration's line, on different trees; under 2A the deciding join happens after the layout | Change the structure in this run: one owner of the decision, taken on the tree after the head joins, with no prediction of later rewriters' joins (FC-044). Refusing is not enough: answer 2A fixes the output for the class, and a narrow fix in the layout would add a prediction. Escalation 9 if the change exceeds ~100 production lines or adds a new type | Refusal contradicts a maintainer answer; narrow fix adds a prediction | Output fixed by answer 2A | pending |
+| 9 | Skeptic 03 | `documentation/rules/RH5531.md` *How to fix it* contradicts the rule under 1A | Spec author rewords the page; overrides decision 6 for this page only (RH5530.md stays) | Page must state the rule as answered | Follows answer 1A; listed in PR | pending |
+| 10 | Skeptic 03 | Directives (`#if/#else/#endif` with disabled text, `#pragma`), `/* */` and `/** */` comments in the `}`→`=` gap; raw-string initializer (content lines move under the opening quotes as without the attribute) | Answered pattern of 1A, recorded beside decision 2 | 1A's reason gives one output; rare shapes | Answered pattern; listed in PR Review notes | pending |
+| 11 | Skeptic 03 | Analyzer and formatter read one decision through the shared Core helper | Keep one statement for both (as the spec diff does) | No second statement of the rule | Internal | a439a0b |
 
 ## Follow-up candidates
 
-(none yet)
+- Blank line inserted between an accessor list's `}` and a comment line in front of the initializer's `=`, without any attribute (`int G1 { get; set; }` / `/* g */` / `= 1;`). From 03-skeptic.md. No damage, no corpus hit → `register` (fails the follow-up filter).
 
 ## Worklist / next step
 
 - Done: spec author 01 (shape question for both issues).
 - Done: first batch answered (1A, 2A).
 - Done: spec author 02 (change doc `sdd/changes/2026-12/attributed-accessor-list.md`, Draft; spec diff). Decisions 2-5 taken as answered pattern / rare shapes.
-- Now: skeptic on the spec diff.
+- Done: skeptic 03 (proceed both; decisions 7-11).
+- Now: fresh spec author amendment (decisions 7, 9, 10) + Status: Accepted.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
