@@ -49,10 +49,12 @@ None yet.
 | 8 | Skeptic | Script apps under `scripts/` (revokes #5) | Included, through one shared owner rather than one copy per app | The maintainer said everywhere; zero sites today, so it is cheap | Internal tooling | — |
 | 9 | Skeptic | Change-doc corrections (dependency on `DocumentationFile` per configuration, `.razor` `@using` not checked by IDE0005, script-app coverage) | Route to the spec author; accept the doc after the amendment | Record facts the skeptic established | Change-doc text is internal | — |
 
+| 10 | Spec checker | Repair round 1 for the count finding (07) | Route to a fresh spec author; skip the cleaner for this round | The repair touches only the change doc, a Markdown file: nothing to format or build | Change-doc text is internal | — |
+
 ## Follow-up candidates
 
 None yet.
 
 ## Worklist / next step
 
-Spec author 01/03, skeptic 02, test implementer 04 done. Implementer 05 (c46f6ae, handover 1d82b92): tests pass, default run green, planted-directive check done (Debug and Release fail with IDE0005 in a src and a tests project, and in a script app). Open note for the spec checker: the change doc's count column counts diagnostics (233 runs), the diff removes 251 directive lines. Next: cleaner (06), spec checker (07).
+Cleaner 06: clean. Spec checker 07 (cdd6672): one text finding (change doc counts diagnostics, not directive lines). Repair round 1: spec author 08, then spec checker 09, then auditor.
