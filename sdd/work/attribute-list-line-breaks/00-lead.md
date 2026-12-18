@@ -21,7 +21,9 @@
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1 (before the test implementer), answered "as recommended":
+  - OQ 1 → **1A**: every lambda keeps its own attribute lists (no target, `return:`, `method:`) on its line, whatever its body; an author-written line break behind the list is joined, a comment keeps it; RH5513 and RH5527 no longer report a lambda's list. Block braces follow FMT-INDENT-028 (anchored at the lambda's first token after the list).
+  - OQ 2 → **2A**: a lambda's own lists of one target are merged into one, as on a parameter (`[A] [B]` → `[A, B]`; `[return: A] [B]` stays two lists); RH5514 and RH5528 no longer report a lambda's list.
 
 ## Decisions taken
 
@@ -36,7 +38,7 @@
 | 7 | spec author 02 | Specifier gap without a line break in the split fix | Keeps its whitespace, as today | Unchanged behavior | Unchanged requirement | f210379 |
 | 8 | skeptic 03 | Are rows 1–2 (lambda list on its line; merge of one target's lists) rare shapes? | No: withdrawn. Asked as output questions 1 and 2 in the batch before the test implementer | `sdd/changes/2026-12/index-list-lambda-attribute-line-break.md` "answer D later" records the maintainer deferring exactly this to its own issue (#2237), so the follow-up filter's "maintainer asked" holds; minimal-API code (`MapGet("/x", [Authorize] () => ...)`) commonly writes it. Verified by the lead | It is in question: asked | — |
 | 9 | skeptic 03 | #1549 addendum: split fix for `[method:⏎A, B]` | Dropped: the fix stays withheld as on `main` (SHARED-ATTR-023 unchanged). Row 4 withdrawn | Agent-filed goal; the addendum's claimed maintainer answer is recorded nowhere; keeping it costs a new rewrite branch, 14 rule-spec edits, and a second statement of the colon spacing. The formatter still writes `[method: A]⏎[method: B]` once FMT-BREAK-068 holds | Keeps `main`'s fix output; a diagnostic without a fix is a supported end state | (spec author 04) |
-| 10 | skeptic 03 | Under answer 1A: a lambda's own list with `field:`/`property:`/`event:`/`assembly:`/`module:` target | Conditional on 1A: no attribute rule reports a lambda's own list, whatever its target (one exemption in the shared analyzer base), so the formatter's output stays analyzer-clean | Skeptic's OQ 2 recommendation; rare shape (no corpus hit, attributes the compiler does not apply there) | Rare shape: decided by the lead, listed in the PR | (after answers) |
+| 10 | skeptic 03 | Under answer 1A: a lambda's own list with `field:`/`property:`/`event:`/`assembly:`/`module:` target | 1A answered, so in force: no attribute rule reports a lambda's own list, whatever its target (one exemption in the shared analyzer base), so the formatter's output stays analyzer-clean | Skeptic's OQ 2 recommendation; rare shape (no corpus hit, attributes the compiler does not apply there) | Rare shape: decided by the lead, listed in the PR | (after answers) |
 
 ## Follow-up candidates
 
@@ -48,4 +50,5 @@
 - 01 spec author: shape question (4 rare-shape questions), decided by the lead as rows 1–4.
 - 02 spec author: change doc `sdd/changes/2026-12/attribute-list-line-breaks.md` (Draft) + spec diff, f210379. Lane check passes.
 - 03 skeptic: rows 1–2 are not rare (row 8); drop Q4 (row 9); OQ2 decided conditionally (row 10). FC-015 internal recommendation (one owner for "lambda's own list", `AttributeTargetUtilities.TryResolveLayoutTarget`) is for the implementer.
-- Next: output-question batch (Q1 lambda list, Q2 merge) posted to the maintainer; waiting. Then route answers + rows 9/10 to spec author (fresh, 04), accept change doc, test implementer.
+- Batch 1 answered 1A, 2A.
+- Next: spec author fresh (04) for the amendment (answers 1A/2A recorded as maintainer answers, row 9 revert of Q4, row 10 exemption for every attribute rule), change doc accepted by the lead with it; then test implementer (05).
