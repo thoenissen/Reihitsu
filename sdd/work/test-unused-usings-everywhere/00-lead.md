@@ -1,0 +1,50 @@
+# Run test-unused-usings-everywhere
+
+| | |
+|---|---|
+| Issues | thoenissen/Reihitsu#2327 (`agent-filed`, labels `maintenance`) |
+| Branch | `claude/relaxed-einstein-jsghoc` (session-designated) |
+| Draft PR | thoenissen/Reihitsu#2328 |
+| Lane | behavior-change (widened from the issue's proposed `tooling`, see Decisions taken #1) |
+| Audited SHA | — |
+
+## Issue and intake
+
+- #2327 asks that an unused `using` directive (IDE0005) fail the build of every test project, as it already does for `Reihitsu.Analyzer.Test`. Its goals are proposals (`agent-filed`).
+- Intake check (lead, scratch worktree off `origin/main` d6bc83d, Debug build with IDE0005 raised to warning in every `.cs` file and `EnforceCodeStyleInBuild` in every project): the goal does not hold yet. IDE0005 sites reported per project: `src/Reihitsu.Analyzer.CodeFixes` 36, `src/Reihitsu.Analyzer` 27, `src/Reihitsu.Formatter` 36, `src/Reihitsu.Core` 3, `src/Reihitsu.Tooling` 1, `tests/Reihitsu.Formatter.Test` 84, `tests/Reihitsu.Cli.Test` 11, `tests/Reihitsu.Tooling.Test` 2, `tests/Reihitsu.ArchitectureTests` 1, `tests/Reihitsu.SelfHosting.Test` 1 (counts are files, from one build; a build that fails earlier may hide further sites). `Reihitsu.Cli`, `Reihitsu.Playground`, `Reihitsu.Core.Test`, `Reihitsu.Playground.Test` reported none in that build.
+
+## Maintainer clarification (prompt of the run)
+
+The maintainer wants the rule active everywhere: an unused `using` directive is to fail the build in every project of the repository, the `src/` projects included, not only the test projects the issue lists.
+
+## Roles
+
+| Role | Runs | Why |
+|---|---|---|
+| Spec author | yes | The lane needs a change doc; process change doc, no spec diff expected |
+| Skeptic | yes | Premise check |
+| Test implementer | skipped | The change is a build setting; the build itself is the check (same decision as the run for #2039). No test project tests build settings |
+| Implementer | yes | |
+| Cleaner | yes | |
+| Spec checker | yes | |
+| Auditor | yes | |
+| Validator | yes | |
+
+## Maintainer answers
+
+None yet.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Claim | Lane | behavior-change instead of the issue's `tooling` | The maintainer's clarification puts the `src/` projects in scope; removing their unused directives changes production paths next to tooling paths, which the lane check admits only with a change doc | Build configuration and removed `using` directives are internal; no shipped behavior changes | — |
+| 2 | Claim | Test implementer | skipped | See Roles | Internal | — |
+
+## Follow-up candidates
+
+None yet.
+
+## Worklist / next step
+
+Next: spec author (change doc).
