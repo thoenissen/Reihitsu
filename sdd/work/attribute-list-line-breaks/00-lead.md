@@ -27,6 +27,10 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author (shape question) | Q1: a lambda's own attribute list (no target, `return:`, `method:`) — on its own line or on the lambda's line | 1A: stays on the lambda's line for every lambda body; an author-written break behind it is joined, a comment keeps its break; RH5513/RH5527 stop reporting lambda lists | Spec author's recommendation; rare shape (no corpus hit in `src/` or Scruffy, verified by the lead with `rg`), so `maintainer.md` *Rare shapes are the lead's* | Rare shape: decided by the lead, listed in the PR's Review notes with before/after for overruling | (spec author 02) |
+| 2 | spec author (shape question) | Q2: several attributes on a lambda that keeps its lists on its line | 2A: lists of one target are merged, as on a parameter; RH5514/RH5528 no longer report a lambda's list | Same | Same | (spec author 02) |
+| 3 | spec author (shape question) | Q3: line break behind `[`, around the specifier colon, or in front of `]` | 3A: joined for every attribute list whatever owns it; a comment keeps its break; a break between two attributes stays | Same | Same | (spec author 02) |
+| 4 | spec author (shape question) | Q4: split fix (RH5502–RH5531) for `[method:⏎A, B]` | 4A: fix offered, writes `[method: A]⏎[method: B]` | Same; the issue's claim of an earlier maintainer answer is unverified (no change doc records it) | Same | (spec author 02) |
 
 ## Follow-up candidates
 
@@ -34,4 +38,5 @@
 
 ## Worklist / next step
 
-- Next: spawn spec author (01).
+- 01 spec author: shape question (4 rare-shape questions), decided by the lead as rows 1–4.
+- Next: spec author continued for the full draft (change doc + spec diff) on 1A/2A/3A/4A; then skeptic.
