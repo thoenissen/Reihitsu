@@ -684,10 +684,7 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
                                         """;
 
         await Verify(definingPart,
-                     test =>
-                     {
-                         test.TestState.Sources.Add(("/0/Test1.cs", implementingPart));
-                     });
+                     test => test.TestState.Sources.Add(("/0/Test1.cs", implementingPart)));
     }
 
     /// <summary>
@@ -717,10 +714,7 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
                                         """;
 
         await Verify(definingPart,
-                     test =>
-                     {
-                         test.TestState.Sources.Add(("/0/C.g.cs", implementingPart));
-                     });
+                     test => test.TestState.Sources.Add(("/0/C.g.cs", implementingPart)));
     }
 
     /// <summary>
