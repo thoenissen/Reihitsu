@@ -57,4 +57,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Auditor 08 (108f9342), audited SHA 13c34be6daffbc95d1e8b102d0b493fb383cc0cd: findings (1 medium spec/doc, 1 low form). Repair round 1.
 - Repair round 1: spec author 09 (c0fbb9de), cleaner 10 (fa2571cd) done.
 - Spec checker 11 (11f0ff93): consistent. Auditor 12 (c49ca25d), audited 11f0ff93: findings #2 (rest), #3 + architecture finding (row 8).
-- Repair round 2: spec author 13 (4dd6a4ca), cleaner 14 (0b9c2842) done. Next: spec checker 15, auditor 16 on repair, then validator.
+- Repair round 2: spec author 13, cleaner 14, spec checker 15 (0b2b8577) consistent. Auditor 16 (bf75d333): PASS with comment findings only (#2 member 4 rewrap, #4 dropped word). AUDITED SHA: 0b2b857798d37ea33ddd2434d30eda0aaf49cc77.
+- Next: cleaner 17 fixes the remark; prove with verify-text-only --base 0b2b8577; then validator.
