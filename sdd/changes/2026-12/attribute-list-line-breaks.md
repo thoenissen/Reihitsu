@@ -420,7 +420,7 @@ The RH3202 fix on `int M() => N([A] (int x) => x);`:
 
 ### 6 · Rule pages
 
-The pages of RH5513 and RH5514 no longer list lambdas among what the rule reports. Each now says that a lambda's attributes stay on the lambda's line. No other rule page names lambdas, so none changes.
+The pages of RH5513 and RH5514 no longer list lambdas among what the rule reports. No other rule page names lambdas, so none changes.
 
 ### 7 · RH5501 to RH5531 — a lambda's own list of another target
 
