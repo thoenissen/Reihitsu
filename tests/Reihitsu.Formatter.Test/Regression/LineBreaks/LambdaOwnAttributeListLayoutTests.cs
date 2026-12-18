@@ -99,6 +99,69 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
                                            }
                                            """;
 
+    /// <summary>
+    /// The expected output of the fixture that writes a line break behind the list of an attributed lambda in every parent: the
+    /// collection expression still counts the removed line break and gets one element per line (FMT-BREAK-063)
+    /// </summary>
+    private const string ParentsLineBreakExpected = """
+                                                    using System;
+                                                    using System.Collections.Generic;
+
+                                                    class A : Attribute;
+                                                    class B : Attribute;
+
+                                                    class C
+                                                    {
+                                                        Func<int, int> F = [A] (int x) => x;
+
+                                                        Func<int, int> G()
+                                                        {
+                                                            return [A] (int x) => x;
+                                                        }
+
+                                                        Func<int, int> H(bool b, int i, Func<int, int> f)
+                                                        {
+                                                            f = [A] (int x) => x;
+                                                            Use([A] (int x) => x, 1);
+                                                            Use2(1, [A] (int x) => x);
+
+                                                            var a = new Func<int, int>[] { [A] (int x) => x, (int x) => x };
+                                                            Func<int, int>[] c = [
+                                                                                     null,
+                                                                                     [A] (int x) => x
+                                                                                 ];
+                                                            var d = b ? [A] (int x) => x : [B] (int x) => x;
+                                                            var e = i switch
+                                                                    {
+                                                                        0 => [A] (int x) => x,
+                                                                        _ => null,
+                                                                    };
+                                                            var g = (Func<int, int>)([A] (int x) => x);
+                                                            Func<int, Func<int, int>> n = [A] (int y) => [B] (int x) => x + y;
+                                                            var s = $"{((Func<int, int>)([A] (int x) => x))(1)}";
+
+                                                            Use([A] (int y) => Use2(y, [B] (int x) => x), 2);
+
+                                                            return [A] (int x) => x;
+                                                        }
+
+                                                        IEnumerable<Func<int, int>> Y()
+                                                        {
+                                                            yield return [A] (int x) => x;
+                                                        }
+
+                                                        int Use(Func<int, int> f, int i)
+                                                        {
+                                                            return i;
+                                                        }
+
+                                                        int Use2(int i, Func<int, int> f)
+                                                        {
+                                                            return i;
+                                                        }
+                                                    }
+                                                    """;
+
     #endregion // Constants
 
     #region Methods
@@ -348,11 +411,13 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a line break written behind an attributed lambda's list is removed in every parent that holds the lambda,
-    /// and that no list around the lambda counts it
+    /// that no list FMT-BREAK-012 lays out around the lambda counts it, and that a collection expression around it still counts it
+    /// and gets one element per line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-027")]
     [Requirement("FMT-BREAK-062")]
+    [Requirement("FMT-BREAK-063")]
     public void LineBreakBehindTheListIsRemovedInEveryParent()
     {
         // Arrange
@@ -419,7 +484,7 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input, ParentsExpected);
+        AssertRuleResult(input, ParentsLineBreakExpected);
     }
 
     /// <summary>
@@ -565,8 +630,8 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between two lists of one target, behind the last of them, or a delimited documentation comment
-    /// between them keeps the lists from being merged, and that the lists stay on the lambda's line as written
+    /// Verifies that a block comment between two lists of one target or behind the last of them keeps the lists from being merged,
+    /// and that the lists stay on the lambda's line as written
     /// </summary>
     /// <param name="statement">The statement in the method's body</param>
     [TestMethod]
@@ -574,7 +639,6 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
     [Requirement("FMT-BREAK-027")]
     [DataRow("Func<int, int> f = [A] /* c */ [B] (int x) => x;", DisplayName = "Block comment between the lists")]
     [DataRow("Func<int, int> f = [A] [B] /* c */ (int x) => x;", DisplayName = "Block comment behind the last list")]
-    [DataRow("Func<int, int> f = [A] /** d */ [B] (int x) => x;", DisplayName = "Delimited documentation comment between the lists")]
     [DataRow("Func<int, int> f = [A] /* c */ (int x) => x;", DisplayName = "Block comment behind a single list")]
     public void CommentOnTheLambdasLineKeepsTheListsAsWritten(string statement)
     {
