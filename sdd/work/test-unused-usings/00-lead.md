@@ -50,4 +50,5 @@ None yet.
 - [x] Implementer (tests pass; 62878e7)
 - [x] Cleaner (clean; b5704f7)
 - [x] Spec checker (consistent; 48d5559)
-- [ ] Auditor
+- [x] Auditor (pass, no findings; audited SHA 60d2557180db02759d77154bb6708378fe1420c6; handover ac64087)
+- [ ] Validator
