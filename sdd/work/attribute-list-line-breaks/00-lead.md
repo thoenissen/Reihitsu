@@ -40,9 +40,9 @@
 | 9 | skeptic 03 | #1549 addendum: split fix for `[method:⏎A, B]` | Dropped: the fix stays withheld as on `main` (SHARED-ATTR-023 unchanged). Row 4 withdrawn | Agent-filed goal; the addendum's claimed maintainer answer is recorded nowhere; keeping it costs a new rewrite branch, 14 rule-spec edits, and a second statement of the colon spacing. The formatter still writes `[method: A]⏎[method: B]` once FMT-BREAK-068 holds | Keeps `main`'s fix output; a diagnostic without a fix is a supported end state | (spec author 04) |
 | 10 | skeptic 03 | Under answer 1A: a lambda's own list with `field:`/`property:`/`event:`/`assembly:`/`module:` target | 1A answered, so in force: no attribute rule reports a lambda's own list, whatever its target (one exemption in the shared analyzer base), so the formatter's output stays analyzer-clean | Skeptic's OQ 2 recommendation; rare shape (no corpus hit, attributes the compiler does not apply there) | Rare shape: decided by the lead, listed in the PR | (after answers) |
 | 11 | test implementer 05 | `[A⏎,]` (break in front of a trailing comma), no requirement decides it | Not specified, not tested; keeps `main`'s output | Rare shape outside FMT-BREAK-068's four gaps | Keeps `main`'s output | d7e4709 |
-| 12 | implementer 06 | Disputed row: `[null, [A]⏎(int x) => x]` in `LineBreakBehindTheListIsRemovedInEveryParent` | The test is wrong: expect the FMT-BREAK-063 output (one element per line, `[A] (int x) => x` joined) | Unchanged FMT-BREAK-063 decides it | Unchanged requirement | (test implementer 07) |
-| 13 | implementer 06 | Disputed row: `[A] /** d */ [B] (int x) => x;` in `CommentOnTheLambdasLineKeepsTheListsAsWritten` | Drop the row; no requirement decides it (FMT-DOC-001 leaves positions inside an expression undecided) | Rare shape (documentation comment between a lambda's attribute lists); same mechanism as the registered blank-line follow-up | Rare shape, output left untested and unchanged by this run's code | (test implementer 07) |
-| 14 | implementer 06 | `sdd/formatter-architecture.md` StructuralTransformPhase row omits a lambda's own lists | Adjacent fix in this run, by the spec author | Text the run makes stale; small | Text only | (spec author 07) |
+| 12 | implementer 06 | Disputed row: `[null, [A]⏎(int x) => x]` in `LineBreakBehindTheListIsRemovedInEveryParent` | The test is wrong: expect the FMT-BREAK-063 output (one element per line, `[A] (int x) => x` joined) | Unchanged FMT-BREAK-063 decides it | Unchanged requirement | 5cf1dbe |
+| 13 | implementer 06 | Disputed row: `[A] /** d */ [B] (int x) => x;` in `CommentOnTheLambdasLineKeepsTheListsAsWritten` | Drop the row; no requirement decides it (FMT-DOC-001 leaves positions inside an expression undecided) | Rare shape (documentation comment between a lambda's attribute lists); same mechanism as the registered blank-line follow-up | Rare shape, output left untested and unchanged by this run's code | 5cf1dbe |
+| 14 | implementer 06 | `sdd/formatter-architecture.md` StructuralTransformPhase row omits a lambda's own lists | Adjacent fix in this run, by the spec author | Text the run makes stale; small | Text only | 2f2b756 |
 
 ## Follow-up candidates
 
@@ -59,5 +59,7 @@
 - 04 spec author: amendment written, change doc Accepted, be5a404 (SHARED-ATTR-027 now covers RH5501–RH5531 by the list's parent being the lambda; SHARED-ATTR-022 examples fixed).
 - 05 test implementer: tests written d7e4709, handover d713c48; red tests fail for their requirement.
 - 06 implementer: 1964958 (+79/−79, new `AttributeTargetUtilities.IsLambdaAttributeList`), handover 754e8cc; 2 disputed rows.
-- Next: test implementer (07-test-implementer) for rows 12–13, spec author (07-spec-author) for row 14, in parallel; then cleaner.
+- 07 spec author: row 14 done, 2f2b756 (also LineBreakPhase row names FMT-BREAK-068). Architecture tests not run by it — validator covers.
+- 07 test implementer: rows 12–13 done, 5cf1dbe; Debug class passes. Release build fails on RH7103 in `ContinuationJoinRewriter.cs:152` (implementer's 1964958) — cleaner's job.
+- Next: cleaner (08).
 - (done) spec author fresh (04) for the amendment (answers 1A/2A recorded as maintainer answers, row 9 revert of Q4, row 10 exemption for every attribute rule), change doc accepted by the lead with it; then test implementer (05).
