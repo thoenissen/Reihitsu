@@ -57,4 +57,4 @@ None yet.
 
 ## Worklist / next step
 
-Cleaner 06: clean. Spec checker 07 (cdd6672): one text finding (change doc counts diagnostics, not directive lines). Repair round 1: spec author 08, then spec checker 09, then auditor.
+Repair round 1 done: spec author 08 (acfba9e), spec checker 09 consistent (f5f20f6). Branch up to date with origin/main; Release build green. Next: auditor (10), then validator (11).
