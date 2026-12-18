@@ -43,12 +43,14 @@
 | 12 | implementer 06 | Disputed row: `[null, [A]⏎(int x) => x]` in `LineBreakBehindTheListIsRemovedInEveryParent` | The test is wrong: expect the FMT-BREAK-063 output (one element per line, `[A] (int x) => x` joined) | Unchanged FMT-BREAK-063 decides it | Unchanged requirement | 5cf1dbe |
 | 13 | implementer 06 | Disputed row: `[A] /** d */ [B] (int x) => x;` in `CommentOnTheLambdasLineKeepsTheListsAsWritten` | Drop the row; no requirement decides it (FMT-DOC-001 leaves positions inside an expression undecided) | Rare shape (documentation comment between a lambda's attribute lists); same mechanism as the registered blank-line follow-up | Rare shape, output left untested and unchanged by this run's code | 5cf1dbe |
 | 14 | implementer 06 | `sdd/formatter-architecture.md` StructuralTransformPhase row omits a lambda's own lists | Adjacent fix in this run, by the spec author | Text the run makes stale; small | Text only | 2f2b756 |
+| 15 | auditor 12 (hint) | `[A,⏎B] (int x) => x`: a line break between two attributes of a lambda's own list | Kept as written, untested; FMT-BREAK-068 leaves the gap between attributes alone on every owner | Rare shape (no corpus hit); consistent with the declaration rule | Rare shape, decided by the lead; listed in the PR | e94b92a |
 
 ## Follow-up candidates
 
 - FMT-BREAK-011 wording: an attribute list in front of a lambda makes `[` its first token, which the requirement does not say (02-spec-author). Spec wording, no damage, no corpus hit → `register`.
 - RH5205-004 may no longer need its special case under 1A (03-skeptic). No damage, no corpus hit → `register`.
 - Blank-line phase inserts a blank line in front of a `/** */` comment that starts the line behind a lambda's attribute list (05-test-implementer). No damage, no corpus hit named → `register`.
+- `IsAttributeListInScope` stated in the analyzer base and both code-fix bases; only the analyzer copy excludes a lambda's list (12-auditor). Cleanup → `register`.
 
 ## Worklist / next step
 
@@ -66,5 +68,6 @@
 - 10 spec author: finding 1 repaired, b9204d0.
 - 11 spec checker: consistent, 6f67afc.
 - Merged origin/main (d6bc83d, IDE0005 in analyzer tests) as e94b92a; Release build green, 0 warnings.
-- Next: auditor (12).
+- 12 auditor (audited SHA de42f8f, base d6bc83d): #1549 findings (medium, no defect): escalation 10 — declare a comment/directive/disabled text in the four FMT-BREAK-068 gaps unsupported (a) or keep the local guard in `ContinuationJoinRewriter.IsJoinedAttributeListGap` (b, auditor/policy: usually enough for a single construct). #2237 pass. Asked before publishing (section 8, step 3).
+- Next: validator (13); then escalation 10 to the maintainer.
 - (done) spec author fresh (04) for the amendment (answers 1A/2A recorded as maintainer answers, row 9 revert of Q4, row 10 exemption for every attribute rule), change doc accepted by the lead with it; then test implementer (05).
