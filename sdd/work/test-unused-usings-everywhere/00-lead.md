@@ -55,4 +55,4 @@ None yet.
 
 ## Worklist / next step
 
-Spec author done (01, verdict: change doc written, visible output changes: none). Change doc to accept after the skeptic. Skeptic done (02, proceed). Next: fresh spec author amends change doc (#7, #8, #9) and sets Accepted; then test implementer.
+Spec author 01 and 03 done; change doc accepted (c25dabe). Skeptic 02: proceed. Lane check after 03: confirmed behavior-change. Next: test implementer (04), then implementer.
