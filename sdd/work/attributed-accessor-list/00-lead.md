@@ -67,6 +67,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Repair round 1: auditor 14 on f40618c: #1, #2 closed; #3 repeats #1's class → architecture decision row 15 (no repair round used).
 - Architecture repair: spec author 15 done (f82cfb8).
 - Architecture repair: test implementer 16 done (df82dd9, 10 tests pass).
-- Now: architecture repair (row 15): cleaner → cleaner → spec checker → auditor (on f40618c..HEAD) → validator. → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
+- Architecture repair: cleaner 17 done (clean).
+- Now: architecture repair (row 15): spec checker → cleaner → spec checker → auditor (on f40618c..HEAD) → validator. → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
