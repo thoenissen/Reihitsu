@@ -55,4 +55,4 @@ None yet.
 
 ## Worklist / next step
 
-Spec author 01 and 03 done; change doc accepted (c25dabe). Skeptic 02: proceed. Lane check after 03: confirmed behavior-change. Next: test implementer (04), then implementer.
+Spec author 01 and 03 done; change doc accepted (c25dabe). Skeptic 02: proceed. Test implementer 04 (45ed1c0): eight tests in `BuildConfigurationTests`, five fail on the intended difference. Lane check after 04: confirmed. Next: implementer (05), including the one-time planted-directive check of decision #6.
