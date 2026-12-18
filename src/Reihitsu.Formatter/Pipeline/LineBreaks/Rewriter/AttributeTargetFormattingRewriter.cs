@@ -77,7 +77,7 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Determines whether an accessor or an accessor list belongs to a property, indexer, or event declaration that stands
-    /// on one line apart from its attribute lists
+    /// on one line apart from its attribute lists and from what follows its accessor list, such as an initializer
     /// </summary>
     /// <param name="node">The accessor or accessor list</param>
     /// <returns><see langword="true"/> when the node belongs to such a declaration; otherwise, <see langword="false"/></returns>
