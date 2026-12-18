@@ -83,10 +83,11 @@ internal sealed class AccessorListLayout
     /// <param name="node">The property or indexer declaration</param>
     /// <returns>The declaration with its attributed accessor list laid out</returns>
     /// <remarks>
-    /// The attribute placement calls this once every rewriter of the phase that joins a line break in the declaration has
-    /// run, so the declaration is judged on the lines the phase gives it, and it places the accessor attributes on the
-    /// result: the placement never meets a list that is neither single-line nor laid out. What follows the list, such as an
-    /// initializer, does not count
+    /// The accessor pass of the attribute placement calls this after the rewriters of the phase that join line breaks have
+    /// run, and before it shapes and places the accessors' attribute lists. The declaration is judged on the lines the phase
+    /// gives it at that point: a line break the phase still holds counts, also one it removes afterwards, and the placement
+    /// then works on a list that is either single-line or laid out. What follows the list, such as an initializer, does not
+    /// count
     /// </remarks>
     public TNode ApplyToAttributedAccessorList<TNode>(TNode node)
         where TNode : BasePropertyDeclarationSyntax
