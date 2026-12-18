@@ -17,12 +17,12 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Maintainer clarifications
 
-- The issue body states the maintainer wants the fix to stop depending on the rest of the type; the refusals concerning the declaration itself (RH7101-007, RH7101-008) stay.
+- None on record. The issue body's statement that the maintainer wants the change is agent text (issue is `agent-filed`). It reverses the maintainer's recorded answer A to question 8 of `sdd/changes/2026-11/binary-operator-comment-unsupported.md` (type-wide withholding), so the change is asked as output question 1.
 - The issue's only comment is agent text (triage, carries the agent footer): it places the issue after a partial write-back design (thoenissen/Reihitsu#1774, closed). Not a maintainer clarification.
 
 ## Maintainer answers
 
-(none yet)
+(batch 1 asked after the skeptic: Q1 change doc items 1-6, Q2 escalation 10 shared-line combined field; awaiting answers)
 
 ## Decisions taken
 
@@ -34,9 +34,10 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Follow-up candidates
 
-(none yet)
+- Withhold the RH7101 fix for a combined field sharing a line with another member (02-skeptic): no damage, no corpus hit -> register, unless the answer to Q2 asks for it. Undecided until Q2.
 
 ## State
 
 - Last step: spec author handover 01 (change doc written, 0b646f2a), lane check confirmed, pushed.
-- Next: skeptic (running); then the output-question batch with change doc items 1-6 before the test implementer.
+- Skeptic 02 (c93f02cd): proceed; output questions Q1, Q2.
+- Next: wait for the maintainer's answers to batch 1; then spec author status/decisions follow-up, then test implementer.
