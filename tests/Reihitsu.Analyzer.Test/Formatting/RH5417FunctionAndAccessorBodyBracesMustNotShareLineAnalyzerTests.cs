@@ -2205,15 +2205,39 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
+    /// Verifies the change doc's code-fix result: the fix formats the whole method, so the line break behind the
+    /// <c>readonly</c> of its <c>ref readonly</c> return type is joined, under LF and CRLF line endings
     /// </summary>
-    /// <param name="testCode">The source with markup and LF line endings</param>
-    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyUnderBothLineEndings(string testCode, string fixedCode)
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyFixJoinsTheLineBreakInsideARefReadonlyReturnType(string endOfLine)
     {
-        await Verify(testCode, fixedCode);
-        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
+        const string testData = """
+                                class C
+                                {
+                                    static int s_f;
+
+                                    ref readonly
+                                        int M() {|RH5417:{|} return ref s_f; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int s_f;
+
+                                     ref readonly int M()
+                                     {
+                                         return ref s_f;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests
@@ -2232,6 +2256,18 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         return solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
                    ? solution.WithProjectParseOptions(projectId, parseOptions.WithLanguageVersion(languageVersion))
                    : solution;
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="testCode">The source with markup and LF line endings</param>
+    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnderBothLineEndings(string testCode, string fixedCode)
+    {
+        await Verify(testCode, fixedCode);
+        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
     }
 
     #endregion // Methods

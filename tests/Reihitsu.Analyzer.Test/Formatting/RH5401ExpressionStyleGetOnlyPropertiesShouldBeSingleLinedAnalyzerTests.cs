@@ -2538,6 +2538,42 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: a property whose <c>ref</c> return type is wrapped is offered the fix, because
+    /// the formatter joins the line break behind the <c>ref</c>, and the fixed property stands on one line, under LF and CRLF line
+    /// endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5401-003")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyPropertyWithAWrappedRefReturnTypeIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static int s_f;
+
+                                    {|RH5401:ref
+                                        int P =>
+                                        ref s_f;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int s_f;
+
+                                     ref int P => ref s_f;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

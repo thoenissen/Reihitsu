@@ -429,30 +429,6 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a comment inside the declaration's header does not withhold the fix, since the formatter keeps
-    /// the braces only for a comment after the header, around the opening brace, or before the closing brace
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-EMPTY-003")]
-    [Requirement("SHARED-EMPTY-004")]
-    public async Task VerifyCommentInsideHeaderDoesNotWithholdFix()
-    {
-        const string testData = """
-                                class /* c */ {|#0:A|}
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class /* c */ A;
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
     /// Verifies the specification example of a withheld fix: a comment after the header, a comment on its own line in
     /// front of the opening brace, and a comment inside the body are reported and no code fix is offered
     /// </summary>
@@ -3182,6 +3158,56 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats the whole type declaration, so the line break behind the
+    /// <c>class</c> keyword is joined in the fixed declaration, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyFixJoinsTheLineBreakBehindTheClassKeyword(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class
+                                        {|RH5412:C|}
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class C;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment between the <c>class</c> keyword and the name, which the formatter refuses, withholds the fix,
+    /// while the declaration stays reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    public async Task VerifyCommentBetweenTheKeywordAndTheNameWithholdsFix()
+    {
+        const string testData = """
+                                class /* c */ {|#0:A|}
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData,
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
     }
 
     /// <summary>

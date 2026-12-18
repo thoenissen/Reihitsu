@@ -199,6 +199,30 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     internal const string DeclarationHeadKeywordCommentReason = "a comment or directive behind delegate, event, implicit, explicit, operator, or checked in a declaration";
 
     /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the keyword of a type declaration or behind the
+    /// <c>class</c> or <c>struct</c> keyword of a record (FMT-UNSUP-017)
+    /// </summary>
+    internal const string TypeDeclarationKeywordCommentReason = "a comment or directive between a type declaration's keyword and its name";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the <c>namespace</c> keyword of a namespace
+    /// declaration (FMT-UNSUP-017)
+    /// </summary>
+    internal const string NamespaceKeywordCommentReason = "a comment or directive between namespace and its name";
+
+    /// <summary>
+    /// The reason given for a directive or disabled text behind the <c>using</c> keyword of a using declaration
+    /// (FMT-UNSUP-017); a comment there gives the reason of a comment inside a variable declaration (FMT-UNSUP-004)
+    /// </summary>
+    internal const string UsingDeclarationKeywordCommentReason = "a comment or directive between using and its declaration's type";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the designation of a recursive or list pattern
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string PatternDesignationCommentReason = "a comment or directive in front of the designation of a pattern";
+
+    /// <summary>
     /// The reason given for a comment, a directive, or disabled text between an indexer's <c>this</c> and the <c>[</c> of its
     /// parameter list (FMT-UNSUP-017)
     /// </summary>
@@ -274,7 +298,8 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
 
     /// <summary>
     /// The reason given for a comment, a directive, or disabled text between two tokens of a declaration's type, a parameter's
-    /// type, a lambda's return type, a conversion operator's type, or the name of an explicit interface specifier (FMT-UNSUP-024)
+    /// type, a lambda's return type, a conversion operator's type, the name of an explicit interface specifier, or a <c>ref</c>
+    /// or <c>scoped</c> type wherever it stands (FMT-UNSUP-024)
     /// </summary>
     internal const string DeclarationTypeCommentReason = "a comment or directive inside a declaration's type";
 
@@ -710,7 +735,7 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     /// (FMT-UNSUP-017), a list of omitted type arguments (FMT-UNSUP-018), the gap behind an assignment operator or the
     /// <c>=</c> of an equals-value clause (FMT-UNSUP-020), the gap behind the <c>=&gt;</c> of a switch-expression arm
     /// (FMT-UNSUP-021), the gap behind the <c>=</c> of an attribute argument or a using alias (FMT-UNSUP-022), the inside of a
-    /// declaration's type (FMT-UNSUP-024), the gap in front of the <c>{</c> of an accessor list (FMT-UNSUP-025), and a region
+    /// declaration's type or a <c>ref</c> or <c>scoped</c> type (FMT-UNSUP-024), the gap in front of the <c>{</c> of an accessor list (FMT-UNSUP-025), and a region
     /// directive inside a member (FMT-UNSUP-023), which is listed after every other shape, so a region directive in front of
     /// the <c>{</c> of an accessor list FMT-UNSUP-025 refuses gives that shape's reason
     /// </summary>

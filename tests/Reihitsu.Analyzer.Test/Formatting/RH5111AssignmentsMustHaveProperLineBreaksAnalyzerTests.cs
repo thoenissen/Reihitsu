@@ -32,6 +32,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     #region Methods
 
     /// <summary>
+    /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="testData">The source with LF line endings</param>
+    /// <param name="fixedData">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
+    {
+        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that applying the first RH5111 code fix produces the same bytes as formatting the source
     /// </summary>
     /// <param name="source">Source containing one RH5111 diagnostic</param>
@@ -2957,15 +2969,39 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
+    /// Verifies the change doc's code-fix result: the fix formats the declarator only, so the line break behind the <c>using</c> of
+    /// a using declaration, which lies outside that node, stays as written, under LF and CRLF line endings
     /// </summary>
-    /// <param name="testData">The source with LF line endings</param>
-    /// <param name="fixedData">The fixed source with LF line endings</param>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsTheLineBreakBehindTheUsingOfAUsingDeclaration(string endOfLine)
     {
-        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        const string testData = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        using
+                                            var {|RH5111:w =
+                                            new System.IO.MemoryStream()|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         using
+                                             var w = new System.IO.MemoryStream();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

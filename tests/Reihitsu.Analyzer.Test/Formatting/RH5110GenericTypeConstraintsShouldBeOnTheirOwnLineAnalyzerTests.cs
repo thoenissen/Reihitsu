@@ -3591,6 +3591,36 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies that the fix keeps the line break behind the <c>class</c> keyword in front of the clause, which formatting the
+    /// document would join: the code in front of the first clause keeps its lines while the clause moves onto its own line,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixKeepsTheLineBreakBehindTheClassKeyword(string endOfLine)
+    {
+        const string testData = """
+                                class
+                                    C<T> {|RH5110:where|} T : class
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class
+                                     C<T>
+                                     where T : class
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the SHARED-FIX-007 example: the fix moves only the type's constraint clause, and the closing brace of the
     /// namespace behind the type's closing brace, on a line the fix does not edit, gets a line of its own, under LF and CRLF
     /// </summary>
