@@ -34,6 +34,8 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 3 | spec author | Rare shape: refused comment in the type header (`class /* c */ C`) | Fix withheld (recommended option) | Rare shape, no corpus hit, no damage; listed in PR Review notes | Rare shape: the lead's (maintainer.md) | 0b646f2a |
 | 4 | implementer | CS0419 ambiguous cref warnings in tests/Reihitsu.Formatter.Test after the new overload | Route to the cleaner (warning-free Release build) | Mechanical doc-reference fix, cleaner's job | Internal: doc comments in tests | (cleaner) |
 | 5 | implementer | Target-and-context query does not check syntax errors; may disagree with the entry point on a tree with a syntax error and a refused shape | Drop; no spec change | No caller reaches it: SHARED-FIX-011 withholds every fix on a tree with a syntax error, and the RH7101 fix is the only caller of the new form (sdd/policy.md, Supported inputs) | No caller reaches the case | - |
+| 6 | auditor (repair round 1) | Finding 1: SHARED-FIX-010 context bullet and the `FindUnsupportedSyntax(SyntaxNode)` summary say every context fix asks target and context together; RH5111, RH3208, fluent chains ask the context alone | Option (b): reword the bullet and the summary (context fixes ask the context; target and context together only when the field split splits the target). Spec author: spec; cleaner: the source doc comment | Text-only, keeps the run's production scope to RH7101; the three callers' answers are identical either way | Their outputs are unchanged under both options | (repair) |
+| 7 | auditor (repair round 1) | Finding 2: ReihitsuFormatter.SplitField.cs duplicate summary, unused usings, FindCorrespondingNode placement, long remark line | Route to the cleaner | Form only | No compiled behavior change visible | (repair) |
 
 ## Follow-up candidates
 
@@ -50,4 +52,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Cleaner 06 (d23544ae): clean; Release 0 warnings; ReihitsuFormatter made partial (RH2111) with ReihitsuFormatter.SplitField.cs; CS0419 crefs fixed in 24 test files.
 - Spec checker 07 (2d9111c3): consistent, no findings.
 - Before auditor: main not moved; no open output questions; build green.
-- Next: auditor.
+- Auditor 08 (108f9342), audited SHA 13c34be6daffbc95d1e8b102d0b493fb383cc0cd: findings (1 medium spec/doc, 1 low form). Repair round 1.
+- Next: spec author (finding 1 spec text), then cleaner (finding 1 doc comment + finding 2), spec checker, auditor on repair, validator.
