@@ -68,6 +68,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Architecture repair: spec author 15 done (f82cfb8).
 - Architecture repair: test implementer 16 done (df82dd9, 10 tests pass).
 - Architecture repair: cleaner 17 done (clean).
-- Now: architecture repair (row 15): spec checker → cleaner → spec checker → auditor (on f40618c..HEAD) → validator. → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
+- Architecture repair: spec checker 18 done (5b8fc36, consistent).
+- Now: auditor on f40618c..HEAD → cleaner → spec checker → auditor (on f40618c..HEAD) → validator. → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
