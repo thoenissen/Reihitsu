@@ -455,8 +455,9 @@ public static partial class ReihitsuFormatter
     /// <summary>
     /// Finds the shape for which the formatter refuses the node as the input of its phases, by the precheck's own predicate,
     /// without formatting the node; text outside the node does not decide it (FMT-UNSUP-003, FMT-UNSUP-007). A code fix asks
-    /// it when it registers, about exactly the node it formats (SHARED-FIX-010); a fix that formats a target in a context asks
-    /// <see cref="FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/>
+    /// it when it registers, about exactly the node it formats, which for a fix that formats in a context is the context
+    /// (SHARED-FIX-010); where the field split splits the target of a fix, the fix asks
+    /// <see cref="FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/> about the target and the context together
     /// </summary>
     /// <param name="node">The node the formatter would receive</param>
     /// <returns>The unsupported shape that starts first in the node's text, with its location in the node's syntax tree, or <see langword="null"/> when the formatter does not refuse the node</returns>
@@ -891,6 +892,75 @@ public static partial class ReihitsuFormatter
         return result.Unsupported != null
                    ? new FormattingResult<SyntaxNode>(contextCopy, MapToCallerTree(result.Unsupported, contextCopy, contextNode, leftOutSpans))
                    : result;
+    }
+
+    /// <summary>
+    /// Finds a node in a formatted context by following a marked token through the target's internal ancestor path
+    /// </summary>
+    /// <param name="targetNode">The original target node</param>
+    /// <param name="formattedContext">The formatted containing node</param>
+    /// <param name="targetTokenAnnotation">The annotation attached to the target's first token</param>
+    /// <returns>The corresponding formatted node, or <see langword="null"/> when the marker or structure changed</returns>
+    private static SyntaxNode FindCorrespondingNode(SyntaxNode targetNode,
+                                                    SyntaxNode formattedContext,
+                                                    SyntaxAnnotation targetTokenAnnotation)
+    {
+        var originalTokenParent = targetNode.GetFirstToken().Parent;
+
+        if (originalTokenParent == null)
+        {
+            return null;
+        }
+
+        var ancestorKinds = new System.Collections.Generic.List<int>();
+        var current = originalTokenParent;
+
+        while (true)
+        {
+            ancestorKinds.Add(current.RawKind);
+
+            if (current == targetNode)
+            {
+                break;
+            }
+
+            current = current.Parent;
+
+            if (current == null)
+            {
+                return null;
+            }
+        }
+
+        var annotatedTokens = formattedContext.GetAnnotatedTokens(targetTokenAnnotation)
+                                              .Take(2)
+                                              .ToArray();
+
+        if (annotatedTokens.Length != 1)
+        {
+            return null;
+        }
+
+        current = annotatedTokens[0].Parent;
+
+        for (var index = 0; index < ancestorKinds.Count; index++)
+        {
+            var ancestorKind = ancestorKinds[index];
+
+            if (current == null || current.RawKind != ancestorKind)
+            {
+                return null;
+            }
+
+            if (index == ancestorKinds.Count - 1)
+            {
+                return current;
+            }
+
+            current = current.Parent;
+        }
+
+        return null;
     }
 
     #endregion // Methods

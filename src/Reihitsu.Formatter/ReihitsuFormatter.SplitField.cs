@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -11,19 +10,14 @@ using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Data.Enumerations;
 using Reihitsu.Formatter.Pipeline;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
-using Reihitsu.Formatter.Pipeline.DocumentationComments;
-using Reihitsu.Formatter.Pipeline.Precheck;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
-using Reihitsu.Formatter.Pipeline.UsingDirectives;
 using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Formatter;
 
 /// <summary>
-/// Reihitsu code formatter
-/// </summary>
-/// <summary>
-/// Reihitsu code formatter
+/// Reihitsu code formatter: the split-field path of the context entry point, which formats a field declaration the
+/// structural phase splits in the context of its declaring type without the members that do not share a line with it
 /// </summary>
 public static partial class ReihitsuFormatter
 {
@@ -146,8 +140,8 @@ public static partial class ReihitsuFormatter
     /// </returns>
     /// <remarks>
     /// The phases receive the context without the members of the type that do not share a line with the target, so the fields
-    /// written back do not depend on what those members hold (FMT-PIPE-039). The first field keeps the target's leading trivia, and its first token the line and column the target's first token
-    /// has in the document (FMT-PIPE-017, FMT-PIPE-018); the last keeps the target's trailing trivia, with the line it ends
+    /// written back do not depend on what those members hold (FMT-PIPE-039). The first field keeps the target's leading
+    /// trivia, and its first token the line and column the target's first token has in the document (FMT-PIPE-017, FMT-PIPE-018); the last keeps the target's trailing trivia, with the line it ends
     /// ended as the phases end every other line (FMT-PIPE-010); every
     /// other line of the fields is the phases' layout. When another member of the type shares the target's first or last line,
     /// which is read from the context as the phases lay it out and asked only where nothing in the gap starts a line in the
@@ -239,75 +233,6 @@ public static partial class ReihitsuFormatter
                                                                                  targetFieldAnnotation);
 
         return new FormattingResult<Document>(document.WithSyntaxRoot(root.ReplaceNode(declaringType, declaringType.WithMembers(SyntaxFactory.List(updatedMembers)))), null);
-    }
-
-    /// <summary>
-    /// Finds a node in a formatted context by following a marked token through the target's internal ancestor path
-    /// </summary>
-    /// <param name="targetNode">The original target node</param>
-    /// <param name="formattedContext">The formatted containing node</param>
-    /// <param name="targetTokenAnnotation">The annotation attached to the target's first token</param>
-    /// <returns>The corresponding formatted node, or <see langword="null"/> when the marker or structure changed</returns>
-    private static SyntaxNode FindCorrespondingNode(SyntaxNode targetNode,
-                                                    SyntaxNode formattedContext,
-                                                    SyntaxAnnotation targetTokenAnnotation)
-    {
-        var originalTokenParent = targetNode.GetFirstToken().Parent;
-
-        if (originalTokenParent == null)
-        {
-            return null;
-        }
-
-        var ancestorKinds = new System.Collections.Generic.List<int>();
-        var current = originalTokenParent;
-
-        while (true)
-        {
-            ancestorKinds.Add(current.RawKind);
-
-            if (current == targetNode)
-            {
-                break;
-            }
-
-            current = current.Parent;
-
-            if (current == null)
-            {
-                return null;
-            }
-        }
-
-        var annotatedTokens = formattedContext.GetAnnotatedTokens(targetTokenAnnotation)
-                                              .Take(2)
-                                              .ToArray();
-
-        if (annotatedTokens.Length != 1)
-        {
-            return null;
-        }
-
-        current = annotatedTokens[0].Parent;
-
-        for (var index = 0; index < ancestorKinds.Count; index++)
-        {
-            var ancestorKind = ancestorKinds[index];
-
-            if (current == null || current.RawKind != ancestorKind)
-            {
-                return null;
-            }
-
-            if (index == ancestorKinds.Count - 1)
-            {
-                return current;
-            }
-
-            current = current.Parent;
-        }
-
-        return null;
     }
 
     #endregion // Methods
