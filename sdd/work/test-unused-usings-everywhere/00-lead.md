@@ -23,7 +23,7 @@ The maintainer wants the rule active everywhere: an unused `using` directive is 
 |---|---|---|
 | Spec author | yes | The lane needs a change doc; process change doc, no spec diff expected |
 | Skeptic | yes | Premise check |
-| Test implementer | skipped | The change is a build setting; the build itself is the check (same decision as the run for #2039). No test project tests build settings |
+| Test implementer | yes | Decision #6: a green build cannot show the rule is on (skeptic, FC-017); `BuildConfigurationTests` in `Reihitsu.SelfHosting.Test` already checks root build files |
 | Implementer | yes | |
 | Cleaner | yes | |
 | Spec checker | yes | |
@@ -42,7 +42,12 @@ None yet.
 | 2 | Claim | Test implementer | skipped | See Roles | Internal | — |
 | 3 | Spec author | Owner of the setting | Accept the change doc's choice: one owner in the root `Directory.Build.props` and one root `.editorconfig` section for all C# files, per-project copies removed | One statement of the rule instead of sixteen copies; new projects are covered without a further edit | Build configuration only | 7f66b31 |
 | 4 | Spec author | Other `:error` code-style options become enforced by the build in every project | Accept | The spec author's build found no site of any of them today | Build configuration only | 7f66b31 |
-| 5 | Spec author | Script apps under `scripts/` | Out of scope: "everywhere" read as every project of `Reihitsu.sln` | They are not in the solution and are cut off from the root props on purpose | Internal tooling | 7f66b31 |
+| 5 | Spec author (superseded by #8) | Script apps under `scripts/` | Out of scope: "everywhere" read as every project of `Reihitsu.sln` | They are not in the solution and are cut off from the root props on purpose | Internal tooling | 7f66b31 |
+
+| 6 | Skeptic | Test implementer (revokes #2) | Runs: a test pins the central setting, and a one-time recorded check shows a planted unused directive fails a `src/` and a `tests/` build in Debug and Release | A green build looks the same with the rule off (FC-017) | Tests and build configuration are internal | — |
+| 7 | Skeptic | Severity `error` also in Debug, which stops `scripts/format.sh` and the script apps on a leftover directive | Keep `error`; the change doc states the effect on the scripts | The maintainer wants the rule active everywhere; Debug already fails on other `:error` style options | Developer tooling only | — |
+| 8 | Skeptic | Script apps under `scripts/` (revokes #5) | Included, through one shared owner rather than one copy per app | The maintainer said everywhere; zero sites today, so it is cheap | Internal tooling | — |
+| 9 | Skeptic | Change-doc corrections (dependency on `DocumentationFile` per configuration, `.razor` `@using` not checked by IDE0005, script-app coverage) | Route to the spec author; accept the doc after the amendment | Record facts the skeptic established | Change-doc text is internal | — |
 
 ## Follow-up candidates
 
@@ -50,4 +55,4 @@ None yet.
 
 ## Worklist / next step
 
-Spec author done (01, verdict: change doc written, visible output changes: none). Change doc to accept after the skeptic. Next: skeptic.
+Spec author done (01, verdict: change doc written, visible output changes: none). Change doc to accept after the skeptic. Skeptic done (02, proceed). Next: fresh spec author amends change doc (#7, #8, #9) and sets Accepted; then test implementer.
