@@ -1,0 +1,15 @@
+<Project>
+   <!--
+      Code-style enforcement shared by the file-based script apps under scripts/.
+
+      Each app's own Directory.Build.props stops the MSBuild property search from reaching the repository root and
+      imports this file, so the apps stay isolated from the solution's versioning, ruleset, and self-hosting analyzer
+      references but enforce code style in their build as the solution does: an unused using directive (IDE0005,
+      severity error in the root .editorconfig) fails the build. The compiler runs IDE0005 only when documentation
+      generation is on, so this file switches it on as well.
+   -->
+   <PropertyGroup>
+      <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+      <GenerateDocumentationFile>true</GenerateDocumentationFile>
+   </PropertyGroup>
+</Project>
