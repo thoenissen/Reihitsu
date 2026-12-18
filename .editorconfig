@@ -90,3 +90,7 @@ csharp_style_expression_bodied_local_functions = when_on_single_line:error
 [*.{cs,vb}]
 dotnet_diagnostic.IDE0045.severity = none
 dotnet_diagnostic.IDE0305.severity = none
+
+# IDE0005: Remove unnecessary using directives. Reihitsu.Analyzer.Test enables EnforceCodeStyleInBuild, so an unused directive there fails the build.
+[tests/Reihitsu.Analyzer.Test/**.cs]
+dotnet_diagnostic.IDE0005.severity = error

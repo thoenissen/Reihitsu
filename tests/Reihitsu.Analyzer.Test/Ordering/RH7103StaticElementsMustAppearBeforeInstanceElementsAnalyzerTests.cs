@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -1511,10 +1510,7 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzerTests :
 
         await Verify(testCode.Replace("\r\n", "\n").Replace("\n", endOfLine),
                      fixedCode.Replace("\r\n", "\n").Replace("\n", endOfLine),
-                     test =>
-                     {
-                         test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
