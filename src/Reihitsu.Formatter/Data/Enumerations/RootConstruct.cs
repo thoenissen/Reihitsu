@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Reihitsu.Formatter.Data.Enumerations;
+﻿namespace Reihitsu.Formatter.Data.Enumerations;
 
 /// <summary>
 /// The facts about the construct a node-level formatting root stands in, one flag for each decision of the line-break phase

@@ -32,6 +32,16 @@
       <InformationalVersion>$(Version)</InformationalVersion>
    </PropertyGroup>
 
+   <!--
+      Code style is enforced in the build of every project and every configuration, so an unused using directive
+      (IDE0005, severity error in the root .editorconfig) and every other code-style option marked error fail the
+      build. The compiler runs IDE0005 only when documentation generation is on, which the DocumentationFile of the
+      Debug and Release groups below provides.
+   -->
+   <PropertyGroup>
+      <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+   </PropertyGroup>
+
    <PropertyGroup>
       <!-- The one Roslyn version every non-Testing Microsoft.CodeAnalysis* package reference uses -->
       <RoslynVersion>5.12.0</RoslynVersion>

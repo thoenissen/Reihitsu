@@ -4,7 +4,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
 using Reihitsu.Formatter.Test.Helpers;
 

@@ -6,6 +6,8 @@ Each script resolves the .NET SDK itself through `lib/dotnet-env.sh`: it probes 
 
 Paths are resolved against **your** working directory, not the repository root: the scripts address the solution, the test projects, and the CLI by absolute path instead of changing directory, so `scripts/format.sh Foo.cs` from a subdirectory means the `Foo.cs` next to you.
 
+An unused `using` directive fails every build, in Debug as in Release: the root `Directory.Build.props` enforces code style in every project of `Reihitsu.sln`, the file-based apps under `scripts/` import the same setting from `CodeStyle.props`, and the root `.editorconfig` makes IDE0005 an error. Because the rule holds in both configurations, a directive left in `Reihitsu.Cli`, in a project a script builds or references, or in a script app's own file stops that script with `error IDE0005` until it is removed — `build.sh` and `test.sh`, which build in Release by default, as well as `format.sh` and the script apps, which `dotnet run` builds in Debug.
+
 | Script | Purpose |
 |---|---|
 | `prepare.sh` | Verify the toolchain, installing the SDK only if needed |

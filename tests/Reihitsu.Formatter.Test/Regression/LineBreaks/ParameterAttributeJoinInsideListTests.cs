@@ -1,5 +1,3 @@
-using System.Linq;
-
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
