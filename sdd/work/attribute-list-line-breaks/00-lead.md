@@ -69,5 +69,6 @@
 - 11 spec checker: consistent, 6f67afc.
 - Merged origin/main (d6bc83d, IDE0005 in analyzer tests) as e94b92a; Release build green, 0 warnings.
 - 12 auditor (audited SHA de42f8f, base d6bc83d): #1549 findings (medium, no defect): escalation 10 — declare a comment/directive/disabled text in the four FMT-BREAK-068 gaps unsupported (a) or keep the local guard in `ContinuationJoinRewriter.IsJoinedAttributeListGap` (b, auditor/policy: usually enough for a single construct). #2237 pass. Asked before publishing (section 8, step 3).
-- Next: validator (13); then escalation 10 to the maintainer.
+- 13 validator: pass on 85be83b (all 7 projects, line-count rows). Lane check on head: confirmed.
+- Escalation 10 posted to the maintainer (declare comment/directive/disabled text in the four FMT-BREAK-068 gaps unsupported: A declare in this work, B keep local guard — recommended B). Waiting.
 - (done) spec author fresh (04) for the amendment (answers 1A/2A recorded as maintainer answers, row 9 revert of Q4, row 10 exemption for every attribute rule), change doc accepted by the lead with it; then test implementer (05).
