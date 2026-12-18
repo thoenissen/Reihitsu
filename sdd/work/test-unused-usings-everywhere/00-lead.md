@@ -55,4 +55,4 @@ None yet.
 
 ## Worklist / next step
 
-Spec author 01 and 03 done; change doc accepted (c25dabe). Skeptic 02: proceed. Test implementer 04 (45ed1c0): eight tests in `BuildConfigurationTests`, five fail on the intended difference. Lane check after 04: confirmed. Next: implementer (05), including the one-time planted-directive check of decision #6.
+Spec author 01/03, skeptic 02, test implementer 04 done. Implementer 05 (c46f6ae, handover 1d82b92): tests pass, default run green, planted-directive check done (Debug and Release fail with IDE0005 in a src and a tests project, and in a script app). Open note for the spec checker: the change doc's count column counts diagnostics (233 runs), the diff removes 251 directive lines. Next: cleaner (06), spec checker (07).
