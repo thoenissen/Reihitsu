@@ -13,7 +13,7 @@ namespace Reihitsu.Formatter.Test.Unit.Precheck;
 
 /// <summary>
 /// Tests for the unsupported outcome at every formatting entry point of <see cref="ReihitsuFormatter"/>: the result object, the
-/// reason and the location it carries, which node the decision is made on, and <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/>
+/// reason and the location it carries, which node the decision is made on, and <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/>
 /// </summary>
 [TestClass]
 public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
@@ -509,7 +509,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> returns the reason and the span of
+    /// Verifies the specification example: <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> returns the reason and the span of
     /// the comment for the class and for the method that hold the refused declaration, and null for the field declaration
     /// </summary>
     [TestMethod]
@@ -631,7 +631,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same node as
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same node as
     /// the input of the phases: the same reason and location for a refused tree, and null for one the formatter formats
     /// </summary>
     /// <param name="input">The source text</param>
@@ -656,7 +656,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for the node alone: the value behind the
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for the node alone: the value behind the
     /// declaration's <c>=</c> holds neither the comment nor the <c>=</c> and is not refused, the equals-value clause holds the
     /// <c>=</c> and the comment and is refused with the reason of FMT-UNSUP-020, and the local declaration statement around it with
     /// the reason of FMT-UNSUP-004
@@ -676,7 +676,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds, which stands in a
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds, which stands in a
     /// tree of its own: the field built from a property with a comment behind its type is refused
     /// </summary>
     [TestMethod]

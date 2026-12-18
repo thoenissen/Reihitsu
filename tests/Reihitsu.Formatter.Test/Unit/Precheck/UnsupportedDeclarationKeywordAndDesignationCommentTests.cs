@@ -608,7 +608,7 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a type declaration,
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a type declaration,
     /// a namespace, and a pattern built with a comment in the gap are refused, and the same nodes without the comment are not
     /// </summary>
     [TestMethod]

@@ -577,7 +577,7 @@ public class UnsupportedDeclarationTypeCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a property, a
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a property, a
     /// method with a parameter, and a lambda built with a comment inside the type are refused, and the same nodes without the
     /// comment are not
     /// </summary>

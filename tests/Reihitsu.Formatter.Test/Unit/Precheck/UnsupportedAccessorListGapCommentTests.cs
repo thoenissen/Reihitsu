@@ -612,7 +612,7 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a property and an
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a property and an
     /// indexer built with a comment in front of the opening brace of their list of auto accessors are refused, and the same nodes
     /// without the comment, and with a body, are not
     /// </summary>

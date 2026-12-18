@@ -216,7 +216,7 @@ public class LongListPrecheckCostTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Asks <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> about the node and asserts that the answer took no longer than
+    /// Asks <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> about the node and asserts that the answer took no longer than
     /// the budget
     /// </summary>
     /// <param name="node">The node</param>

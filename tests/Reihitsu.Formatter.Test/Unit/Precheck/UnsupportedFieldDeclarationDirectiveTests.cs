@@ -380,7 +380,7 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives this requirement's reason and location for a
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives this requirement's reason and location for a
     /// directive between a conditional operator in a value and its branch both for the whole document, which also holds a later
     /// field with a comment in front of its declarator comma, and for the field declaration alone, which does not
     /// </summary>
@@ -615,7 +615,7 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the field declaration, its type,
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the field declaration, its type,
     /// and the root, and nothing for a node that holds only part of the declaration or for the method beside it
     /// </summary>
     [TestMethod]
@@ -640,7 +640,7 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports a nested type that holds the shape, and the
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports a nested type that holds the shape, and the
     /// outer type that holds the nested type, and nothing for a combined field behind a region in the outer type
     /// </summary>
     [TestMethod]
@@ -676,7 +676,7 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same tree
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same tree
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]

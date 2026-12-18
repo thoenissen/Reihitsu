@@ -406,7 +406,7 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a <c>typeof</c>
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a <c>typeof</c>
     /// expression, a cast, and an invocation with a type argument built with a comment inside a <c>ref</c> type are refused, and
     /// the same nodes without the comment are not
     /// </summary>
