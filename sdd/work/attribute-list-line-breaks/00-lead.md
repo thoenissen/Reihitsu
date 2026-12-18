@@ -31,12 +31,16 @@
 | 2 | spec author (shape question) | Q2: several attributes on a lambda that keeps its lists on its line | 2A: lists of one target are merged, as on a parameter; RH5514/RH5528 no longer report a lambda's list | Same | Same | (spec author 02) |
 | 3 | spec author (shape question) | Q3: line break behind `[`, around the specifier colon, or in front of `]` | 3A: joined for every attribute list whatever owns it; a comment keeps its break; a break between two attributes stays | Same | Same | (spec author 02) |
 | 4 | spec author (shape question) | Q4: split fix (RH5502–RH5531) for `[method:⏎A, B]` | 4A: fix offered, writes `[method: A]⏎[method: B]` | Same; the issue's claim of an earlier maintainer answer is unverified (no change doc records it) | Same | (spec author 02) |
+| 5 | spec author 02 | Lambda exemption scope | One shared requirement (SHARED-ATTR-027) for RH5513/5514/5527/5528 only; other targets (`[field: A]` on a lambda) keep their rule | Spec author's proposal; the decision covers method/return targets only | Follows decisions 1–2; no further output beyond them | f210379 |
+| 6 | spec author 02 | RH5205-004 (no fix for a lambda with an attribute list) | Unchanged | Not touched by the decisions | Unchanged requirement | f210379 |
+| 7 | spec author 02 | Specifier gap without a line break in the split fix | Keeps its whitespace, as today | Unchanged behavior | Unchanged requirement | f210379 |
 
 ## Follow-up candidates
 
-(none yet)
+- FMT-BREAK-011 wording: an attribute list in front of a lambda makes `[` its first token, which the requirement does not say (02-spec-author). Spec wording, no damage, no corpus hit → `register`.
 
 ## Worklist / next step
 
 - 01 spec author: shape question (4 rare-shape questions), decided by the lead as rows 1–4.
-- Next: spec author continued for the full draft (change doc + spec diff) on 1A/2A/3A/4A; then skeptic.
+- 02 spec author: change doc `sdd/changes/2026-12/attribute-list-line-breaks.md` (Draft) + spec diff, f210379. Lane check passes.
+- Next: skeptic (03).
