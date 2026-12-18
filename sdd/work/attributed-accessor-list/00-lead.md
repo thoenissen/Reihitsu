@@ -21,7 +21,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Maintainer answers
 
-(none yet)
+- First batch (questions 1 and 2 of 01-spec-author.md): the maintainer chose the recommended options, 1A and 2A. 1A: on a property, an initializer that spans lines never counts; the attributed accessor list stays on the property's line, the initializer is laid out as without the attribute, `[A, B]` stays merged, and RH5530/RH5531 stop reporting code written as that output. 2A: the declaration is judged on the lines the formatter gives it; every declaration it joins onto one line keeps its list on that line (only the `long` indexer of question 2 changes); a wrap a comment keeps stays laid out.
 
 ## Decisions taken
 
@@ -36,5 +36,6 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 ## Worklist / next step
 
 - Done: spec author 01 (shape question for both issues).
-- Now: first batch (questions 1 and 2 of 01-spec-author.md) asked; waiting for the maintainer.
+- Done: first batch answered (1A, 2A).
+- Now: spec author writes change doc + spec diff.
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
