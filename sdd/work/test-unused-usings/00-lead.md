@@ -49,4 +49,5 @@ None yet.
 - [x] Claim, prepare
 - [x] Implementer (tests pass; 62878e7)
 - [x] Cleaner (clean; b5704f7)
-- [ ] Spec checker
+- [x] Spec checker (consistent; 48d5559)
+- [ ] Auditor
