@@ -27,20 +27,25 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | spec author (shape question) | Q1: a lambda's own attribute list (no target, `return:`, `method:`) — on its own line or on the lambda's line | 1A: stays on the lambda's line for every lambda body; an author-written break behind it is joined, a comment keeps its break; RH5513/RH5527 stop reporting lambda lists | Spec author's recommendation; rare shape (no corpus hit in `src/` or Scruffy, verified by the lead with `rg`), so `maintainer.md` *Rare shapes are the lead's* | Rare shape: decided by the lead, listed in the PR's Review notes with before/after for overruling | (spec author 02) |
-| 2 | spec author (shape question) | Q2: several attributes on a lambda that keeps its lists on its line | 2A: lists of one target are merged, as on a parameter; RH5514/RH5528 no longer report a lambda's list | Same | Same | (spec author 02) |
+| 1 | spec author (shape question) — WITHDRAWN by row 8 | Q1: a lambda's own attribute list (no target, `return:`, `method:`) — on its own line or on the lambda's line | 1A: stays on the lambda's line for every lambda body; an author-written break behind it is joined, a comment keeps its break; RH5513/RH5527 stop reporting lambda lists | Spec author's recommendation; rare shape (no corpus hit in `src/` or Scruffy, verified by the lead with `rg`), so `maintainer.md` *Rare shapes are the lead's* | Rare shape: decided by the lead, listed in the PR's Review notes with before/after for overruling | (spec author 02) |
+| 2 | spec author (shape question) — WITHDRAWN by row 8 | Q2: several attributes on a lambda that keeps its lists on its line | 2A: lists of one target are merged, as on a parameter; RH5514/RH5528 no longer report a lambda's list | Same | Same | (spec author 02) |
 | 3 | spec author (shape question) | Q3: line break behind `[`, around the specifier colon, or in front of `]` | 3A: joined for every attribute list whatever owns it; a comment keeps its break; a break between two attributes stays | Same | Same | (spec author 02) |
-| 4 | spec author (shape question) | Q4: split fix (RH5502–RH5531) for `[method:⏎A, B]` | 4A: fix offered, writes `[method: A]⏎[method: B]` | Same; the issue's claim of an earlier maintainer answer is unverified (no change doc records it) | Same | (spec author 02) |
+| 4 | spec author (shape question) — WITHDRAWN by row 9 | Q4: split fix (RH5502–RH5531) for `[method:⏎A, B]` | 4A: fix offered, writes `[method: A]⏎[method: B]` | Same; the issue's claim of an earlier maintainer answer is unverified (no change doc records it) | Same | (spec author 02) |
 | 5 | spec author 02 | Lambda exemption scope | One shared requirement (SHARED-ATTR-027) for RH5513/5514/5527/5528 only; other targets (`[field: A]` on a lambda) keep their rule | Spec author's proposal; the decision covers method/return targets only | Follows decisions 1–2; no further output beyond them | f210379 |
 | 6 | spec author 02 | RH5205-004 (no fix for a lambda with an attribute list) | Unchanged | Not touched by the decisions | Unchanged requirement | f210379 |
 | 7 | spec author 02 | Specifier gap without a line break in the split fix | Keeps its whitespace, as today | Unchanged behavior | Unchanged requirement | f210379 |
+| 8 | skeptic 03 | Are rows 1–2 (lambda list on its line; merge of one target's lists) rare shapes? | No: withdrawn. Asked as output questions 1 and 2 in the batch before the test implementer | `sdd/changes/2026-12/index-list-lambda-attribute-line-break.md` "answer D later" records the maintainer deferring exactly this to its own issue (#2237), so the follow-up filter's "maintainer asked" holds; minimal-API code (`MapGet("/x", [Authorize] () => ...)`) commonly writes it. Verified by the lead | It is in question: asked | — |
+| 9 | skeptic 03 | #1549 addendum: split fix for `[method:⏎A, B]` | Dropped: the fix stays withheld as on `main` (SHARED-ATTR-023 unchanged). Row 4 withdrawn | Agent-filed goal; the addendum's claimed maintainer answer is recorded nowhere; keeping it costs a new rewrite branch, 14 rule-spec edits, and a second statement of the colon spacing. The formatter still writes `[method: A]⏎[method: B]` once FMT-BREAK-068 holds | Keeps `main`'s fix output; a diagnostic without a fix is a supported end state | (spec author 04) |
+| 10 | skeptic 03 | Under answer 1A: a lambda's own list with `field:`/`property:`/`event:`/`assembly:`/`module:` target | Conditional on 1A: no attribute rule reports a lambda's own list, whatever its target (one exemption in the shared analyzer base), so the formatter's output stays analyzer-clean | Skeptic's OQ 2 recommendation; rare shape (no corpus hit, attributes the compiler does not apply there) | Rare shape: decided by the lead, listed in the PR | (after answers) |
 
 ## Follow-up candidates
 
 - FMT-BREAK-011 wording: an attribute list in front of a lambda makes `[` its first token, which the requirement does not say (02-spec-author). Spec wording, no damage, no corpus hit → `register`.
+- RH5205-004 may no longer need its special case under 1A (03-skeptic). No damage, no corpus hit → `register`.
 
 ## Worklist / next step
 
 - 01 spec author: shape question (4 rare-shape questions), decided by the lead as rows 1–4.
 - 02 spec author: change doc `sdd/changes/2026-12/attribute-list-line-breaks.md` (Draft) + spec diff, f210379. Lane check passes.
-- Next: skeptic (03).
+- 03 skeptic: rows 1–2 are not rare (row 8); drop Q4 (row 9); OQ2 decided conditionally (row 10). FC-015 internal recommendation (one owner for "lambda's own list", `AttributeTargetUtilities.TryResolveLayoutTarget`) is for the implementer.
+- Next: output-question batch (Q1 lambda list, Q2 merge) posted to the maintainer; waiting. Then route answers + rows 9/10 to spec author (fresh, 04), accept change doc, test implementer.
