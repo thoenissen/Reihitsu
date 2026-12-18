@@ -24,3 +24,4 @@ The copies agree: the auditor of the run that added the precheck copy traced the
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-17 | issue #2136 | #2318 |
+| 2026-12-18 | issues #1552, #2059 | #2323 |
