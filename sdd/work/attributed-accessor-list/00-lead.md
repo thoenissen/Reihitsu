@@ -1,0 +1,37 @@
+# Lead — attributed-accessor-list
+
+Issues: thoenissen/Reihitsu#1552 (agent-filed), thoenissen/Reihitsu#2059 (agent-filed). Both are output questions on FMT-BREAK-024 (`sdd/specs/formatter/line-breaks.md`): when an accessor list that carries an accessor attribute stays on its declaration's line.
+Branch: `claude/nice-rubin-t9tc2m` (session-designated). Draft PR: #2323. Base at claim: 42be213.
+Slug: `attributed-accessor-list`.
+
+## Lane
+
+Behavior change. Both issues request changed formatter output (and a possible rewording of FMT-BREAK-024); the change is a visible output change, so a change doc is expected. One shared mechanism (FMT-BREAK-024 accessor-list layout in `LineBreakPhase`), so one run.
+Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing when candidates are marked `issue`. None skipped.
+
+## Intake check (scripts/format.sh on main 42be213, fixtures in /tmp/intake)
+
+- #1552: goal does not hold. `X P { [A] get; set; } = new X { A = 1 };` expands the accessor list (`{`, `[A]`, `get;`, `set;`, `}` each on a line, then `} = new X` with the initializer). Without `[A]`: `X P { get; set; } = new X` stays on one line, initializer below.
+- #2059: goal does not hold. The wrapped-`this` indexer is joined and keeps `{ [A] get; }` on its line; the `[[A]\n int a]` indexer is joined to `int this[[A] int a]` but its list is laid out over lines. Matches the issue's "Today's output".
+
+## Maintainer clarifications
+
+- Triage comment on #2059 (maintainer-decided, 2026-12-01): milestone 1.8.0, one run together with #1552 because they share the open question on FMT-BREAK-024, after #2058 (closed).
+- Later agent comment on #2059 (agent text, not a clarification): FMT-BREAK-058 now joins wrapped indexer parameter lists, so more indexers reach the question; not run against the two readings.
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+(none yet)
+
+## Worklist / next step
+
+- Next: spec author (shape question or change doc + spec diff), then output questions batch before the test implementer.
