@@ -60,4 +60,4 @@ None yet.
 
 ## Worklist / next step
 
-Auditor 10 (9b0d2a4): findings #1 (medium, tests) and #2 (low, scripts/README.md). Repair round 2: spec author 11 (#2), test implementer 12 (#1), cleaner 13, spec checker 14, auditor 15 (repair only), validator 16.
+Repair round 2: spec author 11 (9b5da40), test implementer 12 (9839ebf, 18 tests), cleaner 13 clean (3187f9c), spec checker 14 consistent (d9f82f3). Next: auditor 15 on the repair only, then validator 16.
