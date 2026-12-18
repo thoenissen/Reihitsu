@@ -42,7 +42,7 @@ None yet.
 
 | # | Candidate | From | Decision |
 |---|---|---|---|
-| 1 | Other test projects (e.g. `Reihitsu.Formatter.Test`, `Reihitsu.Cli.Test`) do not fail the build on unused using directives | 01-implementer.md | issue (tooling follow-ups are not filtered) |
+| 1 | Other test projects (e.g. `Reihitsu.Formatter.Test`, `Reihitsu.Cli.Test`) do not fail the build on unused using directives | 01-implementer.md | issue (tooling follow-ups are not filtered) → #2327 |
 
 ## Worklist / next step
 
@@ -51,4 +51,6 @@ None yet.
 - [x] Cleaner (clean; b5704f7)
 - [x] Spec checker (consistent; 48d5559)
 - [x] Auditor (pass, no findings; audited SHA 60d2557180db02759d77154bb6708378fe1420c6; handover ac64087)
-- [ ] Validator
+- [x] Validator (pass; 3d0de93)
+- [x] Issue manager (#2327)
+- [ ] Publish
