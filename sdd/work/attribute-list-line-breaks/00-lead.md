@@ -39,11 +39,13 @@
 | 8 | skeptic 03 | Are rows 1–2 (lambda list on its line; merge of one target's lists) rare shapes? | No: withdrawn. Asked as output questions 1 and 2 in the batch before the test implementer | `sdd/changes/2026-12/index-list-lambda-attribute-line-break.md` "answer D later" records the maintainer deferring exactly this to its own issue (#2237), so the follow-up filter's "maintainer asked" holds; minimal-API code (`MapGet("/x", [Authorize] () => ...)`) commonly writes it. Verified by the lead | It is in question: asked | — |
 | 9 | skeptic 03 | #1549 addendum: split fix for `[method:⏎A, B]` | Dropped: the fix stays withheld as on `main` (SHARED-ATTR-023 unchanged). Row 4 withdrawn | Agent-filed goal; the addendum's claimed maintainer answer is recorded nowhere; keeping it costs a new rewrite branch, 14 rule-spec edits, and a second statement of the colon spacing. The formatter still writes `[method: A]⏎[method: B]` once FMT-BREAK-068 holds | Keeps `main`'s fix output; a diagnostic without a fix is a supported end state | (spec author 04) |
 | 10 | skeptic 03 | Under answer 1A: a lambda's own list with `field:`/`property:`/`event:`/`assembly:`/`module:` target | 1A answered, so in force: no attribute rule reports a lambda's own list, whatever its target (one exemption in the shared analyzer base), so the formatter's output stays analyzer-clean | Skeptic's OQ 2 recommendation; rare shape (no corpus hit, attributes the compiler does not apply there) | Rare shape: decided by the lead, listed in the PR | (after answers) |
+| 11 | test implementer 05 | `[A⏎,]` (break in front of a trailing comma), no requirement decides it | Not specified, not tested; keeps `main`'s output | Rare shape outside FMT-BREAK-068's four gaps | Keeps `main`'s output | d7e4709 |
 
 ## Follow-up candidates
 
 - FMT-BREAK-011 wording: an attribute list in front of a lambda makes `[` its first token, which the requirement does not say (02-spec-author). Spec wording, no damage, no corpus hit → `register`.
 - RH5205-004 may no longer need its special case under 1A (03-skeptic). No damage, no corpus hit → `register`.
+- Blank-line phase inserts a blank line in front of a `/** */` comment that starts the line behind a lambda's attribute list (05-test-implementer). No damage, no corpus hit named → `register`.
 
 ## Worklist / next step
 
@@ -52,5 +54,6 @@
 - 03 skeptic: rows 1–2 are not rare (row 8); drop Q4 (row 9); OQ2 decided conditionally (row 10). FC-015 internal recommendation (one owner for "lambda's own list", `AttributeTargetUtilities.TryResolveLayoutTarget`) is for the implementer.
 - Batch 1 answered 1A, 2A.
 - 04 spec author: amendment written, change doc Accepted, be5a404 (SHARED-ATTR-027 now covers RH5501–RH5531 by the list's parent being the lambda; SHARED-ATTR-022 examples fixed).
-- Next: test implementer (05).
+- 05 test implementer: tests written d7e4709, handover d713c48; red tests fail for their requirement.
+- Next: implementer (06).
 - (done) spec author fresh (04) for the amendment (answers 1A/2A recorded as maintainer answers, row 9 revert of Q4, row 10 exemption for every attribute rule), change doc accepted by the lead with it; then test implementer (05).
