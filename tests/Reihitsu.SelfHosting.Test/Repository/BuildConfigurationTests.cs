@@ -15,8 +15,10 @@ namespace Reihitsu.SelfHosting.Test.Repository;
 /// Verifies how the repository's own build configures the Reihitsu analyzers it runs on its code: the limits of its
 /// root <c>reihitsu.json</c>, which the build and the self-hosting scan pass to every project, and the MSBuild
 /// properties that tell the analyzers a test project from a production project, as the package's build files tell
-/// them to every other project; and how it makes an unused <c>using</c> directive (IDE0005) fail the build of every
-/// project and every file-based script app, from one owner of the setting
+/// them to every other project; and the files that make an unused <c>using</c> directive (IDE0005) an error: one owner
+/// of each setting, and guards against the common build settings that switch IDE0005 off. These checks read files and
+/// build nothing, so they cannot show that a build reports IDE0005; MSBuild and Roslyn compute that, and a build
+/// setting the checks do not list can still switch it off
 /// </summary>
 [TestClass]
 public sealed class BuildConfigurationTests
@@ -222,8 +224,7 @@ public sealed class BuildConfigurationTests
 
     /// <summary>
     /// Verifies that the root build files switch code-style enforcement on once, as <c>true</c>, and that neither the
-    /// property nor an element around it carries a condition, so every project reports code-style options in every
-    /// configuration
+    /// property nor an element around it carries a condition
     /// </summary>
     [TestMethod]
     public void RootBuildEnforcesCodeStyleInEveryProjectAndConfiguration()
@@ -244,25 +245,23 @@ public sealed class BuildConfigurationTests
     /// <summary>
     /// Verifies that no MSBuild file below <c>src</c> or <c>tests</c> — project file, props, or targets, the package's
     /// build file the root imports included — sets code-style enforcement or documentation generation, so the root
-    /// build files are the one owner of both and no project switches either off
+    /// build files are the one place that sets both for the projects
     /// </summary>
     [TestMethod]
     public void ProjectBuildFilesLeaveCodeStyleEnforcementAndDocumentationToTheRoot()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var buildFiles = RepositoryRoot.GetProjectContainerDirectories(repositoryRoot)
-                                       .SelectMany(directory => Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
-                                       .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
-                                       .Where(IsMSBuildFile)
-                                       .ToList();
+        var projectSettings = LoadBuildPropertySettings(repositoryRoot).Where(setting => RepositoryRoot.GetProjectContainerDirectories(repositoryRoot).Any(directory => IsInDirectory(setting.Path, directory)))
+                                                                       .ToList();
 
         // Act
-        var violations = buildFiles.SelectMany(path => FindProperties(XDocument.Load(path), EnforceCodeStyleProperty, GenerateDocumentationProperty, DocumentationFileProperty).Select(property => $"{Path.GetRelativePath(repositoryRoot, path)}: {property.Name.LocalName}"))
-                                   .ToList();
+        var violations = projectSettings.Where(setting => IsOwnedByTheSharedBuildFiles(setting.Name))
+                                        .Select(setting => $"{Path.GetRelativePath(repositoryRoot, setting.Path)}: {setting.Name}")
+                                        .ToList();
 
         // Assert
-        Assert.IsNotEmpty(buildFiles, "No project file found below src or tests.");
+        Assert.IsNotEmpty(projectSettings, "No MSBuild property setting found below src or tests.");
         Assert.IsEmpty(violations, $"Build files that set code-style enforcement or documentation generation themselves: {string.Join(", ", violations)}");
     }
 
@@ -291,8 +290,7 @@ public sealed class BuildConfigurationTests
 
     /// <summary>
     /// Verifies that the root <c>.editorconfig</c> sets the IDE0005 severity once, to <c>error</c>, in a section that
-    /// matches every C# file, so an unused <c>using</c> directive fails the Debug and the Release build of every
-    /// project
+    /// matches every C# file
     /// </summary>
     [TestMethod]
     public void RootEditorConfigMakesUnusedUsingDirectiveAnErrorInEveryCSharpFile()
@@ -312,7 +310,8 @@ public sealed class BuildConfigurationTests
 
     /// <summary>
     /// Verifies that no <c>.editorconfig</c> below the repository root sets the IDE0005 severity or stops the lookup
-    /// with <c>root = true</c>, so the severity of the root file reaches every C# file, the script apps' included
+    /// with <c>root = true</c>; other <c>.editorconfig</c> keys that change which files IDE0005 reports, such as
+    /// <c>generated_code</c>, are not checked
     /// </summary>
     [TestMethod]
     public void NoEditorConfigBelowTheRootOverridesTheUnusedUsingDirectiveSeverity()
@@ -403,8 +402,9 @@ public sealed class BuildConfigurationTests
     }
 
     /// <summary>
-    /// Verifies that no script app sets code-style enforcement or documentation generation itself, neither in its
-    /// directory build file nor through a <c>#:property</c> line, so the shared file is the one owner for the scripts
+    /// Verifies that no script app sets code-style enforcement or documentation generation itself, neither in an MSBuild
+    /// file of its directory nor through a <c>#:property</c> line, so the shared file is the one place that sets both
+    /// for the scripts
     /// </summary>
     [TestMethod]
     public void ScriptAppsLeaveCodeStyleEnforcementToTheSharedFile()
@@ -412,20 +412,12 @@ public sealed class BuildConfigurationTests
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
         var appDirectories = FindScriptAppDirectories(repositoryRoot);
-        var ownedProperties = new[] { EnforceCodeStyleProperty, GenerateDocumentationProperty, DocumentationFileProperty };
 
         // Act
-        var buildFileViolations = appDirectories.Select(directory => Path.Combine(directory, DirectoryBuildPropsFileName))
-                                                .Where(File.Exists)
-                                                .SelectMany(path => FindProperties(XDocument.Load(path), ownedProperties).Select(property => $"{Path.GetRelativePath(repositoryRoot, path)}: {property.Name.LocalName}"));
-        var directiveViolations = appDirectories.SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.TopDirectoryOnly))
-                                                .SelectMany(path => File.ReadLines(path)
-                                                                        .Select(line => line.Trim())
-                                                                        .Where(line => line.StartsWith("#:property", StringComparison.Ordinal)
-                                                                                       && ownedProperties.Any(property => line.Contains(property, StringComparison.OrdinalIgnoreCase)))
-                                                                        .Select(line => $"{Path.GetRelativePath(repositoryRoot, path)}: {line}"));
-        var violations = buildFileViolations.Concat(directiveViolations)
-                                            .ToList();
+        var violations = LoadBuildPropertySettings(repositoryRoot).Where(setting => appDirectories.Any(directory => IsInDirectory(setting.Path, directory))
+                                                                                    && IsOwnedByTheSharedBuildFiles(setting.Name))
+                                                                  .Select(setting => $"{Path.GetRelativePath(repositoryRoot, setting.Path)}: {setting.Name}")
+                                                                  .ToList();
 
         // Assert
         Assert.IsNotEmpty(appDirectories, "No file-based script app found under scripts.");
@@ -480,9 +472,10 @@ public sealed class BuildConfigurationTests
     }
 
     /// <summary>
-    /// Verifies that no ruleset of the repository, and no ruleset a build file or a script app names in
-    /// <c>CodeAnalysisRuleSet</c>, has a rule entry for IDE0005, because a ruleset entry overrides the severity of the
-    /// root <c>.editorconfig</c>; every ruleset a build names must be a file the test can read
+    /// Verifies that no ruleset directly in the repository root or below <c>src</c>, <c>tests</c>, or <c>scripts</c>,
+    /// and no ruleset a build file or a script app names in <c>CodeAnalysisRuleSet</c>, has a rule entry for IDE0005,
+    /// because a ruleset entry overrides the severity of the root <c>.editorconfig</c>; every ruleset a build names must
+    /// be a file the test can read. Rulesets these include are not followed
     /// </summary>
     [TestMethod]
     public void NoRuleSetOverridesTheUnusedUsingDirectiveSeverity()
@@ -515,10 +508,10 @@ public sealed class BuildConfigurationTests
     /// <summary>
     /// Verifies that no command line the repository builds with — a <c>Directory.Build.rsp</c>, the shell scripts under
     /// <c>scripts</c>, or a CI workflow — names IDE0005, the analyzer switches, code-style enforcement, or documentation
-    /// generation, so no build is started with the IDE0005 check switched off
+    /// generation; other command-line switches that turn IDE0005 off are not checked
     /// </summary>
     [TestMethod]
-    public void NoBuildCommandSwitchesTheUnusedUsingDirectiveCheckOff()
+    public void NoBuildCommandNamesAListedSwitchOfTheUnusedUsingDirectiveCheck()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
@@ -553,13 +546,25 @@ public sealed class BuildConfigurationTests
     #region Methods
 
     /// <summary>
-    /// Determines whether a file is an MSBuild file the repository's builds read: a project, props, or targets file
+    /// Determines whether an MSBuild property is one the shared build files own: code-style enforcement or
+    /// documentation generation
     /// </summary>
-    /// <param name="path">Path of the file</param>
-    /// <returns><see langword="true"/> for a <c>.csproj</c>, <c>.props</c>, or <c>.targets</c> file; otherwise, <see langword="false"/></returns>
-    private static bool IsMSBuildFile(string path)
+    /// <param name="propertyName">Name of the property</param>
+    /// <returns><see langword="true"/> for <c>EnforceCodeStyleInBuild</c>, <c>GenerateDocumentationFile</c>, or <c>DocumentationFile</c>; otherwise, <see langword="false"/></returns>
+    private static bool IsOwnedByTheSharedBuildFiles(string propertyName)
     {
-        return _buildFileExtensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
+        return new[] { EnforceCodeStyleProperty, GenerateDocumentationProperty, DocumentationFileProperty }.Contains(propertyName, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Determines whether a file lies in a directory or anywhere below it
+    /// </summary>
+    /// <param name="path">Full path of the file</param>
+    /// <param name="directory">Path of the directory</param>
+    /// <returns><see langword="true"/> if the file lies below the directory; otherwise, <see langword="false"/></returns>
+    private static bool IsInDirectory(string path, string directory)
+    {
+        return path.StartsWith(Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -820,11 +825,12 @@ public sealed class BuildConfigurationTests
     }
 
     /// <summary>
-    /// Resolves an item path written in a root build file to a full path, expanding <c>$(MSBuildThisFileDirectory)</c>
-    /// to the build file's directory and reading a relative path from that directory, as MSBuild does
+    /// Resolves a path written in a build file — an item, an import, or a property value — to a full path, expanding
+    /// <c>$(MSBuildThisFileDirectory)</c> to the build file's directory and reading a relative path from that directory,
+    /// as MSBuild does
     /// </summary>
-    /// <param name="buildFilePath">Path of the build file the item is written in</param>
-    /// <param name="itemPath">The item's path as written</param>
+    /// <param name="buildFilePath">Path of the build file, or of the script app, the path is written in</param>
+    /// <param name="itemPath">The path as written</param>
     /// <returns>The full path, or an empty string when the path is empty</returns>
     private static string ResolveBuildFilePath(string buildFilePath, string itemPath)
     {
