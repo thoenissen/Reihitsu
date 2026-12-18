@@ -50,6 +50,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: spec author 02 (change doc `sdd/changes/2026-12/attributed-accessor-list.md`, Draft; spec diff). Decisions 2-5 taken as answered pattern / rare shapes.
 - Done: skeptic 03 (proceed both; decisions 7-11).
 - Done: spec author 04 (amendment, change doc Accepted, RH5531.md). No output questions open before the test implementer.
-- Now: test implementer (matrix; decision 8 structural change goes to the implementer).
+- Done: test implementer 05 (a9791ac; 25 formatter + 21 analyzer tests fail for the issues' differences, none existing).
+- Now: implementer (decision 8: one owner of the decision, no prediction; escalation 9 if >~100 production lines or new type).
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
