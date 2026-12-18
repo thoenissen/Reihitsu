@@ -6,7 +6,7 @@
 | Branch | `claude/relaxed-einstein-jsghoc` (session-designated) |
 | Draft PR | thoenissen/Reihitsu#2328 |
 | Lane | behavior-change (widened from the issue's proposed `tooling`, see Decisions taken #1) |
-| Audited SHA | — |
+| Audited SHA | 3b9c5a8 (findings, 10-auditor 9b0d2a4) |
 
 ## Issue and intake
 
@@ -51,10 +51,13 @@ None yet.
 
 | 10 | Spec checker | Repair round 1 for the count finding (07) | Route to a fresh spec author; skip the cleaner for this round | The repair touches only the change doc, a Markdown file: nothing to format or build | Change-doc text is internal | — |
 
+| 11 | Auditor | Repair round 2, finding #1 (tests miss other ways of switching IDE0005 off) | Widen the checks (the auditor's first option), routed to a fresh test implementer; not narrowing the summaries | Decision #6 asks the tests to show the rule cannot be switched off silently; the checks are cheap file reads | Tests are internal | — |
+| 12 | Auditor | Repair round 2, finding #2 (`scripts/README.md` says the scripts build in Debug) | Route to a fresh spec author (documentation); the cleaner is skipped for that file, Markdown only | Text fix | Developer documentation | — |
+
 ## Follow-up candidates
 
 None yet.
 
 ## Worklist / next step
 
-Repair round 1 done: spec author 08 (acfba9e), spec checker 09 consistent (f5f20f6). Branch up to date with origin/main; Release build green. Next: auditor (10), then validator (11).
+Auditor 10 (9b0d2a4): findings #1 (medium, tests) and #2 (low, scripts/README.md). Repair round 2: spec author 11 (#2), test implementer 12 (#1), cleaner 13, spec checker 14, auditor 15 (repair only), validator 16.
