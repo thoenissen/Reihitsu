@@ -63,4 +63,4 @@ None yet.
 
 ## Worklist / next step
 
-Auditor 15: #1, #2 closed; #3 architecture finding (decision #13, refuse the class; not a repair round), #4 and #5 (decision #14, repair round 3). Next: test implementer 16, cleaner 17, spec checker 18, auditor 19 (repair only), validator 20.
+Repair round 3: test implementer 16 (5e12029), cleaner 17 clean (25b5c88, no change besides its handover), spec checker 18 consistent (5170334; it ran in parallel with the cleaner and did not see 17, which changed no file it checks). Next: auditor 19 (repair 0baac96..head), validator 20.
