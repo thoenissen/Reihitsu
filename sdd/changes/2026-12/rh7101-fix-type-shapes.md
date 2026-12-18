@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH7101-004, RH7101-005, RH7101-007, RH7101-008, FMT-PIPE-023, FMT-PIPE-029, FMT-PIPE-039, FMT-UNSUP-002, FMT-UNSUP-007, SHARED-FIX-010 |
 
@@ -293,6 +293,16 @@ no fix offered
 
 ## Decisions
 
+The maintainer answered the run's two output questions in batch 1: question 1 with A, question 2 with B.
+
+### Offer the fix whatever the members on lines of their own hold (maintainer, batch 1, question 1: A)
+
+The maintainer chose to make the change of visible output changes 1–7: the RH7101 fix is offered when the refused shape stands in a member on lines of its own or in a nested type, and is still withheld for a shape in the declaration itself, in a member on its line, or among the type's own tokens. This reverses the maintainer's earlier answer A to question 8 of [`binary-operator-comment-unsupported.md`](../2026-11/binary-operator-comment-unsupported.md), which withheld RH7101's fix wherever the shape stood in the type.
+
+### Do not declare a combined field that shares a line with another member unsupported (maintainer, escalation 10; batch 1, question 2: B)
+
+The whole-document formatter splits such a declaration with no special case; the special case lives only in the code fix's write-back (FMT-PIPE-029). Declaring the shape would refuse, as a whole and in the CLI, files the formatter formats correctly today, to simplify one code-fix path. So the shape stays supported, and the shared-line write-back of FMT-PIPE-029 stays.
+
 ### A member that shares the declaration's line still withholds the fix
 
 Whether such a member, or the first field, starts the next line is the formatter's decision, read from its layout of that member (FMT-PIPE-029); predicting it instead would restate a phase's rule. So the member reaches the formatter with the declaration, and a refused shape in it still withholds the fix. Two members on one line next to a refused shape is a rare shape.
@@ -303,7 +313,8 @@ The field split works only on a member of a type, so the type's header and brace
 
 ## Alternatives considered
 
-- **Keep the type-wide refusal** — rejected: the maintainer asked for the fix to stop depending on the rest of the type.
+- **Keep the type-wide refusal** (question 1, B) — rejected by the maintainer: the fix writes back only the fields, so a refusal elsewhere in the type has nothing to do with them, and every newly declared unsupported shape would further widen where RH7101 has no fix.
+- **Declare a combined field that shares a line with another member unsupported** (escalation 10; question 2, A) — rejected by the maintainer: it would delete FMT-PIPE-029's shared-line write-back, FMT-PIPE-039's keeping of same-line members, and RH7101-008's same-line withholding clause, but it would refuse whole files, such as `class P { public int X, Y; public int Z; }` on one line, that the CLI formats correctly today.
 - **Precheck only the declaration and let the phases format the whole type** — rejected: the phases would receive refused shapes they no longer guard against, which breaks FMT-UNSUP-001 and FMT-UNSUP-002 and could damage the layout or throw.
 - **Format the declaration without any other member, and decide the shared line by a rule of the fix's own** — rejected: it predicts the line-break and documentation-comment phases, which FMT-PIPE-029 forbids, and it would move a member document-level formatting leaves, or leave one it moves.
 - **Change the context entry point for every target** — rejected: the other fixes that use it — RH3208, RH5111, and the fixes of fluent chains — pass no field declaration the split splits, and their layout reads the context around the target, and no issue asks for a change of theirs.
