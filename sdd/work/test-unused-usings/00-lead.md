@@ -40,9 +40,12 @@ None yet.
 
 ## Follow-up candidates
 
-None yet.
+| # | Candidate | From | Decision |
+|---|---|---|---|
+| 1 | Other test projects (e.g. `Reihitsu.Formatter.Test`, `Reihitsu.Cli.Test`) do not fail the build on unused using directives | 01-implementer.md | issue (tooling follow-ups are not filtered) |
 
 ## Worklist / next step
 
 - [x] Claim, prepare
-- [ ] Implementer
+- [x] Implementer (tests pass; 62878e7)
+- [ ] Cleaner
