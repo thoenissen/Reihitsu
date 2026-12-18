@@ -229,7 +229,7 @@ public static partial class ReihitsuFormatter
     /// <returns>
     /// A result whose output is a new Document with only the targeted node formatted, or the document unchanged when the
     /// formatter refuses the input of its phases as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002);
-    /// <see cref="FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/> gives the same answer without formatting
+    /// the query form that gives the same answer without formatting is the one SHARED-FIX-010 names
     /// </returns>
     /// <remarks>
     /// Single-statement accessor blocks are kept rather than converted to expression bodies, and get-only properties
@@ -455,9 +455,7 @@ public static partial class ReihitsuFormatter
     /// <summary>
     /// Finds the shape for which the formatter refuses the node as the input of its phases, by the precheck's own predicate,
     /// without formatting the node; text outside the node does not decide it (FMT-UNSUP-003, FMT-UNSUP-007). A code fix asks
-    /// it when it registers, about exactly the node it formats, which for a fix that formats in a context is the context
-    /// (SHARED-FIX-010); where the field split splits the target of a fix, the fix asks
-    /// <see cref="FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/> about the target and the context together
+    /// it when it registers; SHARED-FIX-010 states which query form a fix asks
     /// </summary>
     /// <param name="node">The node the formatter would receive</param>
     /// <returns>The unsupported shape that starts first in the node's text, with its location in the node's syntax tree, or <see langword="null"/> when the formatter does not refuse the node</returns>
@@ -470,8 +468,8 @@ public static partial class ReihitsuFormatter
     /// Finds the shape for which <see cref="FormatNodeInDocumentWithContextAsync"/> refuses a target in a context, by the
     /// precheck's own predicate, without formatting them: it answers for the input that entry point gives the phases, which,
     /// for a target the field split splits, is the context without the members that do not share a line with the target
-    /// (FMT-PIPE-039, FMT-UNSUP-002, FMT-UNSUP-007). A code fix that formats its target in a context asks it when it
-    /// registers (SHARED-FIX-010)
+    /// (FMT-PIPE-039, FMT-UNSUP-002, FMT-UNSUP-007). SHARED-FIX-010 states which query form a code fix asks when it
+    /// registers
     /// </summary>
     /// <param name="targetNode">The target the entry point would receive</param>
     /// <param name="contextNode">The containing node the entry point would receive</param>

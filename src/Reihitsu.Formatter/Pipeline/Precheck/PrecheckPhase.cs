@@ -15,7 +15,8 @@ namespace Reihitsu.Formatter.Pipeline.Precheck;
 /// decided on exactly the node the phases receive and from that node alone, and changes nothing (FMT-UNSUP-001 to
 /// FMT-UNSUP-003). <see cref="FindUnsupportedSyntax"/> is the one statement of the unsupported shapes; the phase,
 /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/>, and
-/// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/> all ask it (FMT-UNSUP-007)
+/// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/> all ask it (FMT-UNSUP-007);
+/// SHARED-FIX-010 states which query form a code fix asks
 /// </summary>
 internal sealed partial class PrecheckPhase : IFormattingPhase
 {

@@ -6,10 +6,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
-using Reihitsu.Formatter.Data;
-using Reihitsu.Formatter.Data.Enumerations;
-using Reihitsu.Formatter.Pipeline;
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 using Reihitsu.Formatter.Utilities;
 
@@ -141,9 +137,9 @@ public static partial class ReihitsuFormatter
     /// <remarks>
     /// The phases receive the context without the members of the type that do not share a line with the target, so the fields
     /// written back do not depend on what those members hold (FMT-PIPE-039). The first field keeps the target's leading
-    /// trivia, and its first token the line and column the target's first token has in the document (FMT-PIPE-017, FMT-PIPE-018); the last keeps the target's trailing trivia, with the line it ends
-    /// ended as the phases end every other line (FMT-PIPE-010); every
-    /// other line of the fields is the phases' layout. When another member of the type shares the target's first or last line,
+    /// trivia, and its first token the line and column the target's first token has in the document (FMT-PIPE-017,
+    /// FMT-PIPE-018); the last keeps the target's trailing trivia, with the line it ended as the phases end every other
+    /// line (FMT-PIPE-010); every other line of the fields is the phases' layout. When another member of the type shares the target's first or last line,
     /// which is read from the context as the phases lay it out and asked only where nothing in the gap starts a line in the
     /// document, the whitespace in that gap is replaced by one line break and the indentation the phases give a later field,
     /// so no field shares a line with another member; a comment in the trailing trivia in front of the gap stays behind its
