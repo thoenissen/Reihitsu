@@ -22,7 +22,8 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Maintainer answers
 
-(batch 1 asked after the skeptic: Q1 change doc items 1-6, Q2 escalation 10 shared-line combined field; awaiting answers)
+- Batch 1, Q1 (RH7101 fix with a refused shape elsewhere in the type; change doc items 1-7): **A** — make the change; the fix is offered when the refused shape stands in a member on lines of its own or in a nested type; still withheld for a shape in the declaration, a member on its line, or the type's own tokens. Reverses the earlier answer A to question 8 of `binary-operator-comment-unsupported.md`.
+- Batch 1, Q2 (escalation 10: declare a combined field sharing a line with another member unsupported): **B** — do not declare.
 
 ## Decisions taken
 
@@ -34,10 +35,11 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Follow-up candidates
 
-- Withhold the RH7101 fix for a combined field sharing a line with another member (02-skeptic): no damage, no corpus hit -> register, unless the answer to Q2 asks for it. Undecided until Q2.
+- Withhold the RH7101 fix for a combined field sharing a line with another member (02-skeptic): no damage, no corpus hit -> `register` (fails the follow-up filter: no damage, no corpus hit; Q2 answered B).
 
 ## State
 
 - Last step: spec author handover 01 (change doc written, 0b646f2a), lane check confirmed, pushed.
 - Skeptic 02 (c93f02cd): proceed; output questions Q1, Q2.
-- Next: wait for the maintainer's answers to batch 1; then spec author status/decisions follow-up, then test implementer.
+- Maintainer answered batch 1: 1A, 2B.
+- Next: spec author (fresh) records answers in the change doc Decisions and sets Status: Accepted; then test implementer.
