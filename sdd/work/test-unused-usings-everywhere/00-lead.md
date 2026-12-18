@@ -40,6 +40,9 @@ None yet.
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane | behavior-change instead of the issue's `tooling` | The maintainer's clarification puts the `src/` projects in scope; removing their unused directives changes production paths next to tooling paths, which the lane check admits only with a change doc | Build configuration and removed `using` directives are internal; no shipped behavior changes | — |
 | 2 | Claim | Test implementer | skipped | See Roles | Internal | — |
+| 3 | Spec author | Owner of the setting | Accept the change doc's choice: one owner in the root `Directory.Build.props` and one root `.editorconfig` section for all C# files, per-project copies removed | One statement of the rule instead of sixteen copies; new projects are covered without a further edit | Build configuration only | 7f66b31 |
+| 4 | Spec author | Other `:error` code-style options become enforced by the build in every project | Accept | The spec author's build found no site of any of them today | Build configuration only | 7f66b31 |
+| 5 | Spec author | Script apps under `scripts/` | Out of scope: "everywhere" read as every project of `Reihitsu.sln` | They are not in the solution and are cut off from the root props on purpose | Internal tooling | 7f66b31 |
 
 ## Follow-up candidates
 
@@ -47,4 +50,4 @@ None yet.
 
 ## Worklist / next step
 
-Next: spec author (change doc).
+Spec author done (01, verdict: change doc written, visible output changes: none). Change doc to accept after the skeptic. Next: skeptic.
