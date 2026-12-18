@@ -41,10 +41,12 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 12 | Auditor 09 #1 | A line break inside an accessor attribute's argument that the phase joins (FMT-BREAK-019/-061 chain join, e.g. `int P1 { [A(int.` / `MaxValue)] get; set; }`): HEAD keeps the list on the line, main lays it out; spec and change doc wrongly say breaks inside the list count | Answered pattern of 2A: only a line break the phase keeps inside the list counts. Repair round 1: spec author rewords the FMT-BREAK-024 bullet and the change doc (*What stays*, 2A paragraph) and adds the case to *Visible output changes*; test implementer adds tests (chain-joined property and indexer, plus one case joined before the layout). No code change asked | 2A's reason (the same declaration written without the wrap keeps its list on its line) gives one output; rare shape, no corpus hit, no damage. The RH5530 fix judging code as written (SHARED-ATTR-006) and converging by moving `get` down is the same as for the other 2A joins and stays | Answered pattern of 2A; listed in PR Review notes | f9df171, 03770ca |
 | 13 | Auditor 09 #2 | Stale summary of `AttributeTargetFormattingRewriter.StandsInOneLineProperty` | Cleaner updates it in repair round 1 | FC-031 | Comment only | 6296a0e |
 | 14 | Auditor 09 hint | Rewriter modes encoded as nullness of `_accessorListLayout` | No change; not a finding | Readability hint only; both modes tested | Internal | — |
+| 15 | Auditor 14 #3 (repeats #1; architecture finding) | A line break behind an accessor's `param:`/`typevar:` attribute list, or between two such lists (`int P1 { get; [param: A]` / `set; }`, also indexer, initializer, `init`, merges, `[param: A]` / `get;`), is joined by the accessor-attribute placement after the layout decision counted it; FMT-BREAK-024 and the change doc state it the other way | Refuse the class by its cause: the declaration is judged before the phase places and merges the accessors' attribute lists (FMT-BREAK-027, FMT-BREAK-032); such a line break counts, the list is laid out (main's output, unchanged). Spec author states it in FMT-BREAK-024 and the change doc beside the decision-12 pattern; test implementer pins it. No code change. Escalation 10 not an option: declaring the shape would delete no special case | findings.md: a repeated class is refused first; rare shape (no corpus hit), no damage; following 2A here would grow production code for a rare shape | Output identical to main; rare shape decided by the lead, listed in PR Review notes | pending |
 
 ## Follow-up candidates
 
 - Blank line inserted between an accessor list's `}` and a comment line in front of the initializer's `=`, without any attribute (`int G1 { get; set; }` / `/* g */` / `= 1;`). From 03-skeptic.md. No damage, no corpus hit → `register` (fails the follow-up filter).
+- In a laid-out attributed accessor list, a line break in front of an accessor's `;` (`get` / `;`) and line breaks inside an accessor attribute's brackets (`[` / `A]`, `[A` / `]`, `[return:` / `A]`) are kept. From 14-auditor.md. No damage, no corpus hit, same on main → `register`.
 
 ## Worklist / next step
 
@@ -62,6 +64,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Repair round 1: test implementer 11 done (03770ca, all pass).
 - Repair round 1: cleaner 12 done (6296a0e, clean; text-only proof of row 13).
 - Repair round 1: spec checker 13 done (cc6f1a2, consistent).
-- Now: repair round 1 (1 of 3): auditor on the repair (d5d0dfd..HEAD) → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
+- Repair round 1: auditor 14 on f40618c: #1, #2 closed; #3 repeats #1's class → architecture decision row 15 (no repair round used).
+- Now: architecture repair (row 15): spec author → test implementer → cleaner → spec checker → auditor (on d5d0dfd..HEAD? no: on f40618c..HEAD) → validator. → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
