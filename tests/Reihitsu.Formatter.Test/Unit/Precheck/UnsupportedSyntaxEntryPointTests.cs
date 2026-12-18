@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -12,7 +13,7 @@ namespace Reihitsu.Formatter.Test.Unit.Precheck;
 
 /// <summary>
 /// Tests for the unsupported outcome at every formatting entry point of <see cref="ReihitsuFormatter"/>: the result object, the
-/// reason and the location it carries, which node the decision is made on, and <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/>
+/// reason and the location it carries, which node the decision is made on, and <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/>
 /// </summary>
 [TestClass]
 public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
@@ -348,6 +349,57 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the specification example: with a combined field of <c>C</c> in place of <c>N</c> as target,
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> does not refuse the class for the declaration in
+    /// <c>M</c>, which stands on lines of its own, and splits the field
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-002")]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleContextEntryPointSplitsACombinedFieldBesideTheRefusedMethod()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     int /* c */ a = 1;
+                                 }
+
+                                 private int _a, _b;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        int /* c */ a = 1;
+                                    }
+
+                                    private int _a;
+                                    private int _b;
+                                }
+                                """;
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            using (var workspace = new AdhocWorkspace())
+            {
+                var document = CreateDocument(workspace, NormalizeLineEndings(input, endOfLine));
+                var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+                var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
+
+                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, root.DescendantNodes().OfType<FieldDeclarationSyntax>().Single(), type, TestContext.CancellationToken);
+
+                Assert.IsNull(result.Unsupported);
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
+            }
+        }
+    }
+
+    /// <summary>
     /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> formats its target when the context holds
     /// no unsupported shape, although the document does elsewhere
     /// </summary>
@@ -457,7 +509,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> returns the reason and the span of
+    /// Verifies the specification example: <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> returns the reason and the span of
     /// the comment for the class and for the method that hold the refused declaration, and null for the field declaration
     /// </summary>
     [TestMethod]
@@ -488,7 +540,98 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same node as
+    /// Verifies the specification example: <c>ReihitsuFormatter.FindUnsupportedSyntax</c>, given a target and a context, returns
+    /// null for the field declaration as target and the class as context, because the method <c>M</c> stands on lines of its own,
+    /// while the class alone is still refused
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-007")]
+    public void SpecExampleFindUnsupportedSyntaxAnswersForATargetInItsContext()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _a, _b;
+
+                                 void M()
+                                 {
+                                     int /* c */ x = 1;
+                                 }
+                             }
+                             """;
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var text = NormalizeLineEndings(input, endOfLine);
+            var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
+
+            AssertReportsComment(ReihitsuFormatter.FindUnsupportedSyntax(type), text);
+            Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(root.DescendantNodes().OfType<FieldDeclarationSyntax>().Single(), type));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that <c>ReihitsuFormatter.FindUnsupportedSyntax</c>, given a target and the type that declares it as context,
+    /// gives the answer <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> gives for them:
+    /// null for a shape in a member on lines of its own or in a nested type, and the reason and the location in the caller's syntax
+    /// tree for a shape in a member on the target's line, in the target, among the type's own tokens, and anywhere in the context
+    /// of a target the field split does not split
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="targetName">A variable the target field declares, or the name of the target method</param>
+    /// <param name="shape">The text of the refused shape, or null when the input is not refused</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-007")]
+    [Requirement("FMT-UNSUP-001")]
+    [DataRow("class C\n{\n    private int _a, _b;\n\n    int M(int x)\n    {\n        return x + /* c */ 1;\n    }\n}", "_a", null, DisplayName = "Method on lines of its own")]
+    [DataRow("class C\n{\n    private int _a, _b;\n\n    class D\n    {\n        int M(int x) => x + /* c */ 1;\n    }\n}", "_a", null, DisplayName = "Nested type")]
+    [DataRow("class C\n{\n    private int _p = 1 + /* c */ 2; private int _x, _y;\n}", "_x", "/* c */", DisplayName = "Member in front on the target's line")]
+    [DataRow("class C\n{\n    int M(int x)\n    {\n        return x;\n    }\n\n    private int _a, _b; private int _q = 1 + /* c */ 2;\n}", "_a", "/* c */", DisplayName = "Member behind on the target's line, behind a member left out")]
+    [DataRow("class C\n{\n    int M(int x)\n    {\n        return x;\n    }\n\n    private int _a /* c */, _b;\n}", "_a", "/* c */", DisplayName = "Target behind a member left out")]
+    [DataRow("class /* c */ C\n{\n    private int _a, _b;\n}", "_a", "/* c */", DisplayName = "Type's own tokens")]
+    [DataRow("class C\n{\n    private int _a;\n\n    int M(int x)\n    {\n        return x + /* c */ 1;\n    }\n}", "_a", "/* c */", DisplayName = "Field the split does not split")]
+    [DataRow("class C\n{\n    void N()\n    {\n    }\n\n    int M(int x)\n    {\n        return x + /* c */ 1;\n    }\n}", "N", "/* c */", DisplayName = "Method target")]
+    public async Task FindUnsupportedSyntaxForATargetInItsContextGivesTheAnswerOfTheContextEntryPoint(string input, string targetName, string shape)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var text = NormalizeLineEndings(input, endOfLine);
+
+            using (var workspace = new AdhocWorkspace())
+            {
+                var document = CreateDocument(workspace, text);
+                var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+                var target = root.DescendantNodes()
+                                 .OfType<MemberDeclarationSyntax>()
+                                 .Single(member => member is FieldDeclarationSyntax field
+                                                       ? field.Declaration.Variables.Any(variable => variable.Identifier.ValueText == targetName)
+                                                       : member is MethodDeclarationSyntax method && method.Identifier.ValueText == targetName);
+                var context = target.Parent;
+
+                var found = ReihitsuFormatter.FindUnsupportedSyntax(target, context);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, context, TestContext.CancellationToken);
+
+                Assert.AreEqual(result.Unsupported?.Reason, found?.Reason, "The query and the entry point must give the same reason.");
+                Assert.AreEqual(result.Unsupported?.Location.SourceSpan, found?.Location.SourceSpan, "The query and the entry point must give the same location.");
+
+                if (shape == null)
+                {
+                    Assert.IsNull(found);
+
+                    continue;
+                }
+
+                Assert.IsNotNull(found);
+                Assert.AreEqual(text, (await found.Location.SourceTree.GetTextAsync(TestContext.CancellationToken)).ToString(), "The location must be in the caller's syntax tree.");
+                Assert.AreEqual(new TextSpan(text.IndexOf(shape, StringComparison.Ordinal), shape.Length), found.Location.SourceSpan);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same node as
     /// the input of the phases: the same reason and location for a refused tree, and null for one the formatter formats
     /// </summary>
     /// <param name="input">The source text</param>
@@ -513,7 +656,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for the node alone: the value behind the
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for the node alone: the value behind the
     /// declaration's <c>=</c> holds neither the comment nor the <c>=</c> and is not refused, the equals-value clause holds the
     /// <c>=</c> and the comment and is refused with the reason of FMT-UNSUP-020, and the local declaration statement around it with
     /// the reason of FMT-UNSUP-004
@@ -533,7 +676,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds, which stands in a
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds, which stands in a
     /// tree of its own: the field built from a property with a comment behind its type is refused
     /// </summary>
     [TestMethod]

@@ -53,18 +53,18 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     #region Tests
 
     /// <summary>
-    /// Verifies the change doc's example: the fix is withheld for a combined declaration in a type that holds a method with a
-    /// line comment between its return type and its name, because the fix formats the type, which the formatter refuses
-    /// (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
+    /// Verifies that a line comment between a method's return type and its name, which the formatter refuses (FMT-UNSUP-017),
+    /// does not withhold the fix of a combined declaration of the type when the method stands on lines of its own, under LF and
+    /// CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-010")]
-    [Requirement("FMT-UNSUP-017")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task NoFixIsOfferedInATypeThatHoldsACommentBetweenAMethodsReturnTypeAndItsName(string endOfLine)
+    public async Task CommentBetweenAMethodsReturnTypeAndItsNameDoesNotWithholdTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -78,19 +78,32 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   }
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _a;
+                                       private int _b;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+                                       int // c
+                                           Get()
+                                       {
+                                           return _a + _b;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld for a combined declaration in a type that holds a property with a block comment inside
-    /// its type, because the fix formats the type, which the formatter refuses (FMT-UNSUP-024), while the diagnostic stays
+    /// Verifies that a block comment inside a property's type, which the formatter refuses (FMT-UNSUP-024), does not withhold the
+    /// fix of a combined declaration of the type when the property stands on a line of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-010")]
-    [Requirement("FMT-UNSUP-024")]
-    public async Task NoFixIsOfferedInATypeThatHoldsACommentInsideAPropertysType()
+    public async Task CommentInsideAPropertysTypeDoesNotWithholdTheFix()
     {
         const string source = """
                               using System.Collections.Generic;
@@ -102,18 +115,30 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   public List<int /* c */> P { get; set; }
                               }
                               """;
+        const string fixedSource = """
+                                   using System.Collections.Generic;
 
-        await VerifyNoCodeFixIsOffered(source);
+                                   class C
+                                   {
+                                       private int _a;
+                                       private int _b;
+
+                                       public List<int /* c */> P { get; set; }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld for a combined declaration in a type that holds a conditional with comments between its
-    /// operators and its branches: the fix formats the type, which the formatter refuses as unsupported
+    /// Verifies that comments between a conditional's operators and its branches, which the formatter refuses, do not withhold
+    /// the fix of a combined declaration of the type when the method that holds them stands on lines of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-010")]
-    public async Task NoFixIsOfferedInATypeThatHoldsACommentBehindAConditionalOperator()
+    public async Task CommentBehindAConditionalOperatorInAMethodDoesNotWithholdTheFix()
     {
         const string source = """
                               class C
@@ -128,8 +153,22 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   }
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _x;
+                                       private int _y;
 
-        await VerifyNoCodeFixIsOffered(source);
+                                       int M(bool a)
+                                       {
+                                           var x = a ? /* yes */ 1 : /* no */ 2;
+
+                                           return x;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -212,16 +251,15 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the specification example: a comment behind a binary operator, in an initializer value or elsewhere in the type,
-    /// withholds the fix for every combined declaration of the type
+    /// Verifies the specification example: a comment behind a binary operator in an initializer value withholds the fix of its
+    /// declaration, and the same comment in a method on lines of its own does not withhold the fix of another declaration of the
+    /// type, which is split, under LF and CRLF
     /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    public async Task SpecExampleCommentBehindABinaryOperatorWithholdsTheFix(string endOfLine)
+    [Requirement("RH7101-008")]
+    public async Task SpecExampleCommentBehindABinaryOperatorWithholdsOnlyTheFixOfItsDeclaration()
     {
         const string source = """
                               class C
@@ -236,8 +274,34 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   }
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _a = 1 + /* c */ 2, {|RH7101:_b|};
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+                                       private int _x;
+                                       private int _y;
+
+                                       int M(int value)
+                                       {
+                                           return value + /* c */ 1;
+                                       }
+                                   }
+                                   """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(source, endOfLine),
+                         ConvertEndOfLine(fixedSource, endOfLine),
+                         test =>
+                         {
+                             // The diagnostic whose fix is withheld stays and is marked in the expected source
+                             test.FixedState.MarkupHandling = MarkupMode.Allow;
+                             test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         });
+        }
+
+        await AssertSingleFixUnderBothLineEndings(source, RemoveMarkup(fixedSource), "_y");
     }
 
     /// <summary>
@@ -259,31 +323,41 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment behind a binary operator in a method of the type, far from the declaration, withholds the fix, also
-    /// in a nested type
+    /// Verifies that a comment or a directive behind a binary operator in a member on lines of its own, in the type or in a nested
+    /// type, does not withhold the fix
     /// </summary>
     /// <param name="source">The source text with markup</param>
+    /// <param name="fixedSource">The expected text after the fix</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(int value)\n    {\n        return value + /* c */ 1;\n    }\n}", DisplayName = "In a method of the type")]
-    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    class D\n    {\n        bool M(bool a, bool b)\n        {\n            return a &&\n                // c\n                b;\n        }\n    }\n}", DisplayName = "In a nested type")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(int value)\n    {\n        return value +\n#pragma warning disable CS0001\n            1;\n    }\n}", DisplayName = "Directive in a method of the type")]
-    public async Task CommentBehindABinaryOperatorElsewhereInTheTypeWithholdsTheFix(string source)
+    [Requirement("RH7101-008")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(int value)\n    {\n        return value + /* c */ 1;\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int M(int value)\n    {\n        return value + /* c */ 1;\n    }\n}",
+             DisplayName = "In a method of the type")]
+    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    class D\n    {\n        bool M(bool a, bool b)\n        {\n            return a &&\n                // c\n                b;\n        }\n    }\n}",
+             "#nullable enable\n\nclass C\n{\n    private int _x;\n    private int _y;\n\n    class D\n    {\n        bool M(bool a, bool b)\n        {\n            return a &&\n                // c\n                b;\n        }\n    }\n}",
+             DisplayName = "In a nested type")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(int value)\n    {\n        return value +\n#pragma warning disable CS0001\n            1;\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int M(int value)\n    {\n        return value +\n#pragma warning disable CS0001\n            1;\n    }\n}",
+             DisplayName = "Directive in a method of the type")]
+    public async Task CommentBehindABinaryOperatorElsewhereInTheTypeDoesNotWithholdTheFix(string source, string fixedSource)
     {
-        await VerifyNoCodeFixIsOffered(source);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies the specification example: a comment behind the arrow of an expression body elsewhere in the type withholds the fix
+    /// Verifies the specification example: a comment behind the arrow of an expression body of a property on lines of its own
+    /// does not withhold the fix, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
+    [Requirement("RH7101-008")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task SpecExampleCommentBehindTheArrowOfAnExpressionBodyWithholdsTheFix(string endOfLine)
+    public async Task SpecExampleCommentBehindTheArrowOfAnExpressionBodyDoesNotWithholdTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -294,40 +368,75 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                       _a;
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _a;
+                                       private int _b;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+                                       int A => // c
+                                           _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a comment or directive behind the arrow of an expression body withholds the fix wherever the type holds it:
-    /// in a method, in an accessor, in a local function in an initializer value of the declaration, and in a nested type
+    /// Verifies that a comment or directive behind the arrow of an expression body in a member on lines of its own — a method, an
+    /// accessor, or a member of a nested type — does not withhold the fix
     /// </summary>
     /// <param name="source">The source text with markup</param>
+    /// <param name="fixedSource">The expected text after the fix</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M() => /* c */ 1;\n}", DisplayName = "Block comment behind the arrow of a method on one line")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int P\n    {\n        get =>\n            // c\n            _x;\n    }\n}", DisplayName = "Comment line behind the arrow of a getter")]
-    [DataRow("using System;\n\nclass C\n{\n    private Func<int> _f = () =>\n    {\n        int L() => /* c */ 1;\n\n        return L();\n    }, {|RH7101:_g|};\n}", DisplayName = "Local function in an initializer value")]
-    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    class D\n    {\n        int P =>\n#pragma warning disable CS0001\n            1;\n    }\n}", DisplayName = "Directive behind the arrow in a nested type")]
-    public async Task CommentBehindTheArrowOfAnExpressionBodyElsewhereInTheTypeWithholdsTheFix(string source)
+    [Requirement("RH7101-008")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M() => /* c */ 1;\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int M() => /* c */ 1;\n}",
+             DisplayName = "Block comment behind the arrow of a method on one line")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int P\n    {\n        get =>\n            // c\n            _x;\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int P\n    {\n        get =>\n            // c\n            _x;\n    }\n}",
+             DisplayName = "Comment line behind the arrow of a getter")]
+    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    class D\n    {\n        int P =>\n#pragma warning disable CS0001\n            1;\n    }\n}",
+             "#nullable enable\n\nclass C\n{\n    private int _x;\n    private int _y;\n\n    class D\n    {\n        int P =>\n#pragma warning disable CS0001\n            1;\n    }\n}",
+             DisplayName = "Directive behind the arrow in a nested type")]
+    public async Task CommentBehindTheArrowOfAnExpressionBodyElsewhereInTheTypeDoesNotWithholdTheFix(string source, string fixedSource)
     {
-        await VerifyNoCodeFixIsOffered(source);
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the arrow of an expression body of a local function inside an initializer value of the
+    /// declaration withholds the fix: the comment stands in the declaration
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-007")]
+    public async Task CommentBehindTheArrowOfAnExpressionBodyInAnInitializerValueWithholdsTheFix()
+    {
+        await VerifyNoCodeFixIsOffered("using System;\n\nclass C\n{\n    private Func<int> _f = () =>\n    {\n        int L() => /* c */ 1;\n\n        return L();\n    }, {|RH7101:_g|};\n}");
     }
 
     /// <summary>
     /// Verifies that a comment behind a conditional expression's operator, or between a list element and a comma on a later line,
-    /// elsewhere in the type withholds the fix
+    /// in a method on lines of its own does not withhold the fix
     /// </summary>
     /// <param name="source">The source text with markup</param>
+    /// <param name="fixedSource">The expected text after the fix</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(bool b)\n    {\n        return b ? /* c */ 1 : 2;\n    }\n}", DisplayName = "Behind a conditional operator")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    void M()\n    {\n        N(1 // c\n          , 2);\n    }\n\n    void N(int a, int b)\n    {\n    }\n}", DisplayName = "In front of a comma on a later line")]
-    public async Task CommentOfAnotherRefusedShapeElsewhereInTheTypeWithholdsTheFix(string source)
+    [Requirement("RH7101-008")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(bool b)\n    {\n        return b ? /* c */ 1 : 2;\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int M(bool b)\n    {\n        return b ? /* c */ 1 : 2;\n    }\n}",
+             DisplayName = "Behind a conditional operator")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    void M()\n    {\n        N(1 // c\n          , 2);\n    }\n\n    void N(int a, int b)\n    {\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    void M()\n    {\n        N(1 // c\n          , 2);\n    }\n\n    void N(int a, int b)\n    {\n    }\n}",
+             DisplayName = "In front of a comma on a later line")]
+    public async Task CommentOfAnotherRefusedShapeElsewhereInTheTypeDoesNotWithholdTheFix(string source, string fixedSource)
     {
-        await VerifyNoCodeFixIsOffered(source);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -356,19 +465,27 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment between the tokens of a <c>?.</c>, a <c>!.</c>, or a <c>!?.</c> elsewhere in the type withholds the
-    /// fix
+    /// Verifies that a comment between the tokens of a <c>?.</c>, a <c>!.</c>, or a <c>!?.</c> in a method on lines of its own
+    /// does not withhold the fix
     /// </summary>
     /// <param name="source">The source text with markup</param>
+    /// <param name="fixedSource">The expected text after the fix</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int? M(string s)\n    {\n        return s? /* c */ .Length;\n    }\n}", DisplayName = "Inside a ?.")]
-    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(string? s)\n    {\n        return s! /* c */ .Length;\n    }\n}", DisplayName = "Inside a !.")]
-    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    int? M(string? s)\n    {\n        return s!\n            // c\n            ?.Length;\n    }\n}", DisplayName = "Inside a !?.")]
-    public async Task CommentInsideALinkOperatorElsewhereInTheTypeWithholdsTheFix(string source)
+    [Requirement("RH7101-008")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int? M(string s)\n    {\n        return s? /* c */ .Length;\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int? M(string s)\n    {\n        return s? /* c */ .Length;\n    }\n}",
+             DisplayName = "Inside a ?.")]
+    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(string? s)\n    {\n        return s! /* c */ .Length;\n    }\n}",
+             "#nullable enable\n\nclass C\n{\n    private int _x;\n    private int _y;\n\n    int M(string? s)\n    {\n        return s! /* c */ .Length;\n    }\n}",
+             DisplayName = "Inside a !.")]
+    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    int? M(string? s)\n    {\n        return s!\n            // c\n            ?.Length;\n    }\n}",
+             "#nullable enable\n\nclass C\n{\n    private int _x;\n    private int _y;\n\n    int? M(string? s)\n    {\n        return s!\n            // c\n            ?.Length;\n    }\n}",
+             DisplayName = "Inside a !?.")]
+    public async Task CommentInsideALinkOperatorElsewhereInTheTypeDoesNotWithholdTheFix(string source, string fixedSource)
     {
-        await VerifyNoCodeFixIsOffered(source);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -397,18 +514,24 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment between the <c>.</c> of a member access or a member binding and its name elsewhere in the type
-    /// withholds the fix
+    /// Verifies that a comment between the <c>.</c> of a member access or a member binding and its name in a method on lines of
+    /// its own does not withhold the fix
     /// </summary>
     /// <param name="source">The source text with markup</param>
+    /// <param name="fixedSource">The expected text after the fix</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(string s)\n    {\n        return s. /* c */ Length;\n    }\n}", DisplayName = "Behind the dot of a member access")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int? M(string s)\n    {\n        return s?.\n            // c\n            Length;\n    }\n}", DisplayName = "In front of the name of a member binding")]
-    public async Task CommentBetweenTheDotAndTheMemberNameElsewhereInTheTypeWithholdsTheFix(string source)
+    [Requirement("RH7101-008")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(string s)\n    {\n        return s. /* c */ Length;\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int M(string s)\n    {\n        return s. /* c */ Length;\n    }\n}",
+             DisplayName = "Behind the dot of a member access")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int? M(string s)\n    {\n        return s?.\n            // c\n            Length;\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int? M(string s)\n    {\n        return s?.\n            // c\n            Length;\n    }\n}",
+             DisplayName = "In front of the name of a member binding")]
+    public async Task CommentBetweenTheDotAndTheMemberNameElsewhereInTheTypeDoesNotWithholdTheFix(string source, string fixedSource)
     {
-        await VerifyNoCodeFixIsOffered(source);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1476,14 +1599,18 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the specification example: a comment that the formatter refuses elsewhere in the type withholds the fix
-    /// of a declaration that holds no comment
+    /// Verifies the specification example: a declaration that the formatter refuses (FMT-UNSUP-004) in a method on lines of its
+    /// own does not withhold the fix of a declaration that holds no comment, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-010")]
-    public async Task SpecExampleCommentElsewhereInTheTypeWithholdsTheFix()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleCommentElsewhereInTheTypeDoesNotWithholdTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -1496,18 +1623,31 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   }
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _a;
+                                       private int _b;
 
-        await VerifyNoCodeFixIsOffered(source);
+                                       void M()
+                                       {
+                                           int /* c */ x = 1;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a comment that the formatter refuses in a nested type withholds the fix of a declaration of the outer
-    /// type, whose context holds the nested type
+    /// Verifies that a comment that the formatter refuses in a nested type does not withhold the fix of a declaration of the outer
+    /// type: the nested type stands on lines of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    public async Task CommentInANestedTypeWithholdsTheFixOfADeclarationOfTheOuterType()
+    [Requirement("RH7101-008")]
+    public async Task CommentInANestedTypeDoesNotWithholdTheFixOfADeclarationOfTheOuterType()
     {
         const string source = """
                               class C
@@ -1520,8 +1660,20 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   }
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _a;
+                                       private int _b;
 
-        await VerifyNoCodeFixIsOffered(source);
+                                       class D
+                                       {
+                                           private int /* c */ _x;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1562,14 +1714,14 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that Fix All splits the declaration of a type the formatter does not refuse and leaves the declaration of a
-    /// type it refuses reported without a fix
+    /// Verifies that Fix All splits the declaration of a type whose method holds a declaration the formatter refuses, together with
+    /// the declarations of another type
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-010")]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-002")]
-    public async Task FixAllSplitsOnlyTheDeclarationsOfTypesTheFormatterDoesNotRefuse()
+    public async Task FixAllSplitsTheDeclarationOfATypeWhoseMethodHoldsARefusedShape()
     {
         const string source = """
                               class A
@@ -1592,7 +1744,8 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         const string fixedSource = """
                                    class A
                                    {
-                                       private int _a, {|RH7101:_b|};
+                                       private int _a;
+                                       private int _b;
 
                                        void M()
                                        {
@@ -1609,14 +1762,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                    }
                                    """;
 
-        await Verify(source,
-                     fixedSource,
-                     test =>
-                     {
-                         // The diagnostic whose fix is withheld stays and is marked in the expected source
-                         test.FixedState.MarkupHandling = MarkupMode.Allow;
-                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
-                     });
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2047,15 +2193,15 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that documentation-style comments behind the types of two declarations withhold the fix for every declaration
-    /// of the type, also for the declaration without a comment: the fix formats each declaration in the type, which the
-    /// formatter refuses
+    /// Verifies that documentation-style comments behind the types of two declarations withhold the fix of those declarations,
+    /// and not the fix of a third declaration on a line of its own, which is split
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-010")]
-    public async Task DocumentationStyleCommentsBehindTheTypesWithholdTheFixForEveryDeclarationOfTheType()
+    public async Task DocumentationStyleCommentsBehindTheTypesWithholdOnlyTheFixesOfTheirDeclarations()
     {
         const string source = """
                               class C
@@ -2065,8 +2211,24 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   private int _e, {|RH7101:_f|};
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int /** c */ /* d */ _a, {|RH7101:_b|};
+                                       private int /* d */ /** c */ _c, {|RH7101:_d|};
+                                       private int _e;
+                                       private int _f;
+                                   }
+                                   """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         // The diagnostics whose fixes are withheld stay and are marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     /// <summary>
@@ -2120,14 +2282,15 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment inside one declaration withholds the fix for every combined declaration of the type: the fix
-    /// formats each declaration in the type, which the formatter refuses as a whole
+    /// Verifies that a comment inside one declaration withholds only the fix of that declaration: the other combined declarations
+    /// of the type stand on lines of their own and are split
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-010")]
-    public async Task CommentInOneDeclarationWithholdsTheFixForEveryDeclarationOfTheType()
+    public async Task CommentInOneDeclarationWithholdsOnlyTheFixOfThatDeclaration()
     {
         const string source = """
                               class C
@@ -2137,8 +2300,25 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   private int _e, {|RH7101:_f|};
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int /* c */ _a, {|RH7101:_b|};
+                                       private int _c;
+                                       private int _d;
+                                       private int _e;
+                                       private int _f;
+                                   }
+                                   """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     /// <summary>
@@ -2446,13 +2626,14 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
 
     /// <summary>
     /// Verifies the specification example: a declaration with a directive between its declarators, which the formatter refuses,
-    /// withholds the fix of another declaration of the same type as well, and both stay reported
+    /// stays reported without a fix, and does not withhold the fix of another declaration of the type, which is split, under LF
+    /// and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-005")]
-    [Requirement("SHARED-FIX-010")]
-    public async Task SpecExampleDirectiveInsideAnotherDeclarationOfTheTypeWithholdsTheFix()
+    [Requirement("RH7101-008")]
+    public async Task SpecExampleDirectiveInsideAnotherDeclarationOfTheTypeDoesNotWithholdTheFix()
     {
         const string source = """
                               class C
@@ -2465,8 +2646,32 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                               #pragma warning restore CS0169
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _p;
+                                       private int _q;
 
-        await VerifyNoCodeFixIsOffered(source);
+                                       private int _a,
+                                   #pragma warning disable CS0169
+                                                   {|RH7101:_b|};
+                                   #pragma warning restore CS0169
+                                   }
+                                   """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(source, endOfLine),
+                         ConvertEndOfLine(fixedSource, endOfLine),
+                         test =>
+                         {
+                             // The diagnostic whose fix is withheld stays and is marked in the expected source
+                             test.FixedState.MarkupHandling = MarkupMode.Allow;
+                             test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         });
+        }
+
+        await AssertSingleFixUnderBothLineEndings(source, RemoveMarkup(fixedSource), "_q");
     }
 
     /// <summary>
@@ -2528,13 +2733,14 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a directive inside a declaration of a nested type withholds the fix of a declaration of the outer type, whose
-    /// context holds the nested type
+    /// Verifies that a directive inside a declaration of a nested type withholds the fix of that declaration and not the fix of a
+    /// declaration of the outer type: the nested type stands on lines of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-005")]
-    public async Task DirectiveInANestedTypeWithholdsTheFixOfADeclarationOfTheOuterType()
+    [Requirement("RH7101-008")]
+    public async Task DirectiveInANestedTypeDoesNotWithholdTheFixOfADeclarationOfTheOuterType()
     {
         const string source = """
                               class C
@@ -2550,8 +2756,30 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   }
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _p;
+                                       private int _q;
 
-        await VerifyNoCodeFixIsOffered(source);
+                                       class D
+                                       {
+                                           private int _a,
+                                   #pragma warning disable CS0169
+                                                       {|RH7101:_b|};
+                                   #pragma warning restore CS0169
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     /// <summary>
@@ -2606,15 +2834,15 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that Fix All splits the declarations of a type whose directives stand only in front of its declarations, and
-    /// leaves the declarations of a type with a directive between declarators reported without a fix
+    /// Verifies that Fix All splits every declaration but the one with a directive between its declarators: the declaration of
+    /// the same type on lines of its own, and the declarations behind directives of another type
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-005")]
-    [Requirement("SHARED-FIX-010")]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-002")]
-    public async Task FixAllSplitsTheDeclarationsBehindDirectivesAndLeavesTheTypeWithADirectiveInsideADeclaration()
+    public async Task FixAllSplitsEveryDeclarationButTheOneWithADirectiveInside()
     {
         const string source = """
                               class A
@@ -2644,7 +2872,8 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         const string fixedSource = """
                                    class A
                                    {
-                                       private int _a, {|RH7101:_b|};
+                                       private int _a;
+                                       private int _b;
 
                                        private int _c,
                                    #pragma warning disable CS0169
@@ -2672,23 +2901,24 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                      fixedSource,
                      test =>
                      {
-                         // The diagnostics whose fixes are withheld stay and are marked in the expected source
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
                          test.FixedState.MarkupHandling = MarkupMode.Allow;
                          test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
                      });
     }
 
     /// <summary>
-    /// Verifies the change example: a comment in front of the arrow of an expression body elsewhere in the type withholds the fix,
-    /// while the diagnostic stays
+    /// Verifies that a comment in front of the arrow of an expression body of a property on lines of its own does not withhold
+    /// the fix, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
+    [Requirement("RH7101-008")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task CommentInFrontOfTheArrowOfAnExpressionBodyWithholdsTheFix(string endOfLine)
+    public async Task CommentInFrontOfTheArrowOfAnExpressionBodyDoesNotWithholdTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -2699,25 +2929,54 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                       => _a;
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _a;
+                                       private int _b;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+                                       int A // c
+                                           => _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a comment or directive in front of the arrow of an expression body withholds the fix wherever the type holds
-    /// it: in a method, in an accessor, in a local function in an initializer value of the declaration, and in a nested type
+    /// Verifies that a comment or directive in front of the arrow of an expression body in a member on lines of its own — a
+    /// method, an accessor, or a member of a nested type — does not withhold the fix
     /// </summary>
     /// <param name="source">The source text with markup</param>
+    /// <param name="fixedSource">The expected text after the fix</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M() /* c */ => 1;\n}", DisplayName = "Block comment in front of the arrow of a method on one line")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int P\n    {\n        get\n            // c\n            => _x;\n    }\n}", DisplayName = "Comment line in front of the arrow of a getter")]
-    [DataRow("using System;\n\nclass C\n{\n    private Func<int> _f = () =>\n    {\n        int L() /* c */ => 1;\n\n        return L();\n    }, {|RH7101:_g|};\n}", DisplayName = "Local function in an initializer value")]
-    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    class D\n    {\n        int P\n#pragma warning disable CS0001\n            => 1;\n    }\n}", DisplayName = "Directive in front of the arrow in a nested type")]
-    public async Task CommentInFrontOfTheArrowOfAnExpressionBodyElsewhereInTheTypeWithholdsTheFix(string source)
+    [Requirement("RH7101-008")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M() /* c */ => 1;\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int M() /* c */ => 1;\n}",
+             DisplayName = "Block comment in front of the arrow of a method on one line")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int P\n    {\n        get\n            // c\n            => _x;\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int P\n    {\n        get\n            // c\n            => _x;\n    }\n}",
+             DisplayName = "Comment line in front of the arrow of a getter")]
+    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    class D\n    {\n        int P\n#pragma warning disable CS0001\n            => 1;\n    }\n}",
+             "#nullable enable\n\nclass C\n{\n    private int _x;\n    private int _y;\n\n    class D\n    {\n        int P\n#pragma warning disable CS0001\n            => 1;\n    }\n}",
+             DisplayName = "Directive in front of the arrow in a nested type")]
+    public async Task CommentInFrontOfTheArrowOfAnExpressionBodyElsewhereInTheTypeDoesNotWithholdTheFix(string source, string fixedSource)
     {
-        await VerifyNoCodeFixIsOffered(source);
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the arrow of an expression body of a local function inside an initializer value of the
+    /// declaration withholds the fix: the comment stands in the declaration
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-007")]
+    public async Task CommentInFrontOfTheArrowOfAnExpressionBodyInAnInitializerValueWithholdsTheFix()
+    {
+        await VerifyNoCodeFixIsOffered("using System;\n\nclass C\n{\n    private Func<int> _f = () =>\n    {\n        int L() /* c */ => 1;\n\n        return L();\n    }, {|RH7101:_g|};\n}");
     }
 
     /// <summary>
@@ -2749,33 +3008,51 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment in front of an argument list on one line, in front of an element access, or between the <c>?</c> and
-    /// the <c>[</c> of a conditional element access anywhere in the type withholds the fix for its combined declaration
+    /// Verifies that a comment in front of an argument list on one line in an initializer value of the declaration withholds the
+    /// fix for its combined declaration
     /// </summary>
-    /// <param name="source">The source text with markup</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
-    [DataRow("class C\n{\n    private int _a = Offset /* one */ (1), {|RH7101:_b|};\n\n    private static int Offset(int value)\n    {\n        return value;\n    }\n}", DisplayName = "Block comment in front of an argument list in an initializer value")]
-    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(int[] arr)\n    {\n        return arr // c\n            [0];\n    }\n}", DisplayName = "Comment in front of an element access in a method of the type")]
-    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    class D\n    {\n        int? M(int[]? n)\n        {\n            return n? /* c */ [0];\n        }\n    }\n}", DisplayName = "Comment between the question mark and the bracket in a nested type")]
-    public async Task CommentInFrontOfAnAttachedPartWithholdsTheFix(string source)
+    public async Task CommentInFrontOfAnAttachedPartInAnInitializerValueWithholdsTheFix()
     {
-        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered("class C\n{\n    private int _a = Offset /* one */ (1), {|RH7101:_b|};\n\n    private static int Offset(int value)\n    {\n        return value;\n    }\n}");
     }
 
     /// <summary>
-    /// Verifies that a comment in a gap the line-break phase joins, a comment inside a list of omitted type arguments, and,
-    /// as the change doc's examples show, a comment or a directive behind an assignment operator, behind the <c>=</c> of a
-    /// property, a parameter's default value, a variable declarator, or an enum member, behind the <c>=&gt;</c> of a switch arm,
-    /// or behind the <c>=</c> of an attribute argument, anywhere in the type the fix formats, withhold the fix, because the
-    /// formatter refuses the type, and the diagnostic stays
+    /// Verifies that a comment in front of an element access, or between the <c>?</c> and the <c>[</c> of a conditional element
+    /// access, in a method on lines of its own, also of a nested type, does not withhold the fix
+    /// </summary>
+    /// <param name="source">The source text with markup</param>
+    /// <param name="fixedSource">The expected text after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-007")]
+    [Requirement("RH7101-008")]
+    [DataRow("class C\n{\n    private int _x, {|RH7101:_y|};\n\n    int M(int[] arr)\n    {\n        return arr // c\n            [0];\n    }\n}",
+             "class C\n{\n    private int _x;\n    private int _y;\n\n    int M(int[] arr)\n    {\n        return arr // c\n            [0];\n    }\n}",
+             DisplayName = "Comment in front of an element access in a method of the type")]
+    [DataRow("#nullable enable\n\nclass C\n{\n    private int _x, {|RH7101:_y|};\n\n    class D\n    {\n        int? M(int[]? n)\n        {\n            return n? /* c */ [0];\n        }\n    }\n}",
+             "#nullable enable\n\nclass C\n{\n    private int _x;\n    private int _y;\n\n    class D\n    {\n        int? M(int[]? n)\n        {\n            return n? /* c */ [0];\n        }\n    }\n}",
+             DisplayName = "Comment between the question mark and the bracket in a nested type")]
+    public async Task CommentInFrontOfAnAttachedPartElsewhereInTheTypeDoesNotWithholdTheFix(string source, string fixedSource)
+    {
+        await Verify(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in a gap the line-break phase joins, a comment inside a list of omitted type arguments, and a
+    /// comment or a directive behind an assignment operator, behind the <c>=</c> of a property, a parameter's default value, a
+    /// variable declarator, or an enum member, behind the <c>=&gt;</c> of a switch arm, or behind the <c>=</c> of an attribute
+    /// argument, in a member on lines of its own, do not withhold the fix, which splits the declaration and leaves the member as
+    /// it stands
     /// </summary>
     /// <param name="member">The member that holds the refused shape</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-007")]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-010")]
     [DataRow("    object M()\n    {\n        return new /* c */ object();\n    }", "\n", DisplayName = "Gap behind new, LF")]
     [DataRow("    object M()\n    {\n        return new /* c */ object();\n    }", "\r\n", DisplayName = "Gap behind new, CRLF")]
@@ -2790,26 +3067,26 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     [DataRow("    int M(int v)\n    {\n        return v switch\n               {\n                   1 => // one\n                       2,\n                   _ => 0\n               };\n    }", "\n", DisplayName = "Switch arm, LF")]
     [DataRow("    [System.Obsolete(DiagnosticId = // name\n                     \"X\")]\n    int M()\n    {\n        return _a + _b;\n    }", "\n", DisplayName = "Attribute argument, LF")]
     [DataRow("    [System.Obsolete(DiagnosticId = // name\n                     \"X\")]\n    int M()\n    {\n        return _a + _b;\n    }", "\r\n", DisplayName = "Attribute argument, CRLF")]
-    public async Task VerifyNoFixIsOfferedForAShapeTheFormatterRefusesInTheType(string member, string endOfLine)
+    public async Task FixIsOfferedForAShapeTheFormatterRefusesInAMemberOnLinesOfItsOwn(string member, string endOfLine)
     {
         var source = $"class C\n{{\n    private int _a, {{|RH7101:_b|}};\n\n{member}\n}}";
+        var fixedSource = $"class C\n{{\n    private int _a;\n    private int _b;\n\n{member}\n}}";
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifies the change doc's example: the fix is withheld for a combined declaration in a type that holds a property with a
-    /// comment in front of the opening brace of its list of auto accessors, because the fix formats the type, which the formatter
-    /// refuses (FMT-UNSUP-025), while the diagnostic stays, under LF and CRLF
+    /// Verifies that a comment in front of the opening brace of a property's list of auto accessors, which the formatter refuses
+    /// (FMT-UNSUP-025), does not withhold the fix when the property stands on a line of its own, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH7101-008")]
     [Requirement("SHARED-FIX-010")]
-    [Requirement("FMT-UNSUP-025")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task NoFixIsOfferedInATypeThatHoldsACommentInFrontOfTheOpeningBraceOfAnAccessorList(string endOfLine)
+    public async Task CommentInFrontOfTheOpeningBraceOfAnAccessorListDoesNotWithholdTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -2819,8 +3096,17 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                   int P /* p */ { get; set; }
                               }
                               """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _a;
+                                       private int _b;
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+                                       int P /* p */ { get; set; }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>

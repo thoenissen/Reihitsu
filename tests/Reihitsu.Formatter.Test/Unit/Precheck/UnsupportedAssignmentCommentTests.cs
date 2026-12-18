@@ -754,7 +754,7 @@ public class UnsupportedAssignmentCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a statement built
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a statement built
     /// with a comment behind <c>=</c> is refused, and the same statement without the comment is not
     /// </summary>
     [TestMethod]

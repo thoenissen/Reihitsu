@@ -730,7 +730,7 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a property, an
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a property, an
     /// indexer, an operator, and a method built with a comment in a gap of their head are refused, and the same declarations
     /// without the comment are not
     /// </summary>

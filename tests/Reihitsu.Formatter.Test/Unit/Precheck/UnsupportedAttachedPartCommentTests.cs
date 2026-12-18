@@ -673,7 +673,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a node-level input holds the shape only when it holds both the argument list and the token in front of it:
-    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the invocation and the root, and nothing for the
+    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the invocation and the root, and nothing for the
     /// argument list, whose leading trivia holds no comment of the shape on its own, nor for the invoked name, whose trailing trivia
     /// holds the comment; and the node-level entry points refuse neither of them
     /// </summary>
@@ -707,7 +707,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the gap between the <c>?</c> and the <c>[</c> of a conditional element access is held only by an input that
-    /// holds the <c>?</c>: <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the conditional access, and
+    /// holds the <c>?</c>: <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the conditional access, and
     /// nothing for its element binding, which holds only the <c>[</c>
     /// </summary>
     [TestMethod]
@@ -730,7 +730,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds, which stands in a
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds, which stands in a
     /// tree of its own: an expression built with a comment in front of an argument list, an element access, or a null-forgiving
     /// operator is refused, and the same expression without the comment is not
     /// </summary>
@@ -756,7 +756,7 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same tree
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same tree
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]

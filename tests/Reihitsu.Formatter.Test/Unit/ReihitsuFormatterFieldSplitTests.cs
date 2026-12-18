@@ -805,6 +805,266 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spec example: the comment behind the <c>+</c> in <c>M</c> is a shape the formatter refuses, but <c>M</c> stands
+    /// on lines of its own and is left out, so the input is not refused and the fields are written back
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleMethodWithARefusedCommentOnLinesOfItsOwnDoesNotRefuseTheInput()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _a, _b;
+
+                                 int M(int x)
+                                 {
+                                     return x + /* c */ 1;
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    private int _a;
+                                    private int _b;
+
+                                    int M(int x)
+                                    {
+                                        return x + /* c */ 1;
+                                    }
+                                }
+                                """;
+
+        await AssertNotRefused(input, "_a", "C");
+        await AssertSplitsTarget(input, expected, "_a", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: a conditional group that holds the target and ends in front of a member left out keeps its
+    /// <c>#if</c> in the target's leading trivia and its <c>#endif</c> in front of the member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleConditionalGroupThatEndsInFrontOfAMemberLeftOutKeepsBothDirectives()
+    {
+        const string input = """
+                             class C
+                             {
+                             #if !RELEASE
+                                 private int _a, _b;
+                             #endif
+                                 int M(int x)
+                                 {
+                                     return x + /* c */ 1;
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                #if !RELEASE
+                                    private int _a;
+                                    private int _b;
+                                #endif
+                                    int M(int x)
+                                    {
+                                        return x + /* c */ 1;
+                                    }
+                                }
+                                """;
+
+        await AssertNotRefused(input, "_a", "C");
+        await AssertSplitsTarget(input, expected, "_a", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: a member on the target's line reaches the phases, so its comment behind the <c>+</c> refuses the
+    /// input, which is returned unchanged and reported with the comment's location in the document
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleMemberOnTheTargetsLineWithARefusedCommentRefusesTheInput()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _p = 1 + /* c */ 2; private int _x, _y;
+                             }
+                             """;
+
+        await AssertRefused(input, "_x", "C", "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: with the member on a line of its own, it is left out, and the fields are written back
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleMemberOnALineOfItsOwnWithARefusedCommentIsLeftOut()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _p = 1 + /* c */ 2;
+                                 private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    private int _p = 1 + /* c */ 2;
+                                    private int _x;
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertNotRefused(input, "_x", "C");
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the comment behind the keyword <c>class</c> stands among the type's own tokens, which reach the
+    /// phases with the target, so the input is refused and returned unchanged
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleRefusedCommentAmongTheTypesOwnTokensRefusesTheInput()
+    {
+        const string input = """
+                             class /* c */ C
+                             {
+                                 private int _a, _b;
+                             }
+                             """;
+
+        await AssertRefused(input, "_a", "C", "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment the formatter refuses in the target, behind a method left out in front of it, is reported at its
+    /// location in the document, not at a location shifted by the member left out
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-UNSUP-001")]
+    public async Task RefusedCommentInTheTargetBehindAMemberLeftOutIsReportedWhereItStands()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int M(int x)
+                                 {
+                                     return x;
+                                 }
+
+                                 private int _a /* c */, _b;
+                             }
+                             """;
+
+        await AssertRefused(input, "_a", "C", "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that a comment the formatter refuses in a member behind the target on its line, with a method left out in front of
+    /// the target, is reported at its location in the document
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-UNSUP-001")]
+    public async Task RefusedCommentInAMemberOnTheTargetsLineBehindAMemberLeftOutIsReportedWhereItStands()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int M(int x)
+                                 {
+                                     return x;
+                                 }
+
+                                 private int _a, _b; private int _q = 1 + /* c */ 2;
+                             }
+                             """;
+
+        await AssertRefused(input, "_a", "C", "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies the other side of the target condition: a field declaration with one declarator, which the split does not split,
+    /// is formatted with the whole context, so a method on lines of its own with a refused comment refuses the input
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task TargetTheSplitDoesNotSplitIsFormattedWithTheWholeContext()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _a;
+
+                                 int M(int x)
+                                 {
+                                     return x + /* c */ 1;
+                                 }
+                             }
+                             """;
+
+        await AssertRefused(input, "_a", "C", "/* c */");
+    }
+
+    /// <summary>
+    /// Verifies that the fields written back are the same whatever a member left out holds: a target with a value that spans
+    /// lines inside a region, behind which a method with a refused comment stands in another region, gets the output it gets when
+    /// the method holds no comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task FieldsWrittenBackDoNotDependOnWhatAMemberLeftOutHolds()
+    {
+        const string template = """
+                                class C
+                                {
+                                    #region Fields
+
+                                    private int[] _a = { 1,
+                                        2 }, _b;
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    int M(int x)
+                                    {
+                                        return x + {0}1;
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var withComment = await Format(NormalizeLineEndings(template.Replace("{0}", "/* c */ "), endOfLine), "_a", "C");
+            var withoutComment = await Format(NormalizeLineEndings(template.Replace("{0}", string.Empty), endOfLine), "_a", "C");
+
+            Assert.Contains("private int[] _b;", withoutComment, $"The target must be split without the comment under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(withoutComment.Replace("x + 1;", "x + /* c */ 1;"), withComment, $"The fields must not depend on the method under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
+    /// <summary>
     /// Finds the field declaration that declares the variable with the given name
     /// </summary>
     /// <param name="root">The root to search</param>
@@ -828,6 +1088,73 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
         return root.DescendantNodes()
                    .OfType<TypeDeclarationSyntax>()
                    .Single(type => type.Identifier.ValueText == typeName);
+    }
+
+    /// <summary>
+    /// Formats the field that declares the named variable with the named type as context under LF and CRLF, and asserts that the
+    /// input is not reported as unsupported
+    /// </summary>
+    /// <param name="inputWithLf">Input with LF line endings</param>
+    /// <param name="variableName">A variable the target declares</param>
+    /// <param name="typeName">The name of the context type</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task AssertNotRefused(string inputWithLf, string variableName, string typeName)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var (_, unsupported) = await FormatWithOutcome(NormalizeLineEndings(inputWithLf, endOfLine), variableName, typeName);
+
+            Assert.IsNull(unsupported, $"The input must not be refused under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
+    /// <summary>
+    /// Formats the field that declares the named variable with the named type as context under LF and CRLF, and asserts that the
+    /// document is returned unchanged and reported as unsupported with the location of the given shape in the document
+    /// </summary>
+    /// <param name="inputWithLf">Input with LF line endings</param>
+    /// <param name="variableName">A variable the target declares</param>
+    /// <param name="typeName">The name of the context type</param>
+    /// <param name="shape">The text of the refused shape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private async Task AssertRefused(string inputWithLf, string variableName, string typeName, string shape)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var text = NormalizeLineEndings(inputWithLf, endOfLine);
+            var (output, unsupported) = await FormatWithOutcome(text, variableName, typeName);
+
+            Assert.AreEqual(text, output, $"The document must be returned unchanged under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsNotNull(unsupported, $"The input must be refused under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(text, (await unsupported.Location.SourceTree.GetTextAsync(TestContext.CancellationToken)).ToString(), "The location must be in the caller's syntax tree.");
+            Assert.AreEqual(new TextSpan(text.IndexOf(shape, StringComparison.Ordinal), shape.Length), unsupported.Location.SourceSpan, $"The location must be the shape under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
+    /// <summary>
+    /// Formats the field that declares the named variable with the named type as context and returns the document's text and the
+    /// reported unsupported outcome
+    /// </summary>
+    /// <param name="text">Document text</param>
+    /// <param name="variableName">A variable the target declares</param>
+    /// <param name="typeName">The name of the context type</param>
+    /// <returns>The document's text after formatting, and the unsupported outcome or null</returns>
+    private async Task<(string Output, UnsupportedSyntax Unsupported)> FormatWithOutcome(string text, string variableName, string typeName)
+    {
+        using (var workspace = new AdhocWorkspace())
+        {
+            var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(text));
+            var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+
+            if (root == null)
+            {
+                throw new InvalidOperationException("Expected a syntax root.");
+            }
+
+            var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindField(root, variableName), FindType(root, typeName), TestContext.CancellationToken);
+
+            return ((await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), result.Unsupported);
+        }
     }
 
     /// <summary>
