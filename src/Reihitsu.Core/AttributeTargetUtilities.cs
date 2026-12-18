@@ -19,9 +19,10 @@ public static class AttributeTargetUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether the attribute list is attached to an accessor of a single-line property.
-    /// Accessor attributes on a single-line property stay on the same line, whereas all other
-    /// accessor attributes follow the rule's default placement
+    /// Determines whether the attribute list is attached to an accessor of a single-line property, judged without its
+    /// attribute lists and without what follows its accessor list, such as an initializer
+    /// (<see cref="SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists"/>). Accessor attributes on a single-line
+    /// property stay on the same line, whereas all other accessor attributes follow the rule's default placement
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns><see langword="true"/> if the attribute list belongs to a single-line property accessor; otherwise, <see langword="false"/></returns>

@@ -19,34 +19,13 @@ internal class C
 
 ## Output today
 
-Whole-document formatting joins the value and keeps the list on the property's line:
+Since the change that stopped an initializer from counting when the line-break phase and the attribute-placement rules judge whether a property is on one line, RH5527 and RH5530 no longer report the input (`scripts/apply-fix.sh RH5527 <fixture-dir>` and `scripts/apply-fix.sh RH5530 <fixture-dir>`: `no-diagnostic`, LF and CRLF), and whole-document formatting gives
 
 ```csharp
     public int Value { [return: Obsolete] get; set; } = 1;
 ```
 
-RH5527 reports `[return: Obsolete]` on the input, judged on the source as written; its fix (`fixed (1 action(s), 1 iteration(s))`, LF and CRLF) writes
-
-```csharp
-    public int Value { [return: Obsolete]
-        get; set; } =
-        1;
-```
-
-and formatting that result gives a different end state than formatting the input:
-
-```csharp
-    public int Value
-    {
-        [return: Obsolete]
-        get;
-        set;
-    } = 1;
-```
-
-RH5530 gives the same with `[Obsolete]` in place of `[return: Obsolete]`.
-
-Observed on `main` at `e2e198d0` with `scripts/apply-fix.sh RH5527 <fixture-dir>`, `scripts/apply-fix.sh RH5530 <fixture-dir>`, and `scripts/format.sh --dry-run Input.cs` on the input and on the fix result.
+so the fix result and the formatter no longer disagree: option B below now holds. Observed on the branch of the run of issues #1552 and #2059 at `961c4cb`.
 
 ## Question
 
@@ -67,3 +46,4 @@ Why A: B needs the rule to predict the formatter's initializer join for a shape 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-01 | issue #2062 | #2053 |
+| 2026-12-18 | issues #1552, #2059 | #2323 |

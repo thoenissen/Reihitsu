@@ -515,6 +515,413 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
         await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<AccessorListSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
     }
 
+    /// <summary>
+    /// Verifies the example of the requirement: an accessor attribute of a property whose initializer spans two lines is not
+    /// reported, because what follows the accessor list does not count
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithInitializerOverTwoLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int T { [A] get; set; } = Compute(1,
+                                                                      2);
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property whose object creation the formatter lays out over several lines is
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithObjectCreationOverSeveralLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    X P { [A] get; set; } = new X
+                                                            {
+                                                                A = 1
+                                                            };
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                class X
+                                {
+                                    public int A { get; set; }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that neither of two accessor attribute lists of a property whose object creation spans several lines is
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForTwoAccessorAttributeListsOfPropertyWithObjectCreationOverSeveralLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    X T { [A] [B] get; set; } = new X
+                                                                {
+                                                                    A = 1
+                                                                };
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                class X
+                                {
+                                    public int A { get; set; }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property whose initializer's equals sign starts the next line is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithEqualsSignOnTheNextLine()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int V { [A] get; set; }
+                                        = 1;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property whose initializer is a raw string literal over several lines is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithRawStringInitializer()
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    string R { [A] get; set; } = """
+                                                                 a
+                                                                 """;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """";
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property is not reported when a block comment on a line of its own stands in
+    /// front of the initializer's equals sign
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithBlockCommentLineInFrontOfTheEqualsSign()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int G { [A] get; set; }
+
+                                        /* g */
+                                        = 1;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property is not reported when a block comment stands in front of the
+    /// initializer's equals sign on the accessor list's line and the value spans two lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithBlockCommentInFrontOfTheEqualsSignOnItsLine()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int K { [A] get; set; } /* k */ = 1
+                                                                      + 2;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property is not reported when a delimited documentation comment stands in
+    /// front of the initializer's equals sign on a line of its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithDelimitedDocumentationCommentInFrontOfTheEqualsSign()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int E { [A] get; set; }
+
+                                        /** e */ = 1
+                                                   + 2;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property is not reported when a pragma directive stands in front of the
+    /// initializer's equals sign
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithPragmaDirectiveInFrontOfTheEqualsSign()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int H { [A] get; set; }
+                                #pragma warning disable CS0169
+                                        = 1;
+                                #pragma warning restore CS0169
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property is not reported when a conditional directive with disabled text
+    /// stands in front of the initializer's equals sign
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithConditionalDirectiveInFrontOfTheEqualsSign()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int D { [A] get; set; }
+                                #if DEBUG
+                                        = 1;
+                                #else
+                                        = 2;
+                                #endif
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute in an accessor list written over several lines is reported also when an
+    /// initializer over two lines follows the list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    public async Task VerifyDiagnosticForAccessorAttributeOfMultiLineAccessorListWithInitializerOverTwoLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int W
+                                    {
+                                        {|#0:[A]|} get; set;
+                                    } = Compute(1,
+                                                2);
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the rule judges the code as written: an accessor attribute of a property whose type and name are on two
+    /// lines is reported, also where the formatter joins them
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyDiagnosticForAccessorAttributeOfPropertyWrittenOverTwoLinesInFrontOfItsAccessorList()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int
+                                        W { {|#0:[A]|} get; set; }
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the rule judges the code as written: an accessor attribute whose argument holds a member access wrapped
+    /// behind the dot is reported, also where the formatter joins the wrap and keeps the list on the property's line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyDiagnosticForAccessorAttributeWithMemberAccessWrappedInItsArgument()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int P { {|#0:[A(int.
+                                        MaxValue)]|} get; set; }
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                    public A(int value)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the rule judges the code as written: an accessor attribute of an indexer whose parameter's attribute list
+    /// is wrapped from its parameter is reported, also where the formatter joins the indexer onto one line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyDiagnosticForAccessorAttributeOfIndexerWithWrappedParameterAttributeList()
+    {
+        const string testData = """
+                                abstract class C
+                                {
+                                    public abstract int this[[A]
+                                                             long a] { {|#0:[B]|} get; }
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that an accessor attribute of a property whose object creation the formatter lays out over several lines is
+    /// not reported (CRLF)
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForAccessorAttributeOfPropertyWithObjectCreationOverSeveralLinesCrLf()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    X P { [A] get; set; } = new X
+                                                            {
+                                                                A = 1
+                                                            };
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                class X
+                                {
+                                    public int A { get; set; }
+                                }
+                                """;
+
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

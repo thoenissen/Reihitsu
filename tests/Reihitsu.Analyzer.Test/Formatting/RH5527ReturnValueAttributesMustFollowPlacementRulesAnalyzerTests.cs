@@ -744,6 +744,40 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
+    /// <summary>
+    /// Verifies the example of the requirement: a return-value attribute of an accessor of a property whose initializer spans
+    /// two lines, or starts the next line, is not reported, while a property written over two lines in front of its accessor
+    /// list is reported as written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5527-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyReturnSpecifierOfAccessorOfPropertyIsJudgedWithoutItsInitializer()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int U { [return: A] get; set; } = Compute(1,
+                                                                              2);
+
+                                    int V { [return: A] get; set; }
+                                        = 1;
+
+                                    int
+                                        W { {|#0:[return: A]|} get; set; }
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

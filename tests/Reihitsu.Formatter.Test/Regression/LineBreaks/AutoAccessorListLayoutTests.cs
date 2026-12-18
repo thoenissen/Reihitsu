@@ -558,11 +558,13 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an attributed auto-property whose initializer spans several lines is laid out with each accessor
-    /// on its own line, because the declaration no longer occupies a single line
+    /// Verifies that an attributed auto-property whose initializer spans several lines keeps its accessor list on the
+    /// property's line, because the initializer does not count, and that the initializer is laid out as it is without the
+    /// attribute
     /// </summary>
     [TestMethod]
-    public void AttributedAutoPropertyWithMultiLineInitializerIsLaidOut()
+    [Requirement("FMT-BREAK-024")]
+    public void AttributedAutoPropertyWithMultiLineInitializerKeepsTheAccessorListOnItsLine()
     {
         // Arrange
         const string input = """
@@ -575,13 +577,8 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
         const string expected = """
                                 internal class TestClass
                                 {
-                                    public int Value
-                                    {
-                                        [System.Obsolete]
-                                        get;
-                                        set;
-                                    } = 1
-                                        + 2;
+                                    public int Value { [System.Obsolete] get; set; } = 1
+                                                                                       + 2;
                                 }
                                 """;
 

@@ -17,7 +17,7 @@ This spec covers the line breaks of accessor lists, expression-bodied properties
 
 ### FMT-BREAK-024 — Simple auto-property accessor lists are on one line
 
-The accessor list of a property or indexer whose accessors are all auto accessors without bodies, comments, or directives MUST be on one line, starting on the line the declaration ends on — the line of the token in front of the list's opening brace (`int P { get; set; }`) —, also when an initializer follows. An accessor list with an attribute on an accessor MUST stay on its line when the declaration is on one line and MUST otherwise be laid out over several lines; the spaces inside a list on one line are decided by FMT-SPACE-022.
+The accessor list of a property or indexer whose accessors are all auto accessors without bodies, comments, or directives MUST be on one line, starting on the line the declaration ends on — the line of the token in front of the list's opening brace (`int P { get; set; }`) —, also when an initializer follows. An accessor list with an attribute on an accessor MUST stay on its line when the declaration, judged as stated below, is on one line and MUST otherwise be laid out over several lines; the spaces inside a list on one line are decided by FMT-SPACE-022.
 
 An accessor without a body or an expression body counts as an auto accessor here wherever the member is declared: the `get;` and `set;` of an interface member and of an abstract member are laid out as those of an auto-property.
 
@@ -26,11 +26,15 @@ For the requirement's first sentence, which covers a list of auto accessors none
 - **A declaration the phase joins.** A line break inside the declaration that the phase joins — such as one in front of an indexer's opening bracket or in front of its closing bracket (FMT-BREAK-011), one between two parameters of an indexer (FMT-BREAK-058), or one between the declaration's type and its name (FMT-BREAK-056) — no longer shows in the output, and the list joins the line the joined declaration ends on.
 - **A declaration that stays over several lines, for whatever reason.** Examples of such a reason are a line break the phase keeps behind a comment or a directive (FMT-BREAK-001), a wrap that another requirement lays out over several lines (an indexer's parameter list that a comment keeps from being joined, with one parameter per line, FMT-BREAK-012, FMT-BREAK-058), and a literal or a comment that itself spans several lines; the reasons are not limited to these. The list still joins the line the declaration ends on: `int this[int a, // a⏎         int b] { get; }`, not the list laid out over several lines below it.
 
-This holds for that sentence only. For the requirement's second sentence, on an accessor list with an attribute on an accessor, whether a declaration that the phase joins onto one line counts as on one line is not decided by this requirement.
+This holds for that sentence only. For the requirement's second sentence, on an accessor list with an attribute on an accessor, the declaration is judged from its first token behind its own attribute lists through the list's closing brace, on the lines this phase gives it before it shapes and places the attribute lists of the declaration's accessors (FMT-BREAK-032, FMT-BREAK-027), which follow the layout judged here:
+
+- **A line break the phase joins before that point does not count.** Such a line break, in the declaration in front of the list or inside the list — such as one in front of an indexer's opening bracket (FMT-BREAK-011), one between two parameters of an indexer (FMT-BREAK-058), one behind a parameter's attribute list (FMT-BREAK-027), one between the declaration's type and its name (FMT-BREAK-056), one behind an accessor's modifier (FMT-BREAK-041), or one in a member access, in a parameter's default value or in an attribute's argument, a parameter's or an accessor's (FMT-BREAK-019, FMT-BREAK-061) — no longer shows in the output, and a declaration the phase joins onto one line keeps the list on that line: `int this[[A]⏎long a] { [B] get; }` becomes `int this[[A] long a] { [B] get; }`, and `int P { [A(int.⏎MaxValue)] get; set; }` becomes `int P { [A(int.MaxValue)] get; set; }`.
+- **A line break the declaration still holds at that point counts.** Such a line break, from the declaration's first token judged through the list's closing brace, in front of the list or inside it, keeps the declaration over several lines, and the list is laid out over several lines. Examples are a line break behind a comment (FMT-BREAK-001); a wrap another requirement lays out over several lines, in front of the list (FMT-BREAK-012, FMT-BREAK-058) or in an accessor attribute's argument (`[A(1⏎+ 2)]`, FMT-BREAK-017); and a line break the phase does not join before that point: one directly in front of the list's opening brace, and one between the list's braces, its accessors, and their attribute lists, a line break between an accessor's attribute list and the accessor or between two of an accessor's attribute lists included. Such a line break counts also where the phase removes it afterwards, when it shapes and places the accessors' attribute lists on the layout judged here — behind a `param:` or `typevar:` list, or between two lists it merges (FMT-BREAK-032). So `int this[short a, // a⏎short b] { [A] get; }`, `int S { [A]⏎get; set; }`, `int U { get; [param: A]⏎set; }`, `int V { get; [param: A]⏎[param: B] set; }`, and `int W⏎{⏎[A] get; set;⏎}` are laid out over several lines; where `U`'s and `V`'s `param:` list stands in that layout is FMT-BREAK-027's to decide, which leaves it unspecified.
+- **The initializer does not count.** What follows the list's closing brace — a property's initializer, from its `=` through its value, and the `;` — is not part of the declaration judged here, however many lines it spans and whatever makes it span them: a value the formatter lays out over several lines, such as an object creation's initializer or a lambda's block, a literal or an argument list written over several lines, or a line break in front of the `=` that a comment keeps. The list stays on its line, and the initializer is laid out as it is without the attribute: `X P { [A] get; set; } = new X { A = 1 };` keeps `X P { [A] get; set; } = new X` on its line, as `X P { get; set; } = new X { A = 1 };` does.
 
 A list of the first sentence never joins across a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap between the token in front of such a list's opening brace and the brace, whether that trivia keeps the brace off the token's line (`int R // r⏎{ get; set; }`) or not (`int Q /* q */ { get; set; }`) (FMT-UNSUP-025).
 
-Why: An auto-property is a single declaration; spreading `get;` and `set;` over four lines adds height without information. RH5408 reports the same shape. An interface or abstract member's accessors are written exactly like an auto-property's and read the same way. The list belongs to the end of the declaration, not to its whole height: a wrap in front of it, whether the phase removes it or keeps it, says nothing about the accessors, so it must not change how a list of auto accessors without attributes is laid out — the same declaration written without the wrap gets the one-line list, and so does the same list written over several lines. The maintainer decided that the list joins the line the declaration ends on also behind a declaration that stays over several lines, however the list was written.
+Why: An auto-property is a single declaration; spreading `get;` and `set;` over four lines adds height without information. RH5408 reports the same shape. An interface or abstract member's accessors are written exactly like an auto-property's and read the same way. The list belongs to the end of the declaration, not to its whole height: a wrap in front of it, whether the phase removes it or keeps it, says nothing about the accessors, so it must not change how a list of auto accessors without attributes is laid out — the same declaration written without the wrap gets the one-line list, and so does the same list written over several lines. The maintainer decided that the list joins the line the declaration ends on also behind a declaration that stays over several lines, however the list was written. A list with an attribute on an accessor is more than a plain list of auto accessors: whether its declaration spans lines decides its layout, as it decides where RH5530 and RH5531 want its attributes. The maintainer decided which lines count: the initializer follows the list and says nothing about its accessors, and a line break the phase joins no longer shows in the output, so neither decides the layout — the same property with and without the attribute differs only by the attribute, and a reader never sees the line break that would have decided it. The accessors' attribute lists are shaped and placed on the layout this requirement decides (FMT-BREAK-032), so the layout is judged before that shaping and placement, and a line break only they remove is judged as it stands in front of them.
 
 Example:
 
@@ -128,6 +132,81 @@ interface I
 
     int this[long a, // a
              long b] { get; set; }
+}
+```
+
+Example — an accessor list with an attribute on an accessor and an initializer over several lines: the initializer does not count, and the list stays on the property's line, whether the formatter lays the value out over several lines (`P`), the author wrote it so (`U`), or a comment keeps the `=` on a line of its own (`V`); a list written over several lines is laid out (`W`):
+
+```csharp
+class C
+{
+    X P { [A] get; set; } = new X { A = 1 };
+
+    int U { [A] get; set; } = Compute(1,
+                                      2);
+
+    int V { [A] get; set; } // v
+        = 1;
+
+    int W
+    {
+        [A] get; set;
+    } = 1;
+}
+```
+
+```csharp
+class C
+{
+    X P { [A] get; set; } = new X
+                            {
+                                A = 1
+                            };
+
+    int U { [A] get; set; } = Compute(1,
+                                      2);
+
+    int V { [A] get; set; } // v
+        = 1;
+
+    int W
+    {
+        [A]
+        get;
+        set;
+    } = 1;
+}
+```
+
+Example — an accessor list with an attribute on an accessor behind a declaration the phase joins stays on the joined line, whether the wrap stood in front of the opening bracket or behind a parameter's attribute list; behind a declaration a comment keeps over two lines, it is laid out:
+
+```csharp
+abstract class C
+{
+    public abstract int this
+        [int a] { [A] get; }
+
+    public abstract int this[[A]
+                             long a] { [B] get; }
+
+    public abstract int this[short a, // a
+                             short b] { [A] get; }
+}
+```
+
+```csharp
+abstract class C
+{
+    public abstract int this[int a] { [A] get; }
+
+    public abstract int this[[A] long a] { [B] get; }
+
+    public abstract int this[short a, // a
+                             short b]
+    {
+        [A]
+        get;
+    }
 }
 ```
 
@@ -329,7 +408,7 @@ class C
 
 In an accessor list that this phase lays out over several lines (FMT-BREAK-024, FMT-BREAK-025), an attribute list of an accessor that holds several attributes MUST be split into one list per attribute, as FMT-STRUCT-028 states for a declaration, with its conditions and with what it states a created list holds between its brackets. A list whose specifier is `param:` or `typevar:` is the exception there, as in FMT-STRUCT-028: it MUST NOT be split, and the accessor's `param:` lists and its `typevar:` lists MUST each be merged into the first of them, as FMT-STRUCT-029 states and with its conditions. In an accessor list that stays on the declaration's line (FMT-BREAK-024), the attribute lists of an accessor MUST NOT be split, and its lists of one target MUST be merged into the first of them, as FMT-STRUCT-029 states for a parameter and with its targets and conditions. In either layout, a merge of an accessor's lists keeps no line break of the stretch it rewrites, and the space it writes is FMT-BREAK-031's recorded exception. The merge MUST write every comma between two attributes of the merged list — a comma it creates between the attributes of two merged lists and a comma the first list already held — with no trivia in front of it or behind it, no whitespace and no elastic trivia (FMT-PIPE-034); the space behind each such comma is the horizontal-spacing phase's (FMT-SPACE-008), and the recorded exception does not cover it. A comma the first list already held lies in the stretch the merge rewrites, so it loses a space it had behind it in the input, and the spacing phase writes that space again; the final output is the same. The merge of the attribute-list code fixes is no part of this phase and keeps its output (SHARED-ATTR-018). Which of the two layouts an accessor list has is the layout this phase gives it, not the one it was written in: an accessor list written on one line that the phase lays out over several lines is split, and one written over several lines that the phase joins onto the declaration's line is merged. This holds for the accessors of properties, indexers, and events.
 
-Why: The shape follows from where the lists stand. On lines of their own, each attribute gets a line, as on any other declaration; on the declaration's line, a second list only repeats the brackets, and the list-shape rules do not report it there (SHARED-ATTR-014). A `param:` or `typevar:` list keeps the parameter shape in either layout, as on every owner (FMT-STRUCT-029). Whether an accessor list stays on the declaration's line is decided by this phase, after it joins an initializer's value (FMT-BREAK-016) and lays out the accessor list, so the shape of its attribute lists is decided here, behind that layout; a structural transform would have to predict it.
+Why: The shape follows from where the lists stand. On lines of their own, each attribute gets a line, as on any other declaration; on the declaration's line, a second list only repeats the brackets, and the list-shape rules do not report it there (SHARED-ATTR-014). A `param:` or `typevar:` list keeps the parameter shape in either layout, as on every owner (FMT-STRUCT-029). Whether an accessor list stays on the declaration's line is decided by this phase, on the lines it gives the declaration (FMT-BREAK-024), when it lays out the accessor list, so the shape of its attribute lists is decided here, behind that layout; a structural transform would have to predict it.
 
 Example:
 
@@ -348,6 +427,8 @@ class C
 
     int S { [A] [B] get; set; } =
         1;
+
+    X T { [A] [B] get; set; } = new X { A = 1 };
 }
 ```
 
@@ -374,6 +455,11 @@ class C
     }
 
     int S { [A, B] get; set; } = 1;
+
+    X T { [A, B] get; set; } = new X
+                               {
+                                   A = 1
+                               };
 }
 ```
 

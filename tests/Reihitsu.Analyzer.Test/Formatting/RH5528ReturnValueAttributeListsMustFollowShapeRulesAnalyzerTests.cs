@@ -788,6 +788,35 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzerTests : 
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies the example of the requirement: a return-value list of two attributes on an accessor of a property whose
+    /// initializer spans two lines is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5528-001")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyNoDiagnosticForMergedReturnSpecifierListOfPropertyWithInitializerOverTwoLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int Q { [return: A, B] get; set; } = Compute(1,
+                                                                                 2);
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

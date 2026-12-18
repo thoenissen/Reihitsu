@@ -7,8 +7,9 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 /// <summary>
 /// Lays out the accessor list of a property or an indexer: a simple auto-accessor list collapses to a single
-/// line on the line the declaration ends on, a single-line declaration whose auto accessors carry attributes stays
-/// on its line, and every other accessor list is laid out over several lines with each accessor starting its own line
+/// line on the line the declaration ends on, an auto-accessor list with an attribute on an accessor stays on the line of a
+/// declaration that is on one line, and every other accessor list is laid out over several lines with each accessor
+/// starting its own line
 /// </summary>
 internal sealed class AccessorListLayout
 {
@@ -37,23 +38,21 @@ internal sealed class AccessorListLayout
     #region Methods
 
     /// <summary>
-    /// Lays out the accessor list of the given property or indexer declaration
+    /// Lays out the accessor list of the given property or indexer declaration, apart from an auto-accessor list with an
+    /// attribute on an accessor, which <see cref="ApplyToAttributedAccessorList"/> lays out
     /// </summary>
     /// <typeparam name="TNode">The declaration type</typeparam>
     /// <param name="node">The property or indexer declaration</param>
     /// <returns>The declaration with its accessor list laid out</returns>
     /// <remarks>
-    /// An attribute on an accessor makes the auto-accessor list no longer simple: RH5530/RH5531 own that
-    /// accessor's attribute layout instead, so the list is never collapsed. It stays on its line while the
-    /// declaration occupies a single line — the same condition under which <c>AttributeTargetFormattingRewriter</c>
-    /// keeps the accessor attributes inline — and is laid out like every other list otherwise, so the attribute
-    /// placement that follows never meets a list that is neither single-line nor laid out. An unattributed list
-    /// collapses onto the line the declaration ends on, the line of the token in front of its opening brace, whether
-    /// the declaration is on one line or stays over several lines, so the lines in front of that token do not count
-    /// (FMT-BREAK-024). The precheck refuses an input with a comment, a directive, or disabled text in the gap in front
-    /// of the opening brace of such a list (FMT-UNSUP-025), so the collapse never meets one there. The initializer of a
-    /// property follows the accessor list and is laid out by other subphases, so a multi-line initializer does not keep
-    /// the list apart.
+    /// An unattributed auto-accessor list collapses onto the line the declaration ends on, the line of the token in front
+    /// of its opening brace, whether the declaration is on one line or stays over several lines, so the lines in front of
+    /// that token do not count (FMT-BREAK-024). The precheck refuses an input with a comment, a directive, or disabled text
+    /// in the gap in front of the opening brace of such a list (FMT-UNSUP-025), so the collapse never meets one there. The
+    /// initializer of a property follows the accessor list and is laid out by other subphases, so a multi-line initializer
+    /// does not keep the list apart. An attribute on an accessor makes the auto-accessor list no longer simple: whether it
+    /// stays on the declaration's line depends on the lines the phase gives the declaration, which rewriters that run after
+    /// this layout still join, so this method leaves such a list as it is
     /// </remarks>
     public TNode Apply<TNode>(TNode node)
         where TNode : BasePropertyDeclarationSyntax
@@ -67,24 +66,44 @@ internal sealed class AccessorListLayout
 
         if (LineBreakDetection.ShouldNormalizeAccessorListBraces(accessorList) == false)
         {
-            if (SyntaxNodeUtilities.HasAttributedAccessor(accessorList))
-            {
-                if (SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists(node))
-                {
-                    return node;
-                }
-            }
-            else
-            {
-                return CollapseAutoAccessorList(node);
-            }
+            return SyntaxNodeUtilities.HasAttributedAccessor(accessorList)
+                       ? node
+                       : CollapseAutoAccessorList(node);
         }
 
-        node = _bracePlacer.NormalizeOwnedBraces(node,
-                                                 static declaration => declaration.AccessorList.OpenBraceToken,
-                                                 static declaration => declaration.AccessorList.CloseBraceToken);
+        return LayOutOverSeveralLines(node);
+    }
 
-        return _bracePlacer.EnsureAccessorsStartOnSeparateLines(node, static declaration => declaration.AccessorList);
+    /// <summary>
+    /// Lays out an auto-accessor list with an attribute on an accessor: it stays on its line while the declaration, from its
+    /// first token behind its own attribute lists through the list's closing brace, is on one line, and is laid out over
+    /// several lines otherwise (FMT-BREAK-024). Every other accessor list is returned unchanged
+    /// </summary>
+    /// <typeparam name="TNode">The declaration type</typeparam>
+    /// <param name="node">The property or indexer declaration</param>
+    /// <returns>The declaration with its attributed accessor list laid out</returns>
+    /// <remarks>
+    /// The accessor pass of the attribute placement calls this after the rewriters of the phase that join line breaks have
+    /// run, and before it shapes and places the accessors' attribute lists. The declaration is judged on the lines the phase
+    /// gives it at that point: a line break the phase still holds counts, also one it removes afterwards, and the placement
+    /// then works on a list that is either single-line or laid out. What follows the list, such as an initializer, does not
+    /// count
+    /// </remarks>
+    public TNode ApplyToAttributedAccessorList<TNode>(TNode node)
+        where TNode : BasePropertyDeclarationSyntax
+    {
+        var accessorList = node.AccessorList;
+
+        if (accessorList == null
+            || accessorList.OpenBraceToken.IsMissing
+            || LineBreakDetection.ShouldNormalizeAccessorListBraces(accessorList)
+            || SyntaxNodeUtilities.HasAttributedAccessor(accessorList) == false
+            || SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists(node))
+        {
+            return node;
+        }
+
+        return LayOutOverSeveralLines(node);
     }
 
     /// <summary>
@@ -139,6 +158,22 @@ internal sealed class AccessorListLayout
         }
 
         return updatedNode;
+    }
+
+    /// <summary>
+    /// Lays out an accessor list over several lines: its braces on lines of their own and each accessor starting its own line
+    /// </summary>
+    /// <typeparam name="TNode">The declaration type</typeparam>
+    /// <param name="node">The property or indexer declaration with an accessor list</param>
+    /// <returns>The declaration with its accessor list over several lines</returns>
+    private TNode LayOutOverSeveralLines<TNode>(TNode node)
+        where TNode : BasePropertyDeclarationSyntax
+    {
+        node = _bracePlacer.NormalizeOwnedBraces(node,
+                                                 static declaration => declaration.AccessorList.OpenBraceToken,
+                                                 static declaration => declaration.AccessorList.CloseBraceToken);
+
+        return _bracePlacer.EnsureAccessorsStartOnSeparateLines(node, static declaration => declaration.AccessorList);
     }
 
     #endregion // Methods
