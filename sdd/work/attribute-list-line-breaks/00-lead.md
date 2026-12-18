@@ -51,4 +51,6 @@
 - 02 spec author: change doc `sdd/changes/2026-12/attribute-list-line-breaks.md` (Draft) + spec diff, f210379. Lane check passes.
 - 03 skeptic: rows 1–2 are not rare (row 8); drop Q4 (row 9); OQ2 decided conditionally (row 10). FC-015 internal recommendation (one owner for "lambda's own list", `AttributeTargetUtilities.TryResolveLayoutTarget`) is for the implementer.
 - Batch 1 answered 1A, 2A.
-- Next: spec author fresh (04) for the amendment (answers 1A/2A recorded as maintainer answers, row 9 revert of Q4, row 10 exemption for every attribute rule), change doc accepted by the lead with it; then test implementer (05).
+- 04 spec author: amendment written, change doc Accepted, be5a404 (SHARED-ATTR-027 now covers RH5501–RH5531 by the list's parent being the lambda; SHARED-ATTR-022 examples fixed).
+- Next: test implementer (05).
+- (done) spec author fresh (04) for the amendment (answers 1A/2A recorded as maintainer answers, row 9 revert of Q4, row 10 exemption for every attribute rule), change doc accepted by the lead with it; then test implementer (05).
