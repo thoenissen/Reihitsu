@@ -89,6 +89,26 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
+    /// Determines whether a gap lies inside an attribute list in one of the gaps FMT-BREAK-068 joins: between the list's
+    /// <c>[</c> and the token behind it, between the target name and its colon, between the colon and the first attribute,
+    /// or in front of the list's <c>]</c>. A gap between two attributes or inside an attribute is none of them. The gap is
+    /// joined only when no comment, directive, or disabled text lies in it (FMT-BREAK-001)
+    /// </summary>
+    /// <param name="previousToken">The token in front of the gap</param>
+    /// <param name="token">The token behind the gap</param>
+    /// <returns><see langword="true"/> if the gap is joined; otherwise, <see langword="false"/></returns>
+    private static bool IsJoinedAttributeListGap(SyntaxToken previousToken, SyntaxToken token)
+    {
+        var isAttributeListGap = (previousToken.IsKind(SyntaxKind.OpenBracketToken) && previousToken.Parent is AttributeListSyntax)
+                                 || (token.IsKind(SyntaxKind.CloseBracketToken) && token.Parent is AttributeListSyntax)
+                                 || (token.IsKind(SyntaxKind.ColonToken) && token.Parent is AttributeTargetSpecifierSyntax)
+                                 || (previousToken.IsKind(SyntaxKind.ColonToken) && previousToken.Parent is AttributeTargetSpecifierSyntax);
+
+        return isAttributeListGap
+               && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false;
+    }
+
+    /// <summary>
     /// Determines whether a gap is one this rewriter joins (FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056,
     /// FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067). The token behind the gap belongs to the node this rewriter visits, whose
     /// parents are intact, so FMT-BREAK-022's case-label condition is read from them and, at the formatting root, from the
@@ -138,26 +158,6 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
                    JoinedGap.StatementSemicolon => LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false,
                    _ => false
                };
-    }
-
-    /// <summary>
-    /// Determines whether a gap lies inside an attribute list in one of the gaps FMT-BREAK-068 joins: between the list's
-    /// <c>[</c> and the token behind it, between the target name and its colon, between the colon and the first attribute,
-    /// or in front of the list's <c>]</c>. A gap between two attributes or inside an attribute is none of them. The gap is
-    /// joined only when no comment, directive, or disabled text lies in it (FMT-BREAK-001)
-    /// </summary>
-    /// <param name="previousToken">The token in front of the gap</param>
-    /// <param name="token">The token behind the gap</param>
-    /// <returns><see langword="true"/> if the gap is joined; otherwise, <see langword="false"/></returns>
-    private static bool IsJoinedAttributeListGap(SyntaxToken previousToken, SyntaxToken token)
-    {
-        var isAttributeListGap = (previousToken.IsKind(SyntaxKind.OpenBracketToken) && previousToken.Parent is AttributeListSyntax)
-                                 || (token.IsKind(SyntaxKind.CloseBracketToken) && token.Parent is AttributeListSyntax)
-                                 || (token.IsKind(SyntaxKind.ColonToken) && token.Parent is AttributeTargetSpecifierSyntax)
-                                 || (previousToken.IsKind(SyntaxKind.ColonToken) && previousToken.Parent is AttributeTargetSpecifierSyntax);
-
-        return isAttributeListGap
-               && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false;
     }
 
     /// <summary>
