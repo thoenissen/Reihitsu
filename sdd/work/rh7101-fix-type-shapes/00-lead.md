@@ -43,4 +43,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Skeptic 02 (c93f02cd): proceed; output questions Q1, Q2.
 - Maintainer answered batch 1: 1A, 2B.
 - Spec author 03 (bc296deb): answers recorded, change doc Accepted (lead accepts it).
-- Next: test implementer.
+- Test implementer 04 (73736058): tests written; 92 analyzer + 5 formatter tests fail as expected; formatter test project needs FindUnsupportedSyntax(target, context).
+- Next: implementer.
