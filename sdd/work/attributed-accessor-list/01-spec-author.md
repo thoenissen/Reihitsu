@@ -180,6 +180,7 @@ None yet.
 
 - Inputs and outputs of question 2: `scripts/format.sh` over `/tmp/sa/w-out/w2059.cs` (copy of `/tmp/sa/w/w2059.cs`); the *Before* block is that output verbatim (attribute class declarations omitted). `scripts/compile-fixture.sh /tmp/sa/w`: compiles.
 - `scripts/apply-fix.sh --diagnostics-only RH5530 /tmp/sa/w`: RH5530 reports the accessor attribute of all six members as written (each declaration is written over two lines), under LF and CRLF. Neither option of question 2 changes that: the rule judges the code as written.
+- The *After, A* and *After, B* blocks of question 2 are written by hand from the *Before* layouts (the `long` indexer in A as the unattributed form of the same indexer gives it; each list in B as the `short` indexer's list is laid out today); no code produces them yet.
 - `int this[[A]⏎ long a] { get; }` (no accessor attribute) formats to one line and is stable in a second run (`/tmp/sa/id/id.cs`), so the idempotency issue the issue text mentions no longer reproduces for that shape.
 
 ### Output questions
