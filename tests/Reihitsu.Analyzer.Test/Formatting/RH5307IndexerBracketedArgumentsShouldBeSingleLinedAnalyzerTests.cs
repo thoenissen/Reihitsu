@@ -262,7 +262,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
 
     /// <summary>
     /// Verifies that the code fix joins the indexer arguments and keeps an argument call that contains an attributed lambda
-    /// as written, where formatting the document would also split that call
+    /// on one line, as formatting the document does
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -270,6 +270,7 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
     [Requirement("RH5307-003")]
     [Requirement("RH5307-004")]
     [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-BREAK-027")]
     public async Task VerifyDiagnosticAndCodeFixForIndexerArgumentCallWithAttributedLambda()
     {
         const string testData = """

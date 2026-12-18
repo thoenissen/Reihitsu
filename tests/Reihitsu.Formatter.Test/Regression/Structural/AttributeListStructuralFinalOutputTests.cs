@@ -436,12 +436,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break in front of the original <c>]</c>, which does not separate two attributes, keeps the output
-    /// of the formatter as it was before the split moved; FMT-STRUCT-028 leaves the line break in front of the original
-    /// <c>]</c> outside its requirement, so this pins today's output and decides no layout
+    /// Verifies that a line break in front of the original <c>]</c>, which does not separate two attributes and stays in the
+    /// last created list, is joined there (FMT-BREAK-068)
     /// </summary>
     [TestMethod]
-    public void LineBreakInFrontOfTheClosingBracketKeepsItsOutput()
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-BREAK-068")]
+    public void LineBreakInFrontOfTheClosingBracketIsJoinedInTheLastCreatedList()
     {
         const string input = """
                              class C
@@ -454,8 +455,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                 class C
                                 {
                                     [A]
-                                    [B
-                                     ]
+                                    [B]
                                     void M()
                                     {
                                     }
@@ -511,11 +511,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that whitespace and a line break in front of the original <c>]</c> of an accessor's list, in an accessor list
-    /// laid out over several lines, keep the output of the formatter; FMT-BREAK-032 and FMT-STRUCT-028 leave the trivia in
-    /// front of the original <c>]</c> outside their requirements, so this pins today's output and decides no layout
+    /// laid out over several lines, are removed from the last created list: the whitespace by the split, the line break by the
+    /// join of FMT-BREAK-068
     /// </summary>
     [TestMethod]
-    public void AccessorTriviaInFrontOfTheClosingBracketKeepsItsOutput()
+    [Requirement("FMT-BREAK-032")]
+    [Requirement("FMT-BREAK-068")]
+    public void AccessorTriviaInFrontOfTheClosingBracketIsRemoved()
     {
         const string input = """
                              class C
@@ -537,8 +539,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                         [D]
                                         get;
                                         [E]
-                                        [F
-                                         ]
+                                        [F]
                                         set;
                                     }
                                 }
@@ -772,15 +773,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the attribute lists of a lambda keep the line layout the formatter gave them before the split moved, and that
-    /// a second pass leaves it unchanged; the later lists and the parameter list are continuation lines of the statement, one
-    /// level deeper than its line. No requirement specifies the line layout of a lambda's attribute lists, so the phase-level
-    /// check of <see cref="FormatterTestsBase.AssertRuleResult(string, string, Microsoft.CodeAnalysis.CSharp.CSharpParseOptions)"/>,
-    /// which reports the line-break phase run alone on this output, is not applied
+    /// Verifies that the attribute list of a lambda with several attributes is not split and stays on the lambda's line
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-034")]
-    public void LambdaAttributeListKeepsItsOutput()
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-BREAK-027")]
+    public void LambdaAttributeListWithSeveralAttributesIsNotSplit()
     {
         const string input = """
                              class C
@@ -791,19 +789,8 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        var f = [A]
-                                            [B]
-                                            (int x) => x;
-                                    }
-                                }
-                                """;
 
-        AssertFirstPassAndSecondPass(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -1190,13 +1177,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the attribute lists of a lambda with a line break behind the original <c>[</c> settle in one pass at the
-    /// line layout the formatter reached before the split moved, with the later lists and the parameter list as continuation lines
-    /// of the statement; no requirement specifies the line layout of a lambda's attribute lists, so the phase-level check is not
-    /// applied, as for <see cref="LambdaAttributeListKeepsItsOutput"/>
+    /// Verifies that the attribute list of a lambda with a line break behind its <c>[</c> is not split, and that the line break
+    /// is joined, so the list stays on the lambda's line in one pass
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-034")]
+    [Requirement("FMT-BREAK-068")]
+    [Requirement("FMT-BREAK-027")]
     public void LambdaAttributeListWithALineBreakBehindTheOpeningBracketSettlesInOnePass()
     {
         const string input = """
@@ -1214,14 +1200,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var f = [A]
-                                            [B]
-                                            (int x) => x;
+                                        var f = [A, B] (int x) => x;
                                     }
                                 }
                                 """;
 
-        AssertFirstPassAndSecondPass(input, expected);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -1710,12 +1694,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the <c>param:</c> lists of a lambda keep the output the formatter gave them before the merge moved; no
-    /// requirement specifies the attribute lists of a lambda, so the phase-level check is not applied, as for
-    /// <see cref="LambdaAttributeListKeepsItsOutput"/>
+    /// Verifies that the <c>param:</c> lists of a lambda are merged into one list on the lambda's line
     /// </summary>
     [TestMethod]
-    public void ParamListsOfALambdaKeepTheirOutput()
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-BREAK-027")]
+    public void ParamListsOfALambdaAreMerged()
     {
         const string input = """
                              class C
@@ -1736,7 +1720,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertFirstPassAndSecondPass(input, expected);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -1805,23 +1789,6 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
             Assert.AreEqual(index, output.LastIndexOf(part, StringComparison.Ordinal), $"'{part}' occurs more than once. {description}");
 
             position = index + part.Length;
-        }
-    }
-
-    /// <summary>
-    /// Asserts the output of one pass under LF and CRLF line endings, and that a second pass leaves it unchanged, without the
-    /// phase-level check of <see cref="FormatterTestsBase.AssertRuleResult(string, string, Microsoft.CodeAnalysis.CSharp.CSharpParseOptions)"/>
-    /// </summary>
-    /// <param name="input">The input with LF line endings</param>
-    /// <param name="expected">The expected output with LF line endings</param>
-    private void AssertFirstPassAndSecondPass(string input, string expected)
-    {
-        foreach (var endOfLine in _lineEndings)
-        {
-            var firstPass = FormatOnce(input, endOfLine);
-
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), firstPass, $"Under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(firstPass, FormatOnce(firstPass, endOfLine), $"Second pass under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

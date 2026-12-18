@@ -841,8 +841,7 @@ public class ArgumentListClosingParenthesisJoinTests : FormatterTestsBase
                                     int M([A(4)] int a, int b)
                                     {
                                         B c = new(a);
-                                        Func<int, int> f = [A(5)]
-                                            (int x) => x;
+                                        Func<int, int> f = [A(5)] (int x) => x;
 
                                         return a;
                                     }

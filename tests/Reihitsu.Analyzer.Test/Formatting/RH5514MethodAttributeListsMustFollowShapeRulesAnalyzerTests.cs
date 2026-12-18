@@ -136,6 +136,18 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     #region Tests
 
     /// <summary>
+    /// Verifies the example of SHARED-ATTR-027: no own attribute list of a lambda is reported, whatever its target, whether it
+    /// shares its line with the lambda or starts a line of its own, and however many attributes it holds
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForTheOwnAttributeListsOfALambda()
+    {
+        await Verify(LambdaOwnAttributeListSources.EveryTarget);
+    }
+
+    /// <summary>
     /// Verifies that policy violations are detected and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -258,7 +270,7 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the multi-attribute lists of a method, a local function, a lambda, an operator, a destructor, and a <c>method:</c> list are reported
+    /// Verifies that the multi-attribute lists of a method, a local function, an operator, a destructor, and a <c>method:</c> list are reported, while the list of a lambda is not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -266,6 +278,7 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     [Requirement("RH5514-003")]
     [Requirement("SHARED-ATTR-013")]
     [Requirement("SHARED-ATTR-016")]
+    [Requirement("SHARED-ATTR-027")]
     public async Task VerifyDiagnosticForMultiAttributeListsOfEveryMethodKind()
     {
         const string testData = """
@@ -279,18 +292,18 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                         {
                                         }
 
-                                        System.Action a = {|#2:[A, B]|} () => { };
+                                        System.Action a = [A, B] () => { };
                                     }
 
-                                    {|#3:[A, B]|}
+                                    {|#2:[A, B]|}
                                     public static C operator +(C a, C b) => a;
 
-                                    {|#4:[A, B]|}
+                                    {|#3:[A, B]|}
                                     ~C()
                                     {
                                     }
 
-                                    {|#5:[method: A, B]|}
+                                    {|#4:[method: A, B]|}
                                     void N()
                                     {
                                     }
@@ -304,7 +317,7 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                 """;
 
         await Verify(testData,
-                     Diagnostics(RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 6));
+                     Diagnostics(RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 5));
     }
 
     /// <summary>
@@ -1002,8 +1015,8 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the list of a lambda is split behind the whitespace at the start of its line, and the lambda stays
-    /// behind the last new list, under LF and CRLF line endings
+    /// Verifies that the list of a local function behind another statement on its line is split behind the whitespace at the
+    /// start of its line, and the local function stays behind the last new list, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1012,14 +1025,14 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     [Requirement("SHARED-ATTR-017")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task SplitFixStartsTheFurtherListOfALambdaBehindTheWhitespaceOfItsLine(string endOfLine)
+    public async Task SplitFixStartsTheFurtherListOfALocalFunctionBehindTheWhitespaceOfItsLine(string endOfLine)
     {
         const string testData = """
                                 class C
                                 {
                                     void M()
                                     {
-                                        System.Action a = {|RH5514:[A, B]|} () => { };
+                                        int i = 0; {|RH5514:[A, B]|} void L() { }
                                     }
                                 }
                                 """;
@@ -1028,8 +1041,8 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                  {
                                      void M()
                                      {
-                                         System.Action a = [A]
-                                         [B] () => { };
+                                         int i = 0; [A]
+                                         [B] void L() { }
                                      }
                                  }
                                  """;
@@ -1280,16 +1293,16 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the spec example: a list of a lambda in a field initializer, on the line of the <c>{</c> of the class that
-    /// holds the field, is reported, and no code fix is offered
+    /// Verifies the spec example: a list of a local function in the block of a lambda in a field initializer, on the line of
+    /// the <c>{</c> of the class that holds the field, is reported, and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-022")]
-    public async Task SplitFixIsWithheldForALambdaInAFieldInitializerOnTheLineOfTheBraceOfTheClass()
+    public async Task SplitFixIsWithheldForALocalFunctionInALambdaInAFieldInitializerOnTheLineOfTheBraceOfTheClass()
     {
         const string testData = """
-                                class C2 { System.Func<int> f = {|RH5514:[A, B]|} () => 1; }
+                                class C2 { System.Func<int> f = () => { {|RH5514:[A, B]|} int L() => 1; return L(); }; }
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData + AttributeDeclarations);
@@ -1359,18 +1372,18 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the spec example: a list of a lambda in a statement, on the line of the <c>{</c> of the block that holds the
-    /// statement, is reported, and no code fix is offered
+    /// Verifies the spec example: a list of a local function in the block of a lambda in a statement, on the line of the
+    /// <c>{</c> of the block that holds the statement, is reported, and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-022")]
-    public async Task SplitFixIsWithheldForALambdaInAStatementOnTheLineOfTheBraceOfTheBlock()
+    public async Task SplitFixIsWithheldForALocalFunctionInALambdaOnTheLineOfTheBraceOfTheBlock()
     {
         const string testData = """
                                 class D
                                 {
-                                    void O() { System.Func<int> f = {|RH5514:[A, B]|} () => 1; }
+                                    void O() { System.Func<int> f = () => { {|RH5514:[A, B]|} int L() => 1; return L(); }; }
                                 }
                                 """;
 
@@ -1400,8 +1413,8 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the spec example: a list of a lambda in a statement of a block whose <c>{</c> stands on a line above the list
-    /// is split, and the further list starts a new line, under LF and CRLF line endings
+    /// Verifies the spec example: a list of a local function in a block whose <c>{</c> stands on a line above the list is split,
+    /// and the further list starts a new line, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1410,14 +1423,14 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     [Requirement("SHARED-ATTR-017")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task SplitFixIsOfferedForALambdaInAStatementBelowTheLineOfTheBraceOfTheBlock(string endOfLine)
+    public async Task SplitFixIsOfferedForALocalFunctionBelowTheLineOfTheBraceOfTheBlock(string endOfLine)
     {
         const string testData = """
                                 class C
                                 {
                                     void M()
                                     {
-                                        System.Func<int> f = {|RH5514:[A, B]|} () => 1;
+                                        {|RH5514:[A, B]|} int L() => 1;
                                     }
                                 }
                                 """;
@@ -1426,8 +1439,8 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                  {
                                      void M()
                                      {
-                                         System.Func<int> f = [A]
-                                         [B] () => 1;
+                                         [A]
+                                         [B] int L() => 1;
                                      }
                                  }
                                  """;

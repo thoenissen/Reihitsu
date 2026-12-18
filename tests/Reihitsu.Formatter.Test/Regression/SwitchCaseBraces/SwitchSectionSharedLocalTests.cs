@@ -1063,8 +1063,7 @@ public class SwitchSectionSharedLocalTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a name in the attribute list of a lambda whose parameter has the same name is a use of the
-    /// shared local, so no section of the switch is braced. The layout of a lambda's attribute list is not
-    /// specified, so only the sections are asserted
+    /// shared local, so no section of the switch is braced. Only the sections are asserted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SWITCH-014")]

@@ -3420,6 +3420,60 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the example of the change doc: the fix that converts a method whose expression holds an attributed lambda
+    /// keeps the lambda's own attribute list on the lambda's line, as formatting the document does, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3202-002")]
+    [Requirement("FMT-BREAK-027")]
+    public async Task FixKeepsTheAttributeListOfALambdaInTheExpressionOnTheLambdasLine(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    int M() {|RH3202:=> N([A] (int x) => x)|};
+
+                                    int N(Func<int, int> f)
+                                    {
+                                        return 0;
+                                    }
+                                }
+
+                                sealed class A : Attribute
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int M()
+                                     {
+                                         return N([A] (int x) => x);
+                                     }
+
+                                     int N(Func<int, int> f)
+                                     {
+                                         return 0;
+                                     }
+                                 }
+
+                                 sealed class A : Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

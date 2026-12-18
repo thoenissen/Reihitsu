@@ -52,5 +52,75 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
                               Diagnostics(RH5513MethodAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter keeps the own attribute lists of lambdas on the lambdas' lines and the rule leaves them
+    /// unreported, so formatter and rule agree
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyFormatterKeepsTheListsOfLambdasOnTheirLinesAndTheRuleIsClean()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> a = [A] (int x) => x;
+                                        Func<int, int> m = [method: A] static (int x) => x;
+                                        Func<int, int> r = [return: A] (int x) => x;
+                                    }
+                                }
+
+                                sealed class A : Attribute;
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter moves a lambda written below its own attribute list onto the list's line and the rule,
+    /// which does not report that list, stays clean before and after formatting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyFormatterJoinsALambdaBelowItsListAndTheRuleIsClean()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> a = [A]
+                                            (int x) => x;
+                                    }
+                                }
+
+                                sealed class A : Attribute;
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> a = [A] (int x) => x;
+                                     }
+                                 }
+
+                                 sealed class A : Attribute;
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
+    }
+
     #endregion // Tests
 }

@@ -78,10 +78,12 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an indexer list is still collapsed when a lambda attribute list only opens its own line afterwards
+    /// Verifies that an indexer list is collapsed in a single pass around a lambda whose attribute list stays on its line
     /// </summary>
     [TestMethod]
-    public void IndexerLambdaAttributeOpeningLineKeepsCollapsedList()
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-BREAK-014")]
+    public void IndexerLambdaAttributeOnItsLineKeepsCollapsedList()
     {
         // Arrange
         const string input = """
@@ -89,7 +91,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     var v = this[[A] x => x,
+                                     var v = this[[A] (x) => x,
                                                   1];
                                  }
                              }
@@ -99,8 +101,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var v = this[[A]
-                                                     x => x, 1];
+                                        var v = this[[A] (x) => x, 1];
                                     }
                                 }
                                 """;
@@ -110,9 +111,11 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an indexer list still collapses when an argument call nested in it is split in the same pass because of a lambda attribute list
+    /// Verifies that an indexer list collapses in a single pass around an argument call that holds an attributed lambda, which stays on one line
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-BREAK-014")]
     public void IndexerArgumentCallWithAttributedLambdaCollapsesIndexerInOnePass()
     {
         // Arrange
@@ -121,7 +124,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     var v = this[N([A] x => x, 1),
+                                     var v = this[N([A] (x) => x, 1),
                                                   2];
                                  }
                              }
@@ -131,9 +134,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var v = this[N([A]
-                                                       x => x,
-                                                       1), 2];
+                                        var v = this[N([A] (x) => x, 1), 2];
                                     }
                                 }
                                 """;
@@ -143,9 +144,10 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the closing bracket of an indexer list joins its last argument when that argument is split in the same pass because of a lambda attribute list
+    /// Verifies that the closing bracket of an indexer list joins its last argument, an argument call that holds an attributed lambda, in a single pass
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-027")]
     public void IndexerArgumentCallWithAttributedLambdaJoinsClosingBracketInOnePass()
     {
         // Arrange
@@ -154,7 +156,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     var v = this[N([A] x => x, 1)
+                                     var v = this[N([A] (x) => x, 1)
                                                  ];
                                  }
                              }
@@ -164,9 +166,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var v = this[N([A]
-                                                       x => x,
-                                                       1)];
+                                        var v = this[N([A] (x) => x, 1)];
                                     }
                                 }
                                 """;
@@ -176,9 +176,10 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the first argument of an indexer list joins its opening bracket when that argument is split in the same pass because of a lambda attribute list
+    /// Verifies that the first argument of an indexer list, an argument call that holds an attributed lambda, joins its opening bracket in a single pass
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-027")]
     public void IndexerArgumentCallWithAttributedLambdaJoinsOpeningBracketInOnePass()
     {
         // Arrange
@@ -188,7 +189,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                                  void M()
                                  {
                                      var v = this[
-                                         N([A] x => x, 1)];
+                                         N([A] (x) => x, 1)];
                                  }
                              }
                              """;
@@ -197,9 +198,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var v = this[N([A]
-                                                       x => x,
-                                                       1)];
+                                        var v = this[N([A] (x) => x, 1)];
                                     }
                                 }
                                 """;
@@ -209,9 +208,11 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an implicit element access in an object initializer collapses when an argument call nested in it is split in the same pass because of a lambda attribute list
+    /// Verifies that an implicit element access in an object initializer collapses in a single pass around an argument call that holds an attributed lambda
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-BREAK-014")]
     public void ImplicitElementAccessArgumentCallWithAttributedLambdaCollapsesInOnePass()
     {
         // Arrange
@@ -222,7 +223,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                                  {
                                      var d = new D
                                      {
-                                         [N([A] x => x, 1),
+                                         [N([A] (x) => x, 1),
                                           2] = 3
                                      };
                                  }
@@ -235,9 +236,7 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                                     {
                                         var d = new D
                                                 {
-                                                    [N([A]
-                                                       x => x,
-                                                       1), 2] = 3
+                                                    [N([A] (x) => x, 1), 2] = 3
                                                 };
                                     }
                                 }
@@ -445,10 +444,12 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an argument list is split in a single pass when a lambda attribute list moves onto its own line
+    /// Verifies that an argument list around a lambda whose attribute list stays on its line stays on one line
     /// </summary>
     [TestMethod]
-    public void ArgumentLambdaAttributeSplitsArgumentsInOnePass()
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-BREAK-013")]
+    public void ArgumentLambdaAttributeKeepsArgumentsOnOneLine()
     {
         // Arrange
         const string input = """
@@ -456,31 +457,22 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     N([A] x => x, 1);
+                                     N([A] (x) => x, 1);
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        N([A]
-                                          x => x,
-                                          1);
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that an argument list is split in a single pass when a lambda's merged attribute list is split into one list per line
+    /// Verifies that a lambda's attribute list with several attributes is not split, so the argument list around it stays on one line
     /// </summary>
     [TestMethod]
-    public void ArgumentLambdaMergedAttributeListSplitsArgumentsInOnePass()
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-BREAK-027")]
+    public void ArgumentLambdaAttributeListWithSeveralAttributesKeepsArgumentsOnOneLine()
     {
         // Arrange
         const string input = """
@@ -488,32 +480,22 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     N([A, B] x => x, 1);
+                                     N([A, B] (x) => x, 1);
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        N([A]
-                                          [B]
-                                          x => x,
-                                          1);
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a minimal-API style call with an attributed lambda settles in a single pass
+    /// Verifies that a minimal-API style call with an attributed lambda stays on one line
     /// </summary>
     [TestMethod]
-    public void MinimalApiAttributedLambdaSettlesInOnePass()
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-BREAK-013")]
+    public void MinimalApiAttributedLambdaStaysOnOneLine()
     {
         // Arrange
         const string input = """
@@ -525,20 +507,9 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        app.MapGet("/",
-                                                   [Authorize]
-                                                   () => "x");
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -563,9 +534,10 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a single attributed lambda argument keeps its list unsplit, because there is no separator to break
+    /// Verifies that a single attributed lambda argument stays on the line of its call
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-027")]
     public void SingleArgumentLambdaAttributeKeepsSingleArgumentLayout()
     {
         // Arrange
@@ -574,53 +546,35 @@ public class ListElementAttributeLayoutSinglePassTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     N([A] x => x);
+                                     N([A] (x) => x);
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        N([A]
-                                          x => x);
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a parameter list is split in a single pass when a lambda default value's attribute list moves onto its own line
+    /// Verifies that a parameter list whose default value is an attributed lambda stays on one line
     /// </summary>
     [TestMethod]
-    public void ParameterDefaultLambdaAttributeSplitsParametersInOnePass()
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-BREAK-013")]
+    public void ParameterDefaultLambdaAttributeKeepsParametersOnOneLine()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 void M(Func<int, int> f = [A] x => x, int y = 0)
+                                 void M(Func<int, int> f = [A] (x) => x, int y = 0)
                                  {
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(Func<int, int> f = [A]
-                                           x => x,
-                                           int y = 0)
-                                    {
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
