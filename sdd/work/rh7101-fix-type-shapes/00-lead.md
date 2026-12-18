@@ -28,6 +28,9 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Mechanism stated at the formatter contract (FMT-PIPE-039, reduced input for a split field target) instead of left open | Accept | Left open, FMT-UNSUP-002/-007 and SHARED-FIX-010 contradict the RH7101 change | Internal: which component carries the decision | 0b646f2a |
+| 2 | spec author | Rare shape: refused shape in a member on the declaration's own line (`private int _p = 1 + /* c */ 2; private int _x, _y;`) | Fix withheld (recommended option) | Rare shape, no corpus hit, no damage; listed in PR Review notes | Rare shape: the lead's (maintainer.md) | 0b646f2a |
+| 3 | spec author | Rare shape: refused comment in the type header (`class /* c */ C`) | Fix withheld (recommended option) | Rare shape, no corpus hit, no damage; listed in PR Review notes | Rare shape: the lead's (maintainer.md) | 0b646f2a |
 
 ## Follow-up candidates
 
@@ -35,5 +38,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## State
 
-- Last step: claim, prepare, intake check, lane claimed.
-- Next: spawn the spec author.
+- Last step: spec author handover 01 (change doc written, 0b646f2a), lane check confirmed, pushed.
+- Next: skeptic (running); then the output-question batch with change doc items 1-6 before the test implementer.
