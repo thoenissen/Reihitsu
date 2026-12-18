@@ -38,6 +38,9 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 9 | Skeptic 03 | `documentation/rules/RH5531.md` *How to fix it* contradicts the rule under 1A | Spec author rewords the page; overrides decision 6 for this page only (RH5530.md stays) | Page must state the rule as answered | Follows answer 1A; listed in PR | c0b1a2c |
 | 10 | Skeptic 03 | Directives (`#if/#else/#endif` with disabled text, `#pragma`), `/* */` and `/** */` comments in the `}`→`=` gap; raw-string initializer (content lines move under the opening quotes as without the attribute) | Answered pattern of 1A, recorded beside decision 2 | 1A's reason gives one output; rare shapes | Answered pattern; listed in PR Review notes | c0b1a2c |
 | 11 | Skeptic 03 | Analyzer and formatter read one decision through the shared Core helper | Keep one statement for both (as the spec diff does) | No second statement of the rule | Internal | a439a0b |
+| 12 | Auditor 09 #1 | A line break inside an accessor attribute's argument that the phase joins (FMT-BREAK-019/-061 chain join, e.g. `int P1 { [A(int.` / `MaxValue)] get; set; }`): HEAD keeps the list on the line, main lays it out; spec and change doc wrongly say breaks inside the list count | Answered pattern of 2A: only a line break the phase keeps inside the list counts. Repair round 1: spec author rewords the FMT-BREAK-024 bullet and the change doc (*What stays*, 2A paragraph) and adds the case to *Visible output changes*; test implementer adds tests (chain-joined property and indexer, plus one case joined before the layout). No code change asked | 2A's reason (the same declaration written without the wrap keeps its list on its line) gives one output; rare shape, no corpus hit, no damage. The RH5530 fix judging code as written (SHARED-ATTR-006) and converging by moving `get` down is the same as for the other 2A joins and stays | Answered pattern of 2A; listed in PR Review notes | pending |
+| 13 | Auditor 09 #2 | Stale summary of `AttributeTargetFormattingRewriter.StandsInOneLineProperty` | Cleaner updates it in repair round 1 | FC-031 | Comment only | pending |
+| 14 | Auditor 09 hint | Rewriter modes encoded as nullness of `_accessorListLayout` | No change; not a finding | Readability hint only; both modes tested | Internal | — |
 
 ## Follow-up candidates
 
@@ -54,6 +57,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: implementer 06 (1a8102d): 48 added / 18 removed code lines, no new type → escalation 9 not reached. FC-046 note: one more tree walk (auditor).
 - Done: cleaner 07 (a00ad4e, clean).
 - Done: spec checker 08 (10f3f9c, consistent). main not ahead; Release build green.
-- Now: auditor.
+- Done: auditor 09 on d5d0dfd (base 42be213): #1552 pass; #2059 finding #1 (high, same requirement); whole run #2 (low, comment).
+- Now: repair round 1 (1 of 3): spec author → test implementer → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
