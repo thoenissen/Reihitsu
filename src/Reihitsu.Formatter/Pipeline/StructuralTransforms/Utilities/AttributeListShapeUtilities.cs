@@ -74,7 +74,7 @@ internal static class AttributeListShapeUtilities
 
     /// <summary>
     /// Determines whether an attribute list has the merged-list shape of a parameter or type parameter, whatever its owner:
-    /// a list on a parameter or type parameter, and a <c>param:</c> or <c>typevar:</c> list on any owner
+    /// a list on a parameter, a type parameter, or a lambda itself, and a <c>param:</c> or <c>typevar:</c> list on any owner
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns>

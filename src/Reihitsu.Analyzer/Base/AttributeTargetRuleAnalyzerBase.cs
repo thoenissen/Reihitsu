@@ -1,6 +1,7 @@
 ﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Base;
 
@@ -37,14 +38,16 @@ public abstract class AttributeTargetRuleAnalyzerBase : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Determines whether the attribute list is in scope for this analyzer
+    /// Determines whether the attribute list is in scope for this analyzer: it resolves to the rule's target and is none of
+    /// a lambda's own lists, which no attribute-target rule checks, whatever their target (SHARED-ATTR-027)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <param name="target">Resolved layout target (see <see cref="Reihitsu.Core.AttributeTargetUtilities.TryResolveLayoutTarget"/>)</param>
     /// <returns><see langword="true"/> when the attribute list should be analyzed</returns>
     protected virtual bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
     {
-        return target == _target;
+        return target == _target
+               && AttributeTargetUtilities.IsLambdaAttributeList(attributeList) == false;
     }
 
     #endregion // Methods

@@ -51,6 +51,20 @@ public static class AttributeTargetUtilities
     }
 
     /// <summary>
+    /// Determines whether an attribute list belongs to a lambda itself, in front of its parameter list: an attribute list
+    /// whose parent is the lambda expression, whatever its specifier. Such a list is part of an expression, not of a
+    /// declaration: the formatter keeps it on the lambda's line and merges its lists of one target (FMT-BREAK-027,
+    /// FMT-STRUCT-029), and no attribute-target rule checks it (SHARED-ATTR-027). The lists of the lambda's parameters
+    /// and of a local function inside it have another parent and are not such lists
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <returns><see langword="true"/> if the list is one of a lambda's own attribute lists; otherwise, <see langword="false"/></returns>
+    public static bool IsLambdaAttributeList(AttributeListSyntax attributeList)
+    {
+        return attributeList.Parent is LambdaExpressionSyntax;
+    }
+
+    /// <summary>
     /// Gets attribute lists attached to an owner node
     /// </summary>
     /// <param name="owner">Owner node</param>
