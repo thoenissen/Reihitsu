@@ -42,4 +42,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Last step: spec author handover 01 (change doc written, 0b646f2a), lane check confirmed, pushed.
 - Skeptic 02 (c93f02cd): proceed; output questions Q1, Q2.
 - Maintainer answered batch 1: 1A, 2B.
-- Next: spec author (fresh) records answers in the change doc Decisions and sets Status: Accepted; then test implementer.
+- Spec author 03 (bc296deb): answers recorded, change doc Accepted (lead accepts it).
+- Next: test implementer.
