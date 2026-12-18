@@ -13,7 +13,8 @@ A property or an indexer whose accessor list has an attribute on an accessor kee
 
 - **The initializer does not count.** Everything behind the accessor list's closing brace — a property's initializer, from its `=` through its value, and the `;` — is outside the declaration judged, however many lines it spans and whatever makes it span them: a value laid out or written over several lines, a verbatim or raw string literal, or a comment or directive between the list's closing brace and the `=`. The list stays on the declaration's line, and the initializer is laid out as it is without the attribute. Before this change, an initializer over several lines laid the list out over several lines.
 - **A line break the phase joins does not count.** The declaration is judged on the lines the line-break phase gives it, not as written. A declaration the phase joins onto one line keeps the list on that line, whichever requirement joins the line break. Before this change, that held only for a join the phase made before it decided the list's layout — a modifier, the type and the name (FMT-BREAK-056), `this` and `[` (FMT-BREAK-011), two parameters (FMT-BREAK-058). A line break the phase joined after that decision left the list laid out over several lines on a joined declaration: a line break behind a parameter's attribute list (FMT-BREAK-027; `int this[[A]⏎long a] { [B] get; }`, also in several parameters and with a comment behind the list), and a line break in a member access inside a parameter's default value or inside a parameter attribute's argument (FMT-BREAK-019, FMT-BREAK-061; `int this[int a = int.⏎MaxValue]`, `int this[long a = long⏎.MaxValue]`, `int this[[A(int.⏎MaxValue)] short a]`). Every such declaration now keeps the list on its joined line.
-- **What stays.** A line break the phase keeps in the declaration, such as one behind a comment, keeps the list laid out over several lines, and so do a line break directly in front of the list's opening brace and one inside the list, which the phase does not join for an attributed list.
+  The same holds for a line break inside the list that the phase joins. Before this change, a line break in a member access inside an accessor attribute's argument (FMT-BREAK-019, FMT-BREAK-061; `int P { [A(int.⏎MaxValue)] get; set; }`) left the list laid out over several lines; it now keeps the list on the line. A line break inside the list the phase joined before it decided the list's layout — behind an accessor's modifier (FMT-BREAK-041; `private⏎set;`) or inside an argument such as `typeof(System.⏎String)` — already kept it there.
+- **What stays.** A line break the phase keeps, in the declaration in front of the list or inside the list, keeps the list laid out over several lines: one behind a comment; a wrap another requirement lays out over several lines, such as a binary operator's in an accessor attribute's argument (`[A(1⏎+ 2)]`, FMT-BREAK-017); and a line break the phase does not join for an attributed list — one directly in front of the list's opening brace, and one between the list's braces, its accessors, and their attribute lists (`{ [A]⏎get; set; }`).
 
 The rules that check accessor attribute lists follow the first point: a placement rule (SHARED-ATTR-006) and a list-shape rule (SHARED-ATTR-014) judge the declaration without its initializer. The analyzers judge the code as written, so the second point changes no diagnostic. The attribute lists of an accessor whose list stays on the declaration's line keep the merged shape, also with an initializer over several lines (FMT-BREAK-032).
 
@@ -422,6 +423,112 @@ abstract class C
 
 The indexers whose line break the phase joins only after it decides the list's layout change: behind a parameter's attribute list (`long`, `ulong` and `char`, `byte`, whose comment behind the list stays behind it) and in a member access (`uint`, `sbyte`, `ushort`). `P`, `int`, and `string`, whose line break is joined before that decision, already keep the list on the line; the `short` indexer, which a comment keeps over two lines, keeps today's output.
 
+### Formatter — a line break the phase joins inside the list
+
+The *after* of this subsection is the output of the code at 6713546, produced with `scripts/format.sh`.
+
+Input:
+
+```csharp
+abstract class C
+{
+    int P { [A(int.
+        MaxValue)] get; set; }
+
+    int Q { [A] get; [A(int
+        .MaxValue)] set; } = 1;
+
+    public abstract int this[int a] { [A(int.
+        MaxValue)] get; }
+
+    int R { [A(typeof(System.
+        String))] get; set; }
+
+    int S { [A]
+        get; set; }
+
+    int T { [A(1
+        + 2)] get; set; }
+}
+```
+
+Before:
+
+```csharp
+abstract class C
+{
+    int P
+    {
+        [A(int.MaxValue)]
+        get;
+        set;
+    }
+
+    int Q
+    {
+        [A]
+        get;
+        [A(int.MaxValue)]
+        set;
+    } = 1;
+
+    public abstract int this[int a]
+    {
+        [A(int.MaxValue)]
+        get;
+    }
+
+    int R { [A(typeof(System.String))] get; set; }
+
+    int S
+    {
+        [A]
+        get;
+        set;
+    }
+
+    int T
+    {
+        [A(1
+           + 2)]
+        get;
+        set;
+    }
+}
+```
+
+After:
+
+```csharp
+abstract class C
+{
+    int P { [A(int.MaxValue)] get; set; }
+
+    int Q { [A] get; [A(int.MaxValue)] set; } = 1;
+
+    public abstract int this[int a] { [A(int.MaxValue)] get; }
+
+    int R { [A(typeof(System.String))] get; set; }
+
+    int S
+    {
+        [A]
+        get;
+        set;
+    }
+
+    int T
+    {
+        [A(1
+           + 2)]
+        get;
+        set;
+    }
+}
+```
+
+The members whose line break in a member access inside an accessor attribute's argument the phase joins change: `P`, `Q` (on the second accessor, with an initializer), and the indexer. `R`, whose line break is joined before the list's layout is decided, already keeps the list on the line. `S`, whose line break between the attribute list and its accessor the phase keeps, and `T`, whose binary operator's wrap the phase keeps, keep today's output.
+
 ### Analyzer diagnostics
 
 Code written as the formatter's new output of the first two inputs is no longer reported where today it is. Today RH5530 reports the accessor attribute of each member of the second input written as its *After* (`R`, `G`, `K`, `H`, `D`); after the change it reports none of them, as for `V` below. The rules judge the code as written, so the input of the declarations the phase joins changes no diagnostic: RH5530 reports the accessor attribute of every member written over two lines, before and after.
@@ -569,7 +676,7 @@ The maintainer answered that an initializer over several lines never counts for 
 
 ### A declaration is judged on the lines the formatter gives it (maintainer)
 
-The maintainer answered that every declaration the line-break phase joins onto one line keeps its attributed accessor list on that line, and that a wrap a comment keeps stays laid out. The answer covers every requirement that joins a line break in front of the list, also one the phase applies after it has laid out the accessor list: a line break behind a parameter's attribute list (FMT-BREAK-027), in one parameter or in several, and with a comment behind the list's closing brace; and a line break in a member access inside a parameter's default value or inside a parameter attribute's argument (FMT-BREAK-019, FMT-BREAK-061). The lead recorded these as answered patterns of this answer. A line break directly in front of the list's opening brace and one inside the list stay as they count today: the phase joins neither for an attributed list, so the list written over several lines stays laid out.
+The maintainer answered that every declaration the line-break phase joins onto one line keeps its attributed accessor list on that line, and that a wrap a comment keeps stays laid out. The answer covers every requirement that joins a line break in front of the list, also one the phase applies after it has laid out the accessor list: a line break behind a parameter's attribute list (FMT-BREAK-027), in one parameter or in several, and with a comment behind the list's closing brace; and a line break in a member access inside a parameter's default value or inside a parameter attribute's argument (FMT-BREAK-019, FMT-BREAK-061). The lead recorded these as answered patterns of this answer. So is a line break inside the list that the phase joins, such as one in a member access inside an accessor attribute's argument (FMT-BREAK-019, FMT-BREAK-061; `int P { [A(int.⏎MaxValue)] get; set; }`): only a line break the phase keeps counts, wherever it stands from the declaration's first token judged through the list's closing brace, because the same declaration written without the joined line break keeps its list on its line. A line break the phase keeps inside the list stays as it counts today — a wrap another requirement keeps, such as `[A(1⏎+ 2)]`, and a line break the phase does not join for an attributed list: one directly in front of the list's opening brace, and one between the list's braces, its accessors, and their attribute lists. The list then stays laid out. Analyzers judge the code as written (SHARED-ATTR-006), so RH5530 still reports the accessor attribute of `int P { [A(int.⏎MaxValue)] get; set; }`, as it reports that of a declaration whose head the phase joins.
 
 ### FMT-BREAK-024 keeps both sentences
 
