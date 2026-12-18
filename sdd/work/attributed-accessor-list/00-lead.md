@@ -28,6 +28,11 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Questions 1 and 2 of 01-spec-author.md hold no corpus hit: decide as rare shapes, or ask? | Ask both as the first batch | The maintainer triaged both issues as one open question for them to decide (triage comment on #2059), so the case passes the follow-up filter's "maintainer asked for it" and is not a rare shape under maintainer.md | Nothing decided; the maintainer decides the visible output | — |
+| 2 | Spec author 02 | Comment-kept break in front of `=` (`int V { [A] get; set; } // v` then `= 1;`) | List stays on the declaration's line | Follows answer 1A's reason (nothing after the list counts); rare shape, no corpus hit | Answered pattern of 1A; rare shape decided by the lead, listed in PR Review notes | a439a0b |
+| 3 | Spec author 02 | RH5527, RH5528 and every rule using SHARED-ATTR-006/-014 change with RH5530/RH5531 | Change together | Answer 1A: the rules must not ask for a layout the formatter decided against; one shared requirement; rare shape | Answered pattern of 1A; rare shape, listed in PR Review notes | a439a0b |
+| 4 | Spec author 02 | RH5531 newly reports the second list of `[A] [B]` on such a property (merge, as the formatter does) | Report it | Follows 1A (`[A, B]` stays merged; analyzer follows formatter); rare shape | Answered pattern of 1A; rare shape, listed in PR Review notes | a439a0b |
+| 5 | Spec author 02 | RH5111 fix result changes because it formats the whole property | Accept | Fix result follows the formatter output 1A decided; rare shape | Answered pattern of 1A; rare shape, listed in PR Review notes | a439a0b |
+| 6 | Spec author 02 | New conditions inside FMT-BREAK-024 vs new ID; rule pages RH5527/28/30/31 unchanged | As recommended | Keeps test tags; pages stay true | Internal | a439a0b |
 
 ## Follow-up candidates
 
@@ -37,5 +42,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 - Done: spec author 01 (shape question for both issues).
 - Done: first batch answered (1A, 2A).
-- Now: spec author writes change doc + spec diff.
+- Done: spec author 02 (change doc `sdd/changes/2026-12/attributed-accessor-list.md`, Draft; spec diff). Decisions 2-5 taken as answered pattern / rare shapes.
+- Now: skeptic on the spec diff.
+- Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
