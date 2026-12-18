@@ -2407,7 +2407,7 @@ A code fix that formats its result through the formatter MUST NOT be offered whe
 The fix MUST learn this when it registers, before it offers an action, by asking `ReihitsuFormatter.FindUnsupportedSyntax` (FMT-UNSUP-007) about exactly the node the formatter would receive from it:
 
 - a fix that formats a node of the document with `FormatNodeInDocumentAsync` or `FormatNode` — that node;
-- a fix that formats its target in a context with `FormatNodeInDocumentWithContextAsync` — the context (FMT-UNSUP-002), and, where the field split splits the target (FMT-PIPE-029), the target and the context, which the fix passes to the query together (FMT-UNSUP-007), because for such a target that entry point gives the phases the context without the members FMT-PIPE-039 leaves out;
+- a fix that formats its target in a context with `FormatNodeInDocumentWithContextAsync` — the context (FMT-UNSUP-002), or, where the field split splits the target (FMT-PIPE-029), the target and the context instead, which the fix passes to the query together (FMT-UNSUP-007), because for such a target that entry point gives the phases the context without the members FMT-PIPE-039 leaves out;
 - a fix that builds a node and then formats it — the node it builds, as it would be formatted, not the code it replaces.
 
 A fix that formats only through `OrganizeUsingDirectivesInDocumentAsync` (FMT-PIPE-030) or `FormatDocumentationElementInDocumentAsync` (FMT-PIPE-032) asks nothing: those entry points refuse no input (FMT-UNSUP-002).

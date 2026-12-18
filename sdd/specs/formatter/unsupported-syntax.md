@@ -2745,7 +2745,7 @@ Why: Some shapes are cheaper to recognize where a phase meets them than ahead of
 
 Given a target and a context, `FindUnsupportedSyntax` MUST return the `UnsupportedSyntax` that `FormatNodeInDocumentWithContextAsync` reports for that target in that context, or null when that entry point does not refuse them: it answers for the input that entry point gives the phases (FMT-UNSUP-002), which, for a target the field split splits, is the context without the members FMT-PIPE-039 leaves out. Its location is a span in the caller's syntax tree (FMT-UNSUP-001).
 
-This requirement decides the inputs the formatting code fixes pass (`sdd/policy.md`, *Supported inputs*): the node or the context a fix formats, or, where the field split splits the fix's target, the target and the context, which SHARED-FIX-010 states.
+This requirement decides the inputs the formatting code fixes pass (`sdd/policy.md`, *Supported inputs*): a node alone, or a target and a context. Which of the two forms a fix asks is stated once, in SHARED-FIX-010.
 
 Why: A code fix has to know when it registers whether the formatter will refuse its formatting, because an action that changes nothing or leaves its edit unformatted is no fix (SHARED-FIX-010). Code fixes reach the formatter only through `ReihitsuFormatter` (FMT-PIPE-009), so the answer is one of its entry points. One predicate for the precheck and the query means one statement of every unsupported shape; a copy in the code fixes could drift apart from it. Formatting the node at registration to read the outcome would format a whole type for each RH7101 diagnostic shown in the light bulb.
 
