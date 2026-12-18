@@ -63,4 +63,6 @@
 - 07 test implementer: rows 12–13 done, 5cf1dbe; Debug class passes. Release build fails on RH7103 in `ContinuationJoinRewriter.cs:152` (implementer's 1964958) — cleaner's job.
 - 08 cleaner: clean, f54bcc5 (RH7103 member order fixed; Release 0 warnings).
 - 09 spec checker: 1 finding (RH5513/RH5514 rule pages carry an exception note; drop the sentences, dropping "lambdas" from the owner list suffices). Repair round 1 (same requirement): spec author (10). Cleaner skipped for this round: Markdown only. Then spec checker (11), auditor.
+- 10 spec author: finding 1 repaired, b9204d0.
+- Next: spec checker (11).
 - (done) spec author fresh (04) for the amendment (answers 1A/2A recorded as maintainer answers, row 9 revert of Q4, row 10 exemption for every attribute rule), change doc accepted by the lead with it; then test implementer (05).
