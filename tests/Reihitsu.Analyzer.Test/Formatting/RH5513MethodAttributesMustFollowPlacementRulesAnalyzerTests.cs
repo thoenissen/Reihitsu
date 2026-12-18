@@ -20,6 +20,51 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     #region Tests
 
     /// <summary>
+    /// Verifies the example of SHARED-ATTR-027: no own attribute list of a lambda is reported, whatever its target, whether it
+    /// shares its line with the lambda or starts a line of its own, and however many attributes it holds
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForTheOwnAttributeListsOfALambda()
+    {
+        await Verify(LambdaOwnAttributeListSources.EveryTarget);
+    }
+
+    /// <summary>
+    /// Verifies the second example of SHARED-ATTR-027: the exemption is decided by the list's parent, so the list of a local
+    /// function and the lists of a lambda's parameter stay checked
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyDiagnosticForTheListOfALocalFunctionBesideALambda()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH5513:[A]|} int L() => 1;
+                                        Func<int, int> f = ([A] [B] int x) => x;
+                                    }
+                                }
+
+                                sealed class A : Attribute
+                                {
+                                }
+
+                                sealed class B : Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that policy violations are detected and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -286,43 +331,35 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that an attribute list of a lambda is checked
+    /// Verifies that an attribute list of a lambda is not reported, whether it shares its line with the lambda or starts a line
+    /// of its own, so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5513-001")]
-    [Requirement("SHARED-ATTR-001")]
-    public async Task VerifyDiagnosticAndCodeFixForLambda()
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForLambda()
     {
         const string testData = """
                                 internal class Example
                                 {
                                     internal void M()
                                     {
-                                        System.Func<int> f = {|#0:[First]|} () => 1;
+                                        System.Func<int> f = [First] () => 1;
+                                        System.Func<int> g = [First]
+                                            () => 1;
+                                        System.Func<int> h = [method: First] static () => 1;
                                     }
                                 }
                                 sealed class FirstAttribute : System.Attribute
                                 {
                                 }
+                                sealed class SecondAttribute : System.Attribute
+                                {
+                                }
                                 """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     internal void M()
-                                     {
-                                         System.Func<int> f = [First]
-                                         () => 1;
-                                     }
-                                 }
-                                 sealed class FirstAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5513MethodAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>
@@ -1040,13 +1077,14 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies an attribute list of a lambda inside an interpolation of a non-verbatim interpolated string, also behind a verbatim one, is not
-    /// reported when the code is compiled with C# 10, while an attribute list of a lambda that only contains an interpolated string is
+    /// Verifies the spec example: the attribute list of a local function in a lambda's block inside an interpolation of a
+    /// non-verbatim interpolated string, also behind a verbatim one, is not reported when the code is compiled with C# 10,
+    /// while the list of a local function that only contains an interpolated string is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-024")]
-    public async Task LambdaAttributeListInsideANonVerbatimInterpolationIsNotReportedBeforeCSharp11()
+    public async Task SpecExampleListInsideANonVerbatimInterpolationIsNotReportedBeforeCSharp11()
     {
         const string testCode = """
                                 using System;
@@ -1059,13 +1097,13 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 {
                                     static int F(Func<int> f) => f();
 
-                                    string M() => $"a {F([A] () => 1)} b";
+                                    string M() => $"a {F(() => { [A] int L() => 1; return L(); })} b {F(() => { [return: A] int L() => 2; return L(); })}";
 
-                                    string N() => $@"x {$"a {F([A] () => 1)} b"} y";
+                                    string N() => $@"x {$"a {F(() => { [A] int L() => 1; return L(); })} b"} y";
 
                                     void O()
                                     {
-                                        Func<int> f = {|RH5513:[A]|} () => $"{1}".Length;
+                                        {|RH5513:[A]|} int L() => $"{1}".Length;
                                     }
                                 }
                                 """;
@@ -1074,13 +1112,13 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies an attribute list of a lambda inside an interpolation of a non-verbatim interpolated string, also behind a verbatim one, is
-    /// reported when the code is compiled with C# 11
+    /// Verifies the spec example: the attribute list of a local function in a lambda's block inside an interpolation of a
+    /// non-verbatim interpolated string, also behind a verbatim one, is reported when the code is compiled with C# 11
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-024")]
-    public async Task LambdaAttributeListInsideANonVerbatimInterpolationIsReportedFromCSharp11()
+    public async Task SpecExampleListInsideANonVerbatimInterpolationIsReportedFromCSharp11()
     {
         const string testCode = """
                                 using System;
@@ -1093,9 +1131,9 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 {
                                     static int F(Func<int> f) => f();
 
-                                    string M() => $"a {F({|RH5513:[A]|} () => 1)} b";
+                                    string M() => $"a {F(() => { {|RH5513:[A]|} int L() => 1; return L(); })} b {F(() => { [return: A] int L() => 2; return L(); })}";
 
-                                    string N() => $@"x {$"a {F({|RH5513:[A]|} () => 1)} b"} y";
+                                    string N() => $@"x {$"a {F(() => { {|RH5513:[A]|} int L() => 1; return L(); })} b"} y";
                                 }
                                 """;
 
@@ -1103,13 +1141,13 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies an attribute list of a lambda inside an interpolation of a verbatim interpolated string, written <c>$@</c> or <c>@$</c>, is
-    /// reported when the code is compiled with C# 10
+    /// Verifies the spec example: the attribute list of a local function in a lambda's block inside an interpolation of a
+    /// verbatim interpolated string, written <c>$@</c> or <c>@$</c>, is reported when the code is compiled with C# 10
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-024")]
-    public async Task LambdaAttributeListInsideAVerbatimInterpolationIsReportedBeforeCSharp11()
+    public async Task SpecExampleListInsideAVerbatimInterpolationIsReportedBeforeCSharp11()
     {
         const string testCode = """
                                 using System;
@@ -1122,9 +1160,9 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 {
                                     static int F(Func<int> f) => f();
 
-                                    string M() => $@"a {F({|RH5513:[A]|} () => 1)} b";
+                                    string M() => $@"a {F(() => { {|RH5513:[A]|} int L() => 1; return L(); })} b";
 
-                                    string P() => @$"a {F({|RH5513:[A]|} () => 1)} b";
+                                    string P() => @$"a {F(() => { {|RH5513:[A]|} int L() => 1; return L(); })} b";
                                 }
                                 """;
 

@@ -20,6 +20,51 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     #region Tests
 
     /// <summary>
+    /// Verifies the example of SHARED-ATTR-027: no own attribute list of a lambda is reported, whatever its target, whether it
+    /// shares its line with the lambda or starts a line of its own, and however many attributes it holds
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForTheOwnAttributeListsOfALambda()
+    {
+        await Verify(LambdaOwnAttributeListSources.EveryTarget);
+    }
+
+    /// <summary>
+    /// Verifies the second example of SHARED-ATTR-027: the exemption is decided by the list's parent, so the list of a local
+    /// function and the lists of a lambda's parameter stay checked
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyDiagnosticForTheListsOfALambdasParameter()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        [A] int L() => 1;
+                                        Func<int, int> f = ([A] {|RH5524:[B]|} int x) => x;
+                                    }
+                                }
+
+                                sealed class A : Attribute
+                                {
+                                }
+
+                                sealed class B : Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that policy violations are detected and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

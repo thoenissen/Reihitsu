@@ -3004,6 +3004,54 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of the change doc: the fix that joins a declarator holding an attributed lambda keeps the
+    /// lambda's own attribute list on the lambda's line, as formatting the document does, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5111-004")]
+    [Requirement("FMT-BREAK-027")]
+    public async Task VerifyFixOfADeclaratorKeepsTheAttributeListOfTheLambdaOnItsLine(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> {|RH5111:a =
+                                        [A] (int x) => x|};
+                                    }
+                                }
+
+                                sealed class A : Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> a = [A] (int x) => x;
+                                     }
+                                 }
+
+                                 sealed class A : Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
