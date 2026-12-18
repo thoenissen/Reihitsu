@@ -58,6 +58,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: cleaner 07 (a00ad4e, clean).
 - Done: spec checker 08 (10f3f9c, consistent). main not ahead; Release build green.
 - Done: auditor 09 on d5d0dfd (base 42be213): #1552 pass; #2059 finding #1 (high, same requirement); whole run #2 (low, comment).
-- Now: repair round 1 (1 of 3): spec author → test implementer → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
+- Repair round 1: spec author 10 done (f9df171).
+- Now: repair round 1 (1 of 3): test implementer → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
