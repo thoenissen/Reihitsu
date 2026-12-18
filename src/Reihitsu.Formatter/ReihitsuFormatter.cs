@@ -228,7 +228,8 @@ public static class ReihitsuFormatter
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// A result whose output is a new Document with only the targeted node formatted, or the document unchanged when the
-    /// formatter refuses the context as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002)
+    /// formatter refuses the input of its phases as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002);
+    /// <see cref="FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/> gives the same answer without formatting
     /// </returns>
     /// <remarks>
     /// Single-statement accessor blocks are kept rather than converted to expression bodies, and get-only properties
@@ -241,7 +242,9 @@ public static class ReihitsuFormatter
     /// as the formatter lays them out from that column, so a line aligned to an anchor on the target's first line stays
     /// on that anchor (FMT-PIPE-017, FMT-PIPE-018). A target that the structural phase splits into several fields is
     /// replaced by all of them, laid out as the phases lay them out, and no field shares a line with another member
-    /// (FMT-PIPE-029). The target's trailing trivia is kept, but the line break that ends it is written in the detected
+    /// (FMT-PIPE-029); for such a target, the phases receive the context without the members of the type that do not share
+    /// a line with the target, so a shape the formatter refuses in one of them does not refuse the input (FMT-PIPE-039). The
+    /// target's trailing trivia is kept, but the line break that ends it is written in the detected
     /// line ending and the whitespace in front of that line break is removed, as on every other line of the target
     /// (FMT-PIPE-010). The generated-code marker is not checked (FMT-PIPE-006). When the target is the context node,
     /// formatting is delegated to
@@ -400,7 +403,7 @@ public static class ReihitsuFormatter
     /// Determines whether the structural phase splits the field declaration into one declaration per declarator: it has more
     /// than one declarator, is a member of a class, struct, record, interface, or union, has no disabled text in its leading
     /// trivia, and has no documentation comment (FMT-STRUCT-022, FMT-STRUCT-030, FMT-PIPE-031). Whether the formatter refuses
-    /// the declaration as unsupported is not part of the answer; <see cref="FindUnsupportedSyntax"/> answers that
+    /// the declaration as unsupported is not part of the answer; <see cref="FindUnsupportedSyntax(SyntaxNode)"/> answers that
     /// </summary>
     /// <param name="fieldDeclaration">The field declaration</param>
     /// <returns><see langword="true"/> if the formatter splits the declaration; otherwise, <see langword="false"/></returns>
@@ -452,13 +455,48 @@ public static class ReihitsuFormatter
     /// <summary>
     /// Finds the shape for which the formatter refuses the node as the input of its phases, by the precheck's own predicate,
     /// without formatting the node; text outside the node does not decide it (FMT-UNSUP-003, FMT-UNSUP-007). A code fix asks
-    /// it when it registers, about exactly the node or context it formats (SHARED-FIX-010)
+    /// it when it registers, about exactly the node it formats (SHARED-FIX-010); a fix that formats a target in a context asks
+    /// <see cref="FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/>
     /// </summary>
     /// <param name="node">The node the formatter would receive</param>
     /// <returns>The unsupported shape that starts first in the node's text, with its location in the node's syntax tree, or <see langword="null"/> when the formatter does not refuse the node</returns>
     public static UnsupportedSyntax FindUnsupportedSyntax(SyntaxNode node)
     {
         return PrecheckPhase.FindUnsupportedSyntax(node);
+    }
+
+    /// <summary>
+    /// Finds the shape for which <see cref="FormatNodeInDocumentWithContextAsync"/> refuses a target in a context, by the
+    /// precheck's own predicate, without formatting them: it answers for the input that entry point gives the phases, which,
+    /// for a target the field split splits, is the context without the members that do not share a line with the target
+    /// (FMT-PIPE-039, FMT-UNSUP-002, FMT-UNSUP-007). A code fix that formats its target in a context asks it when it
+    /// registers (SHARED-FIX-010)
+    /// </summary>
+    /// <param name="targetNode">The target the entry point would receive</param>
+    /// <param name="contextNode">The containing node the entry point would receive</param>
+    /// <returns>
+    /// The unsupported shape that starts first in the input of the phases, with its location in the caller's syntax tree, or
+    /// <see langword="null"/> when the entry point does not refuse the target in the context
+    /// </returns>
+    public static UnsupportedSyntax FindUnsupportedSyntax(SyntaxNode targetNode, SyntaxNode contextNode)
+    {
+        if (targetNode.SyntaxTree != contextNode.SyntaxTree
+            || contextNode.FullSpan.Contains(targetNode.FullSpan) == false)
+        {
+            return null;
+        }
+
+        if (IsSplitFieldInContext(targetNode, contextNode) == false)
+        {
+            return PrecheckPhase.FindUnsupportedSyntax(contextNode);
+        }
+
+        var phaseInput = CreatePhaseInput(targetNode, targetNode, contextNode, out var leftOutSpans);
+        var unsupported = PrecheckPhase.FindUnsupportedSyntax(phaseInput);
+
+        return unsupported == null
+                   ? null
+                   : MapToCallerTree(unsupported, phaseInput, contextNode, leftOutSpans);
     }
 
     /// <summary>
@@ -628,13 +666,15 @@ public static class ReihitsuFormatter
 
     /// <summary>
     /// Moves the location of a shape the pipeline found in the copy of a node it received to the same text in the caller's
-    /// syntax tree. The copy is the node detached as the root of a tree of its own, so it has the node's text from position 0
+    /// syntax tree. The copy is the node detached as the root of a tree of its own, so it has the node's text from position 0,
+    /// apart from the members left out of it (FMT-PIPE-039), whose text the copy does not hold
     /// </summary>
     /// <param name="unsupported">The shape, located in the copy</param>
     /// <param name="phaseInput">The copy the pipeline received</param>
     /// <param name="callerNode">The node in the caller's syntax tree</param>
+    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy, or <see langword="null"/> when none is</param>
     /// <returns>The shape, located in the caller's syntax tree</returns>
-    private static UnsupportedSyntax MapToCallerTree(UnsupportedSyntax unsupported, SyntaxNode phaseInput, SyntaxNode callerNode)
+    private static UnsupportedSyntax MapToCallerTree(UnsupportedSyntax unsupported, SyntaxNode phaseInput, SyntaxNode callerNode, IReadOnlyList<TextSpan> leftOutSpans = null)
     {
         if (phaseInput.SyntaxTree == callerNode.SyntaxTree)
         {
@@ -643,8 +683,48 @@ public static class ReihitsuFormatter
 
         var span = unsupported.Location.SourceSpan;
         var offset = callerNode.FullSpan.Start - phaseInput.FullSpan.Start;
+        var start = MapPastLeftOutSpans(span.Start + offset, leftOutSpans, isEnd: false);
+        var end = span.Length == 0
+                      ? start
+                      : MapPastLeftOutSpans(span.End + offset, leftOutSpans, isEnd: true);
 
-        return new UnsupportedSyntax(unsupported.Reason, Location.Create(callerNode.SyntaxTree, new TextSpan(span.Start + offset, span.Length)));
+        return new UnsupportedSyntax(unsupported.Reason, Location.Create(callerNode.SyntaxTree, TextSpan.FromBounds(start, end)));
+    }
+
+    /// <summary>
+    /// Moves a position of the copy of a context, already offset to the caller's syntax tree as if the copy held every member,
+    /// behind the text of each member left out of the copy in front of it. A start at the place where a left-out member stood
+    /// belongs to the text behind that member, an end there to the text in front of it
+    /// </summary>
+    /// <param name="position">The position, offset to the caller's syntax tree</param>
+    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy, or <see langword="null"/> when none is</param>
+    /// <param name="isEnd">Whether the position ends a span</param>
+    /// <returns>The position in the caller's syntax tree</returns>
+    private static int MapPastLeftOutSpans(int position, IReadOnlyList<TextSpan> leftOutSpans, bool isEnd)
+    {
+        if (leftOutSpans == null)
+        {
+            return position;
+        }
+
+        var shift = 0;
+
+        foreach (var leftOutSpan in leftOutSpans)
+        {
+            var startInCopy = leftOutSpan.Start - shift;
+
+            if (startInCopy < position
+                || (startInCopy == position && isEnd == false))
+            {
+                shift += leftOutSpan.Length;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        return position + shift;
     }
 
     /// <summary>
@@ -749,10 +829,11 @@ public static class ReihitsuFormatter
     }
 
     /// <summary>
-    /// Runs the pipeline on a copy of the context in which the target is marked, with the facts the context entry point gives
-    /// the phases: the document column of the context's first token and the line-start column of its line, the code-fix
-    /// structural transforms, the project's language version, no region requirement, the target-position fact, and whether
-    /// disabled text follows the context (FMT-PIPE-017, FMT-PIPE-024, FMT-PIPE-028, FMT-STRUCT-018)
+    /// Runs the pipeline on a copy of the context in which the target is marked, without the members FMT-PIPE-039 leaves out
+    /// when the field split splits the target, with the facts the context entry point gives the phases, each read from the
+    /// context as it stands in the document: the document column of the context's first token and the line-start column of its
+    /// line, the code-fix structural transforms, the project's language version, no region requirement, the target-position
+    /// fact, and whether disabled text follows the context (FMT-PIPE-017, FMT-PIPE-024, FMT-PIPE-028, FMT-STRUCT-018)
     /// </summary>
     /// <param name="document">The Roslyn Document containing both nodes</param>
     /// <param name="root">The document's root</param>
@@ -763,8 +844,8 @@ public static class ReihitsuFormatter
     /// <param name="targetNodeAnnotation">An annotation that marks the target node, or <see langword="null"/></param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
-    /// The formatted copy of the context, or the copy unchanged with the unsupported shape the context is refused for, located in
-    /// the document's syntax tree (FMT-UNSUP-002)
+    /// The formatted copy of the context, or the copy unchanged with the unsupported shape it is refused for, located in the
+    /// document's syntax tree (FMT-UNSUP-002)
     /// </returns>
     private static FormattingResult<SyntaxNode> FormatContext(Document document,
                                                               SyntaxNode root,
@@ -804,12 +885,113 @@ public static class ReihitsuFormatter
         }
 
         // The copy of the context is the root of a tree of its own, so no phase reaches the code around it (FMT-PIPE-023)
-        var contextCopy = contextNode.ReplaceNode(targetNode, annotatedTarget);
+        var contextCopy = CreatePhaseInput(targetNode, annotatedTarget, contextNode, out var leftOutSpans);
         var result = FormattingPipeline.Execute(contextCopy, context, cancellationToken);
 
         return result.Unsupported != null
-                   ? new FormattingResult<SyntaxNode>(contextCopy, MapToCallerTree(result.Unsupported, contextCopy, contextNode))
+                   ? new FormattingResult<SyntaxNode>(contextCopy, MapToCallerTree(result.Unsupported, contextCopy, contextNode, leftOutSpans))
                    : result;
+    }
+
+    /// <summary>
+    /// Determines whether the context entry point formats the target as a field declaration the structural phase splits
+    /// (FMT-PIPE-029), whose context the phases receive without the members FMT-PIPE-039 leaves out
+    /// </summary>
+    /// <param name="targetNode">The target node, contained in the context</param>
+    /// <param name="contextNode">The containing node</param>
+    /// <returns><see langword="true"/> if the target is a field declaration the split splits; otherwise, <see langword="false"/></returns>
+    private static bool IsSplitFieldInContext(SyntaxNode targetNode, SyntaxNode contextNode)
+    {
+        return targetNode != contextNode
+               && targetNode is FieldDeclarationSyntax fieldDeclaration
+               && FieldDeclarationSplitTransform.Splits(fieldDeclaration);
+    }
+
+    /// <summary>
+    /// Creates the copy of the context the phases receive, with the target replaced by the given node. For a field declaration
+    /// the split splits, the copy holds of the declaring type's members only the target and the members that share a line with
+    /// it in the document, each left-out member whole, with its leading and trailing trivia; the type's own tokens stay
+    /// (FMT-PIPE-039). For every other target the copy holds the whole context
+    /// </summary>
+    /// <param name="targetNode">The target node, contained in the context</param>
+    /// <param name="replacementTarget">The node that stands in for the target in the copy</param>
+    /// <param name="contextNode">The containing node</param>
+    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy</param>
+    /// <returns>The copy, as the root of a tree of its own</returns>
+    private static SyntaxNode CreatePhaseInput(SyntaxNode targetNode, SyntaxNode replacementTarget, SyntaxNode contextNode, out IReadOnlyList<TextSpan> leftOutSpans)
+    {
+        if (IsSplitFieldInContext(targetNode, contextNode) == false)
+        {
+            leftOutSpans = [];
+
+            return contextNode.ReplaceNode(targetNode, replacementTarget);
+        }
+
+        var targetField = (FieldDeclarationSyntax)targetNode;
+
+        // SplitsFieldDeclaration admits only a member of a class, struct, record, interface, or union
+        var declaringType = (TypeDeclarationSyntax)targetField.Parent;
+        var members = declaringType.Members;
+        var targetIndex = members.IndexOf(targetField);
+        var firstKeptIndex = MayShareLineWithPrecedingMember(targetField, targetIndex) ? targetIndex - 1 : targetIndex;
+        var lastKeptIndex = MayShareLineWithFollowingMember(targetField, targetIndex) ? targetIndex + 1 : targetIndex;
+        var keptMembers = new List<MemberDeclarationSyntax>(lastKeptIndex - firstKeptIndex + 1);
+        var leftOutMemberSpans = new List<TextSpan>();
+
+        for (var memberIndex = 0; memberIndex < members.Count; memberIndex++)
+        {
+            if (memberIndex == targetIndex)
+            {
+                keptMembers.Add((MemberDeclarationSyntax)replacementTarget);
+            }
+            else if (memberIndex >= firstKeptIndex
+                     && memberIndex <= lastKeptIndex)
+            {
+                keptMembers.Add(members[memberIndex]);
+            }
+            else
+            {
+                leftOutMemberSpans.Add(members[memberIndex].FullSpan);
+            }
+        }
+
+        leftOutSpans = leftOutMemberSpans;
+
+        var reducedType = declaringType.WithMembers(SyntaxFactory.List(keptMembers));
+
+        return declaringType == contextNode
+                   ? reducedType
+                   : contextNode.ReplaceNode(declaringType, reducedType);
+    }
+
+    /// <summary>
+    /// Determines whether the member in front of a field declaration may share the declaration's first line: nothing in the
+    /// gap between the two starts a line in the document (FMT-PIPE-029, FMT-PIPE-039)
+    /// </summary>
+    /// <param name="targetField">The field declaration</param>
+    /// <param name="targetIndex">The index of the declaration among the members of its type</param>
+    /// <returns><see langword="true"/> if a member stands in front of the declaration and nothing in the gap starts a line; otherwise, <see langword="false"/></returns>
+    private static bool MayShareLineWithPrecedingMember(FieldDeclarationSyntax targetField, int targetIndex)
+    {
+        var firstToken = targetField.GetFirstToken();
+
+        return targetIndex > 0
+               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(firstToken), firstToken) == false;
+    }
+
+    /// <summary>
+    /// Determines whether the member behind a field declaration may share the declaration's last line: nothing in the gap
+    /// between the two starts a line in the document (FMT-PIPE-029, FMT-PIPE-039)
+    /// </summary>
+    /// <param name="targetField">The field declaration</param>
+    /// <param name="targetIndex">The index of the declaration among the members of its type</param>
+    /// <returns><see langword="true"/> if a member stands behind the declaration and nothing in the gap starts a line; otherwise, <see langword="false"/></returns>
+    private static bool MayShareLineWithFollowingMember(FieldDeclarationSyntax targetField, int targetIndex)
+    {
+        var lastToken = targetField.GetLastToken();
+
+        return targetIndex < ((TypeDeclarationSyntax)targetField.Parent).Members.Count - 1
+               && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(lastToken, SyntaxTokenNavigationUtilities.GetNextToken(lastToken)) == false;
     }
 
     /// <summary>
@@ -823,10 +1005,12 @@ public static class ReihitsuFormatter
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// A result whose output is a new Document with the split fields written back, or the unchanged document when the fields
-    /// cannot be found or the formatter refuses the context as unsupported, which the result reports (FMT-UNSUP-002)
+    /// cannot be found or the formatter refuses the input of its phases as unsupported, which the result reports
+    /// (FMT-UNSUP-002)
     /// </returns>
     /// <remarks>
-    /// The first field keeps the target's leading trivia, and its first token the line and column the target's first token
+    /// The phases receive the context without the members of the type that do not share a line with the target, so the fields
+    /// written back do not depend on what those members hold (FMT-PIPE-039). The first field keeps the target's leading trivia, and its first token the line and column the target's first token
     /// has in the document (FMT-PIPE-017, FMT-PIPE-018); the last keeps the target's trailing trivia, with the line it ends
     /// ended as the phases end every other line (FMT-PIPE-010); every
     /// other line of the fields is the phases' layout. When another member of the type shares the target's first or last line,
@@ -846,17 +1030,15 @@ public static class ReihitsuFormatter
         var members = declaringType.Members;
         var targetIndex = members.IndexOf(targetField);
         var originalFirstToken = targetField.GetFirstToken();
-        var originalLastToken = targetField.GetLastToken();
 
         var targetTokenAnnotation = new SyntaxAnnotation();
         var targetFieldAnnotation = new SyntaxAnnotation();
 
         // Whether another member shares the target's first or last line is a question only where nothing in the gap starts a
-        // line in the document; where something does, the gap's trivia stays as it stands (FMT-PIPE-010, FMT-PIPE-018)
-        var mayShareLineWithPrecedingMember = targetIndex > 0
-                                              && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(originalFirstToken), originalFirstToken) == false;
-        var mayShareLineWithFollowingMember = targetIndex < members.Count - 1
-                                              && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(originalLastToken, SyntaxTokenNavigationUtilities.GetNextToken(originalLastToken)) == false;
+        // line in the document; where something does, the gap's trivia stays as it stands (FMT-PIPE-010, FMT-PIPE-018). Only
+        // such a member reaches the phases with the target (FMT-PIPE-039)
+        var mayShareLineWithPrecedingMember = MayShareLineWithPrecedingMember(targetField, targetIndex);
+        var mayShareLineWithFollowingMember = MayShareLineWithFollowingMember(targetField, targetIndex);
 
         // A first field that keeps the target's line keeps its first token's document column, and the indentation phase lays
         // out its other lines from that column (FMT-PIPE-017). A first field that starts the next line, behind another member,

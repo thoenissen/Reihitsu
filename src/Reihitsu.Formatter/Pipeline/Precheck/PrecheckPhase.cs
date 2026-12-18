@@ -13,8 +13,9 @@ namespace Reihitsu.Formatter.Pipeline.Precheck;
 /// <summary>
 /// The first phase: refuses an input that holds a shape <c>sdd/specs/formatter/unsupported-syntax.md</c> declares unsupported,
 /// decided on exactly the node the phases receive and from that node alone, and changes nothing (FMT-UNSUP-001 to
-/// FMT-UNSUP-003). <see cref="FindUnsupportedSyntax"/> is the one statement of the unsupported shapes; the phase and
-/// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> both ask it (FMT-UNSUP-007)
+/// FMT-UNSUP-003). <see cref="FindUnsupportedSyntax"/> is the one statement of the unsupported shapes; the phase,
+/// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/>, and
+/// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode, SyntaxNode)"/> all ask it (FMT-UNSUP-007)
 /// </summary>
 internal sealed partial class PrecheckPhase : IFormattingPhase
 {
