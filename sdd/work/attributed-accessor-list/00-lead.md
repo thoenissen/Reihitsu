@@ -27,6 +27,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Questions 1 and 2 of 01-spec-author.md hold no corpus hit: decide as rare shapes, or ask? | Ask both as the first batch | The maintainer triaged both issues as one open question for them to decide (triage comment on #2059), so the case passes the follow-up filter's "maintainer asked for it" and is not a rare shape under maintainer.md | Nothing decided; the maintainer decides the visible output | — |
 
 ## Follow-up candidates
 
@@ -34,4 +35,6 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 
 ## Worklist / next step
 
-- Next: spec author (shape question or change doc + spec diff), then output questions batch before the test implementer.
+- Done: spec author 01 (shape question for both issues).
+- Now: first batch (questions 1 and 2 of 01-spec-author.md) asked; waiting for the maintainer.
+- Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
