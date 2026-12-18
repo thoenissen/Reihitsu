@@ -47,4 +47,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Spec author 03 (bc296deb): answers recorded, change doc Accepted (lead accepts it).
 - Test implementer 04 (73736058): tests written; 92 analyzer + 5 formatter tests fail as expected; formatter test project needs FindUnsupportedSyntax(target, context).
 - Implementer 05 (3adf2c3d): tests pass (analyzer 16771, formatter 10298, architecture 302, CLI 509).
-- Next: cleaner (also fixes the CS0419 warnings in the formatter tests).
+- Cleaner 06 (d23544ae): clean; Release 0 warnings; ReihitsuFormatter made partial (RH2111) with ReihitsuFormatter.SplitField.cs; CS0419 crefs fixed in 24 test files.
+- Next: spec checker.
