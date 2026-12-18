@@ -837,6 +837,34 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that the rule judges the code as written: an accessor attribute whose argument holds a member access wrapped
+    /// behind the dot is reported, also where the formatter joins the wrap and keeps the list on the property's line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyDiagnosticForAccessorAttributeWithMemberAccessWrappedInItsArgument()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int P { {|#0:[A(int.
+                                        MaxValue)]|} get; set; }
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                    public A(int value)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that the rule judges the code as written: an accessor attribute of an indexer whose parameter's attribute list
     /// is wrapped from its parameter is reported, also where the formatter joins the indexer onto one line
     /// </summary>

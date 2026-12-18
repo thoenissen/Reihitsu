@@ -89,5 +89,44 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
         await VerifyFormatter(input);
     }
 
+    /// <summary>
+    /// Verifies that the formatter joins a member access wrapped inside an accessor attribute's argument, keeps the attributed
+    /// accessor list on the property's line, and that the analyzer does not report the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterJoinsMemberAccessWrappedInAccessorAttributeArgumentAndKeepsTheListOnItsLine()
+    {
+        const string input = """
+                             sealed class AAttribute : System.Attribute
+                             {
+                                 public AAttribute(int value)
+                                 {
+                                 }
+                             }
+                             class C
+                             {
+                                 int P { {|#0:[A(int.
+                                     MaxValue)]|} get; set; }
+                             }
+                             """;
+        const string fixedData = """
+                                 sealed class AAttribute : System.Attribute
+                                 {
+                                     public AAttribute(int value)
+                                     {
+                                     }
+                                 }
+                                 class C
+                                 {
+                                     int P { [A(int.MaxValue)] get; set; }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }
