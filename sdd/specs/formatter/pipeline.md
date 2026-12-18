@@ -5,7 +5,7 @@
 | ID prefix | FMT-PIPE |
 | Status | Active |
 | Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstruct`, `RootConstructExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities`, `KeptParts`, `KeptLinesAbove`, `KeptPartSkippingRewriter`, `KeptPartLayout` |
-| Uses | CLI-021, PLAY-009, RH3208-003, RH5110-003, RH5303-005, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-046, FMT-BREAK-058, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-020, FMT-USING-003, FMT-USING-010 |
+| Uses | CLI-021, PLAY-009, RH3208-003, RH5110-003, RH5303-005, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-046, FMT-BREAK-058, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-003, FMT-USING-010 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -2502,7 +2502,7 @@ class C
 
 ### FMT-PIPE-023 — Node-level entry points format a detached root
 
-`FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST give the pipeline a root without a parent — the node, the target, or the copy of the context that marks the target — as the root of a tree of its own. A phase MUST NOT read a token, a trivia, a node, or the text of the document outside that root, neither through the root's ancestors or its neighbouring tokens nor through the text of the tree the root came from; what a phase needs from there MUST come from the facts FMT-PIPE-024 lists. So the output of a node-level entry point MUST NOT depend on whether a phase changes the root before another phase reads it: a target that holds a tab in its whitespace, which the preparation phase replaces (FMT-PIPE-019), MUST get the output the same target with spaces gets.
+`FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST give the pipeline a root without a parent — the node, the target, or the copy of the context that marks the target, without the members FMT-PIPE-039 leaves out — as the root of a tree of its own. A phase MUST NOT read a token, a trivia, a node, or the text of the document outside that root, neither through the root's ancestors or its neighbouring tokens nor through the text of the tree the root came from; what a phase needs from there MUST come from the facts FMT-PIPE-024 lists. So the output of a node-level entry point MUST NOT depend on whether a phase changes the root before another phase reads it: a target that holds a tab in its whitespace, which the preparation phase replaces (FMT-PIPE-019), MUST get the output the same target with spaces gets.
 
 Why: A root that is still part of its document has two answers to every read across its boundary: the document's neighbour while no phase has changed the root, and none once a phase has returned a changed copy. Which answer a phase gets would depend on whether an earlier phase changed something, such as a tab the preparation phase replaces (FMT-PIPE-019), and the same code would be formatted in two ways. A detached root gives one answer, and the facts say what the document holds.
 
@@ -2783,7 +2783,7 @@ The fields MUST NOT share a line with another member of the context, as SHARED-F
 
 A target behind or in front of a token that is not a member, such as the `{` or the `}` of its type, keeps its line.
 
-This requirement decides the input the RH7101 code fix passes (`sdd/policy.md`, *Supported inputs*): a field declaration with more than one declarator that the split does not refuse (FMT-STRUCT-030), as target, and the class, struct, record, interface, or union declaration whose member it is, as context, where the formatter does not refuse the context as unsupported (FMT-UNSUP-002). Another combined field declaration of the context, or of a type nested in it, is split in the root like the target and is not written back.
+This requirement decides the input the RH7101 code fix passes (`sdd/policy.md`, *Supported inputs*): a field declaration with more than one declarator that the split does not refuse (FMT-STRUCT-030), as target, and the class, struct, record, interface, or union declaration whose member it is, as context, where the formatter does not refuse the input FMT-PIPE-039 gives the phases (FMT-UNSUP-002). The phases receive the context without the members FMT-PIPE-039 leaves out; a combined field declaration among the members that reach them, or in a type nested in one of them, is split in the root like the target and is not written back.
 
 Why: The RH7101 fix replaces one declaration by several, a change the structural phase makes only to a member of a type, so the fix needs the type as context. Writing back the split fields, and only them, leaves every other member of the type as it stands and keeps the blank lines and comments above the declaration (SHARED-FIX-006), while the phases lay out the fields the fix creates as document-level formatting lays them out (SHARED-FIX-007). The blank lines between two of the fields are inside the code the fix changes, not between it and a neighbour, so they are the phases' decision. A later field is a line the context's depth places, like any line of a target that the indentation phase places by the depth (FMT-PIPE-017). A member that would share its line with another member after the fix is the one place where the fix changes what stands around the declaration, because SHARED-FIX-007 gives each member a fix changes a line of its own and has the other member start on the next line. A comment in that gap stays with the code it was written behind, and a documentation comment goes with the member it documents, as document-level formatting places both: the target's leading trivia is written back as it stands (FMT-PIPE-018), and the other member's leading trivia is code the fix does not change (SHARED-FIX-006). The gap gets no blank line, because the blank lines between the changed code and its neighbours are not the fix's to change (SHARED-FIX-006). Whether another member shares the target's line is decided by the phases, by more than one of them: the documentation-comment phase moves a documentation comment written behind code, and its member with it, before the line-break phase decides whether a gap needs a line break (FMT-DOC-001, FMT-BREAK-007). The entry point reads that decision from the context the phases have laid out instead of predicting it from the gap in the document by a rule of its own (FMT-PIPE-001): a prediction restates one phase's rule and misses what an earlier phase changed, so it would move a member document-level formatting leaves, or leave one it moves. Read from the phases' result, the fix moves exactly the members document-level formatting moves. Where something in the gap already starts a line in the document, the entry point keeps the gap's trivia as it stands (FMT-PIPE-010, FMT-PIPE-018), even where document-level formatting moves a documentation comment in it: what starts that line does not share a line with the member, and the trivia is code the fix does not change (SHARED-FIX-006). A documentation comment that starts its line counts like the token behind it, because the phases start the line of that comment, not of the token: asking the question there would write a second line break into a gap that already has one.
 
@@ -3068,6 +3068,114 @@ class C
     private int _y;
 }
 ```
+
+### FMT-PIPE-039 — A split target's context reaches the phases without the members off the target's lines
+
+When the target of `FormatNodeInDocumentWithContextAsync` is a field declaration that the structural phase splits in the context (FMT-PIPE-029), the entry point MUST give the phases the context without every member of the type other than the target and the members that share a line with the target. A member shares a line with the target when it stands directly in front of or directly behind the target and nothing in the gap between the two starts a line in the document, as FMT-PIPE-029 counts the line breaks of that gap. A member left out is left out whole, with its leading and trailing trivia. The type's own tokens — its attribute lists, its modifiers, its keyword, its name, its type parameter list, its parameter list, its base list, its constraint clauses, its braces, and a `;` behind them — reach the phases together with the target.
+
+The precheck runs on that input (FMT-UNSUP-002), so:
+
+- a shape the formatter refuses in a member left out, also in a type nested in it, MUST NOT refuse the input;
+- a shape the formatter refuses in the target, in a member that shares a line with it, or among the type's own tokens refuses the input as before (FMT-UNSUP-001).
+
+The facts of FMT-PIPE-024 are still those of the context as it stands in the document, and FMT-PIPE-029 writes the fields back as it states, so the fields written back are the same whatever the members left out hold.
+
+Why: Of the context, FMT-PIPE-029 writes back only the fields the split makes of the target. Their layout is decided from the target, the facts about the context's place in the document (FMT-PIPE-017, FMT-PIPE-024), and, where another member shares the target's line, from the phases' layout of that member and of the gap (FMT-PIPE-029); a member on a line of its own decides none of it. Formatting such a member anyway made a shape the formatter refuses anywhere in the type refuse the split of every combined field of the type, although the shape has nothing to do with the field, and the maintainer wants the RH7101 fix not to depend on the rest of the type. Leaving the member out, rather than letting the phases see a shape they no longer guard against, keeps the precheck's contract: it runs on exactly what the phases receive, and no phase receives a refused shape (FMT-UNSUP-001, FMT-UNSUP-002). A member that shares a line stays, because whether it, or the first field, starts the next line is the phases' decision, read from their layout of it, which FMT-PIPE-029 does not predict. The type's own tokens stay, because the structural phase splits only a member of a type (FMT-STRUCT-021), and standing in for them with tokens the document does not hold would be a type the formatter makes up; a refused shape among them, next to a combined field, is rare.
+
+Example — `FormatNodeInDocumentWithContextAsync` with the field `_a, _b` as target and the class as context: the comment behind the `+` in `M` is a shape the formatter refuses (FMT-UNSUP-011), but `M` stands on lines of its own and is left out, so the input is not refused, and the fields are written back as they are for a class whose `M` holds no comment:
+
+```csharp
+class C
+{
+    private int _a, _b;
+
+    int M(int x)
+    {
+        return x + /* c */ 1;
+    }
+}
+```
+
+```csharp
+class C
+{
+    private int _a;
+    private int _b;
+
+    int M(int x)
+    {
+        return x + /* c */ 1;
+    }
+}
+```
+
+Example — a conditional group that holds the target and ends in front of a member left out: the `#endif` stands in the leading trivia of `int`, which does not reach the phases, and the fields are written back with the target's leading trivia, `#if !RELEASE` included (FMT-PIPE-018):
+
+```csharp
+class C
+{
+#if !RELEASE
+    private int _a, _b;
+#endif
+    int M(int x)
+    {
+        return x + /* c */ 1;
+    }
+}
+```
+
+```csharp
+class C
+{
+#if !RELEASE
+    private int _a;
+    private int _b;
+#endif
+    int M(int x)
+    {
+        return x + /* c */ 1;
+    }
+}
+```
+
+Example — the other side: in
+
+```csharp
+class C
+{
+    private int _p = 1 + /* c */ 2; private int _x, _y;
+}
+```
+
+`_p` shares the line of the target `_x, _y` and reaches the phases, so the input is refused for the comment behind the `+` (FMT-UNSUP-011), and the document is returned unchanged. With `_p` on a line of its own, it is left out, and the fields are written back:
+
+```csharp
+class C
+{
+    private int _p = 1 + /* c */ 2;
+    private int _x, _y;
+}
+```
+
+```csharp
+class C
+{
+    private int _p = 1 + /* c */ 2;
+    private int _x;
+    private int _y;
+}
+```
+
+Example — the type's own tokens: in
+
+```csharp
+class /* c */ C
+{
+    private int _a, _b;
+}
+```
+
+the comment behind the keyword `class` is refused (FMT-UNSUP-017), the class's keyword and name reach the phases with the target, and the document is returned unchanged.
 
 ### FMT-PIPE-030 — The using entry point organizes one scope's using block
 
