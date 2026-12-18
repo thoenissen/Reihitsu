@@ -42,7 +42,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 13 | Auditor 09 #2 | Stale summary of `AttributeTargetFormattingRewriter.StandsInOneLineProperty` | Cleaner updates it in repair round 1 | FC-031 | Comment only | 6296a0e |
 | 14 | Auditor 09 hint | Rewriter modes encoded as nullness of `_accessorListLayout` | No change; not a finding | Readability hint only; both modes tested | Internal | — |
 | 15 | Auditor 14 #3 (repeats #1; architecture finding) | A line break behind an accessor's `param:`/`typevar:` attribute list, or between two such lists (`int P1 { get; [param: A]` / `set; }`, also indexer, initializer, `init`, merges, `[param: A]` / `get;`), is joined by the accessor-attribute placement after the layout decision counted it; FMT-BREAK-024 and the change doc state it the other way | Refuse the class by its cause: the declaration is judged before the phase places and merges the accessors' attribute lists (FMT-BREAK-027, FMT-BREAK-032); such a line break counts, the list is laid out (main's output, unchanged). Spec author states it in FMT-BREAK-024 and the change doc beside the decision-12 pattern; test implementer pins it. No code change. Escalation 10 not an option: declaring the shape would delete no special case | findings.md: a repeated class is refused first; rare shape (no corpus hit), no damage; following 2A here would grow production code for a rare shape | Output identical to main; rare shape decided by the lead, listed in PR Review notes | f82cfb8, df82dd9 |
-| 16 | Auditor 19 #4 | Stale `<remarks>` of `AccessorListLayout.ApplyToAttributedAccessorList` (says it runs after every join in the declaration) | Cleaner rewords it to the spec's judging point; proven with `verify-text-only.sh --base fb662b5`; no second audit if the proof passes | Audit passed with a comment finding only (lead.md section 7) | Comment only | pending |
+| 16 | Auditor 19 #4 | Stale `<remarks>` of `AccessorListLayout.ApplyToAttributedAccessorList` (says it runs after every join in the declaration) | Cleaner rewords it to the spec's judging point; proven with `verify-text-only.sh --base fb662b5`; no second audit if the proof passes | Audit passed with a comment finding only (lead.md section 7) | Comment only | 5420b87 |
 
 ## Follow-up candidates
 
@@ -72,6 +72,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Architecture repair: cleaner 17 done (clean).
 - Architecture repair: spec checker 18 done (5b8fc36, consistent).
 - Audit 19 of fb662b5 (base 42be213): pass, text cleanup (#4). AUDITED SHA: fb662b5.
-- Now: cleaner for row 16 + text-only proof; then validator; then publish. → cleaner → spec checker → auditor (on f40618c..HEAD) → validator. → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
+- Cleaner 20 done (5420b87): TEXT-ONLY PROOF: PASS base=fb662b5 → no second audit. Post-proof baseline for the publish diff check: 5420b87.
+- Now: validator on the final tree; then publish. → cleaner → spec checker → auditor (on f40618c..HEAD) → validator. → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
