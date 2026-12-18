@@ -53,4 +53,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Spec checker 07 (2d9111c3): consistent, no findings.
 - Before auditor: main not moved; no open output questions; build green.
 - Auditor 08 (108f9342), audited SHA 13c34be6daffbc95d1e8b102d0b493fb383cc0cd: findings (1 medium spec/doc, 1 low form). Repair round 1.
-- Next: spec author (finding 1 spec text), then cleaner (finding 1 doc comment + finding 2), spec checker, auditor on repair, validator.
+- Repair round 1: spec author 09 (c0fbb9de), cleaner 10 (fa2571cd) done.
+- Next: spec checker 11, auditor on repair 12, validator.
