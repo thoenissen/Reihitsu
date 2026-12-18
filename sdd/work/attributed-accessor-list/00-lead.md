@@ -61,6 +61,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Repair round 1: spec author 10 done (f9df171).
 - Repair round 1: test implementer 11 done (03770ca, all pass).
 - Repair round 1: cleaner 12 done (6296a0e, clean; text-only proof of row 13).
-- Now: repair round 1 (1 of 3): spec checker → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
+- Repair round 1: spec checker 13 done (cc6f1a2, consistent).
+- Now: repair round 1 (1 of 3): auditor on the repair (d5d0dfd..HEAD) → cleaner (incl. #2) → spec checker → auditor (repair only) → validator.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
