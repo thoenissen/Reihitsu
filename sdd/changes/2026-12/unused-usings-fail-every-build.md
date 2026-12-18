@@ -14,26 +14,26 @@ An unused `using` directive (IDE0005, "Using directive is unnecessary") fails th
 - **The file-based script apps are covered too.** The seven apps under `scripts/` (`apply-fix`, `benchmark`, `compile-fixture`, `lane-check`, `proof`, `trace`, `trivia-free`) are not part of `Reihitsu.sln`, and each one's own `Directory.Build.props` stops the property search from reaching the root file. They get the rule from one shared file under `scripts/` that each of those seven files imports (see *Decisions*). The projects they reference through `#:project` import the root `Directory.Build.props` wherever they are built from, so they are covered by the solution setting, also when a script builds them.
 - **What the rule cannot check.** `@using` directives in the `.razor` files of `Reihitsu.Playground` are not checked: Razor output is generated code, which IDE0005 does not analyze, and no setting changes that. A `@using` added to `Pages/NotFound.razor` built without a report.
 - **The rule depends on documentation generation.** The compiler runs IDE0005 in the build only when documentation generation is on; without it, IDE0005 is skipped and the build prints only the warning `EnableGenerateDocumentationFile` ("Set MSBuild property 'GenerateDocumentationFile' to 'true' in project file to enable IDE0005 ... on build"). The root `Directory.Build.props` switches it on through `DocumentationFile` in its `Debug` and `Release` groups, which are the only configurations the repository builds; a configuration added later without a `DocumentationFile` would build without the rule. The script apps do not import the root file, so their shared file sets `GenerateDocumentationFile` itself.
-- **The directives that are unused today are removed**, so every project builds clean. Measured at d5af445 with the rule switched on for every project as a warning: 233 directives in 202 files, the same set in Debug and Release.
+- **The directives that are unused today are removed**, so every project builds clean. Measured at d5af445 with the rule switched on for every project as a warning: 251 directives in 202 files, the same set in Debug and Release. The build reported them as 233 IDE0005 diagnostics, because one diagnostic covers a run of adjacent unused directives.
 
-  | Project | Files | Directives |
-  |---|---|---|
-  | `src/Reihitsu.Analyzer` | 27 | 42 |
-  | `src/Reihitsu.Analyzer.CodeFixes` | 36 | 39 |
-  | `src/Reihitsu.Core` | 3 | 4 |
-  | `src/Reihitsu.Formatter` | 36 | 37 |
-  | `src/Reihitsu.Tooling` | 1 | 1 |
-  | `tests/Reihitsu.ArchitectureTests` | 1 | 1 |
-  | `tests/Reihitsu.Cli.Test` | 11 | 12 |
-  | `tests/Reihitsu.Formatter.Test` | 84 | 94 |
-  | `tests/Reihitsu.SelfHosting.Test` | 1 | 1 |
-  | `tests/Reihitsu.Tooling.Test` | 2 | 2 |
+  | Project | Files | Directives | Diagnostics |
+  |---|---|---|---|
+  | `src/Reihitsu.Analyzer` | 27 | 46 | 42 |
+  | `src/Reihitsu.Analyzer.CodeFixes` | 36 | 40 | 39 |
+  | `src/Reihitsu.Core` | 3 | 4 | 4 |
+  | `src/Reihitsu.Formatter` | 36 | 39 | 37 |
+  | `src/Reihitsu.Tooling` | 1 | 1 | 1 |
+  | `tests/Reihitsu.ArchitectureTests` | 1 | 1 | 1 |
+  | `tests/Reihitsu.Cli.Test` | 11 | 13 | 12 |
+  | `tests/Reihitsu.Formatter.Test` | 84 | 104 | 94 |
+  | `tests/Reihitsu.SelfHosting.Test` | 1 | 1 | 1 |
+  | `tests/Reihitsu.Tooling.Test` | 2 | 2 | 2 |
 
   `Reihitsu.Cli`, `Reihitsu.Playground`, `Reihitsu.Core.Test`, and `Reihitsu.Playground.Test` hold none; a directive planted in each of them was reported, so the setting reaches them. The seven script apps hold none either, measured with both properties set and checked the same way with a planted directive in `scripts/benchmark/benchmark.cs`.
 
 ## Why
 
-Only `Reihitsu.Analyzer.Test` failed its build on an unused directive, so directives accumulated unnoticed in every other project: the measurement above found 233. A check that runs in the build stops the accumulation where it starts, on the change that leaves a directive behind, and needs no reviewer to notice it.
+Only `Reihitsu.Analyzer.Test` failed its build on an unused directive, so directives accumulated unnoticed in every other project: the measurement above found 251. A check that runs in the build stops the accumulation where it starts, on the change that leaves a directive behind, and needs no reviewer to notice it.
 
 ## Visible output changes
 
