@@ -32,6 +32,8 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 1 | spec author | Mechanism stated at the formatter contract (FMT-PIPE-039, reduced input for a split field target) instead of left open | Accept | Left open, FMT-UNSUP-002/-007 and SHARED-FIX-010 contradict the RH7101 change | Internal: which component carries the decision | 0b646f2a |
 | 2 | spec author | Rare shape: refused shape in a member on the declaration's own line (`private int _p = 1 + /* c */ 2; private int _x, _y;`) | Fix withheld (recommended option) | Rare shape, no corpus hit, no damage; listed in PR Review notes | Rare shape: the lead's (maintainer.md) | 0b646f2a |
 | 3 | spec author | Rare shape: refused comment in the type header (`class /* c */ C`) | Fix withheld (recommended option) | Rare shape, no corpus hit, no damage; listed in PR Review notes | Rare shape: the lead's (maintainer.md) | 0b646f2a |
+| 4 | implementer | CS0419 ambiguous cref warnings in tests/Reihitsu.Formatter.Test after the new overload | Route to the cleaner (warning-free Release build) | Mechanical doc-reference fix, cleaner's job | Internal: doc comments in tests | (cleaner) |
+| 5 | implementer | Target-and-context query does not check syntax errors; may disagree with the entry point on a tree with a syntax error and a refused shape | Drop; no spec change | No caller reaches it: SHARED-FIX-011 withholds every fix on a tree with a syntax error, and the RH7101 fix is the only caller of the new form (sdd/policy.md, Supported inputs) | No caller reaches the case | - |
 
 ## Follow-up candidates
 
@@ -44,4 +46,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Maintainer answered batch 1: 1A, 2B.
 - Spec author 03 (bc296deb): answers recorded, change doc Accepted (lead accepts it).
 - Test implementer 04 (73736058): tests written; 92 analyzer + 5 formatter tests fail as expected; formatter test project needs FindUnsupportedSyntax(target, context).
-- Next: implementer.
+- Implementer 05 (3adf2c3d): tests pass (analyzer 16771, formatter 10298, architecture 302, CLI 509).
+- Next: cleaner (also fixes the CS0419 warnings in the formatter tests).
