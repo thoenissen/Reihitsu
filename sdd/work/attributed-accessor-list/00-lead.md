@@ -53,6 +53,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Done: test implementer 05 (a9791ac; 25 formatter + 21 analyzer tests fail for the issues' differences, none existing).
 - Done: implementer 06 (1a8102d): 48 added / 18 removed code lines, no new type → escalation 9 not reached. FC-046 note: one more tree walk (auditor).
 - Done: cleaner 07 (a00ad4e, clean).
-- Now: spec checker.
+- Done: spec checker 08 (10f3f9c, consistent). main not ahead; Release build green.
+- Now: auditor.
 - Next: accept change doc after skeptic; status-only follow-up sets Accepted; then test implementer (no output questions open unless skeptic raises one).
 - Next: route answers to the spec author (continue or fresh) for change doc + spec diff (FMT-BREAK-024/-027/-032; SHARED-ATTR-006/-014 under 1A), then skeptic.
