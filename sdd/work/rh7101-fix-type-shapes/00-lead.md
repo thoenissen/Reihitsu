@@ -36,6 +36,7 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 | 5 | implementer | Target-and-context query does not check syntax errors; may disagree with the entry point on a tree with a syntax error and a refused shape | Drop; no spec change | No caller reaches it: SHARED-FIX-011 withholds every fix on a tree with a syntax error, and the RH7101 fix is the only caller of the new form (sdd/policy.md, Supported inputs) | No caller reaches the case | - |
 | 6 | auditor (repair round 1) | Finding 1: SHARED-FIX-010 context bullet and the `FindUnsupportedSyntax(SyntaxNode)` summary say every context fix asks target and context together; RH5111, RH3208, fluent chains ask the context alone | Option (b): reword the bullet and the summary (context fixes ask the context; target and context together only when the field split splits the target). Spec author: spec; cleaner: the source doc comment | Text-only, keeps the run's production scope to RH7101; the three callers' answers are identical either way | Their outputs are unchanged under both options | (repair) |
 | 7 | auditor (repair round 1) | Finding 2: ReihitsuFormatter.SplitField.cs duplicate summary, unused usings, FindCorrespondingNode placement, long remark line | Route to the cleaner | Form only | No compiled behavior change visible | (repair) |
+| 8 | auditor 12 (repair round 2) | Architecture finding: which query form a context fix asks is restated in six places (SHARED-FIX-010 owner; FMT-UNSUP-007; ReihitsuFormatter.cs doc comments ~232, 458-460, 473; PrecheckPhase.cs 16-18); line 473 drifted (#3) | Structural fix in this run, by cause: SHARED-FIX-010 stays the one statement; the source doc comments and FMT-UNSUP-007 cite it instead of restating which form a fix asks. Spec author: FMT-UNSUP-007 cites, SHARED-FIX-010 bullet "and, where" -> "or, where" (auditor hint). Cleaner: the doc comments, plus the rest of finding #2 (four unused usings in ReihitsuFormatter.SplitField.cs, rewrap line 144 remark) | Restating a rule is the drift's cause; a narrow fix of line 473 would leave five copies | Comments and spec text only; no compiled behavior | (repair) |
 
 ## Follow-up candidates
 
@@ -54,4 +55,5 @@ Roles: spec author → skeptic → test implementer → implementer → cleaner 
 - Before auditor: main not moved; no open output questions; build green.
 - Auditor 08 (108f9342), audited SHA 13c34be6daffbc95d1e8b102d0b493fb383cc0cd: findings (1 medium spec/doc, 1 low form). Repair round 1.
 - Repair round 1: spec author 09 (c0fbb9de), cleaner 10 (fa2571cd) done.
-- Next: spec checker 11, auditor on repair 12, validator.
+- Spec checker 11 (11f0ff93): consistent. Auditor 12 (c49ca25d), audited 11f0ff93: findings #2 (rest), #3 + architecture finding (row 8).
+- Repair round 2: spec author 13, cleaner 14, spec checker 15, auditor 16 on repair, then validator.
