@@ -6,7 +6,7 @@
 | Branch | `claude/relaxed-einstein-jsghoc` (session-designated) |
 | Draft PR | thoenissen/Reihitsu#2328 |
 | Lane | behavior-change (widened from the issue's proposed `tooling`, see Decisions taken #1) |
-| Audited SHA | 3b9c5a8 (findings, 10-auditor 9b0d2a4) |
+| Audited SHA | 0baac96 (repair audit 15, 223ff16: findings #3 architecture, #4, #5); earlier 3b9c5a8 (10) |
 
 ## Issue and intake
 
@@ -54,10 +54,13 @@ None yet.
 | 11 | Auditor | Repair round 2, finding #1 (tests miss other ways of switching IDE0005 off) | Widen the checks (the auditor's first option), routed to a fresh test implementer; not narrowing the summaries | Decision #6 asks the tests to show the rule cannot be switched off silently; the checks are cheap file reads | Tests are internal | — |
 | 12 | Auditor | Repair round 2, finding #2 (`scripts/README.md` says the scripts build in Debug) | Route to a fresh spec author (documentation); the cleaner is skipped for that file, Markdown only | Text fix | Developer documentation | — |
 
+| 13 | Auditor 15 | Finding #3 repeats #1 (the tests enumerate ways to switch IDE0005 off; more exist: an unimported nested `Directory.Build.props`, `DiscoverEditorConfigFiles=false`, `generated_code`, response-file switches, included rulesets) — architecture finding | Refuse the class by its cause: no file-reading test can prove that the build reports IDE0005, which MSBuild and Roslyn compute (FC-044). Narrows #6 and #11: the tests pin the owners of the setting and the listed common channels and claim nothing more; the proof that the build reports IDE0005 is the one-time planted-directive check recorded in 05. No further channel tests are added; the existing ones stay as cheap guards, and every summary is narrowed to what it checks | Enumerating channels only finds the next one; reading the computed result needs a build per project | Tests are internal | — |
+| 14 | Auditor 15 | Findings #4 (stale `ResolveBuildFilePath` summary) and #5 (two readers each for `#:property` lines and for the list of MSBuild files) | Repair both in the same pass as #13, to the test implementer: one reader per input | #5 is a drift risk inside the run's own new code | Tests are internal | — |
+
 ## Follow-up candidates
 
 None yet.
 
 ## Worklist / next step
 
-Repair round 2: spec author 11 (9b5da40), test implementer 12 (9839ebf, 18 tests), cleaner 13 clean (3187f9c), spec checker 14 consistent (d9f82f3). Next: auditor 15 on the repair only, then validator 16.
+Auditor 15: #1, #2 closed; #3 architecture finding (decision #13, refuse the class; not a repair round), #4 and #5 (decision #14, repair round 3). Next: test implementer 16, cleaner 17, spec checker 18, auditor 19 (repair only), validator 20.
