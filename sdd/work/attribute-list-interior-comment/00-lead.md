@@ -32,6 +32,9 @@ Result: the goal does not hold yet; the run goes on.
 | 2 | spec author 01 | Placement code fixes on such a list (01, question 2) | 2A: offered, rewriting only the gap behind `]` — only under 1A | Spec author's recommendation; fix then writes what the formatter writes | Rare shape, same facts as row 1; listed in PR `Review notes` | pending |
 | 3 | spec author 01 | Change doc required? | Yes | Intended formatter and code-fix output changes | Internal | pending |
 | 4 | after answer | Continue spec author 01 or fresh? | Fresh | 01 grew ~100k tokens, cache cold (>5 min) — above the 50k cold number | Internal | — |
+| 5 | spec author 02 | Fall back to C? | No — A stays | 02 reports A needs only removing an existing skip in the formatter and the placement fix base; no new check, no escalation 9 | Follows the maintainer's answer | 96c5ca2 |
+| 6 | spec author 02 | Changed outputs of the fixes that format a declaration through the formatter (RH5401, RH5419, RH5408, RH5412–RH5416, RH5418) on such a list | Accepted as following the answered pattern of question 1 (A): those fixes place lists as FMT-BREAK-027 does | Answer A's reason (list placed like every other list) gives exactly one output | Answered pattern + rare shape; listed in PR `Review notes` | 96c5ca2 |
+| 7 | spec author 02 | Retire SHARED-ATTR-011 / RH5501-004 / RH5503-004 / RH5523-004, add SHARED-ATTR-029 and FMT-BREAK-069 | Taken as recommended | No test tag keeps an ID whose meaning flipped; retired IDs had nothing left / no parsable test | Spec structure, internal | 96c5ca2 |
 
 ## Follow-up candidates
 
@@ -42,4 +45,5 @@ Result: the goal does not hold yet; the run goes on.
 
 - Done: spec author 01 (`shape question`), commit ef3bdfb.
 - Answered: escalation 10 → A, fallback C if costly.
-- Next: fresh spec author (02) for the full draft under 1A + 2A.
+- Done: spec author 02 `spec written` (96c5ca2); lane check confirmed behavior-change. Change doc `sdd/changes/2026-12/attribute-list-interior-comment.md` (Draft). Note: 02 names the code it changed in a scratch copy — not passed to later roles by the lead.
+- Next: skeptic (03).
