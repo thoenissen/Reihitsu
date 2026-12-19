@@ -8,6 +8,8 @@ Starts only after the v1.8.0 tag (decision 2026-12-13: one version at a time). A
 
 After the v1.8.0 tag: the open claim PRs #2307 (`#1440 #2179 #2153`), #2308 (#2227), #2309 (`#2177 #2065`), #2310 (#2231) may finish and merge; then the rest of the plan below. The survey, decisions, and run plan files of the deleted 1.8.0 inventory stay readable in the branch history (commit 8c516af7: `inventory/survey-1.9.0.md`, `inventory/runs-1.9.0.md`, `inventory/line-breaks-split.md`). Close umbrella #2176 when #2230 merges.
 
+#2340 (from the 1.8.0 bump PR #2339): remove the `Microsoft.Net.Compilers.Toolset` reference and `DOTNET_ROLL_FORWARD=LatestMajor` once a stable .NET SDK ships Roslyn 5.13. Own run, no predecessor; it can start only when such an SDK exists — at each 1.9.0 batch check whether it does; if none has shipped by the 1.9.0 finish, it moves to the next milestone (as the issue says). Files: `Directory.Build.props`, `scripts/lib/dotnet-env.sh`, the `env:` blocks of `SonarCloud.yml`, `deploy-pages.yml`, `release.yml`. The 1.9.0 notes drop or keep the 1.8.0 toolset hint depending on it.
+
 Pilot "decide per area first": survey `inventory/survey-1.9.0.md`, decisions of 2026-12-11 on the issues (comments), run plan `inventory/runs-1.9.0.md`. New issues: #2227 (setting) #2228 #2229 #2230 (wrapping, split from umbrella #2176, closed after #2230) #2231 (measurement counts kept layout).
 
 Also (triage 2026-12-13): `#2293 #2315` (tooling), #2300, #2287, #2288 — no predecessors; #2231 → #2271 (`scripts/README.md`).
