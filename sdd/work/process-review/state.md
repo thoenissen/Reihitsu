@@ -24,8 +24,9 @@ _None._
 
 ## Status
 
+- Status 2026-12-19: findings and proposals P1–P7 written to `reviews/2026-12-19.md`; ten questions posted to the maintainer.
 - Status 2026-12-19: review started; figures, text digest, and register review delegated.
 
 ## Next
 
-Continue the 2026-12-19 review at section 3/4 (figures and analysis); if `figures.md`/`digest-*.md` are missing, delegate them again.
+Apply the maintainer's answers to questions 1–10 of `reviews/2026-12-19.md` (section 6 of the command: issues, then section 7: notes PR).
