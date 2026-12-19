@@ -56,4 +56,5 @@ Result: the goal does not hold yet; the run goes on.
 - Done: spec author 06 change-doc amendment (c2c4bc2). Open check for auditor/validator: RH5507/RH5508 diagnostics on change doc section 6 input are taken from specs, not run.
 - Done: implementer 07 `tests pass` (0244d4d), 2 src files, 8+/8-.
 - Done: cleaner 08 `clean` (55012b3), Release 0 warnings.
-- Next: spec checker (09).
+- Done: spec checker 09 `consistent` (79af17a). Merged origin/main 17c411a (Roslyn 5.13.0) as 7d29708; Release build green.
+- Next: auditor (10), base 17c411a.
