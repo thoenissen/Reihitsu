@@ -215,7 +215,9 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Applies the placement policy to a single attribute list, updating the owner in place
+    /// Applies the placement policy to a single attribute list, updating the owner in place. Only the gap behind the
+    /// list's closing bracket changes, so a comment, a directive, or disabled text between the brackets does not change
+    /// the placement; the line of the closing bracket decides it
     /// </summary>
     /// <param name="owner">Owner node, updated when the placement changes</param>
     /// <param name="attributeList">Attribute list to place</param>
@@ -223,8 +225,7 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> when the owner was changed; otherwise, <see langword="false"/></returns>
     private bool TryApplyPlacementToList(ref SyntaxNode owner, AttributeListSyntax attributeList, bool keepAccessorListsSingleLine)
     {
-        if (SyntaxNodeUtilities.InteriorContainsCommentOrDirective(attributeList)
-            || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
+        if (AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
         {
             return false;
         }

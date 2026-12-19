@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -213,52 +212,45 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that commented violations are still reported without offering an unsafe code fix
+    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
+    /// and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5530-005")]
-    [Requirement("SHARED-ATTR-011")]
-    public async Task VerifyDiagnosticWithoutCodeFixWhenCommentsArePresent()
+    [Requirement("RH5530-004")]
+    [Requirement("SHARED-ATTR-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
-        const string testData = """
-                                sealed class FirstAttribute : System.Attribute
+        const string testCode = """
+                                class C
                                 {
-                                }
-                                internal class Example
-                                {
-                                    internal int Value
+                                    int P
                                     {
-                                        {|#0:[First /* keep */]|} get;
+                                        {|RH5530:[A /* c */]|} get;
                                         set;
                                     }
                                 }
+
+                                sealed class A : System.Attribute;
                                 """;
-        const string codeFixData = """
-                                   sealed class FirstAttribute : System.Attribute
-                                   {
-                                   }
-                                   internal class Example
-                                   {
-                                       internal int Value
-                                       {
-                                           [First /* keep */] get;
-                                           set;
-                                       }
-                                   }
-                                   """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int P
+                                     {
+                                         [A /* c */]
+                                         get;
+                                         set;
+                                     }
+                                 }
 
-        await Verify(testData,
-                     Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+                                 sealed class A : System.Attribute;
+                                 """;
 
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<AttributeListSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>

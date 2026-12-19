@@ -168,5 +168,53 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesFormatterTests : F
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter joins a parameter onto the line of its attribute list's <c>]</c> when the list holds a
+    /// comment between its brackets, also a line comment that keeps the <c>]</c> on a later line, and that the analyzer reports
+    /// nothing on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-069")]
+    public async Task VerifyFormatterJoinsAParameterOntoTheLineOfAListWithACommentBetweenItsBrackets()
+    {
+        const string input = """
+                             sealed class A : System.Attribute;
+
+                             class C
+                             {
+                                 void N({|#0:[A /* c */]|}
+                                        int a, int b)
+                                 {
+                                 }
+
+                                 void P({|#1:[A // c
+                                         ]|}
+                                        int a)
+                                 {
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 sealed class A : System.Attribute;
+
+                                 class C
+                                 {
+                                     void N([A /* c */] int a, int b)
+                                     {
+                                     }
+
+                                     void P([A // c
+                                             ] int a)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5523ParameterAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
     #endregion // Tests
 }

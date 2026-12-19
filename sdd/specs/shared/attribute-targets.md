@@ -5,7 +5,7 @@
 | ID prefix | SHARED-ATTR |
 | Status | Active |
 | Code owners | `AttributeTargetRuleAnalyzerBase`, `TargetAttributePlacementAnalyzerBase`, `TargetAttributePlacementCodeFixProviderBase`, `TargetAttributeListShapeAnalyzerBase`, `TargetAttributeListShapeCodeFixProviderBase`, `AttributeTargetUtilities`, `AttributeListMergeSeparators` |
-| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011 |
+| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011 |
 
 This spec covers the rules that check attribute lists by the target the attributes apply to: how the target of an attribute list is resolved, how a placement rule decides whether a list is placed on its own line or on the line of what follows it, how a list-shape rule decides whether a list holds one attribute or the lists of one target are merged, where the diagnostic is, and what the placement and list-shape fixes produce. Each rule that uses this spec names its target, the declarations that carry it, its placement or its list shape, and any exception of its own. The formatter's counterparts are FMT-BREAK-027 for the placement, and FMT-STRUCT-028, FMT-STRUCT-029, and FMT-BREAK-032 for the list shape.
 
@@ -698,21 +698,90 @@ class C
 
 ### SHARED-ATTR-011 — The fix is withheld for a list with a comment or directive inside
 
-The code fix MUST NOT be offered when a comment or a preprocessor directive lies inside the attribute list, between its opening and its closing bracket. A comment in front of the list, such as a documentation comment, does not withhold it. The diagnostic is still reported.
+Status: Retired — the formatter places a list with a comment, a directive, or disabled text between its brackets like every other list (FMT-BREAK-069), so the placement fix writes the layout the formatter gives, and the comment stays between the same two tokens; the fix is offered for such a list, as SHARED-ATTR-029 states.
 
-Why: The placement of a list with a comment inside is reported like any other, but the comment belongs to the attribute it sits next to, and only the author can tell whether the new layout still reads right.
+### SHARED-ATTR-029 — A comment or directive inside the list does not withhold the placement fix
 
-Example — RH5505:
+The code fix of a placement rule MUST be offered for an attribute list that holds a comment, a directive, or disabled text between its brackets, as for any other list, and MUST leave that trivia as written: it rewrites only the gap between the list's `]` and the first token after it (SHARED-ATTR-008, SHARED-ATTR-010). Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`, around the target's `:` and inside the argument list of one of its attributes as well. For a list that such trivia keeps over several lines, the line of its `]` counts (SHARED-ATTR-004). A comment, directive, or disabled text behind the `]` is not between the brackets; SHARED-ATTR-005 decides it. Trivia in front of the `[`, such as a documentation comment, is not between the brackets either and does not withhold the fix. The fix is offered for the list of a field or an event field with a comment between its brackets too, although the formatter refuses such a declaration (FMT-UNSUP-004).
+
+Why: The formatter places such a list like every other list (FMT-BREAK-069), so the fix writes what the formatter writes, and the gap it rewrites holds none of the trivia between the brackets: the comment stays between the same two tokens (SHARED-FIX-003). The maintainer decided that the fix is offered. The list-shape fixes rewrite the inside of the list and stay withheld for such a list (SHARED-ATTR-019, SHARED-ATTR-020).
+
+Example — RH5513:
 
 ```csharp
-{|RH5505:[A /* c */]|} class C
+class C
 {
+    {|RH5513:[A /* c */]|} void M()
+    {
+    }
+
+    {|RH5513:[A // c
+    ]|} void N()
+    {
+    }
+
+    {|RH5513:[A
+#if DEBUG
+    , B
+#endif
+    ]|} void O()
+    {
+    }
 }
 ```
 
-is reported, and no code fix is offered.
+```csharp
+class C
+{
+    [A /* c */]
+    void M()
+    {
+    }
 
-Example — RH5513:
+    [A // c
+    ]
+    void N()
+    {
+    }
+
+    [A
+#if DEBUG
+    , B
+#endif
+    ]
+    void O()
+    {
+    }
+}
+```
+
+Example — RH5523:
+
+```csharp
+class C
+{
+    void M({|RH5523:[A /* c */]|}
+           int a,
+           {|RH5523:[B // c
+           ]|}
+           int b)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M([A /* c */] int a,
+           [B // c
+           ] int b)
+    {
+    }
+}
+```
+
+Example — RH5513, a documentation comment in front of the list:
 
 ```csharp
 class C

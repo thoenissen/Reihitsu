@@ -128,5 +128,36 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
                               Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter lays an accessor list out over several lines when an accessor's attribute list holds a
+    /// comment between its brackets, places that list on a line of its own, and that the analyzer reports nothing on the input
+    /// or on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-069")]
+    public async Task VerifyFormatterPlacesAnAccessorsListWithACommentBetweenItsBracketsOnALineOfItsOwn()
+    {
+        const string input = """
+                             class C
+                             {
+                                 public int Value { [System.Obsolete /* c */] get; set; }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     public int Value
+                                     {
+                                         [System.Obsolete /* c */]
+                                         get;
+                                         set;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

@@ -750,7 +750,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that a comment inside an enum member's attribute list does not withhold the fix, under LF and CRLF
+    /// Verifies that a comment inside an enum member's attribute list does not withhold the fix, and that the formatted enum
+    /// member starts its own line behind that list, as behind every other list, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -771,7 +772,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
         const string fixedData = """
                                  enum E
                                  {
-                                     [System.Obsolete /* c */] A = 1,
+                                     [System.Obsolete /* c */]
+                                     A = 1,
                                      B
                                  }
                                  """;

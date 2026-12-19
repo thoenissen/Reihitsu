@@ -151,5 +151,73 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter places a method's attribute list with a comment, a line comment, or a directive between its
+    /// brackets on a line of its own, and that the analyzer reports nothing on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-069")]
+    public async Task VerifyFormatterPlacesAListWithACommentOrDirectiveBetweenItsBracketsOnALineOfItsOwn()
+    {
+        const string input = """
+                             sealed class A : System.Attribute;
+
+                             sealed class B : System.Attribute;
+
+                             class C
+                             {
+                                 {|#0:[A /* c */]|} void M()
+                                 {
+                                 }
+
+                                 {|#1:[A // c
+                                  ]|} void N()
+                                 {
+                                 }
+
+                                 {|#2:[A
+                             #if DEBUG
+                                 , B
+                             #endif
+                                  ]|} void O()
+                                 {
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 sealed class A : System.Attribute;
+
+                                 sealed class B : System.Attribute;
+
+                                 class C
+                                 {
+                                     [A /* c */]
+                                     void M()
+                                     {
+                                     }
+
+                                     [A // c
+                                      ]
+                                     void N()
+                                     {
+                                     }
+
+                                     [A
+                                 #if DEBUG
+                                     , B
+                                 #endif
+                                      ]
+                                     void O()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5513MethodAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
     #endregion // Tests
 }

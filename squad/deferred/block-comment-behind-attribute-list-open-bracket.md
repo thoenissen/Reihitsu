@@ -50,3 +50,4 @@ Why A: a comment the formatter keeps should not lose its separation from the cod
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-08 | issue #2173 | #2168 |
+| 2026-12-19 | issue #2063 | #2337 |
