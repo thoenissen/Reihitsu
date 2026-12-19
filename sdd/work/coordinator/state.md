@@ -38,6 +38,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-19 (a): finish started — milestone 16 has no open issue (#1835 #2039 #1552 #2059 #1549 #2237 #1557 #1131 #2063 merged, #2234 closed); open PRs are only the 1.9.0 claims on hold. Release check delegated on origin/main 55c8d149 (inventory/release-check-1.8.0.md).
 Status 2026-12-18 (a): batch answered — #1140, `#1773 #1443`, #2136, `#2117 #2118`, #2274 merged; 10 open; start-now `#1552 #2059`, #1835.
 Status 2026-12-13 (f): #2271 moved to 1.9.0.
 Status 2026-12-13 (e): batch answered — 11 PRs merged; start-now #1140, `#1773 #1443`, #2136, `#2117 #2118`; asked: move #2271 to 1.9.0 (A move / B keep in 1.8.0 and run after the tag, delaying nothing else), recommendation A.
@@ -74,4 +75,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-On merges `/coordinator batch` (1.8.0 only; 1.9.0 waits for the v1.8.0 tag). When 1.8.0 has no open issue: `/coordinator finish`. Close umbrella #2176 when #2230 merges.
+When inventory/release-check-1.8.0.md is in: ask the maintainer about every finding (A/B/C); when nothing enters, write the notes and close out (section 5).
