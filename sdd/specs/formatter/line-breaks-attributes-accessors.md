@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `PropertyLayoutLineBreakRewriter`, `AttributeTargetFormattingRewriter`, `AttributeTargetFormattingShared`, `AccessorListLayout` |
-| Uses | FMT-INDENT-028, FMT-PIPE-034, FMT-SPACE-008, FMT-SPACE-017, FMT-SPACE-022, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-025, SHARED-ATTR-003, SHARED-ATTR-004, SHARED-ATTR-006, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-ATTR-027, SHARED-ATTR-028, SHARED-ATTR-029 |
+| Uses | FMT-INDENT-028, FMT-PIPE-034, FMT-SPACE-008, FMT-SPACE-017, FMT-SPACE-022, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-025, SHARED-ATTR-003, SHARED-ATTR-004, SHARED-ATTR-006, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-ATTR-027, SHARED-ATTR-028, SHARED-ATTR-029 |
 
 This spec covers the line breaks of accessor lists, expression-bodied properties, indexers, and accessors, and attribute lists. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -586,13 +586,13 @@ class C
 
 ### FMT-BREAK-069 — A comment or directive between an attribute list's brackets does not change its placement
 
-An attribute list that holds a comment, a directive, or disabled text between its brackets MUST be placed as FMT-BREAK-027 places every other list of its owner, in both directions: on a type, a delegate, a member, an enum member, a local function, and an accessor in an accessor list this phase lays out over several lines, the declaration starts its own line behind the list, and behind a list of a parameter, a type parameter, or a lambda, the token behind it is joined onto the line of the list's `]`. Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`: behind the `[`, in front of the `]`, between two attributes, and inside the argument list of one of its attributes. The placement changes only the gap between the list's `]` and the token behind it; the trivia between the brackets stays between the same two tokens, and so does each line break that a comment or directive keeps there (FMT-BREAK-001, FMT-BREAK-068). A list that such trivia keeps over several lines is placed by the line of its `]`: `[A // c⏎] void M()` becomes `[A // c⏎]⏎void M()`, and `void P([A // c⏎]⏎int a)` becomes `void P([A // c⏎] int a)`. A list that the structural transforms leave whole because of a comment or directive between its brackets (FMT-STRUCT-028) is placed the same way: `[A /* c */, B] void O()` becomes `[A /* c */, B]⏎void O()`.
+An attribute list that holds a comment, a directive, or disabled text between its brackets MUST be placed as FMT-BREAK-027 places every other list of its owner, in both directions: on a type, a delegate, a member, an enum member, a local function, and an accessor in an accessor list this phase lays out over several lines, the declaration starts its own line behind the list, and behind a list of a parameter, a type parameter, or a lambda, the token behind it is joined onto the line of the list's `]`. On the compilation unit, a file attribute list (`assembly:` or `module:`) behind such a list starts its own line, as FMT-BREAK-064 requires behind the `]` of every file attribute list: `[assembly: A /* c */] [assembly: B]` becomes `[assembly: A /* c */]⏎[assembly: B]`. Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`: behind the `[`, around the target's `:`, in front of the `]`, between two attributes, and inside the argument list of one of its attributes — `[return: /* c */ A] int M()` becomes `[return: /* c */ A]⏎int M()`. The placement changes only the gap between the list's `]` and the token behind it; the trivia between the brackets stays between the same two tokens, and so does each line break that a comment or directive keeps there (FMT-BREAK-001, FMT-BREAK-068). A list that such trivia keeps over several lines is placed by the line of its `]`: `[A // c⏎] void M()` becomes `[A // c⏎]⏎void M()`, and `void P([A // c⏎]⏎int a)` becomes `void P([A // c⏎] int a)`. A list that the structural transforms leave whole because of a comment or directive between its brackets (FMT-STRUCT-028) is placed the same way: `[A /* c */, B] void O()` becomes `[A /* c */, B]⏎void O()`.
 
-Trivia in front of the `[` or behind the `]` is not between the brackets, and this requirement does not decide it: `/* c */ [A] void Q()` becomes `/* c */ [A]⏎void Q()`, and `[A] /* c */ void R()` becomes `[A] /* c */⏎void R()`, as without this requirement. A comment between an accessor's brackets lies inside its accessor list, so that list is laid out over several lines (FMT-BREAK-024), and the accessor's list then starts its own line: `int P { get; [A /* c */] set; }` becomes `int P⏎{⏎get;⏎[A /* c */]⏎set;⏎}`.
+Trivia in front of the `[` or behind the `]` is not between the brackets, and this requirement does not decide it: `/* c */ [A] void Q()` becomes `/* c */ [A]⏎void Q()`, and `[A] /* c */ void R()` becomes `[A] /* c */⏎void R()`, as without this requirement. A comment between an accessor's brackets lies inside its accessor list, so that list is laid out over several lines (FMT-BREAK-024), and the accessor's list then starts its own line: `int P { get; [A /* c */] set; }` becomes `int P⏎{⏎get;⏎[A /* c */]⏎set;⏎}`. A comment between the brackets of a field's or an event field's list lies in the span of a variable declaration, so the formatter refuses the input before this phase runs (FMT-UNSUP-004), and such a list is not placed: `[A /* c */] int _a;` is left as written. A directive or disabled text there is no comment, and such a field's list is placed like the others: `[A⏎#if DEBUG⏎, B⏎#endif⏎] int _b;` becomes `[A⏎#if DEBUG⏎, B⏎#endif⏎]⏎int _b;`.
 
-Why: The maintainer decided that such a list is placed like every other list, in both directions. The comment or directive stays inside the brackets, between the tokens it was written between, and only the gap behind the `]` changes, which a placement may rewrite only where it holds no comment, directive, or disabled text (FMT-BREAK-001). The list then sits where every other list of its owner sits, and the attribute placement rules, which report the same placements (SHARED-ATTR-004), have nothing left to report on the formatted output; their fixes write the same layout (SHARED-ATTR-029). Before, the phase left such a list where it was written, and on a declaration the formatted output kept a diagnostic no fix could clear. A comment inside an attribute list is rare: RH5044 reports it.
+Why: The maintainer decided that such a list is placed like every other list, in both directions. The comment or directive stays inside the brackets, between the tokens it was written between, and only the gap behind the `]` changes, which a placement may rewrite only where it holds no comment, directive, or disabled text (FMT-BREAK-001). The list then sits where every other list of its owner sits, and the attribute placement rules, which report the same placements (SHARED-ATTR-004), have nothing left to report on the output it formats; their fixes write the same layout (SHARED-ATTR-029). Before, the phase left such a list where it was written, and on a declaration the formatted output kept a diagnostic no fix could clear. A comment inside an attribute list is rare: RH5044 reports it.
 
-Example — a declaration's lists start their own line, a parameter's and a lambda's list are joined onto the line of what follows them, and an accessor's list starts its own line in the accessor list its comment lays out over several lines (the input compiles):
+Example — a declaration's lists start their own line, a parameter's and a lambda's list are joined onto the line of what follows them, and an accessor's list starts its own line in the accessor list its comment lays out over several lines (the input compiles). The input is parsed with no `DEBUG` symbol defined, as the CLI parses it, so the `, Obsolete` of `O` is disabled text; with `DEBUG` defined, that comma would stand behind a directive on a later line than `A`, and the formatter would refuse the input (FMT-UNSUP-009):
 
 ```csharp
 using System;
@@ -749,6 +749,36 @@ class C
     {
     }
 }
+```
+
+Example — file attribute lists: the list behind a file attribute list with a comment between its brackets starts its own line (FMT-BREAK-064), and the comment stays where it was written (the input compiles):
+
+```csharp
+using System;
+
+[assembly: A /* c */] [assembly: B]
+[module: A /* c */] [module: B]
+
+[AttributeUsage(AttributeTargets.All)]
+class A : Attribute;
+
+[AttributeUsage(AttributeTargets.All)]
+class B : Attribute;
+```
+
+```csharp
+using System;
+
+[assembly: A /* c */]
+[assembly: B]
+[module: A /* c */]
+[module: B]
+
+[AttributeUsage(AttributeTargets.All)]
+class A : Attribute;
+
+[AttributeUsage(AttributeTargets.All)]
+class B : Attribute;
 ```
 
 ### FMT-BREAK-068 — Line breaks behind `[`, around the target's colon, and in front of `]` are joined

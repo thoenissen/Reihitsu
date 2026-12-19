@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-069 (new: a comment, a directive, or disabled text between an attribute list's brackets does not change its placement), FMT-BREAK-027 (changed: the placement the requirement left unspecified for such a list is decided, by FMT-BREAK-069), SHARED-ATTR-029 (new: such trivia does not withhold the placement fix), SHARED-ATTR-011 (retired: the placement fix was withheld for such a list), RH5505-004, RH5507-004, RH5509-004, RH5511-004, RH5513-005, RH5515-004, RH5517-004, RH5519-004, RH5521-004, RH5525-004, RH5527-004, RH5530-005 (changed: a comment or directive inside the list no longer withholds the fix), RH5501-004, RH5503-004, RH5523-004 (retired: nothing they withheld the fix for is left), RH5501-003, RH5503-003, RH5505-003, RH5507-003, RH5509-003, RH5511-003, RH5513-004, RH5515-003, RH5517-003, RH5519-003, RH5521-003, RH5523-003, RH5525-003, RH5527-003, RH5530-004 (example added), RH5401-003 (example changed) |
 | Depends on | [A `param:` or `typevar:` list on a declaration is laid out like every other list](param-typevar-lists-on-declarations.md) |
 
 ## What
 
-**Formatter** (FMT-BREAK-069, FMT-BREAK-027). An attribute list that holds a comment, a directive, or disabled text between its brackets — in the trivia between two of its tokens, from its `[` through its `]`, inside an attribute's argument list as well — is placed like every other list of its owner, in both directions. On a declaration, the declaration starts its own line behind the list; behind a list of a parameter, a type parameter, or a lambda, the token behind it is joined onto the line of the list's `]`. A list that the trivia keeps over several lines is placed by the line of its `]`. Only the gap behind the `]` changes; the trivia between the brackets stays between the same two tokens. Before, the line-break phase left such a list where it was written, and FMT-BREAK-027 left its placement unspecified.
+**Formatter** (FMT-BREAK-069, FMT-BREAK-027). An attribute list that holds a comment, a directive, or disabled text between its brackets — in the trivia between two of its tokens, from its `[` through its `]`, inside an attribute's argument list as well — is placed like every other list of its owner, in both directions. On a declaration, the declaration starts its own line behind the list; behind a list of a parameter, a type parameter, or a lambda, the token behind it is joined onto the line of the list's `]`; on the compilation unit, a file attribute list behind such a list starts its own line, as FMT-BREAK-064 already requires behind every file attribute list. A list that the trivia keeps over several lines is placed by the line of its `]`. Only the gap behind the `]` changes; the trivia between the brackets stays between the same two tokens. A field or an event field with a comment between its brackets stays refused as unsupported (FMT-UNSUP-004), so the formatter leaves it as written; with only a directive or disabled text there, its list is placed like the others. Before, the line-break phase left such a list where it was written, and FMT-BREAK-027 left its placement unspecified.
 
 **Placement fixes** (SHARED-ATTR-029, SHARED-ATTR-011). The fixes of the attribute placement rules are offered for such a list, as for any other, and rewrite only the gap behind its `]`. Before, they were withheld for it, and the diagnostic stayed without a fix. The rules report what they reported before; only the fix changes. The list-shape fixes, which rewrite the inside of a list, stay withheld for it (SHARED-ATTR-019, SHARED-ATTR-020).
 
@@ -21,7 +21,7 @@ The formatter left such a list on the line of what follows it, while every place
 
 ## Visible output changes
 
-Each *before* is today's output, from `scripts/format.sh` or `scripts/apply-fix.sh`; each *after* was checked on the change applied to a copy of the repository outside the branch. Every formatter output is stable on a second pass, and the attribute placement rules report nothing on it.
+Each *before* is today's output, from `scripts/format.sh` or `scripts/apply-fix.sh`; each *after* was checked on the change applied to a copy of the repository outside the branch. Every formatter output is stable on a second pass, and the attribute placement rules report nothing on it. The one input that keeps a diagnostic is a field or an event field with a comment between its brackets: the formatter refuses the file (FMT-UNSUP-004), as before, and only the RH5517 or RH5519 fix places its list.
 
 ### 1 · Formatter — such a list on a declaration, a parameter, a lambda, and an accessor
 
@@ -386,6 +386,54 @@ class C
 class E;
 ```
 
+### 5 · Formatter — a file attribute list behind one with a comment between its brackets
+
+Today's output deviates from FMT-BREAK-064, which this change leaves unchanged and which already requires every file attribute list to start its own line behind the `]` of another; the change brings the output back to it. The input compiles.
+
+```csharp
+// input
+using System;
+
+[assembly: A /* c */] [assembly: B]
+[module: A /* c */] [module: B]
+
+[AttributeUsage(AttributeTargets.All)]
+class A : Attribute;
+
+[AttributeUsage(AttributeTargets.All)]
+class B : Attribute;
+```
+
+```csharp
+// before — unchanged; RH5501 reports the first line and RH5503 the second, and neither offers a fix
+using System;
+
+[assembly: A /* c */] [assembly: B]
+[module: A /* c */] [module: B]
+
+[AttributeUsage(AttributeTargets.All)]
+class A : Attribute;
+
+[AttributeUsage(AttributeTargets.All)]
+class B : Attribute;
+```
+
+```csharp
+// after — RH5501 and RH5503 report nothing; their fixes give the same split
+using System;
+
+[assembly: A /* c */]
+[assembly: B]
+[module: A /* c */]
+[module: B]
+
+[AttributeUsage(AttributeTargets.All)]
+class A : Attribute;
+
+[AttributeUsage(AttributeTargets.All)]
+class B : Attribute;
+```
+
 ## Decisions
 
 ### The placement of such a list
@@ -395,6 +443,10 @@ The maintainer chose that a list with a comment, a directive, or disabled text b
 ### The placement fixes are offered for such a list
 
 Decided by the lead on the spec author's recommendation as a rare shape: no file of this repository's `src/` or of `thoenissen/Scruffy` holds a comment or directive between an attribute list's brackets, the fix damages no code, and RH5044 already reports such a comment. The fix rewrites only the gap behind the `]`, so it writes what the formatter writes, under the maintainer's answer above (SHARED-ATTR-029).
+
+### File attribute lists, fields, and the boundaries
+
+Decided by the lead on the skeptic's findings, as nothing visible is in question. A file attribute list behind such a list starts its own line because FMT-BREAK-064, unchanged, requires it; FMT-BREAK-069 names the case, and a formatter test pins it. A field or an event field with a comment between its brackets stays refused by FMT-UNSUP-004, which FMT-BREAK-069 and SHARED-ATTR-029 state, so the placement fix is offered for it while the formatter leaves the file as written. A comment around the target's `:` is between the brackets like any other position. Trivia in front of the `[`, such as a documentation comment, withholds no fix, as before (SHARED-ATTR-029). The examples with `#if DEBUG` stay, parsed with no `DEBUG` symbol defined, as the CLI parses them.
 
 ### Declaring the shape unsupported stays the fallback, not taken
 
