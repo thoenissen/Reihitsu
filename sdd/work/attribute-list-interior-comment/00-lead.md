@@ -22,23 +22,24 @@ Result: the goal does not hold yet; the run goes on.
 
 ## Maintainer answers
 
-(none yet)
+- Escalation 10 / question 1 of 01 (asked 2026-12-19): the maintainer chose **A** — such a list is placed like every other list, in both directions (and, by rows 1–2 below, the placement fixes are offered). Condition stated with the answer: if A turns out to be costly to implement, fall back to **C** (declare the shape — a comment or directive between an attribute list's brackets — unsupported, in this work). The lead reads "costly" as: A needs more than a cheap syntactic check in the formatter or a fix (the *Special cases do not grow the source* line), triggers escalation 9, or an audit finding repeats a class of this shape. In that case the run switches to C without asking again.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | spec author 01 | Placement of an attribute list with a comment or directive between its brackets (01, question 1, A vs B) | 1A: placed like every other list, both directions — unless the maintainer picks 1C (escalation 10) | Spec author's recommendation; comment stays inside the brackets, output becomes clean for the placement rules | Rare shape (`maintainer.md`, *Rare shapes are the lead's*): no corpus hit in `src/` or Scruffy, damages no user code; listed in PR `Review notes` | pending |
+| 1 | spec author 01 | Placement of an attribute list with a comment or directive between its brackets (01, question 1, A vs B) | 1A: placed like every other list, both directions — confirmed by the maintainer's answer (A) | Spec author's recommendation; comment stays inside the brackets, output becomes clean for the placement rules | Rare shape (`maintainer.md`, *Rare shapes are the lead's*): no corpus hit in `src/` or Scruffy, damages no user code; listed in PR `Review notes` | pending |
 | 2 | spec author 01 | Placement code fixes on such a list (01, question 2) | 2A: offered, rewriting only the gap behind `]` — only under 1A | Spec author's recommendation; fix then writes what the formatter writes | Rare shape, same facts as row 1; listed in PR `Review notes` | pending |
 | 3 | spec author 01 | Change doc required? | Yes | Intended formatter and code-fix output changes | Internal | pending |
+| 4 | after answer | Continue spec author 01 or fresh? | Fresh | 01 grew ~100k tokens, cache cold (>5 min) — above the 50k cold number | Internal | — |
 
 ## Follow-up candidates
 
 - 01: `[/* c */ A]` loses the space behind the comment — rare shape, no damage → `register`.
-- 01: `[A /* c */, B]` not split, one-attribute-per-list rule reports with no fix — rare shape, no damage → `register` (unless 1C).
+- 01: `[A /* c */, B]` not split, one-attribute-per-list rule reports with no fix — rare shape, no damage → `register` (unless the run falls back to C).
 
 ## Worklist / next step
 
 - Done: spec author 01 (`shape question`), commit ef3bdfb.
-- Waiting: escalation 10 (declare the shape unsupported, option 1C) asked to the maintainer as the run's first batch; 1A/2A decided as rare shapes unless overruled.
-- Next: continue spec author 01 with the answer for the full draft.
+- Answered: escalation 10 → A, fallback C if costly.
+- Next: fresh spec author (02) for the full draft under 1A + 2A.
