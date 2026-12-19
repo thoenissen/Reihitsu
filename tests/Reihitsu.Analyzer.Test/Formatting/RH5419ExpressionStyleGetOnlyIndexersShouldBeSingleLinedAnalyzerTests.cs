@@ -2667,6 +2667,47 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix of an expression-bodied indexer keeps its <c>param:</c> list on a line of its own, with the indexer on
+    /// the line behind it
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfAnExpressionBodiedIndexerStaysOnItsOwnLineAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    {|RH5419:[param: A]
+                                    int this[int i] =>
+                                        i;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     [param: A]
+                                     int this[int i] => i;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
