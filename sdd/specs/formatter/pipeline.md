@@ -2434,18 +2434,12 @@ For every input this repository's callers pass to `FormatDocumentAsync` and `For
 
 Why: An elastic marker is whitespace to the spacing phase but no character of the text, so a tree that carries one is spaced differently from its own text wherever no spacing rule decides the gap (FMT-SPACE-002): the spacing phase collapses the marker as whitespace and writes a space the text does not hold. That is the difference between a phase's tree and its text that FMT-PIPE-021 rules out, and that its comparison, which does not compare whitespace, cannot see. Every phase after the one that wrote a tree, the documentation phase, which reads the text, and the trace, which prints the text and parses it again, have to see the same program and the same layout. FMT-STRUCT-026 states the rule for the tokens the structural transforms create; this requirement states it for every phase. Whether an elastic marker changes the output depends on whether a spacing rule happens to cover its gap, so a phase that adds one gives correct output only by luck.
 
-Example — the line-break phase merges the two `param:` lists of each setter, in an accessor list on the declaration's line and in one over several lines (FMT-BREAK-032):
+Example — the line-break phase merges the two `param:` lists of a setter in an accessor list on the declaration's line (FMT-BREAK-032):
 
 ```csharp
 class C
 {
     int P { get; [param: A] [param: B] set; }
-
-    int Q
-    {
-        get; [param: A]
-        [param: B] set;
-    }
 }
 ```
 
@@ -2455,12 +2449,6 @@ The comma the merge writes between `A` and `B`, and every other token and trivia
 class C
 {
     int P { get; [param: A, B] set; }
-
-    int Q
-    {
-        get;
-        [param: A, B] set;
-    }
 }
 ```
 

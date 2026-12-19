@@ -11,7 +11,7 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// Splits each attribute list that holds several attributes into one list per attribute, on every owner except an
 /// accessor, whose list shape follows the layout the line-break phase gives its accessor list. A list with the merged-list
 /// shape (<see cref="AttributeListShapeUtilities.UsesMergedListShape"/>) is never split: every list of a parameter, a type
-/// parameter, or a lambda itself, and a <c>param:</c> or <c>typevar:</c> list on any owner
+/// parameter, or a lambda itself, whatever its specifier
 /// </summary>
 internal sealed class AttributeListSplitTransform : KeptPartSkippingRewriter
 {

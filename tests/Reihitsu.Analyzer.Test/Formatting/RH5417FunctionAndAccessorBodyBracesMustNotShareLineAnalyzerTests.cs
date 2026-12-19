@@ -2238,6 +2238,114 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix of a setter in an accessor list over several lines keeps the setter's <c>param:</c> list on a line
+    /// of its own, with the setter on the line behind it
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfASetterStaysOnItsOwnLineAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    private int _v;
+
+                                    int P
+                                    {
+                                        get {|RH5417:{|} return _v; }
+                                        [param: A]
+                                        set {|RH5417:{|} _v = value; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     private int _v;
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _v;
+                                         }
+                                         [param: A]
+                                         set
+                                         {
+                                             _v = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a method keeps the method's <c>param:</c> list on a line of its own, with the method on the line
+    /// behind it, and leaves <c>param:</c> lists that share the method's line as written
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfAMethodStaysWhereItStandsAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    [param: A]
+                                    void M() {|RH5417:{|} return; }
+
+                                    [param: A, B] [param: A] void N() {|RH5417:{|} return; }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     [param: A]
+                                     void M()
+                                     {
+                                         return;
+                                     }
+
+                                     [param: A, B] [param: A] void N()
+                                     {
+                                         return;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

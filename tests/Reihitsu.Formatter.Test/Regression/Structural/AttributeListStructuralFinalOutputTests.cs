@@ -1485,12 +1485,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-032 for <c>param:</c> lists: in an accessor list laid out over several lines, the
-    /// <c>param:</c> lists of a setter are merged and not split
+    /// Verifies that in an accessor list laid out over several lines the <c>param:</c> lists of a setter are not merged, and
+    /// each starts its own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-032")]
-    public void ParamListsOfASetterInAnAccessorListOverSeveralLinesAreMerged()
+    public void ParamListsOfASetterInAnAccessorListOverSeveralLinesAreNotMerged()
     {
         const string input = """
                              class C
@@ -1512,7 +1512,9 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     int T
                                     {
                                         get => _v;
-                                        [param: A, B] set => _v = value;
+                                        [param: A]
+                                        [param: B]
+                                        set => _v = value;
                                     }
                                 }
                                 """;
@@ -1522,13 +1524,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that in an accessor list laid out over several lines the <c>param:</c> lists of an <c>init</c> accessor, an
-    /// indexer setter, and an event's <c>remove</c> accessor, and the <c>typevar:</c> lists of a setter, are merged and not
-    /// split, and that a <c>param:</c> list with several attributes is not split. Where the merged list stands is the output
-    /// the formatter gave before the merge moved
+    /// indexer setter, and an event's <c>remove</c> accessor, and the <c>typevar:</c> lists of a setter, are not merged, that a
+    /// getter's <c>param:</c> list with several attributes is split, and that each list and each accessor start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-032")]
-    public void ParamAndTypevarListsOfEveryAccessorInAnAccessorListOverSeveralLinesAreMerged()
+    [Requirement("FMT-BREAK-027")]
+    public void ParamAndTypevarListsOfEveryAccessorInAnAccessorListOverSeveralLinesAreSplitAndNotMerged()
     {
         const string input = """
                              class C
@@ -1574,13 +1576,17 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     int I
                                     {
                                         get => _v;
-                                        [param: A, B] init => _v = value;
+                                        [param: A]
+                                        [param: B]
+                                        init => _v = value;
                                     }
 
                                     int this[int i]
                                     {
                                         get => _v;
-                                        [param: A, B] set => _v = value;
+                                        [param: A]
+                                        [param: B]
+                                        set => _v = value;
                                     }
 
                                     event System.Action E
@@ -1588,7 +1594,9 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                         add
                                         {
                                         }
-                                        [param: A, B] remove
+                                        [param: A]
+                                        [param: B]
+                                        remove
                                         {
                                         }
                                     }
@@ -1596,14 +1604,18 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     int Q
                                     {
                                         get => 1;
-                                        [typevar: A, B] set
+                                        [typevar: A]
+                                        [typevar: B]
+                                        set
                                         {
                                         }
                                     }
 
                                     int S
                                     {
-                                        [param: A, B] get => 1;
+                                        [param: A]
+                                        [param: B]
+                                        get => 1;
                                         set
                                         {
                                         }
@@ -1639,13 +1651,15 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that <c>param:</c> and <c>typevar:</c> lists on a delegate, a type, a method, a property, and a local function
-    /// keep the output the formatter gave them before the merge moved: their lists of one target are merged, a
-    /// <c>param:</c> list with several attributes is not split, and the other lists of the owner are split. Where these lists
-    /// stand is not specified (FMT-BREAK-027), so the test is a characterization of that output; the shape it shows is
-    /// asserted on the structural-transform phase by <c>AttributeListStructuralTransformTests</c>
+    /// are laid out like the other lists of the owner: their lists of one target are not merged, a list with several
+    /// attributes is split, and each list starts its own line; the shape it shows is asserted on the structural-transform
+    /// phase by <c>AttributeListStructuralTransformTests</c>
     /// </summary>
     [TestMethod]
-    public void ParamAndTypevarListsOnOtherOwnersKeepTheirOutput()
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-STRUCT-029")]
+    public void ParamAndTypevarListsOnOtherOwnersAreSplitAndNotMerged()
     {
         const string input = """
                              [param: A] [param: B] delegate void D();
@@ -1665,25 +1679,39 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                [param: A, B] delegate void D();
+                                [param: A]
+                                [param: B]
+                                delegate void D();
 
-                                [typevar: A, B] class K
+                                [typevar: A]
+                                [typevar: B]
+                                class K
                                 {
-                                    [param: A, B] [typevar: C, D] [E]
+                                    [param: A]
+                                    [param: B]
+                                    [typevar: C]
+                                    [typevar: D]
+                                    [E]
                                     [F]
                                     void M()
                                     {
                                     }
 
-                                    [param: A, B] int P { get; set; }
+                                    [param: A]
+                                    [param: B]
+                                    int P { get; set; }
 
-                                    [param: A, B] void O()
+                                    [param: A]
+                                    [param: B]
+                                    void O()
                                     {
                                     }
 
                                     void N()
                                     {
-                                        [param: A, B] void L()
+                                        [param: A]
+                                        [param: B]
+                                        void L()
                                         {
                                         }
                                     }
@@ -1764,6 +1792,83 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
             }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, which a code fix calls on the member it
+    /// rewrites, splits and places the method's <c>param:</c> and <c>typevar:</c> lists like its other lists, without merging
+    /// them, and merges its parameter's <c>param:</c> lists
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-STRUCT-029")]
+    public async Task FormatNodeInDocumentAsyncSplitsAndPlacesParamAndTypevarListsOfAMethod()
+    {
+        const string input = """
+                             class C
+                             {
+                                 [param: A, B] [typevar: F] [typevar: A] void M<T>([param: A] [param: B] int x) { }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    [param: A]
+                                    [param: B]
+                                    [typevar: F]
+                                    [typevar: A]
+                                    void M<T>([param: A, B] int x)
+                                    {
+                                    }
+                                }
+                                """;
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            using (var workspace = new AdhocWorkspace())
+            {
+                var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
+                var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+                var method = root?.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+
+                Assert.IsNotNull(method);
+
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
+                var text = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
+
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNode"/>, given a method parsed from text, splits and places its
+    /// <c>param:</c> and <c>typevar:</c> lists as the document-scoped entry point does
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-STRUCT-029")]
+    public void FormatNodeSplitsAndPlacesParamAndTypevarListsOfAMethod()
+    {
+        const string input = """
+                             class C
+                             {
+                                 [param: A, B] [typevar: F] [typevar: A] void M<T>([param: A] [param: B] int x) { }
+                             }
+                             """;
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+            var text = ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
+            var expected = string.Join(endOfLine, "[param: A]", "    [param: B]", "    [typevar: F]", "    [typevar: A]", "    void M<T>([param: A, B] int x)", "    {", "    }");
+
+            Assert.Contains(expected, text, $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{text}");
         }
     }
 

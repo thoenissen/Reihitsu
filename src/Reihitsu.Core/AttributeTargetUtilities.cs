@@ -145,12 +145,16 @@ public static class AttributeTargetUtilities
     /// type parameter sits inside a parameter or type-parameter list, where the declaration-level layout its explicit
     /// specifier names (for example <c>property:</c> on a positional record parameter) has no valid form, so such a
     /// list follows its owner's layout rules instead: <see cref="AttributeTargets.Parameter"/> for a parameter and
-    /// <see cref="AttributeTargets.GenericParameter"/> for a type parameter. A specifier that already resolves to one
-    /// of those two targets keeps it, and every other owner keeps the target <see cref="TryResolveTarget"/> resolves
+    /// <see cref="AttributeTargets.GenericParameter"/> for a type parameter. A <c>param:</c> specifier on a parameter and a
+    /// <c>typevar:</c> specifier on a type parameter name that owner's own target (SHARED-ATTR-003), and a crossed specifier
+    /// (<c>typevar:</c> on a parameter, <c>param:</c> on a type parameter) keeps the target it names (SHARED-ATTR-028). A <c>param:</c> or <c>typevar:</c> list attached
+    /// to any other node resolves to no layout target: it is laid out like every other list of its owner, and no
+    /// attribute-target rule checks it (FMT-BREAK-027, SHARED-ATTR-028). Every other list keeps the target
+    /// <see cref="TryResolveTarget"/> resolves
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <param name="target">Resolved layout target</param>
-    /// <returns><see langword="true"/> when a supported target was resolved</returns>
+    /// <returns><see langword="true"/> when a supported layout target was resolved</returns>
     public static bool TryResolveLayoutTarget(AttributeListSyntax attributeList, out AttributeTargets target)
     {
         if (TryResolveTarget(attributeList, out target) == false)
@@ -160,7 +164,7 @@ public static class AttributeTargetUtilities
 
         if (target is AttributeTargets.Parameter or AttributeTargets.GenericParameter)
         {
-            return true;
+            return attributeList.Parent is ParameterSyntax or TypeParameterSyntax;
         }
 
         target = attributeList.Parent switch

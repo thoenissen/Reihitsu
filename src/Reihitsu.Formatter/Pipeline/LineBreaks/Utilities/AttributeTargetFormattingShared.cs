@@ -42,7 +42,9 @@ internal static class AttributeTargetFormattingShared
     /// list on a parameter or type parameter whose specifier is not recognized at all, because a parameter or
     /// type-parameter list has no valid layout for an attribute list on a line of its own, and to every one of a
     /// lambda's own lists, whatever its specifier, because a lambda is an expression and its lists stay on its line
-    /// (FMT-BREAK-027, FMT-STRUCT-029)
+    /// (FMT-BREAK-027, FMT-STRUCT-029). The node a list is attached to decides, not its specifier: a <c>param:</c> or
+    /// <c>typevar:</c> list on any other owner resolves to no layout target and follows the declaration layout like every
+    /// other list of that owner
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns><see langword="true"/> when the list follows the parameter layout; otherwise, <see langword="false"/></returns>
