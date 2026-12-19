@@ -62,6 +62,11 @@ public sealed class BuildConfigurationTests
     private const string UnusedUsingDirectiveDiagnosticId = "IDE0005";
 
     /// <summary>
+    /// Section of the root <c>.editorconfig</c> for the file-based script apps, which have no TreatWarningsAsErrors
+    /// </summary>
+    private const string ScriptAppsSection = "scripts/**.cs";
+
+    /// <summary>
     /// File name of an MSBuild directory build file that holds properties
     /// </summary>
     private const string DirectoryBuildPropsFileName = "Directory.Build.props";
@@ -290,7 +295,7 @@ public sealed class BuildConfigurationTests
 
     /// <summary>
     /// Verifies that the root <c>.editorconfig</c> sets the IDE0005 severity once, to <c>warning</c>, in a section that
-    /// matches every C# file
+    /// matches every C# file, apart from the section of the script apps
     /// </summary>
     [TestMethod]
     public void RootEditorConfigMakesUnusedUsingDirectiveAWarningInEveryCSharpFile()
@@ -300,12 +305,33 @@ public sealed class BuildConfigurationTests
 
         // Act
         var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key, UnusedUsingDirectiveSeverityKey, StringComparison.OrdinalIgnoreCase))
+                                                                                            .Where(entry => string.Equals(entry.Section, ScriptAppsSection, StringComparison.Ordinal) == false)
                                                                                             .ToList();
 
         // Assert
         Assert.HasCount(1, entries, $"The root .editorconfig must set {UnusedUsingDirectiveSeverityKey} once, in sections: {string.Join(", ", entries.Select(entry => $"[{entry.Section}]"))}");
         Assert.AreEqual("warning", entries[0].Value, true, UnusedUsingDirectiveSeverityKey);
         Assert.IsTrue(MatchesEveryCSharpFile(entries[0].Section), $"The section [{entries[0].Section}] that sets {UnusedUsingDirectiveSeverityKey} does not match every C# file.");
+    }
+
+    /// <summary>
+    /// Verifies that the root <c>.editorconfig</c> makes the unused <c>using</c> directive an error in the script apps,
+    /// because their build does not treat warnings as errors
+    /// </summary>
+    [TestMethod]
+    public void RootEditorConfigMakesUnusedUsingDirectiveAnErrorInScriptApps()
+    {
+        // Arrange
+        var repositoryRoot = RepositoryRoot.Find();
+
+        // Act
+        var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key, UnusedUsingDirectiveSeverityKey, StringComparison.OrdinalIgnoreCase)
+                                                                                                            && string.Equals(entry.Section, ScriptAppsSection, StringComparison.Ordinal))
+                                                                                            .ToList();
+
+        // Assert
+        Assert.HasCount(1, entries, $"The root .editorconfig must set {UnusedUsingDirectiveSeverityKey} once in [{ScriptAppsSection}]");
+        Assert.AreEqual("error", entries[0].Value, true, UnusedUsingDirectiveSeverityKey);
     }
 
     /// <summary>
