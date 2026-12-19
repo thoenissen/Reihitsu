@@ -29,7 +29,7 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 | 3 | First pass | #1131 `Uses` rows: only SHARED-ATTR-003/-004/-006/-015 | kept unless the change makes them stale | internal | spec references are internal | 51c402a |
 | 4 | First pass | line break between two attributes of a `param:` list on a non-parameter owner kept | **superseded**: under 2A such a list is split like any declaration list (FMT-STRUCT-028/FMT-BREAK-068 apply) | rare shape | follows answer 2A | 5e6637f |
 | 7 | Maintainer change | Lane | widen tests → behavior change | answers change formatter and analyzer output | lane is internal | — |
-| 8 | Maintainer change | Deferred entries `param-and-return-accessor-attribute-lists-share-a-line` and `rh5523-param-list-on-other-owners-unspecified` | both are decided by the answers; delete them at publish (the latter was written by this run, the former's shape is decided by answer 1A/3A) | the maintainer's answer decides their shape | — | — |
+| 8 | Maintainer change | Deferred entries `param-and-return-accessor-attribute-lists-share-a-line` and `rh5523-param-list-on-other-owners-unspecified` | both are decided by the answers; delete them at publish (the latter was written by this run, the former's shape is decided by answer 1A/3A) | the maintainer's answer decides their shape | (this commit) | — |
 | 9 | Spec author | RH5529 (`typevar:`) on non-type-parameter owners: answer 4A names only RH5523/RH5524 | Not reported either (SHARED-ATTR-028, RH5529-001) | Answered pattern: the answer's reason (the target is irrelevant; analyzer and formatter agree) gives one output — a `typevar:` list on a type or method is laid out and split like any list (2A), so a rule asking for a merge would report the formatter's output | follows answers 1A–4A | 15b4046 |
 | 10 | Spec author | SHARED-ATTR-028 scope: every attribute-target rule vs. only RH5523/RH5524/RH5529 | Every rule (as written) | Keeps the other rules (e.g. RH5513) at today's output — they do not report these lists now; one exemption by owner states it once | no rule's output changes beyond 4A/row 9 | 15b4046 |
 | 11 | Spec author | Code-fix outputs that follow the formatter (RH5412–RH5416, RH5418 typevar split; RH5417 `[param: A]⏎set`; RH7101 field split) | Take them as the change doc's section 5 states | Answered pattern: these fixes write the formatter's layout of the node, which answers 1A–3A decide; the fixes' own requirements are unchanged | follows answers 1A–3A; listed in the PR | 15b4046 |
@@ -53,5 +53,6 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 - 05 implementer done (e1918f6, a142aa4): one-line change in `AttributeTargetUtilities.TryResolveLayoutTarget`; 11 tests disputed.
 - 06 test implementer done (251736a, f364cd6): 11 tests corrected, all pass.
 - 07 cleaner done (8acd50f): clean, 0 warnings.
-- Next: spec checker (08), auditor (09), validator (10).
+- 08 spec checker (806ad40): one finding for the lead (stale deferred entries) — carried out: both entries deleted (row 8); register entries written for the three candidates (two files: param-typevar-list-sharing-a-declaration-line-unreported, typevar-list-on-a-parameter-joined-unreported).
+- Next: build, auditor (09), validator (10).
 - Then skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator.
