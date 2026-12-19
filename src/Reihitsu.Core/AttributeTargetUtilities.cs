@@ -145,8 +145,9 @@ public static class AttributeTargetUtilities
     /// type parameter sits inside a parameter or type-parameter list, where the declaration-level layout its explicit
     /// specifier names (for example <c>property:</c> on a positional record parameter) has no valid form, so such a
     /// list follows its owner's layout rules instead: <see cref="AttributeTargets.Parameter"/> for a parameter and
-    /// <see cref="AttributeTargets.GenericParameter"/> for a type parameter, and a <c>param:</c> or <c>typevar:</c>
-    /// specifier on either keeps the target it names (SHARED-ATTR-003). A <c>param:</c> or <c>typevar:</c> list attached
+    /// <see cref="AttributeTargets.GenericParameter"/> for a type parameter. A <c>param:</c> specifier on a parameter and a
+    /// <c>typevar:</c> specifier on a type parameter name that owner's own target (SHARED-ATTR-003), and a crossed specifier
+    /// (<c>typevar:</c> on a parameter, <c>param:</c> on a type parameter) keeps the target it names (SHARED-ATTR-028). A <c>param:</c> or <c>typevar:</c> list attached
     /// to any other node resolves to no layout target: it is laid out like every other list of its owner, and no
     /// attribute-target rule checks it (FMT-BREAK-027, SHARED-ATTR-028). Every other list keeps the target
     /// <see cref="TryResolveTarget"/> resolves
