@@ -3561,7 +3561,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

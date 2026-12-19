@@ -2343,7 +2343,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

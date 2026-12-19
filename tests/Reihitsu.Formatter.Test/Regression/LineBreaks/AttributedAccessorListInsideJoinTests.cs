@@ -213,7 +213,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     {
                                         get;
                                         [param: A]
-                                       set;
+                                        set;
                                     }
                                 }
                                 """;
@@ -247,8 +247,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     {
                                         get;
                                         [param: A]
-                                       [param: B]
-                                       set;
+                                        [param: B]
+                                        set;
                                     }
                                 }
                                 """;
@@ -282,8 +282,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     {
                                         get;
                                         [param: A]
-                                       [param: B]
-                                       set;
+                                        [param: B]
+                                        set;
                                     }
                                 }
                                 """;
@@ -317,7 +317,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                         [A]
                                         get;
                                         [param: A]
-                                       set;
+                                        set;
                                     }
                                 }
                                 """;
@@ -350,7 +350,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     {
                                         get;
                                         [param: A]
-                                       set;
+                                        set;
                                     } = 1;
                                 }
                                 """;
@@ -382,7 +382,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     {
                                         get;
                                         [param: A]
-                                       set;
+                                        set;
                                     }
                                 }
                                 """;
@@ -414,7 +414,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     {
                                         get;
                                         [param: A]
-                                       init;
+                                        init;
                                     }
                                 }
                                 """;
@@ -447,7 +447,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     {
                                         get;
                                         [typevar: A]
-                                       set;
+                                        set;
                                     }
                                 }
                                 """;
@@ -479,7 +479,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     int G
                                     {
                                         [param: A]
-                                       get;
+                                        get;
                                         set;
                                     }
                                 }
