@@ -678,7 +678,8 @@ public class AttributeListInteriorTriviaPlacementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a parameter's list with a directive between its brackets is joined onto the parameter's line
+    /// Verifies that a parameter's list with a directive between its brackets is joined onto the parameter's line, and that the
+    /// directive, the disabled text, and the line breaks they keep stay between the same two tokens
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-069")]
@@ -702,18 +703,25 @@ public class AttributeListInteriorTriviaPlacementTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class A : System.Attribute;
 
-        // Act
-        foreach (var endOfLine in _lineEndings)
-        {
-            var output = FormatWithPipeline(input, endOfLine);
-            var lines = output.Split(endOfLine);
+                                class B : System.Attribute;
 
-            // Assert
-            Assert.IsTrue(Array.Exists(lines, line => line.Trim() == "] int a)"), $"The parameter must be joined onto the line of the list's ]:{endOfLine}{output}");
-        }
+                                class C
+                                {
+                                    void M3([A
+                                #if DEBUG
+                                        , B
+                                #endif
+                                             ] int a)
+                                    {
+                                    }
+                                }
+                                """;
 
-        AssertSecondPassIsStable(input);
+        // Act & Assert
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
