@@ -54,4 +54,5 @@ Result: the goal does not hold yet; the run goes on.
 - Done: spec author 04 amendment, change doc Accepted (06c5b09); lane check confirmed.
 - Done: test implementer 05 `tests written` (e0bdbe3); lane check confirmed.
 - Done: spec author 06 change-doc amendment (c2c4bc2). Open check for auditor/validator: RH5507/RH5508 diagnostics on change doc section 6 input are taken from specs, not run.
-- Running: implementer (07).
+- Done: implementer 07 `tests pass` (0244d4d), 2 src files, 8+/8-.
+- Next: cleaner (08).
