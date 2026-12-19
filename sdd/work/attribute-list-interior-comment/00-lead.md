@@ -37,6 +37,8 @@ Result: the goal does not hold yet; the run goes on.
 | 7 | spec author 02 | Retire SHARED-ATTR-011 / RH5501-004 / RH5503-004 / RH5523-004, add SHARED-ATTR-029 and FMT-BREAK-069 | Taken as recommended | No test tag keeps an ID whose meaning flipped; retired IDs had nothing left / no parsable test | Spec structure, internal | 96c5ca2 |
 | 8 | skeptic 03 | Findings 1 (file-level `assembly:`/`module:` lists) and the internal choices of 03 | Amend: name file-level lists in FMT-BREAK-069 and the change doc's visible output changes; state that FMT-UNSUP-004 still refuses a field/event field with such a list; restore in SHARED-ATTR-029 that a comment in front of `[` withholds nothing; name the target-colon position; keep `#if DEBUG` examples. Finding 2 and the file-level case get tests (test implementer). Accept retiring RH5501-004/RH5503-004 | Skeptic's recommendations; FMT-BREAK-064 and answer A already demand the outputs | Unchanged requirement (FMT-BREAK-064) and answer A decide the outputs | 06c5b09 |
 | 9 | skeptic 03 | Change doc acceptance | Accept after the 04 amendment; 04 sets `Status: Accepted` | No output question open | Internal | 06c5b09 |
+| 10 | test implementer 05 | RH5111 enum-member fix test and `UnionDeclarationStructuralTests.UnionAttributeListWithACommentInsideStaysOneList` change their expected output (list on its own line) | Accept; both follow answer A (row 6 pattern / FMT-BREAK-069). Route a change-doc amendment naming both under the visible output changes (spec author 06) | Answer A's reason gives exactly one output | Answered pattern + rare shape; list in PR `Review notes` | pending |
+| 11 | test implementer 05 | RH5413–RH5416, RH5418 without own tests (share RH5412's fix) | Accept; auditor to check they share the call site | Coverage-first; one mechanism | Internal | — |
 
 ## Follow-up candidates
 
@@ -50,4 +52,5 @@ Result: the goal does not hold yet; the run goes on.
 - Done: spec author 02 `spec written` (96c5ca2); lane check confirmed behavior-change. Change doc `sdd/changes/2026-12/attribute-list-interior-comment.md` (Draft). Note: 02 names the code it changed in a scratch copy — not passed to later roles by the lead.
 - Done: skeptic 03 `proceed` (35104ad), no output question.
 - Done: spec author 04 amendment, change doc Accepted (06c5b09); lane check confirmed.
-- Next: test implementer (05).
+- Done: test implementer 05 `tests written` (e0bdbe3); lane check confirmed.
+- Next: implementer (07) and, in parallel, spec author 06 for the change-doc amendment of row 10.
