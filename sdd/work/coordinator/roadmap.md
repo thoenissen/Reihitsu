@@ -2,13 +2,11 @@
 
 Condensed from the Phase 6 roadmap (decided by the maintainer 2026-11-16, additions through 2026-11-21) and its themes T1–T16. Open issue lists checked against GitHub on 2026-11-21. Notation: `(OQ)` = needs an output question; `→` = runs after. Run lists are the planned order; `start` and `batch` re-derive the real graph against `main`. Long-term, no release: #122 (Visual Studio extension, vNext).
 
-## 1.8.0 — code-fix layout equals formatter layout (milestone 16, active)
-
-Theme: T1 code-fix layout (partial write-back, shared lines); T11 part B attribute-list layout; T14 code-fix coverage and shared helpers. The run plan lives in `state.md` (`Plan`) and `inventory/runs-1.8.0.md`.
-
 ## 1.9.0 — formatter completeness for trivia-free code (milestone 17)
 
 Starts only after the v1.8.0 tag (decision 2026-12-13: one version at a time). Already shipped in 1.8.0: #2180, #2178.
+
+After the v1.8.0 tag: the open claim PRs #2307 (`#1440 #2179 #2153`), #2308 (#2227), #2309 (`#2177 #2065`), #2310 (#2231) may finish and merge; then the rest of the plan below. The survey, decisions, and run plan files of the deleted 1.8.0 inventory stay readable in the branch history (commit 8c516af7: `inventory/survey-1.9.0.md`, `inventory/runs-1.9.0.md`, `inventory/line-breaks-split.md`). Close umbrella #2176 when #2230 merges.
 
 Pilot "decide per area first": survey `inventory/survey-1.9.0.md`, decisions of 2026-12-11 on the issues (comments), run plan `inventory/runs-1.9.0.md`. New issues: #2227 (setting) #2228 #2229 #2230 (wrapping, split from umbrella #2176, closed after #2230) #2231 (measurement counts kept layout).
 
