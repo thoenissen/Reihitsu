@@ -36,6 +36,8 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 | 12 | Skeptic | Output question 1 (02-skeptic.md): crossed specifiers (`param:` on a type parameter, `typevar:` on a parameter, CS0657) — which rule reports them | Option A: keep today's diagnostics; wording: RH5523/RH5524/RH5529 sentences say "neither a parameter nor a type parameter", SHARED-ATTR-028's parenthetical aligned with SHARED-ATTR-003 | Rare shape: no corpus hit, no damage, formatter output identical under every option; A changes nothing visible (`maintainer.md`, *Rare shapes are the lead's*) | rare shape; listed in the PR's Review notes | 99d10dd |
 | 13 | Skeptic | Change doc section 5 misses code-fix outputs (RH5408, RH5401, RH5419, RH5417 on a method, RH5404 with the list on its own line) and the kept blank line in `[param: A]⏎⏎void M()` | Route to the spec author as an amendment; these follow answers 1A–3A (answered pattern, fixes write the formatter's layout) | completeness of the change doc | follows answers 1A–3A | 99d10dd |
 | 14 | Skeptic | #1131 goals about the lane and the open-question issues | Drop them (agent-filed; docs-only work done) | the goals are process text, not behavior | nothing visible | — |
+| 15 | Test implementer | `[param: A] /** c3 */ void M3()` with documentation mode None: the comment is an ordinary block comment, output `[param: A] /** c3 */⏎void M3()` | Take it | Answered pattern 1A: same output as a `return:` list today | follows answer 1A | 732e31d |
+| 16 | Lead | `main` moved (release workflow only) | Merged into the branch before the implementer | no overlap with the run's files | — | cedb8cf |
 
 ## Follow-up candidates
 - No rule reports `[param: A] void M()` on one line or `[param: A, B]` on a method, which the formatter now rewrites (P11 new-rule candidate, no damage). No corpus hit (the first pass's spec author cloned Scruffy: no `param:`/`typevar:` list in `src/` or Scruffy) → **register** (01-spec-author.md).
@@ -46,5 +48,6 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 - 01 spec author done (15b4046): change doc `sdd/changes/2026-12/param-typevar-lists-on-declarations.md` (Draft), new SHARED-ATTR-028 (uncovered until tests).
 - 02 skeptic done (0004599): proceed after amendment.
 - 03 spec author done (99d10dd): change doc Accepted; no output questions open.
-- Next: test implementer (04), then implementer (05).
+- 04 test implementer done (732e31d, 42a9a9f): 43 formatter + 33 analyzer tests fail on unchanged code, as intended.
+- Next: implementer (05), then cleaner (06), spec checker (07), auditor (08), validator (09).
 - Then skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator.
