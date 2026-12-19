@@ -13,7 +13,7 @@
 
 **Placement fixes** (SHARED-ATTR-029, SHARED-ATTR-011). The fixes of the attribute placement rules are offered for such a list, as for any other, and rewrite only the gap behind its `]`. Before, they were withheld for it, and the diagnostic stayed without a fix. The rules report what they reported before; only the fix changes. The list-shape fixes, which rewrite the inside of a list, stay withheld for it (SHARED-ATTR-019, SHARED-ATTR-020).
 
-**Fixes that format a declaration with its attribute lists.** A code fix that formats a declaration through the formatter, its attribute lists included, now places such a list as the formatter places it: RH5401, RH5419, RH5408, and the empty-type fixes RH5412, RH5413, RH5414, RH5415, RH5416, and RH5418. Their specs already say that they lay the lists out as FMT-BREAK-027 does; only RH5401's example shows such a list, and it changes.
+**Fixes that format a declaration with its attribute lists.** A code fix that formats a declaration through the formatter, its attribute lists included, now places such a list as the formatter places it: RH5401, RH5419, RH5408, the empty-type fixes RH5412, RH5413, RH5414, RH5415, RH5416, and RH5418, and RH5111, which formats an enum member with its enum as context. Their specs already say that they lay the lists out as FMT-BREAK-027 does; only RH5401's example shows such a list, and it changes.
 
 ## Why
 
@@ -326,7 +326,7 @@ class C
 
 ### 4 · Fixes that format the declaration through the formatter
 
-These fixes format a declaration together with its attribute lists, so the list now starts its own line in their result. Checked: RH5401, RH5419, RH5408, and RH5412; RH5413, RH5414, RH5415, RH5416, and RH5418 share RH5412's fix. Checked and unchanged, because they format only the body or keep the header as written: RH3202, RH3203, RH3208, RH5110, and RH5404. The list names the fixes checked; it is not claimed complete beyond them.
+These fixes format a declaration together with its attribute lists, so the list now starts its own line in their result. Checked: RH5401, RH5419, RH5408, RH5412, and RH5111; RH5413, RH5414, RH5415, RH5416, and RH5418 share RH5412's fix. Checked and unchanged, because they format only the body or keep the header as written: RH3202, RH3203, RH3208, RH5110, and RH5404. The list names the fixes checked; it is not claimed complete beyond them.
 
 ```csharp
 // input — RH5401, RH5419, RH5408, and RH5412 each report one declaration
@@ -386,6 +386,37 @@ class C
 class E;
 ```
 
+RH5111 formats an enum member it reports, with its enum as context, so the member's list now starts its own line in its result as well. RH5111-005 is unchanged: such a comment does not withhold the fix, and only the place of the member's name changes.
+
+```csharp
+// input — RH5111 reports the member A
+enum E
+{
+    [System.Obsolete /* c */] A
+        = 1,
+    B
+}
+```
+
+```csharp
+// before — the fix's result
+enum E
+{
+    [System.Obsolete /* c */] A = 1,
+    B
+}
+```
+
+```csharp
+// after
+enum E
+{
+    [System.Obsolete /* c */]
+    A = 1,
+    B
+}
+```
+
 ### 5 · Formatter — a file attribute list behind one with a comment between its brackets
 
 Today's output deviates from FMT-BREAK-064, which this change leaves unchanged and which already requires every file attribute list to start its own line behind the `]` of another; the change brings the output back to it. The input compiles.
@@ -433,6 +464,35 @@ class A : Attribute;
 [AttributeUsage(AttributeTargets.All)]
 class B : Attribute;
 ```
+
+### 6 · Formatter — a list the split leaves whole on a struct and a union
+
+A list with a comment between its brackets holds two attributes here, so the structural transforms leave it whole (FMT-STRUCT-028), and the line-break phase places it like the list of `O` in the second example: the declaration starts its own line behind it. The input compiles from C# 15 on once `A` and `B` are declared as attribute classes.
+
+```csharp
+// input
+[A /* c */, B] struct S;
+
+[A /* c */, B] union U(int, string);
+```
+
+```csharp
+// before — unchanged; RH5507 reports each list and offers no fix
+[A /* c */, B] struct S;
+
+[A /* c */, B] union U(int, string);
+```
+
+```csharp
+// after — RH5507 reports nothing
+[A /* c */, B]
+struct S;
+
+[A /* c */, B]
+union U(int, string);
+```
+
+RH5508, the struct rule of one attribute per list, reports each list before and after, with no fix, as RH5514 does for `O` in the second example (SHARED-ATTR-019).
 
 ## Decisions
 
