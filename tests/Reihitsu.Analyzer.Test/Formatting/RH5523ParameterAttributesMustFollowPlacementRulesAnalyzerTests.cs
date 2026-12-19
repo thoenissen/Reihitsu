@@ -514,6 +514,191 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesAnalyzerTests : Ba
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5523-001: a <c>param:</c> list attached to a node that is neither a parameter nor a type
+    /// parameter is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5523-001")]
+    public async Task VerifyNoDiagnosticForTheListsOfANodeThatIsNeitherAParameterNorATypeParameter()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+
+                                class C
+                                {
+                                    private int _v;
+
+                                    [param: A]
+                                    void M(int a)
+                                    {
+                                    }
+
+                                    int P
+                                    {
+                                        get => _v;
+                                        [param: A]
+                                        set => _v = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: the lists of a parameter and a type parameter are reported, and none
+    /// of a method's or a setter's
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifySharedExampleReportsOnlyTheListsOfAParameterAndATypeParameter()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    [param: A]
+                                    [param: B]
+                                    void M<[typevar: A] [typevar: B] T>({|RH5523:[param: A]|}
+                                        int a, [param: A] [param: B] int b)
+                                    {
+                                    }
+
+                                    [typevar: A]
+                                    [typevar: B]
+                                    void N<T>()
+                                    {
+                                    }
+
+                                    int P
+                                    {
+                                        get;
+                                        [param: A]
+                                        [param: B]
+                                        set;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that no <c>param:</c> or <c>typevar:</c> list is reported on a type, an interface, a delegate, an enum
+    /// member, a constructor, a field, a method, a local function, an event and its accessors, an indexer and its setter,
+    /// and a setter in an accessor list on the declaration's line and over several lines, whether the list shares its line
+    /// with the token behind it or starts a line of its own, however many attributes it holds, and whether another list
+    /// of the owner has the same specifier
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+                                class F : Attribute;
+
+                                [typevar: A] [typevar: B] class D<T>;
+
+                                [typevar: A, B]
+                                [typevar: F]
+                                interface I<T>;
+
+                                [param: A, B]
+                                [param: F]
+                                delegate void E(int x);
+
+                                enum G
+                                {
+                                    [param: A] [param: B] X,
+                                    [param: A]
+                                    Y
+                                }
+
+                                class C
+                                {
+                                    private int _v;
+
+                                    [param: A] [param: B] C()
+                                    {
+                                    }
+
+                                    [param: A]
+                                    [param: B]
+                                    private int _f;
+
+                                    [typevar: A, B] [typevar: F] void M<T>()
+                                    {
+                                        [param: A]
+                                        [param: B] void L()
+                                        {
+                                        }
+                                    }
+
+                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
+                                        remove { } }
+
+                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
+
+                                    int P { get; [param: A] [param: B] set; }
+
+                                    int Q
+                                    {
+                                        get => _v;
+                                        [param: A]
+                                        [param: B] set => _v = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>param:</c> list on a type parameter and a <c>typevar:</c> list on a parameter are not exempted
+    /// and keep the diagnostics they had: only the list marked here is reported by this rule
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyCrossedSpecifierOnAParameterOrATypeParameterKeepsItsDiagnostic()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C<[param: A] [param: B] T>
+                                {
+                                    void M([typevar: A] [typevar: B] int a, [typevar: A]
+                                        int b)
+                                    {
+                                    }
+
+                                    void N<{|RH5523:[param: A]|}
+                                        U>()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

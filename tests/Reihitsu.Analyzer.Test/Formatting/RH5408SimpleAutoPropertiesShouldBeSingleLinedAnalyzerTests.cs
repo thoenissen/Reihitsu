@@ -2429,6 +2429,50 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
         await Verify(actual);
     }
 
+    /// <summary>
+    /// Verifies that the fix of an auto-property keeps its <c>param:</c> list on a line of its own, with the property on the line
+    /// behind it
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfAnAutoPropertyStaysOnItsOwnLineAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    [param: A]
+                                    {|RH5408:int P
+                                    {
+                                        get;
+                                        set;
+                                    }|}
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     [param: A]
+                                     int P { get; set; }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

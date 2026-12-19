@@ -6,9 +6,9 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
 /// An attributed accessor list is judged on the lines the line-break phase gives it: a line break inside the list that the
-/// phase joins does not count, and a line break inside the list that the phase keeps, or removes only when it shapes and
-/// places the accessors' attribute lists after the declaration is judged, lays the list out (FMT-BREAK-024); in that
-/// layout a <c>param:</c> or <c>typevar:</c> list stays on its accessor's line (FMT-BREAK-027)
+/// phase joins does not count, and a line break inside the list that the phase keeps lays the list out (FMT-BREAK-024); in
+/// that layout a <c>param:</c> or <c>typevar:</c> list starts its own line, the accessor starts its own line behind it
+/// (FMT-BREAK-027), and two such lists of one target are not merged (FMT-BREAK-032)
 /// </summary>
 [TestClass]
 public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
@@ -190,8 +190,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break behind a setter's <c>param:</c> list, which the phase removes only after the declaration is
-    /// judged, lays the attributed accessor list out
+    /// Verifies that a line break behind a setter's <c>param:</c> list lays the attributed accessor list out, and the list
+    /// and the setter each start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -212,7 +212,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     int U
                                     {
                                         get;
-                                        [param: A] set;
+                                        [param: A]
+                                       set;
                                     }
                                 }
                                 """;
@@ -222,13 +223,14 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break between two <c>param:</c> lists of a setter, which the phase removes only when it merges
-    /// them after the declaration is judged, lays the attributed accessor list out
+    /// Verifies that a line break between two <c>param:</c> lists of a setter lays the attributed accessor list out, the lists
+    /// are not merged, and each list and the setter start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
     [Requirement("FMT-BREAK-027")]
-    public void LineBreakBetweenTwoParamListsTheSetterMergesLaysTheListOut()
+    [Requirement("FMT-BREAK-032")]
+    public void LineBreakBetweenTwoParamListsOfTheSetterLaysTheListOut()
     {
         // Arrange
         const string input = """
@@ -244,7 +246,9 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     int V
                                     {
                                         get;
-                                        [param: A, B] set;
+                                        [param: A]
+                                       [param: B]
+                                       set;
                                     }
                                 }
                                 """;
@@ -254,13 +258,14 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break behind the second of two <c>param:</c> lists of a setter, which the phase removes only
-    /// after the declaration is judged, lays the attributed accessor list out
+    /// Verifies that a line break behind the second of two <c>param:</c> lists of a setter lays the attributed accessor list
+    /// out, the lists are not merged, and each list and the setter start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
     [Requirement("FMT-BREAK-027")]
-    public void LineBreakBehindTwoParamListsTheSetterMergesLaysTheListOut()
+    [Requirement("FMT-BREAK-032")]
+    public void LineBreakBehindTwoParamListsOfTheSetterLaysTheListOut()
     {
         // Arrange
         const string input = """
@@ -276,7 +281,9 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     int M
                                     {
                                         get;
-                                        [param: A, B] set;
+                                        [param: A]
+                                       [param: B]
+                                       set;
                                     }
                                 }
                                 """;
@@ -309,7 +316,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     {
                                         [A]
                                         get;
-                                        [param: A] set;
+                                        [param: A]
+                                       set;
                                     }
                                 }
                                 """;
@@ -341,7 +349,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     int P5
                                     {
                                         get;
-                                        [param: A] set;
+                                        [param: A]
+                                       set;
                                     } = 1;
                                 }
                                 """;
@@ -372,7 +381,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     public abstract int this[int a]
                                     {
                                         get;
-                                        [param: A] set;
+                                        [param: A]
+                                       set;
                                     }
                                 }
                                 """;
@@ -403,7 +413,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     public int I
                                     {
                                         get;
-                                        [param: A] init;
+                                        [param: A]
+                                       init;
                                     }
                                 }
                                 """;
@@ -413,8 +424,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break behind a setter's <c>typevar:</c> list, which the phase removes only after the declaration
-    /// is judged, lays the attributed accessor list out
+    /// Verifies that a line break behind a setter's <c>typevar:</c> list lays the attributed accessor list out, and the list
+    /// and the accessor each start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -435,7 +446,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                     int Y
                                     {
                                         get;
-                                        [typevar: A] set;
+                                        [typevar: A]
+                                       set;
                                     }
                                 }
                                 """;
@@ -445,8 +457,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break behind a getter's <c>param:</c> list, which the phase removes only after the declaration is
-    /// judged, lays the attributed accessor list out
+    /// Verifies that a line break behind a getter's <c>param:</c> list lays the attributed accessor list out, and the list
+    /// and the accessor each start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
@@ -466,7 +478,8 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
                                 {
                                     int G
                                     {
-                                        [param: A] get;
+                                        [param: A]
+                                       get;
                                         set;
                                     }
                                 }

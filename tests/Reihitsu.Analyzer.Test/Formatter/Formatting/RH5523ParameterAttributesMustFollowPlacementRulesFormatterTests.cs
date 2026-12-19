@@ -84,13 +84,14 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesFormatterTests : F
     }
 
     /// <summary>
-    /// Verifies that the formatter joins a <c>param:</c> list written above a method and above a setter in an accessor list
-    /// over several lines onto the owner's line, which clears the rule's reports of those lists
+    /// Verifies that the formatter places a <c>param:</c> list of a method and of a setter in an accessor list over several
+    /// lines on a line of its own, with the owner on the next line, and that the rule reports neither list before or after
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("FMT-BREAK-027")]
-    public async Task VerifyFormatterJoinsParamListsOfAMethodAndASetterOntoTheirOwnersLines()
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyFormatterPlacesParamListsOfAMethodAndASetterOnTheirOwnLinesAndTheRuleIsClean()
     {
         const string input = """
                              using System;
@@ -101,16 +102,14 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesFormatterTests : F
                              {
                                  private int _v;
 
-                                 {|#0:[param: A]|}
-                                 internal void M()
+                                 [param: A] internal void M()
                                  {
                                  }
 
                                  internal int P
                                  {
                                      get => _v;
-                                     {|#1:[param: A]|}
-                                     set => _v = value;
+                                     [param: A] set => _v = value;
                                  }
                              }
                              """;
@@ -123,31 +122,32 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesFormatterTests : F
                                  {
                                      private int _v;
 
-                                     [param: A] internal void M()
+                                     [param: A]
+                                     internal void M()
                                      {
                                      }
 
                                      internal int P
                                      {
                                          get => _v;
-                                         [param: A] set => _v = value;
+                                         [param: A]
+                                         set => _v = value;
                                      }
                                  }
                                  """;
 
-        await VerifyFormatter(input,
-                              fixedData,
-                              Diagnostics(RH5523ParameterAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await VerifyFormatter(input, fixedData);
     }
 
     /// <summary>
-    /// Verifies that a <c>param:</c> list in front of a list of another target on the same line, with the method on the next
-    /// line, is the shape the formatter leaves unchanged and the rule leaves unreported
+    /// Verifies that a <c>param:</c> list on its own line in front of a list of another target, with the method on the line
+    /// behind that list, is the shape the formatter leaves unchanged and the rule leaves unreported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("FMT-BREAK-027")]
-    public async Task VerifyFormatterKeepsAParamListInFrontOfAListOfAnotherTargetAndTheRuleIsClean()
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyFormatterKeepsAParamListOnItsOwnLineInFrontOfAListOfAnotherTargetAndTheRuleIsClean()
     {
         const string testData = """
                                 using System;
@@ -157,7 +157,8 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesFormatterTests : F
 
                                 internal class C
                                 {
-                                    [param: A] [B]
+                                    [param: A]
+                                    [B]
                                     internal void U()
                                     {
                                     }

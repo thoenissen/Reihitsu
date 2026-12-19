@@ -123,13 +123,14 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
     }
 
     /// <summary>
-    /// Verifies that a <c>param:</c> list in front of a list of another target on the same line, with the method on the next
-    /// line, is the shape the formatter leaves unchanged and the rule leaves unreported
+    /// Verifies that a <c>param:</c> list on its own line in front of a list of another target, with the method on the line
+    /// behind that list, is the shape the formatter leaves unchanged and the rule leaves unreported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("FMT-BREAK-027")]
-    public async Task VerifyFormatterKeepsAParamListInFrontOfAListOfAnotherTargetAndTheRuleIsClean()
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyFormatterKeepsAParamListOnItsOwnLineInFrontOfAListOfAnotherTargetAndTheRuleIsClean()
     {
         const string testData = """
                                 using System;
@@ -139,7 +140,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
 
                                 internal class C
                                 {
-                                    [param: A] [B]
+                                    [param: A]
+                                    [B]
                                     internal void U()
                                     {
                                     }

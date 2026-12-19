@@ -1003,6 +1003,79 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
                      Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the rule of the owner's own target reports no <c>param:</c> or <c>typevar:</c> list on a type, a
+    /// delegate, a member, an enum member, a local function, or an accessor, wherever the list stands, however many
+    /// attributes it holds, and whether another list of the owner has the same specifier
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+                                class F : Attribute;
+
+                                [typevar: A] [typevar: B] class D<T>;
+
+                                [typevar: A, B]
+                                [typevar: F]
+                                interface I<T>;
+
+                                [param: A, B]
+                                [param: F]
+                                delegate void E(int x);
+
+                                enum G
+                                {
+                                    [param: A] [param: B] X,
+                                    [param: A]
+                                    Y
+                                }
+
+                                class C
+                                {
+                                    private int _v;
+
+                                    [param: A] [param: B] C()
+                                    {
+                                    }
+
+                                    [param: A]
+                                    [param: B]
+                                    private int _f;
+
+                                    [typevar: A, B] [typevar: F] void M<T>()
+                                    {
+                                        [param: A]
+                                        [param: B] void L()
+                                        {
+                                        }
+                                    }
+
+                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
+                                        remove { } }
+
+                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
+
+                                    int P { get; [param: A] [param: B] set; }
+
+                                    int Q
+                                    {
+                                        get => _v;
+                                        [param: A]
+                                        [param: B] set => _v = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

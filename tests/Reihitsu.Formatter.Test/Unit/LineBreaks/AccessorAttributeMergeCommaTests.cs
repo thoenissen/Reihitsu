@@ -10,9 +10,10 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit.LineBreaks;
 
 /// <summary>
-/// Tests the commas the line-break phase writes where it merges the attribute lists of an accessor (FMT-BREAK-032): every comma
-/// between two attributes of the merged list, created or already in the first list, leaves the phase with no trivia in front
-/// of it or behind it, while the phase's other output around the merged list stays as FMT-BREAK-031 records it
+/// Tests the commas the line-break phase writes where it merges the attribute lists of an accessor in an accessor list on the
+/// declaration's line (FMT-BREAK-032): every comma between two attributes of the merged list, created or already in the first
+/// list, leaves the phase with no trivia in front of it or behind it, while the phase's other output around the merged list
+/// stays as FMT-BREAK-031 records it; in an accessor list over several lines the phase merges nothing
 /// </summary>
 [TestClass]
 public class AccessorAttributeMergeCommaTests : FormatterTestsBase
@@ -101,12 +102,12 @@ public class AccessorAttributeMergeCommaTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the comma the merge creates between two <c>param:</c> lists of a setter in an accessor list over several
-    /// lines carries no trivia
+    /// Verifies the other side of the merge: the line-break phase does not merge the two <c>param:</c> lists of a setter in an
+    /// accessor list over several lines, so each keeps its one attribute and no comma is written
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-032")]
-    public void CreatedCommaOfParamListsOverSeveralLinesCarriesNoTrivia()
+    public void ParamListsOfASetterOverSeveralLinesAreNotMerged()
     {
         const string input = """
                              class C
@@ -121,13 +122,20 @@ public class AccessorAttributeMergeCommaTests : FormatterTestsBase
 
         foreach (var (output, description) in GetLineBreakPhaseOutputs(input))
         {
-            AssertMergedListCommasCarryNoTrivia(output, SyntaxKind.SetAccessorDeclaration, "[param: A,B]", description);
+            var lists = output.DescendantNodes()
+                              .OfType<AccessorDeclarationSyntax>()
+                              .Single(node => node.IsKind(SyntaxKind.SetAccessorDeclaration))
+                              .AttributeLists
+                              .Select(list => list.ToString())
+                              .ToList();
+
+            Assert.AreSequenceEqual(new[] { "[param: A]", "[param: B]" }, lists, description);
         }
     }
 
     /// <summary>
     /// Verifies that a comma the first <c>param:</c> list held with a space behind it in the input loses the space, like the
-    /// comma the merge creates, in an indexer's accessor list the phase lays out over several lines
+    /// comma the merge creates, in an indexer's accessor list on the declaration's line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-032")]
@@ -137,7 +145,7 @@ public class AccessorAttributeMergeCommaTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 int this[int i] { get => 0; [param: A, B] [param: C] set { } }
+                                 int this[int i] { get; [param: A, B] [param: C] set; }
                              }
                              """;
 
@@ -170,8 +178,8 @@ public class AccessorAttributeMergeCommaTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the comma the merge creates between two <c>typevar:</c> lists of a setter in an accessor list over
-    /// several lines carries no trivia
+    /// Verifies that the comma the merge creates between two <c>typevar:</c> lists of a setter in an accessor list on the
+    /// declaration's line carries no trivia
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-032")]
@@ -180,11 +188,7 @@ public class AccessorAttributeMergeCommaTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 int Q
-                                 {
-                                     get => 1;
-                                     [typevar: A] [typevar: B] set { }
-                                 }
+                                 int Q { get; [typevar: A] [typevar: B] set; }
                              }
                              """;
 
@@ -196,7 +200,8 @@ public class AccessorAttributeMergeCommaTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the commas between the attributes of three merged <c>param:</c> lists carry no trivia when the first
-    /// attribute holds an argument list with a comma, which is no comma between two attributes of the merged list
+    /// attribute holds an argument list with a comma, which is no comma between two attributes of the merged list, in an
+    /// accessor list on the declaration's line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-032")]
@@ -205,11 +210,7 @@ public class AccessorAttributeMergeCommaTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 int R
-                                 {
-                                     get; [param: A(1, 2)] [param: B] [param: C]
-                                     set;
-                                 }
+                                 int R { get; [param: A(1, 2)] [param: B] [param: C] set; }
                              }
                              """;
 
