@@ -54,5 +54,6 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 - 06 test implementer done (251736a, f364cd6): 11 tests corrected, all pass.
 - 07 cleaner done (8acd50f): clean, 0 warnings.
 - 08 spec checker (806ad40): one finding for the lead (stale deferred entries) — carried out: both entries deleted (row 8); register entries written for the three candidates (two files: param-typevar-list-sharing-a-declaration-line-unreported, typevar-list-on-a-parameter-joined-unreported).
-- Next: build, auditor (09), validator (10).
+- 09 auditor (27936c3): pass, audited SHA 8c401a1130dfb1a0f622555d382b501723ada3c4; one comment finding (FC-031, TryResolveLayoutTarget summary cites SHARED-ATTR-003 for the crossed case).
+- Next: cleaner (10) fixes the comment; lead proves it with verify-text-only against 8c401a1; then validator (11).
 - Then skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator.
