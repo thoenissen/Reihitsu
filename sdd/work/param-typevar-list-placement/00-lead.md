@@ -52,5 +52,6 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 - 04 test implementer done (732e31d, 42a9a9f): 43 formatter + 33 analyzer tests fail on unchanged code, as intended.
 - 05 implementer done (e1918f6, a142aa4): one-line change in `AttributeTargetUtilities.TryResolveLayoutTarget`; 11 tests disputed.
 - 06 test implementer done (251736a, f364cd6): 11 tests corrected, all pass.
-- Next: cleaner (07), spec checker (08), auditor (09), validator (10).
+- 07 cleaner done (8acd50f): clean, 0 warnings.
+- Next: spec checker (08), auditor (09), validator (10).
 - Then skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator.
