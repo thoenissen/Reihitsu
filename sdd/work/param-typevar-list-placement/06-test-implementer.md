@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: <see git log: "Correct disputed tests for param-typevar-list-placement [skip ci]">
+Commit: 251736a
 Verdict: #1557: tests written (11 disputed tests corrected as decision 17 states); #1131: nothing to test
 
 The prompt carried no intended fix, suspected cause, or hoped-for verdict. The maintainer statements quoted as background agree with answers 1A–4A in `00-lead.md`. Each corrected value comes from the requirements below, not from the implementer's output.
