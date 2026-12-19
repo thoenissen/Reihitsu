@@ -7,7 +7,8 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// An attributed accessor list is judged on the lines the line-break phase gives it: a line break inside the list that the
 /// phase joins does not count, and a line break inside the list that the phase keeps, or removes only when it shapes and
-/// places the accessors' attribute lists after the declaration is judged, lays the list out (FMT-BREAK-024)
+/// places the accessors' attribute lists after the declaration is judged, lays the list out (FMT-BREAK-024); in that
+/// layout a <c>param:</c> or <c>typevar:</c> list stays on its accessor's line (FMT-BREAK-027)
 /// </summary>
 [TestClass]
 public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
@@ -194,6 +195,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBehindAParamListOfTheSetterLaysTheListOut()
     {
         // Arrange
@@ -225,6 +227,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBetweenTwoParamListsTheSetterMergesLaysTheListOut()
     {
         // Arrange
@@ -256,6 +259,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBehindTwoParamListsTheSetterMergesLaysTheListOut()
     {
         // Arrange
@@ -287,6 +291,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBehindAParamListNextToAnotherAttributedAccessorLaysTheListOut()
     {
         // Arrange
@@ -319,6 +324,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBehindAParamListLaysTheListOutInFrontOfAnInitializer()
     {
         // Arrange
@@ -349,6 +355,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBehindAParamListOfAnIndexerSetterLaysTheListOut()
     {
         // Arrange
@@ -379,6 +386,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBehindAParamListOfAnInitAccessorLaysTheListOut()
     {
         // Arrange
@@ -410,6 +418,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBehindATypevarListOfTheSetterLaysTheListOut()
     {
         // Arrange
@@ -441,6 +450,7 @@ public class AttributedAccessorListInsideJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
+    [Requirement("FMT-BREAK-027")]
     public void LineBreakBehindAParamListOfTheGetterLaysTheListOut()
     {
         // Arrange

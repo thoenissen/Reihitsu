@@ -122,5 +122,32 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
         await VerifyFormatter(testData, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that a <c>param:</c> list in front of a list of another target on the same line, with the method on the next
+    /// line, is the shape the formatter leaves unchanged and the rule leaves unreported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    public async Task VerifyFormatterKeepsAParamListInFrontOfAListOfAnotherTargetAndTheRuleIsClean()
+    {
+        const string testData = """
+                                using System;
+
+                                internal sealed class A : Attribute;
+                                internal sealed class B : Attribute;
+
+                                internal class C
+                                {
+                                    [param: A] [B]
+                                    internal void U()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyFormatter(testData);
+    }
+
     #endregion // Tests
 }

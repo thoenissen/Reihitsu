@@ -1640,11 +1640,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     /// <summary>
     /// Verifies that <c>param:</c> and <c>typevar:</c> lists on a delegate, a type, a method, a property, and a local function
     /// keep the output the formatter gave them before the merge moved: their lists of one target are merged, a
-    /// <c>param:</c> list with several attributes is not split, and the other lists of the owner are split. Where these lists
-    /// stand is not specified (FMT-BREAK-027), so the test is a characterization of that output; the shape it shows is
-    /// asserted on the structural-transform phase by <c>AttributeListStructuralTransformTests</c>
+    /// <c>param:</c> list with several attributes is not split, and the other lists of the owner are split. Each such list
+    /// stays on the line of the token behind it, also of a list of another target, while behind a list of another target
+    /// the next token starts its own line (FMT-BREAK-027); the shape it shows is asserted on the structural-transform phase
+    /// by <c>AttributeListStructuralTransformTests</c>
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-027")]
     public void ParamAndTypevarListsOnOtherOwnersKeepTheirOutput()
     {
         const string input = """
