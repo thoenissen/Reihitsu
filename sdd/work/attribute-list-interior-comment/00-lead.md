@@ -35,8 +35,8 @@ Result: the goal does not hold yet; the run goes on.
 | 5 | spec author 02 | Fall back to C? | No — A stays | 02 reports A needs only removing an existing skip in the formatter and the placement fix base; no new check, no escalation 9 | Follows the maintainer's answer | 96c5ca2 |
 | 6 | spec author 02 | Changed outputs of the fixes that format a declaration through the formatter (RH5401, RH5419, RH5408, RH5412–RH5416, RH5418) on such a list | Accepted as following the answered pattern of question 1 (A): those fixes place lists as FMT-BREAK-027 does | Answer A's reason (list placed like every other list) gives exactly one output | Answered pattern + rare shape; listed in PR `Review notes` | 96c5ca2 |
 | 7 | spec author 02 | Retire SHARED-ATTR-011 / RH5501-004 / RH5503-004 / RH5523-004, add SHARED-ATTR-029 and FMT-BREAK-069 | Taken as recommended | No test tag keeps an ID whose meaning flipped; retired IDs had nothing left / no parsable test | Spec structure, internal | 96c5ca2 |
-| 8 | skeptic 03 | Findings 1 (file-level `assembly:`/`module:` lists) and the internal choices of 03 | Amend: name file-level lists in FMT-BREAK-069 and the change doc's visible output changes; state that FMT-UNSUP-004 still refuses a field/event field with such a list; restore in SHARED-ATTR-029 that a comment in front of `[` withholds nothing; name the target-colon position; keep `#if DEBUG` examples. Finding 2 and the file-level case get tests (test implementer). Accept retiring RH5501-004/RH5503-004 | Skeptic's recommendations; FMT-BREAK-064 and answer A already demand the outputs | Unchanged requirement (FMT-BREAK-064) and answer A decide the outputs | pending |
-| 9 | skeptic 03 | Change doc acceptance | Accept after the 04 amendment; 04 sets `Status: Accepted` | No output question open | Internal | pending |
+| 8 | skeptic 03 | Findings 1 (file-level `assembly:`/`module:` lists) and the internal choices of 03 | Amend: name file-level lists in FMT-BREAK-069 and the change doc's visible output changes; state that FMT-UNSUP-004 still refuses a field/event field with such a list; restore in SHARED-ATTR-029 that a comment in front of `[` withholds nothing; name the target-colon position; keep `#if DEBUG` examples. Finding 2 and the file-level case get tests (test implementer). Accept retiring RH5501-004/RH5503-004 | Skeptic's recommendations; FMT-BREAK-064 and answer A already demand the outputs | Unchanged requirement (FMT-BREAK-064) and answer A decide the outputs | 06c5b09 |
+| 9 | skeptic 03 | Change doc acceptance | Accept after the 04 amendment; 04 sets `Status: Accepted` | No output question open | Internal | 06c5b09 |
 
 ## Follow-up candidates
 
@@ -49,4 +49,5 @@ Result: the goal does not hold yet; the run goes on.
 - Answered: escalation 10 → A, fallback C if costly.
 - Done: spec author 02 `spec written` (96c5ca2); lane check confirmed behavior-change. Change doc `sdd/changes/2026-12/attribute-list-interior-comment.md` (Draft). Note: 02 names the code it changed in a scratch copy — not passed to later roles by the lead.
 - Done: skeptic 03 `proceed` (35104ad), no output question.
-- Next: fresh spec author (04) amendment + `Status: Accepted`; then test implementer (05). No output-question stop: nothing open.
+- Done: spec author 04 amendment, change doc Accepted (06c5b09); lane check confirmed.
+- Next: test implementer (05).
