@@ -5,7 +5,7 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `DeclarationClosingBraceSemicolonRemovalTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BLANK-011, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-015, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
+| Uses | FMT-BLANK-011, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
 This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for `if`/`else` bodies, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
@@ -1774,11 +1774,11 @@ The formatter MUST split an attribute list that holds several attributes into on
 
 Between its brackets, a created list MUST hold none of the whitespace and line breaks that separated two attributes of the original list: everything between the end of one attribute and the start of the next — the comma, and the whitespace, line breaks, and blank lines in front of it and behind it — is dropped with the comma. `[A,⏎ B]`, `[A⏎ , B]`, and `[A,⏎⏎ B]` all become `[A][B]` in this phase's output, and `[A]⏎[B]` in one pass of the formatter. The first created list MUST also hold nothing between its `[` and its attribute: whitespace and line breaks behind the original list's `[` are dropped, so `[⏎ A, B]` becomes `[A][B]` as well. Whitespace and line breaks in front of the original list's `]`, as in `[A, B⏎]`, are outside this requirement.
 
-The formatter MUST NOT split such a list when a comment or a preprocessor directive lies between its brackets (`[A /* c */, B]`), or when its specifier names no target the compiler knows (`[unknown: A, B]`). A list without a comment or directive between its brackets is split also when a comment stands in front of it or behind it, and a list with a known specifier that is not the default target of its declaration (`[method: A, B]`, `[return: A, B]`) is split like one without a specifier. A list whose specifier names the parameter or type-parameter target (`param:`, `typevar:`) is the exception: it keeps the parameter shape on every owner and MUST NOT be split (FMT-STRUCT-029, FMT-BREAK-032).
+The formatter MUST NOT split such a list when a comment or a preprocessor directive lies between its brackets (`[A /* c */, B]`), or when its specifier names no target the compiler knows (`[unknown: A, B]`). A list without a comment or directive between its brackets is split also when a comment stands in front of it or behind it, and a list with a known specifier that is not the default target of its declaration (`[method: A, B]`, `[return: A, B]`) is split like one without a specifier. So is a list whose specifier names the parameter or the type-parameter target: on these owners, `[param: A, B]` and `[typevar: A, B]` are split like `[return: A, B]`.
 
 The split writes nothing between the lists it creates (FMT-STRUCT-026); each of them starts its own line by FMT-BREAK-027. The attribute lists of a parameter, a type parameter, or a lambda are never split (FMT-STRUCT-029), and the attribute lists of an accessor are shaped by FMT-BREAK-032. A line break in the original list's target specifier is held by every created list, as the specifier is; the line-break phase removes it (FMT-BREAK-068).
 
-Why: On a declaration every attribute gets a line of its own, so a change to one attribute changes exactly one line; the attribute list-shape rules report a list with several attributes (SHARED-ATTR-013). How many attributes a list holds depends on no layout, so it is decided with the other shape rewrites, before any layout (FMT-PIPE-001), and the line-break phase only places the lists. A comment between the brackets belongs to no single attribute, so no created list could take it without moving it next to other code (FMT-STRUCT-024). A list whose specifier names no known target applies to nothing the formatter can lay out, so it is left as written. A line break or whitespace between two attributes only separated them; once each attribute has brackets of its own, it has nothing left to separate, and kept inside a created list it would leave a line break inside the brackets, or whitespace behind `[` that the spacing phase does not reach because the attribute holds it, so a second pass would change the output (FMT-PIPE-004, FMT-SPACE-004); a line break behind `[` separates nothing either and would stay inside the first created list. A `param:` or `typevar:` list names a target whose lists stand on its owner's line in one list, wherever that list is written (FMT-STRUCT-029).
+Why: On a declaration every attribute gets a line of its own, so a change to one attribute changes exactly one line; the attribute list-shape rules report a list with several attributes (SHARED-ATTR-013). How many attributes a list holds depends on no layout, so it is decided with the other shape rewrites, before any layout (FMT-PIPE-001), and the line-break phase only places the lists. A comment between the brackets belongs to no single attribute, so no created list could take it without moving it next to other code (FMT-STRUCT-024). A list whose specifier names no known target applies to nothing the formatter can lay out, so it is left as written. A line break or whitespace between two attributes only separated them; once each attribute has brackets of its own, it has nothing left to separate, and kept inside a created list it would leave a line break inside the brackets, or whitespace behind `[` that the spacing phase does not reach because the attribute holds it, so a second pass would change the output (FMT-PIPE-004, FMT-SPACE-004); a line break behind `[` separates nothing either and would stay inside the first created list. The maintainer decided that on a declaration the target a list names does not matter: a `param:` or `typevar:` list there starts its own line like every other list of the declaration (FMT-BREAK-027), so it holds one attribute like every other list. Only the lists of a parameter, a type parameter, or a lambda keep several attributes, because they stay on that node's line (FMT-STRUCT-029).
 
 Example:
 
@@ -1813,6 +1813,49 @@ class C
 ```
 
 The lists `[A /* c */, B]` and `[unknown: A, B]` on a method stay one list each.
+
+Example — a `param:` or `typevar:` list on a method is split like every other list of the method, also where a line break stands between its attributes; the list of the method's parameter is not split (FMT-STRUCT-029) (the input compiles):
+
+```csharp
+using System;
+
+class A : Attribute;
+class B : Attribute;
+class F : Attribute;
+
+class C
+{
+    [param: A, B] [typevar: F, A] void M<T>([param: A, B] int a) { }
+
+    [param: A,
+        B] void N() { }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+class B : Attribute;
+class F : Attribute;
+
+class C
+{
+    [param: A]
+    [param: B]
+    [typevar: F]
+    [typevar: A]
+    void M<T>([param: A, B] int a)
+    {
+    }
+
+    [param: A]
+    [param: B]
+    void N()
+    {
+    }
+}
+```
 
 Example — a union declaration is a type, so its list is split as a struct's is:
 
@@ -1879,15 +1922,15 @@ class C
 
 The formatter MUST merge the attribute lists of a parameter, a type parameter, or a parenthesized lambda — the lambda's own lists, in front of its parameter list — that name the same target into the first of them. The first list MUST keep its place, its specifier, and its leading trivia, and MUST hold the attributes of every merged list in the order they were written; the other lists of the target are removed. Lists of another target between them do not keep them apart, and the lists of each target of one parameter are merged on their own. A list without a specifier names the parameter or type parameter itself, or on a lambda the lambda's method target, which `method:` names as well; `param:` names the parameter, `typevar:` the type parameter, and any other known specifier the target it names, such as `property:` on a record parameter or `return:` on a lambda. A `type:` list and a list whose specifier names no target the compiler knows name no target and MUST NOT be merged.
 
-A list whose specifier is `param:` or `typevar:` keeps this shape on every owner, not only on a parameter or type parameter: on the compilation unit, a type, a delegate, a member, an enum member, or a local function, the formatter MUST merge its `param:` lists into the first of them and its `typevar:` lists into the first of them, as stated above and under the same conditions, and MUST NOT split them. The other lists of such an owner are not merged; they are split by FMT-STRUCT-028. The lists of an accessor are shaped by FMT-BREAK-032, which applies the same rule to an accessor's `param:` and `typevar:` lists. A lambda's own lists are merged by target as a parameter's are, whatever their target.
+On every other owner — the compilation unit, a type, a delegate, a member, an enum member, or a local function — the formatter MUST NOT merge attribute lists, whatever their specifier, `param:` and `typevar:` included: `[param: A] [param: B] void M(int a)` keeps both lists, and a list with several attributes there is split by FMT-STRUCT-028. The lists of an accessor are shaped by FMT-BREAK-032. A lambda's own lists are merged by target as a parameter's are, whatever their target.
 
-The formatter MUST NOT merge the lists of a target when a comment or a preprocessor directive lies between the opening bracket of the first of them and the end of the trivia behind the last of them, leads the token behind one of them, or when a directive leads the first of them. A comment in front of the first list does not block the merge. A list of a parameter, a type parameter, or a lambda, and a `param:` or `typevar:` list on any owner, MUST NOT be split.
+The formatter MUST NOT merge the lists of a target when a comment or a preprocessor directive lies between the opening bracket of the first of them and the end of the trivia behind the last of them, leads the token behind one of them, or when a directive leads the first of them. A comment in front of the first list does not block the merge. A list of a parameter, a type parameter, or a lambda MUST NOT be split.
 
 The merge writes no whitespace (FMT-STRUCT-026): the space behind the merged list and behind each of its commas is the spacing phase's (FMT-SPACE-003, FMT-SPACE-008), and the merged list stays on the parameter's line by FMT-BREAK-027.
 
-The merge MUST keep a line break the author wrote in the stretch it rewrites, which runs from the `[` of the first list of the target to the token behind the last of them. A line break directly behind that `[` stays where it is. When none stands there and a line break lies anywhere else in the stretch — between two attributes of the first list or in front of its `]`, behind the first list, inside, behind, or in front of a removed list, or behind the last list — the merge's output MUST hold one line break between the merged list and the token behind the last list. Any other line break in the stretch MAY be dropped, blank lines included. The merged list's `]` MUST directly follow its last attribute: whitespace, a line break, or a blank line the author wrote in front of the first list's `]` is not kept in front of it, on every owner, so the merge's output reads `[A, B]` and one pass gives the final layout (FMT-PIPE-004). A comment, a directive, or disabled text there keeps the lists from being merged, as stated above. When no line break lies in the stretch, the merge's output holds none there. A line break in front of the first list, or behind the token behind the last list, is not in the stretch and stays where the author wrote it. On an owner other than a parameter, a type parameter, or a lambda, FMT-BREAK-027 places the merged `param:` or `typevar:` list. The line-break phase then joins the attribute lists onto the parameter's or the lambda's line (FMT-BREAK-027), and the line break it removes there does not wrap the parameter list (FMT-BREAK-062), the type parameter list (FMT-BREAK-014), or a list around the lambda (FMT-BREAK-062).
+The merge MUST keep a line break the author wrote in the stretch it rewrites, which runs from the `[` of the first list of the target to the token behind the last of them. A line break directly behind that `[` stays where it is. When none stands there and a line break lies anywhere else in the stretch — between two attributes of the first list or in front of its `]`, behind the first list, inside, behind, or in front of a removed list, or behind the last list — the merge's output MUST hold one line break between the merged list and the token behind the last list. Any other line break in the stretch MAY be dropped, blank lines included. The merged list's `]` MUST directly follow its last attribute: whitespace, a line break, or a blank line the author wrote in front of the first list's `]` is not kept in front of it, on every owner, so the merge's output reads `[A, B]` and one pass gives the final layout (FMT-PIPE-004). A comment, a directive, or disabled text there keeps the lists from being merged, as stated above. When no line break lies in the stretch, the merge's output holds none there. A line break in front of the first list, or behind the token behind the last list, is not in the stretch and stays where the author wrote it. The line-break phase then joins the attribute lists onto the parameter's or the lambda's line (FMT-BREAK-027), and the line break it removes there does not wrap the parameter list (FMT-BREAK-062), the type parameter list (FMT-BREAK-014), or a list around the lambda (FMT-BREAK-062).
 
-Why: A parameter's attributes stay on its line, so that a parameter list keeps one parameter per line; there a second list of the same target only repeats the brackets. The compiler applies every list of one target alike, so merging them changes nothing, while merging lists of different targets would move an attribute to another target, and the compiler ignores a `type:` list on a parameter, so merging it would start applying its attributes. A `param:` or `typevar:` list names that target wherever it is written, so it keeps that target's shape on any owner; one predicate of the list, not the kind of its owner, decides whether it is merged, and the list-shape rules decide by the same target (SHARED-ATTR-015). A comment or directive in the stretch the merge rewrites would be dropped or moved next to other code (FMT-STRUCT-024). The merge decides no line layout: every line break is the line-break phase's to keep or remove, so the merge leaves one where the author wrote one, and the line-break phase joins it as it joins the line break behind any parameter's attribute list (FMT-BREAK-027, FMT-BREAK-062). `([A]⏎ [B] int x, int y)` and `([A,⏎ C] [B] int x, int y)` are therefore laid out as `([A]⏎ int x, int y)` is, whose list has nothing to merge. The whitespace or line break in front of the first list's `]` separated it from that list's last attribute; the merged attributes lose the trivia behind them, so the `]` no longer starts a line, and its old indentation, kept in front of it, would stand inside the brackets as a run of spaces (`[A, B      ]`) that the spacing phase removes only in a second pass (FMT-SPACE-004, FMT-PIPE-004). This holds on an indexer parameter and a type parameter as on any other parameter: `int this[[A⏎ ] [B] int i, int j]` is joined onto one line by FMT-BREAK-058 in the same pass. A lambda's own lists stand on the lambda's line as well (FMT-BREAK-027), so there too a second list of one target only repeats the brackets, and they are merged by the same target; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
+Why: A parameter's attributes stay on its line, so that a parameter list keeps one parameter per line; there a second list of the same target only repeats the brackets. The compiler applies every list of one target alike, so merging them changes nothing, while merging lists of different targets would move an attribute to another target, and the compiler ignores a `type:` list on a parameter, so merging it would start applying its attributes. Whether lists are merged is decided by the node they are attached to, not by what their specifier names: on a declaration every list starts its own line (FMT-BREAK-027), where a second list of one target is a line of its own rather than repeated brackets, and the maintainer decided that a `param:` or `typevar:` list there is laid out like every other list of the declaration. A comment or directive in the stretch the merge rewrites would be dropped or moved next to other code (FMT-STRUCT-024). The merge decides no line layout: every line break is the line-break phase's to keep or remove, so the merge leaves one where the author wrote one, and the line-break phase joins it as it joins the line break behind any parameter's attribute list (FMT-BREAK-027, FMT-BREAK-062). `([A]⏎ [B] int x, int y)` and `([A,⏎ C] [B] int x, int y)` are therefore laid out as `([A]⏎ int x, int y)` is, whose list has nothing to merge. The whitespace or line break in front of the first list's `]` separated it from that list's last attribute; the merged attributes lose the trivia behind them, so the `]` no longer starts a line, and its old indentation, kept in front of it, would stand inside the brackets as a run of spaces (`[A, B      ]`) that the spacing phase removes only in a second pass (FMT-SPACE-004, FMT-PIPE-004). This holds on an indexer parameter and a type parameter as on any other parameter: `int this[[A⏎ ] [B] int i, int j]` is joined onto one line by FMT-BREAK-058 in the same pass. A lambda's own lists stand on the lambda's line as well (FMT-BREAK-027), so there too a second list of one target only repeats the brackets, and they are merged by the same target; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
 
 Example:
 
@@ -2019,16 +2062,39 @@ class C<[A, B] T, U>
 }
 ```
 
-Example — `param:` and `typevar:` lists on another owner are merged and not split; the other lists are split (the input compiles with warning CS0657):
+Example — on a method, `param:` and `typevar:` lists are not merged, while the `param:` lists of its parameter are (the input compiles):
 
 ```csharp
+using System;
+
+class A : Attribute;
+class B : Attribute;
+class F : Attribute;
+
 class C
 {
-    [param: A] [param: B] [typevar: C, D] [E, F] void M() { }
+    [param: A] [param: B] [typevar: F] [typevar: A] void O<T>([param: A] [param: B] int a) { }
 }
 ```
 
-The method keeps one `[param: A, B]` list and one `[typevar: C, D]` list, and `[E, F]` becomes `[E]` and `[F]`.
+```csharp
+using System;
+
+class A : Attribute;
+class B : Attribute;
+class F : Attribute;
+
+class C
+{
+    [param: A]
+    [param: B]
+    [typevar: F]
+    [typevar: A]
+    void O<T>([param: A, B] int a)
+    {
+    }
+}
+```
 
 ### FMT-STRUCT-030 — A documented field is not split
 

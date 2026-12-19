@@ -175,6 +175,45 @@ class C
 }
 ```
 
+### SHARED-ATTR-028 — A `param:` or `typevar:` list on another owner is not checked
+
+A rule that uses this spec MUST NOT report an attribute list whose specifier is `param:` or `typevar:` when the node the list is attached to is neither a parameter nor a type parameter — a type, a delegate, a member, an enum member, a local function, or an accessor —, whether the list shares its line with the token behind it or starts a line of its own, however many attributes it holds, and whether another list of the same owner has the same specifier. A list attached to a parameter or a type parameter is checked by its owner's target whatever its specifier (SHARED-ATTR-003), and a lambda's own lists are SHARED-ATTR-027's.
+
+Why: The maintainer decided that on such an owner the target a list names does not matter for its layout: the formatter places such a list on its own line and gives it one attribute, like every other list of the owner (FMT-BREAK-027, FMT-STRUCT-028, FMT-BREAK-032), and merges it with another list of its target only in an accessor list on the declaration's line, as it does every target there. A rule of the parameter or the type-parameter target would ask for the list on the line of what follows and for one list per target, a layout the formatter takes back (SHARED-DIAG-010). The rules of the owner's own targets do not check it either, because it names none of them (SHARED-ATTR-001). The exemption is decided by the node the list is attached to, not by where the list stands.
+
+Example — RH5523, RH5524, and RH5529 report the lists of a parameter and a type parameter, and none of a method's or a setter's:
+
+```csharp
+using System;
+
+class A : Attribute;
+class B : Attribute;
+
+class C
+{
+    [param: A]
+    [param: B]
+    void M<[typevar: A] {|RH5529:[typevar: B]|} T>({|RH5523:[param: A]|}
+        int a, [param: A] {|RH5524:[param: B]|} int b)
+    {
+    }
+
+    [typevar: A]
+    [typevar: B]
+    void N<T>()
+    {
+    }
+
+    int P
+    {
+        get;
+        [param: A]
+        [param: B]
+        set;
+    }
+}
+```
+
 ### SHARED-ATTR-004 — The token after the list is compared with its closing bracket
 
 A rule MUST compare the line of an attribute list's closing bracket with the line of the first token after it. A rule that requires the list on its own line MUST report the list when both are on the same line. A rule that requires the list on the line of what follows MUST report the list when that token starts on a later line. The first token after the list is the opening bracket of the next attribute list when one follows; for a list that spans several lines, the line of its closing bracket counts.
@@ -769,7 +808,7 @@ class C
 
 ### SHARED-ATTR-015 — The lists of one target are merged into the first
 
-A rule that requires one list per target MUST report every attribute list of its target that follows another list of the same declaration naming the same target, and MUST NOT report the first such list or a list that is the only one of its target on the declaration. A lambda's own lists are not reported (SHARED-ATTR-027). A list names the target its specifier names (SHARED-ATTR-002), with `param:` naming the parameter target and `typevar:` the type-parameter target; a list without a specifier names the target of the declaration it is attached to (SHARED-ATTR-001). A list with the `type:` specifier on a declaration other than a type or a delegate MUST NOT be reported and MUST NOT count as a list of any target. Lists of other targets between them do not separate the lists of one target.
+A rule that requires one list per target MUST report every attribute list of its target that follows another list of the same declaration naming the same target, and MUST NOT report the first such list or a list that is the only one of its target on the declaration. A lambda's own lists are not reported (SHARED-ATTR-027), nor is a `param:` or `typevar:` list attached to a node that is neither a parameter nor a type parameter (SHARED-ATTR-028). A list names the target its specifier names (SHARED-ATTR-002), with `param:` naming the parameter target and `typevar:` the type-parameter target; a list without a specifier names the target of the declaration it is attached to (SHARED-ATTR-001). A list with the `type:` specifier on a declaration other than a type or a delegate MUST NOT be reported and MUST NOT count as a list of any target. Lists of other targets between them do not separate the lists of one target.
 
 Why: The compiler applies every list of one target alike, so separate lists only repeat the brackets. Lists that name different targets apply to different things, and merging them would move an attribute from one target to the other. The compiler ignores a `type:` list on such a declaration, so merging it would start applying its attributes.
 
