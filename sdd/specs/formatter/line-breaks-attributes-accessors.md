@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `PropertyLayoutLineBreakRewriter`, `AttributeTargetFormattingRewriter`, `AttributeTargetFormattingShared`, `AccessorListLayout` |
-| Uses | FMT-INDENT-028, FMT-PIPE-034, FMT-SPACE-008, FMT-SPACE-017, FMT-SPACE-022, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-025, SHARED-ATTR-003, SHARED-ATTR-004, SHARED-ATTR-006, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-ATTR-027, SHARED-ATTR-028 |
+| Uses | FMT-INDENT-028, FMT-PIPE-034, FMT-SPACE-008, FMT-SPACE-017, FMT-SPACE-022, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-025, SHARED-ATTR-003, SHARED-ATTR-004, SHARED-ATTR-006, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-ATTR-027, SHARED-ATTR-028, SHARED-ATTR-029 |
 
 This spec covers the line breaks of accessor lists, expression-bodied properties, indexers, and accessors, and attribute lists. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -371,7 +371,7 @@ class C
 
 ### FMT-BREAK-027 — Attribute lists of declarations start their own line
 
-Each attribute list of a type, member, accessor, or other declaration MUST start its own line, and the declaration MUST start its own line behind its last list. What a list's specifier names does not change this: on a type, a delegate, a member, an enum member, a local function, and an accessor in an accessor list this phase lays out over several lines, a list with the specifier `param:` or `typevar:` starts its own line like a list without a specifier or with `return:`, and the declaration starts its own line behind it — `[typevar: A] class D<T>;` becomes `[typevar: A]⏎class D<T>;`, `[param: A] [B] void U()` becomes `[param: A]⏎[B]⏎void U()`, and in an accessor list over several lines `[param: A] set;` becomes `[param: A]⏎set;`. Attribute lists of parameters and type parameters MUST stay on the parameter's line, whatever their specifier; a line break this removes does not wrap a parameter list (FMT-BREAK-062). Which of the two placements a list gets is decided by the node it is attached to, not by its specifier: `[param: A] void M([param: B]⏎int a)` becomes `[param: A]⏎void M([param: B] int a)`. Every attribute list of a parenthesized lambda itself, in front of its parameter list — an `AttributeListSyntax` whose parent is the lambda expression —, MUST likewise stay on the lambda's line, whatever its specifier — none, a known target such as `method:`, `return:`, `param:`, `typevar:`, or `field:`, or one the compiler does not know — and whatever the lambda's body, an expression or a block: `Func<int, int> f = [A]⏎(int a) => a;` becomes `Func<int, int> f = [A] (int a) => a;`, and a line break this removes does not wrap a list around the lambda (FMT-BREAK-062). The line break this removes is the one behind such a list, in front of the token behind it: another of the lambda's lists, a modifier such as `static` or `async`, the lambda's return type, or its parameter list's `(`. The attribute lists of the lambda's parameters are a parameter's lists, and those of a local function, also one inside a lambda's block, are a declaration's. The attribute lists of an accessor whose accessor list stays on the declaration's line (FMT-BREAK-024) MUST stay on that line, whatever their specifier: `int P { get; [param: A] set; }` keeps its list on its line. How many attributes a list holds is decided before this phase (FMT-STRUCT-028, FMT-STRUCT-029), and for the lists of an accessor by FMT-BREAK-032. This requirement leaves the placement of a list with a comment or directive between its brackets unspecified.
+Each attribute list of a type, member, accessor, or other declaration MUST start its own line, and the declaration MUST start its own line behind its last list. What a list's specifier names does not change this: on a type, a delegate, a member, an enum member, a local function, and an accessor in an accessor list this phase lays out over several lines, a list with the specifier `param:` or `typevar:` starts its own line like a list without a specifier or with `return:`, and the declaration starts its own line behind it — `[typevar: A] class D<T>;` becomes `[typevar: A]⏎class D<T>;`, `[param: A] [B] void U()` becomes `[param: A]⏎[B]⏎void U()`, and in an accessor list over several lines `[param: A] set;` becomes `[param: A]⏎set;`. Attribute lists of parameters and type parameters MUST stay on the parameter's line, whatever their specifier; a line break this removes does not wrap a parameter list (FMT-BREAK-062). Which of the two placements a list gets is decided by the node it is attached to, not by its specifier: `[param: A] void M([param: B]⏎int a)` becomes `[param: A]⏎void M([param: B] int a)`. Every attribute list of a parenthesized lambda itself, in front of its parameter list — an `AttributeListSyntax` whose parent is the lambda expression —, MUST likewise stay on the lambda's line, whatever its specifier — none, a known target such as `method:`, `return:`, `param:`, `typevar:`, or `field:`, or one the compiler does not know — and whatever the lambda's body, an expression or a block: `Func<int, int> f = [A]⏎(int a) => a;` becomes `Func<int, int> f = [A] (int a) => a;`, and a line break this removes does not wrap a list around the lambda (FMT-BREAK-062). The line break this removes is the one behind such a list, in front of the token behind it: another of the lambda's lists, a modifier such as `static` or `async`, the lambda's return type, or its parameter list's `(`. The attribute lists of the lambda's parameters are a parameter's lists, and those of a local function, also one inside a lambda's block, are a declaration's. The attribute lists of an accessor whose accessor list stays on the declaration's line (FMT-BREAK-024) MUST stay on that line, whatever their specifier: `int P { get; [param: A] set; }` keeps its list on its line. How many attributes a list holds is decided before this phase (FMT-STRUCT-028, FMT-STRUCT-029), and for the lists of an accessor by FMT-BREAK-032. What stands between a list's brackets does not change its placement either (FMT-BREAK-069).
 
 Why: A list on its own line keeps each attribute visible and diffable on declarations, while parameter attributes stay inline so that a parameter list keeps one parameter per line. The maintainer decided that the target a list names does not matter for its place: on a declaration a `param:` or `typevar:` list is laid out like every other list of the declaration, as a `return:` list is, and on a parameter or a type parameter every list stays inline, so the node the list is attached to decides alone. The attribute placement rules report the same shapes: they compare each list's closing bracket with the token behind it (SHARED-ATTR-004), check the lists of a parameter by the parameter target (SHARED-ATTR-003), leave a `param:` or `typevar:` list on any other owner unchecked (SHARED-ATTR-028), and do not ask for an accessor's list on a line of its own while its property stands on one line (SHARED-ATTR-006). A lambda is no declaration: it is an expression inside a statement or an argument, and its attribute lists are part of it. On a line of their own they left the lambda at a continuation column, split a short lambda over two lines, and made an argument list one argument per line for a single marker, which an index list then had to except again. The lists of every target stay on the lambda's line alike, as its `param:` and `typevar:` lists already did, so one rule covers every list the lambda carries; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
 
@@ -580,6 +580,173 @@ class C
         get => _v;
         [param: A]
         set => _v = value;
+    }
+}
+```
+
+### FMT-BREAK-069 — A comment or directive between an attribute list's brackets does not change its placement
+
+An attribute list that holds a comment, a directive, or disabled text between its brackets MUST be placed as FMT-BREAK-027 places every other list of its owner, in both directions: on a type, a delegate, a member, an enum member, a local function, and an accessor in an accessor list this phase lays out over several lines, the declaration starts its own line behind the list, and behind a list of a parameter, a type parameter, or a lambda, the token behind it is joined onto the line of the list's `]`. Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`: behind the `[`, in front of the `]`, between two attributes, and inside the argument list of one of its attributes. The placement changes only the gap between the list's `]` and the token behind it; the trivia between the brackets stays between the same two tokens, and so does each line break that a comment or directive keeps there (FMT-BREAK-001, FMT-BREAK-068). A list that such trivia keeps over several lines is placed by the line of its `]`: `[A // c⏎] void M()` becomes `[A // c⏎]⏎void M()`, and `void P([A // c⏎]⏎int a)` becomes `void P([A // c⏎] int a)`. A list that the structural transforms leave whole because of a comment or directive between its brackets (FMT-STRUCT-028) is placed the same way: `[A /* c */, B] void O()` becomes `[A /* c */, B]⏎void O()`.
+
+Trivia in front of the `[` or behind the `]` is not between the brackets, and this requirement does not decide it: `/* c */ [A] void Q()` becomes `/* c */ [A]⏎void Q()`, and `[A] /* c */ void R()` becomes `[A] /* c */⏎void R()`, as without this requirement. A comment between an accessor's brackets lies inside its accessor list, so that list is laid out over several lines (FMT-BREAK-024), and the accessor's list then starts its own line: `int P { get; [A /* c */] set; }` becomes `int P⏎{⏎get;⏎[A /* c */]⏎set;⏎}`.
+
+Why: The maintainer decided that such a list is placed like every other list, in both directions. The comment or directive stays inside the brackets, between the tokens it was written between, and only the gap behind the `]` changes, which a placement may rewrite only where it holds no comment, directive, or disabled text (FMT-BREAK-001). The list then sits where every other list of its owner sits, and the attribute placement rules, which report the same placements (SHARED-ATTR-004), have nothing left to report on the formatted output; their fixes write the same layout (SHARED-ATTR-029). Before, the phase left such a list where it was written, and on a declaration the formatted output kept a diagnostic no fix could clear. A comment inside an attribute list is rare: RH5044 reports it.
+
+Example — a declaration's lists start their own line, a parameter's and a lambda's list are joined onto the line of what follows them, and an accessor's list starts its own line in the accessor list its comment lays out over several lines (the input compiles):
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    public int Value { [A /* c */] get; set; }
+
+    [A /* c */] void M()
+    {
+    }
+
+    void N([A /* c */]
+        int a, int b)
+    {
+        Func<int, int> f = [A /* c */]
+            (int x) => x;
+    }
+
+    [A
+#if DEBUG
+    , Obsolete
+#endif
+    ] void O()
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+
+class C
+{
+    public int Value
+    {
+        [A /* c */]
+        get;
+        set;
+    }
+
+    [A /* c */]
+    void M()
+    {
+    }
+
+    void N([A /* c */] int a, int b)
+    {
+        Func<int, int> f = [A /* c */] (int x) => x;
+    }
+
+    [A
+#if DEBUG
+    , Obsolete
+#endif
+     ]
+    void O()
+    {
+    }
+}
+```
+
+Example — a line comment in front of the `]`, a comment in an attribute's argument list, a list the split leaves whole, and, on the other side of the boundary, a comment in front of the `[` and behind the `]` (the input compiles):
+
+```csharp
+using System;
+
+class A : Attribute
+{
+    public A(int x = 0)
+    {
+    }
+}
+
+class B : Attribute;
+
+class C
+{
+    [A // c
+    ] void M()
+    {
+    }
+
+    [A(1 /* c */)] void N()
+    {
+    }
+
+    [A /* c */, B] void O()
+    {
+    }
+
+    void P([A // c
+        ]
+        int a)
+    {
+    }
+
+    /* c */ [A] void Q()
+    {
+    }
+
+    [A] /* c */ void R()
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute
+{
+    public A(int x = 0)
+    {
+    }
+}
+
+class B : Attribute;
+
+class C
+{
+    [A // c
+     ]
+    void M()
+    {
+    }
+
+    [A(1 /* c */)]
+    void N()
+    {
+    }
+
+    [A /* c */, B]
+    void O()
+    {
+    }
+
+    void P([A // c
+            ] int a)
+    {
+    }
+
+    /* c */ [A]
+    void Q()
+    {
+    }
+
+    [A] /* c */
+    void R()
+    {
     }
 }
 ```
