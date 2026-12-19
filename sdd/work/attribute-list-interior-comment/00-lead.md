@@ -60,4 +60,5 @@ Result: the goal does not hold yet; the run goes on.
 - Done: auditor 10 `findings` (c34f51a): one medium finding, weak test (FC-017, same requirement). Open check (section 6 RH5507/RH5508) holds.
 - Repair round 1: test implementer (11, fresh) strengthens `AParametersListWithADirectiveBetweenItsBracketsIsJoinedOntoTheParametersLine`; then cleaner (12), spec checker (13), auditor on the repair (14), validator (15).
 - Done: test implementer 11 (f99e942, b5e6ce3), cleaner 12 `clean` (1647c96), spec checker 13 `consistent` (8a847e1).
-- Next: auditor 14 on the repair, base 17c411a.
+- Done: auditor 14 `pass` on 682d6d8 (handover 1721041). Audited SHA: 682d6d8.
+- Next: validator (15), then publish.
