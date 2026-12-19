@@ -371,9 +371,9 @@ class C
 
 ### FMT-BREAK-027 — Attribute lists of declarations start their own line
 
-Each attribute list of a type, member, accessor, or other declaration MUST start its own line, and the declaration MUST start its own line behind its last list. Attribute lists of parameters and type parameters MUST stay on the parameter's line; a line break this removes does not wrap a parameter list (FMT-BREAK-062). Every attribute list of a parenthesized lambda itself, in front of its parameter list — an `AttributeListSyntax` whose parent is the lambda expression —, MUST likewise stay on the lambda's line, whatever its specifier — none, a known target such as `method:`, `return:`, `param:`, `typevar:`, or `field:`, or one the compiler does not know — and whatever the lambda's body, an expression or a block: `Func<int, int> f = [A]⏎(int a) => a;` becomes `Func<int, int> f = [A] (int a) => a;`, and a line break this removes does not wrap a list around the lambda (FMT-BREAK-062). The line break this removes is the one behind such a list, in front of the token behind it: another of the lambda's lists, a modifier such as `static` or `async`, the lambda's return type, or its parameter list's `(`. The attribute lists of the lambda's parameters are a parameter's lists, and those of a local function, also one inside a lambda's block, are a declaration's. The attribute lists of an accessor whose accessor list stays on the declaration's line (FMT-BREAK-024) MUST stay on that line. A list whose specifier is `param:` or `typevar:` is an exception from the first sentence on every other owner as well, and MUST stay on the line of the token behind it — on a type, a delegate, a member, an enum member, a local function, and an accessor, also in an accessor list this phase lays out over several lines: the line break behind such a list is removed when the token behind it is the owner's first token behind its attribute lists — a modifier, a keyword, a type, or a name — or another list whose specifier is `param:` or `typevar:`. So `[param: A]⏎void M()` becomes `[param: A] void M()`, and in an accessor list over several lines `[param: A]⏎set;` becomes `[param: A] set;`. A list of another target in front of such a list starts its own line, as the first sentence states: `[B] [param: A] void O()` becomes `[B]⏎[param: A] void O()`. How many attributes a list holds is decided before this phase (FMT-STRUCT-028, FMT-STRUCT-029), and for the lists of an accessor by FMT-BREAK-032. This requirement leaves the placement of a list with a comment or directive between its brackets unspecified, and the line break behind a `param:` or `typevar:` list on an owner other than a parameter, a type parameter, or a parenthesized lambda when the token behind it is a list of another target, as in `[param: A] [B] void R()`.
+Each attribute list of a type, member, accessor, or other declaration MUST start its own line, and the declaration MUST start its own line behind its last list. Attribute lists of parameters and type parameters MUST stay on the parameter's line; a line break this removes does not wrap a parameter list (FMT-BREAK-062). Every attribute list of a parenthesized lambda itself, in front of its parameter list — an `AttributeListSyntax` whose parent is the lambda expression —, MUST likewise stay on the lambda's line, whatever its specifier — none, a known target such as `method:`, `return:`, `param:`, `typevar:`, or `field:`, or one the compiler does not know — and whatever the lambda's body, an expression or a block: `Func<int, int> f = [A]⏎(int a) => a;` becomes `Func<int, int> f = [A] (int a) => a;`, and a line break this removes does not wrap a list around the lambda (FMT-BREAK-062). The line break this removes is the one behind such a list, in front of the token behind it: another of the lambda's lists, a modifier such as `static` or `async`, the lambda's return type, or its parameter list's `(`. The attribute lists of the lambda's parameters are a parameter's lists, and those of a local function, also one inside a lambda's block, are a declaration's. The attribute lists of an accessor whose accessor list stays on the declaration's line (FMT-BREAK-024) MUST stay on that line. A list whose specifier is `param:` or `typevar:` is an exception from the first sentence on every other owner as well — a type, a delegate, a member, an enum member, a local function, and an accessor, also in an accessor list this phase lays out over several lines —, and MUST stay on the line of the token behind it. On such an owner, each gap behind one of its attribute lists is decided by the list in front of the gap: behind a `param:` or `typevar:` list the phase MUST remove the line break, whatever token follows — the owner's first token behind its attribute lists, whatever that token is, such as a modifier, a keyword, a type, a name, or a finalizer's `~`; another `param:` or `typevar:` list; or a list of another target, which then does not start its own line —, and behind a list of another target it MUST write one, whatever token follows. So `[param: A]⏎void M()` becomes `[param: A] void M()`, `[param: A]⏎~C()` becomes `[param: A] ~C()`, in an accessor list over several lines `[param: A]⏎set;` becomes `[param: A] set;`, `[param: A]⏎[B]⏎void U()` becomes `[param: A] [B]⏎void U()`, and `[B] [param: A] void O()` becomes `[B]⏎[param: A] void O()`. A line break between two attributes of such a list, in front of or behind their comma, MUST be kept, as in a parameter's list, and the gap behind the list is decided as above: in an accessor list over several lines `[param: A,⏎B]⏎set => _v = value;` becomes `[param: A,⏎B] set => _v = value;`; the column of `B` is the indentation phase's. Where lists of one target are merged, the merge decides which line breaks inside them it keeps (FMT-STRUCT-029, FMT-BREAK-032). How many attributes a list holds is decided before this phase (FMT-STRUCT-028, FMT-STRUCT-029), and for the lists of an accessor by FMT-BREAK-032. This requirement leaves the placement of a list with a comment or directive between its brackets unspecified.
 
-Why: A list on its own line keeps each attribute visible and diffable on declarations, while parameter attributes stay inline so that a parameter list keeps one parameter per line. The attribute placement rules report the same shapes: they compare each list's closing bracket with the token behind it (SHARED-ATTR-004), check a parameter's list by the parameter target whatever its specifier (SHARED-ATTR-003), and do not ask for an accessor's list on a line of its own while its property stands on one line (SHARED-ATTR-006). A `param:` or `typevar:` list names the parameter or type-parameter target wherever it is written and keeps that target's shape on every owner (FMT-STRUCT-029); it keeps that target's place as well, on the line of what follows, so one predicate of the list decides its shape and its placement. A lambda is no declaration: it is an expression inside a statement or an argument, and its attribute lists are part of it. On a line of their own they left the lambda at a continuation column, split a short lambda over two lines, and made an argument list one argument per line for a single marker, which an index list then had to except again. The lists of every target stay on the lambda's line alike, as its `param:` and `typevar:` lists already did, so one rule covers every list the lambda carries; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
+Why: A list on its own line keeps each attribute visible and diffable on declarations, while parameter attributes stay inline so that a parameter list keeps one parameter per line. The attribute placement rules report the same shapes: they compare each list's closing bracket with the token behind it (SHARED-ATTR-004), check a parameter's list by the parameter target whatever its specifier (SHARED-ATTR-003), and do not ask for an accessor's list on a line of its own while its property stands on one line (SHARED-ATTR-006). A `param:` or `typevar:` list names the parameter or type-parameter target wherever it is written and keeps that target's shape on every owner (FMT-STRUCT-029); it keeps that target's place as well, on the line of what follows, so one predicate of the list decides its shape and its placement. Each gap is decided by the list in front of it alone, with no look-ahead at the list behind it, as the placement rules compare each list with the token behind it (SHARED-ATTR-004): `[param: A] [B]⏎void U()` is the shape the rules leave unreported, while a line break behind `[param: A]` is reported. A line break between two attributes of a `param:` or `typevar:` list is kept as in a parameter's list, because the list keeps the parameter shape and is not split (FMT-STRUCT-029); no attribute rule reports either form. A lambda is no declaration: it is an expression inside a statement or an argument, and its attribute lists are part of it. On a line of their own they left the lambda at a continuation column, split a short lambda over two lines, and made an argument list one argument per line for a single marker, which an index list then had to except again. The lists of every target stay on the lambda's line alike, as its `param:` and `typevar:` lists already did, so one rule covers every list the lambda carries; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
 
 Example:
 
@@ -468,13 +468,14 @@ class C
 }
 ```
 
-Example — a `param:` or `typevar:` list stays on the line of the token behind it on any owner: the owner's first token, or another such list. A list of another target in front of it starts its own line, and a comment behind it keeps its line break (FMT-BREAK-001). In an accessor list over several lines, the list of a setter stays on the setter's line (the input compiles):
+Example — a `param:` or `typevar:` list stays on the line of the token behind it on any owner: the owner's first token, also a finalizer's `~`, another such list, or a list of another target, which then does not start its own line, while the owner does. Behind a list of another target the owner, or a `param:` list, starts its own line, and a comment behind a `param:` list keeps its line break (FMT-BREAK-001). In an accessor list over several lines, the list of a setter stays on the setter's line (the input compiles):
 
 ```csharp
 using System;
 
 class A : Attribute;
 class B : Attribute;
+class F : Attribute;
 
 [typevar: A]
 class G<T>;
@@ -501,6 +502,11 @@ class C
         }
     }
 
+    [param: A]
+    ~C()
+    {
+    }
+
     [param: A] [typevar: B]
     void N<T>()
     {
@@ -512,6 +518,16 @@ class C
 
     [param: A] // c
     void P()
+    {
+    }
+
+    [param: A] [B] void S()
+    {
+    }
+
+    [param: A]
+    [B]
+    void U()
     {
     }
 
@@ -528,6 +544,13 @@ class C
         [param: A]
         set;
     }
+
+    int T
+    {
+        get => _v;
+        [param: A] [B, F]
+        set => _v = value;
+    }
 }
 ```
 
@@ -536,6 +559,7 @@ using System;
 
 class A : Attribute;
 class B : Attribute;
+class F : Attribute;
 
 [typevar: A] class G<T>;
 
@@ -557,6 +581,10 @@ class C
         }
     }
 
+    [param: A] ~C()
+    {
+    }
+
     [param: A] [typevar: B] void N<T>()
     {
     }
@@ -571,6 +599,16 @@ class C
     {
     }
 
+    [param: A] [B]
+    void S()
+    {
+    }
+
+    [param: A] [B]
+    void U()
+    {
+    }
+
     int Q
     {
         get => _v;
@@ -581,6 +619,85 @@ class C
     {
         get;
         [param: A] set;
+    }
+
+    int T
+    {
+        get => _v;
+        [param: A] [B]
+        [F]
+        set => _v = value;
+    }
+}
+```
+
+Example — a line break between two attributes of a `param:` or `typevar:` list stays, as in a parameter's list, and the list stays on the line of the token behind it; where two `param:` lists are merged, the merge keeps no line break between their attributes (FMT-STRUCT-029) (the input compiles):
+
+```csharp
+using System;
+
+class A : Attribute;
+class B : Attribute;
+class F : Attribute;
+
+[typevar: A,
+    B]
+class G<T>;
+
+class C
+{
+    private int _v;
+
+    [param: A,
+        B]
+    void M()
+    {
+    }
+
+    [param: A,
+        B] [param: F]
+    void N()
+    {
+    }
+
+    int P
+    {
+        get => _v;
+        [param: A,
+            B]
+        set => _v = value;
+    }
+}
+```
+
+```csharp
+using System;
+
+class A : Attribute;
+class B : Attribute;
+class F : Attribute;
+
+[typevar: A,
+          B] class G<T>;
+
+class C
+{
+    private int _v;
+
+    [param: A,
+            B] void M()
+    {
+    }
+
+    [param: A, B, F] void N()
+    {
+    }
+
+    int P
+    {
+        get => _v;
+        [param: A,
+                B] set => _v = value;
     }
 }
 ```
@@ -594,7 +711,7 @@ In every attribute list, wherever it stands — on the compilation unit, a type,
 - between the `:` and the first attribute;
 - between the list's `]` and the token in front of it.
 
-Blank lines in such a gap are removed with the line break. A line break between two attributes, in front of or behind their comma, and a line break inside an attribute, such as in its argument list, are in none of these gaps: this requirement does not join them, and they are kept or removed as other requirements state — on a declaration, the split of FMT-STRUCT-028 drops the line breaks between two attributes, while on a parameter they are kept (FMT-BREAK-062). A comment, a directive, or disabled text in a gap keeps its line break (FMT-BREAK-001), and the column of the line it keeps is the indentation phase's. The join writes the minimal separator (FMT-BREAK-031); the space behind the colon and the absence of a space next to the brackets are the horizontal-spacing phase's. Where a list with a line break in its target specifier is split (FMT-STRUCT-028), every list the split creates holds that specifier, and the join removes the line break in each of them: `[method:⏎A, B]` on a method becomes `[method: A]⏎[method: B]`.
+Blank lines in such a gap are removed with the line break. A line break between two attributes, in front of or behind their comma, and a line break inside an attribute, such as in its argument list, are in none of these gaps: this requirement does not join them, and they are kept or removed as other requirements state — on a declaration, the split of FMT-STRUCT-028 drops the line breaks between two attributes, while on a parameter they are kept (FMT-BREAK-062), and in a `param:` or `typevar:` list on any other owner, which is not split (FMT-STRUCT-029), they are kept as well (FMT-BREAK-027). A comment, a directive, or disabled text in a gap keeps its line break (FMT-BREAK-001), and the column of the line it keeps is the indentation phase's. The join writes the minimal separator (FMT-BREAK-031); the space behind the colon and the absence of a space next to the brackets are the horizontal-spacing phase's. Where a list with a line break in its target specifier is split (FMT-STRUCT-028), every list the split creates holds that specifier, and the join removes the line break in each of them: `[method:⏎A, B]` on a method becomes `[method: A]⏎[method: B]`.
 
 A line break this requirement removes does not make a construct span several lines (FMT-BREAK-063): `void P([⏎A] int a, int b)` stays on one line (FMT-BREAK-062), and `int S { [return:⏎A] get; set; }` becomes `int S { [return: A] get; set; }` (FMT-BREAK-024).
 
