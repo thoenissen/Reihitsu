@@ -4,7 +4,7 @@
 
       The workflow proof tool is a standalone file-based app: it is not part of
       Reihitsu.sln, is never packed, and must not inherit the solution's
-      versioning, ruleset, or self-hosting analyzer references. It takes
+      versioning, rule severities, or self-hosting analyzer references. It takes
       code-style enforcement from the shared CodeStyle.props under scripts/.
    -->
    <Import Project="$(MSBuildThisFileDirectory)../CodeStyle.props" />
