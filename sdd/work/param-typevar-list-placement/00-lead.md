@@ -33,11 +33,17 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 | 9 | Spec author | RH5529 (`typevar:`) on non-type-parameter owners: answer 4A names only RH5523/RH5524 | Not reported either (SHARED-ATTR-028, RH5529-001) | Answered pattern: the answer's reason (the target is irrelevant; analyzer and formatter agree) gives one output — a `typevar:` list on a type or method is laid out and split like any list (2A), so a rule asking for a merge would report the formatter's output | follows answers 1A–4A | 15b4046 |
 | 10 | Spec author | SHARED-ATTR-028 scope: every attribute-target rule vs. only RH5523/RH5524/RH5529 | Every rule (as written) | Keeps the other rules (e.g. RH5513) at today's output — they do not report these lists now; one exemption by owner states it once | no rule's output changes beyond 4A/row 9 | 15b4046 |
 | 11 | Spec author | Code-fix outputs that follow the formatter (RH5412–RH5416, RH5418 typevar split; RH5417 `[param: A]⏎set`; RH7101 field split) | Take them as the change doc's section 5 states | Answered pattern: these fixes write the formatter's layout of the node, which answers 1A–3A decide; the fixes' own requirements are unchanged | follows answers 1A–3A; listed in the PR | 15b4046 |
+| 12 | Skeptic | Output question 1 (02-skeptic.md): crossed specifiers (`param:` on a type parameter, `typevar:` on a parameter, CS0657) — which rule reports them | Option A: keep today's diagnostics; wording: RH5523/RH5524/RH5529 sentences say "neither a parameter nor a type parameter", SHARED-ATTR-028's parenthetical aligned with SHARED-ATTR-003 | Rare shape: no corpus hit, no damage, formatter output identical under every option; A changes nothing visible (`maintainer.md`, *Rare shapes are the lead's*) | rare shape; listed in the PR's Review notes | pending |
+| 13 | Skeptic | Change doc section 5 misses code-fix outputs (RH5408, RH5401, RH5419, RH5417 on a method, RH5404 with the list on its own line) and the kept blank line in `[param: A]⏎⏎void M()` | Route to the spec author as an amendment; these follow answers 1A–3A (answered pattern, fixes write the formatter's layout) | completeness of the change doc | follows answers 1A–3A | pending |
+| 14 | Skeptic | #1131 goals about the lane and the open-question issues | Drop them (agent-filed; docs-only work done) | the goals are process text, not behavior | nothing visible | — |
 
 ## Follow-up candidates
 - No rule reports `[param: A] void M()` on one line or `[param: A, B]` on a method, which the formatter now rewrites (P11 new-rule candidate, no damage). No corpus hit (the first pass's spec author cloned Scruffy: no `param:`/`typevar:` list in `src/` or Scruffy) → **register** (01-spec-author.md).
+- No rule reports `[param: AllowNull] set;` sharing a line in a multi-line accessor list (RH5530-001 checks only method-target lists); no damage, no corpus hit → **register** (02-skeptic.md).
+- `[typevar: A]⏎int b` (crossed specifier on a parameter): formatter joins it, no rule reports it; no damage, no corpus hit → **register** (02-skeptic.md).
 
 ## Worklist / next step
 - 01 spec author done (15b4046): change doc `sdd/changes/2026-12/param-typevar-lists-on-declarations.md` (Draft), new SHARED-ATTR-028 (uncovered until tests).
-- Next: skeptic (02); then accept the change doc (status via spec author) before the test implementer.
+- 02 skeptic done (0004599): proceed after amendment.
+- Next: fresh spec author (03): amendments of rows 12, 13 and the skeptic's FC-031 summary list is for the test implementer/implementer; set change doc `Status: Accepted` (lead accepts it once amended). Then test implementer (04).
 - Then skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator.
