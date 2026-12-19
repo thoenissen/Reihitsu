@@ -7,6 +7,7 @@ Milestone numbers: Backlog = 20 (parked rare cases, unplanned), 1.8.0 = 16, 1.9.
 
 ## Decisions
 
+- 2026-12-19 · release check O1 (accessor-list refusal hits AutoMapper multi-target property): 1C — behavior is fine as is, nothing enters 1.8.0; no workaround in the notes.
 - 2026-12-13 · #2271 → 1.9.0 (1A), after #2231. Comment posted.
 - 2026-12-13 · triage: 1A — 1.9.0: `#2293 #2315` (one tooling run), #2300, #2287, #2288; 1.10.0: #2291 then #2290. Comments on all 7.
 - 2026-12-13 · 1.9.0 hold: 1A — one version at a time: no 1.9.0 run starts or merges before the v1.8.0 tag; runs already started may finish but their PRs wait. #2180 and #2178 (merged) ship in 1.8.0. Batch lists only active-milestone runs.
@@ -38,6 +39,7 @@ Watch: possibly done, the run verifies: #1436 (static part), #1081 item 2, #1131
 
 ## Status
 
+Status 2026-12-19 (c): answer 1C; writing the notes (inventory/release-notes-1.8.0.md).
 Status 2026-12-19 (b): release check in (55c8d149): no gap or blocker; TRIVIA-FREE: 10 / 1868 passed (0.5 %) (v1.7.0: 10 / 1858); corpus 2,485 files, 1 new refusal (AutoMapper MemberConfigurationExpression.cs: #if between a property's `=> false;` and `{ get; }`), 18 hunks all intended, idempotent. Asked: 1 on that refusal (A enters 1.8.0: narrow the accessor-list refusal so that file formats again / B to 1.10.0 (comments and directives theme), heads-up line in the notes / C dropped, heads-up line only). Recommendation 1B.
 Status 2026-12-19 (a): finish started — milestone 16 has no open issue (#1835 #2039 #1552 #2059 #1549 #2237 #1557 #1131 #2063 merged, #2234 closed); open PRs are only the 1.9.0 claims on hold. Release check delegated on origin/main 55c8d149 (inventory/release-check-1.8.0.md).
 Status 2026-12-18 (a): batch answered — #1140, `#1773 #1443`, #2136, `#2117 #2118`, #2274 merged; 10 open; start-now `#1552 #2059`, #1835.
@@ -76,4 +78,4 @@ Status 2026-12-07 (f): finished 1.7.0, notes given (release check on 3cb9f17b6: 
 
 ## Next
 
-Apply the answer to question 1 of Status 2026-12-19 (b). With B or C: write the notes from inventory/release-check-1.8.0.md, commit, and close out (section 5). With A: file the issue on 1.8.0, `/coordinator batch`, then `finish` again on what changed.
+When inventory/release-notes-1.8.0.md is in: commit and push it, then close out (section 5) and answer with the notes.
