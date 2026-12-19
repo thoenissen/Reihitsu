@@ -90,6 +90,7 @@ csharp_style_expression_bodied_local_functions = when_on_single_line:error
 [*.{cs,vb}]
 dotnet_diagnostic.IDE0045.severity = none
 dotnet_diagnostic.IDE0305.severity = none
+dotnet_diagnostic.IDE0063.severity = none
 
 # IDE0005: Remove unnecessary using directives. Every project enforces code style in its build (the root
 # Directory.Build.props, and scripts/CodeStyle.props for the script apps), so an unused directive fails the build.
