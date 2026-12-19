@@ -41,4 +41,5 @@ Tests lane: spec author → skeptic → test implementer → cleaner → spec ch
 - 03 spec author amendment done (5e6637f): decisions 2, 4, 5 written into FMT-BREAK-027/-068. No open output questions before the test implementer.
 - 04 test implementer done (408e475): new ParamAndTypevarListOnOtherOwnerPlacementTests, RH5523/RH5513 parity tests, tags added; all pass on unchanged code.
 - 05 cleaner done (302e54c): clean, no changes, Release build 0 warnings.
-- Next: spec checker (06), validator (07).
+- 06 spec checker done (dbe3aa8): consistent, no findings.
+- Next: validator (07) on final tree; then note, register entry, delete sdd/work, trigger commit, PR.
