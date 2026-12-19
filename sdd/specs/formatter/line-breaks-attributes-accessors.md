@@ -373,7 +373,7 @@ class C
 
 Each attribute list of a type, member, accessor, or other declaration MUST start its own line, and the declaration MUST start its own line behind its last list. What a list's specifier names does not change this: on a type, a delegate, a member, an enum member, a local function, and an accessor in an accessor list this phase lays out over several lines, a list with the specifier `param:` or `typevar:` starts its own line like a list without a specifier or with `return:`, and the declaration starts its own line behind it — `[typevar: A] class D<T>;` becomes `[typevar: A]⏎class D<T>;`, `[param: A] [B] void U()` becomes `[param: A]⏎[B]⏎void U()`, and in an accessor list over several lines `[param: A] set;` becomes `[param: A]⏎set;`. Attribute lists of parameters and type parameters MUST stay on the parameter's line, whatever their specifier; a line break this removes does not wrap a parameter list (FMT-BREAK-062). Which of the two placements a list gets is decided by the node it is attached to, not by its specifier: `[param: A] void M([param: B]⏎int a)` becomes `[param: A]⏎void M([param: B] int a)`. Every attribute list of a parenthesized lambda itself, in front of its parameter list — an `AttributeListSyntax` whose parent is the lambda expression —, MUST likewise stay on the lambda's line, whatever its specifier — none, a known target such as `method:`, `return:`, `param:`, `typevar:`, or `field:`, or one the compiler does not know — and whatever the lambda's body, an expression or a block: `Func<int, int> f = [A]⏎(int a) => a;` becomes `Func<int, int> f = [A] (int a) => a;`, and a line break this removes does not wrap a list around the lambda (FMT-BREAK-062). The line break this removes is the one behind such a list, in front of the token behind it: another of the lambda's lists, a modifier such as `static` or `async`, the lambda's return type, or its parameter list's `(`. The attribute lists of the lambda's parameters are a parameter's lists, and those of a local function, also one inside a lambda's block, are a declaration's. The attribute lists of an accessor whose accessor list stays on the declaration's line (FMT-BREAK-024) MUST stay on that line, whatever their specifier: `int P { get; [param: A] set; }` keeps its list on its line. How many attributes a list holds is decided before this phase (FMT-STRUCT-028, FMT-STRUCT-029), and for the lists of an accessor by FMT-BREAK-032. This requirement leaves the placement of a list with a comment or directive between its brackets unspecified.
 
-Why: A list on its own line keeps each attribute visible and diffable on declarations, while parameter attributes stay inline so that a parameter list keeps one parameter per line. The maintainer decided that the target a list names does not matter for its place: on a declaration a `param:` or `typevar:` list is laid out like every other list of the declaration, as a `return:` list is, and on a parameter or a type parameter every list stays inline, so the node the list is attached to decides alone. The attribute placement rules report the same shapes: they compare each list's closing bracket with the token behind it (SHARED-ATTR-004), check a parameter's list by the parameter target whatever its specifier (SHARED-ATTR-003), leave a `param:` or `typevar:` list on any other owner unchecked (SHARED-ATTR-028), and do not ask for an accessor's list on a line of its own while its property stands on one line (SHARED-ATTR-006). A lambda is no declaration: it is an expression inside a statement or an argument, and its attribute lists are part of it. On a line of their own they left the lambda at a continuation column, split a short lambda over two lines, and made an argument list one argument per line for a single marker, which an index list then had to except again. The lists of every target stay on the lambda's line alike, as its `param:` and `typevar:` lists already did, so one rule covers every list the lambda carries; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
+Why: A list on its own line keeps each attribute visible and diffable on declarations, while parameter attributes stay inline so that a parameter list keeps one parameter per line. The maintainer decided that the target a list names does not matter for its place: on a declaration a `param:` or `typevar:` list is laid out like every other list of the declaration, as a `return:` list is, and on a parameter or a type parameter every list stays inline, so the node the list is attached to decides alone. The attribute placement rules report the same shapes: they compare each list's closing bracket with the token behind it (SHARED-ATTR-004), check the lists of a parameter by the parameter target (SHARED-ATTR-003), leave a `param:` or `typevar:` list on any other owner unchecked (SHARED-ATTR-028), and do not ask for an accessor's list on a line of its own while its property stands on one line (SHARED-ATTR-006). A lambda is no declaration: it is an expression inside a statement or an argument, and its attribute lists are part of it. On a line of their own they left the lambda at a continuation column, split a short lambda over two lines, and made an argument list one argument per line for a single marker, which an index list then had to except again. The lists of every target stay on the lambda's line alike, as its `param:` and `typevar:` lists already did, so one rule covers every list the lambda carries; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
 
 Example:
 
@@ -468,7 +468,7 @@ class C
 }
 ```
 
-Example — a `param:` or `typevar:` list on a type, a delegate, an enum member, a method, a local function, a finalizer, and a setter in an accessor list over several lines starts its own line like every other list, also next to a list of another target, and the declaration starts its own line behind it; a parameter's `param:` list stays on the parameter's line, and so does a setter's list in an accessor list on the declaration's line (the input compiles):
+Example — a `param:` or `typevar:` list on a type, a delegate, an enum member, a method, a local function, a finalizer, and a setter in an accessor list over several lines starts its own line like every other list, also next to a list of another target, and the declaration starts its own line behind it; a blank line behind such a list stays, as behind every list of a declaration (FMT-BREAK-030); a parameter's `param:` list stays on the parameter's line, and so does a setter's list in an accessor list on the declaration's line (the input compiles):
 
 ```csharp
 using System;
@@ -499,6 +499,12 @@ class C
     }
 
     [param: A] [B] void U()
+    {
+    }
+
+    [param: A]
+
+    void V()
     {
     }
 
@@ -552,6 +558,12 @@ class C
     [param: A]
     [B]
     void U()
+    {
+    }
+
+    [param: A]
+
+    void V()
     {
     }
 

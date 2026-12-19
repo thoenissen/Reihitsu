@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-027 (changed: a `param:` or `typevar:` list on a declaration starts its own line; the placement the requirement left unspecified is decided), FMT-BREAK-032 (changed: in an accessor list over several lines such a list is split and not merged), FMT-STRUCT-028 (changed: such a list on a declaration is split), FMT-STRUCT-029 (changed: such lists on a declaration are not merged), SHARED-ATTR-028 (new: no attribute-target rule checks such a list on an owner that is neither a parameter nor a type parameter), RH5523-001, RH5524-001, RH5529-001 (changed: such a list is not reported), FMT-BREAK-024 (example only), FMT-BREAK-068 (pointer only), FMT-PIPE-034 (example only), SHARED-ATTR-015 (pointer only) |
 | Depends on | [Attribute lists are split and merged by the structural transforms](../2026-11/attribute-list-structural.md) |
@@ -25,9 +25,11 @@ The rules follow the formatter: RH5523, RH5524, and RH5529 ask for the parameter
 
 ## Visible output changes
 
-The inputs compile (a `param:` or `typevar:` list on a method, a type, a delegate, an enum member, or a finalizer draws compiler warning CS0657; it is still formatted). Each output was checked with `scripts/format.sh` or `scripts/apply-fix.sh` today; each output after the change was checked against today's output for the same input with `return:` in place of every `param:` and `typevar:` list of a non-parameter owner, which today's formatter already lays out this way.
+The inputs compile once the attribute classes they use are declared (a `param:` or `typevar:` list on a method, a type, a delegate, an enum member, or a finalizer draws compiler warning CS0657; it is still formatted). Each output was checked with `scripts/format.sh` or `scripts/apply-fix.sh` today; each output after the change was checked against today's output for the same input with `return:` in place of every `param:` and `typevar:` list of a non-parameter owner, which today's formatter already lays out this way.
 
 ### 1 · Formatter — placement on declarations (FMT-BREAK-027)
+
+A blank line written behind such a list, as behind `V`'s, was removed with the line break and now stays, as it does behind every other list of a declaration.
 
 ```csharp
 // input
@@ -51,6 +53,12 @@ class C
     }
 
     [param: A] [B] void U()
+    {
+    }
+
+    [param: A]
+
+    void V()
     {
     }
 
@@ -83,6 +91,10 @@ class C
 
     [param: A] [B]
     void U()
+    {
+    }
+
+    [param: A] void V()
     {
     }
 
@@ -122,6 +134,12 @@ class C
     [param: A]
     [B]
     void U()
+    {
+    }
+
+    [param: A]
+
+    void V()
     {
     }
 
@@ -365,7 +383,7 @@ The code fixes that format a declaration with its attribute lists show the forma
   class D<T>;
   ```
 
-- RH5417 · Function and accessor body braces must not share a line:
+- RH5417 · Function and accessor body braces must not share a line, on a setter:
 
   ```csharp
   // input
@@ -408,6 +426,119 @@ The code fixes that format a declaration with its attribute lists show the forma
   }
   ```
 
+- RH5417 · Function and accessor body braces must not share a line, on a method:
+
+  ```csharp
+  // input
+  [param: A]
+  void M() { return; }
+  ```
+
+  ```csharp
+  // before
+  [param: A] void M()
+  {
+      return;
+  }
+  ```
+
+  ```csharp
+  // after
+  [param: A]
+  void M()
+  {
+      return;
+  }
+  ```
+
+- RH5408 · Simple auto-properties should be single lined:
+
+  ```csharp
+  // input
+  [param: A]
+  int P
+  {
+      get;
+      set;
+  }
+  ```
+
+  ```csharp
+  // before
+  [param: A] int P { get; set; }
+  ```
+
+  ```csharp
+  // after
+  [param: A]
+  int P { get; set; }
+  ```
+
+- RH5401 · Expression style get-only properties should be single lined:
+
+  ```csharp
+  // input
+  [param: A]
+  int P =>
+      1;
+  ```
+
+  ```csharp
+  // before
+  [param: A] int P => 1;
+  ```
+
+  ```csharp
+  // after
+  [param: A]
+  int P => 1;
+  ```
+
+- RH5419 · Expression style get-only indexers should be single lined:
+
+  ```csharp
+  // input
+  [param: A]
+  int this[int i] =>
+      i;
+  ```
+
+  ```csharp
+  // before
+  [param: A] int this[int i] => i;
+  ```
+
+  ```csharp
+  // after
+  [param: A]
+  int this[int i] => i;
+  ```
+
+- RH5404 · Element must not be on a single line, with the list on a line of its own:
+
+  ```csharp
+  // input
+  [param: A]
+  class D { int x; }
+  ```
+
+  ```csharp
+  // before
+  [param: A] class D
+  {
+      int x;
+  }
+  ```
+
+  ```csharp
+  // after
+  [param: A]
+  class D
+  {
+      int x;
+  }
+  ```
+
 - RH7101 · Do not combine fields:
 
   ```csharp
@@ -432,7 +563,7 @@ The code fixes that format a declaration with its attribute lists show the forma
   int _b;
   ```
 
-The fixes of RH3202, RH3203, RH3207, RH3208, RH5110, and RH5404 were run on a declaration with `param:` or `typevar:` lists and leave its attribute lists as written, before and after.
+The fixes of RH3202, RH3203, RH3207, RH3208, RH5105, RH5108, RH5109, RH5110, and RH5113 were run on a declaration with `param:` or `typevar:` lists, once with the lists on lines of their own and once on the declaration's line, and leave its attribute lists as written, before and after. RH5404 and RH5417 leave them as written too when they already share the declaration's line: `[param: A, B] [param: A] class D { int x; }` and `[param: A, B] [param: A] void M() { return; }` keep their lists on the declaration's line, before and after, as lists of any other target do there.
 
 ## Decisions
 
@@ -447,6 +578,27 @@ RH5529 asks for the type-parameter shape as RH5524 asks for the parameter shape.
 ### One shared requirement states the exemption
 
 SHARED-ATTR-028 states once, for every rule of `shared/attribute-targets.md`, that such a list is not checked, as SHARED-ATTR-027 does for a lambda's own lists, and RH5523-001, RH5524-001, and RH5529-001 reference it. It also holds the rules of the owner's own targets to today's behavior, so the list is not reported by a rule that the formatter's layout does not ask for.
+
+### A crossed specifier on a parameter or a type parameter keeps today's diagnostics
+
+A `typevar:` list on a parameter and a `param:` list on a type parameter (compiler warning CS0657) are attached to a parameter or a type parameter, so the exemption of SHARED-ATTR-028 does not reach them, and the rules keep reporting them as before: in
+
+```csharp
+class C<[param: A] [param: B] T>
+{
+    void M([typevar: A] [typevar: B] int a, [typevar: A]
+        int b)
+    {
+    }
+
+    void N<[param: A]
+        U>()
+    {
+    }
+}
+```
+
+RH5524 reports `T`'s `[param: B]`, RH5529 reports `a`'s `[typevar: B]`, RH5523 reports `U`'s `[param: A]`, and no rule reports `b`'s `[typevar: A]`, before and after. Decided by the lead as a rare shape (no file of the corpus holds such a list, nothing is damaged, and the formatter's output is the same under every reading, since the lists of a parameter and a type parameter stay inline and are merged by target whatever their specifier); the alternatives were to check such a list by its owner's target, or not to check it at all.
 
 ## Alternatives considered
 
