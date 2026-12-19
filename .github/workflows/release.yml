@@ -8,6 +8,11 @@ permissions:
   contents: read
   id-token: write # Required for NuGet trusted publishing (GitHub OIDC token)
 
+# The Roslyn compiler comes from the Microsoft.Net.Compilers.Toolset package, which targets .NET 10 and would run on
+# the preinstalled .NET 10 runtime; the analyzers need the .NET 11 runtime, so roll forward to the latest installed one.
+env:
+  DOTNET_ROLL_FORWARD: LatestMajor
+
 jobs:
   publish:
     runs-on: ubuntu-latest

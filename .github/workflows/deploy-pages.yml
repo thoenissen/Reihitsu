@@ -9,6 +9,11 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# The Roslyn compiler comes from the Microsoft.Net.Compilers.Toolset package, which targets .NET 10 and would run on
+# the preinstalled .NET 10 runtime; the analyzers need the .NET 11 runtime, so roll forward to the latest installed one.
+env:
+  DOTNET_ROLL_FORWARD: LatestMajor
+
 jobs:
   build:
     runs-on: ubuntu-latest

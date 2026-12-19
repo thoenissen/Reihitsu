@@ -11,7 +11,7 @@
    <PropertyGroup>
       <LangVersion>latest</LangVersion>
 
-      <VersionPrefix>1.7.0</VersionPrefix>
+      <VersionPrefix>1.8.0</VersionPrefix>
       <!-- Beta counter; leave empty for a stable release -->
       <BetaNumber></BetaNumber>
       <!-- Release candidate counter; leave empty for a stable release -->
@@ -79,7 +79,13 @@
    -->
    <Import Project="$(MSBuildThisFileDirectory)src\Reihitsu.Analyzer.Package\buildTransitive\Reihitsu.Analyzer.targets" />
 
+   <!--
+      The compiler comes from this package, not from the installed SDK, so the build runs the Roslyn version the
+      analyzer binaries above reference on any SDK: an analyzer that references a newer compiler than the running one
+      is rejected.
+   -->
    <ItemGroup>
+     <PackageReference Include="Microsoft.Net.Compilers.Toolset" Version="$(RoslynVersion)" PrivateAssets="all" />
      <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
    </ItemGroup>
 </Project>
