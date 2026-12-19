@@ -30,7 +30,7 @@ Tests lane: spec author → skeptic → test implementer → cleaner → spec ch
 | 3 | Spec author | #1131: add SHARED-ATTR-001/-002/-018/-020 to `Uses` as the issue proposes? | No; cite only the shared requirements the placement relies on (SHARED-ATTR-003/-004/-006/-015), as the spec author recommends | the issue is agent-filed; placement depends only on owner kind and specifier, the merge's own targets and guards are FMT-STRUCT-029's | spec references are internal | 51c402a |
 | 4 | Skeptic | Output question (02-skeptic.md): a line break between two attributes of a `param:`/`typevar:` list on a non-parameter owner, e.g. `[param: A,⏎    B]⏎set => …` | Reading A, today's output: the line break inside the list is kept, as on a parameter (`[param: A,⏎        B] set => …`); to be written into the spec | Rare shape: no corpus hit, no damage, no rule reports either form (`maintainer.md`, *Rare shapes are the lead's*); reading B would need a production change | rare shape, decided by the lead; listed in the PR's Review notes | 5e6637f |
 | 5 | Skeptic | Spec wording suggestions of 02-skeptic.md (state the rule per gap; the owner-token list misses a finalizer's `~`) | Route to the spec author for the amendment, as internal wording | wording only, no output change | spec wording is internal | 5e6637f |
-| 6 | Skeptic | Test reuse: tag `AttributedAccessorListInsideJoinTests` with FMT-BREAK-027, fix `ParamAndTypevarListsOnOtherOwnersKeepTheirOutput` summary | Test implementer decides under coverage-first, per 02-skeptic.md | coverage-first | tests are internal | pending |
+| 6 | Skeptic | Test reuse: tag `AttributedAccessorListInsideJoinTests` with FMT-BREAK-027, fix `ParamAndTypevarListsOnOtherOwnersKeepTheirOutput` summary | Test implementer decides under coverage-first, per 02-skeptic.md | coverage-first | tests are internal | 408e475 |
 
 ## Follow-up candidates
 - RH5523/RH5524 analyzers report `param:` lists on methods and setters, but their specs name only a parameter's lists — spec gap, consistent behavior, no damage, no corpus hit (01-spec-author.md) → **register** (passes no filter condition); sightings added by 02-skeptic.md: `[param: A]⏎~C()`, `[param: A]⏎event Action E1;`
@@ -39,4 +39,5 @@ Tests lane: spec author → skeptic → test implementer → cleaner → spec ch
 - 01 spec author done (51c402a), lane check confirmed tests.
 - 02 skeptic done (de90691): both issues proceed; no escalation 10 (declaring unsupported deletes nothing).
 - 03 spec author amendment done (5e6637f): decisions 2, 4, 5 written into FMT-BREAK-027/-068. No open output questions before the test implementer.
-- Next: test implementer (04).
+- 04 test implementer done (408e475): new ParamAndTypevarListOnOtherOwnerPlacementTests, RH5523/RH5513 parity tests, tags added; all pass on unchanged code.
+- Next: cleaner (05), then spec checker (06), validator (07).
