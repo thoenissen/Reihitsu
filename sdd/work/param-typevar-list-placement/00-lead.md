@@ -38,6 +38,7 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 | 14 | Skeptic | #1131 goals about the lane and the open-question issues | Drop them (agent-filed; docs-only work done) | the goals are process text, not behavior | nothing visible | — |
 | 15 | Test implementer | `[param: A] /** c3 */ void M3()` with documentation mode None: the comment is an ordinary block comment, output `[param: A] /** c3 */⏎void M3()` | Take it | Answered pattern 1A: same output as a `return:` list today | follows answer 1A | 732e31d |
 | 16 | Lead | `main` moved (release workflow only) | Merged into the branch before the implementer | no overlap with the run's files | — | cedb8cf |
+| 17 | Implementer | Disputed tests (05-implementer.md): 9 formatter tests in AttributedAccessorListInsideJoinTests expect the line behind the list at 7 spaces while the list is at 8; RH5404/RH5417 tests mark two diagnostics but use the single-fix verifier | Tests are wrong; route to the test implementer: expect the accessor indentation the unchanged requirements give (8, as the list), and use the verifier for several diagnostics, keeping the expected texts of change doc section 5 | Unchanged indentation requirements decide the column (an accessor and its lists share the accessor's indentation); the verifier choice is internal | the asserted column follows an unchanged requirement; the fix texts are the change doc's | pending |
 
 ## Follow-up candidates
 - No rule reports `[param: A] void M()` on one line or `[param: A, B]` on a method, which the formatter now rewrites (P11 new-rule candidate, no damage). No corpus hit (the first pass's spec author cloned Scruffy: no `param:`/`typevar:` list in `src/` or Scruffy) → **register** (01-spec-author.md).
@@ -49,5 +50,6 @@ Unchanged by the answer: a parameter's and a type parameter's own lists stay inl
 - 02 skeptic done (0004599): proceed after amendment.
 - 03 spec author done (99d10dd): change doc Accepted; no output questions open.
 - 04 test implementer done (732e31d, 42a9a9f): 43 formatter + 33 analyzer tests fail on unchanged code, as intended.
-- Next: implementer (05), then cleaner (06), spec checker (07), auditor (08), validator (09).
+- 05 implementer done (e1918f6, a142aa4): one-line change in `AttributeTargetUtilities.TryResolveLayoutTarget`; 11 tests disputed.
+- Next: fresh test implementer (06) for row 17; then cleaner (07), spec checker (08), auditor (09), validator (10).
 - Then skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator.
