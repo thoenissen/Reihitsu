@@ -26,9 +26,12 @@ Tests lane: spec author → skeptic → test implementer → cleaner → spec ch
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane for the batch | tests | #1557 writes down existing behavior with a covering test; #1131 is spec text in the same spec | lane choice is internal | claim |
+| 2 | Spec author | Output question Q1 (01-spec-author.md): `[param: A] [B] void R()` — does the list of another target behind a `param:`/`typevar:` list start its own line? | Reading A, today's output: `[param: A] [B]⏎void R()`; to be written into FMT-BREAK-027 with the sentence 01-spec-author.md gives | Rare shape: no corpus hit (no `param:`/`typevar:` list in `src/` or Scruffy), damages nothing; formatter and RH5523/RH5513 agree on it today (`maintainer.md`, *Rare shapes are the lead's*) | rare shape, decided by the lead; listed in the PR's Review notes | pending |
+| 3 | Spec author | #1131: add SHARED-ATTR-001/-002/-018/-020 to `Uses` as the issue proposes? | No; cite only the shared requirements the placement relies on (SHARED-ATTR-003/-004/-006/-015), as the spec author recommends | the issue is agent-filed; placement depends only on owner kind and specifier, the merge's own targets and guards are FMT-STRUCT-029's | spec references are internal | 51c402a |
 
 ## Follow-up candidates
-(none yet)
+- RH5523/RH5524 analyzers report `param:` lists on methods and setters, but their specs name only a parameter's lists — spec gap, consistent behavior, no damage, no corpus hit (01-spec-author.md) → **register** (passes no filter condition)
 
 ## Worklist / next step
-- Next: spawn spec author (01).
+- 01 spec author done (51c402a), lane check confirmed tests.
+- Next: skeptic (02); then spec-author amendment writing decision 2 (Q1, reading A) plus any skeptic amendment, before the test implementer.
