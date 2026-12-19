@@ -864,8 +864,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that a property whose attribute list keeps the property's line, because it holds a comment between its
-    /// brackets, gets the fix, and that the attribute list stays on the property's line
+    /// Verifies that a property whose attribute list holds a comment between its brackets gets the fix, and that the fix
+    /// places the list like every other list, on a line of its own, with the comment between the same two tokens
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -874,7 +874,7 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     [DataRow("\r\n")]
     [Requirement("RH5401-003")]
     [Requirement("RH5401-004")]
-    public async Task VerifyFixKeepsAnAttributeListWithACommentBetweenItsBracketsOnThePropertysLine(string endOfLine)
+    public async Task VerifyFixPlacesAnAttributeListWithACommentBetweenItsBracketsOnALineOfItsOwn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -890,7 +890,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
                                  class C
                                  {
-                                     [Obsolete /* c */] int E => 1;
+                                     [Obsolete /* c */]
+                                     int E => 1;
                                  }
                                  """;
 
@@ -972,7 +973,7 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     /// Verifies the specification example: a blank line that the formatter keeps behind an attribute list, in front of a
     /// comment or of the next attribute list, a comment behind the closing bracket of an attribute list, and a comment
     /// between the brackets of an attribute list that shares its line with code in front of it do not keep the fix from
-    /// being offered and stay as written
+    /// being offered and stay as written; the list with the comment between its brackets is placed like every other list
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1035,7 +1036,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
                                      [Obsolete] // note
                                      int J => 1;
 
-                                     [Obsolete /* c */] int U => 1;
+                                     [Obsolete /* c */]
+                                     int U => 1;
 
                                      [Obsolete("a" /* c */)]
                                      int V => 1;

@@ -155,50 +155,37 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that commented violations are still reported without offering an unsafe code fix
+    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
+    /// and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5527-004")]
-    [Requirement("SHARED-ATTR-011")]
-    public async Task VerifyDiagnosticWithoutCodeFixWhenCommentsArePresent()
+    [Requirement("RH5527-003")]
+    [Requirement("SHARED-ATTR-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
-        const string testData = """
-                                internal class Example
+        const string testCode = """
+                                class C
                                 {
-                                    {|#0:[return: First /* keep */]|} internal int M() => 0;
+                                    {|RH5527:[return: A /* c */]|} int M() => 0;
                                 }
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                sealed class SecondAttribute : System.Attribute
-                                {
-                                }
+
+                                sealed class A : System.Attribute;
                                 """;
-        const string codeFixData = """
-                                   internal class Example
-                                   {
-                                       [return: First /* keep */] internal int M() => 0;
-                                   }
-                                   sealed class FirstAttribute : System.Attribute
-                                   {
-                                   }
-                                   sealed class SecondAttribute : System.Attribute
-                                   {
-                                   }
-                                   """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     [return: A /* c */]
+                                     int M() => 0;
+                                 }
 
-        await Verify(testData,
-                     Diagnostics(RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+                                 sealed class A : System.Attribute;
+                                 """;
 
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<AttributeListSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -781,6 +768,64 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
 
         await Verify(testData,
                      Diagnostics(RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the code fix is offered for a list with a comment behind its target's colon, and that the comment stays
+    /// where it is, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-029")]
+    [Requirement("RH5527-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsACommentBehindTheTargetsColon(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5527:[return: /* c */ A]|} int M() => 0;
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     [return: /* c */ A]
+                                     int M() => 0;
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered for the list of a method when the class that
+    /// encloses it is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5527-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingClassIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                internal sealed class RAttribute : System.Attribute;
+
+                                internal class C
+                                {
+                                    [return: R] internal int M() => 0;
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

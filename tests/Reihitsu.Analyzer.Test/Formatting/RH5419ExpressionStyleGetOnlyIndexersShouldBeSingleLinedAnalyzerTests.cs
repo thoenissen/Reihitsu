@@ -2708,6 +2708,44 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which formats the indexer as the formatter does, places an attribute list with a comment between
+    /// its brackets on a line of its own, like every other list, with the comment between the same two tokens
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5419-003")]
+    public async Task VerifyFixPlacesAnAttributeListWithACommentBetweenItsBracketsOnALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute;
+
+                                class C
+                                {
+                                    {|RH5419:[A /* c */] int this[int a]
+                                        => a;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute;
+
+                                 class C
+                                 {
+                                     [A /* c */]
+                                     int this[int a] => a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
