@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: <see git log: the commit that adds this file>
+Commit: f99e942e51fceeeee5f875ba3b3f49fce7e5f200 (the commit that adds this handover)
 Verdict: tests written
 
 Repair round 1, auditor finding #1 (`10-auditor.md`). The prompt carried no intended fix, suspected cause, or hoped-for verdict. I took the expected value from FMT-BREAK-069, not from the finding's suggestion or from today's output.
