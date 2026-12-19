@@ -138,7 +138,7 @@ These are decided; do not reopen them.
 ### Runs and the dependency graph
 
 - A run passes `squad/several-issues.md` as written: one lane, picked for each issue as `squad/lead.md` section 3 describes; one shared mechanism — a component, a decision, or a helper, not just a code area; at most three issues and two or three rules or fixes. When in doubt, plan singletons. The planning agent reads `squad/several-issues.md` and the latest `squad/notes/` before it groups issues.
-- Runs open at the same time share no file except `sdd/specs/requirement-ids.txt`, and have no logical dependency. Registry files count as shared: `*.resx`, `Resources.Designer.cs`, `Debug.ruleset`, `Release.ruleset`, the spec index, the package `README.MD`.
+- Runs open at the same time share no file except `sdd/specs/requirement-ids.txt`, and have no logical dependency. Registry files count as shared: `*.resx`, `Resources.Designer.cs`, `.editorconfig`, the spec index, the package `README.MD`.
 - A code fix that delegates layout to the formatter runs after a formatter run that could change its expected output.
 - A dependency rests on a concrete shared file or a concrete logical link, never on a guess about what a run might touch. A run whose file set is genuinely unknowable — a repository-wide refactor for a newly enforced rule — runs alone.
 - Plan a dependency graph, not batches: each run lists its predecessors; the answer is the start-now set plus the after-merge list, re-derived on every report of merges. The answer shows the start-now set; the after-merge list lives in `Plan`. A run starts as soon as its predecessors merge.

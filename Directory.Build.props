@@ -2,7 +2,7 @@
    <!--
       The SDK defaults Configuration to Debug only after this file is imported, so a build that names
       no configuration (dotnet run, or dotnet build without -c) would otherwise skip the
-      configuration-specific properties below, including the ruleset. Apply the same default here.
+      configuration-specific properties below, including TreatWarningsAsErrors. Apply the same default here.
    -->
    <PropertyGroup>
       <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
@@ -33,10 +33,11 @@
    </PropertyGroup>
 
    <!--
-      Code style is enforced in the build of every project and every configuration, so an unused using directive
-      (IDE0005, severity error in the root .editorconfig) and every other code-style option marked error fail the
-      build. The compiler runs IDE0005 only when documentation generation is on, which the DocumentationFile of the
-      Debug and Release groups below provides.
+      Code style is enforced in the build of every project and every configuration. Every rule severity lives in the
+      root .editorconfig and is a warning (or none for a rule that is off); the Release configuration sets
+      TreatWarningsAsErrors below, so a warning, an unused using directive (IDE0005) included, fails a Release build.
+      The compiler runs IDE0005 only when documentation generation is on, which the DocumentationFile of the Debug
+      and Release groups below provides.
    -->
    <PropertyGroup>
       <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
@@ -49,12 +50,10 @@
    
    <PropertyGroup Condition="'$(Configuration)'=='Debug'">
       <DocumentationFile>bin\Debug\$(MSBuildProjectName).xml</DocumentationFile>
-      <CodeAnalysisRuleSet>$(MSBuildThisFileDirectory)Debug.ruleset</CodeAnalysisRuleSet>
    </PropertyGroup>
 
    <PropertyGroup Condition="'$(Configuration)'=='Release'">
       <DocumentationFile>bin\Release\$(MSBuildProjectName).xml</DocumentationFile>
-      <CodeAnalysisRuleSet>$(MSBuildThisFileDirectory)Release.ruleset</CodeAnalysisRuleSet>
       <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
       <MSTestAnalysisMode>Recommended</MSTestAnalysisMode>
    </PropertyGroup>

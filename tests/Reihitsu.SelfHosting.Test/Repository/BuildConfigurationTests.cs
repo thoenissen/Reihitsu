@@ -289,11 +289,11 @@ public sealed class BuildConfigurationTests
     }
 
     /// <summary>
-    /// Verifies that the root <c>.editorconfig</c> sets the IDE0005 severity once, to <c>error</c>, in a section that
+    /// Verifies that the root <c>.editorconfig</c> sets the IDE0005 severity once, to <c>warning</c>, in a section that
     /// matches every C# file
     /// </summary>
     [TestMethod]
-    public void RootEditorConfigMakesUnusedUsingDirectiveAnErrorInEveryCSharpFile()
+    public void RootEditorConfigMakesUnusedUsingDirectiveAWarningInEveryCSharpFile()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
@@ -304,7 +304,7 @@ public sealed class BuildConfigurationTests
 
         // Assert
         Assert.HasCount(1, entries, $"The root .editorconfig must set {UnusedUsingDirectiveSeverityKey} once, in sections: {string.Join(", ", entries.Select(entry => $"[{entry.Section}]"))}");
-        Assert.AreEqual("error", entries[0].Value, true, UnusedUsingDirectiveSeverityKey);
+        Assert.AreEqual("warning", entries[0].Value, true, UnusedUsingDirectiveSeverityKey);
         Assert.IsTrue(MatchesEveryCSharpFile(entries[0].Section), $"The section [{entries[0].Section}] that sets {UnusedUsingDirectiveSeverityKey} does not match every C# file.");
     }
 
@@ -427,7 +427,7 @@ public sealed class BuildConfigurationTests
     /// <summary>
     /// Verifies that no MSBuild file of the repository — the root build files, every project, props, and targets file
     /// below <c>src</c>, <c>tests</c>, and <c>scripts</c>, and the script apps' <c>#:property</c> lines — lists IDE0005
-    /// in <c>NoWarn</c>, which would hide an unused <c>using</c> directive despite its severity <c>error</c>
+    /// in <c>NoWarn</c>, which would hide an unused <c>using</c> directive despite its severity <c>warning</c>, which the Release build treats as an error
     /// </summary>
     [TestMethod]
     public void NoBuildFileSuppressesTheUnusedUsingDirectiveDiagnostic()
@@ -472,37 +472,26 @@ public sealed class BuildConfigurationTests
     }
 
     /// <summary>
-    /// Verifies that no ruleset directly in the repository root or below <c>src</c>, <c>tests</c>, or <c>scripts</c>,
-    /// and no ruleset a build file or a script app names in <c>CodeAnalysisRuleSet</c>, has a rule entry for IDE0005,
-    /// because a ruleset entry overrides the severity of the root <c>.editorconfig</c>; every ruleset a build names must
-    /// be a file the test can read. Rulesets these include are not followed
+    /// Verifies that the repository has no ruleset file and that no build file or script app names one in
+    /// <c>CodeAnalysisRuleSet</c>, because a ruleset entry overrides the severity of the root <c>.editorconfig</c>,
+    /// which holds every rule severity
     /// </summary>
     [TestMethod]
-    public void NoRuleSetOverridesTheUnusedUsingDirectiveSeverity()
+    public void NoRuleSetIsUsed()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var referencedRuleSets = LoadBuildPropertySettings(repositoryRoot).Where(setting => string.Equals(setting.Name, "CodeAnalysisRuleSet", StringComparison.OrdinalIgnoreCase))
-                                                                          .Select(setting => ResolveBuildFilePath(setting.Path, setting.Value.Trim()))
-                                                                          .ToList();
-        var unreadableRuleSets = referencedRuleSets.Where(path => File.Exists(path) == false)
-                                                   .ToList();
-        var ruleSets = FindRepositoryFiles(repositoryRoot, ".ruleset").Concat(referencedRuleSets.Where(File.Exists))
-                                                                      .Distinct(StringComparer.Ordinal)
-                                                                      .ToList();
 
         // Act
-        var violations = ruleSets.SelectMany(path => XDocument.Load(path)
-                                                              .Descendants()
-                                                              .Where(element => element.Name.LocalName == "Rule"
-                                                                                && string.Equals(element.Attribute("Id")?.Value.Trim(), UnusedUsingDirectiveDiagnosticId, StringComparison.OrdinalIgnoreCase))
-                                                              .Select(element => $"{Path.GetRelativePath(repositoryRoot, path)}: {element}"))
-                                 .ToList();
+        var referencedRuleSets = LoadBuildPropertySettings(repositoryRoot).Where(setting => string.Equals(setting.Name, "CodeAnalysisRuleSet", StringComparison.OrdinalIgnoreCase))
+                                                                          .Select(setting => Path.GetRelativePath(repositoryRoot, setting.Path))
+                                                                          .ToList();
+        var ruleSetFiles = FindRepositoryFiles(repositoryRoot, ".ruleset").Select(path => Path.GetRelativePath(repositoryRoot, path))
+                                                                          .ToList();
 
         // Assert
-        Assert.IsNotEmpty(referencedRuleSets, "No build file names a ruleset in CodeAnalysisRuleSet.");
-        Assert.IsEmpty(unreadableRuleSets, $"Rulesets named in CodeAnalysisRuleSet that do not resolve to a file: {string.Join(", ", unreadableRuleSets)}");
-        Assert.IsEmpty(violations, $"Rulesets that set {UnusedUsingDirectiveDiagnosticId} and so override the root .editorconfig: {string.Join(", ", violations)}");
+        Assert.IsEmpty(referencedRuleSets, $"Build files that name a ruleset in CodeAnalysisRuleSet: {string.Join(", ", referencedRuleSets)}");
+        Assert.IsEmpty(ruleSetFiles, $"Ruleset files that override the root .editorconfig: {string.Join(", ", ruleSetFiles)}");
     }
 
     /// <summary>
