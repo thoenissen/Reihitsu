@@ -39,6 +39,7 @@ None yet.
 | 8 | Audit 1 #4 | Text-only proof counts executed `.claude/*.json` as text | The reduced shape requires every changed path to be Markdown, or C# the proof covers; any other path gets the full audit | Fixes the run's own exposure without changing the proof; the proof's classification is a separate tooling follow-up | Process files only | – |
 | 9 | Audit 1 #5, #6, hint | Wording: "one thin wrapper per role"; "documentation edit" in `sdd/README.md`; scope of `full audit needed` in a repair round | Fix both sentences (rule pages are visible, so qualify or drop "documentation edit"); state that `full audit needed` means a full audit of the whole diff | Correctness of the text | Process files only | – |
 | 10 | Repair 1 | `CLAUDE.md` still says "one thin wrapper per role" (#5) | Leave `CLAUDE.md` unchanged in this run; name it in the PR's review notes and ask the maintainer | `CLAUDE.md` is the session's own instruction file; changing it needs the maintainer's go-ahead, not a role's request. The sentence is imprecise, not wrong in effect | Process files only | – |
+| 11 | Audit 2 | `pass, text cleanup`: #7 (wrapper description and README row say "Markdown or comments" where the role admits any C# the proof covers) and the hint that a spawn of `auditor-light` must still name the reduced audit in its prompt | Route both to a fresh spec author as text cleanup; prove with `scripts/verify-text-only.sh --base b89fd6a --head worktree`; no second audit when it passes | Lead §7: comment or documentation findings after a pass | Process files only | – |
 
 ## Follow-up candidates
 
@@ -46,4 +47,4 @@ None yet.
 
 ## Worklist
 
-- Implementer done (tests pass, lane check confirmed tooling). Spec checker: consistent, no findings. Build green on dd481cb+41f2237; main 1b07ee5 merged (up to date). Audit 1 (affeea7): findings, 4 medium, 2 low. Repair round 1 routed to a fresh implementer (decisions 5–9). Repair 1 done (60f5303). Next: spec checker, auditor on the repair, validator.
+- Implementer done (tests pass, lane check confirmed tooling). Spec checker: consistent, no findings. Build green on dd481cb+41f2237; main 1b07ee5 merged (up to date). Audit 1 (affeea7): findings, 4 medium, 2 low. Repair round 1 routed to a fresh implementer (decisions 5–9). Repair 1 done (60f5303). Audit 2 (b89fd6a, audited SHA 8dc3546): pass, text cleanup. Next: spec author text cleanup, text-only proof, validator, publish.
