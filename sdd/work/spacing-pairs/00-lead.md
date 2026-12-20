@@ -56,7 +56,14 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - F4 (02-skeptic.md): gap behind a spread's or slice pattern's `..` — carries an output question.
 - F5 (02-skeptic.md): analyzer rules reporting the newly decided pairs (RH6006/RH6007 check only after the bracket; RH6001 has no `when`).
 - F6 (18-auditor.md): pre-existing on `main` — the line-break join writes no separator between two `..` tokens (`a[1 ..⏎..2]` → `a[1....2]`, CS8635); cause `TokenSeparationUtilities.WouldMergeIntoOneToken` misses `..`+`..`. Damages user code (a parsing file stops parsing) → `issue`, filed as `bug`, named first in the PR's Review notes. Only non-compiling inputs reach it.
-- All candidates need the follow-up filter facts (corpus hit / damage) before publish (`sdd/policy.md`, *Follow-up filter*); F5 is analyzer behavior, same filter.
+- Filter (lead, 2026-12-20; corpus = `src/`, `thoenissen/Scruffy` not reachable from this session):
+  - F1 + extension → `issue`: attribute argument lists occur in 585 files (e.g. `src/Reihitsu.Analyzer.CodeFixes/Rules/Naming/RH4112ProtectedPropertyCasingCodeFixProvider.cs:17`), method declarations' and array types' `(`/`[` everywhere (e.g. `src/Reihitsu.Core/OrderingDeclarationUtilities.cs`). No damage.
+  - F2 → `register`: no corpus hit for `delegate(`-tuple or `extern~`. No damage.
+  - F3 → `register`: no corpus hit for a positional pattern behind `is T`. No damage.
+  - F4 → `issue`: spread elements in `src/Reihitsu.Core/RewriteBindingUtilities.cs:69`. No damage.
+  - F5 → `issue`: the decided pairs (invocations, element access, `when`, `switch`) occur throughout `src/`; analyzer side named as later work by #1440. No damage.
+  - F6 → `issue` (`bug`): damages user code.
+- (old) All candidates need the follow-up filter facts (corpus hit / damage) before publish (`sdd/policy.md`, *Follow-up filter*); F5 is analyzer behavior, same filter.
 
 ## State
 
