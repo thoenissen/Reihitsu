@@ -24,6 +24,10 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 
 - Batch 1, Q1 (mixed deconstruction `(var h, f) = t;`): **B** — a deconstruction counts as a local declaration when its left side declares at least one variable; the mixed form counts too. Reason given: declarations are to be made to stand out, so the mixed form is separated as well.
 - Batch 1, Q2 (discard-only left side `var (_, _) = t;`): **B** — it counts as a declaration because of its `var (…)` form; RH5029 and RH5021 report it and the formatter separates it.
+- Batch 2, Q1 (empty statement / multi-line comment on the shared line, through FMT-BREAK-006): **A** — treated like a local declaration statement in the same place; line broken behind `;` / `*/` and the blank line inserted, as the change doc shows.
+- Batch 2, Q2 (labeled deconstruction `L: var (b, c) = t;`): **A** — unchanged from `main`; not a local declaration.
+- Batch 2, Q3 (rule-page sentence on RH5029 and RH5021): **A** — add the sentence as the change doc quotes it.
+- Change doc accepted by the lead; its draft matches every answer. Status set to Accepted by a status-only spec-author follow-up before the spec checker.
 
 ## Decisions taken
 
@@ -48,4 +52,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Spec author `02-spec-author.md`: spec written (7174316), change doc Draft. Lane check confirmed behavior-change.
 - Skeptic `03-skeptic.md`: proceed (8d97967); amendment + architecture finding decided (rows 5-7).
 - Spec author `04-spec-author.md`: amendment written (1e4dc9d).
-- Batch 2 asked (before the test implementer): Q1 FMT-BREAK-006 consequences, Q2 labeled deconstruction (row 6), Q3 rule-page sentence. Waiting.
+- Batch 2 asked (before the test implementer): Q1 FMT-BREAK-006 consequences, Q2 labeled deconstruction (row 6), Q3 rule-page sentence. Answered 1A, 2A, 3A.
+- Next: test implementer (fresh).
