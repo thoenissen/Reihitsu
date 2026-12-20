@@ -29,10 +29,10 @@ None yet.
 
 ## State
 
-- Audited SHA: —
+- Audited SHA: c8c240675a8b12874bc1bbd2e1662ec71769c63c (full audit, pass, 06-auditor.md, 0230b2f)
 - Skeptic: proceed narrower (01-skeptic.md, 5359257).
 - Test implementer: tests written (02-test-implementer.md, 70cf594).
 - Implementer: tests pass (03-implementer.md, 73df583).
 - Cleaner: clean (04-cleaner.md, 69278a2).
 - Spec checker: consistent (05-spec-checker.md, 9b82948).
-- Next step: auditor (full audit; the diff deletes compiled code, so not text-only).
+- Next step: validator.
