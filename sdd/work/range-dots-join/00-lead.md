@@ -22,7 +22,7 @@ None yet.
 | 4 | skeptic | `TriviaFreeMinifier.IsLexedApart` same flaw — adjacent fix? | Follow-up issue, not taken in | Tooling path next to production without a change doc is no lane; tooling follow-ups are not filtered | Tooling, not a visible surface | |
 | 5 | skeptic | `RangeOperatorSpacingRule.TouchesWithADot` private copy | Cleanup → deferred register | `findings.md`, *Cleanups are not follow-up issues*; correct today | Nothing changes | |
 | 6 | test implementer | Three formatter tests pin today's kept line break when a comment or directive sits between the two `..` | Keep them as characterization tests; no output question | Output is unchanged from `main` and does not look wrong; the join refuses trivia in the gap | No output changes |  b9bcf5e |
-| 7 | implementer | Spec statements (FMT-BREAK-031, RH3002-008, FMT-SPACE-040) and a new core test message name a lexer error, but Roslyn reports it from the parser | Route wording correction to spec author and test implementer (message text only) | Statement must name the real cause | Wording of spec and a test message; no output changes | |
+| 7 | implementer | Spec statements (FMT-BREAK-031, RH3002-008, FMT-SPACE-040) and a new core test message name a lexer error, but Roslyn reports it from the parser | Route wording correction to spec author and test implementer (message text only) | Statement must name the real cause | Wording of spec and a test message; no output changes | ad45dc7, 203cb7d |
 
 ## Follow-up candidates
 
@@ -35,4 +35,5 @@ None yet.
 - Spec author: spec written (02-spec-author.md, ad7fd2e): FMT-BREAK-031, RH3002-008 clarified; FMT-SPACE-040 wording aligned. No output questions.
 - Test implementer: reproduced (03-test-implementer.md, b9bcf5e); 17 tests fail on a07da82 as expected.
 - Implementer: tests pass (04-implementer.md, 5e1d984).
-- Next: spec author and test implementer wording correction (row 7), then cleaner.
+- Wording correction (row 7): spec ad45dc7, tests 203cb7d.
+- Next: cleaner.
