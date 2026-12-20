@@ -27,4 +27,4 @@ None yet.
 
 ## Worklist / next step
 
-- Implementer done (01-implementer.md, tests pass). Next: spec checker.
+- Implementer done (01). Spec checker: consistent (02). Reduced audit: pass (03), audited SHA 62358165647878931c8e6f6c7b2a1670d2ed177d, main 4826d71. Next: validator (build-free), then publish.
