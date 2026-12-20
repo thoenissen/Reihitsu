@@ -83,6 +83,8 @@ class D;
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 8 | Test implementer 11 | RH7310 SHARED-FIX-007 example keeps blank lines between undocumented instance fields of one group, which FMT-BLANK-022 now removes | Spec author changes the example's members to different groups/kinds; test fixture follows | The RH7310 fix keeps blank lines as written (not changed code); the example only illustrates blank-line handling and does not depend on member kind | No input's output changes; the fix's behavior is unchanged | (13/14) |
+| 7 | Test implementer 11 | RH5404 nested-type fix now writes a blank line between parts | Code wrong; test stands | RH5404-003 and FMT-PIPE-035 (unchanged) keep blank lines between parts as written | Unchanged requirement decides it | (12) |
 | 6 | Implementer 10 | 27 stale expectations in untouched test files (PhaseCombination, LineEnding Unicode rows, Union structural, RH5111, RH5404, RH7310, RH7101, RH3005) | Test implementer updates them (inputs where a test asserts formatting changes nothing) | Each output follows a decided answer: members (FMT-BLANK-021, 1.9.0 answer), field groups (C1A, Q6A) | Outputs decided by maintainer answers | (11) |
 | 5 | Cleaner 09 | 3 failing tests in BlankLinePhaseDocumentationCommentTests (doc comment kept behind a field's code; extra line break) | Code is wrong; tests stand | FMT-BLANK-012 is unchanged and FMT-BLANK-021/022 give the same outputs (two fields of one group) | Unchanged requirement decides it | (10) |
 | 4 | Implementer 08 | New type `BlankLineMemberSpacingRewriter`, `CollapseLeadingBlankLines` widened to internal | Accept | The issues' own fix (not a structural change under escalation 9); widening reuses an owner instead of copying it | Internal structure | c36345a5 |
@@ -113,6 +115,7 @@ class D;
 - Done: implementer 08 (c36345a5, 8b05228b, self-hosting reformat 5183cc50 — 9 files, blank lines only; S5 pragma+comment case and `}` switch sections).
 - Done: cleaner 09 (67b7a9a7): format and Release build clean; 3 existing formatter tests fail → implementer 10 (fresh), with full formatter/analyzer/CLI project runs.
 - Done: implementer 10 (555d3448): 2 of 3 fixed; whole-project runs show 27 stale tests in untouched files (see 10). → test implementer 11 (fresh).
-- Next: cleaner after 11, then spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
+- Done: test implementer 11 (b34e378f): 23 updated; open: RH5404 ×2 (code), RH7310 ×2 (spec example); RH3005 spec examples lack the const/field blank line; RH7103 warning in BlankLineEditor.cs:346 (cleaner).
+- Next: implementer 12 (RH5404) → spec author 13 (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
