@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `PropertyLayoutLineBreakRewriter`, `AttributeTargetFormattingRewriter`, `AttributeTargetFormattingShared`, `AccessorListLayout` |
-| Uses | FMT-INDENT-028, FMT-PIPE-002, FMT-PIPE-014, FMT-PIPE-034, FMT-PIPE-035, FMT-SPACE-008, FMT-SPACE-017, FMT-SPACE-022, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-025, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-025, SHARED-ATTR-003, SHARED-ATTR-004, SHARED-ATTR-006, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-ATTR-027, SHARED-ATTR-028, SHARED-ATTR-029 |
+| Uses | FMT-INDENT-017, FMT-INDENT-028, FMT-INDENT-034, FMT-PIPE-002, FMT-PIPE-014, FMT-PIPE-034, FMT-PIPE-035, FMT-SPACE-008, FMT-SPACE-017, FMT-SPACE-022, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-025, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-025, SHARED-ATTR-003, SHARED-ATTR-004, SHARED-ATTR-006, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-ATTR-027, SHARED-ATTR-028, SHARED-ATTR-029 |
 
 This spec covers the line breaks of accessor lists, the arrow of every expression-bodied member, and attribute lists. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -262,18 +262,18 @@ class C
 
 The accessor bodies of `R` become expression bodies by FMT-STRUCT-009.
 
-### FMT-BREAK-026 — The arrow of an expression-bodied member is on one line with the code in front of it and with its expression
+### FMT-BREAK-026 — The arrow of an expression-bodied member is on one line with its expression, and starts a line only behind a constraint clause or a constructor initializer
 
-The `=>` of the expression body of a member MUST stand on the line of the token in front of it, and the start of its expression MUST stand on the line of the `=>`. A member here is every declaration that can hold an expression body: a method, a local function, a constructor, a finalizer, an operator, a conversion operator, a property, an indexer, and an accessor — every `get`, `set`, `init`, `add`, or `remove` accessor, of a property, an indexer, or an event. Both gaps count: the one in front of the `=>` and the one behind it, also where a blank line stands in it. The phase joins them with the separator of FMT-BREAK-031 and writes no other whitespace around the arrow, also where it joins nothing; the arrow is spaced by FMT-SPACE-017. A member with a block body has no arrow and is not laid out by this requirement; the braces of an accessor's block start their own lines (FMT-BREAK-002).
+The start of the expression of a member's expression body MUST stand on the line of its `=>`. The `=>` MUST start a line of its own where the token in front of it is the last token of a constraint clause or of a constructor initializer, and MUST stand on the line of the token in front of it otherwise. A member here is every declaration that can hold an expression body: a method, a local function, a constructor, a finalizer, an operator, a conversion operator, a property, an indexer, and an accessor — every `get`, `set`, `init`, `add`, or `remove` accessor, of a property, an indexer, or an event. Both gaps count: the one in front of the `=>` and the one behind it, also where a blank line stands in it. The phase joins a gap with the separator of FMT-BREAK-031 and writes no other whitespace around the arrow, also where it joins nothing; the arrow is spaced by FMT-SPACE-017. Where the `=>` starts a line, the gap in front of it holds one line break and no blank line, and the indentation phase places the `=>` one level deeper than the line on which the member starts (FMT-INDENT-034), which is the column of the clause or the initializer in front of it (FMT-INDENT-017). A member with a block body has no arrow and is not laid out by this requirement; the braces of an accessor's block start their own lines (FMT-BREAK-002).
 
 - **Whatever kept the body.** The requirement is decided by the `=>` of a member's expression body that this phase receives, not by the reason the member still has one. The reasons are named here only as explanation: a property, an indexer, and an accessor keep their expression body (FMT-STRUCT-008), and a member that FMT-STRUCT-004 or FMT-STRUCT-005 converts keeps it where the conversion is not applied — an `async` method or local function whose return type is not written as a task type (FMT-STRUCT-025), a conditional group that the conversion would split (FMT-STRUCT-007), or a part whose code the layout-only mode keeps (FMT-PIPE-035). A body kept for any other reason is laid out alike.
-- **The token in front of the `=>`.** It is the last token of the member's head: a property's name, the `]` of an indexer's parameter list, an accessor's keyword, and the `)` of the parameter list of every other member, or, where a constraint clause or a constructor initializer follows that list, the last token of the last clause or of the initializer. The `=>` joins that token's line wherever it stands, also behind a constraint clause, a constructor initializer, or a parameter list that spans lines; the line breaks in front of that token are not this requirement's, and stay as the other requirements of the phase lay them out.
+- **The token in front of the `=>`.** It is the last token of the member's head: a property's name, the `]` of an indexer's parameter list, an accessor's keyword, and the `)` of the parameter list of every other member, or, where a constraint clause or a constructor initializer follows that list, the last token of the last clause or of the initializer. Which of the two placements the `=>` gets is decided by the node that token ends, not by the lines of the head: behind the last token of a constraint clause (`TypeParameterConstraintClauseSyntax`) of a method or a local function, or of a constructor initializer (`ConstructorInitializerSyntax`), `: this(…)` or `: base(…)`, the `=>` starts a line of its own, also where it was written on the clause's or the initializer's line; behind every other token — a name, an accessor keyword, a `]`, or the `)` of a parameter list, also one that spans lines — the `=>` joins that token's line. The line breaks in front of that token are not this requirement's: a constraint clause and a constructor initializer start their own lines (FMT-BREAK-023, FMT-BREAK-010), and a parameter list keeps the lines the other requirements of the phase give it.
 - **Only the two gaps.** A line break inside the expression, behind its first token, is not this requirement's: it stays or is joined as the other requirements of the phase decide, and the line it starts is placed by the indentation phase.
 - **Code the build compiles.** A member in a branch of a conditional group that the build does not compile is disabled text, which no phase changes (FMT-PIPE-002): its arrow stays as written, while the arrow of the member in the branch the build compiles is joined.
 
 The joins never meet a comment, a directive, or disabled text: the formatter refuses an input that holds one in front of or behind the `=>` of an expression body (FMT-UNSUP-012, FMT-UNSUP-013), the arrow of an accessor included.
 
-Why: An expression-bodied property is a one-line declaration by intent (FMT-STRUCT-014 creates them from get-only properties); a wrapped arrow makes it look like a statement. RH5401 reports the same shape for properties, RH5419 for indexers. An expression-bodied accessor is a one-line accessor by the same intent — FMT-STRUCT-009 writes `get => _v;` on one line when it converts an accessor body —, so its arrow is laid out as a property's is, as the maintainer decided. A method, a local function, a constructor, a finalizer, an operator, and a conversion operator reach this phase with an arrow only where the formatter could not convert their body, and the maintainer decided that their arrow is laid out as a property's is, whatever kept it: an `async` method behind an alias or a custom task type keeps its arrow only because the formatter cannot see what its task type is, and a member kept for a conditional group or by a code fix's kept part is no different; a rule keyed on the reasons would leave the next reason out, while every arrow is one family (FMT-PIPE-014). The joined gap is the one directly at the arrow, so a head that spans lines, such as a constraint clause on a line of its own, keeps its lines, and the arrow follows the head's last token. No rule reports a wrapped arrow of an accessor or of a member the formatter could not convert, which the formatter may do (P11). The arrow of a property is spaced like every other arrow, so its spacing is not this phase's.
+Why: An expression-bodied property is a one-line declaration by intent (FMT-STRUCT-014 creates them from get-only properties); a wrapped arrow makes it look like a statement. RH5401 reports the same shape for properties, RH5419 for indexers. An expression-bodied accessor is a one-line accessor by the same intent — FMT-STRUCT-009 writes `get => _v;` on one line when it converts an accessor body —, so its arrow is laid out as a property's is, as the maintainer decided. A method, a local function, a constructor, a finalizer, an operator, and a conversion operator reach this phase with an arrow only where the formatter could not convert their body, and the maintainer decided that their arrow is laid out as a property's is, whatever kept it: an `async` method behind an alias or a custom task type keeps its arrow only because the formatter cannot see what its task type is, and a member kept for a conditional group or by a code fix's kept part is no different; a rule keyed on the reasons would leave the next reason out, while every arrow is one family (FMT-PIPE-014). The maintainer decided that no `=>` stands on the line of a constraint clause or a constructor initializer, where it would hang behind code that is not the member's signature, but on a line of its own below it, in the formatter and in the RH5110 fix alike, while behind a parameter list that spans lines the `=>` follows the `)`. The clause and the initializer start their own lines (FMT-BREAK-023, FMT-BREAK-010), so the `=>` behind them always starts a line too, and the expression behind it joins the arrow's line as everywhere else. The joined gaps are the ones directly at the arrow, so the line breaks inside a head that spans lines stay. No rule reports a wrapped arrow of an accessor or of a member the formatter could not convert, which the formatter may do (P11). The arrow of a property is spaced like every other arrow, so its spacing is not this phase's.
 
 Example:
 
@@ -547,37 +547,63 @@ class C
 }
 ```
 
-Example — the arrow joins the head's last token where the head spans lines: the last constraint clause, the `)` of a parameter list over several lines, and a constructor initializer on a line of its own; the line breaks inside the head stay:
+Example — where the head spans lines, the `=>` starts a line of its own behind the last constraint clause and behind a constructor initializer, `: this(…)` or `: base(…)`, also where it was written on the clause's or the initializer's line, and without a blank line in front of it, and the expression joins the arrow's line; behind the `)` of a parameter list over several lines the `=>` joins the `)`; the line breaks inside the head stay:
 
 ```csharp
 using T = System.Threading.Tasks.Task;
 
-class C
+class B
+{
+    protected B(int x)
+    {
+    }
+}
+
+class C : B
 {
     int _x;
 
     C(int x)
+        : base(x)
     {
         _x = x;
     }
 
-    async T RunAsync<U>(U u)
+    async T RunAsync<U>(U u) where U : class => await T.Delay(1);
+
+    async T StartAsync<U>(U u)
         where U : class
-        => await T.Delay(1);
+
+        =>
+        await T.Delay(1);
 
     async T GoAsync(int a,
                     int b)
         => await T.Delay(a + b);
+
+    void M()
+    {
+        async T LocalAsync<U>(U u) where U : class
+            => await T.Delay(1);
+    }
 
 #if DEBUG
     C()
         : this(1)
         => _x = 1
 #else
-    C()
-        : this(0)
-        =>
+    C() : this(0) =>
         _x = 0
+#endif
+        ;
+
+#if DEBUG
+    C(string s)
+        : base(1)
+        => _x = 1
+#else
+    C(string s)
+        : base(0) => _x = 0
 #endif
         ;
 }
@@ -586,20 +612,40 @@ class C
 ```csharp
 using T = System.Threading.Tasks.Task;
 
-class C
+class B
+{
+    protected B(int x)
+    {
+    }
+}
+
+class C : B
 {
     int _x;
 
     C(int x)
+        : base(x)
     {
         _x = x;
     }
 
     async T RunAsync<U>(U u)
-        where U : class => await T.Delay(1);
+        where U : class
+        => await T.Delay(1);
+
+    async T StartAsync<U>(U u)
+        where U : class
+        => await T.Delay(1);
 
     async T GoAsync(int a,
                     int b) => await T.Delay(a + b);
+
+    void M()
+    {
+        async T LocalAsync<U>(U u)
+            where U : class
+            => await T.Delay(1);
+    }
 
 #if DEBUG
     C()
@@ -607,7 +653,19 @@ class C
         => _x = 1
 #else
     C()
-        : this(0) => _x = 0
+        : this(0)
+        => _x = 0
+#endif
+        ;
+
+#if DEBUG
+    C(string s)
+        : base(1)
+        => _x = 1
+#else
+    C(string s)
+        : base(0)
+        => _x = 0
 #endif
         ;
 }
