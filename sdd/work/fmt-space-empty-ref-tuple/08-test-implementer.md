@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: <filled by the commit below; see git log>
+Commit: faeb9d5 (tests and this handover; this line amended in the follow-up commit)
 Verdict: tests written
 
 My prompt carried no intended fix, suspected cause, or hoped-for verdict. It named the change asked for (bring the two disputed code-fix tests in line with the corrected change docs, plus the built-code side), which decisions 9 and 10 of `00-lead.md` and `07-spec-author.md` already state; I worked from those files and the change docs. No production code was touched.
