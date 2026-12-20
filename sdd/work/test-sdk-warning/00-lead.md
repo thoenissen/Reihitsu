@@ -35,5 +35,5 @@ None.
 
 ## State
 
-- Last step: audit passed, audited SHA 03ba875 (handover c6256da). Spec checker consistent.
-- Next: validator, then issue manager (one candidate), note, publish.
+- Last step: validator pass (435f958); audited SHA 03ba875. Spec checker consistent.
+- Next: issue manager (one candidate), note, publish.
