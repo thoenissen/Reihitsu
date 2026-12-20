@@ -47,7 +47,7 @@ Timing log (validator only; no other role built or tested): one Release build, 4
 
 ## Decisions taken
 
-Five: the reading of "an unchanged requirement's example" (an example, or a statement that gives exactly one output); the three repairs of the first audit's findings; and accepting that a several-issue bug-fix batch where one issue names an output question now needs a split. The first is worth the maintainer's look, because the issue's wording could also be read as "examples only".
+Six: the reading of "an unchanged requirement's example" (an example, or a statement that gives exactly one output); the three repairs of the first audit's findings; and accepting that a several-issue bug-fix batch where one issue names an output question now needs a split; and, after publishing, merging `main` (#2348, #2352), which changed `squad/lead.md`, `squad/roles/skeptic.md`, and `squad/roles/spec-author.md` in paragraphs this change does not touch and restates none of its rules, relying on CI instead of a second audit. The first is worth the maintainer's look, because the issue's wording could also be read as "examples only".
 
 ## Suggestions
 
