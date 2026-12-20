@@ -86,5 +86,6 @@ All candidates above are marked `issue` (extend #2228).
 - Cleaner 13 clean (`ce9f5522`).
 - Spec checker 14 consistent (`26ec9aa4`).
 - Batch 5 answered A (no change needed).
-- Next: auditor on the repair; validator.
+- Audit 2 (repair only, `5ef3da84`, handover 15) on head `5336323a`: passes, no findings. Audited SHA: `5336323a44fe020bd3c39c0e74b9ba0f6ac7f8de`.
+- Next: validator.
 - Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
