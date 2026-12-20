@@ -24,9 +24,10 @@ _None._
 
 ## Status
 
+- Status 2026-12-20: answers 1–3, 5–8, 10 recorded; 4 and 9 asked back and explained again.
 - Status 2026-12-19: findings and proposals P1–P7 written to `reviews/2026-12-19.md`; ten questions posted to the maintainer.
 - Status 2026-12-19: review started; figures, text digest, and register review delegated.
 
 ## Next
 
-Apply the maintainer's answers to questions 1–10 of `reviews/2026-12-19.md` (section 6 of the command: issues, then section 7: notes PR).
+File the issues for groups 1 (P1+P3), 2 (P2), 4 (P5), 5 (P6), 6 (P7) unless already recorded in `reviews/2026-12-19.md`; wait for answers 4 and 9; then group 3 (P4), the register issues, and the notes PR (section 7).
