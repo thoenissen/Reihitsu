@@ -53,4 +53,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Skeptic `03-skeptic.md`: proceed (8d97967); amendment + architecture finding decided (rows 5-7).
 - Spec author `04-spec-author.md`: amendment written (1e4dc9d).
 - Batch 2 asked (before the test implementer): Q1 FMT-BREAK-006 consequences, Q2 labeled deconstruction (row 6), Q3 rule-page sentence. Answered 1A, 2A, 3A.
-- Next: test implementer (fresh).
+- Test implementer `05-test-implementer.md`: tests written (739750b); failures are the expected ones.
+- Next: implementer (fresh).
