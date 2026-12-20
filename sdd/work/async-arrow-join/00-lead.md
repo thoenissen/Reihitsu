@@ -18,6 +18,7 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 - Shape batch, question 1 (01-spec-author.md): **1A** — a wrap directly in front of or behind the `=>` of an async method or local function whose expression body is kept because its return type is an alias or custom task type is joined; a wrap inside the expression stays.
 - Shape batch, question 2: **2A** — the join applies to every member arrow the formatter keeps, whatever kept it (conditional group crossing the body, unsafe rewrite), for methods, local functions, constructors, finalizers, operators, conversion operators; disabled branches stay as written.
+- Batch 2 (asked in chat; questions 3-5): **3A** (arrow follows the head's last line); **4**: no option picked — the maintainer stated a rule: no `=>` on the `where` line, so it must stand below it; **5A** (declare neither shape unsupported; escalation 10 settled). The answer to 4 contradicts the `where` row of 3A (`where U : class => await ...`); asked back as question 6 (confirm the rule, scope: formatter and fix, constructor initializer, wrapped parameter list).
 
 ## Decisions taken
 
@@ -38,4 +39,4 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Next step
 
-Full draft done (02-spec-author.md, 313934b; lane check confirmed). Skeptic done (03-skeptic.md, verdict output question). Asked batch 2: (3) head over several lines, (4) RH5110 fix result incl. arrow-alone row (skeptic A/B/C), (5) escalation 10 for two shapes. Waiting for answers. Old note: the output batch before the test implementer: (a) arrow join behind a head over several lines (constraint clause, ctor initializer, wrapped parameter list), (b) RH5110 fix result joining the arrow behind the last clause, plus whatever the skeptic raises.
+Full draft done (02-spec-author.md, 313934b; lane check confirmed). Skeptic done (03-skeptic.md, verdict output question). Asked batch 2: (3) head over several lines, (4) RH5110 fix result incl. arrow-alone row (skeptic A/B/C), (5) escalation 10 for two shapes. Answers 3A/5A recorded; waiting on question 6 (confirm the `where` rule). Old note: the output batch before the test implementer: (a) arrow join behind a head over several lines (constraint clause, ctor initializer, wrapped parameter list), (b) RH5110 fix result joining the arrow behind the last clause, plus whatever the skeptic raises.
