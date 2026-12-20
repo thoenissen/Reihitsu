@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | SHARED-BLANK-009 (new), RH5029-001, RH5029-002, RH5021-001, RH5021-002, FMT-BLANK-002 |
+| Affected requirements | SHARED-BLANK-009 (new), RH5029-001, RH5029-002, RH5021-001, RH5021-002, FMT-BLANK-002, FMT-BREAK-006 (example) |
 
 ## What
 
@@ -19,6 +19,10 @@ Now a deconstruction declaration counts as a local declaration too (SHARED-BLANK
 - the formatter inserts and keeps blank lines by the same rule (FMT-BLANK-002).
 
 A deconstructing assignment whose left side holds no declaration expression, such as `(a, f) = t;` or `(_, _) = t;`, stays an assignment.
+
+A deconstruction behind a label, such as `L: var (b, c) = t;`, is a labeled statement, not an expression statement, so it is not a local declaration either; a label hides the statement it holds from every statement-kind rule, as it does for a labeled `if` or `return`.
+
+The line-break phase reads the same rule: an empty statement and the statement next to it, and a statement behind the closing line of a multi-line comment that starts on the previous statement's line, are split where a blank-line requirement separates the two (FMT-BREAK-006). A deconstruction declaration is now such a statement, so these lines are split too.
 
 The rule pages of RH5029 and RH5021 each gain one sentence saying that a deconstruction which declares variables counts as a declaration.
 
@@ -119,6 +123,71 @@ A deconstruction declaration that directly follows a local declaration gets no b
 
 The RH5029 and RH5021 code fixes insert their blank line in front of the newly reported statements as SHARED-STMT-004 specifies. No other code fix changes. The fixes that lay out a block through the formatter were checked with the RH5417 and RH5403 fixes on a block that holds a declaration followed by a call. They insert no blank line between the block's statements, for a local declaration statement as for a deconstruction declaration.
 
+An empty statement in front of a deconstruction declaration, and a multi-line comment that starts on the line of the statement in front of a deconstruction declaration, or on the line of a deconstruction declaration in front of an expression statement. FMT-BREAK-006 splits such a pair where a blank-line requirement separates the two, and FMT-BLANK-002 now separates these pairs:
+
+```csharp
+class C
+{
+    void M(int a, (int, int) t)
+    {
+        a++;
+        ; var (b, c) = t;
+        a++; /* x
+        */ var (d, e) = t;
+        var (f, g) = t; /* y
+        */ M(a + b + c + d + e + f + g, t);
+    }
+}
+```
+
+Before: not reported, and left unchanged by the formatter.
+
+After: RH5029 reports `var (b, c)` and `var (d, e)`, at `var`; RH5021 reports `a++` behind `var (b, c) = t;` and `M` behind `var (f, g) = t;`. Their code fixes break the line behind the `;` and behind the comment's `*/` and insert the blank line, as they do today for a local declaration statement in the same place. Formatted:
+
+```csharp
+        a++;
+        ;
+
+        var (b, c) = t;
+
+        a++; /* x
+        */
+
+        var (d, e) = t;
+        var (f, g) = t; /* y
+        */
+
+        M(a + b + c + d + e + f + g, t);
+```
+
+An empty statement behind a deconstruction declaration, as in `var (d, e) = t; ;`, gets no line break and no blank line, before and after the change: no blank-line requirement applies to an empty statement behind a declaration. A comment that starts on a line of its own leaves the statement behind its `*/` in every case (FMT-BREAK-006); the blank line goes above the comment.
+
+A deconstruction declaration behind a label is unchanged:
+
+```csharp
+class C
+{
+    void M(int a, (int, int) t)
+    {
+        a++;
+        L: var (b, c) = t;
+        var d = b + c;
+        M(d, t);
+    }
+}
+```
+
+Before and after: RH5029 reports `var d`, and RH5021 reports `M`. Formatted:
+
+```csharp
+        a++;
+        L: var (b, c) = t;
+
+        var d = b + c;
+
+        M(d, t);
+```
+
 Rule pages: the description of RH5029 and that of RH5021 each gain the sentence "A deconstruction that declares variables, such as `var (x, y) = pair;` or `(var x, y) = pair;`, counts as a declaration."
 
 ## Decisions
@@ -141,7 +210,11 @@ An expression statement that declares a variable through an `out var` argument o
 
 ### One definition for all three rules
 
-What counts as a local declaration is stated once, in SHARED-BLANK-009. RH5029, RH5021, and FMT-BLANK-002 reference it, so the analyzers and the formatter cannot drift apart.
+What counts as a local declaration is stated once, in SHARED-BLANK-009, and decided once, by `BlankLineSpacingPolicy` from the statement itself. RH5029, RH5021, and the formatter's blank-line and line-break phases (FMT-BLANK-002, FMT-BREAK-006) read that one decision, so the analyzers and the formatter cannot drift apart.
+
+### A labeled deconstruction is not a local declaration
+
+`L: var (b, c) = t;` is a labeled statement. A label hides the statement it holds from every rule that decides by the statement's kind, so a labeled deconstruction is placed as any other labeled statement, and its output is unchanged.
 
 ## Alternatives considered
 

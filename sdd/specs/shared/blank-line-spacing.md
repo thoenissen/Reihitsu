@@ -5,7 +5,7 @@
 | ID prefix | SHARED-BLANK |
 | Status | Active |
 | Code owners | `BlankLineSpacingPolicy`, `TokenGapAnalysis`, `SyntaxTokenPositionUtilities`, `RegionDirectiveBlankLineUtilities`, `FormattingTextAnalysisUtilities` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-004, FMT-INDENT-002, FMT-INDENT-034, FMT-PIPE-002 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-004, FMT-BREAK-006, FMT-INDENT-002, FMT-INDENT-034, FMT-PIPE-002 |
 
 This spec covers the blank-line rules that analyzer, code fixes, and formatter decide through the same `Reihitsu.Core` code: what counts as a blank line and as the start of a line, the blank line after a closing brace, the exemption of a switch section's terminal `break`, which statements count as local declarations, and the blank lines around `#region` and `#endregion`. The formatter's own blank-line decisions are specified in FMT-BLANK.
 
@@ -511,9 +511,9 @@ public class C
 
 ### SHARED-BLANK-009 — A deconstruction that holds a declaration is a local declaration
 
-Analyzer and formatter MUST count as a local declaration, wherever a blank-line rule decides by whether a statement is one — RH5021, RH5029, and FMT-BLANK-002, for the statement in question and for the statement in front of it alike —, a local declaration statement, a `const` or `using` declaration included, and a deconstruction declaration. A deconstruction declaration is an expression statement whose expression is a simple assignment (`=`) whose left side is a declaration expression, such as `var (b, c)`, or a tuple expression that holds a declaration expression as an element, directly or inside a nested tuple expression, such as `(int e, int g)`, `(var h, f)`, or `(f, (var i, _))`. What the declaration expression designates does not matter: `var (_, _)` and `(var _, f)` declare no variable and are deconstruction declarations all the same. An expression statement whose assignment has no declaration expression on its left side, such as `(a, f) = t;`, `(_, _) = t;`, or `a = 1;`, is not a local declaration.
+Analyzer and formatter MUST count as a local declaration, wherever a blank-line rule decides by whether a statement is one — RH5021, RH5029, and FMT-BLANK-002, for the statement in question and for the statement in front of it alike —, a local declaration statement, a `const` or `using` declaration included, and a deconstruction declaration. A deconstruction declaration is an expression statement whose expression is a simple assignment (`=`) whose left side is a declaration expression, such as `var (b, c)`, or a tuple expression that holds a declaration expression as an element, directly or inside a nested tuple expression, such as `(int e, int g)`, `(var h, f)`, or `(f, (var i, _))`. What the declaration expression designates does not matter: `var (_, _)` and `(var _, f)` declare no variable and are deconstruction declarations all the same. An expression statement whose assignment has no declaration expression on its left side, such as `(a, f) = t;`, `(_, _) = t;`, or `a = 1;`, is not a local declaration. A labeled statement is not an expression statement: a deconstruction declaration behind a label, such as `L: var (b, c) = t;`, is a labeled statement and MUST NOT count as a local declaration, neither as the statement in question nor as the statement in front of it.
 
-Why: A deconstruction declaration introduces local state as a declaration statement does, and declarations are to stand out from the actions around them; a run of declarations reads as one unit, whichever syntax declares its variables. A left side that mixes declarations with existing variables still declares, so it stands out too, and a left side written in a declaration form reads as a declaration whether or not its elements are discards. The maintainer decided both. The left side's syntax alone decides, so analyzer and formatter, which reads no semantic model, count the same statements.
+Why: A deconstruction declaration introduces local state as a declaration statement does, and declarations are to stand out from the actions around them; a run of declarations reads as one unit, whichever syntax declares its variables. A left side that mixes declarations with existing variables still declares, so it stands out too, and a left side written in a declaration form reads as a declaration whether or not its elements are discards. The maintainer decided both. The left side's syntax alone decides, so analyzer and formatter, which reads no semantic model, count the same statements. `BlankLineSpacingPolicy` decides it once, from the statement itself rather than from its syntax kind, which is the same for a deconstruction declaration and for `a++;`; RH5029, RH5021, and the formatter's blank-line phase (FMT-BLANK-002) and line-break phase (FMT-BREAK-006) read that one decision. A label hides the statement it holds from every rule that decides by the statement's kind — a labeled `if` or `return` gets no blank line of its own either — so a labeled deconstruction is placed as any other labeled statement.
 
 Example — the formatter separates every deconstruction declaration as a local declaration, and leaves the two deconstructing assignments that declare nothing as expression statements:
 
@@ -573,6 +573,36 @@ class C
         M(a, f, t, n);
         (_, _) = t;
         M(a, f, t, n);
+    }
+}
+```
+
+Example — a deconstruction declaration behind a label is a labeled statement, not a local declaration: `L: var (b, c) = t;` gets no blank line after `a++;`, and `var d` follows a statement that is not a local declaration, so RH5029 reports `var d` and RH5021 reports `M`, and the formatter separates both:
+
+```csharp
+class C
+{
+    void M(int a, (int, int) t)
+    {
+        a++;
+        L: var (b, c) = t;
+        var d = b + c;
+        M(d, t);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, (int, int) t)
+    {
+        a++;
+        L: var (b, c) = t;
+
+        var d = b + c;
+
+        M(d, t);
     }
 }
 ```
