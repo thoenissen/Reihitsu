@@ -5,7 +5,7 @@
 | ID prefix | FMT-BLANK |
 | Status | Active |
 | Code owners | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `BraceBlankLinePolicy` |
-| Uses | FMT-PIPE-002, FMT-BREAK-019, FMT-BREAK-022, FMT-INDENT-025, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-UNSUP-020, FMT-UNSUP-023, SHARED-USING-011, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-COMMENT-012, FMT-DOC-001, FMT-DOC-003, FMT-BREAK-006, FMT-PIPE-001, FMT-PIPE-025, RH5011-002, FMT-BREAK-007, FMT-BREAK-064, FMT-STRUCT-021 |
+| Uses | FMT-PIPE-002, FMT-BREAK-019, FMT-BREAK-022, FMT-INDENT-025, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-UNSUP-020, FMT-UNSUP-023, SHARED-USING-011, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-COMMENT-012, FMT-DOC-001, FMT-DOC-003, FMT-BREAK-006, FMT-PIPE-001, FMT-PIPE-025, RH5011-002, FMT-BREAK-007, FMT-BREAK-064, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030 |
 
 This spec covers `BlankLinePhase`: where the formatter inserts a blank line (before statements and comments, after closing braces and `break`, around region directives, between members, behind the using block and the head of a file-scoped namespace), where it removes one (next to braces, closing brackets, chained keywords, and documentation comments, between a comment and the brace or bracket behind it, and between two fields of one group), and how it collapses runs of blank lines. The phase runs after the line-break and switch-brace phases (FMT-PIPE-001), so it decides every blank line on the lines the output keeps. What counts as a blank line, the closing-brace and terminal-`break` rules, and the region-directive rules are shared with the analyzer and specified in SHARED-BLANK.
 
@@ -3042,9 +3042,11 @@ record P(int X);
 
 The formatter MUST NOT insert a blank line between two declarations of one field group that follow each other in the member list of a type, other than the one above a comment in front of the second declaration that this requirement names below. The group of a declaration is decided by its kind and by its `const` and `static` modifiers alone, so there are five: constants (a field declaration with `const`), static fields (a field declaration with `static`), instance fields (every other field declaration, a fixed-size buffer included), instance field-like events (an event declared without accessors, `event EventHandler E;`, without `static`), and static field-like events (with `static`). Accessibility, `readonly`, `volatile`, `new`, `required`, attribute lists, and the number of lines a declaration spans start no group. Two declarations of different groups, and a field or field-like event next to any other member, are separated by FMT-BLANK-021. The fields FMT-STRUCT-021 makes of one declaration have its modifiers, so they are of one group.
 
+The declarations this requirement reads are those of the member list after the structural phase has split the field declarations with several declarators (FMT-STRUCT-021), never the declaration the author wrote. A comment in front of a declaration that is split stays in front of its first field (FMT-STRUCT-022), so it is in front of that field only: the later fields have no comment in front of them, and the gap behind the last of them is read as between two fields without one. When the next declaration is of the same group and has no comment in front of it, the author's blank lines behind the split declaration are removed; when it is of another group, or is another member, FMT-BLANK-021 keeps one. A declaration that keeps its documentation comment and is not split (FMT-STRUCT-030) is one declaration with a comment in front of it, so the author's blank line behind it is kept.
+
 Between two declarations of one group, the formatter MUST remove the blank lines when neither declaration has a comment in front of its first token — a documentation comment or an ordinary one, on its own line or glued to the token (FMT-BLANK-018) — and the gap holds no preprocessor directive and no disabled text. A comment that trails the first declaration stays on its line and keeps no blank line. Where a comment stands in front of the second declaration and the gap holds no directive and no disabled text, the formatter MUST ensure one blank line above the first comment of the gap: FMT-BLANK-011 puts it above a comment on its own line, and this requirement above an ordinary comment glued to the declaration's first token, which starts the declaration's line. Where a comment stands in front of the first declaration and none in front of the second, the author's blank lines between them are kept, collapsed to one (FMT-BLANK-014), and none is inserted. In a gap that holds a directive or disabled text, this requirement inserts and removes none: the author's blank lines are kept, apart from those the region rules require (FMT-BLANK-013) and the collapse of runs (FMT-BLANK-014), and FMT-BLANK-026 inserts none there either.
 
-Why: The maintainer decided that fields which follow each other form one block — the state of the type, read together — so the blank line that separates two members (FMT-BLANK-021) does not separate them, and a blank line between two undocumented fields is removed. The maintainer also decided which fields form one block: constants, static fields, and instance fields are the groups kept apart, and field-like events are grouped the same way, the static ones apart from the others; how they are accessed or whether they are read-only does not split them. A comment in front of a declaration introduces it: a documentation comment makes RH8303 ask for a blank line in front of it, an ordinary comment on its own line makes RH5020 ask for one (FMT-BLANK-011), and a comment glued to the declaration starts its line and reads the same way, which RH5020 reports too. The blank line behind a declaration with a comment in front of it ends what the comment describes, so it is the author's to keep. A directive groups the code the author put behind it, so the blank lines around it stay the author's, as they do in front of a directive elsewhere (FMT-BLANK-009).
+Why: The maintainer decided that fields which follow each other form one block — the state of the type, read together — so the blank line that separates two members (FMT-BLANK-021) does not separate them, and a blank line between two undocumented fields is removed. The maintainer also decided which fields form one block: constants, static fields, and instance fields are the groups kept apart, and field-like events are grouped the same way, the static ones apart from the others; how they are accessed or whether they are read-only does not split them. A comment in front of a declaration introduces it: a documentation comment makes RH8303 ask for a blank line in front of it, an ordinary comment on its own line makes RH5020 ask for one (FMT-BLANK-011), and a comment glued to the declaration starts its line and reads the same way, which RH5020 reports too. The blank line behind a declaration with a comment in front of it ends what the comment describes, so it is the author's to keep. A directive groups the code the author put behind it, so the blank lines around it stay the author's, as they do in front of a directive elsewhere (FMT-BLANK-009). The maintainer decided that the fields of a split declaration are read as written after the split: the comment introduced the declaration, which is now its first field, and the fields behind it are fields like any other, so the blank-line phase needs no record of which fields a split created.
 
 Example — the five groups, each written together and separated from the next:
 
@@ -3131,6 +3133,49 @@ class C
     /* h */ private int _h;
     private int _i;
     private int _j;
+}
+```
+
+Example — the fields of a split declaration with a comment in front of it are read as written after the split: the author's blank line behind the last of them is removed when the next field is of the same group, and kept when it is of another group:
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X, Y;
+
+    private int _first;
+}
+```
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X;
+    public int Y;
+    private int _first;
+}
+```
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X, Y;
+
+    private static int s_first;
+}
+```
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X;
+    public int Y;
+
+    private static int s_first;
 }
 ```
 

@@ -344,6 +344,68 @@ class C
 }
 ```
 
+The fields of a declaration the formatter splits are read as written after the split: a comment in front of the declaration stays in front of its first field only, so the author's blank line behind the last field is removed when the next field is of the same group:
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X, Y;
+
+    private int _first;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X;
+    public int Y;
+
+    private int _first;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X;
+    public int Y;
+    private int _first;
+}
+```
+
+When the next field is of another group, the blank line stays:
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X, Y;
+
+    private static int s_first;
+}
+```
+
+Before and after:
+
+```csharp
+class C
+{
+    // The coordinates
+    public int X;
+    public int Y;
+
+    private static int s_first;
+}
+```
+
 A directive in the gap between two fields of one group keeps the author's blank line, and none is inserted:
 
 ```csharp
@@ -1079,6 +1141,7 @@ The maintainer answered the cases the 1.9.0 decision does not name on 2026-12-20
 - **Fields that span several lines or carry attribute lists** are fields like any other: the author's blank line between them is removed (FMT-BLANK-022).
 - **A field behind a comment glued to it at the start of its line** gets the blank line above the comment, as behind a comment on its own line, so the code analysis rule "Comments should be preceded by a blank line" no longer reports the formatter's output (FMT-BLANK-022, FMT-BLANK-018).
 - **An undocumented field behind a field with a comment in front of it** keeps the blank line the author wrote between them, and gets none where the author wrote none (FMT-BLANK-022).
+- **The fields of a split declaration with a comment in front of it** are read as written after the split: the comment stays in front of the first field only, and the author's blank line behind the last field is removed when the next field is of the same group; behind a field of another group it stays (FMT-BLANK-022). Answered after the audit, on 2026-12-20; separating the groups also by accessibility may be considered later.
 - **The field groups.** Constants, static fields, and instance fields are the three groups the maintainer separates; field-like events with the same modifiers stay together, while static and instance ones are separated. Confirmed: only the kind starts a group — constant, static field, instance field, instance field-like event, static field-like event —, and accessibility, `readonly`, and `volatile` do not (FMT-BLANK-022).
 - **A blank line the author wrote in front of a directive between two fields of one group** stays (FMT-BLANK-022).
 - **Directives in the gap.** A blank line goes behind a directive that closes a conditional group (`#endif`), none behind one that opens a group in front of the member, and one in front of the `#if`. Confirmed: where a gap gets a blank line, it goes in front of the opening `#if`, none between the `#if` and the member it guards, and one behind the `#endif`; where the gap gets none — two fields of one group, two using directives — none goes around the directive either; the same holds for switch sections (FMT-BLANK-026). The decided output of the confirmation is the first example under *Directives in front of a member, behind the using block, and in front of a switch section*.
@@ -1110,4 +1173,5 @@ The formatter does not read disabled text, so a conditional group whose code the
 - **A blank line behind a `#pragma` or `#nullable` directive directly in front of a member, or one in front of it as in front of an `#if`** — not taken for now: the maintainer left such gaps as written.
 - **The whole gap left as written when a `#pragma` stands directly in front of a member, a conditional group above it included** — rejected: the maintainer decided that the conditional group keeps its blank line in front of the `#if` and behind the `#endif`.
 - **A disabled conditional group behind a field kept with that field when a member of another kind follows** — rejected: it needs the formatter to read disabled text and decide its kind; the maintainer decided the group is placed by its directives.
+- **The author's blank line kept behind the fields of a split declaration with a comment in front of it** — rejected: the maintainer decided that the fields are read as written after the split; keeping it needs the blank-line phase to know which fields a split created.
 - **A requirement per member kind** — rejected: the list a member stands in decides, not its kind, so one requirement covers every kind and no kind is missed.
