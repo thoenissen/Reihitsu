@@ -29,27 +29,21 @@ Defects here live in interactions: an analyzer and its formatter counterpart, a 
 
 ## Reduced audit
 
-Most failure classes live in compiled behavior, so a diff that changes none cannot reach them. The audit is reduced when the whole diff against `origin/main` has one of the two shapes below. Establish the shape yourself, right after verifying the state, whatever your prompt says:
+Most failure classes live in compiled behavior, so a diff that changes none cannot reach them. The lead decides the audit's depth ([`../lead.md`](../lead.md), section 6) and asks for a reduced audit in your prompt only for the one shape below; without that request, run the full audit, whatever shape the diff has.
 
-- **Text only** — `scripts/verify-text-only.sh --base <origin/main sha> --head <head sha>` exits `0`. Quote its `TEXT-ONLY PROOF` line.
-- **Unused usings only** — in every changed C# file the diff only deletes lines, and every deleted line is a `using` directive (a `global`, `static`, or alias form included) or a blank line; and `scripts/verify-text-only.sh` passes for the rest of the diff, with one `--exclude` per such C# file. Quote both: the C# files with their deleted directives, and the proof line.
+**Text only** — `scripts/verify-text-only.sh --base <origin/main sha> --head <head sha>` exits `0`, and every changed path is a Markdown file or a C# file the proof covers. Any other changed path needs the full audit, also one the proof classes as text: a JSON, YAML, or other file can configure or run commands, and the proof answers only whether compiled behavior changes.
+
+When your prompt asks for a reduced audit, confirm the shape right after verifying the state: quote the `TEXT-ONLY PROOF` line and list the changed paths. When the shape does not hold, stop with the verdict `full audit needed` and the evidence. The lead answers it with a full audit of the whole diff against `origin/main`, also in a repair round.
 
 The docs and wording lanes run no auditor ([`../lanes.md`](../lanes.md)), so they need no reduced audit.
 
-When the diff has neither shape, a full audit is due. If you were spawned for a reduced audit, stop with the verdict `full audit needed` and the evidence; otherwise run the full audit.
-
 A reduced audit keeps everything else of this file — the state check, one pass, the severities, the handover — and replaces the checks with these:
 
-- **Text only:**
-  - check 1 — every requirement of every issue of the run is addressed or explicitly out of scope;
-  - every statement the changed text makes about code, a script, a path, a command, or another document holds against that file; every link and section reference into or out of the changed text resolves; and the changed text agrees with every other file that states the same rule (`rg` for them, as check 5 does for a policy);
-  - checks 8, 9, and 10;
-  - failure classes FC-031 (a changed comment still describes the code it sits on) and FC-037 (the shape is proven by the script you ran, not by a `grep`).
-- **Unused usings only:**
-  - checks 1, 8, and 9;
-  - FC-006: no name binds differently without the removed directives — a type, an alias, or an extension method the removed namespace supplied can be replaced by a candidate from another imported namespace and still compile, so trace every name of the file that such a candidate could reach, and of the project for a `global using`;
-  - FC-020: no removed directive sits inside or next to an `#if` group, and no code that another build configuration or target framework compiles uses it;
-  - FC-037 for the rest of the diff.
+- check 1 — every requirement of every issue of the run is addressed or explicitly out of scope;
+- every statement the changed text makes about code, a script, a path, a command, or another document holds against that file; every link and section reference into or out of the changed text resolves; and the changed text agrees with every other file that states the same rule (`rg` for them, as check 5 does for a policy);
+- soundness, check 7 applied to the changed text: every rule it adds or changes decides every case it names, every case it names can occur on the current tree, and the rule contradicts no fact of the repository and no other rule;
+- checks 8, 9, and 10;
+- failure classes FC-031 (a changed comment still describes the code it sits on) and FC-037 (the shape is proven by the script you ran, not by a `grep`).
 
 Record every other failure class as dismissed in one line that names the shape and quotes the proof line. The tables for guard scope, policy ownership, and assertion adequacy get their `_N/A — <reason>._` line. A reduced audit needs less depth than a full one; where the harness sets a reasoning effort per role, it runs at a lower one.
 
@@ -103,7 +97,7 @@ Commit: <audited sha>
 Verdict: pass | pass, text cleanup | findings | state mismatch | full audit needed
 
 ## Scope
-<head and base SHAs; full audit, reduced audit (text only or unused usings only, with its evidence), or repair delta against <sha>>
+<head and base SHAs; full audit, reduced audit (with the proof line and the changed paths), or repair delta against <sha>>
 
 ## Findings
 | # | Severity | Location | Failure class | Repeats | Scope relation | What goes wrong | Suggested change |

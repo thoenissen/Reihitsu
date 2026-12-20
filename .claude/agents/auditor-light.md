@@ -1,6 +1,6 @@
 ---
 name: auditor-light
-description: Reihitsu squad role — the auditor for a reduced audit, of a diff that is proven text-only or only removes unused `using` directives. Changes nothing. Spawned by the lead (`squad/lead.md`, section 6) instead of `auditor` when the diff has one of those shapes; it reads its handovers under `sdd/work/<slug>/` and writes its own.
+description: Reihitsu squad role — the auditor for a reduced audit, of a diff that is proven text-only and changes only Markdown or comments. Changes nothing. Spawned by the lead (`squad/lead.md`, section 6) instead of `auditor` when it asks for a reduced audit; it reads its handovers under `sdd/work/<slug>/` and writes its own.
 model: opus
 effort: medium
 tools: Bash, Read, Write, Glob, Grep
