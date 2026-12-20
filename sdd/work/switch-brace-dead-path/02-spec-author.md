@@ -40,3 +40,4 @@ The coordinator widened the lane to behavior change after the first handover (`0
 
 - `sdd/changes/2026-12/switch-brace-dead-path.md`: `Status: Draft`, left for the lead to accept. It lists no visible output change, and I found none. `03-test-implementer.md` changes only isolated phase tests and a test name, and the skeptic's probe shows output unchanged through every caller. Its `Affected requirements` reads none, with the reworded non-goal named. It covers the removal of the path and its guard, the corrected `SwitchExpressionContributor` summary, and the spec/architecture-doc clarification above. It names no run folder or handover.
 - Verdict for this addendum: change doc written.
+- Status set to Accepted on the lead's acceptance (`00-lead.md`, decision 6).

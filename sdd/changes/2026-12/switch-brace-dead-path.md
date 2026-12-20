@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | none — the brace-removal non-goal of `formatter/switch-case-braces.md` is reworded; FMT-SWITCH-001, FMT-SWITCH-008, and FMT-INDENT-027 stay as they are |
 
