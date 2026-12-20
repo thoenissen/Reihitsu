@@ -38,6 +38,10 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 | 1 | spec author | Keep #1440's explicit-interface dot (`void I . M()` → `void I.M()`) and function-pointer brackets (`delegate*<int, void>`) in the run? | Keep both | Decided goals of #1440's body (#1107 Q1, #1369 SP-Q2), still open on `main`; RH6016 already reports the dot | Outputs decided in those rounds; still shown to the maintainer in the batch as change-doc output changes | 9179a7f |
 | 2 | skeptic | FMT-SPACE-038 covers only a declared type that is itself a tuple; `public(int, int)[] A;`, `public(int, int)? N;`, local `static(int, int)[] K()` stay tight | Widen to "the declared type starts with the `(` of a tuple type" | Answered pattern: #1440 row b answer, reason "the modifier is a keyword in front of a type"; gives one output (one space) | Follows answered pattern (6A row b); listed in the PR's Review notes | (amendment) |
 | 3 | skeptic | #1440 goal "check RH6021's exemption for consistency" | Drop from this run | The issue defers analyzer questions to a later change; analyzer reporting is F5 | No analyzer output changes in this run | — |
+| 5 | implementer | Disputed row `InitializerBraceSpacingTests…` "Implicitly typed stackalloc" expects `stackalloc[] { 1, 2 }` | Test is wrong: expect `stackalloc [] { 1, 2 }` | Unchanged FMT-SPACE-024 example writes `stackalloc [] { 1 }` | Unchanged requirement decides it | (repair) |
+| 6 | implementer | `VerbatimIdentifierKeywordSpacingTests.VerbatimStringLiteralBehindAKeywordKeepsItsGap` asserts `when@"y"` stays | Test is wrong for `when`: expect `when @"y"`; other keywords of that test unchanged | Answered pattern: 1.9.0 Q6 row e, "one space behind every `when` keyword" | Follows answered pattern; listed in PR Review notes | (repair) |
+| 7 | implementer | FMT-SPACE-040 turns `[.. ..5]` into `[....5]` | Amend 040: the gap between a spread's `..` and a range's `..` behind it is not 040's; it keeps the spread's gap as written (`[.. ..5]` stays) | Maintainer's #2179 answer: only the range operator is tight, a spread element keeps its space | Follows the maintainer's answer; listed in PR Review notes | (repair) |
+| 8 | implementer | Eight new rule types vs folding into existing rules | Keep one type per requirement | Keeps FMT-SPACE-002's order; the issue's own fix, not a structural change (escalation 9 does not apply) | Internal structure | a478484 |
 | 4 | lead | Merge `origin/main` (29 commits, squad process changes) after the skeptic, as the maintainer asked | Merged, no conflicts; FMT-SPACE-034..041 still free on main | Maintainer request | No output of the run changed | (merge) |
 
 ## Follow-up candidates
@@ -62,4 +66,5 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Spec author amendment done (03-spec-author.md, 0358a99): 038 widened; Q3 now 13 rows. Internal choices accepted (keep 038 title; pointer row in prose only; RH6021 named as left out).
 - Spec author 04 (6aa120e): answers carried in, change doc Accepted; 035 and 039 retitled, `__arglist` under 034 (parsed as invocation) — internal choices accepted.
 - Test implementer 05 (2a36e4e): tests written; 76 formatter cases + RH3202 case fail on spacing only; architecture 311/311.
-- Next: implementer (06).
+- Implementer 06 (a478484 code, 01a5c9d handover): test disputed — decisions 5–7.
+- Next: fresh spec author (07) amends 040 for decision 7; fresh test implementer (08) fixes the two tests (5, 6) and adds a `[.. ..5]` test; implementer (09) continued/fresh for 040.
