@@ -22,7 +22,8 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 
 ## Maintainer answers
 
-(none yet)
+- Batch 1, Q1 (mixed deconstruction `(var h, f) = t;`): **B** — a deconstruction counts as a local declaration when its left side declares at least one variable; the mixed form counts too. Reason given: declarations are to be made to stand out, so the mixed form is separated as well.
+- Batch 1, Q2 (discard-only left side `var (_, _) = t;`): **B** — it counts as a declaration because of its `var (…)` form; RH5029 and RH5021 report it and the formatter separates it.
 
 ## Decisions taken
 
@@ -37,4 +38,4 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 ## State
 
 - Last step: spec author `01-spec-author.md` handed over a shape question (mixed deconstruction `(var h, f) = t;`); asked as the first batch, with a neighbour on a discard-only left side.
-- Next: on the answer, continue the spec author for the full draft.
+- Answers received (1B, 2B). Next: continue the spec author for the full draft.
