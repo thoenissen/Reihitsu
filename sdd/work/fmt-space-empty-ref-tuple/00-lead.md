@@ -71,4 +71,5 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Spec checker 10: consistent, no findings (8676a11).
 - Merged origin/main (82ad10a, tooling only); Release build green; no open output questions.
 - Audit 1 (11-auditor, head dd58b0f, base 82ad10a): findings #1, #2 (low). Repair round 1 of 3.
-- Next step: repair round 1 — test implementer (SpacingPolicyTests case), implementer (#1, #2), cleaner, spec checker, auditor (repair only), validator
+- Repair 1: test implementer 12 (87902ad), implementer 13 (8aff8ad).
+- Next step: cleaner, spec checker, auditor (repair only), validator
