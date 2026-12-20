@@ -319,6 +319,65 @@ public class LineBreakTriviaUtilitiesTests
     }
 
     /// <summary>
+    /// Verifies that a join writes one space between two <c>..</c> tokens, which written without whitespace read back as the
+    /// same two tokens but with an error of the lexer
+    /// </summary>
+    /// <param name="endOfLine">The line break in the joined gap</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-031")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public void JoinGapsWritesSpaceBetweenTwoRangeOperators(string endOfLine)
+    {
+        // Arrange
+        var elementAccess = (ElementAccessExpressionSyntax)SyntaxFactory.ParseExpression($"a[1 ..{endOfLine}    ..2]");
+        var outerRange = (RangeExpressionSyntax)elementAccess.ArgumentList.Arguments[0].Expression;
+        var innerRange = (RangeExpressionSyntax)outerRange.RightOperand;
+
+        // Act
+        var result = LineBreakTriviaUtilities.JoinGaps(elementAccess, [(outerRange.OperatorToken, innerRange.OperatorToken)]);
+
+        // Assert
+        Assert.AreEqual("a[1 .. ..2]", result.ToFullString(), "The joined gap between the two '..' should hold one space.");
+    }
+
+    /// <summary>
+    /// Verifies that a join writes one space between a <c>..</c> and a real literal written without its integer part
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-031")]
+    public void JoinGapsWritesSpaceBetweenRangeOperatorAndRealLiteralWithoutIntegerPart()
+    {
+        // Arrange
+        var elementAccess = (ElementAccessExpressionSyntax)SyntaxFactory.ParseExpression("a[1 ..\n    .5]");
+        var range = (RangeExpressionSyntax)elementAccess.ArgumentList.Arguments[0].Expression;
+
+        // Act
+        var result = LineBreakTriviaUtilities.JoinGaps(elementAccess, [(range.OperatorToken, range.RightOperand.GetFirstToken())]);
+
+        // Assert
+        Assert.AreEqual("a[1 .. .5]", result.ToFullString(), "The joined gap between '..' and '.5' should hold one space.");
+    }
+
+    /// <summary>
+    /// Verifies that a join writes no space between a <c>..</c> and a token that does not start with a dot
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-031")]
+    public void JoinGapsWritesNoSpaceBetweenRangeOperatorAndIntegerLiteral()
+    {
+        // Arrange
+        var elementAccess = (ElementAccessExpressionSyntax)SyntaxFactory.ParseExpression("a[1 ..\n    2]");
+        var range = (RangeExpressionSyntax)elementAccess.ArgumentList.Arguments[0].Expression;
+
+        // Act
+        var result = LineBreakTriviaUtilities.JoinGaps(elementAccess, [(range.OperatorToken, range.RightOperand.GetFirstToken())]);
+
+        // Assert
+        Assert.AreEqual("a[1 ..2]", result.ToFullString(), "The joined gap between '..' and '2' should hold no whitespace.");
+    }
+
+    /// <summary>
     /// Verifies that a token that stands at the end of one gap and at the start of the next carries both joins
     /// </summary>
     [TestMethod]
