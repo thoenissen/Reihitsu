@@ -12,7 +12,7 @@ An unused `using` directive fails every build, in Debug as in Release: the root 
 |---|---|
 | `prepare.sh` | Verify the toolchain, installing the SDK only if needed |
 | `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug`, optionally recorded in the [timing log](#the-timing-log) |
-| `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout), optionally recorded in the [timing log](#the-timing-log) |
+| `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout), reporting every [failing project](#failing-projects) at the end, optionally recorded in the [timing log](#the-timing-log) |
 | `format.sh` | Format the given paths through `Reihitsu.Cli` |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
@@ -183,6 +183,10 @@ scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH21
 
 `--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The filter selects every self-hosting row whose name carries one of the two rule IDs: the two analyzer rows, the `.editorconfig` severity row of each rule (`EditorConfigReportsRuleAsWarning`), and the formatter rows of the source files named after the two rules — 16 tests today, none of them a `LineCountSelfHostingTests` method, which name no rule ID. They took 57 seconds after the build in a cloud sandbox, about as long as the rows of every analyzer: those rows share one analysis pass per project that runs every analyzer, so a filtered run pays for that pass in full. The squad's validator runs them when a run adds lines to a test file ([`squad/roles/validator.md`](../squad/roles/validator.md)); this section is the one statement of which rows they are.
 
+## Failing projects
+
+`test.sh` runs every selected project, even after one fails, so one run shows every failing project. At the end it names each failing project on standard error, by its file name without `.csproj` (for example `Reihitsu.Formatter.Test`), and exits with the exit code of the first failing project in run order; a run in which every project passes names no project there and exits with `0`. A single-project run reports the same way. An argument error still exits with `2` before any project runs.
+
 ## Hang timeout
 
 `test.sh` runs every test host under a hang timeout of **10 minutes**: when no test in a host starts or finishes for that long, the host is ended and its project fails with `The active Test Run was aborted`, naming the test that was running. A test that blocks forever therefore fails the run about 10 minutes after the last test in its host started or finished — its own start when the host runs tests one at a time, or a later test's when it runs them in parallel — whatever the blocked code checks; a test's own `[Timeout]` with cooperative cancellation stops only code that observes its token. No dump is written. The limit is the VSTest blame collector's (`--blame-hang-timeout 10min --blame-hang-dump-type none`), so it bounds a hang, not the length of a run, and it sits far above the longest single test, the self-hosting rows included.
@@ -204,7 +208,7 @@ Without it, the analyzer test host grows to about 9 GiB over a whole-project run
 | `REIHITSU_TIMING_LOG` | The log file; unset or empty writes no log |
 | `SQUAD_ROLE` | The calling squad role, written to every line; empty outside a squad run |
 
-`test.sh` writes one line per test project it runs — the default run writes one per project, in run order, and a run that stops at a failing project still writes that project's line. `build.sh` writes one line per invocation. A line is tab-separated `key=value` fields in this order:
+`test.sh` writes one line per test project it runs — the default run writes one per project, in run order, failing projects included, since a failing project does not stop the run ([Failing projects](#failing-projects)). `build.sh` writes one line per invocation. A line is tab-separated `key=value` fields in this order:
 
 | Key | Value |
 |---|---|
@@ -222,7 +226,7 @@ With the log on, `test.sh` reads the test output line by line to find the summar
 
 ## The text-only proof
 
-`verify-text-only` answers one question mechanically: **can this change affect compiled behavior?** The squad uses it through `lane-check`, which runs it before classifying a diff ([The lane check](#the-lane-check) says which C# files it can make text), and to prove that a comment cleanup after a passing audit did not invalidate the audit.
+`verify-text-only` answers one question mechanically: **can this change affect compiled behavior?** The squad uses it in three places: through `lane-check`, which runs it before classifying a diff ([The lane check](#the-lane-check) says which C# files it can make text); in the shape check of a reduced audit ([`squad/roles/auditor.md`](../squad/roles/auditor.md#reduced-audit)), which decides whether a diff may be audited as text only; and to prove that a comment cleanup after a passing audit did not invalidate the audit. The validator's choice of run does not use it: the changed paths alone decide that ([`squad/roles/validator.md`](../squad/roles/validator.md#run)).
 
 It is syntax-aware rather than line-based, because a `grep` over the diff does not recognize every block-comment form and cannot tell a comment apart from a directive or from comment-looking text inside a string literal. For every changed C# file it parses both versions with Roslyn and proves that
 
@@ -233,7 +237,7 @@ It is syntax-aware rather than line-based, because a `grep` over the diff does n
 
 Generated XML-documentation impact is **reported separately** instead of folded into the verdict, because a documentation edit is exactly what a comment-only change is allowed to be. No assembly of this repository is a public API (`sdd/policy.md`, *Supported inputs*), and the analyzer package ships no XML documentation, so a documentation change never fails the proof, whatever the member's accessibility.
 
-A file that is neither C# nor a known non-compiled text path (Markdown, `.claude/**`, `documentation/**`, issue and PR templates) is reported as carrying behavior. Markdown is text wherever it lives, `scripts/**` included, because nothing in it executes, even where it documents what a script does. Every other file under `scripts/**` and `.github/workflows/**` is behavioral regardless of extension: nothing there compiles, but everything there executes. This decides only the proof's verdict; [the lane check](#the-lane-check) still classifies every path under `scripts/**`, Markdown included, as tooling. A renamed file, and an added or deleted C# file, is never text-only.
+A file that is neither C# nor a known non-compiled text path (Markdown outside `.claude/**`, `documentation/**`, issue and PR templates) is reported as carrying behavior. Markdown is text outside `.claude/**`, `scripts/**` included, because nothing in it executes, even where it documents what a script does. Every other file under `scripts/**` and `.github/workflows/**` is behavioral regardless of extension: nothing there compiles, but everything there executes. Every file under `.claude/**` is behavioral, Markdown included, because it configures what the agent sessions run: the permissions in `.claude/settings.json`, and the tools and model an agent or command definition names in its Markdown frontmatter. This decides only the proof's verdict; [the lane check](#the-lane-check) still classifies every path under `scripts/**` and `.claude/**`, Markdown included, as tooling. A renamed file, and an added or deleted C# file, is never text-only.
 
 Two things about `--head worktree`. Both sides are compared with normalized line endings, because git rewrites line endings on checkout under `core.autocrlf` and a raw comparison would otherwise report every multi-line literal and disabled-text region as changed on Windows; a byte order mark is stripped from both sides for the same reason. And untracked files are ignored with a note rather than counted as additions — they are not part of the tree that will merge, so a stray scratch file must not decide the verdict.
 

@@ -38,6 +38,7 @@ Read [`../README.md`](../README.md) first. Issues here are often generated from 
 9. **Is the severity right?** A report can reproduce and still be wrong about how far it generalizes or how much it matters. A diagnostic without a code fix is a supported end state, not a defect (`sdd/policy.md`, *Code-fix coverage*).
 10. **Does an entry point predict a phase's decision?** For every change to a node-level entry point of `ReihitsuFormatter` or to a code fix that calls one: does it decide, from the input, something a phase decides (a line break, a shared line, a column, a blank line)? A prediction is a mechanism of its own; the safe shape reads the phases' result. Name each prediction and its owner.
 11. **Is the cause structural?** A defect with one of the structural causes, within the scope that `findings.md`, *Architecture findings*, gives, is an architecture finding, however small the reported instance is.
+12. **Is a boundary stated as a list?** When there is a spec diff or change doc, check every requirement, refusal — a withheld fix, a construct left as written — and declared unsupported shape in it: is it stated by its cause (`spec-author.md`, *Job*, step 6), or as a list of the shapes found so far? For each list, name the cause its members share, in the terms the code decides it by, and the members the cause covers that the list leaves out. A missed member whose visible output the cause would decide differently from the draft is an output question; otherwise the restatement is an internal choice. Answer it before tests are written, so no audit has to find the next member.
 
 ## Executing a question
 
@@ -83,7 +84,7 @@ Verdict: proceed | proceed narrower | do not make the change | output question
 <the refuse option, its cost against the requested change's, and whether the input class is rare; for an unsupported shape, also its span, the special cases it would delete, and the common code it would refuse; then any other simpler option, or _None._>
 
 ## Output questions
-<a case within the run's issues whose visible output is in question (`maintainer.md`, *What reaches the maintainer*): the input, the output today, and the output each reading gives, in the shape *Output questions* in `sdd/asking-the-maintainer.md` gives (C# for code, *Surfaces that are not code* otherwise), with your recommendation and the facts `sdd/policy.md`, *Follow-up filter*, reads; or _None._>
+<a case within the run's issues whose visible output is in question (`maintainer.md`, *What reaches the maintainer*): the input, the output today, and the output each reading gives, in the shape *Output questions* in `sdd/asking-the-maintainer.md` gives (C# for code, *Surfaces that are not code* otherwise), with your recommendation; or _None._>
 
 ## Internal choices
 <competing readings or options that change no visible output, each with its consequence and your recommendation; or _None._>

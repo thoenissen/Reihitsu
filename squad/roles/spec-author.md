@@ -49,7 +49,7 @@ Before you write the full spec diff, look for the questions whose answer decides
 3. State every qualifier of the requirement ("terminal", "direct", "inside", "trailing") as an explicit condition with an example on each side of it (FC-002).
 4. Update the rule page under `documentation/rules/` only when what is reported, or how to fix it, changes for the user in the normal case — never for a withheld fix, a narrowed report in a corner case, or an exception. When in doubt, leave the page alone and say so in the handover. Follow [`create-rule-doc`](../../.claude/commands/create-rule-doc.md). The spec changes first; the page is derived from it.
 5. Write non-goals for what the issues do not ask for, so nobody broadens it.
-6. State a boundary by its cause, in the terms the syntax tree uses — which token owns the trivia, which node kind holds it — and give a list of comment kinds, positions, or owner kinds only as explanation; a list misses members, and each miss costs an audit.
+6. From the first draft, state each of these by its cause: every requirement, every refusal — a withheld fix, a construct left as written — and every shape the change doc declares unsupported. Name the cause in the terms the code decides it by: the compiler's result, the token that owns the trivia, the node kind that holds it, the token after the formatter's joins. Never state one as the list of shapes found so far — in the issue, in your own fixtures, or in an earlier audit; give a list of comment kinds, positions, or owner kinds only as explanation of the cause. A list misses members, and each miss costs an audit; a refusal by its cause is what [`../findings.md`](../findings.md#architecture-findings), *Refuse by the cause, not by the cells*, requires of the code too.
 7. For each formatter output change in the change doc, name the code fixes that format the affected node, with their changed results, so the first draft holds them.
 8. Check what you wrote before handing over:
    - run every example through the code that exists — `scripts/apply-fix.sh <RH####> <fixture-dir>` for a code fix, `scripts/apply-fix.sh --diagnostics-only <RH####> <fixture-dir>` for the diagnostics of a rule without one, `scripts/format.sh` on a fixture for the formatter's whole-document output — so an example compiles and agrees with every requirement the run leaves unchanged; an example of a change not built yet must compile too (next bullet), and its unchanged parts must match today's output;
@@ -91,7 +91,7 @@ Verdict: spec written | change doc written | text written | shape question | ope
 <one line per example: requirement ID, the commands run, and what they showed — matches and compiles, or parsed only with the compiler errors that remain>
 
 ## Output questions
-<one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading in the shape of *Output questions*, recommendation, and the facts `sdd/policy.md`, *Follow-up filter*, reads — or _None._>
+<one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading in the shape of *Output questions*, and recommendation — or _None._>
 
 ## Internal choices
 <one line per choice you made on your own recommendation, with the alternative; or _None._>

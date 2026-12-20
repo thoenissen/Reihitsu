@@ -21,6 +21,10 @@
 # for that long, the host is ended and the run fails, whatever the hung code
 # checks; scripts/README.md, "Hang timeout", states the limit and why.
 #
+# Every selected project runs, even after one fails; at the end the script
+# names every failing project on standard error and exits with the exit code of
+# the first failing one.
+#
 # With REIHITSU_TIMING_LOG set, every test project run appends one line to that
 # log; scripts/README.md, "The timing log", states the format.
 #
@@ -182,33 +186,50 @@ else
     filter_arguments=()
 fi
 
+# Every selected project runs, even after one fails, so a run reports every
+# failing project at once; the script exits at the end with the exit code of
+# the first failing project in run order.
+failed_projects=()
+first_failure_status=0
+
 for test_project in "${projects[@]}"; do
     echo "==> $test_project"
 
     test_command=(dotnet test "$repository_root/$test_project" -c "$configuration" --verbosity minimal "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}")
-
-    if ! reihitsu_timing_enabled; then
-        "${test_command[@]}"
-        continue
-    fi
-
-    # The line is written before a failing run ends the script, so the log
-    # holds the failing project too.
-    start="$(reihitsu_timing_now)"
-    status=0
-    reihitsu_timing_run_test "${test_command[@]}" || status=$?
-
-    if [[ "$status" -eq 0 ]]; then
-        result="success"
-    else
-        result="failure"
-    fi
-
     project_name="$(basename "$test_project" .csproj)"
-    reihitsu_timing_write "$start" "test.sh" "$project_name" "$configuration" "$scope" "$result" \
-                          "$REIHITSU_TIMING_PASSED" "$REIHITSU_TIMING_FAILED" "$REIHITSU_TIMING_SKIPPED"
+    status=0
+
+    if reihitsu_timing_enabled; then
+        start="$(reihitsu_timing_now)"
+        reihitsu_timing_run_test "${test_command[@]}" || status=$?
+
+        if [[ "$status" -eq 0 ]]; then
+            result="success"
+        else
+            result="failure"
+        fi
+
+        reihitsu_timing_write "$start" "test.sh" "$project_name" "$configuration" "$scope" "$result" \
+                              "$REIHITSU_TIMING_PASSED" "$REIHITSU_TIMING_FAILED" "$REIHITSU_TIMING_SKIPPED"
+    else
+        "${test_command[@]}" || status=$?
+    fi
 
     if [[ "$status" -ne 0 ]]; then
-        exit "$status"
+        failed_projects+=("$project_name")
+
+        if [[ "$first_failure_status" -eq 0 ]]; then
+            first_failure_status="$status"
+        fi
     fi
 done
+
+if [[ "${#failed_projects[@]}" -gt 0 ]]; then
+    echo "test.sh: ${#failed_projects[@]} of ${#projects[@]} test project(s) failed:" >&2
+
+    for failed_project in "${failed_projects[@]}"; do
+        echo "  $failed_project" >&2
+    done
+
+    exit "$first_failure_status"
+fi

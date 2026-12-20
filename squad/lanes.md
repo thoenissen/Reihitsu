@@ -4,14 +4,14 @@ The lead claims a lane at the start. The diff's paths decide whether the claim h
 
 | Lane | Spec author | Skeptic | Test impl. | Implementer | Cleaner | Spec checker | Auditor | Validator |
 |---|---|---|---|---|---|---|---|---|
-| Docs / text only (proven) | ✓ writes the text | – | – | – | – | ✓ | – | only if a compiled file changed |
+| Docs / text only (proven) | ✓ writes the text | – | – | – | – | ✓ | – | unless the diff is build-free by [`roles/validator.md`](roles/validator.md#run) and touches no rule page under `documentation/rules/` ([*When you run*](roles/validator.md#when-you-run)) |
 | Wording | ✓ writes the texts | – | – | – | – | ✓ | – | ✓ |
 | Specs and tests for existing behavior | ✓ writes the spec, when the run adds one | ✓ spec against the code | ✓ | – | ✓ | ✓ | – | ✓ |
 | Bug fix | only for a clarification | ✓ premise check | ✓ reproduction | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Behavior change / new rule | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Tooling | – | – | ✓ when the tool has tests | ✓ | ✓ unless no C# or build file changed | ✓ | ✓ | ✓ |
 
-Order: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator. In the tooling lane the cleaner is skipped when the diff changes no C# file and no file the build reads — a project, solution, `.props`, `.targets`, or `.editorconfig` file — such as a diff of only Bash and Markdown: there is nothing to format or build. In every lane, the issue manager runs once before the PR is published, when [`lead.md`](lead.md), *Follow-ups*, gives it candidates.
+Order: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator. In the tooling lane the cleaner is skipped when the diff changes no C# file and no file the build reads — a project, solution, `.props`, `.targets`, or `.editorconfig` file — such as a diff of only Bash and Markdown: there is nothing to format or build. The validator runs the default test set, except in its build-free case, which [`roles/validator.md`](roles/validator.md#run) states, where it runs the architecture tests and the tests that read the documents the diff touches instead; the implementer and the test implementer run focused tests only, so the validator's run is the run's one full run. In every lane, the issue manager runs once before the PR is published, when [`lead.md`](lead.md), *Follow-ups*, gives it candidates.
 
 The lane check sorts every changed path into a category — change doc, text, wording, test, production, or tooling — by the table in [`scripts/README.md`](../scripts/README.md#the-lane-check), the one statement of which path belongs where and of the rules that turn the categories into a lane. A change doc is one the diff adds or deletes; an edit of an existing change doc is a record correction and counts as text, so it fits the docs lane, while a change doc a run writes is new and needs the behavior-change lane. In short:
 

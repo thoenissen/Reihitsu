@@ -45,9 +45,11 @@ internal sealed class TimingLogFixture : IDisposable
 
     /// <summary>
     /// The stand-in <c>dotnet</c>: it reports a .NET 11 SDK, and for every other command appends its arguments as one
-    /// line to the file <c>FAKE_DOTNET_ARGUMENTS</c> names when that variable is set, optionally sleeps, prints the text of
-    /// <c>FAKE_DOTNET_OUTPUT</c> followed by a line feed unless <c>FAKE_DOTNET_UNTERMINATED</c> is set, and exits with
-    /// <c>FAKE_DOTNET_EXIT</c>
+    /// line to the file <c>FAKE_DOTNET_ARGUMENTS</c> names when that variable is set, and appends the name of the
+    /// <c>.csproj</c> argument, without its extension, to the file <c>FAKE_DOTNET_CALLS</c> names; when that project is
+    /// listed as <c>name=code</c> in <c>FAKE_DOTNET_FAILING_PROJECTS</c>, it prints a failing test summary and exits with
+    /// that code; otherwise it optionally sleeps, prints the text of <c>FAKE_DOTNET_OUTPUT</c> followed by a line feed
+    /// unless <c>FAKE_DOTNET_UNTERMINATED</c> is set, and exits with <c>FAKE_DOTNET_EXIT</c>
     /// </summary>
     private const string FakeDotnetScript = "#!/usr/bin/env bash\n"
                                             + "case \"${1:-}\" in\n"
@@ -55,6 +57,17 @@ internal sealed class TimingLogFixture : IDisposable
                                             + "    --version) echo \"11.0.100\"; exit 0 ;;\n"
                                             + "esac\n"
                                             + "if [[ -n \"${FAKE_DOTNET_ARGUMENTS:-}\" ]]; then printf '%s\\037' \"$@\" >> \"$FAKE_DOTNET_ARGUMENTS\"; printf '\\n' >> \"$FAKE_DOTNET_ARGUMENTS\"; fi\n"
+                                            + "fake_project=\"\"\n"
+                                            + "for fake_argument in \"$@\"; do\n"
+                                            + "    case \"$fake_argument\" in *.csproj) fake_project=\"$(basename \"$fake_argument\" .csproj)\" ;; esac\n"
+                                            + "done\n"
+                                            + "if [[ -n \"${FAKE_DOTNET_CALLS:-}\" && -n \"$fake_project\" ]]; then printf '%s\\n' \"$fake_project\" >> \"$FAKE_DOTNET_CALLS\"; fi\n"
+                                            + "for fake_failing in ${FAKE_DOTNET_FAILING_PROJECTS:-}; do\n"
+                                            + "    if [[ -n \"$fake_project\" && \"${fake_failing%%=*}\" == \"$fake_project\" ]]; then\n"
+                                            + "        printf 'Failed!  - Failed:     1, Passed:     4, Skipped:     0, Total:     5, Duration: 1 s - %s.dll (net11.0)\\n' \"$fake_project\"\n"
+                                            + "        exit \"${fake_failing#*=}\"\n"
+                                            + "    fi\n"
+                                            + "done\n"
                                             + "if [[ -n \"${FAKE_DOTNET_SLEEP:-}\" ]]; then sleep \"$FAKE_DOTNET_SLEEP\"; fi\n"
                                             + "if [[ -n \"${FAKE_DOTNET_OUTPUT:-}\" ]]; then printf '%s' \"$FAKE_DOTNET_OUTPUT\"; fi\n"
                                             + "if [[ -n \"${FAKE_DOTNET_OUTPUT:-}\" && -z \"${FAKE_DOTNET_UNTERMINATED:-}\" ]]; then printf '\\n'; fi\n"
@@ -108,7 +121,9 @@ internal sealed class TimingLogFixture : IDisposable
                           ["FAKE_DOTNET_EXIT"] = null,
                           ["FAKE_DOTNET_UNTERMINATED"] = null,
                           ["FAKE_DOTNET_SLEEP"] = null,
-                          ["FAKE_DOTNET_ARGUMENTS"] = null
+                          ["FAKE_DOTNET_ARGUMENTS"] = null,
+                          ["FAKE_DOTNET_CALLS"] = null,
+                          ["FAKE_DOTNET_FAILING_PROJECTS"] = null
                       };
     }
 
@@ -178,6 +193,18 @@ internal sealed class TimingLogFixture : IDisposable
     }
 
     /// <summary>
+    /// Reads the test projects the stand-in <c>dotnet</c> ran, in run order
+    /// </summary>
+    /// <param name="path">The file <see cref="RecordTestProjectRuns"/> returned</param>
+    /// <returns>The project names; empty when no project ran</returns>
+    internal static string[] ReadTestProjectRuns(string path)
+    {
+        return File.Exists(path)
+                   ? File.ReadAllLines(path)
+                   : [];
+    }
+
+    /// <summary>
     /// Points the timing log at a file in <see cref="LogDirectory"/>
     /// </summary>
     /// <returns>The full path of the timing log</returns>
@@ -226,6 +253,30 @@ internal sealed class TimingLogFixture : IDisposable
     {
         Environment["FAKE_DOTNET_OUTPUT"] = output;
         Environment["FAKE_DOTNET_EXIT"] = exitCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Makes the stand-in <c>dotnet</c> fail the given test projects: each prints a failing test summary naming its
+    /// assembly and exits with its code, while every other project prints and exits as <see cref="SetDotnetResult"/> says
+    /// </summary>
+    /// <param name="failingProjects">Test project names without <c>.csproj</c>, each with the exit code of its run</param>
+    internal void FailProjects(params (string Project, int ExitCode)[] failingProjects)
+    {
+        Environment["FAKE_DOTNET_FAILING_PROJECTS"] = string.Join(" ", failingProjects.Select(entry => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{entry.Project}={entry.ExitCode}")));
+    }
+
+    /// <summary>
+    /// Makes the stand-in <c>dotnet</c> record the test project of every run, one name per line, in a file outside the
+    /// working, home, and log directories
+    /// </summary>
+    /// <returns>The full path of the file</returns>
+    internal string RecordTestProjectRuns()
+    {
+        var path = System.IO.Path.Combine(_root.Path, "dotnet-calls.txt");
+
+        Environment["FAKE_DOTNET_CALLS"] = path;
+
+        return path;
     }
 
     /// <summary>
