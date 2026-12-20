@@ -222,6 +222,119 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the third specification example: a gap between a range's <c>..</c> and a neighbouring dot — another range's
+    /// <c>..</c> or a real literal written without its integer part — keeps the author's spacing, while the range's gap on the
+    /// other side is removed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-040")]
+    public void SpecExampleGapNextToADotIsKept()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] a)
+                                 {
+                                     var p = a[.. ..];
+                                     var q = a[1 .. ..2];
+                                     var r = a[.. .. 2];
+                                     var t = a[1 .. .5];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] a)
+                                    {
+                                        var p = a[.. ..];
+                                        var q = a[1.. ..2];
+                                        var r = a[.. ..2];
+                                        var t = a[1.. .5];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the cells of the dot boundary on both sides of a range's <c>..</c>: the token in front of it ends with a dot (an
+    /// outer range's <c>..</c> in front of an inner range's <c>..</c>), the token behind it starts with a dot (an inner range's
+    /// <c>..</c>, or a real literal without its integer part and with each suffix), and a run of spaces or a tab in such a gap
+    /// collapses to one space. The range's gap on the other side is removed in every cell
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="formatted">The statement as formatted</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-040")]
+    [DataRow("        var a = arr[.. ..];", "        var a = arr[.. ..];", DisplayName = "Range without operands behind a range without operands")]
+    [DataRow("        var b = arr[i .. ..2];", "        var b = arr[i.. ..2];", DisplayName = "Inner range behind the left operand's range")]
+    [DataRow("        var c = arr[.. .. i];", "        var c = arr[.. ..i];", DisplayName = "Outer range in front of an inner range with a right operand")]
+    [DataRow("        var d = arr[i .. ..];", "        var d = arr[i.. ..];", DisplayName = "Inner range without operands")]
+    [DataRow("        var e = arr[i ..   ..2];", "        var e = arr[i.. ..2];", DisplayName = "Run of spaces between two ranges collapses")]
+    [DataRow("        var f = arr[i .. .5];", "        var f = arr[i.. .5];", DisplayName = "Real literal without integer part")]
+    [DataRow("        var g = arr[i .. .5f];", "        var g = arr[i.. .5f];", DisplayName = "Float literal without integer part")]
+    [DataRow("        var h = arr[i .. .5m];", "        var h = arr[i.. .5m];", DisplayName = "Decimal literal without integer part")]
+    [DataRow("        var k = arr[i .. .5e1];", "        var k = arr[i.. .5e1];", DisplayName = "Literal with exponent without integer part")]
+    [DataRow("        var l = arr[..\t.5];", "        var l = arr[.. .5];", DisplayName = "Tab in front of a literal collapses")]
+    [DataRow("        var m = arr[^1 .. .5];", "        var m = arr[^1.. .5];", DisplayName = "Index left operand in front of a literal")]
+    public void GapBetweenARangeAndADotKeepsItsSpacing(string statement, string formatted)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(formatted));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the dot boundary: a neighbour that holds a dot but does not touch the range's <c>..</c> with it —
+    /// a real literal with its integer part on either side, a member access in front, a member access behind — loses the gap
+    /// </summary>
+    /// <param name="statement">The statement as written</param>
+    /// <param name="tight">The statement without the whitespace around the range operator</param>
+    [TestMethod]
+    [Requirement("FMT-SPACE-040")]
+    [DataRow("        var a = arr[i .. 0.5];", "        var a = arr[i..0.5];", DisplayName = "Real literal with integer part behind")]
+    [DataRow("        var b = arr[5.0 .. i];", "        var b = arr[5.0..i];", DisplayName = "Real literal with integer part in front")]
+    [DataRow("        var c = arr[rs.Length .. i];", "        var c = arr[rs.Length..i];", DisplayName = "Member access in front")]
+    [DataRow("        var d = arr[i .. rs.Length];", "        var d = arr[i..rs.Length];", DisplayName = "Member access behind")]
+    public void DotInsideANeighbourDoesNotKeepTheGap(string statement, string tight)
+    {
+        AssertRuleResult(WrapInMethod(statement), WrapInMethod(tight));
+    }
+
+    /// <summary>
+    /// Verifies that a comment between a range's <c>..</c> and a literal that starts with a dot keeps its place, and the gaps on
+    /// both sides of the comment stay as written
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-040")]
+    [Requirement("FMT-SPACE-013")]
+    public void CommentBetweenARangeAndADotKeepsItsPlace()
+    {
+        AssertRuleResult(WrapInMethod("        var a = arr[i .. /* c */ .5];"),
+                         WrapInMethod("        var a = arr[i.. /* c */ .5];"));
+    }
+
+    /// <summary>
+    /// Verifies a line break between a range's <c>..</c> and a literal that starts with a dot: a plain line break that the
+    /// line-break phase joins keeps the separator the join wrote, so the two dots are not glued, and a line break that holds a
+    /// directive is kept
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-040")]
+    [Requirement("FMT-SPACE-002")]
+    public void LineBreakBetweenARangeAndADotDoesNotGlueTheDots()
+    {
+        // Arrange
+        const string input = "        var a = arr[i ..\n            .5];\n        var b = arr[i ..\n#if DEBUG\n#endif\n            .5];";
+        const string expected = "        var a = arr[i.. .5];\n        var b = arr[i..\n#if DEBUG\n#endif\n                    .5];";
+
+        // Act & Assert
+        AssertRuleResult(WrapInMethod(input), WrapInMethod(expected));
+    }
+
+    /// <summary>
     /// Wraps statements in a method of a class with the parameters and the helper the statements use
     /// </summary>
     /// <param name="statements">The statements, indented by eight spaces</param>
