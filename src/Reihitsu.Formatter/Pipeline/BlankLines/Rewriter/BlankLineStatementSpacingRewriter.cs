@@ -49,24 +49,25 @@ internal sealed class BlankLineStatementSpacingRewriter : CSharpSyntaxRewriter
     /// Ensures the blank line the statement-spacing rules require before a statement
     /// </summary>
     /// <param name="statement">The current statement</param>
-    /// <param name="previousKind">The kind of the preceding statement</param>
+    /// <param name="previousStatement">The preceding statement</param>
     /// <param name="previousLastTokenKind">The kind of the last token of the preceding statement</param>
     /// <param name="isTerminalDirectSwitchSectionBreak">Whether the current statement is the terminal <see langword="break"/> directly inside its switch section</param>
     /// <returns>The statement with a blank line inserted before it, or the original if none is required or one already exists</returns>
     /// <remarks>
-    /// Which statements need a blank line is <see cref="BlankLineSpacingPolicy"/>'s, which the line-break phase reads as well
+    /// Which statements need a blank line, and which of them count as local declarations (SHARED-BLANK-009), is
+    /// <see cref="BlankLineSpacingPolicy"/>'s decision; RH5021 and RH5029 read it as well, and so does the line-break phase
     /// to split an empty statement from a neighbour that a blank line separates (FMT-BREAK-006). The closing-brace rule
     /// mirrors RH5030, which carries no directive exemption, unlike the statement-kind rules, so its insertion is
     /// repositioned past a leading directive rather than skipped
     /// </remarks>
-    private StatementSyntax ApplyStatementSpacing(StatementSyntax statement, SyntaxKind previousKind, SyntaxKind previousLastTokenKind, bool isTerminalDirectSwitchSectionBreak)
+    private StatementSyntax ApplyStatementSpacing(StatementSyntax statement, StatementSyntax previousStatement, SyntaxKind previousLastTokenKind, bool isTerminalDirectSwitchSectionBreak)
     {
         if (BlankLineSpacingPolicy.RequiresBlankLineBehindClosingBrace(previousLastTokenKind, isTerminalDirectSwitchSectionBreak))
         {
             return _editor.EnsureBlankLineAfterClosingBrace(statement);
         }
 
-        return BlankLineSpacingPolicy.RequiresBlankLineForStatementKind(statement, previousKind, isTerminalDirectSwitchSectionBreak)
+        return BlankLineSpacingPolicy.RequiresBlankLineForStatementKind(statement, previousStatement, isTerminalDirectSwitchSectionBreak)
                    ? _editor.EnsureBlankLineBeforeStatement(statement)
                    : statement;
     }
@@ -96,7 +97,7 @@ internal sealed class BlankLineStatementSpacingRewriter : CSharpSyntaxRewriter
             var currentStatement = newStatements[statementIndex];
             var previousStatement = newStatements[statementIndex - 1];
             var updatedStatement = ApplyStatementSpacing(currentStatement,
-                                                         previousStatement.Kind(),
+                                                         previousStatement,
                                                          previousStatement.GetLastToken().Kind(),
                                                          BlankLineSpacingPolicy.IsTerminalDirectSwitchSectionBreak(currentStatement));
 

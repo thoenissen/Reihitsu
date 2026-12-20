@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
 
@@ -84,8 +85,9 @@ public class RH5021LocalDeclarationsShouldBeFollowedByABlankLineAnalyzer : State
     /// <inheritdoc />
     protected override bool IsRelevant(ExpressionStatementSyntax statement)
     {
-        return GetPreviousStatement(statement) is LocalDeclarationStatementSyntax
-               && statement.Expression is AssignmentExpressionSyntax == false;
+        return BlankLineSpacingPolicy.IsLocalDeclaration(statement) == false
+               && GetPreviousStatement(statement) is { } previousStatement
+               && BlankLineSpacingPolicy.RequiresBlankLineForStatementKind(statement, previousStatement, false);
     }
 
     #endregion // StatementShouldBePrecededByABlankLineAnalyzerBase
