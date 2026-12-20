@@ -132,7 +132,8 @@ public sealed class CostTestCategoryTests
 
     /// <summary>
     /// Verifies that the test assemblies this class treats as the cost projects are exactly the projects the cost
-    /// selection of <c>scripts/test.sh</c> runs, so the guards above inspect every project whose cost tests run anywhere
+    /// selection of <c>scripts/test.sh</c> runs, so the guards above inspect every project the cost selection runs. The guard
+    /// does not cover a project outside that selection, such as <c>Reihitsu.SelfHosting.Test</c>
     /// </summary>
     [TestMethod]
     public void CostAssembliesAreTheProjectsOfTheCostSelection()
