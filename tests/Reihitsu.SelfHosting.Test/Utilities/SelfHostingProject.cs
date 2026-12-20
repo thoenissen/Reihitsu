@@ -95,7 +95,7 @@ internal sealed class SelfHostingProject
     internal string Sdk { get; }
 
     /// <summary>
-    /// Absolute project reference paths
+    /// Absolute paths of the referenced projects whose output assemblies the compilation references
     /// </summary>
     internal ImmutableArray<string> ProjectReferencePaths { get; }
 
@@ -137,6 +137,7 @@ internal sealed class SelfHostingProject
         var outputKind = ParseOutputKind(GetPropertyValue(projectElement, namespaceName + "OutputType"));
         var sdk = projectElement.Attribute("Sdk")?.Value ?? string.Empty;
         var projectReferencePaths = projectElement.Descendants(namespaceName + "ProjectReference")
+                                                  .Where(projectReference => ReferencesOutputAssembly(projectReference, namespaceName))
                                                   .Select(projectReference => projectReference.Attribute("Include")?.Value)
                                                   .Where(projectReferencePath => string.IsNullOrWhiteSpace(projectReferencePath) == false)
                                                   .Select(projectReferencePath => GetNormalizedFullPath(projectDirectoryPath, projectReferencePath))
@@ -186,6 +187,21 @@ internal sealed class SelfHostingProject
         return projectElement.Descendants(propertyName)
                              .Select(property => property.Value?.Trim())
                              .FirstOrDefault(value => string.IsNullOrWhiteSpace(value) == false);
+    }
+
+    /// <summary>
+    /// Determines whether a project reference gives the referencing compilation the referenced project's output assembly;
+    /// a reference with <c>ReferenceOutputAssembly</c> set to <c>false</c> only orders the build
+    /// </summary>
+    /// <param name="projectReference">Project reference element</param>
+    /// <param name="namespaceName">XML namespace</param>
+    /// <returns><see langword="true"/> if the compilation references the output assembly; otherwise, <see langword="false"/></returns>
+    private static bool ReferencesOutputAssembly(XElement projectReference, XNamespace namespaceName)
+    {
+        var value = projectReference.Attribute("ReferenceOutputAssembly")?.Value
+                        ?? projectReference.Element(namespaceName + "ReferenceOutputAssembly")?.Value;
+
+        return string.Equals(value?.Trim(), "false", StringComparison.OrdinalIgnoreCase) == false;
     }
 
     /// <summary>

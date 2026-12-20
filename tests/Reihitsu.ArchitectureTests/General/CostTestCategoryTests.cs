@@ -180,16 +180,46 @@ public sealed class CostTestCategoryTests
     /// <returns>The test methods, each reflected from the test class it runs in</returns>
     private static MethodInfo[] TestMethods(string assemblyName)
     {
-        var methods = Assembly.Load(assemblyName)
-                              .GetTypes()
-                              .Where(type => type.IsClass && type.IsAbstract == false && type.GetCustomAttribute<TestClassAttribute>(inherit: true) != null)
-                              .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
-                              .Where(method => method.GetCustomAttribute<TestMethodAttribute>(inherit: true) != null)
-                              .ToArray();
+        var methods = LoadTestAssembly(assemblyName).GetTypes()
+                                                    .Where(type => type.IsClass && type.IsAbstract == false && type.GetCustomAttribute<TestClassAttribute>(inherit: true) != null)
+                                                    .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                                                    .Where(method => method.GetCustomAttribute<TestMethodAttribute>(inherit: true) != null)
+                                                    .ToArray();
 
         Assert.IsNotEmpty(methods, $"No test methods found in {assemblyName}.");
 
         return methods;
+    }
+
+    /// <summary>
+    /// Loads a test assembly: by name when this project references it, and otherwise from the build output of its own
+    /// project, in the configuration and target framework this assembly was built in. A test project this project does not
+    /// reference, such as <c>Reihitsu.Playground.Test</c>, is only ordered before it in the build: the self-hosting scan cannot
+    /// model a compile reference to a project that references the Playground
+    /// </summary>
+    /// <param name="assemblyName">Test assembly, named as its project under <c>tests/</c></param>
+    /// <returns>The loaded assembly</returns>
+    private static Assembly LoadTestAssembly(string assemblyName)
+    {
+        try
+        {
+            return Assembly.Load(assemblyName);
+        }
+        catch (FileNotFoundException)
+        {
+            // Not referenced by this project: loaded from its own build output below
+        }
+
+        var ownAssembly = typeof(CostTestCategoryTests).Assembly;
+        var outputDirectory = Path.GetDirectoryName(ownAssembly.Location);
+        var testsDirectory = Path.Combine(RepositoryRoot.Find(), "tests");
+        var ownProjectDirectory = Path.Combine(testsDirectory, ownAssembly.GetName().Name);
+        var relativeOutputDirectory = Path.GetRelativePath(ownProjectDirectory, outputDirectory);
+        var assemblyPath = Path.Combine(testsDirectory, assemblyName, relativeOutputDirectory, assemblyName + ".dll");
+
+        Assert.IsTrue(File.Exists(assemblyPath), $"The test assembly '{assemblyPath}' is not built; build the solution first.");
+
+        return Assembly.LoadFrom(assemblyPath);
     }
 
     /// <summary>
