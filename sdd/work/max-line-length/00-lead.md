@@ -58,7 +58,7 @@ From 02-skeptic (to extend thoenissen/Reihitsu#2228):
 
 From 06-test-implementer (to extend thoenissen/Reihitsu#2228): code fixes also call `OrganizeUsingDirectivesInDocumentAsync` (context with default 150) and `FormatDocumentationElementInDocumentAsync`; SHARED-FIX-014 does not name them. No output change today; once wrapping lands, these must honor the maintainer's "no new line breaks through a code fix" too.
 
-All candidates above are marked `issue` (extend #2228).
+All candidates above are marked `issue` (extend thoenissen/Reihitsu#2228), per `sdd/policy.md`, *Follow-up filter*: the README/FMT-PIPE-040 text and package documentation are documentation work of the wrap engine; `PipelineTraceCommand` (Reihitsu.Tooling) and the root `reihitsu.json` / `binaries/` rebuild are tooling and build, which the filter does not filter; the two other code-fix entry points carry the maintainer's own rule (batch 4: no new line breaks through a code fix), so the maintainer asked for it.
 
 ## Worklist / next step
 
@@ -87,5 +87,6 @@ All candidates above are marked `issue` (extend #2228).
 - Spec checker 14 consistent (`26ec9aa4`).
 - Batch 5 answered A (no change needed).
 - Audit 2 (repair only, `5ef3da84`, handover 15) on head `5336323a`: passes, no findings. Audited SHA: `5336323a44fe020bd3c39c0e74b9ba0f6ac7f8de`.
-- Next: validator.
+- Validator 16 pass (`8cc7ef55`) on `f4034719`.
+- Next: issue manager (extend #2228), note, delete sdd/work, trigger, PR.
 - Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
