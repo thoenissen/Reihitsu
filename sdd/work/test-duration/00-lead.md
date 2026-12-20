@@ -38,6 +38,7 @@ _None yet._
 | 5 | After tests | Details the test implementer chose where decisions 2–3 left them open (see Log) | Accepted as chosen | They follow decisions 2–3 and keep focused runs unchanged apart from the exclusion | Test infrastructure, scripts, and CI only | 0b269c1 |
 | 4 | After profile | Profile candidate "`Reihitsu.Cli.Test` not profiled" | Dropped: it reports no find, only an unmeasured area | Not a follow-up candidate | — | — |
 | 6 | After implementer | A focused `--project analyzer`/`formatter` run no longer reaches a cost test; should the role files (`squad/roles/implementer.md` step 7, `validator.md`) say so | No change: `scripts/README.md` states it, and the cost tests run in CI on every pull request like the self-hosting scans, which the role files already treat as outside a local run | One statement of the default run stays in `scripts/README.md` | Process text only | — |
+| 7 | Audit 1 | Classification of audit finding #1 (cost category guarded only in Analyzer and Formatter test assemblies, excluded from all projects) — the auditor marked it a new mechanism | PR-introduced: the run introduced the category and its guard, so the guard's reach is the run's; repaired in the run (round 1) together with #2 | A follow-up for a gap the run creates would ship the gap | Test infrastructure only | — |
 
 ## Follow-up candidates
 
@@ -59,13 +60,15 @@ _None yet._
 - [x] Spec checker (05, 0ffde7f): consistent
 - [x] Merge origin/main (6ad0a9e) at c52ba2a: conflicts in `TimingLogFixture.cs` (test implementer, 06) and `scripts/test.sh` (implementer, 07), both sides kept; tooling 443 passed
 - [x] Cleaner after merge (08): clean; Release build green
-- [ ] Auditor (full)
+- [x] Auditor (full, 09, audited 0018863 against main 6ad0a9e): findings #1 medium, #2 low
+- [ ] Repair round 1: test implementer (10) for #1 and #2, then cleaner, spec checker, auditor on the repair
+- PR review notes to carry: the cost tests no longer run under SonarCloud's coverage instrumentation (auditor hint)
 - [ ] Validator
 - [ ] Publish
 
 ## Next step
 
-Full auditor (09).
+Repair round 1 — test implementer (10).
 
 ## Log
 
