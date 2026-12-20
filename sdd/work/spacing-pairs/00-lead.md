@@ -61,4 +61,5 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Process: main's squad changes merged — prompts carry `SQUAD_ROLE=<role> REIHITSU_TIMING_LOG=/home/user/Reihitsu/sdd/work/spacing-pairs/timing.log`; follow-up filter; ask every output question no example decides.
 - Spec author amendment done (03-spec-author.md, 0358a99): 038 widened; Q3 now 13 rows. Internal choices accepted (keep 038 title; pointer row in prose only; RH6021 named as left out).
 - Spec author 04 (6aa120e): answers carried in, change doc Accepted; 035 and 039 retitled, `__arglist` under 034 (parsed as invocation) — internal choices accepted.
-- Next: test implementer (05).
+- Test implementer 05 (2a36e4e): tests written; 76 formatter cases + RH3202 case fail on spacing only; architecture 311/311.
+- Next: implementer (06).
