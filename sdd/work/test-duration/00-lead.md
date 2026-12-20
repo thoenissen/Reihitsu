@@ -39,6 +39,7 @@ _None yet._
 | 4 | After profile | Profile candidate "`Reihitsu.Cli.Test` not profiled" | Dropped: it reports no find, only an unmeasured area | Not a follow-up candidate | — | — |
 | 6 | After implementer | A focused `--project analyzer`/`formatter` run no longer reaches a cost test; should the role files (`squad/roles/implementer.md` step 7, `validator.md`) say so | No change: `scripts/README.md` states it, and the cost tests run in CI on every pull request like the self-hosting scans, which the role files already treat as outside a local run | One statement of the default run stays in `scripts/README.md` | Process text only | — |
 | 7 | Audit 1 | Classification of audit finding #1 (cost category guarded only in Analyzer and Formatter test assemblies, excluded from all projects) — the auditor marked it a new mechanism | PR-introduced: the run introduced the category and its guard, so the guard's reach is the run's; repaired in the run (round 1) together with #2 | A follow-up for a gap the run creates would ship the gap | Test infrastructure only | — |
+| 8 | Audit 2 | Auditor hints after a passing repair audit | The over-broad XML summary of `CostAssembliesAreTheProjectsOfTheCostSelection` goes to the cleaner as a comment fix, proven text-only; the `scripts/README.md` hint (guard described as two-project only) is not taken — the text is incomplete, not false, and the README states which projects the category is run in; the Playground build added to an unbuilt `--project architecture` run is accepted | A comment that claims more than the code does misleads (FC-031); the README carries no false statement | Comment and test infrastructure only | — |
 
 ## Follow-up candidates
 
@@ -48,6 +49,7 @@ _None yet._
 | Every `dotnet test` run prints the `VSTEST_ARTIFACTS_DIRECTORY … outdated Microsoft.NET.Test.Sdk` warning | 01-implementer-profile.md | issue — tooling, not filtered |
 | `Reihitsu.Cli.Test` not profiled | 01-implementer-profile.md | dropped (decision 4) |
 | `RewriteBindingUtilitiesTests` (Core.Test) and `FixtureRunner` build their own reference set from `TRUSTED_PLATFORM_ASSEMBLIES`, a copy of `HostMetadataReferences` | 03-implementer.md | register — cleanup (a private copy of a shared helper) |
+| The `test.sh` project-selection branches are parsed by the same regex in three architecture-test places, and project paths extracted in two | 13-auditor.md | register — cleanup (duplicate) |
 
 ## Worklist
 
@@ -63,13 +65,14 @@ _None yet._
 - [x] Auditor (full, 09, audited 0018863 against main 6ad0a9e): findings #1 medium, #2 low
 - [x] Repair round 1: test implementer (10, 93ed8c5): guard covers every default-run project, trigger check rewritten; ArchitectureTests now references Playground.Test. Then cleaner, spec checker, auditor on the repair
 - [x] Cleaner (11): clean; spec checker (12): consistent
+- [x] Auditor on the repair (13): pass; audited SHA 2ef1305892034ae8f48b19018dd01921b9642f93 (main 6ad0a9e)
 - PR review notes to carry: the cost tests no longer run under SonarCloud's coverage instrumentation (auditor hint)
 - [ ] Validator
 - [ ] Publish
 
 ## Next step
 
-Repair round 1 — auditor on the repair (13).
+Cleaner comment fix (14), text-only proof against audited 2ef1305, then validator (15).
 
 ## Log
 
