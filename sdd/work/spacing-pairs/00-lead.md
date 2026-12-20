@@ -69,5 +69,7 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Implementer 06 (a478484 code, 01a5c9d handover): test disputed — decisions 5–7.
 - Spec author 07 (551cd02): 040 amended; `[....5]` was a non-compiling output (CS8635), a safety rail repaired in scope by decision 7.
 - Test implementer 08 (9f3037f), implementer 09 (b75a30c code, 9b97895 handover): all run tests pass.
-- Next: cleaner (10), then spec checker (11).
+- Cleaner 10 (fbcf9fe): nothing to change, 0 warnings. Spec checker 11 (5bfdd21): consistent, no findings.
+- Merged origin/main 681eb32 (tooling only, no overlap); build green.
+- Next: full auditor (12), then validator (13).
 - Old next (done): fresh spec author (07) amends 040 for decision 7; fresh test implementer (08) fixes the two tests (5, 6) and adds a `[.. ..5]` test; implementer (09) continued/fresh for 040.
