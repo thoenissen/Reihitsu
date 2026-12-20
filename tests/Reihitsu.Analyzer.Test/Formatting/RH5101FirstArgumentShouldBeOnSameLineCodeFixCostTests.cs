@@ -32,6 +32,7 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class RH5101FirstArgumentShouldBeOnSameLineCodeFixCostTests
 {
     #region Constants

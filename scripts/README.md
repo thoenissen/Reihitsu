@@ -31,6 +31,7 @@ scripts/build.sh
 scripts/test.sh --project analyzer --filter "FullyQualifiedName~RH3204"
 scripts/test.sh --project selfhosting
 scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH2111"
+scripts/test.sh --project cost
 scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/LineBreakDetection.cs
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
@@ -162,9 +163,15 @@ Exit codes are `0` when the measurement ran, whatever its pass rate — it is a 
 
 ## The default test run
 
-`scripts/test.sh` without `--project`, or with `--project all`, is the default run: it runs every test project of the solution except `Reihitsu.SelfHosting.Test`, the self-hosting scans. The `all)` branch of `test.sh` defines the set, and `TestScriptProjectSelectionTests` in `Reihitsu.ArchitectureTests` keeps it equal to the solution's test projects minus the scans. This section is the one statement of what the default run covers; every other document that names the run links here instead of listing its projects.
+`scripts/test.sh` without `--project`, or with `--project all`, is the default run: it runs every test project of the solution except `Reihitsu.SelfHosting.Test`, the self-hosting scans, and in those projects every test except the tests of the `Cost` test category, the [cost tests](#the-cost-tests). The `all)` branch of `test.sh` defines the set of projects, and `TestScriptProjectSelectionTests` in `Reihitsu.ArchitectureTests` keeps it equal to the solution's test projects minus the scans. This section is the one statement of what the default run covers; every other document that names the run links here instead of listing its projects.
 
 `Reihitsu.SelfHosting.Test` runs the repository's own analyzers and formatter over the repository's own source: one test row per analyzer, and one row per source file for formatter idempotency, for formatter stability, and for the stability of the formatted output under each formatter phase run alone. It is a second safety net rather than a requirement check, and it takes long enough that the default run leaves it out. CI runs it on every pull request in its own workflow (`.github/workflows/SelfHosting.yml`), apart from the SonarCloud run, and `scripts/test.sh --project selfhosting` runs it locally, narrowed with `--filter` to one analyzer or one file when needed. A violation fails the row of the analyzer or the file that found it and names the file, the line, and the rule.
+
+### The cost tests
+
+The **cost tests** are the tests of the `Cost` test category (`[TestCategory("Cost")]`): the cost and scaling tests of `Reihitsu.Analyzer.Test` and `Reihitsu.Formatter.Test` that run serially (`[DoNotParallelize]`), because each compares the time or memory an input of a base size takes with an input several times as long and needs an otherwise idle machine for that ratio. They check how a cost grows, not a requirement's output, and MSTest runs every serial test alone after all the parallel ones, so they took about a quarter of a whole `Reihitsu.Analyzer.Test` run and about half of a `Reihitsu.Formatter.Test` run. `CostTestCategoryTests` in `Reihitsu.ArchitectureTests` keeps the category equal to the serial tests of the two projects. The precheck cost tests of the formatter run in parallel and stay in the default run.
+
+`test.sh` passes `--filter "TestCategory!=Cost"` to every project of the default run and to `--project analyzer` and `--project formatter`, and `--project cost` runs `Reihitsu.Analyzer.Test` and then `Reihitsu.Formatter.Test` with `--filter "TestCategory=Cost"`. A caller's `--filter <expression>` narrows either selection: `test.sh` passes `(<expression>)&TestCategory!=Cost`, or `(<expression>)&TestCategory=Cost` under `cost`. The other named selections pass a caller's filter unchanged. A focused run of a cost test therefore goes through `--project cost --filter <expression>`; under `--project analyzer` or `--project formatter` the same filter selects none. CI runs the cost tests on every pull request in their own workflow (`.github/workflows/CostTests.yml`), and the SonarCloud workflow's test loop leaves them out with the same filter.
 
 ### The line-count rows
 
@@ -180,7 +187,7 @@ scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH21
 
 `test.sh` runs every test host under a hang timeout of **10 minutes**: when no test in a host starts or finishes for that long, the host is ended and its project fails with `The active Test Run was aborted`, naming the test that was running. A test that blocks forever therefore fails the run about 10 minutes after the last test in its host started or finished — its own start when the host runs tests one at a time, or a later test's when it runs them in parallel — whatever the blocked code checks; a test's own `[Timeout]` with cooperative cancellation stops only code that observes its token. No dump is written. The limit is the VSTest blame collector's (`--blame-hang-timeout 10min --blame-hang-dump-type none`), so it bounds a hang, not the length of a run, and it sits far above the longest single test, the self-hosting rows included.
 
-CI applies the same limit: the build workflow runs `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
+CI applies the same limit: the build, self-hosting, and cost workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
 
 ## Test-host memory
 

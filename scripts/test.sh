@@ -3,7 +3,7 @@
 #
 #   scripts/test.sh [options] [<extra dotnet test arguments>...]
 #
-#   --project <analyzer|formatter|core|cli|architecture|tooling|playground|selfhosting|all>   default: all
+#   --project <analyzer|formatter|core|cli|architecture|tooling|playground|selfhosting|cost|all>   default: all
 #   --filter <expression>                                              focused run
 #   --configuration <Release|Debug>                                    default: Release
 #   --no-build                                                         reuse the previous build of that configuration
@@ -11,6 +11,11 @@
 #
 # "all" is the default run; the all) branch below defines its projects, and
 # scripts/README.md, "The default test run", states what it covers and why.
+#
+# The default run and the analyzer and formatter selections leave out the
+# tests of the "Cost" test category, the serial cost and scaling tests; "cost"
+# runs only that category, in the projects that hold it. A caller's --filter is
+# combined with either, so it narrows the selection instead of replacing it.
 #
 # Every test host runs under a hang timeout: when no test starts or finishes
 # for that long, the host is ended and the run fails, whatever the hung code
@@ -26,6 +31,7 @@
 #   scripts/test.sh
 #   scripts/test.sh --project analyzer --filter "FullyQualifiedName~RH3204"
 #   scripts/test.sh --project selfhosting
+#   scripts/test.sh --project cost
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -45,7 +51,7 @@ while [[ "$#" -gt 0 ]]; do
     case "$1" in
         --project)
             if [[ "$#" -lt 2 ]]; then
-                echo "test.sh: --project expects a value (analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, or all)." >&2
+                echo "test.sh: --project expects a value (analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, cost, or all)." >&2
                 exit 2
             fi
 
@@ -83,15 +89,31 @@ done
 
 declare -a projects
 
+# The test category filter of the selection: empty, or the condition every
+# project of the selection runs under.
+category_filter=""
+cost_exclusion="TestCategory!=Cost"
+
 case "$project" in
-    analyzer) projects=("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj") ;;
-    formatter) projects=("tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj") ;;
+    analyzer)
+        projects=("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj")
+        category_filter="$cost_exclusion"
+        ;;
+    formatter)
+        projects=("tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj")
+        category_filter="$cost_exclusion"
+        ;;
     core) projects=("tests/Reihitsu.Core.Test/Reihitsu.Core.Test.csproj") ;;
     cli) projects=("tests/Reihitsu.Cli.Test/Reihitsu.Cli.Test.csproj") ;;
     architecture) projects=("tests/Reihitsu.ArchitectureTests/Reihitsu.ArchitectureTests.csproj") ;;
     tooling) projects=("tests/Reihitsu.Tooling.Test/Reihitsu.Tooling.Test.csproj") ;;
     playground) projects=("tests/Reihitsu.Playground.Test/Reihitsu.Playground.Test.csproj") ;;
     selfhosting) projects=("tests/Reihitsu.SelfHosting.Test/Reihitsu.SelfHosting.Test.csproj") ;;
+    cost)
+        projects=("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj"
+                  "tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj")
+        category_filter="TestCategory=Cost"
+        ;;
     all)
         projects=("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj"
                   "tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj"
@@ -100,9 +122,10 @@ case "$project" in
                   "tests/Reihitsu.ArchitectureTests/Reihitsu.ArchitectureTests.csproj"
                   "tests/Reihitsu.Tooling.Test/Reihitsu.Tooling.Test.csproj"
                   "tests/Reihitsu.Playground.Test/Reihitsu.Playground.Test.csproj")
+        category_filter="$cost_exclusion"
         ;;
     *)
-        echo "test.sh: unknown --project value '$project' (use analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, or all)." >&2
+        echo "test.sh: unknown --project value '$project' (use analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, cost, or all)." >&2
         exit 2
         ;;
 esac
@@ -141,12 +164,22 @@ repository_root="$(reihitsu_repo_root)"
 # file behind.
 hang_arguments=(--blame-hang-timeout 10min --blame-hang-dump-type none)
 
+# The scope records the caller's filter only: a run that the category filter
+# alone narrows is still the full run of its selection.
 if [[ -n "$filter" ]]; then
-    filter_arguments=(--filter "$filter")
     scope="focused"
 else
-    filter_arguments=()
     scope="full"
+fi
+
+if [[ -n "$filter" && -n "$category_filter" ]]; then
+    filter_arguments=(--filter "($filter)&$category_filter")
+elif [[ -n "$filter" ]]; then
+    filter_arguments=(--filter "$filter")
+elif [[ -n "$category_filter" ]]; then
+    filter_arguments=(--filter "$category_filter")
+else
+    filter_arguments=()
 fi
 
 for test_project in "${projects[@]}"; do
