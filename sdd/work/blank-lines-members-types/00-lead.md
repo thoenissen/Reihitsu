@@ -66,6 +66,8 @@ class D;
 
 - 2026-12-11 (1.9.0 question round, before this run): question 1, answer A with the field exception — as summarized above. Applies to both issues.
 
+- 2026-12-20 batch 1: S6 → **A** (the whole-node fixes RH5205, RH3208, RH3202/RH3203, RH3004 with an expression-bodied lambda write the switch-section blank line as the formatter does). Q1, Q2, Q3, Q5, Q6, S1–S5 still open (a reply "b" was asked back).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
