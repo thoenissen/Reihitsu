@@ -55,6 +55,6 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Last step finished: spec author (#1550 change doc written; #1559 shape question)
 - Last step finished: spec author 02 (#1559 full draft: FMT-SPACE-042, RH6003-005, change doc `label-colon-spacing.md`)
 - Open for the batch before the test implementer: comment in the label-colon gap (`G:/* c */M(x);`, `default:/* c */;`) — not covered by an answer's reason (space before or after the comment), ask.
-- Skeptic 03: proceed on both. Batch 2 asked: comment in the label-colon gap (A space after the comment, recommended / B space before). Answer: pending.
+- Skeptic 03: proceed on both. Batch 2 asked: comment in the label-colon gap (A space after the comment, recommended / B space before). Answer (summarized): a space on both sides of the comment — a new rule, asked back for confirmation with concrete inputs. Confirmation: pending.
 - Extra stale tests for the test implementer: `03-skeptic.md` (#1550).
 - Next step: wait for batch 2; then spec author status follow-up (accept both change docs, record batch-2 answer), then test implementer
