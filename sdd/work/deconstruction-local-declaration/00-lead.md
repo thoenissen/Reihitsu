@@ -61,4 +61,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Cleaner `08-cleaner.md`: clean (5ac6dd5).
 - Spec author `09-spec-author.md`: change doc Accepted (98077ee).
 - Spec checker `10-spec-checker.md`: findings (f83d7d4). Repair round 1 of 3.
-- Next: fresh spec author for the two findings; then spec checker again.
+- Spec author `11-spec-author.md`: both findings repaired (8956899).
+- Next: spec checker (fresh); then section 6 (merge main, build, audit).
