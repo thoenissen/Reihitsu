@@ -71,11 +71,13 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyFormatterTests :
     }
 
     /// <summary>
-    /// Verifies that a continuation-line closing attribute bracket remains analyzer-clean with LF and CRLF line endings
+    /// Verifies that a continuation-line closing attribute bracket, which RH6014 does not report, is joined by the formatter
+    /// with the line break behind the opening bracket, and the result stays analyzer-clean with LF and CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyContinuationLineClosingAttributeBracketStaysAnalyzerClean()
+    [Requirement("FMT-BREAK-068")]
+    public async Task VerifyContinuationLineClosingAttributeBracketIsJoinedAndStaysAnalyzerClean()
     {
         const string testData = """
                                 [
@@ -83,8 +85,12 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyFormatterTests :
                                     ]
                                 internal class TestClass;
                                 """;
+        const string fixedData = """
+                                 [System.Obsolete]
+                                 internal class TestClass;
+                                 """;
 
-        await VerifyFormatter(testData);
+        await VerifyFormatter(testData, fixedData);
     }
 
     #endregion // Tests

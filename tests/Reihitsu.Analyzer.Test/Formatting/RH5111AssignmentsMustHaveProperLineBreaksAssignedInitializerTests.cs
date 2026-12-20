@@ -479,6 +479,53 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignedInitializerTests :
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies under LF and CRLF that the fix, which formats the whole property, keeps an attributed accessor list on the
+    /// property's line when the object creation it joins to the equals sign is laid out over several lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5111-004")]
+    [Requirement("FMT-BREAK-024")]
+    public async Task VerifyFixKeepsAnAttributedAccessorListOnThePropertyLineBehindAMultiLineObjectCreation(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5111:X P { [A] get; set; } =
+                                        new X { A = 1 };|}
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                class X
+                                {
+                                    public int A { get; set; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     X P { [A] get; set; } = new X
+                                                             {
+                                                                 A = 1
+                                                             };
+                                 }
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+                                 class X
+                                 {
+                                     public int A { get; set; }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -50,7 +50,7 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineCodeFixProvider : Re
             return joinedDocument;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(joinedDocument, joinedParameterList, ConstructPartsCodeFixUtilities.GetParameterParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(joinedDocument, joinedParameterList, ConstructPartsCodeFixUtilities.GetParameterParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>

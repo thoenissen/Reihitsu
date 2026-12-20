@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -40,23 +39,28 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                           declaration,
-                                                                          static (separatedDocument, separatedDeclaration, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedDeclaration, GetParts, token),
+                                                                          static (separatedDocument, separatedDeclaration, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedDeclaration, GetParts, keepsLinesAboveParts: true, token),
                                                                           cancellationToken);
     }
 
     /// <summary>
-    /// Gets the parts of the declaration, the members of its body (RH5404-003, SHARED-FIX-013)
+    /// Gets the parts of the declaration (RH5404-003, SHARED-FIX-013): the members of its body — of an enum, its enum
+    /// members — and its header, the code in front of its opening brace
     /// </summary>
     /// <param name="declaration">The construct</param>
     /// <returns>The spans of the parts</returns>
     private static IEnumerable<TextSpan> GetParts(SyntaxNode declaration)
     {
-        return declaration switch
-               {
-                   TypeDeclarationSyntax typeDeclaration => typeDeclaration.Members.Select(static member => member.Span),
-                   EnumDeclarationSyntax enumDeclaration => enumDeclaration.Members.Select(static member => member.Span),
-                   _ => []
-               };
+        var typeDeclaration = (BaseTypeDeclarationSyntax)declaration;
+        var members = typeDeclaration switch
+                      {
+                          TypeDeclarationSyntax { Members: var typeMembers } => typeMembers.Select(static member => member.Span),
+                          EnumDeclarationSyntax { Members: var enumMembers } => enumMembers.Select(static member => member.Span),
+                          _ => []
+                      };
+
+        return ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, default, typeDeclaration.OpenBraceToken)
+                                             .Concat(members);
     }
 
     #endregion // Methods
@@ -94,7 +98,7 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
                 // the code the fix formats (RH5404-004).
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } declaration
                     && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(declaration) == false
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(declaration)) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, declaration, GetParts, keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(declaration) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5404Title,

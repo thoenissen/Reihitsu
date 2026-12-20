@@ -7,7 +7,7 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// Full-pipeline tests for a bracketed argument list that holds an index and whose element is judged as the line-break phase
 /// leaves it (FMT-BREAK-014): a line break the phase joins inside an element does not count, a line break it keeps or writes
-/// counts, except the one written behind a lambda's attribute list, and the list gets its final layout in the first pass
+/// counts, and the list gets its final layout in the first pass
 /// </summary>
 [TestClass]
 public class IndexListElementJudgedAsThePhaseLeavesItTests : FormatterTestsBase
@@ -55,11 +55,12 @@ public class IndexListElementJudgedAsThePhaseLeavesItTests : FormatterTestsBase
     /// <summary>
     /// Verifies the example of FMT-BREAK-014 that judges an element as the phase leaves it: a member access and a cast the phase
     /// joins leave their lists on one line, a kept binary operator wrap, a chain link the chain layout writes onto its own line,
-    /// and a nested conditional laid out one branch per line keep their lists wrapped, and the line break written behind a
-    /// lambda's attribute list does not count
+    /// and a nested conditional laid out one branch per line keep their lists wrapped, and a lambda's attribute list stays on the
+    /// lambda's line, so that list is joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void SpecExampleElementIsJudgedAsThePhaseLeavesIt()
     {
         // Arrange
@@ -119,8 +120,7 @@ public class IndexListElementJudgedAsThePhaseLeavesItTests : FormatterTestsBase
                                                           ? 2
                                                           : 3,
                                                   2];
-                                        var v = this[[A]
-                                                     (int x) => x, 1];
+                                        var v = this[[A] (int x) => x, 1];
 
                                         return x + z + w + u + t + v;
                                     }
@@ -516,12 +516,13 @@ public class IndexListElementJudgedAsThePhaseLeavesItTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break the author wrote behind a lambda's attribute list and the phase keeps counts, so the index list
-    /// stays wrapped
+    /// Verifies that a line break the author wrote behind a lambda's attribute list is removed and does not count, so the index
+    /// list is joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
-    public void WrittenLineBreakBehindALambdaAttributeListKeepsTheIndexListWrapped()
+    [Requirement("FMT-BREAK-027")]
+    public void WrittenLineBreakBehindALambdaAttributeListLeavesTheIndexListJoined()
     {
         // Arrange
         const string input = """
@@ -553,9 +554,7 @@ public class IndexListElementJudgedAsThePhaseLeavesItTests : FormatterTestsBase
 
                                     int M()
                                     {
-                                        var j = this[[A]
-                                                     (int x) => x,
-                                                     1];
+                                        var j = this[[A] (int x) => x, 1];
 
                                         return j;
                                     }
@@ -567,12 +566,13 @@ public class IndexListElementJudgedAsThePhaseLeavesItTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the line break the phase writes behind a lambda's attribute list does not count in an element written over
-    /// several lines whose other line break the phase joins, so the index list is joined
+    /// Verifies that an attributed lambda written over several lines, whose line break the phase joins, is an element on one
+    /// line, so the index list is joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
-    public void LineBreakWrittenBehindALambdaAttributeListOfAJoinedElementLeavesTheIndexListJoined()
+    [Requirement("FMT-BREAK-027")]
+    public void AttributedLambdaOfAJoinedElementLeavesTheIndexListJoined()
     {
         // Arrange
         const string input = """
@@ -604,8 +604,7 @@ public class IndexListElementJudgedAsThePhaseLeavesItTests : FormatterTestsBase
 
                                     int M()
                                     {
-                                        var k = this[[A]
-                                                     (int x) => x, 1];
+                                        var k = this[[A] (int x) => x, 1];
 
                                         return k;
                                     }

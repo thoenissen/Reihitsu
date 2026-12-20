@@ -14,6 +14,11 @@ REIHITSU_DOTNET_CHANNEL="${REIHITSU_DOTNET_CHANNEL:-11.0}"
 REIHITSU_DOTNET_MAJOR="${REIHITSU_DOTNET_MAJOR:-11}"
 REIHITSU_DOTNET_ROOT="${REIHITSU_DOTNET_ROOT:-$HOME/.dotnet}"
 
+# The Roslyn compiler comes from the Microsoft.Net.Compilers.Toolset package (Directory.Build.props), which targets
+# .NET 10 and would run on an installed .NET 10 runtime. The analyzers need the .NET 11 runtime, so every script rolls
+# forward to the latest installed runtime. The workflows that call dotnet directly set the same variable.
+export DOTNET_ROLL_FORWARD="${DOTNET_ROLL_FORWARD:-LatestMajor}"
+
 # Absolute path of the repository root, derived from this file's location.
 reihitsu_repo_root()
 {

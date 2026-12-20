@@ -284,7 +284,6 @@ public class EmptyTypeDeclarationSemicolonAnalysisUtilitiesTests
     /// </summary>
     /// <param name="source">The declaration with trivia between its closing brace and its semicolon</param>
     [TestMethod]
-    [Requirement("RH5110-005")]
     [Requirement("RH5404-004")]
     [DataRow("class C\n{\n    int _x;\n}\n// c\n;", DisplayName = "class, comment on a line of its own")]
     [DataRow("class C\n{\n    int _x;\n} // c\n;", DisplayName = "class, line comment behind the brace")]
@@ -313,7 +312,6 @@ public class EmptyTypeDeclarationSemicolonAnalysisUtilitiesTests
     /// </summary>
     /// <param name="source">The declaration</param>
     [TestMethod]
-    [Requirement("RH5110-005")]
     [Requirement("RH5404-004")]
     [DataRow("class C<T> where T : class\n// c\n;", DisplayName = "class without braces, comment on a line of its own")]
     [DataRow("class C<T> where T : class\n/* c */\n;", DisplayName = "class without braces, block comment on a line of its own")]

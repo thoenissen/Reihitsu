@@ -1050,6 +1050,42 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example for RH5305: the element 2 moves thirteen columns to the right, and the comment above
+    /// it moves with it; the blank line in front of the comment, between the comma and the element, is the formatter's
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-037")]
+    public async Task FixMovesACommentAboveAnElementWithTheElement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int[] M() => {|RH5305:[1,
+                                            // c
+                                        2]|};
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int[] M() => [
+                                                      1,
+
+                                                          // c
+                                                      2
+                                                  ];
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

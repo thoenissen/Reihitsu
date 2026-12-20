@@ -1,6 +1,4 @@
-﻿using System.Linq;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
@@ -46,7 +44,7 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the spec example: the method returns true for a combined declaration without a directive and for one with an
-    /// <c>#if</c> directive between its declarators; <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> returns that directive
+    /// <c>#if</c> directive between its declarators; <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> returns that directive
     /// for the second declaration and for the class, and null for the first
     /// </summary>
     [TestMethod]
@@ -85,7 +83,7 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     /// <summary>
     /// Verifies the spec example: in a build that does not define <c>DEBUG</c>, the method returns true for the declaration whose
     /// leading trivia holds only a region directive, and false for the declaration whose leading trivia holds disabled text;
-    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> returns null for both declarations and for the class
+    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> returns null for both declarations and for the class
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-031")]
@@ -249,7 +247,7 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     /// <summary>
     /// Verifies the spec example: the method returns false for the documented declaration, and true for the declaration with an
     /// ordinary comment in front of it, for the one with a comment between a modifier and the type, and for the one with a
-    /// comment in front of its first declarator's value; <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> returns the comment
+    /// comment in front of its first declarator's value; <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> returns the comment
     /// between the modifier and the type for that declaration and for the class
     /// </summary>
     [TestMethod]

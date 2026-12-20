@@ -1973,6 +1973,32 @@ public class RH4106PrivateFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH410
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which changes only the text of the field's name, keeps the member and the closing brace of the
+    /// type behind the field on its line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheMemberAndTheClosingBraceBehindTheRenamedField(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int {|RH4106:Value|}; private int _b; }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _value; private int _b; }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -72,7 +72,8 @@ internal sealed partial class PrecheckPhase
     }
 
     /// <summary>
-    /// Gets the reason the precheck gives for a joined gap (FMT-UNSUP-017)
+    /// Gets the reason the precheck gives for a joined gap (FMT-UNSUP-017). The gaps inside a <c>ref</c> or <c>scoped</c> type
+    /// have none: they are refused as the inside of a declaration's type (FMT-UNSUP-024)
     /// </summary>
     /// <param name="gap">The gap</param>
     /// <returns>The reason, or <see langword="null"/> for a gap FMT-UNSUP-017 does not refuse</returns>
@@ -108,6 +109,10 @@ internal sealed partial class PrecheckPhase
                    JoinedGap.ArrayRankSpecifier => ArrayRankSpecifierCommentReason,
                    JoinedGap.DeclarationTypeName => DeclarationTypeNameCommentReason,
                    JoinedGap.DeclarationHeadKeyword => DeclarationHeadKeywordCommentReason,
+                   JoinedGap.TypeDeclarationKeyword => TypeDeclarationKeywordCommentReason,
+                   JoinedGap.NamespaceKeyword => NamespaceKeywordCommentReason,
+                   JoinedGap.UsingDeclarationKeyword => UsingDeclarationKeywordCommentReason,
+                   JoinedGap.PatternDesignation => PatternDesignationCommentReason,
                    JoinedGap.IndexerParameterList => IndexerParameterListCommentReason,
                    JoinedGap.ParameterListOpenParen => ParameterListOpenParenCommentReason,
                    _ => null

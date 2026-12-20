@@ -33,7 +33,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
     /// <returns>The updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, ConstructPartsCodeFixUtilities.GetParameterParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, parameterList, ConstructPartsCodeFixUtilities.GetParameterParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     #endregion // Methods

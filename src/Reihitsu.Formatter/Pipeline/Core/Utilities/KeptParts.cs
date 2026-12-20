@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -19,9 +18,14 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// behind its last token belongs to the gap around the part and stays the phases'. A line break that the line-break phase
 /// removes inside a part by a join is kept removed from then on, and the joined gap is the phases' as well. The structural
 /// transforms and the switch-case braces do not change a part, and the blank lines between two parts with no token of the
-/// target between them stay as the blank-line phase receives them. The indentation phase moves the later lines of each part
+/// target between them stay as the blank-line phase receives them. Where the caller asks for it, the lines above a part
+/// stay with the part as well (FMT-PIPE-037): every line of the leading trivia of the part's first token in front of the
+/// part's first line that holds text is put back as it was kept, while the blank lines in front of the first of them stay
+/// the phases', and so do the blank lines between them where no phase changed how many lines hold text. The indentation
+/// phase moves the later lines of each part and the lines above it
 /// (<see cref="Reihitsu.Formatter.Pipeline.Indentation.Utilities.KeptPartLayout"/>) and records here a part whose lines
-/// cannot keep their code, which the entry point then lays out as if it were no part.
+/// cannot keep their code, which the entry point then lays out as if it were no part, and a part whose lines above cannot
+/// stay with it, whose lines above the entry point then leaves to the phases.
 /// The instance belongs to one run of the pipeline and records what the phases did to the parts, so it is the one mutable
 /// fact the formatting context carries
 /// </summary>
@@ -53,6 +57,16 @@ internal sealed class KeptParts
     /// </summary>
     private readonly HashSet<int> _failedParts = [];
 
+    /// <summary>
+    /// The indexes of the parts whose lines above cannot stay with them
+    /// </summary>
+    private readonly HashSet<int> _failedLinesAbove = [];
+
+    /// <summary>
+    /// Whether every line break inside a part stays in its gap, so that no gap of a part is joined (FMT-PIPE-038)
+    /// </summary>
+    private readonly bool _keepsLineBreaks;
+
     #endregion // Fields
 
     #region Constructor
@@ -61,9 +75,11 @@ internal sealed class KeptParts
     /// Constructor
     /// </summary>
     /// <param name="parts">The parts, in the order of their positions in the target</param>
-    private KeptParts(KeptPart[] parts)
+    /// <param name="keepsLineBreaks">Whether every line break inside a part stays in its gap (FMT-PIPE-038)</param>
+    private KeptParts(KeptPart[] parts, bool keepsLineBreaks)
     {
         _parts = parts;
+        _keepsLineBreaks = keepsLineBreaks;
     }
 
     #endregion // Constructor
@@ -76,6 +92,12 @@ internal sealed class KeptParts
     /// </summary>
     public IReadOnlyCollection<int> FailedParts => _failedParts;
 
+    /// <summary>
+    /// The indexes of the parts whose lines above cannot stay with them: a part one of whose moving lines above it would
+    /// start left of the line on which the target starts (FMT-PIPE-037)
+    /// </summary>
+    public IReadOnlyCollection<int> FailedLinesAbove => _failedLinesAbove;
+
     #endregion // Properties
 
     #region Methods
@@ -84,17 +106,23 @@ internal sealed class KeptParts
     /// Marks the parts of a target, which still stands in its document. Each part is the run of the target's tokens whose
     /// spans lie inside one of the given spans; a span that holds no token is no part. For every token of a part, the column
     /// it has in the document and whether it starts its line there are recorded, which the indentation phase reads to move
-    /// the part's later lines. The tokens and the outermost nodes of the parts are found and marked in single walks of the
-    /// target, so the cost grows with the size of the target, not with the product of its size and the number of parts
+    /// the part's later lines. A part whose span is one of the spans whose lines above stay with the part keeps them where
+    /// <see cref="SyntaxIndentationUtilities.LinesAboveStayWithPart"/> holds for its first token; otherwise the phases lay those lines out. The tokens and the outermost
+    /// nodes of the parts are found and marked in single walks of the target, so the cost grows with the size of the target,
+    /// not with the product of its size and the number of parts
     /// </summary>
     /// <param name="target">The target, as it stands in its document</param>
     /// <param name="partSpans">The spans of the parts, none of which overlaps another</param>
+    /// <param name="linesAboveSpans">The spans of the parts whose lines above stay with them (FMT-PIPE-037)</param>
+    /// <param name="keepsLineBreaks">Whether every line break inside a part stays in its gap (FMT-PIPE-038)</param>
     /// <param name="keptParts">The parts</param>
     /// <returns>The target with its parts marked, as a node without a parent</returns>
-    public static SyntaxNode Mark(SyntaxNode target, IReadOnlyList<TextSpan> partSpans, out KeptParts keptParts)
+    public static SyntaxNode Mark(SyntaxNode target, IReadOnlyList<TextSpan> partSpans, IReadOnlyCollection<TextSpan> linesAboveSpans, bool keepsLineBreaks, out KeptParts keptParts)
     {
         var spans = partSpans.OrderBy(static span => span.Start).ToArray();
         var spanTokens = GetTokensBySpan(target, spans);
+        var text = target.SyntaxTree.GetText();
+        var targetFirstToken = target.GetFirstToken();
 
         var parts = new List<KeptPart>();
         var partBounds = new List<TextSpan>();
@@ -108,7 +136,9 @@ internal sealed class KeptParts
             }
 
             var partIndex = parts.Count;
-            var part = new KeptPart(partTokens.Count, spans[index]);
+            var keepsLinesAbove = linesAboveSpans.Contains(spans[index])
+                                  && SyntaxIndentationUtilities.LinesAboveStayWithPart(partTokens[0], targetFirstToken, text);
+            var part = new KeptPart(partTokens.Count, spans[index], keepsLinesAbove);
 
             for (var tokenIndex = 0; tokenIndex < partTokens.Count; tokenIndex++)
             {
@@ -123,7 +153,7 @@ internal sealed class KeptParts
 
         var nodes = GetOutermostNodes(target, partBounds);
 
-        keptParts = new KeptParts([.. parts]);
+        keptParts = new KeptParts([.. parts], keepsLineBreaks);
 
         var markedTarget = TokenRewriter.RewriteTokensAndNodes(target,
                                                                token => tokens.TryGetValue(token, out var data)
@@ -150,6 +180,30 @@ internal sealed class KeptParts
     }
 
     /// <summary>
+    /// Determines whether a token is a token of a part that keeps its code, which no rewriter that changes tokens removes or
+    /// replaces (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> if the token is a token of a part</returns>
+    public static bool IsKeptToken(SyntaxToken token)
+    {
+        return token.HasAnnotations(TokenAnnotationKind);
+    }
+
+    /// <summary>
+    /// Determines whether a node lies inside a part that keeps its code: it is an outermost node of a part, or one of its
+    /// ancestors is. A rewriter that changes tokens and visits the owner of such a node, which is no node of a part, as where
+    /// a part is a run of the target's own tokens, reads it to leave the node alone (FMT-PIPE-035)
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <returns><see langword="true"/> if the node lies inside a part</returns>
+    public static bool IsInKeptNode(SyntaxNode node)
+    {
+        return node != null
+               && node.AncestorsAndSelf().Any(IsKeptNode);
+    }
+
+    /// <summary>
     /// Removes the marks of the parts from a formatted root
     /// </summary>
     /// <param name="root">The formatted root</param>
@@ -168,8 +222,95 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Records the code of every part as the given root holds it: the trivia between its tokens. It is what every later
-    /// put-back restores
+    /// Records a range of a trivia list as plain values, the kind and the text of each trivia, so that the kept code holds no
+    /// trivia of the root (FMT-PIPE-024)
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <param name="start">The index of the first trivia</param>
+    /// <param name="end">The index behind the last trivia</param>
+    /// <returns>The kind and the text of each trivia</returns>
+    public static (SyntaxKind Kind, string Text)[] ToValues(SyntaxTriviaList triviaList, int start, int end)
+    {
+        var values = new (SyntaxKind Kind, string Text)[end - start];
+
+        for (var index = start; index < end; index++)
+        {
+            values[index - start] = (triviaList[index].Kind(), triviaList[index].ToFullString());
+        }
+
+        return values;
+    }
+
+    /// <summary>
+    /// Determines whether a range of a trivia list holds the kept trivia
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <param name="start">The index of the first trivia</param>
+    /// <param name="end">The index behind the last trivia</param>
+    /// <param name="values">The kind and the text of each kept trivia</param>
+    /// <returns><see langword="true"/> if the range holds the same trivia</returns>
+    public static bool Matches(SyntaxTriviaList triviaList, int start, int end, (SyntaxKind Kind, string Text)[] values)
+    {
+        if (end - start != values.Length)
+        {
+            return false;
+        }
+
+        for (var index = 0; index < values.Length; index++)
+        {
+            if (triviaList[start + index].IsKind(values[index].Kind) == false
+                || triviaList[start + index].ToFullString() != values[index].Text)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Creates the kept trivia from the kind and the text of each trivia. A trivia that has a structure, a directive or a
+    /// documentation comment, is parsed from its text
+    /// </summary>
+    /// <param name="values">The kind and the text of each kept trivia</param>
+    /// <returns>The trivia</returns>
+    public static SyntaxTriviaList FromValues((SyntaxKind Kind, string Text)[] values)
+    {
+        var triviaList = new List<SyntaxTrivia>(values.Length);
+
+        foreach (var (kind, text) in values)
+        {
+            switch (kind)
+            {
+                case SyntaxKind.WhitespaceTrivia:
+                    triviaList.Add(SyntaxFactory.Whitespace(text));
+                    break;
+
+                case SyntaxKind.EndOfLineTrivia:
+                    triviaList.Add(SyntaxFactory.EndOfLine(text));
+                    break;
+
+                case SyntaxKind.SingleLineCommentTrivia:
+                case SyntaxKind.MultiLineCommentTrivia:
+                    triviaList.Add(SyntaxFactory.Comment(text));
+                    break;
+
+                case SyntaxKind.DisabledTextTrivia:
+                    triviaList.Add(SyntaxFactory.DisabledText(text));
+                    break;
+
+                default:
+                    triviaList.AddRange(SyntaxFactory.ParseLeadingTrivia(text));
+                    break;
+            }
+        }
+
+        return SyntaxFactory.TriviaList(triviaList);
+    }
+
+    /// <summary>
+    /// Records the code of every part as the given root holds it: the trivia between its tokens, and the lines above a part
+    /// that keeps them. It is what every later put-back restores
     /// </summary>
     /// <param name="root">The root that holds the parts</param>
     public void Snapshot(SyntaxNode root)
@@ -185,8 +326,15 @@ internal sealed class KeptParts
 
             for (var tokenIndex = 0; tokenIndex < tokens[partIndex].Length; tokenIndex++)
             {
-                _parts[partIndex].LeadingTrivia[tokenIndex] = ToValues(tokens[partIndex][tokenIndex].LeadingTrivia);
-                _parts[partIndex].TrailingTrivia[tokenIndex] = ToValues(tokens[partIndex][tokenIndex].TrailingTrivia);
+                var token = tokens[partIndex][tokenIndex];
+
+                _parts[partIndex].LeadingTrivia[tokenIndex] = ToValues(token.LeadingTrivia, 0, token.LeadingTrivia.Count);
+                _parts[partIndex].TrailingTrivia[tokenIndex] = ToValues(token.TrailingTrivia, 0, token.TrailingTrivia.Count);
+            }
+
+            if (_parts[partIndex].KeepsLinesAbove)
+            {
+                _parts[partIndex].LinesAbove = KeptLinesAbove.Record(tokens[partIndex][0].LeadingTrivia);
             }
         }
     }
@@ -203,7 +351,8 @@ internal sealed class KeptParts
     /// <summary>
     /// Puts the code of every part back as it was kept, after a phase that changes no token of a part: the trivia between two
     /// tokens of a part as it was kept, except in a gap a join removed a line break from, which, like the trivia in front of
-    /// the part's first token and behind its last token, keeps what the phase wrote
+    /// the part's first token and behind its last token, keeps what the phase wrote — apart from the lines above a part that
+    /// keeps them, which are put back as kept (<see cref="KeptLinesAbove.TryRestore"/>)
     /// </summary>
     /// <param name="root">The root a phase returned</param>
     /// <returns>The root with the parts put back</returns>
@@ -238,13 +387,20 @@ internal sealed class KeptParts
     /// put back as written, whatever the rewriter wrote on the other side of the removed line break. A part in which the
     /// rewriter moved a line break across two or more tokens on one line and across a single token on neither side, such
     /// as the chain layout's move in front of <c>?.</c> (FMT-BREAK-019), is recorded as a part that cannot keep its code.
-    /// Every other gap of the part is put back, so a line break the rewriter wrote into a part is not written
+    /// Every other gap of the part is put back, so a line break the rewriter wrote into a part is not written. Where every
+    /// line break inside a part stays (FMT-PIPE-038), no gap is joined and no part is recorded for a move: every gap is put
+    /// back as written
     /// </summary>
     /// <param name="before">The root the rewriter received</param>
     /// <param name="after">The root the rewriter returned</param>
     /// <returns>The root with the parts kept</returns>
     public SyntaxNode KeepAfterLineBreakRewriter(SyntaxNode before, SyntaxNode after)
     {
+        if (_keepsLineBreaks)
+        {
+            return Restore(after);
+        }
+
         var tokensBefore = GetTokens(before);
         var tokensAfter = GetTokens(after);
 
@@ -393,6 +549,25 @@ internal sealed class KeptParts
     }
 
     /// <summary>
+    /// Determines whether the lines above a part stay with it (FMT-PIPE-037)
+    /// </summary>
+    /// <param name="partIndex">The index of the part</param>
+    /// <returns><see langword="true"/> if the lines above the part stay with it</returns>
+    public bool KeepsLinesAbove(int partIndex)
+    {
+        return _parts[partIndex].KeepsLinesAbove;
+    }
+
+    /// <summary>
+    /// Records that the lines above a part cannot stay with it
+    /// </summary>
+    /// <param name="partIndex">The index of the part</param>
+    public void MarkLinesAboveFailed(int partIndex)
+    {
+        _failedLinesAbove.Add(partIndex);
+    }
+
+    /// <summary>
     /// Gets the tokens of a target that lie inside each of the given spans, in one walk of the target: the spans and the
     /// tokens are both in text order and the spans do not overlap
     /// </summary>
@@ -508,82 +683,6 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Records a trivia list as plain values, the kind and the text of each trivia, so that the kept code holds no trivia of
-    /// the root (FMT-PIPE-024)
-    /// </summary>
-    /// <param name="triviaList">The trivia list</param>
-    /// <returns>The kind and the text of each trivia</returns>
-    private static (SyntaxKind Kind, string Text)[] ToValues(SyntaxTriviaList triviaList)
-    {
-        return [.. triviaList.Select(static trivia => (trivia.Kind(), trivia.ToFullString()))];
-    }
-
-    /// <summary>
-    /// Determines whether a trivia list holds the kept trivia
-    /// </summary>
-    /// <param name="triviaList">The trivia list</param>
-    /// <param name="values">The kind and the text of each kept trivia</param>
-    /// <returns><see langword="true"/> if the list holds the same trivia</returns>
-    private static bool Matches(SyntaxTriviaList triviaList, (SyntaxKind Kind, string Text)[] values)
-    {
-        if (triviaList.Count != values.Length)
-        {
-            return false;
-        }
-
-        for (var index = 0; index < values.Length; index++)
-        {
-            if (triviaList[index].IsKind(values[index].Kind) == false
-                || triviaList[index].ToFullString() != values[index].Text)
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /// <summary>
-    /// Creates the kept trivia from the kind and the text of each trivia. A trivia that has a structure, a directive or a
-    /// documentation comment, is parsed from its text
-    /// </summary>
-    /// <param name="values">The kind and the text of each kept trivia</param>
-    /// <returns>The trivia</returns>
-    private static SyntaxTriviaList FromValues((SyntaxKind Kind, string Text)[] values)
-    {
-        var triviaList = new List<SyntaxTrivia>(values.Length);
-
-        foreach (var (kind, text) in values)
-        {
-            switch (kind)
-            {
-                case SyntaxKind.WhitespaceTrivia:
-                    triviaList.Add(SyntaxFactory.Whitespace(text));
-                    break;
-
-                case SyntaxKind.EndOfLineTrivia:
-                    triviaList.Add(SyntaxFactory.EndOfLine(text));
-                    break;
-
-                case SyntaxKind.SingleLineCommentTrivia:
-                case SyntaxKind.MultiLineCommentTrivia:
-                    triviaList.Add(SyntaxFactory.Comment(text));
-                    break;
-
-                case SyntaxKind.DisabledTextTrivia:
-                    triviaList.Add(SyntaxFactory.DisabledText(text));
-                    break;
-
-                default:
-                    triviaList.AddRange(SyntaxFactory.ParseLeadingTrivia(text));
-                    break;
-            }
-        }
-
-        return SyntaxFactory.TriviaList(triviaList);
-    }
-
-    /// <summary>
     /// Parses the data of an annotation
     /// </summary>
     /// <param name="data">The data</param>
@@ -608,16 +707,20 @@ internal sealed class KeptParts
         for (var tokenIndex = 0; tokenIndex < partTokens.Length; tokenIndex++)
         {
             var token = partTokens[tokenIndex];
+            var leadingTrivia = token.LeadingTrivia;
             var keepsLeadingTrivia = tokenIndex > 0
                                      && part.Joined[tokenIndex - 1] == false
-                                     && Matches(token.LeadingTrivia, part.LeadingTrivia[tokenIndex]) == false;
+                                     && Matches(token.LeadingTrivia, 0, token.LeadingTrivia.Count, part.LeadingTrivia[tokenIndex]) == false;
+            var keepsLinesAbove = tokenIndex == 0
+                                  && part.LinesAbove != null
+                                  && KeptLinesAbove.TryRestore(token.LeadingTrivia, part.LinesAbove, out leadingTrivia);
             var keepsTrailingTrivia = tokenIndex < partTokens.Length - 1
                                       && part.Joined[tokenIndex] == false
-                                      && Matches(token.TrailingTrivia, part.TrailingTrivia[tokenIndex]) == false;
+                                      && Matches(token.TrailingTrivia, 0, token.TrailingTrivia.Count, part.TrailingTrivia[tokenIndex]) == false;
 
-            if (keepsLeadingTrivia || keepsTrailingTrivia)
+            if (keepsLeadingTrivia || keepsLinesAbove || keepsTrailingTrivia)
             {
-                replacements[token] = token.WithLeadingTrivia(keepsLeadingTrivia ? FromValues(part.LeadingTrivia[tokenIndex]) : token.LeadingTrivia)
+                replacements[token] = token.WithLeadingTrivia(keepsLeadingTrivia ? FromValues(part.LeadingTrivia[tokenIndex]) : leadingTrivia)
                                            .WithTrailingTrivia(keepsTrailingTrivia ? FromValues(part.TrailingTrivia[tokenIndex]) : token.TrailingTrivia);
             }
         }

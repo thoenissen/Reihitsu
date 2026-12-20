@@ -1330,6 +1330,62 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
         Assert.AreEqual(ConvertEndOfLine(resultData, endOfLine), actual);
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats the logical expression, so the designation behind a property
+    /// pattern joins the pattern, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-067")]
+    public async Task VerifyFixJoinsTheDesignationOfAPropertyPattern(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    bool M(object o, bool b)
+                                    {
+                                        return o is { }
+                                            r && b
+                                            {|RH5302:|||} b;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     bool M(object o, bool b)
+                                     {
+                                         return o is { } r && b
+                                                || b;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld while the diagnostic is still reported when the logical expression it formats holds a
+    /// comment or a conditional group with disabled text inside a <c>ref</c> type that is no declaration's type, which only code
+    /// the compiler rejects but parses holds: the formatter refuses that shape
+    /// </summary>
+    /// <param name="testData">The source text with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-024")]
+    [DataRow("class C\n{\n    bool M(bool b)\n    {\n        return typeof({|CS1073:ref|} // c\n                      int) == null {|RH5302:&&|}\n               b;\n    }\n}", DisplayName = "Comment behind the ref")]
+    [DataRow("class C\n{\n    bool M(bool b)\n    {\n        return typeof({|CS1073:ref|}\n#if X\n        bogus\n#endif\n                      int) == null {|RH5302:&&|}\n               b;\n    }\n}", DisplayName = "Conditional group with disabled text behind the ref")]
+    [DataRow("class C\n{\n    bool M(bool b)\n    {\n        return typeof({|CS1073:ref|} /* c */ int) == null {|RH5302:&&|}\n               b;\n    }\n}", DisplayName = "Block comment on one line behind the ref")]
+    public async Task VerifyTriviaInsideARefTypeInTheFormattedExpressionWithholdsFix(string testData)
+    {
+        await VerifyNoCodeFixIsOffered(testData);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

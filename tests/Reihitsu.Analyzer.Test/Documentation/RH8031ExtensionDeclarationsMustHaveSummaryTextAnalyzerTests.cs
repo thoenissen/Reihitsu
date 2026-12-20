@@ -123,10 +123,7 @@ public class RH8031ExtensionDeclarationsMustHaveSummaryTextAnalyzerTests : Analy
                               """;
 
         await Verify(source,
-                     test =>
-                     {
-                         test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
-                     });
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>

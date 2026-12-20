@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -20,28 +19,6 @@ namespace Reihitsu.ArchitectureTests.General;
 [TestClass]
 public sealed class SquadNoteReferenceTests
 {
-    #region Constants
-
-    /// <summary>
-    /// Version-control directory the scan never enters, next to the build output that
-    /// <see cref="BuildOutputDirectories"/> decides
-    /// </summary>
-    private const string VersionControlDirectory = ".git";
-
-    /// <summary>
-    /// Extensions of the text files the scan reads
-    /// </summary>
-    private static readonly string[] _scannedExtensions = [".md", ".cs", ".sh", ".yml", ".yaml", ".json", ".txt", ".props", ".targets", ".csproj"];
-
-    /// <summary>
-    /// Matches a reference to a Markdown file in a notes folder, by repository path or by relative path, and
-    /// captures the file name; a placeholder such as <c>&lt;slug&gt;</c> does not start with a name character
-    /// and is not matched
-    /// </summary>
-    private static readonly Regex _noteReferencePattern = new($@"(?<![A-Za-z0-9_.-]){TemporaryDocuments.NotesFolderName}/(?<name>[A-Za-z0-9][A-Za-z0-9._-]*\.md)");
-
-    #endregion // Constants
-
     #region Tests
 
     /// <summary>
@@ -218,6 +195,30 @@ public sealed class SquadNoteReferenceTests
         }
     }
 
+    /// <summary>
+    /// Verifies that the scan reports a note named in an entry of the squad's deferred register and in its README:
+    /// entries stay until they are promoted, so unlike a run handover they are permanent files a note must not be
+    /// named in
+    /// </summary>
+    [TestMethod]
+    public void ScanDetectsNoteReferenceInDeferredRegister()
+    {
+        // Arrange
+        using (var fixture = new FixtureDirectory())
+        {
+            fixture.WriteFile(DeferredRegister.Folder + "rare-shape.md", $"Sighted in `{TemporaryDocuments.NotesFolder}2026-01-01-run.md`.\n");
+            fixture.WriteFile(DeferredRegister.Readme, $"# Deferred register\n\nSee `{TemporaryDocuments.NotesFolder}2026-01-01-run.md`.\n");
+
+            // Act
+            var findings = ScanForNoteReferences(fixture.Path);
+
+            // Assert
+            Assert.HasCount(2, findings);
+            Assert.Contains(finding => finding.StartsWith($"{DeferredRegister.Folder}rare-shape.md:1:", StringComparison.Ordinal), findings);
+            Assert.Contains(finding => finding.StartsWith($"{DeferredRegister.Readme}:3:", StringComparison.Ordinal), findings);
+        }
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -230,66 +231,7 @@ public sealed class SquadNoteReferenceTests
     /// <returns>One <c>path:line: reference</c> entry per reference, with the path relative to <paramref name="root"/></returns>
     private static List<string> ScanForNoteReferences(string root)
     {
-        var findings = new List<string>();
-
-        foreach (var filePath in EnumerateScannedFiles(root))
-        {
-            var relativePath = Path.GetRelativePath(root, filePath).Replace('\\', '/');
-
-            if (relativePath.StartsWith(TemporaryDocuments.NotesFolder, StringComparison.Ordinal)
-                || TemporaryDocuments.IsTemporary(relativePath))
-            {
-                continue;
-            }
-
-            var lines = File.ReadAllLines(filePath);
-
-            for (var lineIndex = 0; lineIndex < lines.Length; lineIndex++)
-            {
-                foreach (Match match in _noteReferencePattern.Matches(lines[lineIndex]))
-                {
-                    if (TemporaryDocuments.IsTemporary(TemporaryDocuments.NotesFolder + match.Groups["name"].Value))
-                    {
-                        findings.Add($"{relativePath}:{lineIndex + 1}: {match.Value}");
-                    }
-                }
-            }
-        }
-
-        return findings;
-    }
-
-    /// <summary>
-    /// Enumerates the text files with a scanned extension below <paramref name="directory"/>, skipping version
-    /// control and build output
-    /// </summary>
-    /// <param name="directory">Directory to enumerate</param>
-    /// <returns>The full paths of the files to scan</returns>
-    private static IEnumerable<string> EnumerateScannedFiles(string directory)
-    {
-        foreach (var filePath in Directory.EnumerateFiles(directory))
-        {
-            if (_scannedExtensions.Contains(Path.GetExtension(filePath), StringComparer.OrdinalIgnoreCase))
-            {
-                yield return filePath;
-            }
-        }
-
-        foreach (var subdirectory in Directory.EnumerateDirectories(directory))
-        {
-            var directoryName = Path.GetFileName(subdirectory);
-
-            if (string.Equals(directoryName, VersionControlDirectory, StringComparison.OrdinalIgnoreCase)
-                || BuildOutputDirectories.IsBuildOutputDirectoryName(directoryName))
-            {
-                continue;
-            }
-
-            foreach (var filePath in EnumerateScannedFiles(subdirectory))
-            {
-                yield return filePath;
-            }
-        }
+        return SquadFolderReferences.Find(root, TemporaryDocuments.NotesFolderName, name => TemporaryDocuments.IsTemporary(TemporaryDocuments.NotesFolder + name));
     }
 
     #endregion // Methods

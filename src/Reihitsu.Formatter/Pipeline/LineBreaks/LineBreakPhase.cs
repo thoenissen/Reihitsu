@@ -57,7 +57,8 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new ChainLineBreakRewriter(context, cancellationToken),
                    new TernaryLineBreakRewriter(context, false, cancellationToken),
                    new SwitchCaseWhenLineBreakRewriter(context, cancellationToken),
-                   new ArrayInitializerBraceLineBreakRewriter(context, gapNormalizer, bracePlacer, cancellationToken)
+                   new ArrayInitializerBraceLineBreakRewriter(context, gapNormalizer, bracePlacer, cancellationToken),
+                   new AttributeTargetFormattingRewriter(context, accessorListLayout, cancellationToken)
                ];
     }
 

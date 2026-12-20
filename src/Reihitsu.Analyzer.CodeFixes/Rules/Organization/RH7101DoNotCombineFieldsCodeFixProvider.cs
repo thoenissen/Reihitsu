@@ -91,10 +91,12 @@ public class RH7101DoNotCombineFieldsCodeFixProvider : ReihitsuCodeFixProviderBa
     /// <summary>
     /// Gets the field declaration of a diagnostic when the fix is offered for it: only where the formatter splits the
     /// declaration, because the fix splits it only by formatting it, and elsewhere it would change nothing, and only where the
-    /// formatter does not refuse the type the fix formats the declaration in. The formatter alone decides both, so a
-    /// declaration it keeps whole — one with disabled text in front of it or a documentation comment — and a declaration in a
-    /// type that holds a shape the formatter refuses, such as a directive inside a combined field, are reported without a fix
-    /// (FMT-PIPE-031, RH7101-005, RH7101-006, RH7101-007, SHARED-FIX-010)
+    /// formatter does not refuse the declaration in the type the fix formats it in. The formatter alone decides both, so a
+    /// declaration it keeps whole — one with disabled text in front of it or a documentation comment — and a declaration that
+    /// holds a shape the formatter refuses, such as a directive inside a combined field, or that shares a line with a member
+    /// that holds one, or whose type holds one among its own tokens, are reported without a fix; a member on lines of its own
+    /// does not reach the formatter with the declaration and decides nothing (FMT-PIPE-031, FMT-PIPE-039, RH7101-005,
+    /// RH7101-006, RH7101-007, RH7101-008, SHARED-FIX-010)
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="diagnostic">Diagnostic</param>
@@ -110,7 +112,7 @@ public class RH7101DoNotCombineFieldsCodeFixProvider : ReihitsuCodeFixProviderBa
 
         return fieldDeclaration != null
                && ReihitsuFormatter.SplitsFieldDeclaration(fieldDeclaration)
-               && ReihitsuFormatter.FindUnsupportedSyntax(fieldDeclaration.Parent) == null;
+               && ReihitsuFormatter.FindUnsupportedSyntax(fieldDeclaration, fieldDeclaration.Parent) == null;
     }
 
     #endregion // Methods

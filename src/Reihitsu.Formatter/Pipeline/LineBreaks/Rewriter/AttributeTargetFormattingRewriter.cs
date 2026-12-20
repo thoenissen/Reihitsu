@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -16,7 +14,11 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
 /// Applies line-break rules for target-based attribute lists: places the lists of every owner, and shapes the lists of an
-/// accessor, whose shape follows the layout this phase gives its accessor list
+/// accessor, whose shape follows the layout this phase gives its accessor list. The phase runs it twice: the pass for every
+/// owner but an accessor runs among the rewriters that join line breaks in a declaration, and the accessor pass runs after
+/// all of them, lays out each auto-accessor list with an attribute on an accessor on the lines the phase gave its
+/// declaration (<see cref="AccessorListLayout.ApplyToAttributedAccessorList"/>), and then shapes and places the accessors'
+/// lists on that layout
 /// </summary>
 internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
 {
@@ -32,19 +34,38 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
     /// </summary>
     private readonly CancellationToken _cancellationToken;
 
+    /// <summary>
+    /// The accessor-list layout of the accessor pass, or <see langword="null"/> for the pass over every owner but an accessor
+    /// </summary>
+    private readonly AccessorListLayout _accessorListLayout;
+
     #endregion // Fields
 
     #region Constructor
 
     /// <summary>
-    /// Constructor
+    /// Constructor of the pass over every owner but an accessor
     /// </summary>
     /// <param name="context">The formatting context</param>
     /// <param name="cancellationToken">Cancellation token</param>
     public AttributeTargetFormattingRewriter(FormattingContext context,
                                              CancellationToken cancellationToken)
+        : this(context, null, cancellationToken)
+    {
+    }
+
+    /// <summary>
+    /// Constructor
+    /// </summary>
+    /// <param name="context">The formatting context</param>
+    /// <param name="accessorListLayout">The accessor-list layout for the accessor pass, or <see langword="null"/> for the pass over every owner but an accessor</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    public AttributeTargetFormattingRewriter(FormattingContext context,
+                                             AccessorListLayout accessorListLayout,
+                                             CancellationToken cancellationToken)
     {
         _context = context;
+        _accessorListLayout = accessorListLayout;
         _cancellationToken = cancellationToken;
     }
 
@@ -54,7 +75,7 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Determines whether an accessor or an accessor list belongs to a property, indexer, or event declaration that stands
-    /// on one line apart from its attribute lists
+    /// on one line apart from its attribute lists and from what follows its accessor list, such as an initializer
     /// </summary>
     /// <param name="node">The accessor or accessor list</param>
     /// <returns><see langword="true"/> when the node belongs to such a declaration; otherwise, <see langword="false"/></returns>
@@ -108,8 +129,8 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Shapes the attribute lists of an accessor by the layout of its accessor list. On the property's single line every
-    /// list has the merged-list shape; on lines of their own a list has it only when it has it on any owner
-    /// (<see cref="AttributeListShapeUtilities.UsesMergedListShape"/>, a <c>param:</c> or <c>typevar:</c> list). The lists
+    /// list has the merged-list shape, whatever its specifier; on lines of their own no accessor list has it
+    /// (<see cref="AttributeListShapeUtilities.UsesMergedListShape"/>), a <c>param:</c> or <c>typevar:</c> list included. The lists
     /// without that shape are split into one list per attribute, and the lists of one target with it are merged: the merge
     /// writes one space behind the merged list and behind a token it leaves touching a joined token, and every comma of
     /// the merged list without trivia, which leaves the space behind it to the horizontal-spacing phase. The structural
@@ -138,8 +159,8 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Formats the attribute lists attached to an owner node: shapes the lists of an accessor, and places the lists of every
-    /// owner
+    /// Formats the attribute lists attached to an owner node of this pass: in the accessor pass, shapes and places the lists
+    /// of an accessor; in the other pass, places the lists of every other owner
     /// </summary>
     /// <param name="owner">Owner node</param>
     /// <param name="keepAccessorListsSingleLine">Whether the owner's attribute lists must stay single-line</param>
@@ -147,7 +168,8 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
     private SyntaxNode FormatAttributeLists(SyntaxNode owner,
                                             bool keepAccessorListsSingleLine)
     {
-        if (AttributeTargetUtilities.GetAttributeLists(owner).Count == 0)
+        if ((owner is AccessorDeclarationSyntax) != (_accessorListLayout != null)
+            || AttributeTargetUtilities.GetAttributeLists(owner).Count == 0)
         {
             return owner;
         }
@@ -193,7 +215,9 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Applies the placement policy to a single attribute list, updating the owner in place
+    /// Applies the placement policy to a single attribute list, updating the owner in place. Only the gap behind the
+    /// list's closing bracket changes, so a comment, a directive, or disabled text between the brackets does not change
+    /// the placement; the line of the closing bracket decides it
     /// </summary>
     /// <param name="owner">Owner node, updated when the placement changes</param>
     /// <param name="attributeList">Attribute list to place</param>
@@ -201,8 +225,7 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> when the owner was changed; otherwise, <see langword="false"/></returns>
     private bool TryApplyPlacementToList(ref SyntaxNode owner, AttributeListSyntax attributeList, bool keepAccessorListsSingleLine)
     {
-        if (SyntaxNodeUtilities.InteriorContainsCommentOrDirective(attributeList)
-            || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
+        if (AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
         {
             return false;
         }
@@ -281,6 +304,26 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
         }
 
         return FormatAttributeLists(updated, keepAccessorListsSingleLine);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// In the accessor pass, lays out an attributed accessor list before its accessors are visited, so their attribute lists
+    /// are shaped and placed on the layout the list gets
+    /// </remarks>
+    public override SyntaxNode VisitPropertyDeclaration(PropertyDeclarationSyntax node)
+    {
+        return base.VisitPropertyDeclaration(_accessorListLayout?.ApplyToAttributedAccessorList(node) ?? node);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// In the accessor pass, lays out an attributed accessor list before its accessors are visited, so their attribute lists
+    /// are shaped and placed on the layout the list gets
+    /// </remarks>
+    public override SyntaxNode VisitIndexerDeclaration(IndexerDeclarationSyntax node)
+    {
+        return base.VisitIndexerDeclaration(_accessorListLayout?.ApplyToAttributedAccessorList(node) ?? node);
     }
 
     #endregion // CSharpSyntaxVisitor

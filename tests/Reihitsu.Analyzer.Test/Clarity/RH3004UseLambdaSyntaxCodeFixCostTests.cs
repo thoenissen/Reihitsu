@@ -32,6 +32,7 @@ namespace Reihitsu.Analyzer.Test.Clarity;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class RH3004UseLambdaSyntaxCodeFixCostTests
 {
     #region Constants

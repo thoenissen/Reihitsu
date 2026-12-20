@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -48,7 +47,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                           member,
-                                                                          static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, token),
+                                                                          static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, keepsLinesAboveParts: true, token),
                                                                           cancellationToken);
     }
 
@@ -71,22 +70,52 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     }
 
     /// <summary>
-    /// Gets the parts of the member, the statements that stand directly in one of its own bodies: the body of a method, a constructor, a finalizer, an operator, or a conversion operator, and the bodies of the accessors of its accessor list (RH5417-003, SHARED-FIX-013)
+    /// Gets the parts of the member (RH5417-003, SHARED-FIX-013): the statements that stand directly in one of its own bodies
+    /// — the body of a method, a constructor, a finalizer, an operator, or a conversion operator, and the bodies of the
+    /// accessors of its accessor list —, its signature, the code in front of the opening brace of its body or of its accessor
+    /// list, the code of each accessor other than its body, or the whole accessor where it has no block body, and the code
+    /// behind the accessor list's closing brace — a property's initializer. The construct's own tokens are only the braces of
+    /// its own bodies and of its accessor list
     /// </summary>
     /// <param name="member">The construct</param>
     /// <returns>The spans of the parts</returns>
     private static IEnumerable<TextSpan> GetParts(SyntaxNode member)
     {
-        IEnumerable<BlockSyntax> bodies = member switch
-                                          {
-                                              BaseMethodDeclarationSyntax { Body: { } body } => [body],
-                                              BasePropertyDeclarationSyntax { AccessorList: { } accessorList } => accessorList.Accessors
-                                                                                                                              .Select(static accessor => accessor.Body)
-                                                                                                                              .Where(static body => body != null),
-                                              _ => []
-                                          };
+        switch (member)
+        {
+            case BaseMethodDeclarationSyntax { Body: { } body }:
+                {
+                    return ConstructPartsCodeFixUtilities.GetTokenRunPart(member, default, body.OpenBraceToken)
+                                                         .Concat(ConstructPartsCodeFixUtilities.GetStatementParts([body]));
+                }
 
-        return ConstructPartsCodeFixUtilities.GetStatementParts(bodies);
+            case BasePropertyDeclarationSyntax { AccessorList: { } accessorList }:
+                {
+                    var parts = ConstructPartsCodeFixUtilities.GetTokenRunPart(member, default, accessorList.OpenBraceToken).ToList();
+
+                    foreach (var accessor in accessorList.Accessors)
+                    {
+                        if (accessor.Body is { } accessorBody)
+                        {
+                            parts.AddRange(ConstructPartsCodeFixUtilities.GetTokenRunPart(accessor, default, accessorBody.OpenBraceToken));
+                            parts.AddRange(ConstructPartsCodeFixUtilities.GetStatementParts([accessorBody]));
+                        }
+                        else
+                        {
+                            parts.Add(accessor.Span);
+                        }
+                    }
+
+                    parts.AddRange(ConstructPartsCodeFixUtilities.GetTokenRunPart(member, accessorList.CloseBraceToken, default));
+
+                    return parts;
+                }
+
+            default:
+                {
+                    return [];
+                }
+        }
     }
 
     #endregion // Methods
@@ -125,7 +154,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
         {
             if (GetFormattingMember(root, diagnostic.Location.SourceSpan) is not { } member
                 || ReihitsuFormatter.FindUnsupportedSyntax(member) != null
-                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(member)))
+                || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, member, GetParts, keepsLinesAboveParts: true))
             {
                 continue;
             }
