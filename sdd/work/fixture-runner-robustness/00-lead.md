@@ -39,4 +39,5 @@
 - 03 cleaner done (36a72fb): clean.
 - 04 spec checker done (2e8c5d0): consistent.
 - 05 auditor done (60b111d), audited SHA a2256e1: #2293 pass; #2315 pass, text cleanup (FC-031 test class summary comment in ApplyFixScriptDeepNestingTests.cs).
-- Next: cleaner (06) fixes the comment; prove with verify-text-only --base a2256e1; then validator.
+- 06 cleaner done (8acf72a): comment fixed; TEXT-ONLY PROOF: PASS vs a2256e1, no second audit.
+- Next: validator (07).
