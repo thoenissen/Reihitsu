@@ -88,6 +88,7 @@ class D;
 - ~~Blank lines behind extern alias directives and behind file-level attribute lists (01-spec-author.md)~~ — dropped, decision 2.
 - F1: RH5020 reports a `/* */` comment that starts its line with code behind it, while the formatter removes the blank line above it in front of a statement — formatter/analyzer disagreement already on `main` (02-skeptic.md).
 - F2: FMT-BLANK-020's first example shows `// end of list` in the column of `]`; formatter and `CommentBeforeBraceBlankLineTests` put it in the elements' column — stale spec example on `main` (03-spec-author.md). Follow-up filter decides issue/register.
+- F3: switch section behind a `break`-ending section with an `#if` in front still gets no blank line (FMT-BLANK-006, RH5011-002), while `}`-ending sections now get them (04-spec-author.md).
 
 ## Worklist / next step
 
@@ -97,5 +98,7 @@ class D;
 - Asked 2026-12-20: batch 1 = Q1, Q2, Q3, Q5, Q6 (01) and S1–S6 (02), labels as drafted; S5 replaces Q4. Waiting for the answers.
 - 2026-12-20: maintainer asked to merge main (29 commits, incl. #2316 RH5110 changes only the reported code — S6 likely stale). Merge conflict in structural-transforms.md → spec author (03) resolves, re-checks spec/change doc and re-runs every batch-1 question. Done (03, merge 279babc3): Q1, Q2, Q3, Q5, Q6, S1–S5 still hold as asked; S6 re-issued from 03 (RH5205 on a lambda with a braced switch section; same labels). Waiting for the batch-1 answers.
 - Process changed on main: timing-log prefix in every role prompt; follow-up filter (sdd/policy.md) and deferred register (squad/deferred/) decide `issue`/`register`; reduced audit option; validator build-free case.
-- Next: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
+- Done: spec author 04 (95c5fc83): answers applied, FMT-BLANK-026 new, change doc still Draft; open O1 (#pragma in front of a member), O2 (switched-off #if field between a field and a method) — asked 2026-12-20 as batch 2.
+- Next: on answers, continue 04's agent (or fresh) to apply them and set Status: Accepted; then test implementer.
+- Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
