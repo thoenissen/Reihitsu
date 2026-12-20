@@ -25,11 +25,12 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 |---|---|---|---|---|---|---|
 | 1 | Spec author (shape) | Which spec carries the join | Widen FMT-BREAK-026 to every expression-bodied member whose arrow reaches the line-break phase, as the spec author recommended; no separate requirement keyed on FMT-STRUCT-025/007 | One rule in one place, matching answers 1A and 2A | Spec ownership is internal; the output is the maintainer's answers | (spec author's draft) |
 | 3 | Spec author (draft) | Are the multi-line-head join and the RH5110 fix's joined arrow covered by answer 2A's pattern | No: kept open as output questions for the batch before the test implementer | 2A's reason ("on the declaration's line") does not give one output for a head over several lines, and the RH5110 fix result is another surface the answer did not show | They are asked, not decided | — |
+| 4 | Skeptic | Blank line behind the arrow; conditional-group local function | Covered: the FMT-BREAK-026 text gives one output for a blank line, and answer 2A names local functions; the test implementer covers both from the requirement text | Skeptic's recommendation, checked against the draft | Decided by the requirement and answer 2A | — |
 | 2 | Spec author (shape) | Continue or fresh spec author for the full draft | Fresh | Context growth 74k with cold cache (>50k) | Process only | — |
 
 ## Follow-up candidates
 
-(none yet)
+- New-rule candidate (P11): no analyzer reports a wrapped arrow on a kept method/local function/constructor/finalizer/operator (03-skeptic.md). No code damage, no corpus hit → `register`.
 
 ## Audited SHA
 
@@ -37,4 +38,4 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Next step
 
-Full draft done (02-spec-author.md, 313934b; lane check confirmed). Next: skeptic; then the output batch before the test implementer: (a) arrow join behind a head over several lines (constraint clause, ctor initializer, wrapped parameter list), (b) RH5110 fix result joining the arrow behind the last clause, plus whatever the skeptic raises.
+Full draft done (02-spec-author.md, 313934b; lane check confirmed). Skeptic done (03-skeptic.md, verdict output question). Asked batch 2: (3) head over several lines, (4) RH5110 fix result incl. arrow-alone row (skeptic A/B/C), (5) escalation 10 for two shapes. Waiting for answers. Old note: the output batch before the test implementer: (a) arrow join behind a head over several lines (constraint clause, ctor initializer, wrapped parameter list), (b) RH5110 fix result joining the arrow behind the last clause, plus whatever the skeptic raises.
