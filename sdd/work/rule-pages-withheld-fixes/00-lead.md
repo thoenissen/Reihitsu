@@ -10,13 +10,13 @@
 
 ## Maintainer answers
 
-(none yet)
+- Q1 (rule pages drop withheld-fix sentences): A — the new texts are fine. But the appended sentence "The code fix does this for you." is unnecessary (the fix has nothing else to do); keep the pages clean, i.e. delete only, append nothing. Also: a general note in `general-notes.md` that only safe fixes are applied is enough. Both points asked back for confirmation with concrete text (new rule, `asking-the-maintainer.md`).
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | spec author | Append "The code fix does this for you." where a deletion left a fix page silent about the fix | Accept | `create-rule-doc` requires *How to fix it* to say whether the fix does it | Part of the rule-page change asked as output question 1 (the shown *After* carries it) | 11b85ca |
+| 1 (overruled by Q1 answer) | spec author | Append "The code fix does this for you." where a deletion left a fix page silent about the fix | Accept | `create-rule-doc` requires *How to fix it* to say whether the fix does it | Part of the rule-page change asked as output question 1 (the shown *After* carries it) | 11b85ca |
 | 2 | spec author | RH5417: drop the list of member kinds the fix applies to | Accept | The list states the withheld fix by omission | Part of output question 1 | 11b85ca |
 | 3 | spec author | No spec change | Accept | Each removed behavior is already a requirement (handover table) | Specs are internal | 11b85ca |
 
@@ -27,4 +27,4 @@
 ## State
 
 - Last step: spec author done (11b85ca, lane check confirmed docs).
-- Next: output question 1 asked (rule pages drop withheld-fix sentences); waiting for the answer. Then spec checker, validator.
+- Next: confirmation asked (no appended sentence; general-notes sentence wording). Then route to spec author (fresh or continued), spec checker, validator.
