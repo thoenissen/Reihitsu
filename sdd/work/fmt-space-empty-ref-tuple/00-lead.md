@@ -46,4 +46,6 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 
 - Audited SHA: —
 - Last step finished: spec author (#1550 change doc written; #1559 shape question)
-- Next step: spec author for #1559's full draft with the answers, then skeptic
+- Last step finished: spec author 02 (#1559 full draft: FMT-SPACE-042, RH6003-005, change doc `label-colon-spacing.md`)
+- Open for the batch before the test implementer: comment in the label-colon gap (`G:/* c */M(x);`, `default:/* c */;`) — not covered by an answer's reason (space before or after the comment), ask.
+- Next step: skeptic
