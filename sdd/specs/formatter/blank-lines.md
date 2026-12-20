@@ -346,7 +346,7 @@ class C
 
 ### FMT-BLANK-006 — A directive directly before a statement or a switch section suppresses its blank line
 
-The formatter MUST NOT insert the blank line of FMT-BLANK-001 to FMT-BLANK-004 before a statement whose first token is directly preceded by a preprocessor directive, and MUST NOT insert the blank line FMT-BLANK-004 asks for in front of a switch section whose first token is directly preceded by a preprocessor directive. A token is directly preceded by a directive when the last trivia in front of it, apart from whitespace and line breaks, is a directive; a whole conditional group, with the disabled text between its directives, ends with its `#endif` and so counts as directly preceding. A comment between the last directive and the token means the token is not directly preceded: the blank line is inserted, after the last directive (FMT-BLANK-016). The blank lines FMT-BLANK-021 and FMT-BLANK-023 to FMT-BLANK-025 ask for are not suppressed by a directive: FMT-BLANK-026 decides where they go in a gap that holds one.
+The formatter MUST NOT insert the blank line of FMT-BLANK-001 to FMT-BLANK-004 before a statement whose first token is directly preceded by a preprocessor directive, and MUST NOT insert the blank line FMT-BLANK-004 asks for in front of a switch section whose first token is directly preceded by a preprocessor directive. A token is directly preceded by a directive when the last trivia in front of it, apart from whitespace and line breaks, is a directive; a whole conditional group, with the disabled text between its directives, ends with its `#endif` and so counts as directly preceding. A comment between the last directive and the token means the token is not directly preceded: the blank line is inserted, after the last directive (FMT-BLANK-016). The blank lines FMT-BLANK-021 and FMT-BLANK-023 to FMT-BLANK-025 ask for are not suppressed by a directive: FMT-BLANK-026 decides where they go in a gap that holds one, or that the gap stays as written.
 
 Why: The directive already separates the statement or section from what precedes it, and a blank line inserted in front of the directive would change which code the author grouped with the condition. The analyzer rules apply the same exemption; RH5011 does not report a `break` whose next trivia is a directive (RH5011-002), in front of a statement and in front of a section alike. SHARED-BLANK-003 is not affected (FMT-BLANK-005).
 
@@ -2818,7 +2818,7 @@ is left unchanged.
 
 The formatter MUST insert one blank line between two members that follow each other in one of the member lists FMT-BREAK-007 names — of the compilation unit, a namespace or a file-scoped namespace, a type body, or the body of an extension block — when the gap between them holds no blank line. An existing blank line MUST be kept, not doubled. A member is every declaration such a list holds: a field, an event, a property, an indexer, a method, a constructor, a finalizer, an operator, a conversion operator, a type declaration of any kind, a delegate, an extension block, and a namespace. Two pairs are excepted: between two declarations of one field group, FMT-BLANK-022 decides, and between two top-level statements, the statement requirements decide; the declaration behind the last top-level statement — a type, a delegate, or a namespace — gets the blank line. The members of an enum are not members of such a list, and this requirement inserts no blank line between them.
 
-The blank line goes directly above the second member's first line: above the first comment of the gap that stands on its own line, where FMT-BLANK-011 puts one as well; above an ordinary comment glued to the member's first token (FMT-BLANK-018); otherwise directly above the member's first token, its attribute lists included. A comment that trails the first member stays on that member's line, and the blank line goes behind it. In a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where it goes. Every member starts its own line before this phase runs (FMT-BREAK-007), so the phase adds only the blank line. A member behind a delimited comment that spans lines and ends on the member's line continues that line (SHARED-COMMENT-012): no line break outside a comment stands in the gap, so this phase, which writes no line break (FMT-PIPE-025), inserts no blank line there, and the gap stays as written.
+The blank line goes directly above the second member's first line: above the first comment of the gap that stands on its own line, where FMT-BLANK-011 puts one as well; above an ordinary comment glued to the member's first token (FMT-BLANK-018); otherwise directly above the member's first token, its attribute lists included. A comment that trails the first member stays on that member's line, and the blank line goes behind it. In a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where it goes, or that the gap stays as written. Every member starts its own line before this phase runs (FMT-BREAK-007), so the phase adds only the blank line. A member behind a delimited comment that spans lines and ends on the member's line continues that line (SHARED-COMMENT-012): no line break outside a comment stands in the gap, so this phase, which writes no line break (FMT-PIPE-025), inserts no blank line there, and the gap stays as written.
 
 This requirement decides only the gap between two members of one list. The gap in front of a list's first member is FMT-BLANK-007's behind an opening brace, FMT-BLANK-023's behind a using block, and FMT-BLANK-024's behind the head of a file-scoped namespace; this spec decides no blank line in front of the first member behind an extern alias directive or a file attribute list.
 
@@ -3207,7 +3207,7 @@ is left unchanged.
 
 ### FMT-BLANK-023 — The using block is followed by a blank line
 
-The formatter MUST insert one blank line behind the last using directive of a compilation unit, a namespace, or a file-scoped namespace when another element of the same scope follows it — a member, a top-level statement included, or a file attribute list — and the gap between them holds no blank line. An existing blank line MUST be kept, not doubled. The blank line goes where FMT-BLANK-021 puts the blank line in front of a member, and in a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where. Behind the last using directive of a namespace with a body, its closing brace may follow, in front of which FMT-BLANK-007 removes every blank line; at the end of the file, nothing follows.
+The formatter MUST insert one blank line behind the last using directive of a compilation unit, a namespace, or a file-scoped namespace when another element of the same scope follows it — a member, a top-level statement included, or a file attribute list — and the gap between them holds no blank line. An existing blank line MUST be kept, not doubled. The blank line goes where FMT-BLANK-021 puts the blank line in front of a member, and in a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where, or that the gap stays as written. Behind the last using directive of a namespace with a body, its closing brace may follow, in front of which FMT-BLANK-007 removes every blank line; at the end of the file, nothing follows.
 
 Why: The using directives are the header of the file or the namespace; the maintainer decided that a blank line separates them from the code they serve. The blank lines between two using directives are the using phase's (FMT-USING, SHARED-USING-011); this requirement decides only the gap behind the block. The element behind the block starts its own line before this phase runs (FMT-BREAK-064), so the phase adds only the blank line.
 
@@ -3254,7 +3254,7 @@ Console.WriteLine();
 
 ### FMT-BLANK-024 — The head of a file-scoped namespace is followed by a blank line
 
-The formatter MUST insert one blank line between the `;` that ends the head of a file-scoped namespace and the element behind it — an extern alias directive, a using directive, or a member — when the gap between them holds no blank line. An existing blank line MUST be kept, not doubled. The blank line goes where FMT-BLANK-021 puts the blank line in front of a member, and in a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where.
+The formatter MUST insert one blank line between the `;` that ends the head of a file-scoped namespace and the element behind it — an extern alias directive, a using directive, or a member — when the gap between them holds no blank line. An existing blank line MUST be kept, not doubled. The blank line goes where FMT-BLANK-021 puts the blank line in front of a member, and in a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where, or that the gap stays as written.
 
 Why: The head of a file-scoped namespace names the namespace of the whole file; the maintainer decided that a blank line sets it apart from the code it covers. A namespace with a body has its opening brace there instead, behind which FMT-BLANK-007 removes every blank line. The element behind the head starts its own line before this phase runs (FMT-BREAK-064), so the phase adds only the blank line.
 
@@ -3282,7 +3282,7 @@ class C
 
 ### FMT-BLANK-025 — A switch section behind a section that ends with a closing brace is preceded by a blank line
 
-The formatter MUST insert one blank line before a switch section when the last statement of the section in front of it ends with a closing brace `}` — a block, as in a braced section, or any other statement whose last token is `}` — and the gap between the two sections holds no blank line. An existing blank line MUST be kept, not doubled. The section in front ends with its last statement: a section whose block is followed by a `break` ends in `break`, and FMT-BLANK-004 gives it the blank line; a section that ends in any other statement, such as `return` or `throw`, gets none. The blank line goes where FMT-BLANK-021 puts the blank line in front of a member, and in a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where.
+The formatter MUST insert one blank line before a switch section when the last statement of the section in front of it ends with a closing brace `}` — a block, as in a braced section, or any other statement whose last token is `}` — and the gap between the two sections holds no blank line. An existing blank line MUST be kept, not doubled. The section in front ends with its last statement: a section whose block is followed by a `break` ends in `break`, and FMT-BLANK-004 gives it the blank line; a section that ends in any other statement, such as `return` or `throw`, gets none. The blank line goes where FMT-BLANK-021 puts the blank line in front of a member, and in a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where, or that the gap stays as written.
 
 Why: A closing brace ends a visual block, and the blank line marks where the next unit starts, as SHARED-BLANK-003 asks for between two statements. A directive in the gap does not take the place of the blank line: the maintainer decided that a section behind a closing brace is separated as a member is (FMT-BLANK-026). A braced section whose `break` stands inside its block ends with the block's brace; without the blank line, it would read differently from the same section with its `break` behind the block, which FMT-BLANK-004 separates. The maintainer decided it; no analyzer rule asks for it.
 
@@ -3402,7 +3402,9 @@ So no separation point lies directly behind an `#if`, `#elif`, or `#else`, direc
 
 A blank line the author wrote at a separation point is kept, not doubled. One the author wrote elsewhere in the gap does not stand in for the blank line of a separation point; the other requirements, such as FMT-BLANK-009, FMT-BLANK-011, and FMT-BLANK-014, decide it. Where none of FMT-BLANK-021 to FMT-BLANK-025 asks for a blank line — between two declarations of one field group (FMT-BLANK-022), between two using directives, or in front of a section behind one that ends in `return` — this requirement inserts none, in front of a directive or behind it.
 
-Why: The maintainer decided where the blank line goes when a conditional directive stands in front of a member: in front of the `#if`, none between the `#if` and the member it guards, and one behind the `#endif`; the same for switch sections; and a conditional group at the end of the using block stays with the block, with the blank line behind its `#endif`. An `#if` opens the group of the code behind it and an `#endif` closes the group of the code in front of it, so each stays on the side of its code, and the blank line goes between the groups. The formatter does not read disabled text, so a group whose code the build does not compile is separated by its directives alone, as a member of its own. A directive that changes the compiler's state, such as `#pragma warning disable`, is followed by the blank line, as behind a statement that ends with a closing brace (FMT-BLANK-005) and as where a comment follows the directive. The head of a file-scoped namespace is one line that no directive belongs to, so the blank line goes directly behind it. The statement rules keep their own placement (FMT-BLANK-006, FMT-BLANK-016).
+A gap in which the line directly above the code behind — blank lines and region directives aside — is a directive that is neither a conditional directive nor a region directive, such as `#pragma`, `#nullable`, or `#line`, MUST be left as written: this requirement inserts no blank line at any separation point of that gap, and FMT-BLANK-021 to FMT-BLANK-025 insert and remove none there either. The other requirements of this spec decide its blank lines as in a gap that none of FMT-BLANK-021 to FMT-BLANK-025 asks a blank line for, such as FMT-BLANK-011, FMT-BLANK-013, and FMT-BLANK-014. The condition is where the directive stands, not which directive it is or which gap holds it: it holds between two members, in front of a switch section, behind the using block, and behind the head of a file-scoped namespace alike. A comment on its own line or an `#if` between such a directive and the code behind means the directive does not stand directly above the code, and the gap is placed by its separation points: the blank line goes behind the directive, above the comment or in front of the `#if`. A comment glued to the first token of the code behind is part of that code's first line, so a directive directly above it still leaves the gap as written.
+
+Why: The maintainer decided where the blank line goes when a conditional directive stands in front of a member: in front of the `#if`, none between the `#if` and the member it guards, and one behind the `#endif`; the same for switch sections; and a conditional group at the end of the using block stays with the block, with the blank line behind its `#endif`. An `#if` opens the group of the code behind it and an `#endif` closes the group of the code in front of it, so each stays on the side of its code, and the blank line goes between the groups. The formatter does not read disabled text, so a group whose code the build does not compile is separated by its directives alone, as a member of its own. A directive that is neither a conditional nor a region directive, such as `#pragma warning disable`, opens no group of code, so it ends what stands above it: where a comment follows it, the blank line goes behind the directive, above the comment, as the maintainer decided. Where such a directive stands directly above the code behind, the maintainer left the placement open for now — behind the directive, as behind a statement that ends with a closing brace (FMT-BLANK-005), or in front of it, as in front of an `#if` — so the gap stays as the author wrote it. The formatter decides this by where the directive stands, so `#pragma`, `#nullable`, `#line`, and every other directive of the kind are treated alike, in every gap this requirement places. The head of a file-scoped namespace is one line that no directive belongs to, so the blank line goes directly behind it. The statement rules keep their own placement (FMT-BLANK-006, FMT-BLANK-016).
 
 Example — a conditional group at the end of the using block stays with it; the fields of one group get no blank line around the directives; an `#if` in front of a member gets the blank line in front of it, and the member behind an `#endif` gets one behind it:
 
@@ -3465,7 +3467,7 @@ class C
 }
 ```
 
-Example — a whole conditional group whose code the build does not compile is separated on both sides; a comment behind an `#if` stays with it, and a comment behind an `#endif` gets the blank line above it; behind `#pragma`, the blank line goes behind the directive:
+Example — a whole conditional group whose code the build does not compile is separated on both sides; a comment behind an `#if` stays with it, and a comment behind an `#endif` gets the blank line above it:
 
 ```csharp
 class C
@@ -3491,8 +3493,6 @@ class C
     void Q()
     {
     }
-#pragma warning disable CS0169
-    int _r;
 }
 ```
 
@@ -3524,9 +3524,54 @@ class C
     void Q()
     {
     }
-#pragma warning disable CS0169
+}
+```
 
-    int _r;
+Example — both sides of a directive that is neither a conditional nor a region directive: directly above the code behind, it leaves the gap as written, behind the using block and between two members alike; with a comment between it and the member, the blank line goes behind the directive, above the comment:
+
+```csharp
+using System;
+#nullable enable
+namespace N;
+class C
+{
+    void M()
+    {
+    }
+#pragma warning disable CA1822
+    void N()
+    {
+    }
+#pragma warning restore CA1822
+    // about O
+    void O()
+    {
+        Console.WriteLine();
+    }
+}
+```
+
+```csharp
+using System;
+#nullable enable
+namespace N;
+
+class C
+{
+    void M()
+    {
+    }
+#pragma warning disable CA1822
+    void N()
+    {
+    }
+#pragma warning restore CA1822
+
+    // about O
+    void O()
+    {
+        Console.WriteLine();
+    }
 }
 ```
 
