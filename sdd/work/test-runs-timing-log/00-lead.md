@@ -58,4 +58,5 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 - Merged origin/main af8657e9 (f469f32).
 - Auditor 16 (567cde98): finding 5 closed; findings 6, 7 (low) → repair round 3 (decision 10).
 - Implementer 17 (644c37a0, handover f6c29f05): repair 3 done.
-- Next: spec checker (18); auditor (19) on the repair; validator.
+- Spec checker 18 (8470674e): consistent.
+- Next: auditor (19) on repair 3; validator.
