@@ -14,7 +14,8 @@ namespace Reihitsu.Tooling;
 /// <summary>
 /// Measures one file for the trivia-free goal: the file without comments, F, is formatted to A; F's tokens written again with
 /// only the separators the lexer needs, M, are formatted to B; the file passes when A and B are the same text apart from line
-/// endings and the end of the file. Where they differ, every gap between two tokens is compared, as both have F's tokens
+/// endings, the end of the file, and its accepted gaps. Where they differ, every gap between two tokens is compared, as both
+/// have F's tokens
 /// </summary>
 internal static class TriviaFreeMeasurement
 {
@@ -29,6 +30,12 @@ internal static class TriviaFreeMeasurement
     /// Width a gap is given for trivia other than whitespace and line breaks, so that such a gap never compares equal
     /// </summary>
     private const int OtherTriviaWidth = 1000;
+
+    /// <summary>
+    /// Number of characters a line may have, its indentation included and its line ending not, for an authored wrap on it to
+    /// be accepted. The formatter has no line-length setting, so this is the limit the formatter's layout is written for
+    /// </summary>
+    private const int LineLimit = 150;
 
     #endregion // Constants
 
@@ -108,7 +115,8 @@ internal static class TriviaFreeMeasurement
     }
 
     /// <summary>
-    /// Compares both formatted outputs, first as text and then gap by gap
+    /// Compares both formatted outputs gap by gap, and as text apart from the accepted gaps: the file passes when every
+    /// differing gap is accepted and the texts are the same once A takes B's trivia in those gaps
     /// </summary>
     /// <param name="path">Path of the file relative to its corpus</param>
     /// <param name="written">The formatted written file, A</param>
@@ -139,10 +147,13 @@ internal static class TriviaFreeMeasurement
             return new TriviaFreeFileResult(path, TriviaFreeFileStatus.InvalidOutput, "trivia-free form: the output does not parse to the same tokens", []);
         }
 
-        var differences = GetGapDifferences(written.GetRoot(cancellationToken), triviaFree.GetRoot(cancellationToken), minified.GetRoot(cancellationToken));
-        var isEqual = Normalize(writtenText) == Normalize(triviaFreeText);
+        var differences = GetGapDifferences(written.GetRoot(cancellationToken), triviaFree.GetRoot(cancellationToken), minified.GetRoot(cancellationToken), out var acceptedGaps);
+        var isEqual = Normalize(WriteWithAcceptedGaps(written.GetRoot(cancellationToken), triviaFree.GetRoot(cancellationToken), acceptedGaps)) == Normalize(triviaFreeText);
 
-        return new TriviaFreeFileResult(path, isEqual && differences.Count == 0 ? TriviaFreeFileStatus.Passed : TriviaFreeFileStatus.Differs, null, differences);
+        return new TriviaFreeFileResult(path,
+                                        isEqual && differences.All(difference => difference.IsAccepted) ? TriviaFreeFileStatus.Passed : TriviaFreeFileStatus.Differs,
+                                        null,
+                                        differences);
     }
 
     /// <summary>
@@ -286,20 +297,62 @@ internal static class TriviaFreeMeasurement
     }
 
     /// <summary>
+    /// Writes A with B's trivia in the accepted gaps, so that A and B are the same text when they differ in no other gap
+    /// </summary>
+    /// <param name="writtenRoot">Root of the formatted written file, A</param>
+    /// <param name="triviaFreeRoot">Root of the formatted trivia-free form, B</param>
+    /// <param name="acceptedGaps">Index of the token behind every accepted gap</param>
+    /// <returns>The text</returns>
+    private static string WriteWithAcceptedGaps(SyntaxNode writtenRoot, SyntaxNode triviaFreeRoot, HashSet<int> acceptedGaps)
+    {
+        if (acceptedGaps.Count == 0)
+        {
+            return writtenRoot.ToFullString();
+        }
+
+        var written = GetTokens(writtenRoot);
+        var triviaFree = GetTokens(triviaFreeRoot);
+        var builder = new StringBuilder();
+
+        builder.Append(written[0].LeadingTrivia.ToFullString());
+
+        for (var index = 0; index < written.Count; index++)
+        {
+            builder.Append(written[index].Text);
+
+            if (index + 1 < written.Count)
+            {
+                var gapTokens = acceptedGaps.Contains(index + 1) ? triviaFree : written;
+
+                builder.Append(gapTokens[index].TrailingTrivia.ToFullString());
+                builder.Append(gapTokens[index + 1].LeadingTrivia.ToFullString());
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
     /// Compares every gap between two tokens of both formatted outputs. The gap behind the last token, in front of the end of
-    /// the file, is not a gap between tokens and is not compared
+    /// the file, is not a gap between tokens and is not compared. A <c>break-missing</c> gap is accepted when both lines of A
+    /// next to it and B's joined line fit <see cref="LineLimit"/>, and, when A holds a blank line in it, only where a
+    /// <c>blank-missing</c> gap is accepted; a <c>blank-missing</c> gap is accepted between two statements, arms, or elements
     /// </summary>
     /// <param name="writtenRoot">Root of the formatted written file, A</param>
     /// <param name="triviaFreeRoot">Root of the formatted trivia-free form, B</param>
     /// <param name="minifiedRoot">Root of the trivia-free form, M</param>
-    /// <returns>The differing gaps</returns>
-    private static List<TriviaFreeGapDifference> GetGapDifferences(SyntaxNode writtenRoot, SyntaxNode triviaFreeRoot, SyntaxNode minifiedRoot)
+    /// <param name="acceptedGaps">Receives the index of the token behind every accepted gap</param>
+    /// <returns>The differing gaps, the accepted ones included</returns>
+    private static List<TriviaFreeGapDifference> GetGapDifferences(SyntaxNode writtenRoot, SyntaxNode triviaFreeRoot, SyntaxNode minifiedRoot, out HashSet<int> acceptedGaps)
     {
         var written = GetTokens(writtenRoot);
         var triviaFree = GetTokens(triviaFreeRoot);
         var minified = GetTokens(minifiedRoot);
         var writtenText = writtenRoot.SyntaxTree.GetText();
+        var triviaFreeText = triviaFreeRoot.SyntaxTree.GetText();
         var differences = new List<TriviaFreeGapDifference>();
+
+        acceptedGaps = [];
 
         for (var index = 1; index < written.Count - 1; index++)
         {
@@ -311,11 +364,29 @@ internal static class TriviaFreeMeasurement
                 continue;
             }
 
+            var kind = GetGapKind(writtenGap, triviaFreeGap);
             var owner = GetOwner(written[index - 1], written[index], out var leftChild, out var rightChild);
             var (start, end) = GetExampleRange(written, owner, leftChild, rightChild, index);
 
-            differences.Add(new TriviaFreeGapDifference(GetGapKind(writtenGap, triviaFreeGap),
+            var isAccepted = kind switch
+                             {
+                                 TriviaFreeGapKind.BreakMissing => FitsLineLimit(writtenText, written[index - 1].Span.End)
+                                                                   && FitsLineLimit(writtenText, written[index].SpanStart)
+                                                                   && FitsLineLimit(triviaFreeText, triviaFree[index].SpanStart)
+                                                                   && (writtenGap.LineBreaks < 2
+                                                                       || IsBetweenStatementsArmsOrElements(owner, leftChild, rightChild)),
+                                 TriviaFreeGapKind.BlankMissing => IsBetweenStatementsArmsOrElements(owner, leftChild, rightChild),
+                                 _ => false
+                             };
+
+            if (isAccepted)
+            {
+                acceptedGaps.Add(index);
+            }
+
+            differences.Add(new TriviaFreeGapDifference(kind,
                                                         owner.Kind().ToString(),
+                                                        isAccepted,
                                                         GetLineNumber(writtenText, written[index].SpanStart),
                                                         GetExample(minified, start, end, index),
                                                         GetExample(triviaFree, start, end, index),
@@ -323,6 +394,48 @@ internal static class TriviaFreeMeasurement
         }
 
         return differences;
+    }
+
+    /// <summary>
+    /// Determines whether the line holding a position fits <see cref="LineLimit"/>
+    /// </summary>
+    /// <param name="text">The text</param>
+    /// <param name="position">The position</param>
+    /// <returns><see langword="true"/> when the line, without its line ending, has at most <see cref="LineLimit"/> characters</returns>
+    private static bool FitsLineLimit(SourceText text, int position)
+    {
+        return text.Lines.GetLineFromPosition(position).Span.Length <= LineLimit;
+    }
+
+    /// <summary>
+    /// Determines whether a gap lies between two statements of a block, two arms of a switch expression, or two elements of a
+    /// collection expression, a collection initializer, or an array initializer, where an authored blank line is kept and
+    /// none is inserted. Between two arms or elements, the gap lies behind the comma that ends the first of them
+    /// </summary>
+    /// <param name="owner">The gap's owner</param>
+    /// <param name="leftChild">The child of the owner that holds the left token</param>
+    /// <param name="rightChild">The child of the owner that holds the right token</param>
+    /// <returns><see langword="true"/> when it does; otherwise, <see langword="false"/></returns>
+    private static bool IsBetweenStatementsArmsOrElements(SyntaxNode owner, SyntaxNodeOrToken leftChild, SyntaxNodeOrToken rightChild)
+    {
+        if (owner is BlockSyntax)
+        {
+            return leftChild.AsNode() is StatementSyntax && rightChild.AsNode() is StatementSyntax;
+        }
+
+        if (leftChild.IsKind(SyntaxKind.CommaToken) == false)
+        {
+            return false;
+        }
+
+        return owner switch
+               {
+                   SwitchExpressionSyntax => rightChild.AsNode() is SwitchExpressionArmSyntax,
+                   CollectionExpressionSyntax => rightChild.AsNode() is CollectionElementSyntax,
+                   InitializerExpressionSyntax => owner.Kind() is SyntaxKind.CollectionInitializerExpression or SyntaxKind.ArrayInitializerExpression
+                                                  && rightChild.AsNode() is ExpressionSyntax,
+                   _ => false
+               };
     }
 
     /// <summary>
