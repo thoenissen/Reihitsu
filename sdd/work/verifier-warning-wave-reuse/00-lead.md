@@ -25,4 +25,5 @@ None yet.
 ## Worklist / next step
 
 - Done: test implementer (01, 3 tests, 0c0aaaf), implementer (02, f1505d5/64e2d80).
-- Next: cleaner.
+- Done: cleaner (03, clean, c2b2beb).
+- Next: spec checker.
