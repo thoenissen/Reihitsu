@@ -65,7 +65,7 @@ public class ReihitsuFormatterNodeSwitchSectionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>,
+    /// Formats the selected target under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>,
     /// asserting the document's text after one pass and that a second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -89,7 +89,7 @@ public class ReihitsuFormatterNodeSwitchSectionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// Formats the selected target of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="selectTarget">Selects the target in the document's root</param>

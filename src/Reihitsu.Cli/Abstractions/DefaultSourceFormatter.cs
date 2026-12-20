@@ -13,9 +13,11 @@ internal sealed class DefaultSourceFormatter : ISourceFormatter
     #region ISourceFormatter
 
     /// <inheritdoc/>
-    public FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, CancellationToken cancellationToken)
+    public FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, int? maximumLineLength, CancellationToken cancellationToken)
     {
-        return ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken);
+        return maximumLineLength == null
+                   ? ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken)
+                   : ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken, maximumLineLength.Value);
     }
 
     /// <inheritdoc/>

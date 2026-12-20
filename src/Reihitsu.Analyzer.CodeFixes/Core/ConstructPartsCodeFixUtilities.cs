@@ -51,7 +51,7 @@ internal static class ConstructPartsCodeFixUtilities
     /// <returns>The document with the construct laid out</returns>
     public static async Task<Document> FormatAroundPartsAsync(Document document, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts, bool keepsLineBreaksInParts, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, construct, getParts(construct).ToList(), keepsLinesAboveParts, keepsLineBreaksInParts, cancellationToken).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, construct, getParts(construct).ToList(), keepsLinesAboveParts, keepsLineBreaksInParts, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
     }
 
     /// <summary>

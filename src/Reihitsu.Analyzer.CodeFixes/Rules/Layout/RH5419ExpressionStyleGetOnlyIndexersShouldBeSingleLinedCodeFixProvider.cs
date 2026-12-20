@@ -51,7 +51,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedCodeFixProvi
     /// <returns><see langword="true"/> when formatting puts that code on one line and keeps the blank lines behind the attribute lists; otherwise, <see langword="false"/></returns>
     private static bool FormatsOnOneLineKeepingBlankLines(IndexerDeclarationSyntax indexerDeclaration, CancellationToken cancellationToken)
     {
-        return ReihitsuFormatter.FormatNode(indexerDeclaration, cancellationToken: cancellationToken).Output is IndexerDeclarationSyntax formatted
+        return ReihitsuFormatter.FormatNode(indexerDeclaration, cancellationToken: cancellationToken, maximumLineLength: CodeFixLineLength.NoLimit).Output is IndexerDeclarationSyntax formatted
                && AttributeListCodeFixUtilities.StandsOnOneLineKeepingBlankLines(indexerDeclaration, formatted);
     }
 

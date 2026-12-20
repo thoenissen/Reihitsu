@@ -209,7 +209,7 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     [TestMethod]
     [Requirement("SHARED-LINES-002")]
     [Requirement("SHARED-LIMIT-001")]
-    [DataRow("""{ "design": { "maximumTypeLines": 2 }, "formatting": 1 }""")]
+    [DataRow("""{ "design": { "maximumTypeLines": 2 }, "layout": 1 }""")]
     [DataRow("""{ "design": { "maximumTypeLines": 2, "maximumMethodLines": "60" } }""")]
     [DataRow("""{ "design": { "maximumTypeLines": 2, "maximumFileLines": 900 } }""")]
     public async Task ProblemElsewhereDoesNotKeepValidLimitFromTakingEffect(string configuration)

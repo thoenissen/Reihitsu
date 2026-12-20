@@ -43,12 +43,13 @@ public static partial class ReihitsuFormatter
     /// </summary>
     /// <param name="document">The Roslyn Document to format</param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="maximumLineLength">The maximum line length, or the default of 150 when the caller passes none (FMT-PIPE-040)</param>
     /// <returns>
     /// A result whose output is a new Document with formatting applied, or the document unchanged when the formatter refuses it
     /// as unsupported, which the result reports (FMT-UNSUP-001), or when it has a syntax error, is generated, or holds code that
     /// another build hides (FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-033), which the result does not report
     /// </returns>
-    public static async Task<FormattingResult<Document>> FormatDocumentAsync(Document document, CancellationToken cancellationToken = default)
+    public static async Task<FormattingResult<Document>> FormatDocumentAsync(Document document, CancellationToken cancellationToken = default, int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
 
@@ -65,7 +66,7 @@ public static partial class ReihitsuFormatter
         }
 
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-        var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options));
+        var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options), maximumLineLength: maximumLineLength);
         var result = FormattingPipeline.Execute(root, context, cancellationToken);
 
         return result.Unsupported != null
@@ -80,12 +81,13 @@ public static partial class ReihitsuFormatter
     /// </summary>
     /// <param name="syntaxTree">The syntax tree to format</param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="maximumLineLength">The maximum line length, or the default of 150 when the caller passes none (FMT-PIPE-040)</param>
     /// <returns>
     /// A result whose output is a new SyntaxTree with formatting applied, or the tree unchanged when the formatter refuses it as
     /// unsupported, which the result reports (FMT-UNSUP-001), or when it has a syntax error, is generated, or holds code that
     /// another build hides (FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-033), which the result does not report
     /// </returns>
-    public static FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, CancellationToken cancellationToken = default)
+    public static FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, CancellationToken cancellationToken = default, int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         if (ReihitsuFormatterHelpers.GetDocumentSkipReason(syntaxTree, cancellationToken) != DocumentSkipReason.None)
         {
@@ -95,7 +97,7 @@ public static partial class ReihitsuFormatter
         var root = syntaxTree.GetRoot(cancellationToken);
 
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-        var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options));
+        var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options), maximumLineLength: maximumLineLength);
         var result = FormattingPipeline.Execute(root, context, cancellationToken);
 
         return result.Unsupported != null
@@ -114,6 +116,7 @@ public static partial class ReihitsuFormatter
     /// depth the indentation phase gives its first token at its position in its tree, which is 0 for a node without a parent
     /// </param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="maximumLineLength">The maximum line length, or the default of 150 when the caller passes none (FMT-PIPE-040)</param>
     /// <returns>
     /// A result whose output is a new SyntaxNode with formatting applied, or the node unchanged when the formatter refuses it as
     /// unsupported, which the result reports with a location in the node's syntax tree (FMT-UNSUP-001, FMT-UNSUP-002)
@@ -132,7 +135,7 @@ public static partial class ReihitsuFormatter
     /// a root without a parent: the code in front of it and behind it, and the construct it stands in, are not read, so it gets the
     /// result the same node without a parent gets at the same depth, and its caller decides what stands around the result
     /// </remarks>
-    public static FormattingResult<SyntaxNode> FormatNode(SyntaxNode node, int indentLevel = -1, CancellationToken cancellationToken = default)
+    public static FormattingResult<SyntaxNode> FormatNode(SyntaxNode node, int indentLevel = -1, CancellationToken cancellationToken = default, int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(node);
         var baseIndentLevel = indentLevel >= 0 ? indentLevel : SyntaxIndentationUtilities.ComputeIndentLevel(node);
@@ -141,7 +144,8 @@ public static partial class ReihitsuFormatter
                                             preserveRootDocumentationBoundary: node is not CompilationUnitSyntax,
                                             disabledStructuralTransforms: CodeFixDisabledStructuralTransforms,
                                             languageVersion: LanguageVersionResolver.Resolve(node.SyntaxTree.Options),
-                                            formatsRegionDirectives: false);
+                                            formatsRegionDirectives: false,
+                                            maximumLineLength: maximumLineLength);
 
         var detachedNode = ReihitsuFormatterHelpers.Detach(node, cancellationToken);
         var result = FormattingPipeline.Execute(detachedNode, context, cancellationToken);
@@ -154,11 +158,12 @@ public static partial class ReihitsuFormatter
     /// <summary>
     /// Formats a specific syntax node using document-derived indentation and line-ending context.
     /// Only the targeted node is rewritten back into the document; callers that intend document-wide
-    /// formatting should use <see cref="FormatDocumentAsync(Document, CancellationToken)"/> instead
+    /// formatting should use <see cref="FormatDocumentAsync(Document, CancellationToken, int)"/> instead
     /// </summary>
     /// <param name="document">The Roslyn Document containing the target node</param>
     /// <param name="targetNode">The syntax node to format. Must belong to the document's syntax tree</param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="maximumLineLength">The maximum line length, or the default of 150 when the caller passes none (FMT-PIPE-040)</param>
     /// <returns>
     /// A result whose output is a new Document with only the targeted node formatted, or the document unchanged when the
     /// formatter refuses the target as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002)
@@ -178,14 +183,14 @@ public static partial class ReihitsuFormatter
     /// The target's trailing trivia is kept, but the line break that ends it is written in the detected line ending and the
     /// whitespace in front of that line break is removed, as on every other line of the target (FMT-PIPE-010)
     /// </remarks>
-    public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document, SyntaxNode targetNode, CancellationToken cancellationToken = default)
+    public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document, SyntaxNode targetNode, CancellationToken cancellationToken = default, int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
-        return FormatNodeInDocumentAsync(document, targetNode, [], cancellationToken);
+        return FormatNodeInDocumentAsync(document, targetNode, [], cancellationToken, maximumLineLength);
     }
 
     /// <summary>
     /// Formats a specific syntax node in its document as
-    /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, CancellationToken)"/> does, in the layout-only mode
+    /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, CancellationToken, int)"/> does, in the layout-only mode
     /// (FMT-PIPE-035): the target's parts keep their own code, and the target's own tokens are laid out around the parts as
     /// they are kept
     /// </summary>
@@ -196,6 +201,7 @@ public static partial class ReihitsuFormatter
     /// inside its span, from its first through its last token. An empty list formats the whole target
     /// </param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="maximumLineLength">The maximum line length, or the default of 150 when the caller passes none (FMT-PIPE-040)</param>
     /// <returns>
     /// A result whose output is a new Document with only the targeted node formatted around its parts, or the document
     /// unchanged when the formatter refuses the target as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002)
@@ -211,9 +217,10 @@ public static partial class ReihitsuFormatter
     public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
                                                                              SyntaxNode targetNode,
                                                                              IReadOnlyList<TextSpan> parts,
-                                                                             CancellationToken cancellationToken = default)
+                                                                             CancellationToken cancellationToken = default,
+                                                                             int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
-        return FormatNodeInDocumentAsync(document, targetNode, parts, false, false, cancellationToken);
+        return FormatNodeInDocumentAsync(document, targetNode, parts, false, false, cancellationToken, maximumLineLength);
     }
 
     /// <summary>
@@ -226,6 +233,7 @@ public static partial class ReihitsuFormatter
     /// <param name="targetNode">The syntax node whose formatted result should be applied</param>
     /// <param name="contextNode">A containing syntax node used while formatting the target</param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="maximumLineLength">The maximum line length, or the default of 150 when the caller passes none (FMT-PIPE-040)</param>
     /// <returns>
     /// A result whose output is a new Document with only the targeted node formatted, or the document unchanged when the
     /// formatter refuses the input of its phases as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002);
@@ -248,16 +256,17 @@ public static partial class ReihitsuFormatter
     /// line ending and the whitespace in front of that line break is removed, as on every other line of the target
     /// (FMT-PIPE-010). The generated-code marker is not checked (FMT-PIPE-006). When the target is the context node,
     /// formatting is delegated to
-    /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, CancellationToken)"/>
+    /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, CancellationToken, int)"/>
     /// </remarks>
     public static async Task<FormattingResult<Document>> FormatNodeInDocumentWithContextAsync(Document document,
                                                                                               SyntaxNode targetNode,
                                                                                               SyntaxNode contextNode,
-                                                                                              CancellationToken cancellationToken = default)
+                                                                                              CancellationToken cancellationToken = default,
+                                                                                              int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         if (targetNode == contextNode)
         {
-            return await FormatNodeInDocumentAsync(document, targetNode, cancellationToken).ConfigureAwait(false);
+            return await FormatNodeInDocumentAsync(document, targetNode, cancellationToken, maximumLineLength).ConfigureAwait(false);
         }
 
         var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
@@ -281,7 +290,7 @@ public static partial class ReihitsuFormatter
         if (targetNode is FieldDeclarationSyntax fieldDeclaration
             && SplitsFieldDeclaration(fieldDeclaration))
         {
-            return FormatSplitFieldInContext(document, root, fieldDeclaration, contextNode, cancellationToken);
+            return FormatSplitFieldInContext(document, root, fieldDeclaration, contextNode, maximumLineLength, cancellationToken);
         }
 
         var targetTokenAnnotation = new SyntaxAnnotation();
@@ -298,6 +307,7 @@ public static partial class ReihitsuFormatter
                                           ReihitsuFormatterHelpers.ComputeDocumentColumn(originalFirstToken),
                                           targetTokenAnnotation,
                                           targetNodeAnnotation: null,
+                                          maximumLineLength,
                                           cancellationToken);
 
         if (contextResult.Unsupported != null)
@@ -500,7 +510,7 @@ public static partial class ReihitsuFormatter
 
     /// <summary>
     /// Formats a specific syntax node in its document in the layout-only mode, as
-    /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, IReadOnlyList{TextSpan}, CancellationToken)"/> does, and,
+    /// <see cref="FormatNodeInDocumentAsync(Document, SyntaxNode, IReadOnlyList{TextSpan}, CancellationToken, int)"/> does, and,
     /// where the caller asks for it, keeps the lines above each part with the part (FMT-PIPE-037): the comment,
     /// documentation-comment, and directive lines between the line in front of the part and the part's first line keep their
     /// text and move with the part by its shift, apart from the lines that keep their column. Where the caller asks for it as
@@ -515,6 +525,7 @@ public static partial class ReihitsuFormatter
     /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part</param>
     /// <param name="keepsLineBreaksInParts">Whether every line break inside a part stays in its gap (FMT-PIPE-038)</param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="maximumLineLength">The maximum line length, or the default of 150 when the caller passes none (FMT-PIPE-040)</param>
     /// <returns>
     /// A result whose output is a new Document with only the targeted node formatted around its parts, or the document
     /// unchanged when the formatter refuses the target as unsupported, which the result reports (FMT-UNSUP-001, FMT-UNSUP-002)
@@ -529,7 +540,8 @@ public static partial class ReihitsuFormatter
                                                                                      IReadOnlyList<TextSpan> parts,
                                                                                      bool keepsLinesAboveParts,
                                                                                      bool keepsLineBreaksInParts,
-                                                                                     CancellationToken cancellationToken)
+                                                                                     CancellationToken cancellationToken,
+                                                                                     int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
 
@@ -572,7 +584,8 @@ public static partial class ReihitsuFormatter
                                             formatsRegionDirectives: false,
                                             rootLineStartColumn: rootLineStartColumn,
                                             rootElseIfLine: ReihitsuFormatterHelpers.ComputeElseIfLine(targetNode),
-                                            isRootFollowedByDisabledText: ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode));
+                                            isRootFollowedByDisabledText: ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode),
+                                            maximumLineLength: maximumLineLength);
         var lastTokenAnnotation = new SyntaxAnnotation();
         var (detachedTarget, result) = await FormatAroundPartsAsync(syntaxTree,
                                                                     targetNode,
@@ -841,6 +854,7 @@ public static partial class ReihitsuFormatter
     /// <param name="targetFirstTokenColumn">The column the indentation phase lays out the target's other lines from, or <see langword="null"/> when the target's lines are laid out as the phases place them</param>
     /// <param name="targetTokenAnnotation">The annotation that marks the target's first token</param>
     /// <param name="targetNodeAnnotation">An annotation that marks the target node, or <see langword="null"/></param>
+    /// <param name="maximumLineLength">The maximum line length the caller passes (FMT-PIPE-040)</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// The formatted copy of the context, or the copy unchanged with the unsupported shape it is refused for, located in the
@@ -853,6 +867,7 @@ public static partial class ReihitsuFormatter
                                                               int? targetFirstTokenColumn,
                                                               SyntaxAnnotation targetTokenAnnotation,
                                                               SyntaxAnnotation targetNodeAnnotation,
+                                                              int maximumLineLength,
                                                               CancellationToken cancellationToken)
     {
         // Only the target is written back, and its leading trivia as it stands in the document (FMT-PIPE-018), so the
@@ -874,7 +889,8 @@ public static partial class ReihitsuFormatter
                                             targetAnnotation: targetTokenAnnotation,
                                             targetFirstTokenColumn: targetFirstTokenColumn,
                                             rootLineStartColumn: rootLineStartColumn,
-                                            isRootFollowedByDisabledText: ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(contextNode));
+                                            isRootFollowedByDisabledText: ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(contextNode),
+                                            maximumLineLength: maximumLineLength);
         var originalFirstToken = targetNode.GetFirstToken();
         var annotatedTarget = targetNode.ReplaceToken(originalFirstToken, originalFirstToken.WithAdditionalAnnotations(targetTokenAnnotation));
 
