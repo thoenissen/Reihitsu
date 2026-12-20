@@ -677,7 +677,8 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
 
     /// <summary>
     /// Builds the rewritten form of a single switch section of a switch that has a multi-line section:
-    /// a fall-through or <c>break</c>-only section stays as written, every other section gets braces
+    /// a fall-through or <c>break</c>-only section stays as written, every other section is braced by <c>AddBraces</c>,
+    /// which keeps an existing block and a directive-bearing section as written
     /// </summary>
     /// <param name="section">The original switch section</param>
     /// <returns>The rewritten section</returns>
