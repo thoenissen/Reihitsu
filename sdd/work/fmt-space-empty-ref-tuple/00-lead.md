@@ -66,4 +66,6 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Spec author 07: change docs corrected (e474824).
 - Test implementer 08: disputed tests aligned (faeb9d5, ce94781).
 - Cleaner 09: clean (c78a714).
-- Next step: spec checker
+- Spec checker 10: consistent, no findings (8676a11).
+- Merged origin/main (82ad10a, tooling only); Release build green; no open output questions.
+- Next step: full audit
