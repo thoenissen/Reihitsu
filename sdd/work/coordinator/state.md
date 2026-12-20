@@ -18,14 +18,24 @@ Open issues: 35 on milestone 17 (2026-12-20, v1.8.0 tagged). Inventory restored 
 
 Runs in progress (claim PRs, started before the tag, may merge now): #2307 (`#1440 #2179 #2153`), #2308 (#2227), #2309 (`#2177 #2065`), #2310 (#2231).
 
-Start-now set and after-merge list: being re-derived (planning agent, inventory/start-1.9.0.md).
+Start-now set (given 2026-12-20; file sets in inventory/start-1.9.0.md, origin/main 5007f25f): #2300 · #2288 · #2287 — every formatter run shares a spec file with the claim PR #2309.
+
+After-merge list:
+- #2310 → #2271 → `#2293 #2315` (`scripts/README.md`)
+- #2307, #2309 → `#1559 #1550` (closes #1550; its join already works on main) and `#2103 #2104 #2108`
+- #2309 → #2098 · #950 · `#1659 #1538` (tests lane) · #1095
+- `#2103 #2104 #2108` → `#2097 #2105 #2106`
+- #2308, #2309, the three join runs (`#2103 #2104 #2108`, `#2097 #2105 #2106`, #2098) and preferably `#2250 #2232` → #2228 → #2229 → #2230 → close umbrella #2176
+- after round 2: `#2250 #2232`, after #2307 #2308 #2309 and `#1559 #1550`; never beside #2228 (`indentation.md`)
+- #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-20: latest 11.0.101 ships 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-20 (b): start answered. Round 2 asked (inventory/start-1.9.0.md, section Round 2, verbatim): 1 unbraced embedded statement of while/for/foreach/using/lock/fixed/do on its owner's line (#2250 #2232): A own line one level deeper, nested using indented / B as A but nested using/lock/fixed stacked / C keep line, one space; 2 `if` behind a statement label (#2232): A `L: if`, braces under `if`, RH5204 does not report / B braces at the statement's column, RH5403 fix changed to match; 3 closes: #2172 (done by FMT-BREAK-068 in 1.8.0), #2236 (no longer occurs since 1.8.0): A close both / B keep. Recommended 1A 2A 3A.
 Status 2026-12-20 (a): start 1.9.0 — origin/main merged; header and pilot way of working written; planning agent checks per issue whether its output is decided, drafts round 2 for the undecided ones, and re-derives the run graph against origin/main.
 Status 2026-12-19 (f): bump PR #2339 open; #2340 on 1.9.0 (runs once a stable SDK ships Roslyn 5.13).
 Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passed (0.5 %) (src 5/983, Scruffy 5/885; v1.7.0: 10 / 1858).
 
 ## Next
 
-When inventory/start-1.9.0.md is in: record question round 2 in Status, answer with the start-now set (decided runs only) and round 2; apply answers as comments on the issues.
+Apply the round-2 answers (Status 2026-12-20 (b)): post them as comments on #2250 #2232, close #2172 #2236 if 3A, then `#2250 #2232` joins the plan. On merges `/coordinator batch`.
