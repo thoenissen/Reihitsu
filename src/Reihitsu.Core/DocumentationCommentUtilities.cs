@@ -149,6 +149,20 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
+    /// Determines whether a line begins with an XML documentation comment marker: after its leading whitespace, it starts
+    /// with exactly three slashes, so a <c>////</c> comment is no documentation line
+    /// </summary>
+    /// <param name="lineText">Line text</param>
+    /// <returns><see langword="true"/> if the line begins with exactly three slashes</returns>
+    public static bool IsDocumentationLine(string lineText)
+    {
+        var trimmed = lineText.TrimStart();
+
+        return trimmed.StartsWith(DocumentationExterior, StringComparison.Ordinal)
+               && trimmed.StartsWith(DocumentationExterior + "/", StringComparison.Ordinal) == false;
+    }
+
+    /// <summary>
     /// Normalizes the suffix after a single-line documentation exterior without removing content indentation
     /// </summary>
     /// <param name="suffix">Text after the <c>///</c> exterior</param>

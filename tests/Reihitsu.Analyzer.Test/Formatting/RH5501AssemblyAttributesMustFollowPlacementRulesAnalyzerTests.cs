@@ -1,7 +1,5 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -17,6 +15,18 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 public class RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzerTests : BatchCodeFixTestsBase<RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzer, RH5501AssemblyAttributesMustFollowPlacementRulesCodeFixProvider>
 {
     #region Tests
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-027: no own attribute list of a lambda is reported, whatever its target, whether it
+    /// shares its line with the lambda or starts a line of its own, and however many attributes it holds
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForTheOwnAttributeListsOfALambda()
+    {
+        await Verify(LambdaOwnAttributeListSources.EveryTarget);
+    }
 
     /// <summary>
     /// Verifies that policy violations are detected and fixed
@@ -255,44 +265,35 @@ public class RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that commented violations are still reported without offering an unsafe code fix
+    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
+    /// and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5501-004")]
-    [Requirement("SHARED-ATTR-011")]
-    public async Task VerifyDiagnosticWithoutCodeFixWhenCommentsArePresent()
+    [Requirement("RH5501-003")]
+    [Requirement("SHARED-ATTR-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
-        const string testData = """
-                                {|#0:[assembly: First /* keep */]|} internal class Example { }
-                                sealed class FirstAttribute : System.Attribute
+        const string testCode = """
+                                {|RH5501:[assembly: A /* c */]|} class C
                                 {
                                 }
-                                sealed class SecondAttribute : System.Attribute
-                                {
-                                }
+
+                                sealed class A : System.Attribute;
                                 """;
-        const string codeFixData = """
-                                   [assembly: First /* keep */] internal class Example { }
-                                   sealed class FirstAttribute : System.Attribute
-                                   {
-                                   }
-                                   sealed class SecondAttribute : System.Attribute
-                                   {
-                                   }
-                                   """;
+        const string fixedCode = """
+                                 [assembly: A /* c */]
+                                 class C
+                                 {
+                                 }
 
-        await Verify(testData,
-                     Diagnostics(RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+                                 sealed class A : System.Attribute;
+                                 """;
 
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<AttributeListSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>

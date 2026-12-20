@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -290,7 +289,7 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
             return updatedDocument;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(updatedDocument, swappedExpression, GetParts, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(updatedDocument, swappedExpression, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
     }
 
     #endregion // Methods
@@ -341,14 +340,16 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
 
                 // The swapped comparison must also parse as it is built: an operand that is itself a comparison can
                 // group differently on the other side, and a mirrored < or > can read as part of a type argument list.
-                // The formatter lays the swapped comparison out around its operands, so an operand that spans lines with
-                // a tab in front of one of its lines withholds the fix (SHARED-FIX-013), and so does a swapped comparison
-                // the formatter refuses (SHARED-FIX-010), and so does an operand that cannot keep its lines (RH3005-010).
+                // The formatter lays the swapped comparison out around its operands, which keep the lines above them, so an
+                // operand that spans lines with a tab in front of one of its lines, or a moving line above an operand with a
+                // tab in front of it, withholds the fix (SHARED-FIX-013, FMT-PIPE-037), and so does a swapped comparison the
+                // formatter refuses (SHARED-FIX-010), and so does an operand that cannot keep its lines (RH3005-010). The lines
+                // above the comparison are its own leading trivia and stay as written, so a tab there withholds nothing (RH3005-009).
                 // Where both operands span lines, the left operand's later lines would follow where the formatter ends
                 // the right operand, which the fix cannot read before it formats, so that withholds the fix too (RH3005-011)
                 if (SyntaxNodeUtilities.InteriorContainsCommentOrDirective(binaryExpression) == false
                     && (SyntaxNodeUtilities.IsSingleLine(binaryExpression.Left) || SyntaxNodeUtilities.IsSingleLine(binaryExpression.Right))
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetParts(binaryExpression)) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, binaryExpression, GetParts, keepsLinesAboveParts: true) == false
                     && TryMoveOperands(root, text, binaryExpression, out _, out _)
                     && ReihitsuFormatter.FindUnsupportedSyntax(swappedExpression) == null
                     && IsSwapSemanticsPreserving(semanticModel, binaryExpression, context.CancellationToken)

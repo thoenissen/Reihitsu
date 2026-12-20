@@ -91,6 +91,7 @@ A change doc is required **only when intended behavior changes**: a requirement 
 Not required:
 
 - a PR that touches no spec;
+- a change with no observable behavior — removing unused `using` directives, a comment edit, a documentation edit that changes no requirement, a refactoring that keeps every output — since no intended behavior changes;
 - a bug fix — the code is brought back to the spec;
 - a clarification — the spec gains a requirement that writes down behavior that already exists, for example a gap a bug fix exposed. Add it in the same PR.
 
@@ -115,15 +116,15 @@ Start from [`templates/change.md`](templates/change.md).
 A spec describes current behavior. When the real output looks wrong while a spec is written or extended, the intended behavior is an open question. Only the maintainer answers it, because it decides what an end user sees:
 
 - A question about a case within the run's issues is asked in the form of [`Output questions`](asking-the-maintainer.md#output-questions): input, today's output, and the output of each reading — as C# for code, and in the shape of [*Surfaces that are not code*](asking-the-maintainer.md#surfaces-that-are-not-code) for any other surface — with a recommendation. The questions of a run are batched; in the squad workflow, the lead asks them before the tests are written and again before the final audit, and a question that blocks writing a test stops the run at once ([`squad/maintainer.md`](../squad/maintainer.md#what-reaches-the-maintainer)). Two readings that give different output for the same input are such a question too. A case that follows a pattern the maintainer already answered in the run, as `squad/maintainer.md` (*What reaches the maintainer*) defines it, is decided by that answer and recorded next to it.
-- A question about a case outside the run's issues is not asked in the run. It becomes a follow-up issue labeled `agent-filed` when an agent writes it, carrying the question in the same form, and the maintainer takes it up from the tracker.
+- A question about a case outside the run's issues is not asked in the run. It becomes a follow-up candidate carrying the question in the same form. When it passes the [follow-up filter](policy.md#follow-up-filter), it is filed as an issue labeled `agent-filed` when an agent writes it, and the maintainer takes it up from the tracker; otherwise it goes to the deferred register, [`squad/deferred/README.md`](../squad/deferred/README.md).
 - A question that changes no visible output — spec wording, a requirement's scope, which spec owns a rule — is not an open question; the author of the change decides it.
 - The answer decides what happens. A bug fix or a clarification within the run's issues is done in this run: a bug fix brings the code in line with the spec, a clarification adds the current behavior as a requirement. A different intended behavior needs a change doc (see [When a change doc is required](#when-a-change-doc-is-required)), whose `Decisions` section records the answer. "Leave it unspecified" records nothing.
-- While a question is undecided, the case never goes into a spec — no requirement, no non-goal, no note — and its behavior is not changed. A question or its answer is never recorded only in a PR description, which nobody reads after the merge; what is recorded is the outcome: a spec change, a change doc, or a follow-up issue.
+- While a question is undecided, the case never goes into a spec — no requirement, no non-goal, no note — and its behavior is not changed. A question or its answer is never recorded only in a PR description, which nobody reads after the merge; what is recorded is the outcome: a spec change, a change doc, a follow-up issue, or an entry of the deferred register.
 - A rule that stays silent where the formatter rewrites is not an open question about the formatter; [The formatter may do more than the analyzers (P11)](#the-formatter-may-do-more-than-the-analyzers-p11) says what it is instead.
 
 ## The formatter may do more than the analyzers (P11)
 
-The formatter may do more than the sum of the analyzer rules. When a run finds the formatter rewriting a construct that no rule reports, the formatter's behavior is intended, and the case is not an open question about the formatter. It is one of two kinds, decided by the construct, and a case outside the run's issues becomes a follow-up issue, labeled `agent-filed` when an agent writes it:
+The formatter may do more than the sum of the analyzer rules. When a run finds the formatter rewriting a construct that no rule reports, the formatter's behavior is intended, and the case is not an open question about the formatter. It is one of two kinds, decided by the construct, and a case outside the run's issues becomes a follow-up candidate, which the [follow-up filter](policy.md#follow-up-filter) decides:
 
 - **The rule's own gap.** The construct is the one the rule names, and the rule skips only a form of it. That gap belongs to the rule: a bug against the rule's spec when the spec already covers that form, otherwise a behavior change of the rule, which adds diagnostics and needs a change doc. Example: RH5110 names generic type constraints, yet it does not report the constraint below, which the formatter moves to its own line — a behavior change of RH5110.
 

@@ -29,6 +29,26 @@ public sealed class LaneCheckCommandTests
                                                        + "M\tsquad/notes/README.md\n"
                                                        + "M\tsrc/Reihitsu.Analyzer/Rules/Layout/RH5201MethodChainsShouldBeAlignedAnalyzer.cs\n";
 
+    /// <summary>
+    /// The squad's notes folder; a note path is composed from it so that this source does not name a note itself
+    /// </summary>
+    private const string NotesFolder = "squad/notes/";
+
+    /// <summary>
+    /// The squad's deferred register folder; entry paths are composed from it so that this source does not name a
+    /// register entry itself
+    /// </summary>
+    private const string RegisterFolder = "squad/deferred/";
+
+    /// <summary>
+    /// Name-status lines a run's lead adds next to any lane's diff: the run's note, a new register entry, a sighting
+    /// added to an existing entry, and an entry deleted after its promotion to an issue
+    /// </summary>
+    private const string RunNoteAndRegisterChanges = "A\t" + NotesFolder + "2026-12-13-sample-run.md\n"
+                                                     + "A\t" + RegisterFolder + "rare-shape.md\n"
+                                                     + "M\t" + RegisterFolder + "sighted-shape.md\n"
+                                                     + "D\t" + RegisterFolder + "promoted-cleanup.md\n";
+
     #endregion // Constants
 
     #region Methods
@@ -104,6 +124,33 @@ public sealed class LaneCheckCommandTests
         // Assert
         Assert.AreEqual(ExitCodes.LaneMismatch, exitCode);
         Assert.Contains("no change doc under sdd/changes/; it needs bug-fix", output);
+    }
+
+    /// <summary>
+    /// Verifies that the run's note and added, extended, and deleted register entries next to each lane's own diff
+    /// leave the lane the diff needs unchanged, so a run of every lane can write them, and that every register path is
+    /// listed as text
+    /// </summary>
+    /// <param name="lane">Claimed lane, which the lane's own diff needs</param>
+    /// <param name="changes">Name-status lines of the lane's own diff, the note, and the register entries</param>
+    [TestMethod]
+    [DataRow("docs", "M\tdocumentation/rules/RH3202.md\n" + RunNoteAndRegisterChanges)]
+    [DataRow("wording", "M\tsrc/Reihitsu.Analyzer/AnalyzerResources.resx\n" + RunNoteAndRegisterChanges)]
+    [DataRow("tests", "A\ttests/Reihitsu.Formatter.Test/Unit/SampleTests.cs\n" + RunNoteAndRegisterChanges)]
+    [DataRow("bug-fix", "M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\nA\ttests/Reihitsu.Formatter.Test/Unit/SampleTests.cs\n" + RunNoteAndRegisterChanges)]
+    [DataRow("behavior-change", "M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\nA\tsdd/changes/2026-12/sample-change.md\n" + RunNoteAndRegisterChanges)]
+    [DataRow("tooling", "M\tscripts/test.sh\n" + RunNoteAndRegisterChanges)]
+    public void ExecuteConfirmsEachLaneWithTheRunNoteAndRegisterEntries(string lane, string changes)
+    {
+        // Act
+        var (exitCode, output, _) = Run(changes, "--lane", lane, "--text-only", "fail");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.Success, exitCode);
+        Assert.Contains("Text       " + RegisterFolder + "rare-shape.md", output);
+        Assert.Contains("Text       " + RegisterFolder + "sighted-shape.md", output);
+        Assert.Contains("Text       " + RegisterFolder + "promoted-cleanup.md", output);
+        Assert.Contains($"LANE CHECK: confirmed — claimed {lane}, diff needs {lane}", output);
     }
 
     /// <summary>

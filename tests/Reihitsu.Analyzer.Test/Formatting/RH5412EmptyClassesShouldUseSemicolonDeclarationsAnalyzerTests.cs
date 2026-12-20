@@ -429,30 +429,6 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a comment inside the declaration's header does not withhold the fix, since the formatter keeps
-    /// the braces only for a comment after the header, around the opening brace, or before the closing brace
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-EMPTY-003")]
-    [Requirement("SHARED-EMPTY-004")]
-    public async Task VerifyCommentInsideHeaderDoesNotWithholdFix()
-    {
-        const string testData = """
-                                class /* c */ {|#0:A|}
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class /* c */ A;
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
     /// Verifies the specification example of a withheld fix: a comment after the header, a comment on its own line in
     /// front of the opening brace, and a comment inside the body are reported and no code fix is offered
     /// </summary>
@@ -2159,17 +2135,20 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the containing namespace's closing brace behind the semicolon on the closing brace's line, behind a block
-    /// comment that does not end its line, keeps the fix: the removal does not put the brace at the start of a line, so it
-    /// stays behind the comment that follows the new semicolon, under LF and CRLF
+    /// Verifies the specification example of the containing namespace's closing brace behind the semicolon on the closing
+    /// brace's line, behind a block comment that does not end its line: the fix is kept because the removal does not put the
+    /// brace at the start of a line, and the brace, which still shares the converted declaration's line, gets a line of its
+    /// own in the column of the namespace's line while the comment stays behind the new semicolon, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-EMPTY-006")]
     [Requirement("SHARED-EMPTY-009")]
+    [Requirement("SHARED-FIX-007")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyContainingClosingBraceThatStaysBehindABlockCommentOnItsLineKeepsTheFix(string endOfLine)
+    public async Task VerifyContainingClosingBraceBehindABlockCommentOnItsLineKeepsTheFixAndGetsALineOfItsOwn(string endOfLine)
     {
         const string testData = """
                                 namespace N
@@ -2181,7 +2160,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         const string fixedData = """
                                  namespace N
                                  {
-                                     class A; /* note */ }
+                                     class A; /* note */
+                                 }
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
@@ -3178,6 +3158,154 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats the whole type declaration, so the line break behind the
+    /// <c>class</c> keyword is joined in the fixed declaration, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyFixJoinsTheLineBreakBehindTheClassKeyword(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    class
+                                        {|RH5412:C|}
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     class C;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment between the <c>class</c> keyword and the name, which the formatter refuses, withholds the fix,
+    /// while the declaration stays reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    public async Task VerifyCommentBetweenTheKeywordAndTheNameWithholdsFix()
+    {
+        const string testData = """
+                                class /* c */ {|#0:A|}
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData,
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of the namespace behind the class declaration converted to a semicolon declaration gets
+    /// a line of its own, in the column of the line on which the namespace starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheNamespaceBehindTheConvertedClassALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    class {|RH5412:D|} { } }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     class D;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an empty class with two <c>typevar:</c> lists lays the lists out as the formatter does: each on a
+    /// line of its own and not merged, with the class on the line behind them
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-STRUCT-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyTypevarListsOfAnEmptyClassStayOnTheirOwnLinesAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                [typevar: A] [typevar: B]
+                                class {|RH5412:D|}<T>
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 [typevar: A]
+                                 [typevar: B]
+                                 class D<T>;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the class through the formatter, places an attribute list with a comment between
+    /// its brackets on a line of its own, like every other list, with the comment between the same two tokens
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5412-001")]
+    public async Task VerifyFixPlacesAnAttributeListWithACommentBetweenItsBracketsOnALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute;
+
+                                [A /* c */] class {|RH5412:E|}
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute;
+
+                                 [A /* c */]
+                                 class E;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

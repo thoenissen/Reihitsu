@@ -55,5 +55,109 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
                               Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter keeps an attributed accessor list on the property's line behind an initializer over
+    /// several lines, and that the analyzer does not report the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterKeepsAttributedAccessorListOfPropertyWithMultiLineInitializerOnItsLine()
+    {
+        const string input = """
+                             sealed class AAttribute : System.Attribute;
+                             class X
+                             {
+                                 public int A { get; set; }
+                             }
+                             class C
+                             {
+                                 X P { [A] get; set; } = new X
+                                                         {
+                                                             A = 1
+                                                         };
+
+                                 int U { [A] get; set; } = Compute(1,
+                                                                   2);
+
+                                 private static int Compute(int a, int b)
+                                 {
+                                     return a + b;
+                                 }
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter joins a member access wrapped inside an accessor attribute's argument, keeps the attributed
+    /// accessor list on the property's line, and that the analyzer does not report the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterJoinsMemberAccessWrappedInAccessorAttributeArgumentAndKeepsTheListOnItsLine()
+    {
+        const string input = """
+                             sealed class AAttribute : System.Attribute
+                             {
+                                 public AAttribute(int value)
+                                 {
+                                 }
+                             }
+                             class C
+                             {
+                                 int P { {|#0:[A(int.
+                                     MaxValue)]|} get; set; }
+                             }
+                             """;
+        const string fixedData = """
+                                 sealed class AAttribute : System.Attribute
+                                 {
+                                     public AAttribute(int value)
+                                     {
+                                     }
+                                 }
+                                 class C
+                                 {
+                                     int P { [A(int.MaxValue)] get; set; }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter lays an accessor list out over several lines when an accessor's attribute list holds a
+    /// comment between its brackets, places that list on a line of its own, and that the analyzer reports nothing on the input
+    /// or on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-069")]
+    public async Task VerifyFormatterPlacesAnAccessorsListWithACommentBetweenItsBracketsOnALineOfItsOwn()
+    {
+        const string input = """
+                             class C
+                             {
+                                 public int Value { [System.Obsolete /* c */] get; set; }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     public int Value
+                                     {
+                                         [System.Obsolete /* c */]
+                                         get;
+                                         set;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

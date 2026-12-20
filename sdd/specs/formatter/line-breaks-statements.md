@@ -480,7 +480,9 @@ class C
 
 The `when` clause of a `case` label MUST stay on the label's line when the pattern before it is on one line, and MUST start its own line when the pattern spans several lines.
 
-Why: A short guard reads as part of its label; behind a multi-line pattern it would be lost at the end of the pattern's last line.
+The pattern is judged on the lines it has once the line-break phase's joins are made: a line break that FMT-BREAK-056 or FMT-BREAK-067 removes in front of the pattern's designation does not make it span several lines (`case int⏎i when i > 0:` becomes `case int i when i > 0:`), while a pattern that FMT-BREAK-022 lays out over several lines, also because a join removed a line break inside it (FMT-BREAK-063), spans several lines.
+
+Why: A short guard reads as part of its label; behind a multi-line pattern it would be lost at the end of the pattern's last line. A designation the formatter joins onto its pattern was never a line of the pattern's own, so the label is judged as the one line it becomes, and the same label written over two lines and on one line gets the same layout.
 
 Example:
 
@@ -493,6 +495,37 @@ class C
         {
             case int i
                 when i > 0:
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(object o)
+    {
+        switch (o)
+        {
+            case int i when i > 0:
+                break;
+        }
+    }
+}
+```
+
+Example — a designation joined onto its type keeps the guard on the label's line:
+
+```csharp
+class C
+{
+    void M(object o)
+    {
+        switch (o)
+        {
+            case int
+                i when i > 0:
                 break;
         }
     }

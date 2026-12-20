@@ -34,6 +34,7 @@ namespace Reihitsu.Analyzer.Test.Base;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class ChainedMemberFixCostTests
 {
     #region Constants

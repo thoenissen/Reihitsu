@@ -1,5 +1,3 @@
-using System.Linq;
-
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
@@ -206,6 +204,109 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
                                     }
                                 }
                                 """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a lambda's own <c>param:</c> or <c>typevar:</c> list, in front of its parameter list
+    /// and in front of its return type, as the first and as a later argument, and an own list without a target or with
+    /// <c>return:</c>, are all kept on the lambda's line, and the argument lists around the lambdas return to one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-062")]
+    [Requirement("FMT-BREAK-027")]
+    public void SpecExampleLambdaOwnListsOfEveryTargetAreKeptOnTheLambdasLine()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class A : Attribute;
+
+                             class C
+                             {
+                                 void M(Func<int, int> f, int b)
+                                 {
+                                 }
+
+                                 void N(int b, Func<int, int> f)
+                                 {
+                                 }
+
+                                 void O(int y)
+                                 {
+                                     M([param: A]
+                                         (int a) => a, y);
+                                     M([typevar: A]
+                                         (int a) => a, y);
+                                     M([param: A]
+                                         int (int a) => a, y);
+                                     N(y, [param: A]
+                                         (int a) => a);
+                                     M([A]
+                                         (int a) => a, y);
+                                     M([return: A]
+                                         (int a) => a, y);
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class A : Attribute;
+
+                                class C
+                                {
+                                    void M(Func<int, int> f, int b)
+                                    {
+                                    }
+
+                                    void N(int b, Func<int, int> f)
+                                    {
+                                    }
+
+                                    void O(int y)
+                                    {
+                                        M([param: A] (int a) => a, y);
+                                        M([typevar: A] (int a) => a, y);
+                                        M([param: A] int (int a) => a, y);
+                                        N(y, [param: A] (int a) => a);
+                                        M([A] (int a) => a, y);
+                                        M([return: A] (int a) => a, y);
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the case of FMT-BREAK-062 that the line breaks behind a lambda's own <c>param:</c> list and behind its list of
+    /// another target are both removed, so the lambda and the argument list around it stay on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-062")]
+    [Requirement("FMT-BREAK-027")]
+    public void LineBreaksBehindTwoOwnListsOfDifferentTargetsAreBothRemoved()
+    {
+        // Arrange
+        var input = InClass("""
+                            void N(int y)
+                            {
+                                M([param: A]
+                                    [B]
+                                    (int a) => a, y);
+                            }
+                            """);
+        var expected = InClass("""
+                               void N(int y)
+                               {
+                                   M([param: A] [B] (int a) => a, y);
+                               }
+                               """);
 
         // Act & Assert
         AssertRuleResult(input, expected);
@@ -863,12 +964,13 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a lambda with an attribute list of its own, whose parameter list returns to one line, keeps the line break
-    /// the formatter writes behind that attribute list, so the argument list around it stays one argument per line
+    /// Verifies that a lambda with an attribute list of its own, whose parameter list returns to one line, keeps that attribute
+    /// list on its line, so the argument list around it returns to one line as well
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-062")]
-    public void LambdaWithItsOwnAttributeListKeepsTheArgumentListWrapped()
+    [Requirement("FMT-BREAK-027")]
+    public void LambdaWithItsOwnAttributeListLeavesTheArgumentListOnOneLine()
     {
         // Arrange
         var input = InClass("""
@@ -881,9 +983,7 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
         var expected = InClass("""
                                void N(int y)
                                {
-                                   M([X]
-                                     ([A] int a, int b) => a,
-                                     y);
+                                   M([X] ([A] int a, int b) => a, y);
                                }
                                """);
 
@@ -1171,12 +1271,13 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break the phase keeps behind the opening bracket of an attribute list, also behind its target,
-    /// keeps one parameter per line
+    /// Verifies the case of FMT-BREAK-062 that a line break behind the opening bracket of an attribute list, also behind its
+    /// target's colon, is joined and does not count, so the parameter list stays on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-062")]
-    public void LineBreakKeptBehindTheOpeningBracketKeepsOneParameterPerLine()
+    [Requirement("FMT-BREAK-068")]
+    public void LineBreakBehindTheOpeningBracketIsJoinedAndLeavesTheListOnOneLine()
     {
         // Arrange
         var input = InClass("""
@@ -1191,15 +1292,11 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
                             }
                             """);
         var expected = InClass("""
-                               void P([
-                                      A] int a,
-                                      int b)
+                               void P([A] int a, int b)
                                {
                                }
 
-                               void Q([param:
-                                      A] int a,
-                                      int b)
+                               void Q([param: A] int a, int b)
                                {
                                }
                                """);
@@ -1209,12 +1306,13 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break the phase keeps in front of the closing bracket of an attribute list, also behind an attribute
-    /// argument list, keeps one parameter per line
+    /// Verifies the case of FMT-BREAK-062 that a line break in front of the closing bracket of an attribute list, also behind an
+    /// attribute argument list, is joined and does not count, so the parameter list stays on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-062")]
-    public void LineBreakKeptInFrontOfTheClosingBracketKeepsOneParameterPerLine()
+    [Requirement("FMT-BREAK-068")]
+    public void LineBreakInFrontOfTheClosingBracketIsJoinedAndLeavesTheListOnOneLine()
     {
         // Arrange
         var input = InClass("""
@@ -1229,15 +1327,11 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
                             }
                             """);
         var expected = InClass("""
-                               void P([A
-                                       ] int a,
-                                      int b)
+                               void P([A] int a, int b)
                                {
                                }
 
-                               void Q([A(1)
-                                       ] int a,
-                                      int b)
+                               void Q([A(1)] int a, int b)
                                {
                                }
                                """);
@@ -1362,13 +1456,14 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a lambda whose own attribute list has no target, with the line break behind that list, keeps the line break,
-    /// so the argument list around the lambda stays one argument per line
+    /// Verifies that a lambda whose own attribute list has no target, with the line break behind that list, gets the list
+    /// joined onto the lambda's line, and the argument list around the lambda returns to one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-012")]
     [Requirement("FMT-BREAK-062")]
-    public void UntargetedLambdaAttributeListKeepsTheLineBreakAndTheArgumentListWrapped()
+    [Requirement("FMT-BREAK-027")]
+    public void UntargetedLambdaAttributeListJoinLeavesTheArgumentListOnOneLine()
     {
         // Arrange
         var input = InClass("""
@@ -1381,9 +1476,7 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
         var expected = InClass("""
                                void N(int y)
                                {
-                                   M([A]
-                                     (int a) => a,
-                                     y);
+                                   M([A] (int a) => a, y);
                                }
                                """);
 
@@ -1392,13 +1485,14 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a lambda whose own attribute list targets <c>return</c>, with the line break behind that list, keeps the
-    /// line break, so the argument list around the lambda stays one argument per line
+    /// Verifies that a lambda whose own attribute list targets <c>return</c>, with the line break behind that list, gets the list
+    /// joined onto the lambda's line, and the argument list around the lambda returns to one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-012")]
     [Requirement("FMT-BREAK-062")]
-    public void ReturnTargetedLambdaAttributeListKeepsTheLineBreakAndTheArgumentListWrapped()
+    [Requirement("FMT-BREAK-027")]
+    public void ReturnTargetedLambdaAttributeListJoinLeavesTheArgumentListOnOneLine()
     {
         // Arrange
         var input = InClass("""
@@ -1411,9 +1505,7 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
         var expected = InClass("""
                                void N(int y)
                                {
-                                   M([return: A]
-                                     (int a) => a,
-                                     y);
+                                   M([return: A] (int a) => a, y);
                                }
                                """);
 
@@ -1422,13 +1514,14 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a lambda whose own attribute list targets <c>method</c>, with the line break behind that list, keeps the
-    /// line break, so the argument list around the lambda stays one argument per line
+    /// Verifies that a lambda whose own attribute list targets <c>method</c>, with the line break behind that list, gets the list
+    /// joined onto the lambda's line, and the argument list around the lambda returns to one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-012")]
     [Requirement("FMT-BREAK-062")]
-    public void MethodTargetedLambdaAttributeListKeepsTheLineBreakAndTheArgumentListWrapped()
+    [Requirement("FMT-BREAK-027")]
+    public void MethodTargetedLambdaAttributeListJoinLeavesTheArgumentListOnOneLine()
     {
         // Arrange
         var input = InClass("""
@@ -1441,9 +1534,7 @@ public class ParameterAttributeJoinInsideListTests : FormatterTestsBase
         var expected = InClass("""
                                void N(int y)
                                {
-                                   M([method: A]
-                                     (int a) => a,
-                                     y);
+                                   M([method: A] (int a) => a, y);
                                }
                                """);
 

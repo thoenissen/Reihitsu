@@ -436,12 +436,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break in front of the original <c>]</c>, which does not separate two attributes, keeps the output
-    /// of the formatter as it was before the split moved; FMT-STRUCT-028 leaves the line break in front of the original
-    /// <c>]</c> outside its requirement, so this pins today's output and decides no layout
+    /// Verifies that a line break in front of the original <c>]</c>, which does not separate two attributes and stays in the
+    /// last created list, is joined there (FMT-BREAK-068)
     /// </summary>
     [TestMethod]
-    public void LineBreakInFrontOfTheClosingBracketKeepsItsOutput()
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-BREAK-068")]
+    public void LineBreakInFrontOfTheClosingBracketIsJoinedInTheLastCreatedList()
     {
         const string input = """
                              class C
@@ -454,8 +455,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                 class C
                                 {
                                     [A]
-                                    [B
-                                     ]
+                                    [B]
                                     void M()
                                     {
                                     }
@@ -511,11 +511,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that whitespace and a line break in front of the original <c>]</c> of an accessor's list, in an accessor list
-    /// laid out over several lines, keep the output of the formatter; FMT-BREAK-032 and FMT-STRUCT-028 leave the trivia in
-    /// front of the original <c>]</c> outside their requirements, so this pins today's output and decides no layout
+    /// laid out over several lines, are removed from the last created list: the whitespace by the split, the line break by the
+    /// join of FMT-BREAK-068
     /// </summary>
     [TestMethod]
-    public void AccessorTriviaInFrontOfTheClosingBracketKeepsItsOutput()
+    [Requirement("FMT-BREAK-032")]
+    [Requirement("FMT-BREAK-068")]
+    public void AccessorTriviaInFrontOfTheClosingBracketIsRemoved()
     {
         const string input = """
                              class C
@@ -537,8 +539,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                         [D]
                                         get;
                                         [E]
-                                        [F
-                                         ]
+                                        [F]
                                         set;
                                     }
                                 }
@@ -772,15 +773,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the attribute lists of a lambda keep the line layout the formatter gave them before the split moved, and that
-    /// a second pass leaves it unchanged; the later lists and the parameter list are continuation lines of the statement, one
-    /// level deeper than its line. No requirement specifies the line layout of a lambda's attribute lists, so the phase-level
-    /// check of <see cref="FormatterTestsBase.AssertRuleResult(string, string, Microsoft.CodeAnalysis.CSharp.CSharpParseOptions)"/>,
-    /// which reports the line-break phase run alone on this output, is not applied
+    /// Verifies that the attribute list of a lambda with several attributes is not split and stays on the lambda's line
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-034")]
-    public void LambdaAttributeListKeepsItsOutput()
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-BREAK-027")]
+    public void LambdaAttributeListWithSeveralAttributesIsNotSplit()
     {
         const string input = """
                              class C
@@ -791,19 +789,8 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        var f = [A]
-                                            [B]
-                                            (int x) => x;
-                                    }
-                                }
-                                """;
 
-        AssertFirstPassAndSecondPass(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -1001,6 +988,8 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
                                  int S { [A] [B] get; set; } =
                                      1;
+
+                                 X T { [A] [B] get; set; } = new X { A = 1 };
                              }
                              """;
         const string expected = """
@@ -1026,6 +1015,11 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     }
 
                                     int S { [A, B] get; set; } = 1;
+
+                                    X T { [A, B] get; set; } = new X
+                                                               {
+                                                                   A = 1
+                                                               };
                                 }
                                 """;
 
@@ -1183,13 +1177,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the attribute lists of a lambda with a line break behind the original <c>[</c> settle in one pass at the
-    /// line layout the formatter reached before the split moved, with the later lists and the parameter list as continuation lines
-    /// of the statement; no requirement specifies the line layout of a lambda's attribute lists, so the phase-level check is not
-    /// applied, as for <see cref="LambdaAttributeListKeepsItsOutput"/>
+    /// Verifies that the attribute list of a lambda with a line break behind its <c>[</c> is not split, and that the line break
+    /// is joined, so the list stays on the lambda's line in one pass
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-034")]
+    [Requirement("FMT-BREAK-068")]
+    [Requirement("FMT-BREAK-027")]
     public void LambdaAttributeListWithALineBreakBehindTheOpeningBracketSettlesInOnePass()
     {
         const string input = """
@@ -1207,14 +1200,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var f = [A]
-                                            [B]
-                                            (int x) => x;
+                                        var f = [A, B] (int x) => x;
                                     }
                                 }
                                 """;
 
-        AssertFirstPassAndSecondPass(input, expected);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -1494,12 +1485,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-032 for <c>param:</c> lists: in an accessor list laid out over several lines, the
-    /// <c>param:</c> lists of a setter are merged and not split
+    /// Verifies that in an accessor list laid out over several lines the <c>param:</c> lists of a setter are not merged, and
+    /// each starts its own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-032")]
-    public void ParamListsOfASetterInAnAccessorListOverSeveralLinesAreMerged()
+    public void ParamListsOfASetterInAnAccessorListOverSeveralLinesAreNotMerged()
     {
         const string input = """
                              class C
@@ -1521,7 +1512,9 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     int T
                                     {
                                         get => _v;
-                                        [param: A, B] set => _v = value;
+                                        [param: A]
+                                        [param: B]
+                                        set => _v = value;
                                     }
                                 }
                                 """;
@@ -1531,13 +1524,13 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that in an accessor list laid out over several lines the <c>param:</c> lists of an <c>init</c> accessor, an
-    /// indexer setter, and an event's <c>remove</c> accessor, and the <c>typevar:</c> lists of a setter, are merged and not
-    /// split, and that a <c>param:</c> list with several attributes is not split. Where the merged list stands is the output
-    /// the formatter gave before the merge moved
+    /// indexer setter, and an event's <c>remove</c> accessor, and the <c>typevar:</c> lists of a setter, are not merged, that a
+    /// getter's <c>param:</c> list with several attributes is split, and that each list and each accessor start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-032")]
-    public void ParamAndTypevarListsOfEveryAccessorInAnAccessorListOverSeveralLinesAreMerged()
+    [Requirement("FMT-BREAK-027")]
+    public void ParamAndTypevarListsOfEveryAccessorInAnAccessorListOverSeveralLinesAreSplitAndNotMerged()
     {
         const string input = """
                              class C
@@ -1583,13 +1576,17 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     int I
                                     {
                                         get => _v;
-                                        [param: A, B] init => _v = value;
+                                        [param: A]
+                                        [param: B]
+                                        init => _v = value;
                                     }
 
                                     int this[int i]
                                     {
                                         get => _v;
-                                        [param: A, B] set => _v = value;
+                                        [param: A]
+                                        [param: B]
+                                        set => _v = value;
                                     }
 
                                     event System.Action E
@@ -1597,7 +1594,9 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                         add
                                         {
                                         }
-                                        [param: A, B] remove
+                                        [param: A]
+                                        [param: B]
+                                        remove
                                         {
                                         }
                                     }
@@ -1605,14 +1604,18 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                     int Q
                                     {
                                         get => 1;
-                                        [typevar: A, B] set
+                                        [typevar: A]
+                                        [typevar: B]
+                                        set
                                         {
                                         }
                                     }
 
                                     int S
                                     {
-                                        [param: A, B] get => 1;
+                                        [param: A]
+                                        [param: B]
+                                        get => 1;
                                         set
                                         {
                                         }
@@ -1648,13 +1651,15 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that <c>param:</c> and <c>typevar:</c> lists on a delegate, a type, a method, a property, and a local function
-    /// keep the output the formatter gave them before the merge moved: their lists of one target are merged, a
-    /// <c>param:</c> list with several attributes is not split, and the other lists of the owner are split. Where these lists
-    /// stand is not specified (FMT-BREAK-027), so the test is a characterization of that output; the shape it shows is
-    /// asserted on the structural-transform phase by <c>AttributeListStructuralTransformTests</c>
+    /// are laid out like the other lists of the owner: their lists of one target are not merged, a list with several
+    /// attributes is split, and each list starts its own line; the shape it shows is asserted on the structural-transform
+    /// phase by <c>AttributeListStructuralTransformTests</c>
     /// </summary>
     [TestMethod]
-    public void ParamAndTypevarListsOnOtherOwnersKeepTheirOutput()
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-STRUCT-029")]
+    public void ParamAndTypevarListsOnOtherOwnersAreSplitAndNotMerged()
     {
         const string input = """
                              [param: A] [param: B] delegate void D();
@@ -1674,25 +1679,39 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                [param: A, B] delegate void D();
+                                [param: A]
+                                [param: B]
+                                delegate void D();
 
-                                [typevar: A, B] class K
+                                [typevar: A]
+                                [typevar: B]
+                                class K
                                 {
-                                    [param: A, B] [typevar: C, D] [E]
+                                    [param: A]
+                                    [param: B]
+                                    [typevar: C]
+                                    [typevar: D]
+                                    [E]
                                     [F]
                                     void M()
                                     {
                                     }
 
-                                    [param: A, B] int P { get; set; }
+                                    [param: A]
+                                    [param: B]
+                                    int P { get; set; }
 
-                                    [param: A, B] void O()
+                                    [param: A]
+                                    [param: B]
+                                    void O()
                                     {
                                     }
 
                                     void N()
                                     {
-                                        [param: A, B] void L()
+                                        [param: A]
+                                        [param: B]
+                                        void L()
                                         {
                                         }
                                     }
@@ -1703,12 +1722,12 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the <c>param:</c> lists of a lambda keep the output the formatter gave them before the merge moved; no
-    /// requirement specifies the attribute lists of a lambda, so the phase-level check is not applied, as for
-    /// <see cref="LambdaAttributeListKeepsItsOutput"/>
+    /// Verifies that the <c>param:</c> lists of a lambda are merged into one list on the lambda's line
     /// </summary>
     [TestMethod]
-    public void ParamListsOfALambdaKeepTheirOutput()
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-BREAK-027")]
+    public void ParamListsOfALambdaAreMerged()
     {
         const string input = """
                              class C
@@ -1729,7 +1748,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertFirstPassAndSecondPass(input, expected);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -1776,6 +1795,83 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
         }
     }
 
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, which a code fix calls on the member it
+    /// rewrites, splits and places the method's <c>param:</c> and <c>typevar:</c> lists like its other lists, without merging
+    /// them, and merges its parameter's <c>param:</c> lists
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-STRUCT-029")]
+    public async Task FormatNodeInDocumentAsyncSplitsAndPlacesParamAndTypevarListsOfAMethod()
+    {
+        const string input = """
+                             class C
+                             {
+                                 [param: A, B] [typevar: F] [typevar: A] void M<T>([param: A] [param: B] int x) { }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    [param: A]
+                                    [param: B]
+                                    [typevar: F]
+                                    [typevar: A]
+                                    void M<T>([param: A, B] int x)
+                                    {
+                                    }
+                                }
+                                """;
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            using (var workspace = new AdhocWorkspace())
+            {
+                var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
+                var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+                var method = root?.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+
+                Assert.IsNotNull(method);
+
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
+                var text = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
+
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNode"/>, given a method parsed from text, splits and places its
+    /// <c>param:</c> and <c>typevar:</c> lists as the document-scoped entry point does
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-STRUCT-029")]
+    public void FormatNodeSplitsAndPlacesParamAndTypevarListsOfAMethod()
+    {
+        const string input = """
+                             class C
+                             {
+                                 [param: A, B] [typevar: F] [typevar: A] void M<T>([param: A] [param: B] int x) { }
+                             }
+                             """;
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
+            var text = ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
+            var expected = string.Join(endOfLine, "[param: A]", "    [param: B]", "    [typevar: F]", "    [typevar: A]", "    void M<T>([param: A, B] int x)", "    {", "    }");
+
+            Assert.Contains(expected, text, $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{text}");
+        }
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -1798,23 +1894,6 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
             Assert.AreEqual(index, output.LastIndexOf(part, StringComparison.Ordinal), $"'{part}' occurs more than once. {description}");
 
             position = index + part.Length;
-        }
-    }
-
-    /// <summary>
-    /// Asserts the output of one pass under LF and CRLF line endings, and that a second pass leaves it unchanged, without the
-    /// phase-level check of <see cref="FormatterTestsBase.AssertRuleResult(string, string, Microsoft.CodeAnalysis.CSharp.CSharpParseOptions)"/>
-    /// </summary>
-    /// <param name="input">The input with LF line endings</param>
-    /// <param name="expected">The expected output with LF line endings</param>
-    private void AssertFirstPassAndSecondPass(string input, string expected)
-    {
-        foreach (var endOfLine in _lineEndings)
-        {
-            var firstPass = FormatOnce(input, endOfLine);
-
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), firstPass, $"Under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(firstPass, FormatOnce(firstPass, endOfLine), $"Second pass under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

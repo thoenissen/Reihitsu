@@ -16,11 +16,9 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution items", "Solution 
 		.editorconfig = .editorconfig
 		AGENTS.md = AGENTS.md
 		CLAUDE.md = CLAUDE.md
-		Debug.ruleset = Debug.ruleset
 		Directory.Build.props = Directory.Build.props
 		LICENSE = LICENSE
 		README.MD = README.MD
-		Release.ruleset = Release.ruleset
 		.github\workflows\release.yml = .github\workflows\release.yml
 		.github\workflows\SonarCloud.yml = .github\workflows\SonarCloud.yml
 	EndProjectSection

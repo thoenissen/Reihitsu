@@ -1,5 +1,4 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
+﻿using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
@@ -16,9 +15,11 @@ internal sealed class KeptPart
     /// </summary>
     /// <param name="tokenCount">The number of tokens of the part</param>
     /// <param name="span">The span of the part in its document</param>
-    public KeptPart(int tokenCount, TextSpan span)
+    /// <param name="keepsLinesAbove">Whether the lines above the part stay with it (FMT-PIPE-037)</param>
+    public KeptPart(int tokenCount, TextSpan span, bool keepsLinesAbove)
     {
         Span = span;
+        KeepsLinesAbove = keepsLinesAbove;
         OriginalColumns = new int[tokenCount];
         StartsLine = new bool[tokenCount];
         LeadingTrivia = new (SyntaxKind Kind, string Text)[tokenCount][];
@@ -59,6 +60,17 @@ internal sealed class KeptPart
     /// Whether a join removed the line break of each gap between two tokens
     /// </summary>
     public bool[] Joined { get; }
+
+    /// <summary>
+    /// Whether the lines above the part stay with it (FMT-PIPE-037)
+    /// </summary>
+    public bool KeepsLinesAbove { get; }
+
+    /// <summary>
+    /// The kept lines above the part, from the first that holds text through the last in front of the part's first line, each
+    /// as the kind and the text of each of its trivia (FMT-PIPE-024); <see langword="null"/> when the part keeps none
+    /// </summary>
+    public (SyntaxKind Kind, string Text)[][] LinesAbove { get; set; }
 
     #endregion // Properties
 }

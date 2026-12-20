@@ -13,7 +13,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.ArchitectureTests.Helpers;
-using Reihitsu.ArchitectureTests.Sdd;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline;
 
