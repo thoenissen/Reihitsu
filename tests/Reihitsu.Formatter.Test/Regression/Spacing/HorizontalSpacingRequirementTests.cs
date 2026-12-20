@@ -1615,8 +1615,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the second example of the requirement: a lambda's return type behind its modifiers, a function pointer's
-    /// parameter, ref expressions, and a deconstruction get one space; a local's <c>ref</c> type keeps its gap, and a local
-    /// function's modifier gets the space from FMT-SPACE-038
+    /// parameter, ref expressions, a deconstruction, and a local's <c>ref</c> type get one space, and a local function's
+    /// modifier gets the space from FMT-SPACE-038
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
@@ -1668,7 +1668,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
                                     static void L()
                                     {
-                                        ref(int, int) r = ref s_t;
+                                        ref (int, int) r = ref s_t;
 
                                         static (int, int) K()
                                         {
@@ -1676,6 +1676,97 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         }
                                     }
                                 }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the third example of the requirement: the <c>ref</c> and the <c>readonly</c> of a declaration's <c>ref</c> type get
+    /// one space in front of a tuple type in a field, a property, an indexer, a method, a local, a <c>scoped</c> local, a
+    /// <c>foreach</c> variable, a local function, and a delegate, also where the tuple type is built into an array type and where
+    /// the line-break phase joins a line break behind <c>ref</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    public void RefTypeOfADeclarationGetsOneSpaceInFrontOfATupleType()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             ref struct S
+                             {
+                                 static (int, int) s_t;
+                                 static (int, int)[] s_a = new (int, int)[1];
+
+                                 ref(int, int) _f;
+                                 ref readonly(int, int) _g;
+                                 ref(int, int)[] _h;
+
+                                 ref(int, int) P => ref s_t;
+
+                                 ref readonly(int, int) this[int i] => ref s_t;
+
+                                 ref readonly(int, int) M()
+                                 {
+                                     ref(int, int) r = ref s_t;
+                                     scoped ref(int, int) q = ref r;
+                                     ref
+                                         (int, int) w = ref s_t;
+
+                                     foreach (ref(int, int) e in new Span<(int, int)>(s_a))
+                                     {
+                                     }
+
+                                     static ref(int, int) L()
+                                     {
+                                         return ref s_t;
+                                     }
+
+                                     return ref r;
+                                 }
+                             }
+
+                             delegate ref(int, int) D();
+                             """;
+        const string expected = """
+                                using System;
+
+                                ref struct S
+                                {
+                                    static (int, int) s_t;
+                                    static (int, int)[] s_a = new (int, int)[1];
+
+                                    ref (int, int) _f;
+                                    ref readonly (int, int) _g;
+                                    ref (int, int)[] _h;
+
+                                    ref (int, int) P => ref s_t;
+
+                                    ref readonly (int, int) this[int i] => ref s_t;
+
+                                    ref readonly (int, int) M()
+                                    {
+                                        ref (int, int) r = ref s_t;
+                                        scoped ref (int, int) q = ref r;
+                                        ref (int, int) w = ref s_t;
+
+                                        foreach (ref (int, int) e in new Span<(int, int)>(s_a))
+                                        {
+                                        }
+
+                                        static ref (int, int) L()
+                                        {
+                                            return ref s_t;
+                                        }
+
+                                        return ref r;
+                                    }
+                                }
+
+                                delegate ref (int, int) D();
                                 """;
 
         // Act & Assert

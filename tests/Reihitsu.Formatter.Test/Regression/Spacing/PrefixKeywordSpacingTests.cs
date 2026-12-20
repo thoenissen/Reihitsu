@@ -1097,12 +1097,13 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the <c>ref</c> and the <c>readonly</c> of a type outside a parameter and a lambda's return type are outside
-    /// the rule and keep the gap as written: a local's, a <c>foreach</c> variable's, a field's, and a return type's
+    /// Verifies that the <c>ref</c> and the <c>readonly</c> of a declaration's <c>ref</c> type get one space in front of a tuple
+    /// type, whether the author wrote none or one: a field's, a property's, an indexer's, a method's return type, a local's, a
+    /// <c>foreach</c> variable's, a local function's, and a delegate's return type
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
-    public void RefTypesOfDeclarationsKeepTheirGap()
+    public void RefTypesOfDeclarationsGetOneSpaceInFrontOfATupleType()
     {
         // Arrange
         const string input = """
@@ -1146,9 +1147,262 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
 
                              delegate ref(int, int) D();
                              """;
+        const string expected = """
+                                using System;
+
+                                ref struct S
+                                {
+                                    static (int, int) s_t;
+                                    static (int, int)[] s_a;
+
+                                    ref (int, int) _f;
+                                    ref readonly (int, int) _g;
+                                    ref (int, int) _h;
+
+                                    ref (int, int) P => ref s_t;
+
+                                    ref (int, int) this[int i] => ref s_t;
+
+                                    ref readonly (int, int) M()
+                                    {
+                                        ref (int, int) r = ref s_t;
+                                        ref readonly (int, int) q = ref s_t;
+                                        ref (int, int) u = ref s_t;
+
+                                        foreach (ref (int, int) e in s_a.AsSpan())
+                                        {
+                                        }
+
+                                        foreach (ref readonly (int, int) e in s_a.AsSpan())
+                                        {
+                                        }
+
+                                        static ref (int, int) L()
+                                        {
+                                            return ref s_t;
+                                        }
+
+                                        return ref r;
+                                    }
+                                }
+
+                                delegate ref (int, int) D();
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>ref</c> and the <c>readonly</c> of the <c>ref</c> type of an interface property and method and of
+    /// their explicit implementations get one space in front of a tuple type
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    public void RefTypesOfInterfaceMembersAndExplicitImplementationsGetOneSpaceInFrontOfATupleType()
+    {
+        // Arrange
+        const string input = """
+                             interface I
+                             {
+                                 ref(int, int) P { get; }
+
+                                 ref readonly(int, int) M();
+                             }
+
+                             class C : I
+                             {
+                                 static (int, int) s_t;
+
+                                 ref(int, int) I.P => ref s_t;
+
+                                 ref readonly(int, int) I.M()
+                                 {
+                                     return ref s_t;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                interface I
+                                {
+                                    ref (int, int) P { get; }
+
+                                    ref readonly (int, int) M();
+                                }
+
+                                class C : I
+                                {
+                                    static (int, int) s_t;
+
+                                    ref (int, int) I.P => ref s_t;
+
+                                    ref readonly (int, int) I.M()
+                                    {
+                                        return ref s_t;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>ref</c> and the <c>readonly</c> of a <c>ref</c> type get one space in front of a tuple type built into
+    /// an array or a nullable type, and in a <c>for</c> initializer and a switch section, while a <c>ref</c> type in front of a
+    /// word keeps its one space and a tuple type inside a type argument is not the token behind <c>ref</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    public void RefTypesBuiltOnATupleTypeAndInEveryStatementGetOneSpaceInFrontOfTheTupleType()
+    {
+        // Arrange
+        const string input = """
+                             using System.Collections.Generic;
+
+                             class C
+                             {
+                                 static (int, int) s_t;
+                                 static (int, int)? s_n;
+                                 static (int, int)[] s_a = new (int, int)[1];
+                                 static List<(int, int)> s_l;
+
+                                 ref readonly(int, int)[] N()
+                                 {
+                                     return ref s_a;
+                                 }
+
+                                 void O(int x)
+                                 {
+                                     for (ref(int, int) r = ref s_t; x > 0; x--)
+                                     {
+                                     }
+
+                                     switch (x)
+                                     {
+                                         case 1:
+                                             ref readonly(int, int) q = ref s_t;
+                                             break;
+                                     }
+
+                                     ref(int, int)? n = ref s_n;
+                                     ref int k = ref x;
+                                     ref List<(int, int)> l = ref s_l;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    static (int, int) s_t;
+                                    static (int, int)? s_n;
+                                    static (int, int)[] s_a = new (int, int)[1];
+                                    static List<(int, int)> s_l;
+
+                                    ref readonly (int, int)[] N()
+                                    {
+                                        return ref s_a;
+                                    }
+
+                                    void O(int x)
+                                    {
+                                        for (ref (int, int) r = ref s_t; x > 0; x--)
+                                        {
+                                        }
+
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                ref readonly (int, int) q = ref s_t;
+                                                break;
+                                        }
+
+                                        ref (int, int)? n = ref s_n;
+                                        ref int k = ref x;
+                                        ref List<(int, int)> l = ref s_l;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>ref</c> and the <c>readonly</c> of a <c>ref</c> type among top-level statements get one space in
+    /// front of a tuple type
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    public void RefTypesOfTopLevelLocalsGetOneSpaceInFrontOfATupleType()
+    {
+        // Arrange
+        const string input = """
+                             (int, int) t = (1, 2);
+                             ref(int, int) r = ref t;
+                             ref readonly(int, int) q = ref t;
+                             """;
+        const string expected = """
+                                (int, int) t = (1, 2);
+                                ref (int, int) r = ref t;
+                                ref readonly (int, int) q = ref t;
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a line break behind the <c>readonly</c> of a field's <c>ref readonly</c> type and behind the <c>ref</c> of a
+    /// <c>foreach</c> variable's <c>ref</c> type is joined, and the joined gap in front of the tuple type gets one space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    [Requirement("FMT-BREAK-066")]
+    public void JoinedRefTypeOfAFieldAndAForEachVariableGetsOneSpaceInFrontOfATupleType()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             ref struct S
+                             {
+                                 static (int, int)[] s_a = new (int, int)[1];
+
+                                 ref readonly
+                                     (int, int) _g;
+
+                                 void M()
+                                 {
+                                     foreach (ref
+                                                  (int, int) e in s_a.AsSpan())
+                                     {
+                                     }
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                ref struct S
+                                {
+                                    static (int, int)[] s_a = new (int, int)[1];
+
+                                    ref readonly (int, int) _g;
+
+                                    void M()
+                                    {
+                                        foreach (ref (int, int) e in s_a.AsSpan())
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

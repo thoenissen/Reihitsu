@@ -3657,6 +3657,41 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the code-fix example of the <c>ref</c> type spacing: the fix formats the method it converts, so the <c>ref</c> of
+    /// its <c>ref</c> return type gets one space in front of the tuple type, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceBehindTheRefOfARefReturnTypeInFrontOfATupleType(string endOfLine)
+    {
+        const string testData = """
+                                ref struct S
+                                {
+                                    static (int, int) s_t;
+
+                                    ref(int, int) M() {|#0:=> ref s_t|};
+                                }
+                                """;
+        const string fixedData = """
+                                 ref struct S
+                                 {
+                                     static (int, int) s_t;
+
+                                     ref (int, int) M()
+                                     {
+                                         return ref s_t;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

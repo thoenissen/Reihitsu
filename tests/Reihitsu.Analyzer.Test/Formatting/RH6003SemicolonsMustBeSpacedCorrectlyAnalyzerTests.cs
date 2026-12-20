@@ -556,6 +556,211 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
         await Verify(testData, Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the first example of RH6003-005: the whitespace between the colon of a <c>case</c> label, a pattern label with
+    /// <c>when</c>, a <c>default</c> label with a comment, a labeled statement's label, and stacked labels and an empty statement
+    /// is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifySpaceBetweenALabelsColonAndAnEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1: ;
+                                                break;
+                                            case int n when n > 9:  ;
+                                                break;
+                                            default: /* c */ ;
+                                                break;
+                                        }
+
+                                        L: ;
+                                        K: J: ;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that one space between a <c>case</c> label's colon and an empty statement is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifySpaceBehindACaseLabelInFrontOfAnEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1: ; break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that one space between a pattern label's colon, without <c>when</c>, and an empty statement is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifySpaceBehindAPatternLabelInFrontOfAnEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(object o)
+                                    {
+                                        switch (o)
+                                        {
+                                            case int n: ; break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a tab between a <c>default</c> label's colon and an empty statement is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifyTabBehindADefaultLabelInFrontOfAnEmptyStatementIsNotReported()
+    {
+        const string testData = "class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            default:\t; break;\n        }\n    }\n}";
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that several spaces between a labeled statement's colon and an empty statement are not reported, under CRLF line
+    /// endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifySpacesBehindALabeledStatementsColonInFrontOfAnEmptyStatementAreNotReportedCarriageReturnLineFeed()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        goto L;
+                                        L:   ;
+                                    }
+                                }
+                                """;
+
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace on both sides of a comment between a labeled statement's colon and an empty statement is not
+    /// reported, also with a <c>/** */</c> comment the semicolon carries behind a switch label
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifyWhitespaceAroundACommentBehindALabelsColonInFrontOfAnEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 2: /** d */ ; break;
+                                        }
+
+                                        goto L;
+                                        L: /* c */  ;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the second example of RH6003-005: the whitespace in front of the semicolon of a statement that is not empty behind
+    /// a label, and in front of an empty statement behind a statement's semicolon and behind a <c>)</c>, is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-001")]
+    [Requirement("RH6003-005")]
+    public async Task VerifySemicolonThatDoesNotEndAnEmptyStatementBehindALabelsColonIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        L: M(x){|RH6003: |};
+                                        M(x);{|RH6003: |};
+                                        while (x > 0){|RH6003: |};
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace in front of the semicolon of an invocation behind a labeled statement's label is reported and
+    /// fixed, while the space behind the label's colon stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-001")]
+    [Requirement("RH6003-005")]
+    public async Task VerifySemicolonOfAStatementBehindALabelIsReportedAndFixed()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        goto L;
+                                        L: M(x){|#0: |};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         goto L;
+                                         L: M(x);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

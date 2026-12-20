@@ -2346,6 +2346,38 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the code-fix example of the label-colon spacing: the fix lays out the body through the formatter, so a labeled
+    /// statement's colon in the body gets one space in front of the statement on its line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceBehindALabelsColonInTheBody(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x) {|#0:{|} goto L; L:M(x); }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         goto L;
+                                         L: M(x);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region Methods

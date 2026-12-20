@@ -329,7 +329,7 @@ public class DeclarationKeywordJoinTests : FormatterTestsBase
                                             scoped System.Span<int> q = s;
                                         }
 
-                                        ref readonly(int, int) M()
+                                        ref readonly (int, int) M()
                                         {
                                             return ref s_t;
                                         }
@@ -344,12 +344,13 @@ public class DeclarationKeywordJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the <c>ref</c> of a <c>ref</c> local joins a tuple type behind it with the minimal separator, as for the same
-    /// tokens written on one line
+    /// Verifies that the <c>ref</c> of a <c>ref</c> local joins a tuple type behind it, and the joined gap gets one space, as for
+    /// the same tokens written on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-066")]
-    public void RefKeywordJoinsATupleTypeWithoutASpace()
+    [Requirement("FMT-SPACE-024")]
+    public void RefKeywordJoinsATupleTypeWithOneSpace()
     {
         // Arrange
         const string input = """
@@ -371,7 +372,7 @@ public class DeclarationKeywordJoinTests : FormatterTestsBase
 
                                     void M()
                                     {
-                                        ref(int, int) r = ref s_t;
+                                        ref (int, int) r = ref s_t;
                                     }
                                 }
                                 """;
