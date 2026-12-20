@@ -55,7 +55,7 @@ _None yet._
 - [x] Lead: decide the run's goals from the profile
 - [x] Test implementer (02)
 - [x] Implementer (03, 1233a9d): analyzer 739→370 s (16,887 tests), formatter ~121→51 s (10,411), `--project cost` 204 s (33+26); CI not measured
-- [ ] Cleaner
+- [x] Cleaner (04, ac4b0b0): clean, no changes
 - [ ] Spec checker
 - [ ] Auditor
 - [ ] Validator
@@ -63,7 +63,7 @@ _None yet._
 
 ## Next step
 
-Spawn the cleaner (04).
+Spawn the spec checker (05).
 
 ## Log
 
