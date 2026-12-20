@@ -27,7 +27,8 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 
 ## Maintainer answers
 
-- Batch 1 (shape questions of #1559, `01-spec-author.md`): asked — 1 goto label in front of an empty statement (A switch labels only / B every label, recommended), 2 RH6003 on the space between a label's colon and an empty statement (A not reported, recommended / B still reported). Answer: pending.
+- Batch 1 (shape questions of #1559, `01-spec-author.md`): asked — 1 goto label in front of an empty statement (A switch labels only / B every label, recommended), 2 RH6003 on the space between a label's colon and an empty statement (A not reported, recommended / B still reported). Answer (summarized): 1B — every label's colon, switch and goto label alike, gets one space in front of an empty statement; in addition the maintainer wants a space between a goto label's colon and a non-empty statement behind it on the same line (`J:M();` should get a space). 2A — RH6003 stops reporting the space between a label's colon and an empty statement.
+- The additional rule of answer 1 is a new rule: asked back for confirmation with concrete inputs (`J:M();`, `I:  M();`, `F:if (true) …`, `H:⏎M();`). Answer: pending.
 
 ## Decisions taken
 
