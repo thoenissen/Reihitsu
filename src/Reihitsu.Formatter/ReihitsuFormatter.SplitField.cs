@@ -128,6 +128,7 @@ public static partial class ReihitsuFormatter
     /// <param name="root">The document's root</param>
     /// <param name="targetField">The field declaration the split splits</param>
     /// <param name="contextNode">A containing syntax node used while formatting the target</param>
+    /// <param name="maximumLineLength">The maximum line length the caller passes (FMT-PIPE-040)</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// A result whose output is a new Document with the split fields written back, or the unchanged document when the fields
@@ -150,6 +151,7 @@ public static partial class ReihitsuFormatter
                                                                         SyntaxNode root,
                                                                         FieldDeclarationSyntax targetField,
                                                                         SyntaxNode contextNode,
+                                                                        int maximumLineLength,
                                                                         CancellationToken cancellationToken)
     {
         // SplitsFieldDeclaration admits only a member of a class, struct, record, interface, or union
@@ -183,6 +185,7 @@ public static partial class ReihitsuFormatter
                                           mayShareLineWithPrecedingMember ? null : documentColumn,
                                           targetTokenAnnotation,
                                           targetFieldAnnotation,
+                                          maximumLineLength,
                                           cancellationToken);
 
         if (contextResult.Unsupported != null)
@@ -209,6 +212,7 @@ public static partial class ReihitsuFormatter
                                                     documentColumn,
                                                     targetTokenAnnotation,
                                                     targetFieldAnnotation,
+                                                    maximumLineLength,
                                                     cancellationToken);
 
             if (TargetWriteBackUtilities.TryGetSplitFields(secondContextResult.Output, targetField, targetFieldAnnotation, out formattedFields) == false)

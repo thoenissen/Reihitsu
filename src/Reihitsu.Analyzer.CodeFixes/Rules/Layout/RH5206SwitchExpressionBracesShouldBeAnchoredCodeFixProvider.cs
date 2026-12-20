@@ -33,7 +33,7 @@ public class RH5206SwitchExpressionBracesShouldBeAnchoredCodeFixProvider : Reihi
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode formatTarget, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formatTarget, cancellationToken).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formatTarget, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
     }
 
     /// <summary>

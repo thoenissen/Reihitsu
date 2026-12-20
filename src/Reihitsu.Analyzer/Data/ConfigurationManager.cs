@@ -17,9 +17,9 @@ internal static class ConfigurationManager
     #region Constants
 
     /// <summary>
-    /// Configuration file name
+    /// Configuration file name; <c>reihitsu-format</c> looks for a file of exactly this name (CLI-026)
     /// </summary>
-    private const string ConfigurationFileName = "reihitsu.json";
+    internal const string ConfigurationFileName = "reihitsu.json";
 
     /// <summary>
     /// Configuration section name: copyright
@@ -30,6 +30,11 @@ internal static class ConfigurationManager
     /// Configuration section name: design
     /// </summary>
     private const string DesignSectionName = "design";
+
+    /// <summary>
+    /// Configuration section name: formatting
+    /// </summary>
+    private const string FormattingSectionName = "formatting";
 
     /// <summary>
     /// Configuration section name: naming
@@ -68,18 +73,35 @@ internal static class ConfigurationManager
         }
 
         var text = file.GetText();
-        var result = new ConfigurationLoadResult
-                     {
-                         File = file,
-                         Text = text
-                     };
 
         if (text == null)
         {
-            result.Errors = [CreateValidationError("The configuration file could not be read.")];
-
-            return result;
+            return new ConfigurationLoadResult
+                   {
+                       File = file,
+                       Errors = [CreateValidationError("The configuration file could not be read.")]
+                   };
         }
+
+        var result = LoadConfiguration(text);
+
+        result.File = file;
+
+        return result;
+    }
+
+    /// <summary>
+    /// Loads the configuration from the text of a configuration file and validates it, as <see cref="GetConfiguration"/> does
+    /// for the file it finds; <c>reihitsu-format</c> loads the files it finds itself through it (CLI-026, CLI-027)
+    /// </summary>
+    /// <param name="text">The text of the configuration file</param>
+    /// <returns>Configuration load result, without a file</returns>
+    public static ConfigurationLoadResult LoadConfiguration(SourceText text)
+    {
+        var result = new ConfigurationLoadResult
+                     {
+                         Text = text
+                     };
 
         if (string.IsNullOrWhiteSpace(text.ToString()))
         {
@@ -208,15 +230,10 @@ internal static class ConfigurationManager
                 return true;
 
             case DesignSectionName:
-                {
-                    ParseDesign(ref reader, configuration, errors);
-                }
-
-                return true;
-
+            case FormattingSectionName:
             case NamingSectionName:
                 {
-                    ParseNaming(ref reader, configuration, errors);
+                    ParseSettingsSection(ref reader, sectionName, configuration, errors);
                 }
 
                 return true;
@@ -461,24 +478,46 @@ internal static class ConfigurationManager
     }
 
     /// <summary>
-    /// Parse design category. Only the first occurrence of a known setting is read; every later occurrence is reported as
-    /// appearing more than once and skipped, while an unknown setting is reported as unknown at each occurrence
+    /// Parse a section of settings — the design, formatting, or naming category. Only the first occurrence of a known setting
+    /// is read; every later occurrence is reported as appearing more than once and skipped, while an unknown setting is
+    /// reported as unknown at each occurrence
     /// </summary>
-    /// <param name="reader">Reader</param>
+    /// <param name="reader">Reader positioned on the section value</param>
+    /// <param name="sectionName">Section name</param>
     /// <param name="configuration">Configuration</param>
     /// <param name="errors">Errors</param>
-    private static void ParseDesign(ref Utf8JsonReader reader, Configuration configuration, List<ConfigurationValidationError> errors)
+    private static void ParseSettingsSection(ref Utf8JsonReader reader, string sectionName, Configuration configuration, List<ConfigurationValidationError> errors)
     {
         if (reader.TokenType != JsonTokenType.StartObject)
         {
-            errors.Add(CreateValidationError($"The '{DesignSectionName}' section must be a JSON object.", GetCurrentValueSpan(ref reader)));
+            errors.Add(CreateValidationError($"The '{sectionName}' section must be a JSON object.", GetCurrentValueSpan(ref reader)));
 
             SkipValue(ref reader);
 
             return;
         }
 
-        var design = configuration.Design = new ConfigurationCategoryDesign();
+        switch (sectionName)
+        {
+            case DesignSectionName:
+                {
+                    configuration.Design = new ConfigurationCategoryDesign();
+                }
+                break;
+
+            case FormattingSectionName:
+                {
+                    configuration.Formatting = new ConfigurationCategoryFormatting();
+                }
+                break;
+
+            default:
+                {
+                    configuration.Naming = new ConfigurationCategoryNaming();
+                }
+                break;
+        }
+
         var readSettingNames = new HashSet<string>(StringComparer.Ordinal);
 
         while (reader.Read())
@@ -500,15 +539,59 @@ internal static class ConfigurationManager
 
             if (readSettingNames.Contains(propertyName))
             {
-                SkipRepeatedOccurrence(ref reader, $"The '{DesignSectionName}.{propertyName}' setting appears more than once.", propertySpan, errors);
+                SkipRepeatedOccurrence(ref reader, $"The '{sectionName}.{propertyName}' setting appears more than once.", propertySpan, errors);
 
                 continue;
             }
 
-            if (ParseDesignSetting(ref reader, design, propertyName, propertySpan, errors))
+            if (ParseSetting(ref reader, sectionName, propertyName, configuration, errors))
             {
                 readSettingNames.Add(propertyName);
+
+                continue;
             }
+
+            errors.Add(CreateValidationError($"Unknown configuration setting '{sectionName}.{propertyName}'.", propertySpan));
+            SkipValue(ref reader);
+        }
+    }
+
+    /// <summary>
+    /// Parse one setting of the design, formatting, or naming category
+    /// </summary>
+    /// <param name="reader">Reader positioned on the setting value</param>
+    /// <param name="sectionName">Section name</param>
+    /// <param name="propertyName">Setting name</param>
+    /// <param name="configuration">Configuration</param>
+    /// <param name="errors">Errors</param>
+    /// <returns><see langword="true"/> when the setting is known; an unknown setting is left to the caller, which reports and skips it</returns>
+    private static bool ParseSetting(ref Utf8JsonReader reader, string sectionName, string propertyName, Configuration configuration, List<ConfigurationValidationError> errors)
+    {
+        switch (sectionName)
+        {
+            case DesignSectionName:
+                {
+                    return ParseDesignSetting(ref reader, configuration.Design, propertyName, errors);
+                }
+
+            case FormattingSectionName when propertyName == ConfigurationCategoryFormatting.MaximumLineLengthPropertyName:
+                {
+                    configuration.Formatting.MaximumLineLength = ParseLimit(ref reader, FormattingSectionName, propertyName, errors);
+
+                    return true;
+                }
+
+            case NamingSectionName when propertyName == AllowedNamespaceDeclarationsPropertyName:
+                {
+                    ParseAllowedNamespaceDeclarations(ref reader, configuration.Naming, errors);
+
+                    return true;
+                }
+
+            default:
+                {
+                    return false;
+                }
         }
     }
 
@@ -518,67 +601,64 @@ internal static class ConfigurationManager
     /// <param name="reader">Reader positioned on the setting value</param>
     /// <param name="design">Design category</param>
     /// <param name="propertyName">Setting name</param>
-    /// <param name="propertySpan">Span of the setting name</param>
     /// <param name="errors">Errors</param>
-    /// <returns><see langword="true"/> when the setting is known; an unknown setting is reported and skipped</returns>
-    private static bool ParseDesignSetting(ref Utf8JsonReader reader, ConfigurationCategoryDesign design, string propertyName, TextSpan propertySpan, List<ConfigurationValidationError> errors)
+    /// <returns><see langword="true"/> when the setting is known; an unknown setting is left to the caller</returns>
+    private static bool ParseDesignSetting(ref Utf8JsonReader reader, ConfigurationCategoryDesign design, string propertyName, List<ConfigurationValidationError> errors)
     {
         switch (propertyName)
         {
             case ConfigurationCategoryDesign.MaximumMethodLinesPropertyName:
                 {
-                    design.MaximumMethodLines = ParseLimit(ref reader, propertyName, errors);
+                    design.MaximumMethodLines = ParseLimit(ref reader, DesignSectionName, propertyName, errors);
 
                     return true;
                 }
 
             case ConfigurationCategoryDesign.MaximumTestMethodLinesPropertyName:
                 {
-                    design.MaximumTestMethodLines = ParseLimit(ref reader, propertyName, errors);
+                    design.MaximumTestMethodLines = ParseLimit(ref reader, DesignSectionName, propertyName, errors);
 
                     return true;
                 }
 
             case ConfigurationCategoryDesign.MaximumTypeLinesPropertyName:
                 {
-                    design.MaximumTypeLines = ParseLimit(ref reader, propertyName, errors);
+                    design.MaximumTypeLines = ParseLimit(ref reader, DesignSectionName, propertyName, errors);
 
                     return true;
                 }
 
             case ConfigurationCategoryDesign.MaximumTestTypeLinesPropertyName:
                 {
-                    design.MaximumTestTypeLines = ParseLimit(ref reader, propertyName, errors);
+                    design.MaximumTestTypeLines = ParseLimit(ref reader, DesignSectionName, propertyName, errors);
 
                     return true;
                 }
 
             case ConfigurationCategoryDesign.MaximumMethodComplexityPropertyName:
                 {
-                    design.MaximumMethodComplexity = ParseLimit(ref reader, propertyName, errors);
+                    design.MaximumMethodComplexity = ParseLimit(ref reader, DesignSectionName, propertyName, errors);
 
                     return true;
                 }
 
             default:
                 {
-                    errors.Add(CreateValidationError($"Unknown configuration setting '{DesignSectionName}.{propertyName}'.", propertySpan));
-                    SkipValue(ref reader);
-
                     return false;
                 }
         }
     }
 
     /// <summary>
-    /// Parse a line or complexity limit of the design category: a JSON number written as a whole number without a sign, a fraction,
-    /// or an exponent, from 1 to <see cref="int.MaxValue"/>
+    /// Parse a limit of the design category or the maximum line length of the formatting category: a JSON number written as a
+    /// whole number without a sign, a fraction, or an exponent, from 1 to <see cref="int.MaxValue"/>
     /// </summary>
     /// <param name="reader">Reader positioned on the value</param>
+    /// <param name="sectionName">Name of the section that holds the setting</param>
     /// <param name="propertyName">Property name</param>
     /// <param name="errors">Errors</param>
     /// <returns>The limit, or <see langword="null"/> when the value is not such a number</returns>
-    private static int? ParseLimit(ref Utf8JsonReader reader, string propertyName, List<ConfigurationValidationError> errors)
+    private static int? ParseLimit(ref Utf8JsonReader reader, string sectionName, string propertyName, List<ConfigurationValidationError> errors)
     {
         if (reader.TokenType == JsonTokenType.Number
             && IsWrittenAsDigits(reader.ValueSpan)
@@ -588,7 +668,7 @@ internal static class ConfigurationManager
             return limit;
         }
 
-        errors.Add(CreateValidationError($"The '{DesignSectionName}.{propertyName}' setting must be a whole number from 1 to 2147483647.", GetCurrentValueSpan(ref reader)));
+        errors.Add(CreateValidationError($"The '{sectionName}.{propertyName}' setting must be a whole number from 1 to 2147483647.", GetCurrentValueSpan(ref reader)));
 
         SkipValue(ref reader);
 
@@ -611,73 +691,6 @@ internal static class ConfigurationManager
         }
 
         return value.IsEmpty == false;
-    }
-
-    /// <summary>
-    /// Parse naming category. Only the first occurrence of a known setting is read; every later occurrence is reported as
-    /// appearing more than once and skipped, while an unknown setting is reported as unknown at each occurrence
-    /// </summary>
-    /// <param name="reader">Reader</param>
-    /// <param name="configuration">Configuration</param>
-    /// <param name="errors">Errors</param>
-    private static void ParseNaming(ref Utf8JsonReader reader, Configuration configuration, List<ConfigurationValidationError> errors)
-    {
-        if (reader.TokenType != JsonTokenType.StartObject)
-        {
-            errors.Add(CreateValidationError($"The '{NamingSectionName}' section must be a JSON object.", GetCurrentValueSpan(ref reader)));
-
-            SkipValue(ref reader);
-
-            return;
-        }
-
-        configuration.Naming = new ConfigurationCategoryNaming();
-
-        var readSettingNames = new HashSet<string>(StringComparer.Ordinal);
-
-        while (reader.Read())
-        {
-            if (reader.TokenType == JsonTokenType.EndObject)
-            {
-                break;
-            }
-
-            if (reader.TokenType != JsonTokenType.PropertyName)
-            {
-                continue;
-            }
-
-            var propertyName = reader.GetString();
-            var propertySpan = GetPropertyNameSpan(ref reader);
-
-            reader.Read();
-
-            if (readSettingNames.Contains(propertyName))
-            {
-                SkipRepeatedOccurrence(ref reader, $"The '{NamingSectionName}.{propertyName}' setting appears more than once.", propertySpan, errors);
-
-                continue;
-            }
-
-            switch (propertyName)
-            {
-                case AllowedNamespaceDeclarationsPropertyName:
-                    {
-                        ParseAllowedNamespaceDeclarations(ref reader, configuration.Naming, errors);
-                    }
-                    break;
-
-                default:
-                    {
-                        errors.Add(CreateValidationError($"Unknown configuration setting '{NamingSectionName}.{propertyName}'.", propertySpan));
-                        SkipValue(ref reader);
-                    }
-
-                    continue;
-            }
-
-            readSettingNames.Add(propertyName);
-        }
     }
 
     /// <summary>

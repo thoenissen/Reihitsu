@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Formatter;
 
@@ -32,7 +33,7 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedCodeFixProvider : R
     /// <returns>The updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, LambdaExpressionSyntax lambdaExpression, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, lambdaExpression, cancellationToken).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, lambdaExpression, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
     }
 
     #endregion // Methods

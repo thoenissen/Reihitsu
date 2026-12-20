@@ -25,6 +25,16 @@ namespace Reihitsu.Formatter.Pipeline;
 /// </summary>
 internal static class FormattingPipeline
 {
+    #region Fields
+
+    /// <summary>
+    /// The observer of the contexts the phases receive in the current asynchronous flow, or <see langword="null"/> when none
+    /// is open (<see cref="ObserveContexts"/>)
+    /// </summary>
+    private static readonly AsyncLocal<Action<FormattingContext>> _contextObserver = new();
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -37,6 +47,22 @@ internal static class FormattingPipeline
     public static FormattingResult<SyntaxNode> Execute(SyntaxNode node, FormattingContext context, CancellationToken cancellationToken)
     {
         return Execute(node, context, phaseObserver: null, cancellationToken: cancellationToken);
+    }
+
+    /// <summary>
+    /// Passes the context every phase receives to an observer, for every run that starts in the current asynchronous flow while
+    /// the returned scope is open, so a test can check what each entry point passes its phases (FMT-PIPE-040). The scope is
+    /// bound to the asynchronous flow, so runs in other flows are not observed
+    /// </summary>
+    /// <param name="observer">The observer</param>
+    /// <returns>The scope; disposing it restores the observer that was open before</returns>
+    internal static IDisposable ObserveContexts(Action<FormattingContext> observer)
+    {
+        var previous = _contextObserver.Value;
+
+        _contextObserver.Value = observer;
+
+        return new FormattingContextObserverScope(() => _contextObserver.Value = previous);
     }
 
     /// <summary>
@@ -120,6 +146,8 @@ internal static class FormattingPipeline
 
         var phaseName = PreparationPhase.GetSubPhaseName(phase) ?? phase.GetType().Name;
         SyntaxNode output;
+
+        _contextObserver.Value?.Invoke(context);
 
         try
         {

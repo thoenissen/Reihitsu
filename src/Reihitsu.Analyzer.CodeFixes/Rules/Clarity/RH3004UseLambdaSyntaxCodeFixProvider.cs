@@ -171,7 +171,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
 
         // The code the fix creates, the parameter list, the arrow, and the braces, is laid out as the formatter lays it
         // out: a block body on lines of its own, aligned under the lambda's anchor
-        var formattedDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(updatedDocument, lambdaExpression, cancellationToken).ConfigureAwait(false)).Output;
+        var formattedDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(updatedDocument, lambdaExpression, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
 
         if (expressionBody != null)
         {

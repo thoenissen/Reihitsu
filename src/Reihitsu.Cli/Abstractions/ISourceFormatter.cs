@@ -16,9 +16,10 @@ internal interface ISourceFormatter
     /// the shape for which the formatter refuses it as unsupported (FMT-UNSUP-001, FMT-UNSUP-006)
     /// </summary>
     /// <param name="syntaxTree">The syntax tree to format</param>
+    /// <param name="maximumLineLength">The maximum line length of the file, or <see langword="null"/> to pass the formatter none (FMT-PIPE-040)</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The formatting result</returns>
-    FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, CancellationToken cancellationToken);
+    FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, int? maximumLineLength, CancellationToken cancellationToken);
 
     /// <summary>
     /// Determines whether a syntax tree's file header marks it as auto-generated. The planning of a large run asks it about a

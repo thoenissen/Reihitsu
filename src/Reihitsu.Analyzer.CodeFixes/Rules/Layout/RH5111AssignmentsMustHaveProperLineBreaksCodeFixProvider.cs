@@ -59,8 +59,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
         var contextNode = GetFormattingContextNode(formattingNode);
 
         return contextNode == formattingNode
-                   ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formattingNode, cancellationToken).ConfigureAwait(false)).Output
-                   : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, formattingNode, contextNode, cancellationToken).ConfigureAwait(false)).Output;
+                   ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formattingNode, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output
+                   : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, formattingNode, contextNode, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
     }
 
     /// <summary>

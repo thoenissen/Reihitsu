@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | CLI |
 | Status | Active |
-| Code owners | `Program`, `ParseResult`, `FormatCommandHandler`, `BufferedConsoleOutput`, `ExitCodes`, `GeneratedFileUtilities`, `FileProcessResult`, `DefaultFileSystem`, `DefaultConsoleInput`, `DefaultSourceFormatter`, `DiffGenerator`, `DefaultDiffGenerator`, `PathComparison` |
+| Code owners | `Program`, `ParseResult`, `FormatCommandHandler`, `BufferedConsoleOutput`, `ExitCodes`, `GeneratedFileUtilities`, `FileProcessResult`, `DefaultFileSystem`, `DefaultConsoleInput`, `DefaultSourceFormatter`, `DiffGenerator`, `DefaultDiffGenerator`, `PathComparison`, `ConfigurationFileLookup` |
 | Uses | FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-033, FMT-PIPE-040, FMT-UNSUP-001, FMT-UNSUP-002, RH0001-002, RH0001-003, RH0001-004, RH0001-005, RH0001-006, RH0001-007, RH0001-008, RH0001-009, RH0001-010, RH0001-011, SHARED-LIMIT-003 |
 
 This spec covers the `reihitsu-format` .NET tool: its arguments, which files it selects and skips, how it reads and writes them, the maximum line length it passes to the formatter for each file and the check of the configuration files it is taken from, the `--check` and `--dry-run` modes, its console output, and its exit codes. What the formatter does to a file's content is specified under `formatter/`.

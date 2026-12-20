@@ -76,6 +76,12 @@ internal sealed class FormatCommandHandler
     private readonly int _maxParallelism;
 
     /// <summary>
+    /// The maximum line length of every file given with --max-line-length, or <see langword="null"/> when each file takes the
+    /// one of its nearest configuration file (CLI-025, CLI-026)
+    /// </summary>
+    private readonly int? _maxLineLength;
+
+    /// <summary>
     /// Parse options carrying the resolved C# language version, so parsing and formatting target the same version
     /// </summary>
     private readonly CSharpParseOptions _parseOptions;
@@ -122,7 +128,8 @@ internal sealed class FormatCommandHandler
     /// <param name="dependencies">The command dependencies</param>
     /// <param name="suppressUnsupported">If <see langword="true"/>, report a file the formatter refuses as unsupported as a warning that does not change the exit code</param>
     /// <param name="maxParallelism">Maximum number of files processed at the same time; <c>1</c> processes one file after another</param>
-    public FormatCommandHandler(string[] paths, bool checkOnly, bool dryRun, bool verbose, bool force, bool utf8Bom, LanguageVersion languageVersion, FormatCommandDependencies dependencies, bool suppressUnsupported, int maxParallelism)
+    /// <param name="maxLineLength">The maximum line length of every file, or <see langword="null"/> to take each file's from its nearest configuration file</param>
+    public FormatCommandHandler(string[] paths, bool checkOnly, bool dryRun, bool verbose, bool force, bool utf8Bom, LanguageVersion languageVersion, FormatCommandDependencies dependencies, bool suppressUnsupported, int maxParallelism, int? maxLineLength = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxParallelism, 1);
         ArgumentNullException.ThrowIfNull(paths);
@@ -141,6 +148,7 @@ internal sealed class FormatCommandHandler
         _utf8Bom = utf8Bom;
         _suppressUnsupported = suppressUnsupported;
         _maxParallelism = maxParallelism;
+        _maxLineLength = maxLineLength;
         _parseOptions = CSharpParseOptions.Default.WithLanguageVersion(languageVersion);
         _fileSystem = dependencies.FileSystem;
         _console = dependencies.Console;
@@ -178,6 +186,13 @@ internal sealed class FormatCommandHandler
             return ExitCodes.Success;
         }
 
+        var lengths = await GetMaximumLineLengthsAsync(files, cancellationToken).ConfigureAwait(false);
+
+        if (lengths == null)
+        {
+            return ExitCodes.Error;
+        }
+
         var confirmationExitCode = await ConfirmLargeRunIfRequiredAsync(files, cancellationToken).ConfigureAwait(false);
 
         if (confirmationExitCode != null)
@@ -185,7 +200,7 @@ internal sealed class FormatCommandHandler
             return confirmationExitCode.Value;
         }
 
-        var (totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode) = await ProcessFilesAsync(files, cancellationToken).ConfigureAwait(false);
+        var (totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode) = await ProcessFilesAsync(files, lengths, cancellationToken).ConfigureAwait(false);
 
         PrintSummary(totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode);
 
@@ -256,11 +271,43 @@ internal sealed class FormatCommandHandler
     }
 
     /// <summary>
+    /// Gets the maximum line length of every selected file: the one --max-line-length gives, without reading any configuration
+    /// file (CLI-025), or the one of each file's nearest configuration file (CLI-026). When RH0001 reports a problem in such a
+    /// configuration file, or one cannot be read, the problems are written to standard error and the run stops before any
+    /// selected file is read (CLI-027)
+    /// </summary>
+    /// <param name="files">The selected files</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
+    /// <returns>The maximum line length of each file, <see langword="null"/> where the formatter is passed none, or <see langword="null"/> when the run stops</returns>
+    private async Task<IReadOnlyDictionary<string, int?>> GetMaximumLineLengthsAsync(List<string> files, CancellationToken cancellationToken)
+    {
+        if (_maxLineLength != null)
+        {
+            return files.ToDictionary(file => file, _ => _maxLineLength, PathComparison.Comparer);
+        }
+
+        var (errorLines, lengths) = await ConfigurationFileLookup.CheckAsync(files, _fileSystem, cancellationToken).ConfigureAwait(false);
+
+        if (errorLines.Count == 0)
+        {
+            return lengths;
+        }
+
+        foreach (var errorLine in errorLines)
+        {
+            _console.WriteErrorLine(errorLine);
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// Processes the collected files, up to <see cref="_maxParallelism"/> of them at the same time, writes the lines of every
     /// file in selection order as soon as every file selected before it has finished, and aggregates the result counters
     /// (CLI-022)
     /// </summary>
     /// <param name="files">Files to process</param>
+    /// <param name="lengths">The maximum line length of each file, <see langword="null"/> where the formatter is passed none</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The aggregate file-processing counters</returns>
     /// <remarks>
@@ -271,6 +318,7 @@ internal sealed class FormatCommandHandler
     /// stays parallel
     /// </remarks>
     private async Task<(int TotalFiles, int ChangedFiles, int SkippedSyntaxErrors, int SkippedEncoding, int SkippedGenerated, int ErrorFiles, int SkippedUnsupported, int SkippedHiddenCode)> ProcessFilesAsync(IReadOnlyList<string> files,
+                                                                                                                                                                                                                IReadOnlyDictionary<string, int?> lengths,
                                                                                                                                                                                                                 CancellationToken cancellationToken)
     {
         var outputs = new BufferedConsoleOutput[files.Count];
@@ -309,7 +357,7 @@ internal sealed class FormatCommandHandler
                                    {
                                        try
                                        {
-                                           var result = await ProcessSelectedFileAsync(files[fileIndex], outputs[fileIndex], fileAccess, cancellationToken).ConfigureAwait(false);
+                                           var result = await ProcessSelectedFileAsync(files[fileIndex], lengths[files[fileIndex]], outputs[fileIndex], fileAccess, cancellationToken).ConfigureAwait(false);
 
                                            lock (outputGate)
                                            {
@@ -405,11 +453,12 @@ internal sealed class FormatCommandHandler
     /// by <see cref="ProcessFileAsync"/>
     /// </summary>
     /// <param name="filePath">The file path to process</param>
+    /// <param name="maximumLineLength">The maximum line length of the file, or <see langword="null"/> to pass the formatter none</param>
     /// <param name="console">The output that collects the file's lines</param>
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters for the file</returns>
-    private async Task<FileProcessResult> ProcessSelectedFileAsync(string filePath, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
+    private async Task<FileProcessResult> ProcessSelectedFileAsync(string filePath, int? maximumLineLength, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
     {
         if (GeneratedFileUtilities.IsGeneratedFile(filePath))
         {
@@ -421,7 +470,7 @@ internal sealed class FormatCommandHandler
             return FileProcessResult.SkippedGenerated;
         }
 
-        return await ProcessFileAsync(filePath, console, fileAccess, cancellationToken).ConfigureAwait(false);
+        return await ProcessFileAsync(filePath, maximumLineLength, console, fileAccess, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -483,11 +532,12 @@ internal sealed class FormatCommandHandler
     /// Processes a single file and returns aggregate counters for summary reporting
     /// </summary>
     /// <param name="filePath">The file path to process</param>
+    /// <param name="maximumLineLength">The maximum line length of the file, or <see langword="null"/> to pass the formatter none</param>
     /// <param name="console">The output that collects the file's lines</param>
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters for the file</returns>
-    private async Task<FileProcessResult> ProcessFileAsync(string filePath, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
+    private async Task<FileProcessResult> ProcessFileAsync(string filePath, int? maximumLineLength, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
     {
         try
         {
@@ -501,7 +551,7 @@ internal sealed class FormatCommandHandler
                 return skipResult.Value;
             }
 
-            var formattingResult = _formatter.FormatSyntaxTree(syntaxTree, cancellationToken);
+            var formattingResult = _formatter.FormatSyntaxTree(syntaxTree, maximumLineLength, cancellationToken);
 
             if (formattingResult.Unsupported != null)
             {
