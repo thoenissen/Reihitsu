@@ -23,19 +23,20 @@ Claim PRs #2307 #2308 #2309 #2310 all merged 2026-12-20; the after-merge list is
 
 Added by triage 2026-12-20 (no predecessors; file overlap checked at the next batch): #2360 (Core `TokenSeparationUtilities`; check against the `#2103 #2104 #2108` run) · #2356 (test csprojs / `scripts/test.sh`) · #2355 (`tests/Reihitsu.Analyzer.Test/Verifiers/`) · `#2357 #2358` (OQ: needs a decision round 3 before it starts; `horizontal-spacing.md`, HorizontalSpacing rules).
 
-Start-now set (given 2026-12-20; file sets in inventory/start-1.9.0.md, origin/main 5007f25f): #2300 · #2288 · #2287 — every formatter run shares a spec file with the claim PR #2309.
+Start-now set (given 2026-12-20 (g); file sets in inventory/batch-1.9.0.md, origin/main 4826d711): #2300 · #2288 · #2287 · `#2293 #2315` · #2356 · #2355 · #2360 · `#1559 #1550` · #2098 · #950 · #1095
 
 After-merge list:
-- #2310 → #2271 → `#2293 #2315` (`scripts/README.md`)
-- #2307, #2309 → `#1559 #1550` (closes #1550; its join already works on main) and `#2103 #2104 #2108`
-- #2309 → #2098 · #950 · `#1659 #1538` (tests lane) · #1095
-- `#2103 #2104 #2108` → `#2097 #2105 #2106`
-- #2308, #2309, the three join runs (`#2103 #2104 #2108`, `#2097 #2105 #2106`, #2098) and preferably `#2250 #2232` → #2228 → #2229 → #2230 → close umbrella #2176
-- `#2250 #2232` (round 2 decided), after #2307 #2308 #2309 and `#1559 #1550`; never beside #2228 (`indentation.md`)
+- #2098 → `#2103 #2104 #2108` (R8; FMT-BREAK-031 join list in `line-breaks.md`) and → `#1659 #1538` (R12; `structural-transforms.md`)
+- R8 → `#2097 #2105 #2106` (R9)
+- `#1559 #1550` → `#2250 #2232` (R15; `horizontal-spacing.md`)
+- round 3 answered, R15 and #2360 → `#2357 #2358` (cleanup of `RangeOperatorSpacingRule`'s dot check after #2360)
+- R8, R9, #2098 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-20: latest 11.0.101 ships 5.12.0); else to 1.10.0 at finish
+- obsolete candidate: #2271 (done by #2350), close asked in round 3, question 3
 
 ## Status
 
+Status 2026-12-20 (g): batch answered with the start-now set above. Round 3 asked (inventory/batch-1.9.0.md, section Round 3, verbatim): 1 #2357 no space before `(`/`[` of declarations, types, attributes: A tight (recommended) / B keep as written; 2 #2358 one space behind `..` of spread and slice pattern with a pattern: A one space (recommended) / B keep; 3 close #2271 as completed by #2350: A close (recommended) / B keep open.
 Status 2026-12-20 (f): batch started (origin/main 4826d711; merged #2307 #2308 #2309 #2310 #2364, no PR open); planning agent writes inventory/batch-1.9.0.md (file sets, graph, round 3 drafts for `#2357 #2358` and any other undecided output).
 Status 2026-12-20 (e): triage answered 1A, applied (milestones, 3 comments).
 Status 2026-12-20 (d): triage asked — 8 issues without milestone; claim PRs #2307–#2310 all merged. Question 1 (placements), options 1A apply / 1B change rows, recommended 1A: #2360 → 1.9.0 own run · #2357 #2358 → 1.9.0 one run (OQ, needs a decision round before it starts) · #2359 → 1.12.0 after `#2357 #2358` (OQ) · #2363 → 1.10.0 (OQ) · #2362 → vNext (idea) · #2356 → 1.9.0 own run · #2355 → 1.9.0 own run.
@@ -47,4 +48,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-`/coordinator batch`: claim PRs merged — re-derive the plan, ask decision round 3 for `#2357 #2358`. Then on merges `/coordinator batch` (the claim PRs #2307–#2310 first; then the after-merge list). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the round 3 answer (Status g): comments on #2357 #2358 with the decision; close #2271 if 3A. Then on merges `/coordinator batch`. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
