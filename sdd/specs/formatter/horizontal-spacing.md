@@ -2867,9 +2867,9 @@ class C
 
 ### FMT-SPACE-040 — No space on either side of a range operator
 
-The formatter MUST remove the whitespace on both sides of the `..` of a range expression, whichever of its operands are written: `s[ .. 1]` becomes `s[..1]`, `text[from .. to]` becomes `text[from..to]`, `s[^1 ..]` becomes `s[^1..]`, and `s[.. ^1]` becomes `s[..^1]`. The `..` of a spread element in a collection expression (`[.. items]`) and of a slice pattern (`[1, .. var rest]`) is no range operator, and this rule does not decide the gap behind it: it keeps the author's spacing, collapsed (FMT-SPACE-002). Behind a range without a right operand, the gap between the `..` and the `switch` of a switch expression that switches on the range is FMT-SPACE-039's, which decides before this rule and puts one space there (`r.End.. switch`).
+The formatter MUST remove the whitespace on both sides of the `..` of a range expression, whichever of its operands are written: `s[ .. 1]` becomes `s[..1]`, `text[from .. to]` becomes `text[from..to]`, `s[^1 ..]` becomes `s[^1..]`, and `s[.. ^1]` becomes `s[..^1]`. The `..` of a spread element in a collection expression (`[.. items]`) and of a slice pattern (`[1, .. var rest]`) is no range operator, and this rule does not decide the gap behind it: it keeps the author's spacing, collapsed (FMT-SPACE-002). That holds whatever stands behind the spread's `..`, a range without a left operand included: the gap in front of a range's `..` is this rule's only when the token in front of it is not the `..` of a spread element, so `[.. ..5]` stays `[.. ..5]` and `[..  .. n]` becomes `[.. ..n]`, the range's own gap behind its `..` removed. A slice pattern has no such neighbour: a `..` that starts a pattern is parsed as a nested slice pattern, not as a range, so a range's `..` never stands behind a slice pattern's `..`. Behind a range without a right operand, the gap between the `..` and the `switch` of a switch expression that switches on the range is FMT-SPACE-039's, which decides before this rule and puts one space there (`r.End.. switch`).
 
-Why: The range operator joins its two bounds into one value, as `from..to`, and the maintainer chose to write it tight. The `..` of a spread element and of a slice pattern stands in front of a whole element or pattern, not between two bounds, and the maintainer chose to keep its space: `[.. items]`.
+Why: The range operator joins its two bounds into one value, as `from..to`, and the maintainer chose to write it tight. The `..` of a spread element and of a slice pattern stands in front of a whole element or pattern, not between two bounds, and the maintainer chose to keep its space: `[.. items]`. It keeps it in front of a range as well; written tight, `[....5]` is a token sequence the compiler rejects (CS8635, unexpected character sequence `...`).
 
 Example:
 
@@ -2905,6 +2905,60 @@ class C
         var e = arr[0..2];
         List<int> f = [.. items];
         var g = arr is [1, .. var rest];
+    }
+}
+```
+
+A spread element whose operand is a range keeps its own gap, while the range is tightened:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+static class RangeEnumeration
+{
+    public static IEnumerator<int> GetEnumerator(this Range range)
+    {
+        for (var i = range.Start.Value; i < range.End.Value; i++)
+        {
+            yield return i;
+        }
+    }
+}
+
+class C
+{
+    void M(int n)
+    {
+        List<int> a = [.. ..5];
+        List<int> b = [..  .. n];
+        List<int> c = [.. 1 .. n];
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+static class RangeEnumeration
+{
+    public static IEnumerator<int> GetEnumerator(this Range range)
+    {
+        for (var i = range.Start.Value; i < range.End.Value; i++)
+        {
+            yield return i;
+        }
+    }
+}
+
+class C
+{
+    void M(int n)
+    {
+        List<int> a = [.. ..5];
+        List<int> b = [.. ..n];
+        List<int> c = [.. 1..n];
     }
 }
 ```
