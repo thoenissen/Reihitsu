@@ -33,4 +33,4 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Next step
 
-Spawn the spec author.
+Waiting for the maintainer on the shape-question batch (01-spec-author.md, questions 1 and 2); then continue or re-spawn the spec author with the answers for the full draft.
