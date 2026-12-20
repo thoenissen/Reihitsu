@@ -41,6 +41,7 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 | 6 | skeptic | Labeled deconstruction `L: var (b, c) = t;` | Not a local declaration; output unchanged from `main`; test on each side | SHARED-BLANK-009 counts an expression statement; a label hides every other statement kind the same way | Output stays as on `main` | (spec amendment) |
 | 7 | skeptic | Two consequences through FMT-BREAK-006 (empty statement in front of a deconstruction; multi-line comment starting on the previous line) | Amend the change doc's visible output changes; ask with the batch before the test implementer | They are visible output changes of the change | Asked | (spec amendment) |
 | 8 | spec author | Skeptic's note on a repeated gloss of SHARED-BLANK-009 in RH5021-002 and FMT-BLANK-002 | Leave for the spec checker's check against `sdd/README.md` | Spec wording only | Nothing visible | — |
+| 9 | implementer | `RequiresBlankLineForStatementKind` takes the previous statement instead of its kind (row 5); one Core test helper's call breaks | Route the call-site edit to a fresh test implementer; no assertion changes | The test implementer owns tests | Internal API; no expected value changes | a096b38 |
 
 ## Follow-up candidates
 
@@ -54,4 +55,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Spec author `04-spec-author.md`: amendment written (1e4dc9d).
 - Batch 2 asked (before the test implementer): Q1 FMT-BREAK-006 consequences, Q2 labeled deconstruction (row 6), Q3 rule-page sentence. Answered 1A, 2A, 3A.
 - Test implementer `05-test-implementer.md`: tests written (739750b); failures are the expected ones.
-- Next: implementer (fresh).
+- Implementer `06-implementer.md`: tests pass (a096b38), one test call-site to adapt.
+- Next: fresh test implementer for the call site; then cleaner.
