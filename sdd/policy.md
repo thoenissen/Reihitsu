@@ -1,4 +1,4 @@
-# Code-fix coverage, formatter completeness, supported inputs, and issue intake
+# Code-fix coverage, formatter completeness, supported inputs, the follow-up filter, and issue intake
 
 These rules hold for every agent and every contributor. [`AGENTS.md`](../AGENTS.md) names when to read them.
 
@@ -22,7 +22,7 @@ A code fix is never required to correct every case its diagnostic reports. Some 
 - Each shape is one FMT-UNSUP requirement, checked with a cheap check on exactly what the phases receive, from the tokens and trivia inside that input alone, and never produced by a phase. A phase may refuse a shape the precheck does not find only under a requirement that names the phase (FMT-UNSUP-006), and each such throw site gets a test. The change that declares a shape deletes every special case the shape makes unnecessary, and its change doc lists under *Special cases* what it deletes and what it checked and keeps; a guard that also serves a node-level input holding only part of the shape (FMT-UNSUP-003), or other constructs, is kept. A shape that deletes nothing is not declared.
 - Withholding the fix and leaving the construct as written are local and silent: the rule decides them for a rare class. Declaring a shape unsupported refuses and reports whole files, so it is a visible output change that only the maintainer decides.
 - Declaring a shape unsupported is an option wherever a shape costs a special case or a refusal — in a formatter phase, a code fix, or a spec — and the precheck could recognize it under the contract above; it is not limited to comments and directives. Whoever sees the option names it, and it is escalated to the maintainer, never decided or dropped on the way, as an output question ([*Output questions*](asking-the-maintainer.md#output-questions)) with the options to declare the shape or not.
-- Declaring is the recommended option when the shape forces guards into several phases or keeps coming back in findings; for a single construct, withholding the fix or leaving it as written is usually enough, and a shape the work's issue is not about is usually declared in a change of its own. Until the maintainer answers, the work refuses the class locally where this rule allows it — for a rare class — and otherwise keeps its cheap guard or asks under the next bullet.
+- Declaring is the recommended option for a rare shape whose support needs special cases — also for a single construct — and for any shape that forces guards into several phases or keeps coming back in findings; the question is still asked every time. A shape the work's issue is not about is usually declared in a change of its own. Until the maintainer answers, the work refuses the class locally where this rule allows it — for a rare class — and otherwise keeps its cheap guard or asks under the next bullet.
 - A refusal that would withhold a fix, leave a construct unformatted, or refuse a file for code people commonly write is not covered by this rule; it is a question for the maintainer, not a license for machinery.
 
 ## Formatter completeness
@@ -31,7 +31,7 @@ The formatter's goal is to format C# written entirely without trivia — no line
 
 - **The measurement.** [`scripts/trivia-free.sh`](../scripts/README.md#the-trivia-free-measurement) measures the goal on a corpus. A file F passes when formatting F without its comments gives the same text as formatting F's tokens written again with only the separators the lexer needs. `#region` and `#endregion` are removed with the comments in a file that has no other directive; a file with any other directive is reported separately and not measured. The defaults are this repository's `src/` and `thoenissen/Scruffy`.
 - **A gap of ordinary syntax is core formatter work.** A gap where the two outputs differ in code without comments and directives is a gap the formatter leaves to the author; closing it belongs to the formatter's own milestones, sorted by how often the measurement finds it.
-- **Trivia in an unusual gap is a rare case.** A comment, directive, or disabled text in a gap where people seldom write one is a rare input in the sense of *Special cases do not grow the source* above; such work goes to the milestone `Backlog`.
+- **Trivia in an unusual gap is a rare case.** A comment, directive, or disabled text in a gap where people seldom write one is a rare input in the sense of *Special cases do not grow the source* above. A find of it becomes an issue only when it passes the [follow-up filter](#follow-up-filter); otherwise it goes to the deferred register, not to a milestone.
 
 ## Supported inputs
 
@@ -41,6 +41,19 @@ No assembly of this repository is a public API, the formatter included. Its publ
 - **Reachability is part of the premise.** When work on an issue starts, before anything is built, it is checked together with the premise (*Issue intake* below): can the reported case occur through a code fix, the CLI, or whole-document formatting? An issue whose case no caller reaches is not implemented. A test that was already written stays as a characterization test; none is written for that purpose. The pull request links the issue with `Refs #<N>` and states as its result that no caller reaches the case, so the maintainer can close the issue.
 - **"A caller reaches it" is a claim like any other.** Name the caller and the path — the code fix and the node it formats, the CLI option, the document shape. An input that only a direct call of a method produces does not count.
 - **Tests may still call a method directly.** A test or a spec example that calls a node-level entry point with what a code fix would pass is a way to check that input; the rule limits which inputs must work, not how they are tested.
+
+## Follow-up filter
+
+A find outside the work at hand is a follow-up candidate. Once a caller reaches its case ([Supported inputs](#supported-inputs)), this filter decides whether it becomes an issue. This section is the one statement of the filter; other documents point here.
+
+- **A candidate about code behavior becomes an issue only when at least one holds:**
+  - **It damages user code.** The code drops, relocates, or alters code, comments, directives, disabled text, or literals, or a fix result does not compile.
+  - **The shape occurs in real code.** The candidate names a file of the corpus that holds the shape. The corpus is this repository's `src/` and `thoenissen/Scruffy`, the defaults of the [trivia-free measurement](#formatter-completeness). A candidate that names no such file is a rare shape.
+  - **The maintainer asked for it.**
+- **A candidate that passes none of them is not filed.** It goes to the deferred register, [`squad/deferred/README.md`](../squad/deferred/README.md), which states how it is kept and when it becomes an issue later.
+- **A cleanup is not decided here.** A duplicate, a private copy of a shared helper, or a rule stated in more than one place is handled as [`squad/findings.md`](../squad/findings.md#architecture-findings), *Architecture findings*, states.
+- **Process, tooling, and script follow-ups are not filtered.** A candidate about how agents work, a repository script, `Reihitsu.Tooling`, or the build becomes an issue as before.
+- **The role that hands a candidate over states the facts the filter reads.** For a candidate about code behavior, it states whether the candidate damages user code and how, and which corpus file holds the shape, or `no corpus hit`. A role that cannot name a corpus file does not guess one; the shape is then rare.
 
 ## Issue intake — question the report
 

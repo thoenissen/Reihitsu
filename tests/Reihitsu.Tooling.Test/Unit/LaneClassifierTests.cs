@@ -3,6 +3,7 @@ using System.IO;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Tooling.Enumerations;
+using Reihitsu.Tooling.Test.Helpers;
 
 namespace Reihitsu.Tooling.Test.Unit;
 
@@ -12,6 +13,16 @@ namespace Reihitsu.Tooling.Test.Unit;
 [TestClass]
 public sealed class LaneClassifierTests
 {
+    #region Constants
+
+    /// <summary>
+    /// The squad's deferred register folder; entry paths are composed from it so that this source does not name a
+    /// register entry itself
+    /// </summary>
+    private const string RegisterFolder = "squad/deferred/";
+
+    #endregion // Constants
+
     #region Methods
 
     /// <summary>
@@ -80,6 +91,33 @@ public sealed class LaneClassifierTests
     }
 
     /// <summary>
+    /// Verifies that every file of the squad's deferred register is text, like the squad's notes, so a run of any lane
+    /// can add, extend, or delete an entry — its README, an entry, and a file one level deeper, whether or not the diff
+    /// was proven text-only — while a path beside the register stays tooling like the rest of <c>squad/</c>: a file
+    /// named like the folder, a folder whose name only starts like it, and a role file
+    /// </summary>
+    /// <param name="path">Changed path</param>
+    /// <param name="isTextOnlyProven">Whether the whole diff was proven text-only</param>
+    /// <param name="expected">Expected category</param>
+    [TestMethod]
+    [DataRow(RegisterFolder + "README.md", false, PathCategory.Text)]
+    [DataRow(RegisterFolder + "README.md", true, PathCategory.Text)]
+    [DataRow(RegisterFolder + "rare-shape.md", false, PathCategory.Text)]
+    [DataRow(RegisterFolder + "rare-shape.md", true, PathCategory.Text)]
+    [DataRow(RegisterFolder + "archive/rare-shape.md", false, PathCategory.Text)]
+    [DataRow("squad/deferred.md", false, PathCategory.Tooling)]
+    [DataRow("squad/deferred-archive/rare-shape.md", false, PathCategory.Tooling)]
+    [DataRow("squad/roles/skeptic.md", false, PathCategory.Tooling)]
+    public void ClassifyPathTreatsTheDeferredRegisterAsText(string path, bool isTextOnlyProven, PathCategory expected)
+    {
+        // Act
+        var category = LaneClassifier.ClassifyPath(path, isTextOnlyProven);
+
+        // Assert
+        Assert.AreEqual(expected, category);
+    }
+
+    /// <summary>
     /// Verifies that the repository's root contributing guide is text, whether or not the diff was proven text-only
     /// </summary>
     /// <param name="isTextOnlyProven">Whether the whole diff was proven text-only</param>
@@ -121,7 +159,7 @@ public sealed class LaneClassifierTests
     public void ClassifyPathClassifiesEveryRootMarkdownFile()
     {
         // Arrange
-        var rootMarkdownFiles = Directory.GetFiles(FindRepositoryRoot())
+        var rootMarkdownFiles = Directory.GetFiles(RepositoryPaths.FindRepositoryRoot())
                                          .Select(Path.GetFileName)
                                          .Where(name => name.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
                                          .ToList();
@@ -399,27 +437,6 @@ public sealed class LaneClassifierTests
         // Assert
         Assert.IsTrue(parsed);
         Assert.AreEqual(lane, result);
-    }
-
-    /// <summary>
-    /// Finds the repository root from the test output directory
-    /// </summary>
-    /// <returns>Absolute repository-root path</returns>
-    private static string FindRepositoryRoot()
-    {
-        var current = new DirectoryInfo(AppContext.BaseDirectory);
-
-        while (current != null)
-        {
-            if (File.Exists(Path.Combine(current.FullName, "Reihitsu.sln")))
-            {
-                return current.FullName;
-            }
-
-            current = current.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the Reihitsu repository root.");
     }
 
     #endregion // Methods

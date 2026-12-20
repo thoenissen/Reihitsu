@@ -2429,6 +2429,91 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
         await Verify(actual);
     }
 
+    /// <summary>
+    /// Verifies that the fix of an auto-property keeps its <c>param:</c> list on a line of its own, with the property on the line
+    /// behind it
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfAnAutoPropertyStaysOnItsOwnLineAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    [param: A]
+                                    {|RH5408:int P
+                                    {
+                                        get;
+                                        set;
+                                    }|}
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     [param: A]
+                                     int P { get; set; }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the property as the formatter does, places an attribute list with a comment between
+    /// its brackets on a line of its own, like every other list, with the comment between the same two tokens
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5408-005")]
+    public async Task VerifyFixPlacesAnAttributeListWithACommentBetweenItsBracketsOnALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class A : Attribute;
+
+                                class C
+                                {
+                                    [A /* c */] {|RH5408:int P
+                                    {
+                                        get;
+                                        set;
+                                    }|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class A : Attribute;
+
+                                 class C
+                                 {
+                                     [A /* c */]
+                                     int P { get; set; }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

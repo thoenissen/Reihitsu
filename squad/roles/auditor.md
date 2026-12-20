@@ -27,6 +27,26 @@ Verify, always: the checkout is the head SHA, `origin/main` is the SHA in your p
 
 Defects here live in interactions: an analyzer and its formatter counterpart, a shared helper and its other consumers, one pipeline phase and the next. Open every counterpart file a check names, whether or not it is in the diff.
 
+## Reduced audit
+
+Most failure classes live in compiled behavior, so a diff that changes none cannot reach them. The lead decides the audit's depth ([`../lead.md`](../lead.md), section 6) and asks for a reduced audit in your prompt only for the one shape below; without that request, run the full audit, whatever shape the diff has.
+
+**Text only** — `scripts/verify-text-only.sh --base <origin/main sha> --head <head sha>` exits `0`, and every changed path is a Markdown file or a C# file the proof covers. Any other changed path needs the full audit, also one the proof classes as text: a JSON, YAML, or other file can configure or run commands, and the proof answers only whether compiled behavior changes.
+
+When your prompt asks for a reduced audit, confirm the shape right after verifying the state: quote the `TEXT-ONLY PROOF` line and list the changed paths. When the shape does not hold, stop with the verdict `full audit needed` and the evidence. The lead answers it with a full audit of the whole diff against `origin/main`, also in a repair round.
+
+The docs and wording lanes run no auditor ([`../lanes.md`](../lanes.md)), so they need no reduced audit.
+
+A reduced audit keeps everything else of this file — the state check, one pass, the severities, the handover — and replaces the checks with these:
+
+- check 1 — every requirement of every issue of the run is addressed or explicitly out of scope;
+- every statement the changed text makes about code, a script, a path, a command, or another document holds against that file; every link and section reference into or out of the changed text resolves; and the changed text agrees with every other file that states the same rule (`rg` for them, as check 5 does for a policy);
+- soundness, check 7 applied to the changed text: every rule it adds or changes decides every case it names, every case it names can occur on the current tree, and the rule contradicts no fact of the repository and no other rule;
+- checks 8, 9, and 10;
+- failure classes FC-031 (a changed comment still describes the code it sits on) and FC-037 (the shape is proven by the script you ran, not by a `grep`).
+
+Record every other failure class as dismissed in one line that names the shape and quotes the proof line. The tables for guard scope, policy ownership, and assertion adequacy get their `_N/A — <reason>._` line. A reduced audit needs less depth than a full one; where the harness sets a reasoning effort per role, it runs at a lower one.
+
 ## Checks
 
 1. **Against the specs.** Every requirement the run names holds in the code, for every example and every input class the skeptic listed; every requirement of every issue of the run is addressed or explicitly out of scope.
@@ -74,10 +94,10 @@ You are a fresh agent with the previous audit handover and the repair diff. Name
 ```markdown
 Role: auditor
 Commit: <audited sha>
-Verdict: pass | pass, text cleanup | findings | state mismatch
+Verdict: pass | pass, text cleanup | findings | state mismatch | full audit needed
 
 ## Scope
-<head and base SHAs; full audit or repair delta against <sha>>
+<head and base SHAs; full audit, reduced audit (with the proof line and the changed paths), or repair delta against <sha>>
 
 ## Findings
 | # | Severity | Location | Failure class | Repeats | Scope relation | What goes wrong | Suggested change |
@@ -105,7 +125,7 @@ Verdict: pass | pass, text cleanup | findings | state mismatch
 <or _None._>
 
 ## Follow-up candidates
-<pre-existing defects outside the run, each naming its structural cause where it has one; or _None._>
+<pre-existing defects outside the run, each naming its structural cause where it has one and stating the facts `sdd/policy.md`, *Follow-up filter*, reads; a duplicate or private copy with no defect is a cleanup (`findings.md`, *Architecture findings*); or _None._>
 ```
 
 An empty table gets an explicit `_N/A — <reason>._` line. Finding numbers continue across the run's audits, so `#<n>` names one finding of the run. `Repeats` names the earlier audit finding whose class the finding repeats (`#<n>`), or `–`; the lead decides a repeat and an architecture finding under `findings.md`, *Architecture findings*, instead of starting a repair round. `pass, text cleanup` means every finding is confined to comments or documentation and cannot reach compiled behavior, diagnostics, or rule metadata; add why for each. The suggested change is a suggestion — the owner re-derives it. For a finding on a rare input class in code within the scope of `sdd/policy.md`, *Special cases do not grow the source*, it is "refuse this class", never more reasoning (`sdd/policy.md`, *Code-fix coverage*). Commit your handover with `[skip ci]`.

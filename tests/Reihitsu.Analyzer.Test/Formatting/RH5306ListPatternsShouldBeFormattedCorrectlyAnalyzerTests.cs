@@ -611,6 +611,49 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats the list pattern with its designation, so the designation joins
+    /// the pattern's closing bracket, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-067")]
+    public async Task VerifyFixJoinsTheDesignationOfTheListPattern(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int[] a)
+                                    {
+                                        if (a is {|RH5306:[1,
+                                            2]
+                                            l|})
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int[] a)
+                                     {
+                                         if (a is [
+                                                      1,
+                                                      2
+                                                  ] l)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

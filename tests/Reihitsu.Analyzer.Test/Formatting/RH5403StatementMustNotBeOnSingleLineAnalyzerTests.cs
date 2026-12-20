@@ -977,17 +977,16 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that the fix formats the header of a <c>foreach</c> statement it lays out as the formatter does: an <c>in</c>
-    /// written directly behind a deconstruction gets one space in front of it, under LF and CRLF
+    /// Verifies that the fix keeps the header of a <c>foreach</c> statement it lays out as written: an <c>in</c> written directly
+    /// behind a deconstruction stays there, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5403-003")]
-    [Requirement("FMT-SPACE-029")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixWritesTheSpaceInFrontOfTheInOfAForEachBehindADeconstruction(string endOfLine)
+    public async Task VerifyFixKeepsTheInOfAForEachWrittenDirectlyBehindADeconstruction(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -1003,7 +1002,7 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                  {
                                      void M((int, int)[] ps)
                                      {
-                                         foreach (var (c, d) in ps)
+                                         foreach (var (c, d)in ps)
                                          {
                                              M(ps);
                                          }
@@ -3023,16 +3022,18 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies the FMT-PIPE-036 example of a wrapped condition: the line aligned to an anchor on the condition's line follows the
-    /// anchor, and only the braces and the body are laid out from the <c>else</c>
+    /// Verifies that the header of an <c>else if</c> whose condition spans lines keeps its lines: the header is a part that moves
+    /// with its first token, which keeps its column, so the wrapped line stays in its column, and the braces and the body are laid
+    /// out from the <c>else</c>
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
     [Requirement("FMT-PIPE-036")]
-    public async Task FixOfAnElseIfWithAWrappedConditionKeepsTheAnchoredLineAndPutsTheBracesUnderTheElse(string endOfLine)
+    public async Task FixOfAnElseIfWithAWrappedConditionKeepsTheWrappedLineAndPutsTheBracesUnderTheElse(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -3063,7 +3064,7 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                              a++;
                                          }
                                          else if (N(1,
-                                                    2))
+                                                 2))
                                          {
                                              a--;
                                          }

@@ -1306,13 +1306,13 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the fix of a single-line union formats the whole union through the formatter, so the union's
-    /// attribute list with two attributes is split into one list per attribute as the formatter splits it
+    /// Verifies that the fix of a single-line union keeps the union's header, so its attribute list with two attributes stays
+    /// one list on the header's line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-003")]
-    public async Task FixOfSingleLineUnionSplitsItsAttributeListAsTheFormatterDoes()
+    public async Task FixOfSingleLineUnionKeepsItsAttributeListOnTheHeadersLine()
     {
         const string testCode = """
                                 using System;
@@ -1323,9 +1323,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string fixedCode = """
                                  using System;
 
-                                 [Serializable]
-                                 [Obsolete]
-                                 union U(int, string)
+                                 [Serializable, Obsolete] union U(int, string)
                                  {
                                      public int X => 1;
                                  }
@@ -3380,9 +3378,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that a documentation comment in front of a member is laid out as the formatter lays it out and keeps documenting
-    /// that member, that no blank line is inserted between the two members, and that the member keeps its attribute list on its
-    /// line and its spacing
+    /// Verifies that a documentation comment in front of a member keeps its text and keeps documenting that member, that no
+    /// blank line is inserted between the two members, and that the member keeps its attribute list on its line and its spacing
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3390,6 +3387,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
     public async Task FixInsertsNoBlankLineInFrontOfADocumentationCommentBetweenTwoMembers(string endOfLine)
     {
@@ -3402,9 +3400,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  class C
                                  {
                                      int _a;
-                                     /// <summary>
-                                     /// e
-                                     /// </summary>
+                                     /// <summary>e</summary>
                                      [System.Obsolete] int  _y;
                                  }
                                  """;
@@ -3472,6 +3468,100 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example: a comment in front of the opening brace of a list of auto accessors withholds the fix,
+    /// because the formatter refuses the type it would format (FMT-UNSUP-025), while the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheOpeningBraceOfAnAccessorList(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:C|} { int P /* p */ { get; set; } }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's example: the closing brace of the namespace behind the type that the fix lays out over
+    /// several lines gets a line of its own, in the column of the line on which the namespace starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheNamespaceBehindTheLaidOutTypeALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                namespace N
+                                {
+                                    class {|RH5404:D|} { int _x; } }
+                                """;
+        const string fixedCode = """
+                                 namespace N
+                                 {
+                                     class D
+                                     {
+                                         int _x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a class on a single line keeps its <c>param:</c> list on a line of its own, with the class on the
+    /// line behind it, and leaves <c>param:</c> lists that share the class's line as written
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfAClassStaysWhereItStandsAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                [param: A]
+                                class {|RH5404:D|} { int x; }
+
+                                [param: A, B] [param: A] class {|RH5404:E|} { int x; }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 [param: A]
+                                 class D
+                                 {
+                                     int x;
+                                 }
+
+                                 [param: A, B] [param: A] class E
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

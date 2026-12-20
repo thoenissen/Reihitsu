@@ -33,6 +33,7 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class ParameterListLayoutCodeFixCostTests
 {
     #region Constants

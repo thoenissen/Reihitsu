@@ -2591,6 +2591,59 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the RH5304-004 example: a comment above an element is laid out with the elements, in the element's column, and
+    /// does not move with the element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-004")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-037")]
+    public async Task FixLaysOutACommentAboveAnElementWithTheElements(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+                                class X
+                                {
+                                    public List<int> L { get; } = new List<int>();
+                                }
+                                class C
+                                {
+                                    X M() => new X
+                                             {
+                                                 {|RH5304:L = { 1,
+                                                         // c
+                                                       2 }|}
+                                             };
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+                                 class X
+                                 {
+                                     public List<int> L { get; } = new List<int>();
+                                 }
+                                 class C
+                                 {
+                                     X M() => new X
+                                              {
+                                                  L = {
+                                                          1,
+
+                                                          // c
+                                                          2
+                                                      }
+                                              };
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

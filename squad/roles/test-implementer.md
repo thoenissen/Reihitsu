@@ -57,6 +57,8 @@ Size the matrix to the production change: it holds every test the list above req
 
 Watch every new test fail for the right reason before handing over. A test for existing behavior must pass. Prefer many small focused analyzer tests over one large test.
 
+Run the test classes you write or change, and the ones you search for characterization or existing outputs, with `--filter`, and `scripts/test.sh --project architecture`; never a whole Analyzer or Formatter test project, or the default run. The validator's default run is the run's one full run.
+
 ## Helpers
 
 | Concern | Helper |

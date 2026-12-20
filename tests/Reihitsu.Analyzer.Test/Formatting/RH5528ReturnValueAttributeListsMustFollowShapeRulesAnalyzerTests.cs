@@ -20,6 +20,18 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzerTests : 
     #region Tests
 
     /// <summary>
+    /// Verifies the example of SHARED-ATTR-027: no own attribute list of a lambda is reported, whatever its target, whether it
+    /// shares its line with the lambda or starts a line of its own, and however many attributes it holds
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForTheOwnAttributeListsOfALambda()
+    {
+        await Verify(LambdaOwnAttributeListSources.EveryTarget);
+    }
+
+    /// <summary>
     /// Verifies that policy violations are detected and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -355,7 +367,7 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that multi-attribute <c>return:</c> lists of a method, a multi-line accessor list, a lambda, and a delegate are reported, while the list of an inline auto-property accessor is not
+    /// Verifies that multi-attribute <c>return:</c> lists of a method, a multi-line accessor list, and a delegate are reported, while the list of an inline auto-property accessor and the list of a lambda are not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -364,6 +376,7 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzerTests : 
     [Requirement("SHARED-ATTR-013")]
     [Requirement("SHARED-ATTR-014")]
     [Requirement("SHARED-ATTR-016")]
+    [Requirement("SHARED-ATTR-027")]
     public async Task VerifyDiagnosticForMultiAttributeReturnValueListsOutsideInlineAutoProperties()
     {
         const string testData = """
@@ -383,11 +396,11 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzerTests : 
 
                                     void N()
                                     {
-                                        System.Func<int> f = {|#2:[return: A, B]|} () => 0;
+                                        System.Func<int> f = [return: A, B] () => 0;
                                     }
                                 }
 
-                                {|#3:[return: A, B]|}
+                                {|#2:[return: A, B]|}
                                 delegate int D();
                                 sealed class A : System.Attribute
                                 {
@@ -398,7 +411,7 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzerTests : 
                                 """;
 
         await Verify(testData,
-                     Diagnostics(RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 4));
+                     Diagnostics(RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>
@@ -693,17 +706,17 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a return-specifier list of a lambda in a statement, on the line of the <c>{</c> of the block that holds the statement, is reported, and no code fix is offered
+    /// Verifies that a return-specifier list of a local function in the block of a lambda in a statement, on the line of the <c>{</c> of the block that holds the statement, is reported, and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-022")]
-    public async Task VerifyDiagnosticWithoutCodeFixForReturnSpecifierListOfALambdaOnTheLineOfTheBraceOfTheBlock()
+    public async Task VerifyDiagnosticWithoutCodeFixForReturnSpecifierListOfALocalFunctionInALambdaOnTheLineOfTheBraceOfTheBlock()
     {
         const string testData = """
                                 class C
                                 {
-                                    void O() { System.Func<int> f = {|RH5528:[return: A, B]|} () => 1; }
+                                    void O() { System.Func<int> f = () => { {|RH5528:[return: A, B]|} int L() => 1; return L(); }; }
                                 }
                                 sealed class A : System.Attribute
                                 {
@@ -786,6 +799,35 @@ public class RH5528ReturnValueAttributeListsMustFollowShapeRulesAnalyzerTests : 
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies the example of the requirement: a return-value list of two attributes on an accessor of a property whose
+    /// initializer spans two lines is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5528-001")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyNoDiagnosticForMergedReturnSpecifierListOfPropertyWithInitializerOverTwoLines()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int Q { [return: A, B] get; set; } = Compute(1,
+                                                                                 2);
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Tests

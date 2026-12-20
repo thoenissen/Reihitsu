@@ -21,21 +21,27 @@
 # .claude/agents/README.md assigns to the roles: large (opus), medium (sonnet), small (haiku); a model of no
 # known tier is reported as "other".
 #
-# A "prompt" is one instruction the agent received: a spawn has one, and each SendMessage continuation adds
-# one, so a row with several prompts was resumed. The JSON output breaks every row down per prompt.
+# A row's prompts, its per-prompt JSON rows, and its duration spans are grouped by the transcript's prompt ids, as
+# prompted_responses below assigns them; scripts/README.md ("Prompts") holds the one definition of a prompt.
 #
 # A response's context is its whole prompt: input + cache read + cache write. Every spawn carries the context of its
 # first and of its latest response, over all its prompts and tiers, and the growth between them, which the lead's
 # continue-or-spawn rule (squad/lead.md, section 4) reads as the agent's size; the Markdown table shows the first
 # context and the growth in a "First context" and a "Context growth" column, repeated on each tier row of a spawn.
 #
+# Every spawn also carries its duration: the sum, over its prompts, of the span from each prompt's first to its last
+# response, over all tiers, so the waits between a continued spawn's prompts (the maintainer's answer, other roles) are
+# not counted. The spans are summed in exact milliseconds and the sum is floored to whole seconds once. The Markdown
+# table shows it as H:MM:SS in a "Duration" column, repeated on each tier row of a spawn. Its limits follow from the
+# definition of a prompt; scripts/README.md ("Duration") describes them.
+#
 # Cache writes are recorded by lifetime: the Markdown table shows the whole cache write and its 5-minute and 1-hour
 # parts in the columns "Cache write", "Cache write 5m", and "Cache write 1h", per spawn, per tier, and in the total.
 #
 # Output is Markdown by default; --json prints every field the transcripts hold (cache writes split
 # by lifetime, thinking tokens, web search and fetch requests, effort levels, first and last message), and per
-# spawn first_context_tokens, last_context_tokens, context_growth_tokens, and last_response_at, the time of the
-# spawn's latest response.
+# spawn first_context_tokens, last_context_tokens, context_growth_tokens, last_response_at, the time of the
+# spawn's latest response, and duration_seconds.
 #
 # Requires jq. Exit codes: 0 report printed, 2 bad arguments, missing transcript, or missing jq.
 set -uo pipefail
@@ -111,12 +117,18 @@ responses_def='
     | group_by(.message.id)
     | map({ timestamp: (map(.timestamp) | min), model: .[0].message.model, effort: (map(.effort // empty) | first), usage: (map(.message.usage) | max_by(.output_tokens)) });'
 
-# One object per prompt of one transcript. A spawn is its first prompt; every later prompt is a continuation
-# (SendMessage) that writes to the same transcript. A response belongs to the latest prompt that started before it.
-turns_of="$responses_def"'
-  ([ .[] | select(.type == "user" and .promptId != null) ] | group_by(.promptId) | map({ prompt_id: .[0].promptId, start: (map(.timestamp) | min) }) | sort_by(.start)) as $prompts
-  | responses
-  | map(. as $r | $r + { prompt_id: ([ $prompts[] | select(.start <= $r.timestamp) ] | last | .prompt_id // "-") })
+# The responses of one transcript, each with the prompt it belongs to, the one assignment every per-prompt filter below
+# uses: a prompt is the user lines that share one promptId, starting at the earliest of them, and a response belongs to
+# the latest prompt that started at or before it, and to "-" when none did (scripts/README.md, "Prompts").
+prompts_def="$responses_def"'
+  def prompted_responses:
+    ([ .[] | select(.type == "user" and .promptId != null) ] | group_by(.promptId) | map({ prompt_id: .[0].promptId, start: (map(.timestamp) | min) }) | sort_by(.start)) as $prompts
+    | responses
+    | map(. as $r | $r + { prompt_id: ([ $prompts[] | select(.start <= $r.timestamp) ] | last | .prompt_id // "-") });'
+
+# One object per prompt of one transcript.
+turns_of="$prompts_def"'
+  prompted_responses
   | group_by(.prompt_id)
   | map({
       prompt_id: .[0].prompt_id,
@@ -129,15 +141,20 @@ turns_of="$responses_def"'
     })
   | sort_by(.started)'
 
-# The context of one transcript: a response's context is its whole prompt, input + cache read + cache write. First and
-# last are taken by timestamp over every prompt and model tier; the growth between them is what the transcript added to
-# the context the agent started from. A transcript without a response has no context.
-context_of="$responses_def"'
-  responses
-  | map({ timestamp, context: ((.usage.input_tokens // 0) + (.usage.cache_read_input_tokens // 0) + (.usage.cache_creation_input_tokens // 0)) })
-  | sort_by(.timestamp)
-  | if length == 0 then { first_context_tokens: null, last_context_tokens: null, context_growth_tokens: null, last_response_at: null }
-    else { first_context_tokens: .[0].context, last_context_tokens: .[-1].context, context_growth_tokens: (.[-1].context - .[0].context), last_response_at: .[-1].timestamp }
+# The context and duration of one transcript: a response's context is its whole prompt, input + cache read + cache write.
+# First and last are taken by timestamp over every prompt and model tier; the growth between them is what the transcript
+# added to the context the agent started from. The duration is the sum, over the prompts, of the span from each prompt's
+# first to its last response, over every model tier, so the waits between prompts are not counted; the spans are summed in
+# exact milliseconds and the sum is floored to whole seconds once. A transcript without a response has no context and no
+# duration.
+context_of="$prompts_def"'
+  def epoch_ms: (sub("\\.[0-9]+Z$"; "Z") | fromdateiso8601) * 1000 + ((capture("\\.(?<f>[0-9]+)Z$").f // "0") | (. + "00")[0:3] | tonumber);
+  prompted_responses
+  | map({ timestamp, prompt_id, ms: (.timestamp | epoch_ms), context: ((.usage.input_tokens // 0) + (.usage.cache_read_input_tokens // 0) + (.usage.cache_creation_input_tokens // 0)) })
+  | sort_by(.ms)
+  | if length == 0 then { first_context_tokens: null, last_context_tokens: null, context_growth_tokens: null, last_response_at: null, duration_seconds: null }
+    else { first_context_tokens: .[0].context, last_context_tokens: .[-1].context, context_growth_tokens: (.[-1].context - .[0].context), last_response_at: .[-1].timestamp,
+           duration_seconds: (group_by(.prompt_id) | map((map(.ms) | max) - (map(.ms) | min)) | add / 1000 | floor) }
     end'
 
 # One object per model tier of one transcript.
@@ -223,14 +240,15 @@ fi
 
 printf '%s' "$report" | jq -r '
   def n: if type == "number" and . < 0 then "-" + (-. | n) else tostring | [match("\\d"; "g").string] | reverse | [range(0; length; 3) as $i | .[$i:$i+3] | reverse | join("")] | reverse | join(".") end;
+  def hms: "\(. / 3600 | floor):\(. % 3600 / 60 | floor | tostring | if length < 2 then "0" + . else . end):\(. % 60 | tostring | if length < 2 then "0" + . else . end)";
   def cols: "| \(.responses | n) | \(.input_tokens | n) | \(.output_tokens | n) | \(.thinking_tokens | n) | \(.cache_read_tokens | n) | \(.cache_write_tokens | n) | \(.cache_write_5m_tokens | n) | \(.cache_write_1h_tokens | n) |";
   "## Usage",
   "",
   "Session `\(.session)`. Responses counted once per message id. Models are named by tier (large, medium, small), as `.claude/agents/README.md` assigns them. Prices are not applied; compute a cost from the tokens and the tier.",
   "",
-  "| Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth |",
-  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
-  (.spawns[] as $s | $s.models[] | "| \($s.agent) | \($s.spawn) | \($s.agent_id // "-") | \($s.description // "-") | \(.model) | \(.efforts | join(", ") | if . == "" then "-" else . end) | \($s.turns | length) \(cols) \($s.first_context_tokens | if . == null then "-" else n end) | \($s.context_growth_tokens | if . == null then "-" else n end) |"),
+  "| Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth | Duration |",
+  "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+  (.spawns[] as $s | $s.models[] | "| \($s.agent) | \($s.spawn) | \($s.agent_id // "-") | \($s.description // "-") | \(.model) | \(.efforts | join(", ") | if . == "" then "-" else . end) | \($s.turns | length) \(cols) \($s.first_context_tokens | if . == null then "-" else n end) | \($s.context_growth_tokens | if . == null then "-" else n end) | \($s.duration_seconds | if . == null then "-" else hms end) |"),
   "",
   "| Tier | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h |",
   "|---|---|---|---|---|---|---|---|---|",

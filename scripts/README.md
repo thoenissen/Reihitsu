@@ -6,11 +6,13 @@ Each script resolves the .NET SDK itself through `lib/dotnet-env.sh`: it probes 
 
 Paths are resolved against **your** working directory, not the repository root: the scripts address the solution, the test projects, and the CLI by absolute path instead of changing directory, so `scripts/format.sh Foo.cs` from a subdirectory means the `Foo.cs` next to you.
 
+An unused `using` directive fails every build, in Debug as in Release: the root `Directory.Build.props` enforces code style in every project of `Reihitsu.sln`, the file-based apps under `scripts/` import the same setting from `CodeStyle.props`, and the root `.editorconfig` makes IDE0005 an error. Because the rule holds in both configurations, a directive left in `Reihitsu.Cli`, in a project a script builds or references, or in a script app's own file stops that script with `error IDE0005` until it is removed — `build.sh` and `test.sh`, which build in Release by default, as well as `format.sh` and the script apps, which `dotnet run` builds in Debug.
+
 | Script | Purpose |
 |---|---|
 | `prepare.sh` | Verify the toolchain, installing the SDK only if needed |
-| `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug` |
-| `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout) |
+| `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug`, optionally recorded in the [timing log](#the-timing-log) |
+| `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout), reporting every [failing project](#failing-projects) at the end, optionally recorded in the [timing log](#the-timing-log) |
 | `format.sh` | Format the given paths through `Reihitsu.Cli` |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
@@ -29,6 +31,7 @@ scripts/build.sh
 scripts/test.sh --project analyzer --filter "FullyQualifiedName~RH3204"
 scripts/test.sh --project selfhosting
 scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH2111"
+scripts/test.sh --project cost
 scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/LineBreakDetection.cs
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
@@ -160,9 +163,15 @@ Exit codes are `0` when the measurement ran, whatever its pass rate — it is a 
 
 ## The default test run
 
-`scripts/test.sh` without `--project`, or with `--project all`, is the default run: it runs every test project of the solution except `Reihitsu.SelfHosting.Test`, the self-hosting scans. The `all)` branch of `test.sh` defines the set, and `TestScriptProjectSelectionTests` in `Reihitsu.ArchitectureTests` keeps it equal to the solution's test projects minus the scans. This section is the one statement of what the default run covers; every other document that names the run links here instead of listing its projects.
+`scripts/test.sh` without `--project`, or with `--project all`, is the default run: it runs every test project of the solution except `Reihitsu.SelfHosting.Test`, the self-hosting scans, and in those projects every test except the tests of the `Cost` test category, the [cost tests](#the-cost-tests). The `all)` branch of `test.sh` defines the set of projects, and `TestScriptProjectSelectionTests` in `Reihitsu.ArchitectureTests` keeps it equal to the solution's test projects minus the scans. This section is the one statement of what the default run covers; every other document that names the run links here instead of listing its projects.
 
 `Reihitsu.SelfHosting.Test` runs the repository's own analyzers and formatter over the repository's own source: one test row per analyzer, and one row per source file for formatter idempotency, for formatter stability, and for the stability of the formatted output under each formatter phase run alone. It is a second safety net rather than a requirement check, and it takes long enough that the default run leaves it out. CI runs it on every pull request in its own workflow (`.github/workflows/SelfHosting.yml`), apart from the SonarCloud run, and `scripts/test.sh --project selfhosting` runs it locally, narrowed with `--filter` to one analyzer or one file when needed. A violation fails the row of the analyzer or the file that found it and names the file, the line, and the rule.
+
+### The cost tests
+
+The **cost tests** are the tests of the `Cost` test category (`[TestCategory("Cost")]`): the cost and scaling tests of `Reihitsu.Analyzer.Test` and `Reihitsu.Formatter.Test` that run serially (`[DoNotParallelize]`), because each compares the time or memory an input of a base size takes with an input several times as long and needs an otherwise idle machine for that ratio. They check how a cost grows, not a requirement's output, and MSTest runs every serial test alone after all the parallel ones, so they took about a quarter of a whole `Reihitsu.Analyzer.Test` run and about half of a `Reihitsu.Formatter.Test` run. `CostTestCategoryTests` in `Reihitsu.ArchitectureTests` keeps the category equal to the serial tests of the two projects. The precheck cost tests of the formatter run in parallel and stay in the default run.
+
+`test.sh` passes `--filter "TestCategory!=Cost"` to every project of the default run and to `--project analyzer` and `--project formatter`, and `--project cost` runs `Reihitsu.Analyzer.Test` and then `Reihitsu.Formatter.Test` with `--filter "TestCategory=Cost"`. A caller's `--filter <expression>` narrows either selection: `test.sh` passes `(<expression>)&TestCategory!=Cost`, or `(<expression>)&TestCategory=Cost` under `cost`. The other named selections pass a caller's filter unchanged. A focused run of a cost test therefore goes through `--project cost --filter <expression>`; under `--project analyzer` or `--project formatter` the same filter selects none. CI runs the cost tests on every pull request in their own workflow (`.github/workflows/CostTests.yml`), and the SonarCloud workflow's test loop leaves them out with the same filter.
 
 ### The line-count rows
 
@@ -172,13 +181,17 @@ The solution build passes the root `reihitsu.json` to the analyzers it loads fro
 scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH2111"
 ```
 
-`--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The filter selects every self-hosting row whose name carries one of the two rule IDs: the two analyzer rows, the two ruleset rows of each rule (`ReleaseRulesetReportsRuleAsError`, `DebugRulesetHasNoEntryForLineCountRule`), and the formatter rows of the source files named after the two rules — 18 tests today, none of them a `LineCountSelfHostingTests` method, which name no rule ID. They took 72 seconds after the build in a cloud sandbox, about as long as the rows of every analyzer: those rows share one analysis pass per project that runs every analyzer, so a filtered run pays for that pass in full. The squad's validator runs them when a run adds lines to a test file ([`squad/roles/validator.md`](../squad/roles/validator.md)); this section is the one statement of which rows they are.
+`--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The filter selects every self-hosting row whose name carries one of the two rule IDs: the two analyzer rows, the `.editorconfig` severity row of each rule (`EditorConfigReportsRuleAsWarning`), and the formatter rows of the source files named after the two rules — 16 tests today, none of them a `LineCountSelfHostingTests` method, which name no rule ID. They took 57 seconds after the build in a cloud sandbox, about as long as the rows of every analyzer: those rows share one analysis pass per project that runs every analyzer, so a filtered run pays for that pass in full. The squad's validator runs them when a run adds lines to a test file ([`squad/roles/validator.md`](../squad/roles/validator.md)); this section is the one statement of which rows they are.
+
+## Failing projects
+
+`test.sh` runs every selected project, even after one fails, so one run shows every failing project. At the end it names each failing project on standard error, by its file name without `.csproj` (for example `Reihitsu.Formatter.Test`), and exits with the exit code of the first failing project in run order; a run in which every project passes names no project there and exits with `0`. A single-project run reports the same way. An argument error still exits with `2` before any project runs.
 
 ## Hang timeout
 
 `test.sh` runs every test host under a hang timeout of **10 minutes**: when no test in a host starts or finishes for that long, the host is ended and its project fails with `The active Test Run was aborted`, naming the test that was running. A test that blocks forever therefore fails the run about 10 minutes after the last test in its host started or finished — its own start when the host runs tests one at a time, or a later test's when it runs them in parallel — whatever the blocked code checks; a test's own `[Timeout]` with cooperative cancellation stops only code that observes its token. No dump is written. The limit is the VSTest blame collector's (`--blame-hang-timeout 10min --blame-hang-dump-type none`), so it bounds a hang, not the length of a run, and it sits far above the longest single test, the self-hosting rows included.
 
-CI applies the same limit: the build workflow runs `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
+CI applies the same limit: the build, self-hosting, and cost workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
 
 ## Test-host memory
 
@@ -186,9 +199,34 @@ On Linux, `test.sh` passes every test host the glibc malloc setting `GLIBC_TUNAB
 
 Without it, the analyzer test host grows to about 9 GiB over a whole-project run, and a machine with little more memory than that, such as a cloud sandbox, kills it. The growth is native memory the test host has already freed and glibc keeps in its arenas: calling `malloc_trim(0)` in the running host at 7.0 GiB brought it down to 0.7 GiB, while the managed heap stayed near 250 MiB. It does not depend on the worker count, since one worker grew as fast per test as four. With the setting, the same run peaks at about 4.5 GiB and takes as long as before.
 
+## The timing log
+
+`build.sh` and `test.sh` record their wall-clock time when `REIHITSU_TIMING_LOG` names a file. The log is opt-in: unset or empty, the scripts write nothing anywhere. A relative path is resolved against your working directory, like every other path. Each line is appended, the file is never truncated, and a failed write is reported on standard error without changing the script's exit code.
+
+| Variable | Meaning |
+|---|---|
+| `REIHITSU_TIMING_LOG` | The log file; unset or empty writes no log |
+| `SQUAD_ROLE` | The calling squad role, written to every line; empty outside a squad run |
+
+`test.sh` writes one line per test project it runs — the default run writes one per project, in run order, failing projects included, since a failing project does not stop the run ([Failing projects](#failing-projects)). `build.sh` writes one line per invocation. A line is tab-separated `key=value` fields in this order:
+
+| Key | Value |
+|---|---|
+| `start` | Start time, UTC, `yyyy-MM-ddTHH:mm:ssZ` |
+| `seconds` | Duration in whole seconds |
+| `script` | `test.sh` or `build.sh` |
+| `project` | The test project's file name without `.csproj`, such as `Reihitsu.Tooling.Test`; `Reihitsu.sln` for a build |
+| `configuration` | `Release` or `Debug` |
+| `scope` | `full` for a whole test project, `focused` with `--filter`; `-` for a build |
+| `result` | `success` when `dotnet` exited with 0, otherwise `failure` |
+| `passed`, `failed`, `skipped` | The counts of the `dotnet test` summary line, whatever its indicator (`Passed!`, `Failed!`, or `Skipped!`); `-` when the run printed none, such as a test project that does not compile, and always `-` for a build |
+| `role` | The value of `SQUAD_ROLE` |
+
+With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal; standard error and the exit code are unchanged. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
+
 ## The text-only proof
 
-`verify-text-only` answers one question mechanically: **can this change affect compiled behavior?** The squad uses it through `lane-check`, which runs it before classifying a diff ([The lane check](#the-lane-check) says which C# files it can make text), and to prove that a comment cleanup after a passing audit did not invalidate the audit.
+`verify-text-only` answers one question mechanically: **can this change affect compiled behavior?** The squad uses it in three places: through `lane-check`, which runs it before classifying a diff ([The lane check](#the-lane-check) says which C# files it can make text); in the shape check of a reduced audit ([`squad/roles/auditor.md`](../squad/roles/auditor.md#reduced-audit)), which decides whether a diff may be audited as text only; and to prove that a comment cleanup after a passing audit did not invalidate the audit. The validator's choice of run does not use it: the changed paths alone decide that ([`squad/roles/validator.md`](../squad/roles/validator.md#run)).
 
 It is syntax-aware rather than line-based, because a `grep` over the diff does not recognize every block-comment form and cannot tell a comment apart from a directive or from comment-looking text inside a string literal. For every changed C# file it parses both versions with Roslyn and proves that
 
@@ -199,7 +237,7 @@ It is syntax-aware rather than line-based, because a `grep` over the diff does n
 
 Generated XML-documentation impact is **reported separately** instead of folded into the verdict, because a documentation edit is exactly what a comment-only change is allowed to be. No assembly of this repository is a public API (`sdd/policy.md`, *Supported inputs*), and the analyzer package ships no XML documentation, so a documentation change never fails the proof, whatever the member's accessibility.
 
-A file that is neither C# nor a known non-compiled text path (Markdown, `.claude/**`, `documentation/**`, issue and PR templates) is reported as carrying behavior. Markdown is text wherever it lives, `scripts/**` included, because nothing in it executes, even where it documents what a script does. Every other file under `scripts/**` and `.github/workflows/**` is behavioral regardless of extension: nothing there compiles, but everything there executes. This decides only the proof's verdict; [the lane check](#the-lane-check) still classifies every path under `scripts/**`, Markdown included, as tooling. A renamed file, and an added or deleted C# file, is never text-only.
+A file that is neither C# nor a known non-compiled text path (Markdown outside `.claude/**`, `documentation/**`, issue and PR templates) is reported as carrying behavior. Markdown is text outside `.claude/**`, `scripts/**` included, because nothing in it executes, even where it documents what a script does. Every other file under `scripts/**` and `.github/workflows/**` is behavioral regardless of extension: nothing there compiles, but everything there executes. Every file under `.claude/**` is behavioral, Markdown included, because it configures what the agent sessions run: the permissions in `.claude/settings.json`, and the tools and model an agent or command definition names in its Markdown frontmatter. This decides only the proof's verdict; [the lane check](#the-lane-check) still classifies every path under `scripts/**` and `.claude/**`, Markdown included, as tooling. A renamed file, and an added or deleted C# file, is never text-only.
 
 Two things about `--head worktree`. Both sides are compared with normalized line endings, because git rewrites line endings on checkout under `core.autocrlf` and a raw comparison would otherwise report every multi-line literal and disabled-text region as changed on Windows; a byte order mark is stripped from both sides for the same reason. And untracked files are ignored with a note rather than counted as additions — they are not part of the tree that will merge, so a stray scratch file must not decide the verdict.
 
@@ -207,7 +245,7 @@ Two things about `--head worktree`. Both sides are compared with normalized line
 
 Exit codes: `0` proven text-only, `1` not proven, `2` tool or setup error. The single `TEXT-ONLY PROOF: …` line is the quotable evidence the workflows record.
 
-The proof itself lives in `proof/verify-text-only.cs` as a standalone [file-based app](https://learn.microsoft.com/dotnet/core/sdk/file-based-programs). It is deliberately outside `Reihitsu.sln`: it ships with no package, is not built by CI, and its local `Directory.Build.props` keeps the solution's versioning, ruleset, and self-hosting analyzer references out of it. Its `#:package` directive pins Roslyn at the repository's one Roslyn version, the `RoslynVersion` property in the root `Directory.Build.props`, so the proof parses C# as the formatter and the analyzers do. It cannot read that property, so the version is written out; the Roslyn-version guard in `Reihitsu.ArchitectureTests` fails when a Roslyn `#:package` directive of a file-based program states any other version, so a change of `RoslynVersion` updates the pin with it.
+The proof itself lives in `proof/verify-text-only.cs` as a standalone [file-based app](https://learn.microsoft.com/dotnet/core/sdk/file-based-programs). It is deliberately outside `Reihitsu.sln`: it ships with no package, is not built by CI, and its local `Directory.Build.props` keeps the solution's versioning, rule severities, and self-hosting analyzer references out of it. Its `#:package` directive pins Roslyn at the repository's one Roslyn version, the `RoslynVersion` property in the root `Directory.Build.props`, so the proof parses C# as the formatter and the analyzers do. It cannot read that property, so the version is written out; the Roslyn-version guard in `Reihitsu.ArchitectureTests` fails when a Roslyn `#:package` directive of a file-based program states any other version, so a change of `RoslynVersion` updates the pin with it.
 
 One consequence is worth knowing: its leading `#:package` directive is not C# the Roslyn parser accepts, so `Reihitsu.Cli` reports the file as syntax-invalid and leaves it untouched, and neither self-hosting test sees it. Keep it to the repository's style by hand.
 
@@ -220,7 +258,7 @@ It first runs the text-only proof over the same range, with one `--exclude` for 
 | Category | Paths |
 |---|---|
 | Change doc | `sdd/changes/**` the diff adds or deletes (status `A` or `D`; a rename is both) |
-| Text | a change doc the diff modifies (status `M` or `T`, present at the base and at the head), the rest of `sdd/**` apart from the three agent-instruction files below, `squad/notes/**`, `documentation/**`, `.github/ISSUE_TEMPLATE/**`, `.github/PULL_REQUEST_TEMPLATE.md`, every Markdown file at the repository root except `AGENTS.md` and `CLAUDE.md`, `LICENSE`, and, outside `src/Reihitsu.Tooling/`, Markdown under `src/` and `tests/` and C# under `src/` and `tests/` when the proof passed |
+| Text | a change doc the diff modifies (status `M` or `T`, present at the base and at the head), the rest of `sdd/**` apart from the three agent-instruction files below, `squad/notes/**`, `squad/deferred/**`, `documentation/**`, `.github/ISSUE_TEMPLATE/**`, `.github/PULL_REQUEST_TEMPLATE.md`, every Markdown file at the repository root except `AGENTS.md` and `CLAUDE.md`, `LICENSE`, and, outside `src/Reihitsu.Tooling/`, Markdown under `src/` and `tests/` and C# under `src/` and `tests/` when the proof passed |
 | Tooling | `.claude/**`, `squad/**`, `scripts/**`, `.github/**`, `binaries/**`, `src/Reihitsu.Tooling/**`, `AGENTS.md`, `CLAUDE.md`, the agent instructions under `sdd/` (`sdd/policy.md`, `sdd/asking-the-maintainer.md`, `sdd/formatter-architecture.md`), the solution files, `.gitignore`, `.gitattributes`, the root `reihitsu.json`, and every `*.csproj`, `*.props`, `*.targets`, `*.ruleset`, `.editorconfig` |
 | Wording | `src/Reihitsu.Analyzer/AnalyzerResources.resx` and `src/Reihitsu.Analyzer.CodeFixes/CodeFixResources.resx`, the resources that hold the diagnostic titles and messages and the code-fix titles; every other `*.resx` is production |
 | Test | files of test projects (`tests/**`) |
@@ -241,17 +279,19 @@ The claim passes when it is that lane or a wider one along docs → wording → 
 
 Exit codes are `0` when the claim covers the diff, `1` when it does not (the verdict names the lane the diff needs), `2` for a tool or setup error, and `3` when no lane admits the diff — an unknown path, or production or wording next to tooling without a change doc. The single `LANE CHECK: …` line is the quotable evidence the run report records.
 
-This table is the one statement of the classification, and other documents link here instead of listing paths. A path belongs to the first row that names it, whatever its extension: an edit of an existing change doc is a record correction, so it is text and fits the `docs` lane, while a change doc a run writes is new against `main` and needs `behavior-change`; every file under `squad/notes/` is text while the rest of `squad/**` is tooling, the issue and PR templates are text while the rest of `.github/**` is tooling, a test project's `*.csproj` is tooling rather than a test, and the two resource files are wording rather than production. The classification lives in `Reihitsu.Tooling` (`LaneClassifier`, `LaneCheckCommand`) with tests in `Reihitsu.Tooling.Test`; `scripts/lane-check/lane-check.cs` is a thin file-based shim over it, like the code-fix runner's.
+This table is the one statement of the classification, and other documents link here instead of listing paths. A path belongs to the first row that names it, whatever its extension: an edit of an existing change doc is a record correction, so it is text and fits the `docs` lane, while a change doc a run writes is new against `main` and needs `behavior-change`; every file under `squad/notes/` and `squad/deferred/` is text while the rest of `squad/**` is tooling, the issue and PR templates are text while the rest of `.github/**` is tooling, a test project's `*.csproj` is tooling rather than a test, and the two resource files are wording rather than production. The classification lives in `Reihitsu.Tooling` (`LaneClassifier`, `LaneCheckCommand`) with tests in `Reihitsu.Tooling.Test`; `scripts/lane-check/lane-check.cs` is a thin file-based shim over it, like the code-fix runner's.
 
 ## The usage report
 
 `usage.sh [--session <id|path>] [--projects-dir <dir>] [--json]` reads the transcripts Claude Code writes for a session and prints its token usage: one row for the main session (the squad's lead) and one row per spawned subagent, split by model. It needs `jq` and no .NET SDK. Without `--session` it takes the most recently modified transcript of the current directory's project.
 
-- **Spawns stay apart.** Every subagent has its own transcript, so a role spawned three times is three rows, numbered per agent type in start order. A subagent resumed through `SendMessage` writes to the same transcript and stays one row; its `Prompts` column counts the instructions it received, and `--json` breaks the row down per prompt.
+- **Spawns stay apart.** Every subagent has its own transcript, so a role spawned three times is three rows, numbered per agent type in start order. A subagent resumed through `SendMessage` writes to the same transcript and stays one row.
+- **Prompts.** A prompt is the set of a transcript's user lines that carry one `promptId`, and it starts at the earliest of them; each response belongs to the latest prompt that started at or before it, and to `-` when none did. This is the one definition the `Prompts` column, the per-prompt rows of `--json`, and the *Duration* below count by. A spawn's first instruction is its first prompt. Instructions that reach the agent later count as separate prompts only where the transcript gives them separate prompt ids; which id a `SendMessage` continuation or a message to a running agent carries is inferred, not yet observed in a transcript.
 - **Responses are counted once.** The transcript holds one line per content block of an API response, all with the same usage, so the report counts per message id.
 - **No prices.** The transcript carries tokens, not costs. Every row names its model so a cost can be computed from the counts.
 - **Context growth.** A response's context is its whole prompt: input, cache read, and cache write added together. Every spawn carries the context of its first and of its latest response, over all its prompts and tiers, and the growth between them; the Markdown table shows the first context in its *First context* column and the growth in its *Context growth* column, both repeated on each tier row of a spawn. The lead reads the growth as the agent's size when it chooses between continuing an agent and spawning a fresh one (`squad/lead.md`, section 4).
+- **Duration.** Every spawn carries its wall-clock duration: the sum, over its prompts, of the span from each prompt's first to its last response, over all tiers. The waits between the prompts of a continued spawn — for the maintainer's answer or for other roles — are not counted. The duration approximates the time the agent spent, within limits that follow from the definition of a prompt above: where two instructions share a prompt id, they form one span and the wait between them is counted; where a new prompt starts while the agent is still working, the time from its last response before that start to its first response after, such as a long tool call, is counted nowhere; and the lead's spans include the runs of the subagents it waits for in the foreground, while a background subagent adds to the lead's duration only the time the lead itself keeps responding meanwhile. The spans are summed in exact milliseconds, and the sum is floored to whole seconds once. The Markdown table shows it as `H:MM:SS`, with hours that do not wrap at 24, in its *Duration* column, repeated on each tier row of a spawn; `--json` holds it as `duration_seconds`, `null` for a spawn without a response.
 - **Cache writes by lifetime.** Next to the whole *Cache write*, the Markdown table shows its two parts, *Cache write 5m* and *Cache write 1h*, the tokens written with a 5-minute and with a 1-hour cache lifetime, on every spawn row, every tier row, and the total.
-- **`--json` holds everything the transcripts record:** cache writes by lifetime (per model of a spawn, per tier, and in the total), thinking tokens, web search and fetch requests, effort levels, and the first and last message of each model; and per spawn `first_context_tokens`, `last_context_tokens`, `context_growth_tokens`, and `last_response_at`, the time of the spawn's latest response.
+- **`--json` holds everything the transcripts record:** cache writes by lifetime (per model of a spawn, per tier, and in the total), thinking tokens, web search and fetch requests, effort levels, and the first and last message of each model; and per spawn `first_context_tokens`, `last_context_tokens`, `context_growth_tokens`, `last_response_at`, the time of the spawn's latest response, and `duration_seconds`.
 
 Exit codes are `0` when the report is printed and `2` for bad arguments, a missing transcript, or a missing `jq`. The report covers the session up to the moment it runs; a pull request's CI repairs after that are not in it.

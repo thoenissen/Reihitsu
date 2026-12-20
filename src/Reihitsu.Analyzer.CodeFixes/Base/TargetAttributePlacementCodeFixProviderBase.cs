@@ -1,5 +1,4 @@
 ﻿using System.Collections.Immutable;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -268,17 +267,16 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
         if (attributeList == null
             || AttributeTargetUtilities.TryResolveLayoutTarget(attributeList, out var target) == false
             || IsAttributeListInScope(attributeList, target) == false
-            || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false
-            || SyntaxNodeUtilities.InteriorContainsCommentOrDirective(attributeList))
+            || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
         {
             return false;
         }
 
         // Both placements rewrite the gap between the closing bracket and the member token: the fix overwrites the
         // bracket's trailing trivia and clears the member token's leading trivia, so trivia in that gap is destroyed
-        // whichever placement is resolved. The interior guard above cannot see it, because it belongs to neither the
-        // attribute list's own span nor the member's. The formatter preserves such a comment, so the fix stays
-        // unregistered rather than reshaping the source destructively
+        // whichever placement is resolved. Trivia between the list's brackets is outside that gap and stays where it is,
+        // so it does not withhold the fix. The formatter preserves a comment in the gap, so the fix stays unregistered
+        // rather than reshaping the source destructively
         if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(attributeList.CloseBracketToken, tokenAfter))
         {
             return false;

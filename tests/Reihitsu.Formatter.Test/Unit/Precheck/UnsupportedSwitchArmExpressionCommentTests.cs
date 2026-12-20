@@ -1,5 +1,3 @@
-using System.Linq;
-
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -281,7 +279,7 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: an expression built
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: an expression built
     /// with a comment behind an arm's arrow is refused, and the same expression without the comment is not
     /// </summary>
     [TestMethod]

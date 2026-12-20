@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -754,7 +753,7 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a node-level input holds the gap of a simple member access only when it holds the member access:
-    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the member access and the root, and nothing for
+    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the member access and the root, and nothing for
     /// the member access's expression nor for its name, which holds the comment in its leading trivia when the comment stands on a
     /// line of its own; and the node-level entry points do not refuse the name or the expression
     /// </summary>
@@ -792,7 +791,7 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a node-level input holds the gap of a member binding only when it holds the member binding:
-    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the member binding and its conditional access,
+    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the member binding and its conditional access,
     /// and nothing for the binding's name nor for the conditional access's expression; and the node-level entry points do not
     /// refuse the name
     /// </summary>
@@ -821,7 +820,7 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds, which stands in a
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds, which stands in a
     /// tree of its own: an expression built with a comment between a dot and its member name is refused, and the same expression
     /// without the comment is not
     /// </summary>
@@ -848,7 +847,7 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same tree
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same tree
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]

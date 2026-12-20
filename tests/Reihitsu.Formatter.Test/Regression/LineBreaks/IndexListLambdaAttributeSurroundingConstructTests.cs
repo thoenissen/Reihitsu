@@ -5,11 +5,10 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
-/// Full-pipeline tests for a list that holds an index and whose element holds a lambda with an attribute list the line-break
-/// phase puts on its own line inside a conditional expression or an array initializer (FMT-BREAK-014): the element is judged as
-/// if the lambda's attribute list stayed on the lambda's line, so the line breaks the conditional and the array initializer get
-/// only because the lambda spans two lines do not count and the index list is joined; a line break the author wrote and a line
-/// break the phase writes in any case keep the list wrapped
+/// Full-pipeline tests for a list that holds an index and whose element holds a lambda with an attribute list of its own inside
+/// a conditional expression or an array initializer: the list stays on the lambda's line (FMT-BREAK-027), so the conditional and
+/// the array initializer stay on one line and the index list is joined (FMT-BREAK-014), also where a line break was written
+/// behind the lambda's list; a line break the phase writes in any case keeps the list wrapped
 /// </summary>
 [TestClass]
 public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsBase
@@ -58,14 +57,14 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
     #region Methods
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-014 in which the line breaks a lambda's attribute list causes in a conditional
-    /// expression and in an array initializer around the lambda do not count, for an implicit element access too, while a line
-    /// break the author wrote behind the lambda's attribute list and the line breaks of a conditional with a nested conditional
-    /// in a branch keep their index lists wrapped
+    /// Verifies that a conditional expression and an array initializer around an attributed lambda stay on one line and leave the
+    /// index list joined, for an implicit element access too, also where a line break was written behind the lambda's attribute
+    /// list, while the line breaks of a conditional with a nested conditional in a branch keep their index list wrapped
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
-    public void SpecExampleConditionalAndArrayInitializerAroundAnAttributedLambdaLeaveTheIndexListJoined()
+    [Requirement("FMT-BREAK-027")]
+    public void ConditionalAndArrayInitializerAroundAnAttributedLambdaLeaveTheIndexListJoined()
     {
         // Arrange
         const string input = """
@@ -127,32 +126,16 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
 
                                     void M(C m, bool c, bool d)
                                     {
-                                        _ = m[c
-                                                  ? [A]
-                                              (int y) => N(y)
-                                                  : null, 1];
-                                        _ = m[new Func<int, int>[]
-                                              {
-                                                  null, [A]
-                                                      (int y) => N(y)
-                                              }, 1];
+                                        _ = m[c ? [A] (int y) => N(y) : null, 1];
+                                        _ = m[new Func<int, int>[] { null, [A] (int y) => N(y) }, 1];
                                         _ = new C
                                             {
-                                                [new Func<int, int>[]
-                                                 {
-                                                     null, [A]
-                                                         (int y) => N(y)
-                                                 }, 1] = 2
+                                                [new Func<int, int>[] { null, [A] (int y) => N(y) }, 1] = 2
                                             };
-                                        _ = m[c
-                                                  ? [A]
-                                              (int y) => y
-                                                  : null,
-                                              1];
+                                        _ = m[c ? [A] (int y) => y : null, 1];
                                         _ = m[c
                                                   ? d
-                                                      ? [A]
-                                              (int y) => y
+                                                      ? [A] (int y) => y
                                                       : null
                                                   : null,
                                               1];
@@ -165,11 +148,12 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that a conditional expression written on one line around an attributed lambda, which the phase lays out one branch
-    /// per line only because the lambda spans two lines, leaves the index list joined
+    /// Verifies that a conditional expression written on one line around an attributed lambda stays on one line and leaves the
+    /// index list joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void ConditionalWrittenOnOneLineAroundAnAttributedLambdaLeavesTheIndexListJoined()
     {
         // Arrange
@@ -181,10 +165,7 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[c
-                                                    ? [A]
-                                                (int y) => y
-                                                    : null, 1];
+                                          _ = m[c ? [A] (int y) => y : null, 1];
                                   """
                                 + Suffix;
 
@@ -193,11 +174,12 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that an array initializer written on one line around an attributed lambda, whose braces the phase puts on lines of
-    /// their own only because the lambda spans two lines, leaves the index list joined
+    /// Verifies that an array initializer written on one line around an attributed lambda keeps its braces on its line and leaves
+    /// the index list joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void ArrayInitializerWrittenOnOneLineAroundAnAttributedLambdaLeavesTheIndexListJoined()
     {
         // Arrange
@@ -209,11 +191,7 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[new Func<int, int>[]
-                                                {
-                                                    null, [A]
-                                                        (int y) => y
-                                                }, 1];
+                                          _ = m[new Func<int, int>[] { null, [A] (int y) => y }, 1];
                                   """
                                 + Suffix;
 
@@ -222,11 +200,12 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that the line breaks an attributed lambda causes in an array initializer and in a parenthesized conditional
-    /// expression leave the list of a conditional element access joined
+    /// Verifies that an array initializer and a parenthesized conditional expression around an attributed lambda stay on one line
+    /// and leave the list of a conditional element access joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void ArrayInitializerAndConditionalAroundAnAttributedLambdaLeaveAConditionalIndexListJoined()
     {
         // Arrange
@@ -242,15 +221,8 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m?[new Func<int, int>[]
-                                                 {
-                                                     null, [A]
-                                                         (int y) => N(y)
-                                                 }, 1];
-                                          _ = m?[(c
-                                                      ? [A]
-                                                 (int y) => N(y)
-                                                      : null), 1];
+                                          _ = m?[new Func<int, int>[] { null, [A] (int y) => N(y) }, 1];
+                                          _ = m?[(c ? [A] (int y) => N(y) : null), 1];
                                   """
                                 + Suffix;
 
@@ -259,12 +231,13 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that a line break the author wrote behind a lambda's attribute list inside an array initializer counts and keeps
-    /// the index list wrapped
+    /// Verifies that a line break the author wrote behind a lambda's attribute list inside an array initializer is removed, so
+    /// the array initializer stays on one line and the index list is joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
-    public void AuthorWrittenLineBreakBehindTheAttributeListInsideAnArrayInitializerKeepsTheIndexListWrapped()
+    [Requirement("FMT-BREAK-027")]
+    public void LineBreakWrittenBehindTheAttributeListInsideAnArrayInitializerIsRemovedAndTheIndexListJoined()
     {
         // Arrange
         const string input = Prefix
@@ -276,12 +249,7 @@ public class IndexListLambdaAttributeSurroundingConstructTests : FormatterTestsB
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[new Func<int, int>[]
-                                                {
-                                                    null, [A]
-                                                        (int y) => y
-                                                },
-                                                1];
+                                          _ = m[new Func<int, int>[] { null, [A] (int y) => y }, 1];
                                   """
                                 + Suffix;
 

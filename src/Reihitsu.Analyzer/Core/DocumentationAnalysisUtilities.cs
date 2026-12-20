@@ -5,7 +5,6 @@ using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Enumerations;
@@ -104,15 +103,13 @@ internal static class DocumentationAnalysisUtilities
 
     /// <summary>
     /// Determines whether a line begins with an XML documentation comment marker
+    /// (<see cref="DocumentationCommentUtilities.IsDocumentationLine"/>)
     /// </summary>
     /// <param name="lineText">Line text</param>
     /// <returns><see langword="true"/> if the line begins with exactly three slashes</returns>
     internal static bool IsDocumentationLine(string lineText)
     {
-        var trimmed = lineText.TrimStart();
-
-        return trimmed.StartsWith("///", StringComparison.Ordinal)
-               && trimmed.StartsWith("////", StringComparison.Ordinal) == false;
+        return DocumentationCommentUtilities.IsDocumentationLine(lineText);
     }
 
     /// <summary>

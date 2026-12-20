@@ -1556,6 +1556,110 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats each field it splits, so the line break behind the <c>ref</c>
+    /// of a <c>ref readonly</c> field's type is joined in both fields, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyFixJoinsTheLineBreakInsideARefReadonlyFieldType(string endOfLine)
+    {
+        const string testData = """
+                                ref struct S
+                                {
+                                    ref
+                                        readonly int F, {|RH7101:G|};
+                                }
+                                """;
+        const string fixedData = """
+                                 ref struct S
+                                 {
+                                     ref readonly int F;
+                                     ref readonly int G;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, whose rule states its own shared-line handling, gives the split fields and the members on their
+    /// line lines of their own and keeps the closing brace of the type behind the last member, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixSeparatesTheFieldsAndKeepsTheClosingBraceBehindTheLastMember(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _x; int _a, {|RH7101:_b|}; int _c; }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _x;
+                                     int _a;
+                                     int _b;
+                                     int _c; }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a combined field gives each field the <c>param:</c> lists of the declaration, each on a line of its
+    /// own and not merged, as the formatter lays them out
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [Requirement("FMT-STRUCT-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListsOfCombinedFieldsStayOnTheirOwnLinesAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    [param: A] [param: B]
+                                    int _a, {|RH7101:_b|};
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     [param: A]
+                                     [param: B]
+                                     int _a;
+                                     [param: A]
+                                     [param: B]
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

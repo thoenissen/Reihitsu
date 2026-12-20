@@ -20,6 +20,18 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     #region Tests
 
     /// <summary>
+    /// Verifies the example of SHARED-ATTR-027: no own attribute list of a lambda is reported, whatever its target, whether it
+    /// shares its line with the lambda or starts a line of its own, and however many attributes it holds
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForTheOwnAttributeListsOfALambda()
+    {
+        await Verify(LambdaOwnAttributeListSources.EveryTarget);
+    }
+
+    /// <summary>
     /// Verifies that policy violations are detected and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -143,50 +155,37 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that commented violations are still reported without offering an unsafe code fix
+    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
+    /// and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5527-004")]
-    [Requirement("SHARED-ATTR-011")]
-    public async Task VerifyDiagnosticWithoutCodeFixWhenCommentsArePresent()
+    [Requirement("RH5527-003")]
+    [Requirement("SHARED-ATTR-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
-        const string testData = """
-                                internal class Example
+        const string testCode = """
+                                class C
                                 {
-                                    {|#0:[return: First /* keep */]|} internal int M() => 0;
+                                    {|RH5527:[return: A /* c */]|} int M() => 0;
                                 }
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                sealed class SecondAttribute : System.Attribute
-                                {
-                                }
+
+                                sealed class A : System.Attribute;
                                 """;
-        const string codeFixData = """
-                                   internal class Example
-                                   {
-                                       [return: First /* keep */] internal int M() => 0;
-                                   }
-                                   sealed class FirstAttribute : System.Attribute
-                                   {
-                                   }
-                                   sealed class SecondAttribute : System.Attribute
-                                   {
-                                   }
-                                   """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     [return: A /* c */]
+                                     int M() => 0;
+                                 }
 
-        await Verify(testData,
-                     Diagnostics(RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+                                 sealed class A : System.Attribute;
+                                 """;
 
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<AttributeListSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -541,43 +540,35 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a return-value attribute list of a lambda is checked
+    /// Verifies that an attribute list of a lambda is not reported, whether it shares its line with the lambda or starts a line
+    /// of its own, so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5527-001")]
-    [Requirement("SHARED-ATTR-002")]
-    public async Task VerifyDiagnosticAndCodeFixForLambda()
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForLambda()
     {
         const string testData = """
                                 internal class Example
                                 {
                                     internal void M()
                                     {
-                                        System.Func<int> f = {|#0:[return: First]|} () => 1;
+                                        System.Func<int> f = [return: First] () => 1;
+                                        System.Func<int> g = [return: First]
+                                            () => 1;
+                                        System.Func<int> h = [return: First, Second] static () => 1;
                                     }
                                 }
                                 sealed class FirstAttribute : System.Attribute
                                 {
                                 }
+                                sealed class SecondAttribute : System.Attribute
+                                {
+                                }
                                 """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     internal void M()
-                                     {
-                                         System.Func<int> f = [return: First]
-                                         () => 1;
-                                     }
-                                 }
-                                 sealed class FirstAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>
@@ -653,13 +644,14 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies an attribute list of a lambda inside an interpolation of a non-verbatim interpolated string, also behind a verbatim one, is not
-    /// reported when the code is compiled with C# 10, while an attribute list of a lambda that only contains an interpolated string is
+    /// Verifies the spec example: the attribute list of a local function in a lambda's block inside an interpolation of a
+    /// non-verbatim interpolated string, also behind a verbatim one, is not reported when the code is compiled with C# 10,
+    /// while the list of a local function that only contains an interpolated string is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-024")]
-    public async Task LambdaReturnAttributeListInsideANonVerbatimInterpolationIsNotReportedBeforeCSharp11()
+    public async Task SpecExampleListInsideANonVerbatimInterpolationIsNotReportedBeforeCSharp11()
     {
         const string testCode = """
                                 using System;
@@ -672,13 +664,13 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
                                 {
                                     static int F(Func<int> f) => f();
 
-                                    string M() => $"a {F([return: A] () => 1)} b";
+                                    string M() => $"a {F(() => { [A] int L() => 1; return L(); })} b {F(() => { [return: A] int L() => 2; return L(); })}";
 
-                                    string N() => $@"x {$"a {F([return: A] () => 1)} b"} y";
+                                    string N() => $@"x {$"a {F(() => { [return: A] int L() => 1; return L(); })} b"} y";
 
                                     void O()
                                     {
-                                        Func<int> f = {|RH5527:[return: A]|} () => $"{1}".Length;
+                                        {|RH5527:[return: A]|} int L() => $"{1}".Length;
                                     }
                                 }
                                 """;
@@ -687,13 +679,13 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies an attribute list of a lambda inside an interpolation of a non-verbatim interpolated string, also behind a verbatim one, is
-    /// reported when the code is compiled with C# 11
+    /// Verifies the spec example: the attribute list of a local function in a lambda's block inside an interpolation of a
+    /// non-verbatim interpolated string, also behind a verbatim one, is reported when the code is compiled with C# 11
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-024")]
-    public async Task LambdaReturnAttributeListInsideANonVerbatimInterpolationIsReportedFromCSharp11()
+    public async Task SpecExampleListInsideANonVerbatimInterpolationIsReportedFromCSharp11()
     {
         const string testCode = """
                                 using System;
@@ -706,9 +698,9 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
                                 {
                                     static int F(Func<int> f) => f();
 
-                                    string M() => $"a {F({|RH5527:[return: A]|} () => 1)} b";
+                                    string M() => $"a {F(() => { [A] int L() => 1; return L(); })} b {F(() => { {|RH5527:[return: A]|} int L() => 2; return L(); })}";
 
-                                    string N() => $@"x {$"a {F({|RH5527:[return: A]|} () => 1)} b"} y";
+                                    string N() => $@"x {$"a {F(() => { {|RH5527:[return: A]|} int L() => 1; return L(); })} b"} y";
                                 }
                                 """;
 
@@ -716,13 +708,13 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies an attribute list of a lambda inside an interpolation of a verbatim interpolated string, written <c>$@</c> or <c>@$</c>, is
-    /// reported when the code is compiled with C# 10
+    /// Verifies the spec example: the attribute list of a local function in a lambda's block inside an interpolation of a
+    /// verbatim interpolated string, written <c>$@</c> or <c>@$</c>, is reported when the code is compiled with C# 10
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-024")]
-    public async Task LambdaReturnAttributeListInsideAVerbatimInterpolationIsReportedBeforeCSharp11()
+    public async Task SpecExampleListInsideAVerbatimInterpolationIsReportedBeforeCSharp11()
     {
         const string testCode = """
                                 using System;
@@ -735,13 +727,105 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
                                 {
                                     static int F(Func<int> f) => f();
 
-                                    string M() => $@"a {F({|RH5527:[return: A]|} () => 1)} b";
+                                    string M() => $@"a {F(() => { {|RH5527:[return: A]|} int L() => 1; return L(); })} b";
 
-                                    string P() => @$"a {F({|RH5527:[return: A]|} () => 1)} b";
+                                    string P() => @$"a {F(() => { {|RH5527:[return: A]|} int L() => 1; return L(); })} b";
                                 }
                                 """;
 
         await Verify(testCode, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the example of the requirement: a return-value attribute of an accessor of a property whose initializer spans
+    /// two lines, or starts the next line, is not reported, while a property written over two lines in front of its accessor
+    /// list is reported as written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5527-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyReturnSpecifierOfAccessorOfPropertyIsJudgedWithoutItsInitializer()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int U { [return: A] get; set; } = Compute(1,
+                                                                              2);
+
+                                    int V { [return: A] get; set; }
+                                        = 1;
+
+                                    int
+                                        W { {|#0:[return: A]|} get; set; }
+
+                                    static int Compute(int a, int b) => a + b;
+                                }
+                                sealed class A : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData,
+                     Diagnostics(RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the code fix is offered for a list with a comment behind its target's colon, and that the comment stays
+    /// where it is, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-029")]
+    [Requirement("RH5527-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsACommentBehindTheTargetsColon(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5527:[return: /* c */ A]|} int M() => 0;
+                                }
+
+                                sealed class A : System.Attribute;
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     [return: /* c */ A]
+                                     int M() => 0;
+                                 }
+
+                                 sealed class A : System.Attribute;
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered for the list of a method when the class that
+    /// encloses it is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5527-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingClassIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                internal sealed class RAttribute : System.Attribute;
+
+                                internal class C
+                                {
+                                    [return: R] internal int M() => 0;
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

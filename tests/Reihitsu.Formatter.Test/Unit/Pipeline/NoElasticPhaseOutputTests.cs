@@ -21,19 +21,12 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
     #region Constants
 
     /// <summary>
-    /// The example of FMT-PIPE-034: the <c>param:</c> lists of a setter in an accessor list on the declaration's line and in
-    /// one over several lines
+    /// The example of FMT-PIPE-034: the <c>param:</c> lists of a setter in an accessor list on the declaration's line
     /// </summary>
     private const string RequirementExample = """
                                               class C
                                               {
                                                   int P { get; [param: A] [param: B] set; }
-
-                                                  int Q
-                                                  {
-                                                      get; [param: A]
-                                                      [param: B] set;
-                                                  }
                                               }
                                               """;
 
@@ -44,12 +37,6 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
                                                       class C
                                                       {
                                                           int P { get; [param: A, B] set; }
-
-                                                          int Q
-                                                          {
-                                                              get;
-                                                              [param: A, B] set;
-                                                          }
                                                       }
                                                       """;
 
@@ -170,8 +157,8 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that no phase output carries elastic trivia for an indexer whose accessor list the line-break phase joins onto
-    /// several lines and whose first <c>param:</c> list already holds a comma, which the merge rebuilds
+    /// Verifies that no phase output carries elastic trivia for an indexer whose accessor list the line-break phase lays out
+    /// over several lines and whose first <c>param:</c> list holds a comma, which the split removes
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-034")]
@@ -189,7 +176,10 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
                                     int this[int i]
                                     {
                                         get => 0;
-                                        [param: A, B, C] set
+                                        [param: A]
+                                        [param: B]
+                                        [param: C]
+                                        set
                                         {
                                         }
                                     }
@@ -224,7 +214,10 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
                                     int R
                                     {
                                         get;
-                                        [param: A(1, 2), B, C] set;
+                                        [param: A(1, 2)]
+                                        [param: B]
+                                        [param: C]
+                                        set;
                                     }
                                 }
                                 """;
@@ -259,7 +252,9 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
                                         add
                                         {
                                         }
-                                        [param: A, B] remove
+                                        [param: A]
+                                        [param: B]
+                                        remove
                                         {
                                         }
                                     }
@@ -400,12 +395,12 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
     /// <summary>
     /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, given a property parsed from text whose
     /// accessor list it lays out over several lines and whose setter carries <c>param:</c> lists, the first holding a comma,
-    /// returns a document that carries no elastic trivia
+    /// returns a document that carries no elastic trivia, with the lists split and not merged
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-034")]
-    public async Task FormatNodeInDocumentAsyncAddsNoElasticTriviaToAMergedAccessorListOverSeveralLines()
+    public async Task FormatNodeInDocumentAsyncAddsNoElasticTriviaToAnAccessorListOverSeveralLines()
     {
         const string input = """
                              class C
@@ -419,7 +414,10 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
                                     int P
                                     {
                                         get => 1;
-                                        [param: A, B, C] set
+                                        [param: A]
+                                        [param: B]
+                                        [param: C]
+                                        set
                                         {
                                         }
                                     }

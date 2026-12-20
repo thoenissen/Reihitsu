@@ -19,9 +19,10 @@ public static class AttributeTargetUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether the attribute list is attached to an accessor of a single-line property.
-    /// Accessor attributes on a single-line property stay on the same line, whereas all other
-    /// accessor attributes follow the rule's default placement
+    /// Determines whether the attribute list is attached to an accessor of a single-line property, judged without its
+    /// attribute lists and without what follows its accessor list, such as an initializer
+    /// (<see cref="SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists"/>). Accessor attributes on a single-line
+    /// property stay on the same line, whereas all other accessor attributes follow the rule's default placement
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns><see langword="true"/> if the attribute list belongs to a single-line property accessor; otherwise, <see langword="false"/></returns>
@@ -47,6 +48,20 @@ public static class AttributeTargetUtilities
         return IsAttributeListOnSingleLinePropertyAccessor(attributeList)
                && attributeList.Parent?.Parent is AccessorListSyntax accessorList
                && SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(accessorList);
+    }
+
+    /// <summary>
+    /// Determines whether an attribute list belongs to a lambda itself, in front of its parameter list: an attribute list
+    /// whose parent is the lambda expression, whatever its specifier. Such a list is part of an expression, not of a
+    /// declaration: the formatter keeps it on the lambda's line and merges its lists of one target (FMT-BREAK-027,
+    /// FMT-STRUCT-029), and no attribute-target rule checks it (SHARED-ATTR-027). The lists of the lambda's parameters
+    /// and of a local function inside it have another parent and are not such lists
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <returns><see langword="true"/> if the list is one of a lambda's own attribute lists; otherwise, <see langword="false"/></returns>
+    public static bool IsLambdaAttributeList(AttributeListSyntax attributeList)
+    {
+        return attributeList.Parent is LambdaExpressionSyntax;
     }
 
     /// <summary>
@@ -130,12 +145,16 @@ public static class AttributeTargetUtilities
     /// type parameter sits inside a parameter or type-parameter list, where the declaration-level layout its explicit
     /// specifier names (for example <c>property:</c> on a positional record parameter) has no valid form, so such a
     /// list follows its owner's layout rules instead: <see cref="AttributeTargets.Parameter"/> for a parameter and
-    /// <see cref="AttributeTargets.GenericParameter"/> for a type parameter. A specifier that already resolves to one
-    /// of those two targets keeps it, and every other owner keeps the target <see cref="TryResolveTarget"/> resolves
+    /// <see cref="AttributeTargets.GenericParameter"/> for a type parameter. A <c>param:</c> specifier on a parameter and a
+    /// <c>typevar:</c> specifier on a type parameter name that owner's own target (SHARED-ATTR-003), and a crossed specifier
+    /// (<c>typevar:</c> on a parameter, <c>param:</c> on a type parameter) keeps the target it names (SHARED-ATTR-028). A <c>param:</c> or <c>typevar:</c> list attached
+    /// to any other node resolves to no layout target: it is laid out like every other list of its owner, and no
+    /// attribute-target rule checks it (FMT-BREAK-027, SHARED-ATTR-028). Every other list keeps the target
+    /// <see cref="TryResolveTarget"/> resolves
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <param name="target">Resolved layout target</param>
-    /// <returns><see langword="true"/> when a supported target was resolved</returns>
+    /// <returns><see langword="true"/> when a supported layout target was resolved</returns>
     public static bool TryResolveLayoutTarget(AttributeListSyntax attributeList, out AttributeTargets target)
     {
         if (TryResolveTarget(attributeList, out target) == false)
@@ -145,7 +164,7 @@ public static class AttributeTargetUtilities
 
         if (target is AttributeTargets.Parameter or AttributeTargets.GenericParameter)
         {
-            return true;
+            return attributeList.Parent is ParameterSyntax or TypeParameterSyntax;
         }
 
         target = attributeList.Parent switch

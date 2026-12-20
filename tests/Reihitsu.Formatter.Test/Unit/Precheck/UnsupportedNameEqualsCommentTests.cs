@@ -1,5 +1,3 @@
-using System.Linq;
-
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -292,7 +290,7 @@ public class UnsupportedNameEqualsCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a using directive
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a using directive
     /// built with a comment behind its alias's <c>=</c> is refused, and the same directive without the comment is not
     /// </summary>
     [TestMethod]

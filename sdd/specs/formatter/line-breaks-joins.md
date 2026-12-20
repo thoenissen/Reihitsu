@@ -1548,8 +1548,8 @@ The formatter MUST remove the line breaks, and the blank lines with them, from t
 The conditions, each with both sides:
 
 - **The first declarator.** The gap in front of a variable declaration's first declarator is joined. The gap in front of a later declarator stands behind a `,`; it is not this requirement's, and `int⏎x1 = 1,⏎x2 = 2;` becomes `int x1 = 1,⏎x2 = 2;`, the later declarator on its line.
-- **A type in front of the name.** The token in front of the gap is the last token of the declaration's type, or the `var` of a `var` pattern. A designation behind a pattern that is no type — behind a recursive pattern (`o is { }⏎r`) or a list pattern (`o is [1]⏎f`) — is not this requirement's. A parameter's type and its name, and a tuple element's type and its name in a tuple type, are wraps inside a list element that FMT-BREAK-015 joins; a type declaration's keyword and its name (`class⏎C`) are not this requirement's either.
-- **Only this gap.** The gaps in front of the type are other requirements': an attribute list (FMT-BREAK-027), a modifier (FMT-BREAK-041), and the keyword of a delegate, an event, or an operator head (FMT-BREAK-057). The gaps inside the type are decided as anywhere else, such as the gap in front of an array rank specifier (FMT-BREAK-054) or next to the `.` of a qualified name (FMT-BREAK-052), and a comment, a directive, or disabled text inside the type refuses the input (FMT-UNSUP-024); the gaps behind the name are decided as anywhere else as well, such as the one in front of a parameter list (FMT-BREAK-011).
+- **A type in front of the name.** The token in front of the gap is the last token of the declaration's type, or the `var` of a `var` pattern. A designation behind a pattern that is no type — behind a recursive pattern (`o is { }⏎r`) or a list pattern (`o is [1]⏎f`) — is FMT-BREAK-067's. A parameter's type and its name, and a tuple element's type and its name in a tuple type, are wraps inside a list element that FMT-BREAK-015 joins; a type declaration's keyword and its name (`class⏎C`) are FMT-BREAK-066's.
+- **Only this gap.** The gaps in front of the type are other requirements': an attribute list (FMT-BREAK-027), a modifier (FMT-BREAK-041), the keyword of a delegate, an event, or an operator head (FMT-BREAK-057), and the `using` of a using declaration (FMT-BREAK-066). The gaps inside the type are decided as anywhere else, such as the gaps behind the keywords of a `ref` or `scoped` type (FMT-BREAK-066), the gap in front of an array rank specifier (FMT-BREAK-054) or next to the `.` of a qualified name (FMT-BREAK-052), and a comment, a directive, or disabled text inside the type refuses the input (FMT-UNSUP-024); the gaps behind the name are decided as anywhere else as well, such as the one in front of a parameter list (FMT-BREAK-011).
 
 A comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one and leaves no continuation line behind the type. Inside a variable declaration, a comment in the gap gives FMT-UNSUP-004's reason, and a directive or disabled text in a field declaration with several declarators FMT-UNSUP-010's.
 
@@ -1662,22 +1662,18 @@ class C
 }
 ```
 
-Example — only the first declarator joins the type, and a designation behind a pattern that is no type is not this requirement's; a type that ends in `?` gets its space from FMT-SPACE-021:
+Example — only the first declarator joins the type; a type that ends in `?` gets its space from FMT-SPACE-021:
 
 ```csharp
 class C
 {
-    void M(object o)
+    void M()
     {
         int
             x1 = 1,
             x2 = 2;
         int?
             n = null;
-        if (o is { }
-            r)
-        {
-        }
     }
 }
 ```
@@ -1685,16 +1681,11 @@ class C
 ```csharp
 class C
 {
-    void M(object o)
+    void M()
     {
         int x1 = 1,
             x2 = 2;
         int? n = null;
-
-        if (o is { }
-            r)
-        {
-        }
     }
 }
 ```
@@ -2179,3 +2170,460 @@ class C
 ```
 
 The blank line in front of `var x` is FMT-BLANK-001's.
+
+### FMT-BREAK-066 — The keywords of a type, a namespace, and a using declaration, and of a `ref` or `scoped` type, join the token behind them
+
+The formatter MUST remove the line breaks, and the blank lines with them, from each of these gaps, so that the token behind the gap stands on the line of the keyword in front of it:
+
+- between the keyword of a type declaration — `class`, `struct`, `interface`, `enum`, `record`, or `union` — and the token behind it: the type's name, or the `class` or `struct` keyword of a record (`record⏎class R;`); and between that `class` or `struct` keyword of a record and the record's name (`record class⏎R;`);
+- between the `namespace` keyword of a namespace declaration or of a file-scoped namespace declaration and the first token of its name;
+- between the `using` keyword of a using declaration — a local declaration that starts with `using` or `await using` — and the first token of its type;
+- behind the `ref` keyword and behind the `readonly` keyword of a `ref` type, and behind the `scoped` keyword of a `scoped` type, wherever the type stands: the token behind it is the `readonly` of the `ref` type or the first token of the type it holds (`ref⏎readonly int F;`, `ref readonly⏎int M()`, `scoped⏎ref int b`, `var f = ref⏎int () => ref s_f;`).
+
+The conditions, each with both sides:
+
+- **Only the gap behind the keyword.** The gaps in front of a type declaration's keyword are other requirements': an attribute list (FMT-BREAK-027) and a modifier (FMT-BREAK-041) — the `ref` of a `ref struct` and the `partial` of a `partial class` are modifiers. The gaps behind the name are decided as anywhere else: the gap in front of a type parameter list is not this requirement's, and `class⏎C⏎<T>` becomes `class C⏎<T>`, the type parameter list on its line; the gap in front of a parameter list is FMT-BREAK-011's, the gaps next to the `.` of a namespace's name are FMT-BREAK-052's, and the gap behind a using declaration's type is FMT-BREAK-056's. The gaps inside the type a `ref` or `scoped` type holds are decided as anywhere else.
+- **A declaration with a name behind its keyword.** The keyword of a delegate declaration is FMT-BREAK-057's, and the gaps of an extension block's head, which has no name, are not this requirement's. A finalizer's `~` is no keyword of this requirement either: the gap between it and the finalizer's name is not joined, and `~⏎C()` keeps its line break.
+- **A using declaration, not a using statement.** The `using` of a using statement stands in front of its `(`: `using⏎(var w = …)` is not this requirement's and keeps its line break. The gap between the `await` and the `using` of an `await using` declaration is FMT-BREAK-041's.
+- **A `ref` or `scoped` type, not a modifier.** The `ref`, `readonly`, and `scoped` that modify a parameter, a function-pointer parameter, or a type declaration are modifiers (FMT-BREAK-015, FMT-BREAK-041), and the `ref` of a ref expression (`return ref⏎s_f;`) is not this requirement's.
+
+A comment, a directive, or disabled text behind a type declaration's, a namespace's, or a using declaration's keyword, or behind a record's `class` or `struct`, refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one there; inside a variable declaration, a comment gives FMT-UNSUP-004's reason, also behind a using declaration's `using`.
+
+A comment, a directive, or disabled text inside a `ref` or `scoped` type refuses the input wherever the type stands (FMT-UNSUP-024), on one line as well, so the join never meets one there either: in a declaration's type (`ref // c⏎int q = ref s_f;`) and in a `ref` type that is no declaration's type, which only code the compiler rejects holds (`typeof(ref // c⏎int)`, `using R = ref⏎#if X⏎#endif⏎int;`). Without one, such a gap is joined as anywhere else (`typeof(ref⏎int)` becomes `typeof(ref int)`).
+
+The join writes the minimal separator (FMT-BREAK-031), and the spaces of the joined gap are FMT-SPACE's, as for the same tokens written on one line (FMT-SPACE-002). This requirement is the one owner of these gaps wherever they stand: inside a list element, FMT-BREAK-015 leaves them to it.
+
+Why: The keywords of a type declaration, a namespace, and a using declaration, and the keywords of a `ref` or `scoped` type, belong to the head of the declaration as much as its modifiers, its type, and the keywords of a delegate, an event, or an operator head do. With those gaps joined (FMT-BREAK-041, FMT-BREAK-056, FMT-BREAK-057), these gaps were left to no requirement, and the name or the type behind them stood on a continuation line that read as a line of its own. They are not the last such gaps: the gap behind a finalizer's `~` stays as written, a shape nobody writes, whose join would raise its own question for a comment there. The gaps inside a `ref` or `scoped` type that is a declaration's type are part of that type, as FMT-UNSUP-024 counts it; a `ref` type elsewhere, which only code the compiler rejects holds, is joined by the same rule, and the maintainer widened FMT-UNSUP-024 to it, so a comment or a conditional group inside it is refused as inside a declaration's type, and the join needs no refusal of its own. The gap behind a type's name belongs to the name and what follows it, not to the keyword, and the `(` of a using statement belongs to a statement; neither is part of this decision. A comment behind a type declaration's or a namespace's keyword, and a directive or disabled text behind a using declaration's `using`, were declared unsupported with the join, on the maintainer's answers, as in every other gap of a head (FMT-UNSUP-017): it is no place for a comment or a conditional group, and with it refused, the join needs no refusal of its own there.
+
+Example:
+
+```csharp
+namespace
+    N
+{
+    class
+        C
+    {
+        ref int R()
+        {
+            using
+                var w = new System.IO.MemoryStream();
+            ref
+                int q = ref s_f;
+
+            return ref q;
+        }
+
+        static int s_f;
+    }
+}
+```
+
+```csharp
+namespace N
+{
+    class C
+    {
+        ref int R()
+        {
+            using var w = new System.IO.MemoryStream();
+            ref int q = ref s_f;
+
+            return ref q;
+        }
+
+        static int s_f;
+    }
+}
+```
+
+Example — every type declaration keyword, a file-scoped namespace, both gaps of a record's keywords, and the gaps of a `ref` field's, a delegate's and a method's `ref` type, of a `scoped` local, of a lambda's `ref` return type, and behind the `using` of an `await using` declaration are joined alike:
+
+```csharp
+namespace
+    N;
+
+record
+    class R1;
+
+record class
+    R2;
+
+record
+    struct R3;
+
+struct
+    S;
+
+interface
+    I;
+
+enum
+    E
+{
+    A
+}
+
+union
+    U(int, string);
+
+ref struct T
+{
+    ref
+        readonly int F;
+}
+
+class
+    C
+{
+    static int s_f;
+
+    delegate ref
+        int D();
+
+    ref readonly
+        int M()
+    {
+        return ref s_f;
+    }
+
+    void N()
+    {
+        scoped
+            ref int b = ref s_f;
+        var f = ref
+            int () => ref s_f;
+    }
+
+    async System.Threading.Tasks.Task O()
+    {
+        await using
+            var w = new System.IO.MemoryStream();
+    }
+}
+```
+
+```csharp
+namespace N;
+
+record class R1;
+
+record class R2;
+
+record struct R3;
+
+struct S;
+
+interface I;
+
+enum E
+{
+    A
+}
+
+union U(int, string);
+
+ref struct T
+{
+    ref readonly int F;
+}
+
+class C
+{
+    static int s_f;
+
+    delegate ref int D();
+
+    ref readonly int M()
+    {
+        return ref s_f;
+    }
+
+    void N()
+    {
+        scoped ref int b = ref s_f;
+        var f = ref int () => ref s_f;
+    }
+
+    async System.Threading.Tasks.Task O()
+    {
+        await using var w = new System.IO.MemoryStream();
+    }
+}
+```
+
+Example — the other side: the gap in front of a type parameter list and the gap behind the `using` of a using statement are not joined:
+
+```csharp
+class
+    C
+    <T>
+{
+    void M()
+    {
+        using
+            (var w = new System.IO.MemoryStream())
+        {
+        }
+    }
+}
+```
+
+```csharp
+class C
+    <T>
+{
+    void M()
+    {
+        using
+            (var w = new System.IO.MemoryStream())
+        {
+        }
+    }
+}
+```
+
+Example — a `ref` type that is no declaration's type, in code the compiler rejects, is joined like any other; a comment, a directive, or disabled text inside it refuses the input (FMT-UNSUP-024):
+
+```csharp
+using R = ref
+    int;
+
+class C
+{
+    void M()
+    {
+        var a = typeof(ref
+            int);
+        var b = typeof(ref readonly
+            int);
+        N<ref
+            int>();
+    }
+
+    void N<T>()
+    {
+    }
+}
+```
+
+```csharp
+using R = ref int;
+
+class C
+{
+    void M()
+    {
+        var a = typeof(ref int);
+        var b = typeof(ref readonly int);
+
+        N<ref int>();
+    }
+
+    void N<T>()
+    {
+    }
+}
+```
+
+### FMT-BREAK-067 — A designation joins the recursive or list pattern in front of it
+
+The formatter MUST remove the line breaks, and the blank lines with them, from the gap between the last token of a recursive pattern or of a list pattern and the first token of the pattern's designation, so that the designation stands on the line of that token. A recursive pattern is a property pattern (`{ }`), a positional pattern (`(1, 2)`), or both, with or without a type (`R(1)`, `R { X: 1 }`); its last token is the `}` of its property pattern clause, or the `)` of its positional pattern clause where it has none. A list pattern's last token is its `]`.
+
+The conditions, each with both sides:
+
+- **A pattern that declares a designation.** The gap lies between the pattern and the designation it declares (`o is { }⏎r`). The designation of a declaration pattern and of a `var` pattern stands behind a type or a `var`, and that gap is FMT-BREAK-056's. A pattern without a designation has no such gap: a line break behind its last token, in front of a combinator, a `when`, a switch arm's `=>`, or a `case` label's `:`, is not this requirement's.
+- **Wherever the pattern stands.** The gap is joined in an `is` expression, in a `case` label (`case { }⏎c:`), in a switch arm (`{ }⏎s => 1`), and inside a list element (`N(o is { }⏎r)`), where FMT-BREAK-015 leaves it to this requirement, the one owner of the gap.
+- **The pattern keeps its layout.** A pattern written on one line stays on one line, and a pattern written over several lines keeps the layout FMT-BREAK-022 gives it, with the designation joined behind its closing `}`, `)`, or `]`. The removed line break lies behind that closing token, outside the braces, brackets, or parentheses FMT-BREAK-022 lays out, so it does not make the pattern span several lines: `[1, 2]⏎l` becomes `[1, 2] l`. The same holds for the `when` guard of a `case` label behind the designation: the pattern is judged on the line it becomes (FMT-BREAK-028), so `case { }⏎c when c != null:` becomes `case { } c when c != null:`, while a pattern that FMT-BREAK-022 lays out over several lines puts the `when` on a line of its own.
+
+A comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one. The join writes the minimal separator (FMT-BREAK-031), and the space between the pattern and its designation is FMT-SPACE-021's.
+
+Why: The designation is declared by the pattern in front of it, as the designation of a declaration pattern is declared by its type, which FMT-BREAK-056 joins; with that gap joined, a designation behind any other pattern was the one place where a pattern's variable stood on a continuation line, away from what declares it. The maintainer declared a comment in the gap unsupported with the join, as between a declaration pattern's type and its designation (FMT-UNSUP-017): it is no place for a comment, and with it refused, the join needs no refusal of its own.
+
+Example:
+
+```csharp
+class C
+{
+    record R(int X);
+
+    void M(object o, R n, int[] a)
+    {
+        if (o is { }
+            r)
+        {
+        }
+
+        if (a is []
+            l)
+        {
+        }
+
+        if (o is R(1)
+            p)
+        {
+        }
+
+        if (n is
+            {
+                X: 1,
+            }
+            q)
+        {
+        }
+
+        switch (o)
+        {
+            case { }
+                c:
+                break;
+        }
+
+        var x = o switch
+                {
+                    { }
+                        s => 1,
+                    _ => 0,
+                };
+    }
+}
+```
+
+```csharp
+class C
+{
+    record R(int X);
+
+    void M(object o, R n, int[] a)
+    {
+        if (o is { } r)
+        {
+        }
+
+        if (a is [] l)
+        {
+        }
+
+        if (o is R(1) p)
+        {
+        }
+
+        if (n is
+              {
+                  X: 1,
+              } q)
+        {
+        }
+
+        switch (o)
+        {
+            case { } c:
+                break;
+        }
+
+        var x = o switch
+                {
+                    { } s => 1,
+                    _ => 0,
+                };
+    }
+}
+```
+
+Example — a pattern written on one line stays on one line, with or without a type, and the gap is joined inside an argument as well:
+
+```csharp
+class C
+{
+    record R(int X, int Y);
+
+    void M(int[] a, object o)
+    {
+        if (a is [1, 2]
+            l)
+        {
+        }
+
+        if (o is R { X: 1, Y: 2 }
+            q)
+        {
+        }
+
+        N(o is { }
+            r);
+    }
+
+    void N(bool b)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    record R(int X, int Y);
+
+    void M(int[] a, object o)
+    {
+        if (a is [1, 2] l)
+        {
+        }
+
+        if (o is R { X: 1, Y: 2 } q)
+        {
+        }
+
+        N(o is { } r);
+    }
+
+    void N(bool b)
+    {
+    }
+}
+```
+
+Example — a `case` label's `when` guard stays on the label's line behind a joined designation, and starts its own line behind a pattern laid out over several lines (FMT-BREAK-028):
+
+```csharp
+class C
+{
+    record R(object P);
+
+    void M(R o)
+    {
+        switch (o)
+        {
+            case { }
+                c when c.P != null:
+                break;
+
+            case { P: { }
+                x } when x != null:
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    record R(object P);
+
+    void M(R o)
+    {
+        switch (o)
+        {
+            case { } c when c.P != null:
+                break;
+
+            case {
+                     P: { } x
+                 }
+                when x != null:
+                break;
+        }
+    }
+}
+```

@@ -1,6 +1,4 @@
-using System;
 using System.IO;
-using System.Linq;
 
 using Microsoft.CodeAnalysis;
 
@@ -14,6 +12,16 @@ namespace Reihitsu.Formatter.Test.Helpers;
 /// </summary>
 public static class HostMetadataReferences
 {
+    #region Fields
+
+    /// <summary>
+    /// The host's metadata references, read once per test host on first use. Metadata references are immutable and meant
+    /// to be shared across compilations, so every test reuses them instead of reading every assembly file again
+    /// </summary>
+    private static readonly Lazy<MetadataReference[]> _references = new(() => [.. GetPaths().Select(path => MetadataReference.CreateFromFile(path))]);
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -29,13 +37,14 @@ public static class HostMetadataReferences
     }
 
     /// <summary>
-    /// Creates one metadata reference per assembly path <see cref="GetPaths"/> returns. The set is materialized, so a
-    /// caller can hand the same reference instances to every project of one solution
+    /// Returns one metadata reference per assembly path <see cref="GetPaths"/> returns. Every call returns the same
+    /// reference instances, created once per test host, in an array of its own, so a caller that writes into the array
+    /// leaves the next caller's set unchanged
     /// </summary>
     /// <returns>The metadata references, or an empty array when the host lists no trusted platform assemblies</returns>
     public static MetadataReference[] Create()
     {
-        return [.. GetPaths().Select(path => MetadataReference.CreateFromFile(path))];
+        return [.. _references.Value];
     }
 
     #endregion // Methods

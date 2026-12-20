@@ -173,10 +173,12 @@ public class CommentJoinTests
     }
 
     /// <summary>
-    /// Verifies that an auto-property accessor list is not collapsed into a trailing comment on the property header
+    /// Verifies that the formatter refuses an auto-property whose header ends with a trailing comment in front of the accessor
+    /// list's opening brace before the line-break phase runs, so the list is never collapsed into the comment
     /// </summary>
     [TestMethod]
-    public void AutoPropertyIsNotCollapsedIntoHeaderTrailingComment()
+    [Requirement("FMT-UNSUP-025")]
+    public void AutoPropertyWithHeaderTrailingCommentIsRefused()
     {
         const string input = """
                              class C
@@ -189,7 +191,7 @@ public class CommentJoinTests
                              }
                              """;
 
-        AssertUnchanged(input);
+        AssertRefusedAsUnsupported(input, "a comment or directive in front of the { of an accessor list");
     }
 
     /// <summary>
