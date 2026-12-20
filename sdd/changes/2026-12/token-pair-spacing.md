@@ -16,7 +16,7 @@ The horizontal-spacing phase decides token pairs it used to leave to the author,
 - **FMT-SPACE-037** puts one space behind the `{` of an initializer or a property pattern written on one line. FMT-SPACE-009 already puts one in front of the `}`, so `new int[] {1, 2}`, `new[]{1,2}`, and `o is string{Length:1}` become `new int[] { 1, 2 }`, `new[] { 1, 2 }`, and `o is string { Length: 1 }`.
 - **FMT-SPACE-038** puts one space between a member's or a local function's modifier and the `(` of a tuple type that starts the declared type — the tuple type itself, or an array, nullable, or pointer type built on it: `public(int, int) G;`, `public(int, int)[] A;`, and `static(int A,int B)M()` become `public (int, int) G;`, `public (int, int)[] A;`, and `static (int A, int B) M()`.
 - **FMT-SPACE-039** puts one space in front of a switch expression's `switch`, whatever token ends the expression in front of it: `N(i)switch`, `"x"switch`, `s!switch`, and `r.End..switch` become `N(i) switch`, `"x" switch`, `s! switch`, and `r.End.. switch`.
-- **FMT-SPACE-040** removes the space on both sides of a range operator: `s[ .. 1]` and `text[from .. to]` become `s[..1]` and `text[from..to]`. The `..` of a spread element and of a slice pattern is not a range operator and keeps its gap: `[.. items]`, and `[.. ..5]`, where the spread's operand is a range without a left operand.
+- **FMT-SPACE-040** removes the space on both sides of a range operator: `s[ .. 1]` and `text[from .. to]` become `s[..1]` and `text[from..to]`. The `..` of a spread element and of a slice pattern is not a range operator and keeps its gap: `[.. items]`. A gap between the range's `..` and a token that touches it with a dot keeps its gap too, so `[.. ..5]`, where the spread's operand is a range without a left operand, stays as written.
 - **FMT-SPACE-041** puts one space behind every `when` keyword — of a `case` guard, a switch-expression arm, and a `catch` filter: `when!b`, `when-i > 0`, and `when(b)` become `when !b`, `when -i > 0`, and `when (b)`.
 - **FMT-SPACE-005** covers a function pointer's parameter list as well: `delegate* < int, void >` becomes `delegate*<int, void>`.
 - **FMT-SPACE-006** covers the dot of an explicit interface specifier as well: `void I . M()` becomes `void I.M()`.
@@ -795,6 +795,38 @@ class C
 }
 ```
 
+A range next to another dot (the input parses but does not compile, because a range or a `double` is no `Index`):
+
+```csharp
+class C
+{
+    void M(int[] a)
+    {
+        var p = a[.. ..];
+        var q = a[1 .. ..2];
+        var r = a[.. .. 2];
+        var t = a[1 .. .5];
+    }
+}
+```
+
+Before: unchanged.
+
+After:
+
+```csharp
+class C
+{
+    void M(int[] a)
+    {
+        var p = a[.. ..];
+        var q = a[1.. ..2];
+        var r = a[.. ..2];
+        var t = a[1.. .5];
+    }
+}
+```
+
 ### Formatter — the gap behind `when` (FMT-SPACE-041)
 
 ```csharp
@@ -1091,9 +1123,9 @@ The maintainer answered three questions the issues left open (answer A each):
 - **Every keyword that owns its parenthesis is written as `typeof` is.** FMT-SPACE-035 covers `default`, `sizeof`, `checked`, `unchecked`, `__makeref`, `__reftype`, and `__refvalue` besides `typeof`, so `default (int)` does not stay apart next to `typeof(C)`. `nameof` and `__arglist` are invocations and FMT-SPACE-034's.
 - **One space in front of every switch expression's `switch`.** FMT-SPACE-039 decides the gap whatever token ends the governing expression — `)`, `]`, `}`, a literal, the end of an interpolated string, a postfix `!`, `++`, or `--`, or the `..` of a range without a right operand — not only behind `)` and `]`. It decides before FMT-SPACE-040, so `r.End..switch` becomes `r.End.. switch` while every range keeps its tight bounds.
 
-### A spread element keeps its gap in front of a range
+### A gap next to a dot keeps its spacing
 
-FMT-SPACE-040 does not decide the gap in front of a range's `..` when the token in front of it is the `..` of a spread element: that gap is the spread's, which keeps the author's spacing, collapsed, so `[.. ..5]` stays `[.. ..5]`. This follows the maintainer's answer on thoenissen/Reihitsu#2179 — only the range operator is tight, a spread element keeps its space — and tightening both sides would write `[....5]`, which the compiler rejects (CS8635). A slice pattern's `..` has no such neighbour, because a `..` that starts a pattern is parsed as a nested slice pattern, never as a range.
+FMT-SPACE-040 does not decide the gap on a side of a range's `..` when the token on that side touches the `..` with a dot — the token in front ends with `.`, or the token behind starts with `.`: removing that gap would put three dots in a row, which the lexer reads as one token the compiler rejects (CS8635), so the gap keeps the author's spacing, collapsed, and the range's other gap is still removed. The spread element is the case that compiles: `[.. ..5]` stays `[.. ..5]`, which also follows the maintainer's answer on thoenissen/Reihitsu#2179 — only the range operator is tight, a spread element keeps its space. The other neighbours — the `..` of a range in front of or behind another range's `..`, and a real literal such as `.5` — occur only in inputs that do not compile, but the formatter refuses only syntax errors, so it must not turn them into a file that does not parse: `a[1 .. ..2]` becomes `a[1.. ..2]`, and `a[1 .. .5]` becomes `a[1.. .5]`. The boundary is stated by the dot that touches the `..`, not by the kinds of neighbour found so far, so the rule needs no list of them.
 
 ### The modifier rule follows the token in front of the type
 
