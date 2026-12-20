@@ -54,7 +54,7 @@ public class CliLanguageVersionEndToEndTests
     /// <summary>
     /// The formatted form of <see cref="TypeNamedUnionSource"/> under C# 14
     /// </summary>
-    private const string TypeNamedUnionFormatted = "class union;\nclass C\n{\n    union M(int a)\n    {\n        return null;\n    }\n}";
+    private const string TypeNamedUnionFormatted = "class union;\n\nclass C\n{\n    union M(int a)\n    {\n        return null;\n    }\n}";
 
     /// <summary>
     /// A type named <c>closed</c> used as a field type and a method's return type, which C# 15 reads as a modifier
@@ -64,7 +64,7 @@ public class CliLanguageVersionEndToEndTests
     /// <summary>
     /// The formatted form of <see cref="TypeNamedClosedSource"/> under C# 14
     /// </summary>
-    private const string TypeNamedClosedFormatted = "class closed;\nclass C\n{\n    closed F;\n    closed M()\n    {\n        return null;\n    }\n}";
+    private const string TypeNamedClosedFormatted = "class closed;\n\nclass C\n{\n    closed F;\n\n    closed M()\n    {\n        return null;\n    }\n}";
 
     /// <summary>
     /// Top-level statements where one statement starts with a local named <c>union</c>, which C# 15 reads as the start of a
@@ -75,7 +75,7 @@ public class CliLanguageVersionEndToEndTests
     /// <summary>
     /// The formatted form of <see cref="TopLevelUnionLocalSource"/> under C# 14
     /// </summary>
-    private const string TopLevelUnionLocalFormatted = "using System.Linq;\nvar a = new[] { 1, 2 };\nvar union = a.Union(new[] { 3 }).ToList();\nunion.Add(4);\nSystem.Console.WriteLine(union.Count);";
+    private const string TopLevelUnionLocalFormatted = "using System.Linq;\n\nvar a = new[] { 1, 2 };\nvar union = a.Union(new[] { 3 }).ToList();\nunion.Add(4);\nSystem.Console.WriteLine(union.Count);";
 
     /// <summary>
     /// The warning for <c>--lang-version preview</c>

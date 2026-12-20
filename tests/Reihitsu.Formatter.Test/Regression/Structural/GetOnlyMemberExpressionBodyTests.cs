@@ -1342,6 +1342,7 @@ public class GetOnlyMemberExpressionBodyTests : FormatterTestsBase
                                     private int _value;
 
                                     public int Value => _value; // Explains the value
+
                                     public int Other => 1;
                                 }
                                 """;

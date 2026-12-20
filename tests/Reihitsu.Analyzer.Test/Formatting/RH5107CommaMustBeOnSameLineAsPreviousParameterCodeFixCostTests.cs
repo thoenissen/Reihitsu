@@ -395,6 +395,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     #region Types
 
 #pragma warning disable RH2101 // The provider is a focused test adapter owned by this fixture
+
     /// <summary>
     /// Provides the diagnostics of the input's document to a Fix All application, as the analyzer reports them, without running
     /// the analyzer, so its cost is not measured

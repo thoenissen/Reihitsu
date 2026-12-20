@@ -33,7 +33,9 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesFormatterTests : Fo
 
         const string fixedData = """
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
+
                                  internal class Example
                                  {
                                      internal int Value { [First, Second] get; set; }
@@ -68,11 +70,14 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesFormatterTests : Fo
 
         const string fixedData = """
                                  sealed class AAttribute : System.Attribute;
+
                                  sealed class BAttribute : System.Attribute;
+
                                  class X
                                  {
                                      public int A { get; set; }
                                  }
+
                                  class C
                                  {
                                      X T { [A, B] get; set; } = new X

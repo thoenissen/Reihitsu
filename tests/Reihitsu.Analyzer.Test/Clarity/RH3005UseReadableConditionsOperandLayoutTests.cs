@@ -420,6 +420,7 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                 {
                                     const int Max = 10;
                                     const int Two = 2;
+
                                     int _a;
 
                                     int Get(int a, int b)
@@ -444,6 +445,7 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                  {
                                      const int Max = 10;
                                      const int Two = 2;
+
                                      int _a;
 
                                      int Get(int a, int b)
@@ -481,6 +483,7 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                 {
                                     const int Max = 10;
                                     const int Two = 2;
+
                                     int _a;
 
                                     int Get(int a, int b)
@@ -504,6 +507,7 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                  {
                                      const int Max = 10;
                                      const int Two = 2;
+
                                      int _a;
 
                                      int Get(int a, int b)
@@ -1590,6 +1594,7 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                 class C
                                 {
                                     const int Max = 10;
+
                                     int _a;
 
                                     int Get(int a, int b)
@@ -1609,6 +1614,7 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                  class C
                                  {
                                      const int Max = 10;
+
                                      int _a;
 
                                      int Get(int a, int b)

@@ -2674,6 +2674,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
     #region Types
 
 #pragma warning disable RH2101 // The provider is a focused test adapter owned by this fixture
+
     /// <summary>
     /// Supplies the document diagnostics used by the focused Fix All tests
     /// </summary>

@@ -41,9 +41,11 @@ class C
 {
     int _a; /* c */
     int _b;
+
     void M()
     {
     }
+
     void N()
     {
     }
@@ -63,6 +65,7 @@ union U(int, string)
 union U(int, string)
 {
     public int X => 1;
+
     public int Y => 2;
 }
 ```
@@ -786,6 +789,7 @@ class C
 extern alias X;
 extern alias Y;
 using System;
+
 [assembly: CLSCompliant(true)]
 class C
 {
@@ -807,6 +811,7 @@ class C
 
 ```csharp
 using System; /* c */
+
 [assembly: CLSCompliant(true)]
 class C
 {
@@ -826,7 +831,9 @@ class C
 
 ```csharp
 namespace N;
+
 using System;
+
 class C
 {
     int x;
@@ -851,6 +858,7 @@ namespace N
 {
     extern alias X;
     using System;
+
     class C
     {
         int x;
@@ -871,6 +879,7 @@ class C
 ```csharp
 using System;
 using System.Text;
+
 [assembly: CLSCompliant(true)]
 class C
 {

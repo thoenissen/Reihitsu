@@ -3561,7 +3561,6 @@ class C
 class E
 {
     public int B;
-
     public E F;
 
     public E G()

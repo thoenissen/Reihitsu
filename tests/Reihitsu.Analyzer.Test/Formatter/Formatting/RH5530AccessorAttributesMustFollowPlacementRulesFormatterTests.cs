@@ -39,6 +39,7 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
                              """;
         const string fixedData = """
                                  sealed class FirstAttribute : System.Attribute;
+
                                  internal class Example
                                  {
                                      internal int Value
@@ -65,10 +66,12 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
     {
         const string input = """
                              sealed class AAttribute : System.Attribute;
+
                              class X
                              {
                                  public int A { get; set; }
                              }
+
                              class C
                              {
                                  X P { [A] get; set; } = new X
@@ -117,6 +120,7 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
                                      {
                                      }
                                  }
+
                                  class C
                                  {
                                      int P { [A(int.MaxValue)] get; set; }

@@ -37,7 +37,9 @@ public class RH5508StructAttributeListsMustFollowShapeRulesFormatterTests : Form
                                  [First]
                                  [Second]
                                  internal struct Example;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

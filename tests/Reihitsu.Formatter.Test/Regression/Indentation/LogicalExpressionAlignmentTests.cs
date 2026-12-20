@@ -215,10 +215,12 @@ public class LogicalExpressionAlignmentTests : FormatterTestsBase
                                          {
                                          }
                                      }
+
                                      bool SearchChildNode(object n)
                                      {
                                          return true;
                                      }
+
                                      bool SearchParentNode(object n)
                                      {
                                          return true;
@@ -363,6 +365,7 @@ public class LogicalExpressionAlignmentTests : FormatterTestsBase
         // Arrange
         const string input = """
                              using System.Linq;
+
                              class C
                              {
                                  void M()

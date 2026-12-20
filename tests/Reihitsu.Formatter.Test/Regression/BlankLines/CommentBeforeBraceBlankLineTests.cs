@@ -275,7 +275,6 @@ public class CommentBeforeBraceBlankLineTests : FormatterTestsBase
 
                                                                           // d
                                                                       };
-
                                                             int[,] H = {
                                                                            { 1 },
 
@@ -997,7 +996,6 @@ public class CommentBeforeBraceBlankLineTests : FormatterTestsBase
 
                                                   // d
                                               };
-
                                     int[,] H = {
                                                    { 1 },
 

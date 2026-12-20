@@ -2659,7 +2659,6 @@ using System;
 class C
 {
     private int _r;
-
     private Action _h;
 
     // p

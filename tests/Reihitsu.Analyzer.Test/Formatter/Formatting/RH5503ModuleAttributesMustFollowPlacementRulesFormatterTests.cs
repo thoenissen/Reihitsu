@@ -35,7 +35,9 @@ public class RH5503ModuleAttributesMustFollowPlacementRulesFormatterTests : Form
         const string fixedData = """
                                  [module: First]
                                  internal class Example;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

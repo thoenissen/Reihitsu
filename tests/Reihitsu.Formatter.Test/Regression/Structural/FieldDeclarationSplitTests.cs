@@ -968,7 +968,6 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
                                     // The coordinates
                                     public int X;
                                     public int Y;
-
                                     private int _first = Offset(/* c */1);
                                     private int _second;
                                 }

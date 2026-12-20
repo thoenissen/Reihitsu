@@ -179,7 +179,6 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
                                                                  { 1, 2 },
                                                                  /* c */ { 3, 4 }
                                                              };
-
                                     Dictionary<int, int> E = new()
                                                              {
                                                                  { 1, 2 },
@@ -970,6 +969,7 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
                                 class C
                                 {
                                     int H;
+
                                     /* m */ int I;
 
                                     int[] M(int a)
@@ -1168,6 +1168,7 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
                              class C
                              {
                                  int H;
+
                                  /* m */ int I;
 
                                  void M(int a)

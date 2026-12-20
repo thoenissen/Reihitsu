@@ -5,7 +5,7 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `DeclarationClosingBraceSemicolonRemovalTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BLANK-011, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
+| Uses | FMT-BLANK-011, FMT-BLANK-021, FMT-BLANK-026, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
 This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for `if`/`else` bodies, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
@@ -1047,6 +1047,7 @@ class B
 
 ```csharp
 class A;
+
 #if !X
 #endif
 
@@ -1224,19 +1225,16 @@ using System.Collections.Generic;
 class C
 {
     int[] _numbers = new[] { 1, 2, 3 };
-
     List<int> _list = new List<int>
                       {
                           1,
                           2
                       };
-
     Point _point = new Point
                    {
                        X = 1,
                        Y = 2,
                    };
-
     int[] _expression = [1, 2, 3,];
 }
 ```
@@ -1836,7 +1834,9 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
+
 class F : Attribute;
 
 class C
@@ -1980,6 +1980,7 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
 
 class C
@@ -2081,7 +2082,9 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
+
 class F : Attribute;
 
 class C
@@ -2137,7 +2140,6 @@ class C
     // The coordinates
     public int X;
     public int Y;
-
     private int _first = Offset(/* c */1);
     private int _second;
 }
@@ -2323,7 +2325,7 @@ class Inside
 }
 ```
 
-Example — the blank line between `A`'s brace and its semicolon goes with the semicolon, and the blank line behind `B`'s semicolon stays:
+Example — the blank line between `A`'s brace and its semicolon goes with the semicolon, and the blank line behind `B`'s semicolon stays; the blank line between `A` and `B` in the output is FMT-BLANK-021's:
 
 ```csharp
 class A
@@ -2349,6 +2351,7 @@ class A
 {
     int _x;
 }
+
 class B
 {
     int _x;
@@ -2360,7 +2363,7 @@ class C
 }
 ```
 
-Example — a comment or a directive between the closing brace and the semicolon stays, and the semicolon goes. Parsed without a symbol `X`, `E`'s semicolon is a token, and the groups of `C` and `E` let no other build read it differently (*Another build*); the blank line above `// c` and above `// about G` is FMT-BLANK-011's, and `// about G` then stands in front of `G`:
+Example — a comment or a directive between the closing brace and the semicolon stays, and the semicolon goes. Parsed without a symbol `X`, `E`'s semicolon is a token, and the groups of `C` and `E` let no other build read it differently (*Another build*); the blank line above `// c` and above `// about G` is FMT-BLANK-011's, the blank line in front of each `#if` is FMT-BLANK-026's, and `// about G` then stands in front of `G`:
 
 ```csharp
 class A
@@ -2426,6 +2429,7 @@ class C
 {
     int _x;
 }
+
 #if X
 #endif
 
@@ -2438,6 +2442,7 @@ class E
 {
     int _x;
 }
+
 #if !X
 #endif
 
@@ -2478,7 +2483,7 @@ namespace N
 }
 ```
 
-Example — code or a comment behind a semicolon on its line follows a comment or a directive that ends its line on the next line. The blank line above `// c`, `// d`, and `/* g */` is FMT-BLANK-011's:
+Example — code or a comment behind a semicolon on its line follows a comment or a directive that ends its line on the next line. The blank line above `// c`, `// d`, and `/* g */` is FMT-BLANK-011's, and the one behind `#pragma` is FMT-BLANK-026's:
 
 ```csharp
 class A
@@ -2527,6 +2532,7 @@ class B
     int _x;
 }
 #pragma warning disable CS0169
+
 // f
 
 class D
@@ -2541,7 +2547,7 @@ class E
 }
 ```
 
-Example — both sides of a delimited comment that ends its line: a comment on several lines, a documentation comment, a comment behind the closing brace, and a comment followed by a `//` comment on the semicolon's line keep their line, and a comment on the semicolon's line keeps what stood behind the semicolon on its line. `/** c */` then documents `C`, as it would without the semicolon:
+Example — both sides of a delimited comment that ends its line: a comment on several lines, a documentation comment, a comment behind the closing brace, and a comment followed by a `//` comment on the semicolon's line keep their line, and a comment on the semicolon's line keeps what stood behind the semicolon on its line. `/** c */` then documents `C`, as it would without the semicolon. The blank lines in front of `D` and `F`, which stand behind a comment on the line of the closing brace in front of them, are FMT-BLANK-021's:
 
 ```csharp
 class A
@@ -2593,6 +2599,7 @@ class C
 {
     int _x;
 } /* d */
+
 class D
 {
     int _x;
@@ -2604,6 +2611,7 @@ class E
 {
     int _x;
 }
+
 /* g */ class F
 {
     int _x;
@@ -2779,7 +2787,79 @@ class E
 };
 ```
 
-is left unchanged. `D` keeps its braces too (FMT-STRUCT-018).
+```csharp
+class A
+{
+    int _x;
+#if X
+    int[] _a =
+    {
+#endif
+}
+;
+
+#if X
+}
+#endif
+
+class B
+{
+#if X
+    void M()
+    {
+        System.Action a = () =>
+        {
+#endif
+    int _y;
+}
+;
+
+#if X
+    }
+}
+#endif
+
+#if X
+class Outer
+{
+    void M()
+    {
+        System.Action a = () =>
+#else
+class C
+#endif
+{
+    int _y;
+}
+;
+
+#if X
+    }
+}
+#endif
+
+class D
+{
+#if X
+    int[] _a =
+    {
+#endif
+}
+;
+
+#if X
+}
+#endif
+
+class E
+{
+#if DEBUG
+    int _x;
+#endif
+};
+```
+
+Every semicolon stays, and `D` keeps its braces too (FMT-STRUCT-018); the only change is the blank line in front of each `#if X` that follows a semicolon, which separates the conditional group from the declaration in front of it (FMT-BLANK-026).
 
 Example — the other side: parsed without a symbol `X`, the `#if` in front of `A` stands in the leading trivia of the declaration's first token, the attribute list's bracket, and `#pragma` belongs to no conditional group, so both semicolons go:
 

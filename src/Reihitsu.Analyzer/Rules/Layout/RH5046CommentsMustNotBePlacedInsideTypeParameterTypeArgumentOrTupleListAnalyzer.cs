@@ -47,6 +47,7 @@ public class RH5046CommentsMustNotBePlacedInsideTypeParameterTypeArgumentOrTuple
 
                     return true;
                 }
+
             case TypeArgumentListSyntax typeArgumentList:
                 {
                     openToken = typeArgumentList.LessThanToken;
@@ -54,6 +55,7 @@ public class RH5046CommentsMustNotBePlacedInsideTypeParameterTypeArgumentOrTuple
 
                     return true;
                 }
+
             case TupleTypeSyntax tupleType:
                 {
                     openToken = tupleType.OpenParenToken;
@@ -61,6 +63,7 @@ public class RH5046CommentsMustNotBePlacedInsideTypeParameterTypeArgumentOrTuple
 
                     return true;
                 }
+
             default:
                 {
                     openToken = default;

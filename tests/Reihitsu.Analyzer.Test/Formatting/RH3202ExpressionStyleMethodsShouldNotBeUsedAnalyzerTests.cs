@@ -2327,6 +2327,85 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that the fix lays out the converted method body as the formatter does, so a switch section in a lambda of
+    /// the body, behind a section that ends with a closing brace, gets the blank line in front of it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("FMT-BLANK-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixSeparatesSwitchSectionBehindClosingBraceInLambdaOfMethod(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int x) {|#0:=> Run(() =>
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    x++;
+
+                                                    break;
+                                                }
+                                            default:
+                                                {
+                                                    x--;
+
+                                                    break;
+                                                }
+                                        }
+                                    })|};
+
+                                    void Run(Action a)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         Run(() =>
+                                             {
+                                                 switch (x)
+                                                 {
+                                                     case 1:
+                                                         {
+                                                             x++;
+
+                                                             break;
+                                                         }
+
+                                                     default:
+                                                         {
+                                                             x--;
+
+                                                             break;
+                                                         }
+                                                 }
+                                             });
+                                     }
+
+                                     void Run(Action a)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that no fix is offered for a method whose body holds a comment inside a variable declaration, which the
     /// formatter refuses
     /// </summary>

@@ -49,6 +49,7 @@ public class FormattingPipelineTests : FormatterTestsBase
                            {
                                return 42;
                            }
+
                            public void Run()
                            {
                                var x = 1;

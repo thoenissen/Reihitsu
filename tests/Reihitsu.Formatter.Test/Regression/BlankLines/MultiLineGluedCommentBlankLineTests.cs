@@ -653,6 +653,7 @@ public class MultiLineGluedCommentBlankLineTests : FormatterTestsBase
                              class C
                              {
                                  int H;
+
                                  /* m
                                   */ int I;
 
@@ -1179,6 +1180,7 @@ public class MultiLineGluedCommentBlankLineTests : FormatterTestsBase
                                         /* z
                                          */ int i = 0;
                                     }
+
                                     /* x
                                      */ int I;
                                 }

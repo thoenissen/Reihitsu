@@ -35,7 +35,9 @@ public class RH5521InterfaceAttributesMustFollowPlacementRulesFormatterTests : F
         const string fixedData = """
                                  [First]
                                  internal interface IExample;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

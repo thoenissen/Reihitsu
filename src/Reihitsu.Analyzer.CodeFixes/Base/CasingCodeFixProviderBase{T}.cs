@@ -800,6 +800,7 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 #pragma warning restore RH2104
 
 #pragma warning disable RH2101 // The provider is private to the shared casing policy owner by design
+
     /// <summary>
     /// Fix All provider that composes casing renames against an evolving solution
     /// </summary>

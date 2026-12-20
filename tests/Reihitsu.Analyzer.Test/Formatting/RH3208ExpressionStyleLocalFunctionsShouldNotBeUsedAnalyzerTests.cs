@@ -2829,6 +2829,95 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that the fix lays out the converted local function as the formatter does, so a switch section in a lambda
+    /// of its body, behind a section that ends with a closing brace, gets the blank line in front of it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("FMT-BLANK-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixSeparatesSwitchSectionBehindClosingBraceInLambdaOfLocalFunction(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        void L(int x) {|#0:=> Run(() =>
+                                        {
+                                            switch (x)
+                                            {
+                                                case 1:
+                                                    {
+                                                        x++;
+
+                                                        break;
+                                                    }
+                                                default:
+                                                    {
+                                                        x--;
+
+                                                        break;
+                                                    }
+                                            }
+                                        })|};
+
+                                        L(1);
+                                    }
+
+                                    void Run(Action a)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         void L(int x)
+                                         {
+                                             Run(() =>
+                                                 {
+                                                     switch (x)
+                                                     {
+                                                         case 1:
+                                                             {
+                                                                 x++;
+
+                                                                 break;
+                                                             }
+
+                                                         default:
+                                                             {
+                                                                 x--;
+
+                                                                 break;
+                                                             }
+                                                     }
+                                                 });
+                                         }
+
+                                         L(1);
+                                     }
+
+                                     void Run(Action a)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), Diagnostics(RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

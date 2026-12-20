@@ -201,7 +201,6 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
                                 class C
                                 {
                                     private int _r;
-
                                     private Action _h;
 
                                     // p

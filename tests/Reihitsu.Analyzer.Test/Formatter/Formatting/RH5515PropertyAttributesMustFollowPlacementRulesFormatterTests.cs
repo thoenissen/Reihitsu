@@ -41,7 +41,9 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesFormatterTests : Fo
                                      [First]
                                      internal int Value { get; set; }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

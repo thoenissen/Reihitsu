@@ -25,13 +25,13 @@ public sealed class TriviaFreeCommandMeasurementTests
     private const string PassingSource = "using System;\nusing System.IO;\n";
 
     /// <summary>
-    /// A class with an authored blank line between two fields. The formatter keeps that blank line in the written file and
-    /// does not insert it into the trivia-free form <c>int a;int b;</c>, so the two outputs differ in one gap by a missing
+    /// An enum with an authored blank line between two members. The formatter keeps that blank line in the written file and
+    /// does not insert it into the trivia-free form <c>enum E{A,B}</c>, so the two outputs differ in one gap by a missing
     /// blank line, which the measurement does not accept, as it accepts one only between statements, switch-expression arms,
     /// and collection elements. Should the formatter start to decide this gap, the test needs another gap the formatter keeps
     /// as written and the measurement does not accept.
     /// </summary>
-    private const string DifferingSource = "class C\n{\n    int a;\n\n    int b;\n}\n";
+    private const string DifferingSource = "enum E\n{\n    A,\n\n    B\n}\n";
 
     #endregion // Constants
 
@@ -92,9 +92,9 @@ public sealed class TriviaFreeCommandMeasurementTests
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains("passed: 0 / 1", output);
             Assert.Contains("TRIVIA-FREE: 0 / 1 passed (0.0 %), 0 accepted gaps", output);
-            Assert.Contains("blank-missing in ClassDeclaration", output);
+            Assert.Contains("blank-missing in EnumDeclaration", output);
             Assert.Contains("C.cs", output);
-            Assert.Contains("int a;int b;", output);
+            Assert.Contains("trivia-free input:\n        ,B\n", output);
         }
     }
 
