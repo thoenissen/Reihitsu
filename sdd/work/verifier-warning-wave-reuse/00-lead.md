@@ -16,11 +16,13 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane | tooling, not tests | Harness logic change needs implementer and auditor; tooling admits a test-only diff | Test harness only; no shipped surface | claim |
+| 2 | Implementer | Issue goal: reuse the source-state result between verifications of a test | Adjusted (agent-filed): compile the fixed states first and the source state only when a fixed state holds a warning-wave diagnostic, once for both; no cross-verification cache | Each test runs its own verifier; a cross-verification cache needs a key over every compilation input, the stale reuse the new tests catch. Measured analyzer run: 389.2 s -> 364.7 s mean (about -6 %) | Test harness only | f1505d5 |
 
 ## Follow-up candidates
 
-None yet.
+- 02-implementer: `scripts/format.sh` rewrites an expression-bodied local function to a block body, which the repository's `.editorconfig` (`csharp_style_expression_bodied_local_functions = when_on_single_line:warning`, IDE0061) then fails in the build. Code behavior of the formatter; no damage to user code; no corpus hit -> `register`.
 
 ## Worklist / next step
 
-- Next: test implementer (coverage-first pass over the warning-wave check tests).
+- Done: test implementer (01, 3 tests, 0c0aaaf), implementer (02, f1505d5/64e2d80).
+- Next: cleaner.
