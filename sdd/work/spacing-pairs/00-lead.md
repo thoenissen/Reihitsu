@@ -34,11 +34,20 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Keep #1440's explicit-interface dot (`void I . M()` → `void I.M()`) and function-pointer brackets (`delegate*<int, void>`) in the run? | Keep both | Decided goals of #1440's body (#1107 Q1, #1369 SP-Q2), still open on `main`; RH6016 already reports the dot | Outputs decided in those rounds; still shown to the maintainer in the batch as change-doc output changes | 9179a7f |
+| 2 | skeptic | FMT-SPACE-038 covers only a declared type that is itself a tuple; `public(int, int)[] A;`, `public(int, int)? N;`, local `static(int, int)[] K()` stay tight | Widen to "the declared type starts with the `(` of a tuple type" | Answered pattern: #1440 row b answer, reason "the modifier is a keyword in front of a type"; gives one output (one space) | Follows answered pattern (6A row b); listed in the PR's Review notes | (amendment) |
+| 3 | skeptic | #1440 goal "check RH6021's exemption for consistency" | Drop from this run | The issue defers analyzer questions to a later change; analyzer reporting is F5 | No analyzer output changes in this run | — |
+| 4 | lead | Merge `origin/main` (29 commits, squad process changes) after the skeptic, as the maintainer asked | Merged, no conflicts; FMT-SPACE-034..041 still free on main | Maintainer request | No output of the run changed | (merge) |
 
 ## Follow-up candidates
 
 - F1 (01-spec-author.md): `(` and `[` in declarations, types and attributes — `int []`, `new int [3]`, `this [int i]`, `[Obsolete ("x")]`, `void N ()`.
 - F2 (01-spec-author.md): `public delegate(int, int) D();` and `extern~C();`.
+- F1 extension (02-skeptic.md): `delegate (int x)`.
+- F3 (02-skeptic.md): space in front of a positional pattern's parenthesis (`o is T (1, 2)`) — carries an output question.
+- F4 (02-skeptic.md): gap behind a spread's or slice pattern's `..` — carries an output question.
+- F5 (02-skeptic.md): analyzer rules reporting the newly decided pairs (RH6006/RH6007 check only after the bracket; RH6001 has no `when`).
+- All candidates need the follow-up filter facts (corpus hit / damage) before publish (`sdd/policy.md`, *Follow-up filter*); F5 is analyzer behavior, same filter.
 
 ## State
 
@@ -46,4 +55,7 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Spec author added two goals from #1440's body that were decided earlier (#1107 Q1 explicit-interface dot, #1369 SP-Q2 function-pointer angle brackets).
 - Open output questions for the batch before the test implementer: Q1 `: this (0)`/`: base (1)`/primary-ctor base tight; Q2 `default (`/`sizeof (`/`checked (`/`unchecked (` tight; Q3 space before `switch` whatever precedes it — full text in 01-spec-author.md. Plus every visible output change the change doc lists.
 - Paused by the maintainer 2026-12-13; resumed 2026-12-20.
-- Next on resume: spawn the skeptic (fresh) over 01-spec-author.md; then ask the output-question batch; then the test implementer.
+- Skeptic done (02-skeptic.md, 801ce87): proceed all three; amend 038; Q3 rows incomplete (add `$"x"switch`, `"""x"""switch`, `'c'switch`, `i--switch`, switch-expression `}` before `switch`).
+- Maintainer answers: source records on branch `coordinator` (`sdd/work/coordinator/state.md` 2026-12-11 "6A spacing rows a–g", `inventory/survey-1.9.0.md` question 6).
+- Process: main's squad changes merged — prompts carry `SQUAD_ROLE=<role> REIHITSU_TIMING_LOG=/home/user/Reihitsu/sdd/work/spacing-pairs/timing.log`; follow-up filter; ask every output question no example decides.
+- Next: fresh spec author for the 038 amendment (03); then output-question batch (change-doc visible output changes + Q1..Q3); then the test implementer.
