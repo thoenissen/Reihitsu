@@ -2347,16 +2347,17 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the code-fix example of the label-colon spacing: the fix lays out the body through the formatter, so a labeled
-    /// statement's colon in the body gets one space in front of the statement on its line, under LF and CRLF
+    /// Verifies the code-fix example of the label-colon spacing: each statement of the body is a part that keeps its own code, so
+    /// the fix keeps the gap behind a labeled statement's colon as written while it moves the statements to their own lines,
+    /// under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-SPACE-042")]
+    [Requirement("SHARED-FIX-013")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixWritesTheSpaceBehindALabelsColonInTheBody(string endOfLine)
+    public async Task VerifyFixKeepsTheGapBehindALabelsColonInTheBodyAsWritten(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -2370,7 +2371,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                      void M(int x)
                                      {
                                          goto L;
-                                         L: M(x);
+                                         L:M(x);
                                      }
                                  }
                                  """;
