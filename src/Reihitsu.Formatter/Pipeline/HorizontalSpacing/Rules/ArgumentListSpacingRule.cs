@@ -1,6 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
@@ -10,7 +11,10 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 /// <c>[</c> of an element access's bracketed argument list and the token in front of it (FMT-SPACE-034). The token in front
 /// is the last token of the invoked expression, the created type, the accessed expression, or the <c>this</c> or
 /// <c>base</c> of a constructor initializer, whichever token that is. An attribute's argument list is not decided by this
-/// rule
+/// rule. The decision is the one of <see cref="AttachedPartGapUtilities.StartsAttachedPart"/>, which the line-break
+/// phase uses for the same gap when it joins it, so a gap written on one line and a joined gap give the same output; the
+/// <c>(</c> of an implicit object creation and of a <c>with(…)</c> element, which that statement names as well, are
+/// decided first by <see cref="KeywordSpacingRule"/> and <see cref="WithSpacingRule"/> with the same result
 /// </summary>
 internal sealed class ArgumentListSpacingRule : ISpacingRule
 {
@@ -19,14 +23,9 @@ internal sealed class ArgumentListSpacingRule : ISpacingRule
     /// <inheritdoc/>
     public int? DesiredSpacesAfter(SyntaxToken left, SyntaxToken right)
     {
-        if (right.IsKind(SyntaxKind.OpenParenToken)
-            && right.Parent is ArgumentListSyntax { Parent: InvocationExpressionSyntax or BaseObjectCreationExpressionSyntax or ConstructorInitializerSyntax or PrimaryConstructorBaseTypeSyntax })
-        {
-            return 0;
-        }
-
-        if (right.IsKind(SyntaxKind.OpenBracketToken)
-            && right.Parent is BracketedArgumentListSyntax { Parent: ElementAccessExpressionSyntax })
+        if ((right.IsKind(SyntaxKind.OpenParenToken)
+             || right.IsKind(SyntaxKind.OpenBracketToken))
+            && AttachedPartGapUtilities.StartsAttachedPart(right))
         {
             return 0;
         }
