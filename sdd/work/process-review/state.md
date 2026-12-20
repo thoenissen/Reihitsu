@@ -20,14 +20,19 @@ _None._
 
 ## Open expectations
 
-_None._
+- #2341: median implementer spawn 22 min → ≤ 12 min; validator on runs without a compiled change 16–20 min → ≤ 4 min; repair rounds caused by a validator failure ≤ 1 per 10 runs (baseline ~0).
+- #2342: full Analyzer test run in the sandbox 12–14 min → ≤ 8 min; CI full test step 15.7 → ≤ 11 min.
+- #2343: median auditor spawns per behavior run 2.0 → ≤ 1.5; median re-spawns per run 9 → ≤ 6.
+- #2344: auditor cost per spawn on docs, wording, text-only, usings-only runs −50 %.
+- #2345: run notes with a complete timing log 6 of 9 → all.
 
 ## Status
 
+- Status 2026-12-20: issues #2341–#2345 filed for groups 1, 2, 4, 5, 6.
 - Status 2026-12-20: answers 1–3, 5–8, 10 recorded; 4 and 9 asked back and explained again.
 - Status 2026-12-19: findings and proposals P1–P7 written to `reviews/2026-12-19.md`; ten questions posted to the maintainer.
 - Status 2026-12-19: review started; figures, text digest, and register review delegated.
 
 ## Next
 
-File the issues for groups 1 (P1+P3), 2 (P2), 4 (P5), 5 (P6), 6 (P7) unless already recorded in `reviews/2026-12-19.md`; wait for answers 4 and 9; then group 3 (P4), the register issues, and the notes PR (section 7).
+Wait for answers 4 and 9 (explained again 2026-12-20); then group 3 (P4), the register issues, the notes PR (section 7), and close (section 8).
