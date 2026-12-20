@@ -37,7 +37,9 @@ public class RH5502AssemblyAttributeListsMustFollowShapeRulesFormatterTests : Fo
                                  [assembly: First]
                                  [assembly: Second]
                                  internal class Example;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

@@ -117,6 +117,7 @@ static class E
     extension(int value)
     {
         public int Twice => value * 2;
+
         public int Thrice => value * 3;
     }
 }
@@ -347,6 +348,7 @@ class C
 
                     return 1;
                 }
+
             default:
                 {
                     return 0;

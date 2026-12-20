@@ -543,18 +543,15 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
                                 class C
                                 {
                                     int[] _numbers = new[] { 1, 2, 3 };
-
                                     Point _point = new Point
                                                    {
                                                        X = 1,
                                                        Y = 2,
                                                    };
-
                                     object _anonymous = new
                                                         {
                                                             A = 1,
                                                         };
-
                                     int[] _expression = [1, 2, 3,];
                                 }
                                 """;

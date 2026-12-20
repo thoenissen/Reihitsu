@@ -336,7 +336,7 @@ public class ReihitsuFormatterLineEndingTests
     {
         const string input = "class C¶{¶void M(){}¶int x;\r\n}";
 
-        AssertFormatted(input.Replace(ForeignLineBreakPlaceholder, terminator), "class C\n{\n    void M()\n    {\n    }\n    int x;\n}");
+        AssertFormatted(input.Replace(ForeignLineBreakPlaceholder, terminator), "class C\n{\n    void M()\n    {\n    }\n\n    int x;\n}");
     }
 
     /// <summary>
@@ -353,7 +353,7 @@ public class ReihitsuFormatterLineEndingTests
     {
         const string input = "class C¶{¶void M(){}\r\nint x;\r\n}";
 
-        AssertFormatted(input.Replace(ForeignLineBreakPlaceholder, terminator), "class C\r\n{\r\n    void M()\r\n    {\r\n    }\r\n    int x;\r\n}");
+        AssertFormatted(input.Replace(ForeignLineBreakPlaceholder, terminator), "class C\r\n{\r\n    void M()\r\n    {\r\n    }\r\n\r\n    int x;\r\n}");
     }
 
     /// <summary>

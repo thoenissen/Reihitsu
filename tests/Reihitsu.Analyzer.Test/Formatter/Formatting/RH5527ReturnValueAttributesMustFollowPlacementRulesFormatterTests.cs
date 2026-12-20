@@ -47,7 +47,9 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesFormatterTests :
                                          return 0;
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -68,7 +70,9 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesFormatterTests :
                              {
                                  public int Value { [return: First] get; set; }
                              }
+
                              sealed class FirstAttribute : System.Attribute;
+
                              sealed class SecondAttribute : System.Attribute;
                              """;
 
@@ -101,7 +105,9 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesFormatterTests :
                                          get => 1;
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

@@ -44,6 +44,7 @@ public class ExtensionBlockLayoutTests : FormatterTestsBase
                                     extension(int value)
                                     {
                                         public int Twice => value * 2;
+
                                         public int Thrice => value * 3;
                                     }
                                 }
@@ -353,7 +354,9 @@ public class ExtensionBlockLayoutTests : FormatterTestsBase
                                     extension(int value)
                                     {
                                         public int A => value;
+
                                         public int B => value * 2;
+
                                         public int C => value * 3;
                                     }
                                 }
@@ -415,6 +418,7 @@ public class ExtensionBlockLayoutTests : FormatterTestsBase
                                     {
                                         public long D => value;
                                     }
+
                                     extension(short value)
                                     {
                                         public int D => value;

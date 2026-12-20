@@ -34,6 +34,7 @@ public class RH6012ClosingGenericBracketsMustBeSpacedCorrectlyFormatterTests : F
                                 """;
         const string fixedData = """
                                  using System.Collections.Generic;
+
                                  internal class TestClass
                                  {
                                      void Method()
@@ -70,6 +71,7 @@ public class RH6012ClosingGenericBracketsMustBeSpacedCorrectlyFormatterTests : F
                                 """;
         const string fixedData = """
                                  using System.Collections.Generic;
+
                                  internal class TestClass
                                  {
                                      List<int> Method()

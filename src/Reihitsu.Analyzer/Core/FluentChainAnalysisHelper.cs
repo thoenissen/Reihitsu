@@ -35,6 +35,7 @@ internal static class FluentChainAnalysisHelper
 
                         continue;
                     }
+
                 case MemberAccessExpressionSyntax:
                 case ConditionalAccessExpressionSyntax:
                     {

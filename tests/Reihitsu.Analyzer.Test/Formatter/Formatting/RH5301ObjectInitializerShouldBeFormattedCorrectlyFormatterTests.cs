@@ -191,6 +191,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
                                 class C
                                 {
                                     int P { get; set; }
+
                                     int Q { get; set; }
 
                                     void M()
@@ -247,6 +248,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
                                 class C
                                 {
                                     int P { get; set; }
+
                                     int Q { get; set; }
 
                                     void M()
@@ -294,6 +296,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
                                  class C
                                  {
                                      int P { get; set; }
+
                                      int Q { get; set; }
 
                                      void M()
@@ -343,6 +346,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
                                  class C
                                  {
                                      int P { get; set; }
+
                                      int Q { get; set; }
 
                                      void M()
@@ -375,7 +379,9 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
                                 class C
                                 {
                                     int P { get; set; }
+
                                     int Q { get; set; }
+
                                     int R { get; set; }
 
                                     void M()

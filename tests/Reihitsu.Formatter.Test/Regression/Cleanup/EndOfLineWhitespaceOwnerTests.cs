@@ -1278,6 +1278,7 @@ public class EndOfLineWhitespaceOwnerTests : FormatterTestsBase
 
                                                     return;
                                                 }
+
                                             case 3:
                                                 {
                                                     K(7);

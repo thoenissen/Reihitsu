@@ -143,6 +143,7 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                              """;
         const string expected = """
                                 class A;
+
                                 class B;
                                 """;
 

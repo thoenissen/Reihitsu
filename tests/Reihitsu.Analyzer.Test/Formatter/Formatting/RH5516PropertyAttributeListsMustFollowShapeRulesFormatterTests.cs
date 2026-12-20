@@ -43,7 +43,9 @@ public class RH5516PropertyAttributeListsMustFollowShapeRulesFormatterTests : Fo
                                      [Second]
                                      internal int Value { get; set; }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

@@ -975,6 +975,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                 class C
                                 {
                                     const int Max = 1;
+
                                     int G;
                                     int B;
 
@@ -1063,6 +1064,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                 class C
                                 {
                                     const int Max = 1;
+
                                     int G;
                                     int B;
 
@@ -1081,6 +1083,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                  class C
                                  {
                                      const int Max = 1;
+
                                      int G;
                                      int B;
 
@@ -1111,6 +1114,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                 class C
                                 {
                                     const int Max = 1;
+
                                     int G;
                                     int B;
 
@@ -1129,6 +1133,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                  class C
                                  {
                                      const int Max = 1;
+
                                      int G;
                                      int B;
 
@@ -1159,6 +1164,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                 class C
                                 {
                                     const int Max = 1;
+
                                     int G;
                                     int B;
 
@@ -1177,6 +1183,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                  class C
                                  {
                                      const int Max = 1;
+
                                      int G;
                                      int B;
 
@@ -1207,6 +1214,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                 class C
                                 {
                                     const int Max = 1;
+
                                     int G;
                                     int B;
 
@@ -1227,6 +1235,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                  class C
                                  {
                                      const int Max = 1;
+
                                      int G;
                                      int B;
 
@@ -1267,6 +1276,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                 class C
                                 {
                                     const int Max = 1;
+
                                     int G;
                                     int B;
 
@@ -1285,6 +1295,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                  class C
                                  {
                                      const int Max = 1;
+
                                      int G;
                                      int B;
 
@@ -1322,6 +1333,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                 class C
                                 {
                                     const int Max = 1;
+
                                     int G;
                                     int B;
 
@@ -1340,6 +1352,7 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                  class C
                                  {
                                      const int Max = 1;
+
                                      int G;
                                      int B;
 

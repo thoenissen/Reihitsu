@@ -148,7 +148,6 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
                                 {
                                     int y = 1 /* a
                                         b */ + 2;
-
                                     int z = 1 /* a b */ + 2;
                                 }
                                 """;
@@ -181,7 +180,6 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
                                 {
                                     int y = 1/* a
                                         b */ + 2;
-
                                     int z = 1/* a b */ + 2;
                                 }
                                 """;

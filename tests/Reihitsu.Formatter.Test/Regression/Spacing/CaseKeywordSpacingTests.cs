@@ -677,6 +677,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                                 {
                                                     return 1;
                                                 }
+
                                             case $"""
                                                   t
                                                   """:
@@ -694,6 +695,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                                 {
                                                     return 2;
                                                 }
+
                                             case (
                                                      1
                                                      or 2

@@ -378,6 +378,7 @@ public class LongExpressionLayoutTests : FormatterTestsBase
 
                                     // two
                                     private int _f2;
+
                                     internal void M()
                                     {
                                         M();

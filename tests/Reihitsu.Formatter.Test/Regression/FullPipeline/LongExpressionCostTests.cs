@@ -260,6 +260,26 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a class with many methods, no blank line between any two, is formatted at a cost in proportion to the
+    /// number of methods
+    /// </summary>
+    [TestMethod]
+    public void ClassMethodsWithoutBlankLinesGrowLinearly()
+    {
+        AssertCostGrowsLinearly("a class with methods and no blank lines", count => CreateClass(string.Concat(Enumerable.Range(0, count).Select(index => $"    internal void M{index}()\n    {{\n    }}\n"))), BaseListLength);
+    }
+
+    /// <summary>
+    /// Verifies that a switch statement with many braced sections, no blank line between any two, is formatted at a cost in
+    /// proportion to the number of sections
+    /// </summary>
+    [TestMethod]
+    public void BracedSwitchSectionsWithoutBlankLinesGrowLinearly()
+    {
+        AssertCostGrowsLinearly("a switch with braced sections and no blank lines", count => CreateMethodBody($"switch (k)\n        {{\n{string.Concat(Enumerable.Range(0, count).Select(index => $"            case {index}:\n                {{\n                    return {index};\n                }}\n"))}        }}\n\n        return 0;"), BaseListLength);
+    }
+
+    /// <summary>
     /// Verifies that a block with many statements is formatted at a cost in proportion to the number of statements
     /// </summary>
     [TestMethod]

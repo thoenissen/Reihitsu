@@ -35,7 +35,9 @@ public class RH5501AssemblyAttributesMustFollowPlacementRulesFormatterTests : Fo
         const string fixedData = """
                                  [assembly: First]
                                  internal class Example;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

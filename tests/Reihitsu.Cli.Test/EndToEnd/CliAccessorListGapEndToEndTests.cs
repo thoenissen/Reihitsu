@@ -56,7 +56,7 @@ public class CliAccessorListGapEndToEndTests
     /// <summary>
     /// The change doc's output of the neighbours
     /// </summary>
-    private const string NeighboursFormatted = "using System;\n\nclass C\n{\n    private int _r;\n\n    private Action _h;\n\n    // p\n    int P { get; set; }\n\n    int Q\n    { // q\n        get;\n        set;\n    }\n\n    int R { get; set; } // r\n\n    int X /* x */\n    {\n        get; // g\n        set;\n    }\n\n    int B /* b */\n    {\n        get => _r;\n        set => _r = value;\n    }\n\n    int G /* g */\n    {\n        get => _r;\n    }\n\n    int W /* w */ { [Obsolete] get; set; }\n\n    event Action E /* e */\n    {\n        add\n        {\n            _h += value;\n        }\n        remove\n        {\n            _h -= value;\n        }\n    }\n}";
+    private const string NeighboursFormatted = "using System;\n\nclass C\n{\n    private int _r;\n    private Action _h;\n\n    // p\n    int P { get; set; }\n\n    int Q\n    { // q\n        get;\n        set;\n    }\n\n    int R { get; set; } // r\n\n    int X /* x */\n    {\n        get; // g\n        set;\n    }\n\n    int B /* b */\n    {\n        get => _r;\n        set => _r = value;\n    }\n\n    int G /* g */\n    {\n        get => _r;\n    }\n\n    int W /* w */ { [Obsolete] get; set; }\n\n    event Action E /* e */\n    {\n        add\n        {\n            _h += value;\n        }\n        remove\n        {\n            _h -= value;\n        }\n    }\n}";
 
     /// <summary>
     /// The reason the formatter gives for a comment, a directive, or disabled text in front of the opening brace of an accessor list

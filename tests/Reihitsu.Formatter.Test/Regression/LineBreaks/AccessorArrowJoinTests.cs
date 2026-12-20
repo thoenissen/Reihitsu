@@ -192,7 +192,7 @@ public class AccessorArrowJoinTests : FormatterTestsBase
     /// <returns>The source text</returns>
     private static string WrapInClass(string members)
     {
-        return $"using System;\n\nclass AAttribute : Attribute;\n\ninterface I\n{{\n    int Q {{ get; set; }}\n}}\n\nclass C : I\n{{\n    private static int _s;\n    private int _v;\n    private Action _h;\n\n{members}\n}}";
+        return $"using System;\n\nclass AAttribute : Attribute;\n\ninterface I\n{{\n    int Q {{ get; set; }}\n}}\n\nclass C : I\n{{\n    private static int _s;\n\n    private int _v;\n    private Action _h;\n\n{members}\n}}";
     }
 
     #endregion // Methods

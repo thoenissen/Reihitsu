@@ -37,7 +37,9 @@ public class RH5504ModuleAttributeListsMustFollowShapeRulesFormatterTests : Form
                                  [module: First]
                                  [module: Second]
                                  internal class Example;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

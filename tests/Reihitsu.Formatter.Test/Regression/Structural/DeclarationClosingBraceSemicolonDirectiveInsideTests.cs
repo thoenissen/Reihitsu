@@ -34,6 +34,7 @@ public class DeclarationClosingBraceSemicolonDirectiveInsideTests : FormatterTes
                              #endif
                              }
                              ;
+
                              #if X
                              }
                              #endif
@@ -49,6 +50,7 @@ public class DeclarationClosingBraceSemicolonDirectiveInsideTests : FormatterTes
                                  int _y;
                              }
                              ;
+
                              #if X
                                  }
                              }
@@ -67,6 +69,7 @@ public class DeclarationClosingBraceSemicolonDirectiveInsideTests : FormatterTes
                                  int _y;
                              }
                              ;
+
                              #if X
                                  }
                              }
@@ -80,6 +83,7 @@ public class DeclarationClosingBraceSemicolonDirectiveInsideTests : FormatterTes
                              #endif
                              }
                              ;
+
                              #if X
                              }
                              #endif

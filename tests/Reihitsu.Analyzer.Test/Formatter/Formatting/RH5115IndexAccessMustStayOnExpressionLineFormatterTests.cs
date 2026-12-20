@@ -59,6 +59,7 @@ public class RH5115IndexAccessMustStayOnExpressionLineFormatterTests : Formatter
                                                     class C
                                                     {
                                                         private static readonly int[] Values = [1, 2];
+
                                                         private int _first = Values[0];
                                                         private int[] _items = [1];
 

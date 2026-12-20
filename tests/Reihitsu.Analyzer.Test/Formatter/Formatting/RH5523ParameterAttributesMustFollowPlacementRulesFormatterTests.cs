@@ -43,7 +43,9 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesFormatterTests : F
                                      {
                                      }
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -153,6 +155,7 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesFormatterTests : F
                                 using System;
 
                                 internal sealed class A : Attribute;
+
                                 internal sealed class B : Attribute;
 
                                 internal class C

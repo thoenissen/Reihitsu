@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -2942,6 +2943,180 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
 
             Assert.AreEqual(expected, await FormatTarget(input, SelectSingle<IfStatementSyntax>), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
+    }
+
+    /// <summary>
+    /// Verifies that a type target gets the blank line between its members, while no blank line is written in front of or
+    /// behind the target, between it and the types around it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task SeparatesMembersInsideTypeTargetButNotTheTargetFromItsNeighbours()
+    {
+        const string input = """
+                             class A
+                             {
+                             }
+                             class B
+                             {
+                                 void M()
+                                 {
+                                 }
+                                 void N()
+                                 {
+                                 }
+                             }
+                             class D
+                             {
+                             }
+                             """;
+        const string expected = """
+                                class A
+                                {
+                                }
+                                class B
+                                {
+                                    void M()
+                                    {
+                                    }
+
+                                    void N()
+                                    {
+                                    }
+                                }
+                                class D
+                                {
+                                }
+                                """;
+
+        await AssertFormatsTarget(input, expected, root => FindType(root, "B"));
+    }
+
+    /// <summary>
+    /// Verifies that formatting a type through <see cref="ReihitsuFormatter.FormatNode"/> gives the same interior, with the
+    /// blank line between its members, as formatting it in its document
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-021")]
+    public void FormatNodeSeparatesMembersOfTypeTargetAsInItsDocument()
+    {
+        const string input = "class A\n{\n}\nclass B\n{\n    void M()\n    {\n    }\n    void N()\n    {\n    }\n}";
+        const string expected = "class B\n{\n    void M()\n    {\n    }\n\n    void N()\n    {\n    }\n}";
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
+            var target = FindType(tree.GetRoot(TestContext.CancellationToken), "B");
+
+            var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
+
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), result.ToFullString().TrimEnd('\r', '\n'), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a member target behind a member without a blank line between them gets no blank line in front of it,
+    /// and the member behind it none behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    public async Task WritesNoBlankLineAroundMemberTarget()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                 }
+                                 void N(){int x=1;}
+                                 void O()
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                    }
+                                    void N()
+                                    {
+                                        int x = 1;
+                                    }
+                                    void O()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsTarget(input, expected, root => root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(method => method.Identifier.ValueText == "N"));
+    }
+
+    /// <summary>
+    /// Verifies that a method target gets the blank line in front of a switch section behind a section that ends with a
+    /// closing brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-025")]
+    public async Task SeparatesSwitchSectionsInsideMethodTarget()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int x)
+                                 {
+                                     switch (x)
+                                     {
+                                         case 1:
+                                             {
+                                                 return;
+                                             }
+                                         default:
+                                             {
+                                                 return;
+                                             }
+                                     }
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    return;
+                                                }
+
+                                            default:
+                                                {
+                                                    return;
+                                                }
+                                        }
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsTarget(input, expected, SelectSingle<MethodDeclarationSyntax>);
+    }
+
+    /// <summary>
+    /// Finds the type declaration with the given name
+    /// </summary>
+    /// <param name="root">The root to search</param>
+    /// <param name="name">The declared name</param>
+    /// <returns>The type declaration</returns>
+    private static SyntaxNode FindType(SyntaxNode root, string name)
+    {
+        return root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().Single(type => type.Identifier.ValueText == name);
     }
 
     /// <summary>

@@ -47,6 +47,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer : CommentRe
 
                     return true;
                 }
+
             case BracketedArgumentListSyntax bracketedArgumentList:
                 {
                     openToken = bracketedArgumentList.OpenBracketToken;
@@ -54,6 +55,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer : CommentRe
 
                     return true;
                 }
+
             case AttributeArgumentListSyntax attributeArgumentList:
                 {
                     openToken = attributeArgumentList.OpenParenToken;
@@ -61,6 +63,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer : CommentRe
 
                     return true;
                 }
+
             default:
                 {
                     openToken = default;

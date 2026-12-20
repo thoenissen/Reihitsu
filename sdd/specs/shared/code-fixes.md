@@ -1625,11 +1625,11 @@ Example — a removed region between two members, for RH7310:
 ```csharp
 class C
 {
-    int _a;
+    const int A = 1;
 
     {|RH7310:#region Fields|}
     #endregion // Fields
-    int _b;
+    static int s_b;
 
     {|RH7310:#region Methods|}
 
@@ -1642,15 +1642,15 @@ class C
 ```csharp
 class C
 {
-    int _a;
+    const int A = 1;
 
-    int _b;
+    static int s_b;
 
     int _c;
 }
 ```
 
-Removing the `Fields` region leaves one blank line between `_a` and `_b`, which stays. Removing the `Methods` region leaves two blank lines between `_b` and `_c`, of which one goes.
+Removing the `Fields` region leaves one blank line between `A` and `s_b`, which stays. Removing the `Methods` region leaves two blank lines between `s_b` and `_c`, of which one goes.
 
 Example — a removed region between two statements, for RH7303:
 
