@@ -44,6 +44,8 @@ Text goals (specs `shared/configured-limits.md`, `analyzer/RH0001.md`, `cli/reih
 | 13 | batch 3 | How the CLI's up-front check relates to RH0001 | Row 1 stands: the CLI uses `ConfigurationManager`'s problems (RH0001's own texts) for the abort lines | One owner of the rules and texts | Texts are RH0001's, answered in batch 3 | — |
 | 14 | spec author 05 | Error-line text and "path order" of batch 3 answer 1A | `<problem>` is RH0001's description without the "The reihitsu.json configuration is invalid: " prefix (as shown in the batch-3 rows); unreadable file: `the file could not be read (<message>).`; several files ordered by full path, ordinal | Matches the rows the maintainer answered | Shown in batch 3 | 0643186a |
 | 15 | test implementer 06 | Code-fix calls of `OrganizeUsingDirectivesInDocumentAsync` / `FormatDocumentationElementInDocumentAsync` outside SHARED-FIX-014 | Follow-up into #2228, not this run | No output changes until wrapping exists; the wrap engine is where the limit is first read | Nothing wraps in this run | — |
+| 16 | implementer 07 | Four CLI tests disputed: mocks read the token as `ArgAt<CancellationToken>(1)`, now the `int?` length | The tests are wrong (mock argument index after the signature change); routed to the test implementer; assertions unchanged | Internal test seam | Asserted outputs unchanged | — |
+| 17 | implementer 07 | `maximumLineLength` after `cancellationToken` on public entry points; `ConfigurationManager` loops merged into one `ParseSettingsSection` to stay under RH2111 | Accepted | Avoids touching ~400 positional test calls; refactor keeps texts, spans, order (RH0001 tests pass) | Internal API and structure | 081b86e3 |
 
 ## Follow-up candidates
 
@@ -69,5 +71,6 @@ All candidates above are marked `issue` (extend #2228).
 - Test implementer done (handover 04, `04731820`): tests for RH0001, CLI option/lookup (valid/absent files), formatter context; pending: CLI-027 / invalid-configuration CLI rows, `--max-line-length` not reading the file, SHARED-FIX-014 and the call-site architecture test. CLI and formatter test projects do not compile until the implementer adds the members 04 lists.
 - Spec author 05 done (`0643186a`, `e65d7866`): CLI-027 stop rule, SHARED-FIX-014 = 2147483647, no new IDs.
 - Test implementer 06 done (`c2786a5b`, `445d5eda`): held tests written; member list for the implementer in 06.
-- Next: implementer.
+- Implementer 07 done (`081b86e3`, `7d64c42a`): all tests pass except 4 disputed CLI tests (row 16).
+- Next: test implementer for the mock index fix; then cleaner (CS1574 cref warnings in Formatter tests).
 - Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
