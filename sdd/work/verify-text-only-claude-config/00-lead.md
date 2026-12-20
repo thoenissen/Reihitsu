@@ -35,6 +35,10 @@ _None._
 | 1 | Lane | Who writes the `scripts/README.md` paragraph in a lane without a spec author | The implementer, with the code change | Tooling lane runs no spec author; the README is tooling documentation of the script it changes | Repository tooling and its documentation are not a visible surface | — |
 | 2 | Cleaner | The first cleaner pass did not format `scripts/proof/verify-text-only.cs` | Fresh cleaner pass for that file (departure from "continue once": the first agent's claim was unchecked, a fresh read is cleaner); the formatter skips it as a syntax error (`#:` directive), nothing changed | Role step 1 covers every changed C# file | Nothing changed | f20a199 |
 | 3 | Cleaner | Follow-up candidate: the formatter skips file-based apps that begin with `#:` directives | `register` | Follow-up filter: no damage (the file is skipped, unchanged); no corpus hit (corpus is `src/` and Scruffy; file-based apps live under `scripts/`) | Not taken into the run | — |
+| 4 | Audit 1 | Finding 1: Markdown under `.claude/**` (agent and command definitions) carries frontmatter (`tools:`, `model:`, `effort:`) that configures what runs, yet stays text | Adjust the agent-filed goal: every file under `.claude/**` is behavioral, Markdown included — the rule `scripts/**` and `.github/workflows/**` already follow; tests and README follow | A proof errs toward "not proven"; the cost is only a full audit for diffs touching `.claude/**`, which change what agents run. One prefix rule, no frontmatter parsing | Tooling only | — |
+| 5 | Audit 1 | Finding 2: README sentence on the lane check names only `scripts/**` | Name `.claude/**` too | PR-introduced documentation gap | Tooling docs | — |
+| 6 | Audit 1 | `plans/` prefix in `_nonCompiledPrefixes` matches no tracked path and no documented one | Adjacent fix: remove it, flip its test row | Same array line the run changes; few lines; gets a test | Tooling only | — |
+| 7 | Audit 1 | Hint: `TextOnlyProofFixture.RunAsync` repeats `RepositoryScriptRunner.RunAsync` | PR-introduced private copy: test implementer reuses the existing helper where it fits | Avoids a cleanup entry for code the run adds | Tests only | — |
 
 ## Follow-up candidates
 
@@ -43,4 +47,5 @@ _None._
 ## Worklist / next step
 
 - Done: test implementer (5ad9259), implementer (0583816), cleaner (8c9b8a9, f20a199).
-- Next: spec checker, then auditor, then validator.
+- Done: spec checker (78d4d15, consistent); audit 1 (17530c3) at base af8657e: findings.
+- Repair round 1 (of 3): test implementer (decisions 4, 6, 7), then implementer (4, 5, 6), then cleaner, spec checker, auditor on the repair, validator.
