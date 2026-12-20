@@ -61,14 +61,14 @@ _None yet._
 - [x] Merge origin/main (6ad0a9e) at c52ba2a: conflicts in `TimingLogFixture.cs` (test implementer, 06) and `scripts/test.sh` (implementer, 07), both sides kept; tooling 443 passed
 - [x] Cleaner after merge (08): clean; Release build green
 - [x] Auditor (full, 09, audited 0018863 against main 6ad0a9e): findings #1 medium, #2 low
-- [ ] Repair round 1: test implementer (10) for #1 and #2, then cleaner, spec checker, auditor on the repair
+- [x] Repair round 1: test implementer (10, 93ed8c5): guard covers every default-run project, trigger check rewritten; ArchitectureTests now references Playground.Test. Then cleaner, spec checker, auditor on the repair
 - PR review notes to carry: the cost tests no longer run under SonarCloud's coverage instrumentation (auditor hint)
 - [ ] Validator
 - [ ] Publish
 
 ## Next step
 
-Repair round 1 — test implementer (10).
+Repair round 1 — cleaner (11), spec checker (12), auditor on the repair (13).
 
 ## Log
 
