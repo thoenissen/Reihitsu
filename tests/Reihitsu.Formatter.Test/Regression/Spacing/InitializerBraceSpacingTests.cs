@@ -84,7 +84,8 @@ public class InitializerBraceSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the tokens behind the opening brace that the specification example does not show: a prefix operator, a
-    /// parenthesis, a string literal, a nested initializer's brace, and a run of spaces each get one space
+    /// parenthesis, a string literal, a nested initializer's brace, and a run of spaces each get one space; behind an implicitly
+    /// typed <c>stackalloc</c>, the gap in front of its <c>[</c> is the one space of the prefix keyword (FMT-SPACE-024)
     /// </summary>
     /// <param name="statement">The statement, written without the space</param>
     /// <param name="spaced">The statement with the space</param>
@@ -97,7 +98,7 @@ public class InitializerBraceSpacingTests : FormatterTestsBase
     [DataRow("        var f = new int[,] {{1}, {2}};", "        var f = new int[,] { { 1 }, { 2 } };", DisplayName = "Nested element initializers")]
     [DataRow("        var g = new[] {new[] {1}};", "        var g = new[] { new[] { 1 } };", DisplayName = "Nested array creation")]
     [DataRow("        var h = new[] {    1};", "        var h = new[] { 1 };", DisplayName = "Run of spaces")]
-    [DataRow("        System.Span<int> k = stackalloc[] {1, 2};", "        System.Span<int> k = stackalloc[] { 1, 2 };", DisplayName = "Implicitly typed stackalloc")]
+    [DataRow("        System.Span<int> k = stackalloc[] {1, 2};", "        System.Span<int> k = stackalloc [] { 1, 2 };", DisplayName = "Implicitly typed stackalloc")]
     public void TokenBehindTheOpeningBraceGetsOneSpace(string statement, string spaced)
     {
         AssertRuleResult(WrapInMethod(statement), WrapInMethod(spaced));
