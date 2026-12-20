@@ -106,6 +106,7 @@ class D;
 - Done: spec author 04 (95c5fc83): answers applied, FMT-BLANK-026 new, change doc still Draft; open O1 (#pragma in front of a member), O2 (switched-off #if field between a field and a method) — asked 2026-12-20 as batch 2.
 - Done: spec author 05 (ffabbb95): O1 C, O2 A applied, change doc Accepted. 05 widened O1-C three ways (other non-conditional directives; all four gaps incl. using tail; whole gap incl. an #if before the pragma). Not decided by the answer → asked 2026-12-20 as P1–P3.
 - Done: spec author 06 (9e59d63e): P1–P3 applied, change doc Accepted, no open questions.
-- Next: test implementer (07).
+- Done: test implementer 07 (64075cb7, 84e17f37): tests written, ~230 formatter + 39 analyzer + 2 CLI expectations updated (blank lines only).
+- Next: implementer (08). Note: self-hosting reformat of src/ and tests/ needed after the change.
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
