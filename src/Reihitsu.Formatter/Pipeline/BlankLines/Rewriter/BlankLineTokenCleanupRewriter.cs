@@ -177,7 +177,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     /// <param name="keepSingleLineBreak">Whether one line break should be preserved</param>
     /// <param name="startsText">Whether the token starts the text, the only place where a byte order mark is kept</param>
     /// <returns>The updated token</returns>
-    private static SyntaxToken CollapseLeadingBlankLines(SyntaxToken token, string endOfLine, bool keepSingleLineBreak, bool startsText = false)
+    internal static SyntaxToken CollapseLeadingBlankLines(SyntaxToken token, string endOfLine, bool keepSingleLineBreak, bool startsText = false)
     {
         var trivia = token.LeadingTrivia;
         var indentationTrivia = new List<SyntaxTrivia>();

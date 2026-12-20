@@ -1,0 +1,329 @@
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Reihitsu.Core;
+using Reihitsu.Core.Enumerations;
+using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.BlankLines.Utilities;
+
+namespace Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
+
+/// <summary>
+/// Subphase that separates two members of a member list by a blank line (FMT-BLANK-021), keeps two fields of one group
+/// together (FMT-BLANK-022), and separates the using block (FMT-BLANK-023) and the head of a file-scoped namespace
+/// (FMT-BLANK-024) from the element behind them. Where the gap holds a directive, <see cref="BlankLineEditor"/> places the
+/// blank line at the gap's separation points (FMT-BLANK-026). Each member is decided against its preceding sibling; a
+/// formatting root that is itself a member has no sibling in front of it, and the node-level entry points write back its
+/// leading trivia as it stands in the document (FMT-PIPE-010)
+/// </summary>
+internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
+{
+    #region Fields
+
+    /// <summary>
+    /// Formatting context, which carries the detected line ending
+    /// </summary>
+    private readonly FormattingContext _context;
+
+    /// <summary>
+    /// Shared blank-line query and edit collaborator
+    /// </summary>
+    private readonly BlankLineEditor _editor;
+
+    /// <summary>
+    /// Cancellation token of the current blank-line subphase
+    /// </summary>
+    private readonly CancellationToken _cancellationToken;
+
+    #endregion // Fields
+
+    #region Constructor
+
+    /// <summary>
+    /// Constructor
+    /// </summary>
+    /// <param name="context">The formatting context</param>
+    /// <param name="editor">Shared blank-line query and edit collaborator</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    public BlankLineMemberSpacingRewriter(FormattingContext context, BlankLineEditor editor, CancellationToken cancellationToken)
+    {
+        _context = context;
+        _editor = editor;
+        _cancellationToken = cancellationToken;
+    }
+
+    #endregion // Constructor
+
+    #region Methods
+
+    /// <summary>
+    /// Determines whether two declarations are of one field group (FMT-BLANK-022): both fields or both field-like events,
+    /// with the same <see langword="const"/> and <see langword="static"/> modifiers
+    /// </summary>
+    /// <param name="first">The first declaration</param>
+    /// <param name="second">The declaration behind it</param>
+    /// <returns><see langword="true"/> if both declarations are of one field group</returns>
+    private static bool AreOfOneFieldGroup(MemberDeclarationSyntax first, MemberDeclarationSyntax second)
+    {
+        var kind = OrderingDeclarationUtilities.GetMemberKind(first);
+
+        return kind is OrderingMemberKindGroup.Field or OrderingMemberKindGroup.EventField
+               && kind == OrderingDeclarationUtilities.GetMemberKind(second)
+               && OrderingDeclarationUtilities.IsConst(first) == OrderingDeclarationUtilities.IsConst(second)
+               && OrderingDeclarationUtilities.IsStatic(first) == OrderingDeclarationUtilities.IsStatic(second);
+    }
+
+    /// <summary>
+    /// Determines whether the trailing trivia of a token ends its line
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> if the token's trailing trivia ends its line</returns>
+    private static bool EndsLine(SyntaxToken token)
+    {
+        return token.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine);
+    }
+
+    /// <summary>
+    /// Decides the blank lines between two declarations of one field group (FMT-BLANK-022). A gap that holds a directive or
+    /// disabled text is left as written. Where a comment stands in front of the second declaration, one blank line goes above
+    /// the first comment of the gap; where one stands only in front of the first declaration, the author's blank lines are
+    /// kept; otherwise the blank lines between the two are removed
+    /// </summary>
+    /// <param name="previous">The first declaration</param>
+    /// <param name="firstToken">The first token of the second declaration</param>
+    /// <returns>The updated first token of the second declaration</returns>
+    private SyntaxToken ApplyFieldGroupSpacing(MemberDeclarationSyntax previous, SyntaxToken firstToken)
+    {
+        var leadingTrivia = firstToken.LeadingTrivia;
+        var previousTokenEndsLine = EndsLine(previous.GetLastToken());
+
+        if (leadingTrivia.Any(SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia))
+        {
+            return firstToken;
+        }
+
+        if (leadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia))
+        {
+            return _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previousTokenEndsLine);
+        }
+
+        if (previous.GetFirstToken().LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia))
+        {
+            return firstToken;
+        }
+
+        return BlankLineTokenCleanupRewriter.CollapseLeadingBlankLines(firstToken, _context.EndOfLine, keepSingleLineBreak: previousTokenEndsLine == false);
+    }
+
+    /// <summary>
+    /// Decides the blank lines in front of a member behind another member of the same list: two top-level statements are
+    /// left to the statement rules, two declarations of one field group get none (FMT-BLANK-022), and every other pair is
+    /// separated by one blank line (FMT-BLANK-021)
+    /// </summary>
+    /// <param name="previous">The member in front</param>
+    /// <param name="member">The member behind it</param>
+    /// <returns>The member with its blank lines decided, or the original if nothing changes</returns>
+    private MemberDeclarationSyntax SeparateFromPreviousMember(MemberDeclarationSyntax previous, MemberDeclarationSyntax member)
+    {
+        if (previous is GlobalStatementSyntax
+            && member is GlobalStatementSyntax)
+        {
+            return member;
+        }
+
+        var firstToken = member.GetFirstToken();
+        var updatedToken = AreOfOneFieldGroup(previous, member)
+                               ? ApplyFieldGroupSpacing(previous, firstToken)
+                               : _editor.EnsureBlankLinesAtSeparationPoints(firstToken, EndsLine(previous.GetLastToken()));
+
+        return updatedToken == firstToken
+                   ? member
+                   : member.ReplaceToken(firstToken, updatedToken);
+    }
+
+    /// <summary>
+    /// Decides the blank lines between every two members of a member list
+    /// </summary>
+    /// <param name="members">The member list</param>
+    /// <returns>The updated member list and whether it changed</returns>
+    private (SyntaxList<MemberDeclarationSyntax> Members, bool Modified) SeparateMembers(SyntaxList<MemberDeclarationSyntax> members)
+    {
+        if (members.Count <= 1)
+        {
+            return (members, false);
+        }
+
+        var modified = false;
+        var newMembers = new MemberDeclarationSyntax[members.Count];
+
+        newMembers[0] = members[0];
+
+        for (var memberIndex = 1; memberIndex < members.Count; memberIndex++)
+        {
+            newMembers[memberIndex] = SeparateFromPreviousMember(members[memberIndex - 1], members[memberIndex]);
+            modified |= newMembers[memberIndex] != members[memberIndex];
+        }
+
+        return (SyntaxFactory.List(newMembers), modified);
+    }
+
+    /// <summary>
+    /// Decides the blank lines between the members of a type or an extension block
+    /// </summary>
+    /// <param name="node">The type or extension block</param>
+    /// <returns>The updated node</returns>
+    private TypeDeclarationSyntax SeparateTypeMembers(TypeDeclarationSyntax node)
+    {
+        var result = SeparateMembers(node.Members);
+
+        return result.Modified
+                   ? node.WithMembers(result.Members)
+                   : node;
+    }
+
+    /// <summary>
+    /// Ensures the blank line behind the last using directive of a scope in front of the element behind it (FMT-BLANK-023)
+    /// </summary>
+    /// <typeparam name="TNode">The type of the scope</typeparam>
+    /// <param name="node">The compilation unit or namespace</param>
+    /// <param name="usings">The using directives of the scope</param>
+    /// <param name="nextElement">The element behind the using block, or <see langword="null"/> when none follows it</param>
+    /// <returns>The updated scope</returns>
+    private TNode SeparateUsingBlock<TNode>(TNode node, SyntaxList<UsingDirectiveSyntax> usings, SyntaxNode nextElement)
+        where TNode : SyntaxNode
+    {
+        if (usings.Count == 0
+            || nextElement == null)
+        {
+            return node;
+        }
+
+        var firstToken = nextElement.GetFirstToken();
+        var updatedToken = _editor.EnsureBlankLineAtLastSeparationPoint(firstToken, EndsLine(usings.Last().GetLastToken()));
+
+        return updatedToken == firstToken
+                   ? node
+                   : node.ReplaceToken(firstToken, updatedToken);
+    }
+
+    #endregion // Methods
+
+    #region CSharpSyntaxRewriter
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitCompilationUnit(CompilationUnitSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (CompilationUnitSyntax)base.VisitCompilationUnit(node);
+
+        var result = SeparateMembers(node.Members);
+
+        if (result.Modified)
+        {
+            node = node.WithMembers(result.Members);
+        }
+
+        return SeparateUsingBlock(node, node.Usings, (SyntaxNode)node.AttributeLists.FirstOrDefault() ?? node.Members.FirstOrDefault());
+    }
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitNamespaceDeclaration(NamespaceDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (NamespaceDeclarationSyntax)base.VisitNamespaceDeclaration(node);
+
+        var result = SeparateMembers(node.Members);
+
+        if (result.Modified)
+        {
+            node = node.WithMembers(result.Members);
+        }
+
+        return SeparateUsingBlock(node, node.Usings, node.Members.FirstOrDefault());
+    }
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitFileScopedNamespaceDeclaration(FileScopedNamespaceDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(node);
+
+        var result = SeparateMembers(node.Members);
+
+        if (result.Modified)
+        {
+            node = node.WithMembers(result.Members);
+        }
+
+        node = SeparateUsingBlock(node, node.Usings, node.Members.FirstOrDefault());
+
+        // The head of the namespace is followed by a blank line (FMT-BLANK-024)
+        var elementBehindHead = (SyntaxNode)node.Externs.FirstOrDefault() ?? (SyntaxNode)node.Usings.FirstOrDefault() ?? node.Members.FirstOrDefault();
+
+        if (elementBehindHead == null)
+        {
+            return node;
+        }
+
+        var firstToken = elementBehindHead.GetFirstToken();
+        var updatedToken = _editor.EnsureBlankLineAtFirstSeparationPoint(firstToken, EndsLine(node.SemicolonToken));
+
+        return updatedToken == firstToken
+                   ? node
+                   : node.ReplaceToken(firstToken, updatedToken);
+    }
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitClassDeclaration(ClassDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        return SeparateTypeMembers((ClassDeclarationSyntax)base.VisitClassDeclaration(node));
+    }
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitStructDeclaration(StructDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        return SeparateTypeMembers((StructDeclarationSyntax)base.VisitStructDeclaration(node));
+    }
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitInterfaceDeclaration(InterfaceDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        return SeparateTypeMembers((InterfaceDeclarationSyntax)base.VisitInterfaceDeclaration(node));
+    }
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitRecordDeclaration(RecordDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        return SeparateTypeMembers((RecordDeclarationSyntax)base.VisitRecordDeclaration(node));
+    }
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitUnionDeclaration(UnionDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        return SeparateTypeMembers((UnionDeclarationSyntax)base.VisitUnionDeclaration(node));
+    }
+
+    /// <inheritdoc />
+    public override SyntaxNode VisitExtensionBlockDeclaration(ExtensionBlockDeclarationSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        return SeparateTypeMembers((ExtensionBlockDeclarationSyntax)base.VisitExtensionBlockDeclaration(node));
+    }
+
+    #endregion // CSharpSyntaxRewriter
+}

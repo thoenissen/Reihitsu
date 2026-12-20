@@ -2,12 +2,14 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.BlankLines.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
 
 /// <summary>
-/// Subphase that inserts blank lines after break statements. A formatting root that is itself a statement or switch section
+/// Subphase that inserts blank lines after break statements, and in front of a switch section behind a section that ends in
+/// a <see langword="break"/> (FMT-BLANK-004) or with a closing brace (FMT-BLANK-025). A formatting root that is itself a statement or switch section
 /// has no sibling in front of it, and the node-level entry points write back its leading trivia as it stands in the
 /// document (FMT-PIPE-018)
 /// </summary>
@@ -53,6 +55,17 @@ internal sealed class BlankLineBreakSpacingRewriter : CSharpSyntaxRewriter
     internal static bool EndsInBreak(SwitchSectionSyntax section)
     {
         return section.Statements.LastOrDefault() is BreakStatementSyntax;
+    }
+
+    /// <summary>
+    /// Determines whether the last statement of the specified switch section ends with a closing brace, which requires a
+    /// blank line before the section that follows it (FMT-BLANK-025)
+    /// </summary>
+    /// <param name="section">The switch section</param>
+    /// <returns><see langword="true"/> if the last token of the section's last statement is a closing brace</returns>
+    private static bool EndsWithClosingBrace(SwitchSectionSyntax section)
+    {
+        return section.Statements.LastOrDefault()?.GetLastToken().IsKind(SyntaxKind.CloseBraceToken) == true;
     }
 
     /// <summary>
@@ -176,13 +189,27 @@ internal sealed class BlankLineBreakSpacingRewriter : CSharpSyntaxRewriter
 
         for (var sectionIndex = 1; sectionIndex < sections.Count; sectionIndex++)
         {
-            if (EndsInBreak(newSections[sectionIndex - 1]) == false)
+            var previousSection = newSections[sectionIndex - 1];
+            var section = newSections[sectionIndex];
+            SwitchSectionSyntax updatedSection;
+
+            if (EndsInBreak(previousSection))
+            {
+                updatedSection = _editor.EnsureBlankLineBeforeSection(section);
+            }
+            else if (EndsWithClosingBrace(previousSection))
+            {
+                var firstToken = section.GetFirstToken();
+                var updatedToken = _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previousSection.GetLastToken().TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine));
+
+                updatedSection = updatedToken == firstToken
+                                     ? section
+                                     : section.ReplaceToken(firstToken, updatedToken);
+            }
+            else
             {
                 continue;
             }
-
-            var section = newSections[sectionIndex];
-            var updatedSection = _editor.EnsureBlankLineBeforeSection(section);
 
             if (updatedSection == section)
             {
