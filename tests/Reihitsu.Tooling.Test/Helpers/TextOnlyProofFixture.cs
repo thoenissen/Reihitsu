@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -113,7 +112,7 @@ internal sealed class TextOnlyProofFixture : IDisposable
 
         var proof = Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", "proof", "verify-text-only.cs");
 
-        return await RunAsync(FindDotnet(), ["run", proof, "--", "--repository", RepositoryDirectory, "--base", baseRevision, "--head", "HEAD"], cancellationToken);
+        return await RepositoryScriptRunner.RunProcessAsync(FindDotnet(), ["run", proof, "--", "--repository", RepositoryDirectory, "--base", baseRevision, "--head", "HEAD"], RepositoryDirectory, _environment, cancellationToken);
     }
 
     /// <summary>
@@ -146,54 +145,11 @@ internal sealed class TextOnlyProofFixture : IDisposable
     /// <returns>The standard output of git</returns>
     private async Task<string> RunGitAsync(string git, CancellationToken cancellationToken, params string[] arguments)
     {
-        var (exitCode, output, error) = await RunAsync(git, arguments, cancellationToken);
+        var (exitCode, output, error) = await RepositoryScriptRunner.RunProcessAsync(git, arguments, RepositoryDirectory, _environment, cancellationToken);
 
         Assert.AreEqual(0, exitCode, $"git {string.Join(' ', arguments)} failed: {error}");
 
         return output;
-    }
-
-    /// <summary>
-    /// Runs a process in the fixture repository with the fixture environment and captures its exit code and both streams
-    /// </summary>
-    /// <param name="executable">Full path of the executable</param>
-    /// <param name="arguments">Arguments passed to the executable</param>
-    /// <param name="cancellationToken">Token that cancels waiting for the process</param>
-    /// <returns>The exit code and the captured output and error text</returns>
-    private async Task<(int ExitCode, string Output, string Error)> RunAsync(string executable, IEnumerable<string> arguments, CancellationToken cancellationToken)
-    {
-        var startInfo = new ProcessStartInfo(executable)
-                        {
-                            WorkingDirectory = RepositoryDirectory,
-                            RedirectStandardOutput = true,
-                            RedirectStandardError = true,
-                            UseShellExecute = false
-                        };
-
-        foreach (var argument in arguments)
-        {
-            startInfo.ArgumentList.Add(argument);
-        }
-
-        foreach (var (name, value) in _environment)
-        {
-            startInfo.Environment[name] = value;
-        }
-
-        using (var process = new Process
-                             {
-                                 StartInfo = startInfo
-                             })
-        {
-            process.Start();
-
-            var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
-            var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
-
-            await process.WaitForExitAsync(cancellationToken);
-
-            return (process.ExitCode, await outputTask, await errorTask);
-        }
     }
 
     #endregion // Methods

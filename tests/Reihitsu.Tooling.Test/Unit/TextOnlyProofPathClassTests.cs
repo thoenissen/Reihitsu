@@ -41,8 +41,11 @@ public sealed class TextOnlyProofPathClassTests
     #region Methods
 
     /// <summary>
-    /// Verifies that a changed file under <c>.claude/</c> that is not Markdown — the session's permissions and hooks, its
-    /// launch configuration, or a hook script — is reported as carrying behavior, and fails the proof
+    /// Verifies that every changed file under <c>.claude/</c> is reported as carrying behavior and fails the proof,
+    /// Markdown included: the session's permissions and hooks, its launch configuration, a hook script, and the agent
+    /// and command definitions whose frontmatter selects the tools and model an agent runs with, whatever the case of
+    /// the extension; and that a changed file that is not Markdown under a path that is no known non-compiled text
+    /// path, among them <c>plans/</c>, carries behavior too
     /// </summary>
     /// <param name="path">Repository-relative path of the changed file</param>
     /// <returns>A task representing the asynchronous test operation</returns>
@@ -50,7 +53,12 @@ public sealed class TextOnlyProofPathClassTests
     [DataRow(".claude/settings.json")]
     [DataRow(".claude/launch.json")]
     [DataRow(".claude/hooks/session-start.sh")]
-    public async Task NonMarkdownFileUnderClaudeCarriesBehavior(string path)
+    [DataRow(".claude/agents/sample.md")]
+    [DataRow(".claude/agents/README.md")]
+    [DataRow(".claude/commands/sample.md")]
+    [DataRow(".claude/README.MD")]
+    [DataRow("plans/sample.txt")]
+    public async Task FileUnderClaudeOrOutsideTheNonCompiledPathsCarriesBehavior(string path)
     {
         // Act
         var (exitCode, output, error) = await RunProofAsync(path);
@@ -62,21 +70,18 @@ public sealed class TextOnlyProofPathClassTests
     }
 
     /// <summary>
-    /// Verifies that changed Markdown under <c>.claude/</c> — agent and command definitions, and a README, whatever the
-    /// case of its extension — stays text and passes the proof, and that a changed file that is not Markdown under the
-    /// other known non-compiled text paths stays text too, so moving <c>.claude/</c> out of them leaves its neighbors
-    /// where they are
+    /// Verifies that changed Markdown outside <c>.claude/</c> stays text and passes the proof, also under another path
+    /// whose other files carry behavior, and that a changed file that is not Markdown under the remaining known
+    /// non-compiled text paths stays text too
     /// </summary>
     /// <param name="path">Repository-relative path of the changed file</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    [DataRow(".claude/agents/sample.md")]
-    [DataRow(".claude/commands/sample.md")]
-    [DataRow(".claude/README.MD")]
+    [DataRow("scripts/sample.md")]
+    [DataRow("plans/sample.md")]
     [DataRow(".github/ISSUE_TEMPLATE/config.yml")]
     [DataRow("documentation/assets/sample.json")]
-    [DataRow("plans/sample.txt")]
-    public async Task MarkdownUnderClaudeAndFilesUnderOtherNonCompiledPathsAreText(string path)
+    public async Task MarkdownOutsideClaudeAndFilesUnderNonCompiledPathsAreText(string path)
     {
         // Act
         var (exitCode, output, error) = await RunProofAsync(path);
@@ -88,20 +93,20 @@ public sealed class TextOnlyProofPathClassTests
     }
 
     /// <summary>
-    /// Verifies that one changed non-Markdown file under <c>.claude/</c> fails the proof of a diff whose other changes
-    /// under <c>.claude/</c> are Markdown, and that each file keeps its own class
+    /// Verifies that one changed Markdown file under <c>.claude/</c> fails the proof of a diff whose other change is
+    /// Markdown outside it, and that each file keeps its own class
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task NonMarkdownFileUnderClaudeFailsADiffWithMarkdownNextToIt()
+    public async Task MarkdownUnderClaudeFailsADiffWithMarkdownOutsideItNextToIt()
     {
         // Act
-        var (exitCode, output, error) = await RunProofAsync(".claude/agents/sample.md", ".claude/settings.json");
+        var (exitCode, output, error) = await RunProofAsync("documentation/sample.md", ".claude/agents/sample.md");
 
         // Assert
         Assert.AreEqual(1, exitCode, output + error);
-        Assert.Contains("  text-only  .claude/agents/sample.md  —  non-compiled text file", output);
-        Assert.Contains("  BEHAVIORAL .claude/settings.json  —  ", output);
+        Assert.Contains("  text-only  documentation/sample.md  —  non-compiled text file", output);
+        Assert.Contains("  BEHAVIORAL .claude/agents/sample.md  —  ", output);
         Assert.Contains($"{FailVerdict} — ", output);
         Assert.Contains("1 of 2 changed file(s) carry compiled behavior", output);
     }
