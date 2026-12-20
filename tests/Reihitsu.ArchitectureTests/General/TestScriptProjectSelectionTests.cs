@@ -221,7 +221,7 @@ public sealed class TestScriptProjectSelectionTests
 
         Assert.AreNotEqual("SonarCloud.yml", name, "The cost tests run in a workflow of their own.");
         Assert.AreNotEqual("SelfHosting.yml", name, "The cost tests run in a workflow of their own.");
-        Assert.IsTrue(Regex.IsMatch(TriggerBlock(text), @"(?m)(^\s+pull_request\s*:|\bpull_request\b)"), $"{name} does not run on pull requests.");
+        Assert.IsTrue(RunsOnPullRequests(text), $"{name} does not run on pull requests.");
 
         if (Regex.IsMatch(call.Value, @"--no-build\b"))
         {
@@ -230,17 +230,31 @@ public sealed class TestScriptProjectSelectionTests
     }
 
     /// <summary>
-    /// Extracts the trigger section of a workflow: an inline <c>on:</c> value, or the indented block below it
+    /// Determines whether a workflow triggers on pull requests: through a <c>pull_request</c> key at the top level of the
+    /// indented block below <c>on:</c>, or through an inline <c>on:</c> value that is <c>pull_request</c> or a flow
+    /// sequence holding it. A commented-out line, a key nested deeper, and an inline value that only contains the word
+    /// in another name do not count
     /// </summary>
     /// <param name="workflow">Workflow text</param>
-    /// <returns>The trigger section</returns>
-    private static string TriggerBlock(string workflow)
+    /// <returns><see langword="true"/> when the workflow triggers on pull requests</returns>
+    private static bool RunsOnPullRequests(string workflow)
     {
         var trigger = Regex.Match(workflow, @"(?m)^[""']?on[""']?\s*:(?<inline>[^\r\n]*)\r?\n(?<block>(?:(?:[ \t]+[^\r\n]*|[ \t]*)\r?\n)*)");
 
         Assert.IsTrue(trigger.Success, "Could not locate the workflow trigger.");
 
-        return $"{trigger.Groups["inline"].Value}\n{trigger.Groups["block"].Value}";
+        var inline = trigger.Groups["inline"].Value;
+
+        if (string.IsNullOrWhiteSpace(Regex.Replace(inline, @"#.*$", string.Empty)) == false)
+        {
+            return Regex.IsMatch(inline, @"^\s*(?:[""']?pull_request[""']?|\[(?:[^\]]*,)?\s*[""']?pull_request[""']?\s*(?:,[^\]]*)?\])\s*(?:#.*)?$");
+        }
+
+        var block = trigger.Groups["block"].Value;
+        var topLevel = Regex.Match(block, @"(?m)^(?<indent>[ \t]+)[^\s#]");
+
+        return topLevel.Success
+               && Regex.IsMatch(block, $@"(?m)^{Regex.Escape(topLevel.Groups["indent"].Value)}[""']?pull_request[""']?\s*:");
     }
 
     /// <summary>

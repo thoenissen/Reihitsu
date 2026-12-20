@@ -1,14 +1,20 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.ArchitectureTests.Helpers;
 
 namespace Reihitsu.ArchitectureTests.General;
 
 /// <summary>
 /// Guards the <c>Cost</c> test category, which the default test run leaves out and the cost workflow runs: in the test
-/// projects that hold cost tests, a test is in the category exactly when it runs serially
+/// projects that hold cost tests, a test is in the category exactly when it runs serially, and no other project of the
+/// default run holds a test in the category
 /// </summary>
 [TestClass]
 public sealed class CostTestCategoryTests
@@ -23,6 +29,14 @@ public sealed class CostTestCategoryTests
     #endregion // Constants
 
     #region Fields
+
+    /// <summary>
+    /// The test assemblies that hold cost tests: the projects of the cost selection of <c>scripts/test.sh</c>
+    /// </summary>
+    private static readonly string[] _costAssemblies = [
+                                                           "Reihitsu.Analyzer.Test",
+                                                           "Reihitsu.Formatter.Test"
+                                                       ];
 
     /// <summary>
     /// The test classes whose tests are in the cost category: the serial cost and scaling tests. The parallel precheck cost
@@ -44,6 +58,15 @@ public sealed class CostTestCategoryTests
 
     #endregion // Fields
 
+    #region Properties
+
+    /// <summary>
+    /// The test assemblies that hold cost tests, as test data
+    /// </summary>
+    public static IEnumerable<object[]> CostAssemblies => _costAssemblies.Select(assemblyName => new object[] { assemblyName });
+
+    #endregion // Properties
+
     #region Methods
 
     /// <summary>
@@ -52,8 +75,7 @@ public sealed class CostTestCategoryTests
     /// </summary>
     /// <param name="assemblyName">Test assembly</param>
     [TestMethod]
-    [DataRow("Reihitsu.Analyzer.Test")]
-    [DataRow("Reihitsu.Formatter.Test")]
+    [DynamicData(nameof(CostAssemblies))]
     public void EverySerialTestIsInTheCostCategory(string assemblyName)
     {
         // Act
@@ -71,8 +93,7 @@ public sealed class CostTestCategoryTests
     /// </summary>
     /// <param name="assemblyName">Test assembly</param>
     [TestMethod]
-    [DataRow("Reihitsu.Analyzer.Test")]
-    [DataRow("Reihitsu.Formatter.Test")]
+    [DynamicData(nameof(CostAssemblies))]
     public void EveryCostTestRunsSerially(string assemblyName)
     {
         // Act
@@ -92,8 +113,8 @@ public sealed class CostTestCategoryTests
     public void CostCategoryHoldsExactlyTheSerialCostClasses()
     {
         // Arrange
-        var methods = TestMethods("Reihitsu.Analyzer.Test").Concat(TestMethods("Reihitsu.Formatter.Test"))
-                                                           .ToArray();
+        var methods = _costAssemblies.SelectMany(TestMethods)
+                                     .ToArray();
 
         // Act
         var costClasses = methods.Where(IsCostTest)
@@ -107,6 +128,48 @@ public sealed class CostTestCategoryTests
         // Assert
         Assert.AreSequenceEqual(_expectedCostClasses, costClasses, SequenceOrder.InAnyOrder, "The classes in the cost category changed.");
         Assert.IsEmpty(partlyCost, $"Tests of a cost class outside the '{CostCategory}' category: {string.Join(", ", partlyCost)}");
+    }
+
+    /// <summary>
+    /// Verifies that the test assemblies this class treats as the cost projects are exactly the projects the cost
+    /// selection of <c>scripts/test.sh</c> runs, so the guards above inspect every project whose cost tests run anywhere
+    /// </summary>
+    [TestMethod]
+    public void CostAssembliesAreTheProjectsOfTheCostSelection()
+    {
+        // Arrange
+        var script = File.ReadAllText(Path.Combine(RepositoryRoot.Find(), "scripts", "test.sh"));
+
+        // Act
+        var selected = AssemblyNames(BranchBody(script, "cost"));
+
+        // Assert
+        Assert.AreSequenceEqual(_costAssemblies, selected, SequenceOrder.InAnyOrder, "The cost selection of scripts/test.sh and the cost assemblies of this guard differ.");
+    }
+
+    /// <summary>
+    /// Verifies that no test of a default-run project outside the cost selection is in the cost category: the default
+    /// run leaves the category out of every project, and the cost selection runs only its own projects, so such a test
+    /// would run nowhere in CI
+    /// </summary>
+    [TestMethod]
+    public void NoTestOutsideTheCostSelectionIsInTheCostCategory()
+    {
+        // Arrange
+        var script = File.ReadAllText(Path.Combine(RepositoryRoot.Find(), "scripts", "test.sh"));
+        var otherAssemblies = AssemblyNames(BranchBody(script, "all")).Except(_costAssemblies, StringComparer.Ordinal)
+                                                                      .ToArray();
+
+        Assert.IsNotEmpty(otherAssemblies, "The default run of scripts/test.sh selects no project outside the cost selection.");
+
+        // Act
+        var stranded = otherAssemblies.SelectMany(TestMethods)
+                                      .Where(IsCostTest)
+                                      .Select(Describe)
+                                      .ToArray();
+
+        // Assert
+        Assert.IsEmpty(stranded, $"Tests in the '{CostCategory}' category outside the projects of the cost selection, which no CI run executes: {string.Join(", ", stranded)}");
     }
 
     /// <summary>
@@ -129,7 +192,7 @@ public sealed class CostTestCategoryTests
     }
 
     /// <summary>
-    /// Determines whether a test is in the cost category, through a category on its method or on its class
+    /// Determines whether a test is in the cost category, through a category on its method, its class, or its assembly
     /// </summary>
     /// <param name="method">Test method</param>
     /// <returns><see langword="true"/> when the test is in the cost category</returns>
@@ -137,6 +200,7 @@ public sealed class CostTestCategoryTests
     {
         return method.GetCustomAttributes<TestCategoryBaseAttribute>(inherit: true)
                      .Concat(method.ReflectedType.GetCustomAttributes<TestCategoryBaseAttribute>(inherit: true))
+                     .Concat(method.ReflectedType.Assembly.GetCustomAttributes<TestCategoryBaseAttribute>())
                      .SelectMany(attribute => attribute.TestCategories)
                      .Contains(CostCategory, StringComparer.Ordinal);
     }
@@ -150,6 +214,37 @@ public sealed class CostTestCategoryTests
     {
         return method.GetCustomAttribute<DoNotParallelizeAttribute>(inherit: true) != null
                || method.ReflectedType.GetCustomAttribute<DoNotParallelizeAttribute>(inherit: true) != null;
+    }
+
+    /// <summary>
+    /// Extracts the body of one project selection of <c>scripts/test.sh</c>
+    /// </summary>
+    /// <param name="script">Script text</param>
+    /// <param name="selection">Selection name</param>
+    /// <returns>The branch body</returns>
+    private static string BranchBody(string script, string selection)
+    {
+        var branch = Regex.Match(script, $@"(?ms)^\s*{Regex.Escape(selection)}\)\s*\r?\n(?<body>.*?)^\s*;;\s*$");
+
+        Assert.IsTrue(branch.Success, $"Could not locate the '{selection}' selection of scripts/test.sh.");
+
+        return branch.Groups["body"].Value;
+    }
+
+    /// <summary>
+    /// Names the test assemblies of the test projects a selection body lists
+    /// </summary>
+    /// <param name="body">Selection body</param>
+    /// <returns>The assembly names, in selection order</returns>
+    private static string[] AssemblyNames(string body)
+    {
+        var names = Regex.Matches(body, @"[""']tests/[^/""']+/(?<name>[^/""']+)\.csproj[""']")
+                         .Select(match => match.Groups["name"].Value)
+                         .ToArray();
+
+        Assert.IsNotEmpty(names, "The selection lists no test project.");
+
+        return names;
     }
 
     /// <summary>

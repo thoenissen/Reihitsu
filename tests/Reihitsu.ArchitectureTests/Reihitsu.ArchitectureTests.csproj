@@ -30,6 +30,7 @@
       <ProjectReference Include="..\..\src\Reihitsu.Core\Reihitsu.Core.csproj" />
       <ProjectReference Include="..\Reihitsu.Formatter.Test\Reihitsu.Formatter.Test.csproj" />
       <ProjectReference Include="..\..\src\Reihitsu.Formatter\Reihitsu.Formatter.csproj" />
+      <ProjectReference Include="..\Reihitsu.Playground.Test\Reihitsu.Playground.Test.csproj" />
       <ProjectReference Include="..\Reihitsu.Tooling.Test\Reihitsu.Tooling.Test.csproj" />
       <ProjectReference Include="..\..\src\Reihitsu.Tooling\Reihitsu.Tooling.csproj" />
    </ItemGroup>
