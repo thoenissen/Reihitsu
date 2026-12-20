@@ -231,6 +231,71 @@ public class FieldGroupBlankLineTests : FormatterTestsBase
         AssertRuleResult(input);
     }
 
+    /// <summary>
+    /// Verifies the spec example: the fields of a split declaration with a comment in front of it are read as written after
+    /// the split, so the author's blank line behind the last of them is removed when the next field is of the same group
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public void BlankLineBehindSplitCommentedDeclarationIsRemovedBeforeFieldOfSameGroup()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 // The coordinates
+                                 public int X, Y;
+
+                                 private int _first;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    // The coordinates
+                                    public int X;
+                                    public int Y;
+                                    private int _first;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the author's blank line behind the last field of a split declaration with a comment in
+    /// front of it is kept when the next field is of another group
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public void BlankLineBehindSplitCommentedDeclarationIsKeptBeforeFieldOfOtherGroup()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 // The coordinates
+                                 public int X, Y;
+
+                                 private static int s_first;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    // The coordinates
+                                    public int X;
+                                    public int Y;
+
+                                    private static int s_first;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Spec examples
 
     #region Group boundaries

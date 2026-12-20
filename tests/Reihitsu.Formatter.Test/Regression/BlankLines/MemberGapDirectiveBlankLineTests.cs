@@ -1046,6 +1046,66 @@ public class MemberGapDirectiveBlankLineTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that a region directive inside a directive run is passed over while the run is read: the run reaches the
+    /// #pragma above the region, so the #endif above that #pragma ends the group in front and the blank line goes behind it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-021")]
+    public void DirectiveRunAcrossRegionGetsBlankLineBehindEndIf()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                 }
+                             #if NEVER
+                                 void N()
+                                 {
+                                 }
+                             #endif
+                             #pragma warning disable CA1822
+                                 #region R
+                             #pragma warning disable CA1823
+                                 void O()
+                                 {
+                                 }
+                                 #endregion
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                    }
+
+                                #if NEVER
+                                    void N()
+                                    {
+                                    }
+                                #endif
+
+                                #pragma warning disable CA1822
+
+                                    #region R
+
+                                #pragma warning disable CA1823
+                                    void O()
+                                    {
+                                    }
+
+                                    #endregion // R
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Other directives
 
     #endregion // Methods
