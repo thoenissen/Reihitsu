@@ -78,6 +78,7 @@ class D;
 - 2026-12-20 batch 2: O2 → **A** (a conditional group is placed by its directives alone; separated on both sides between a field and a method). O1: the maintainer leans to B ("then the blank line in front of the pragma is missing? rather B?") — asked back as O1' with the comment case and `#nullable` neighbours.
 - 2026-12-20 O1 → **C** ("leave it for now"): a member gap whose directive directly in front of the member is `#pragma` or `#nullable` is left as written — no blank line inserted or removed around it. S5's comment case is unchanged (the blank line above a comment between `#pragma` and the member comes from the comment rule). `#if`/`#endif` per C2.
 - 2026-12-20 P1 → **A** (`#line`/`#warning`/`#error` in front of a member: as written, like `#pragma`/`#nullable`). P2 → **A** (`using …;` / `#nullable enable` / `namespace N;`: as written; only the blank line behind the namespace head is added). P3 → **B** (`}` / `#if … #endif` / `#pragma` / member: the `#if` group follows C2 — blank line in front of `#if` and behind `#endif`; only the `#pragma` directly above the member stays as written).
+- 2026-12-20 R1 → **A** (a split field declaration with a comment in front: the author's blank line behind the last split field is removed when the next field is of the same group). The maintainer adds: separating field groups by access may be considered later → follow-up F5.
 
 ## Decisions taken
 
@@ -102,6 +103,7 @@ class D;
 - F1: RH5020 reports a `/* */` comment that starts its line with code behind it, while the formatter removes the blank line above it in front of a statement — formatter/analyzer disagreement already on `main` (02-skeptic.md).
 - F2: FMT-BLANK-020's first example shows `// end of list` in the column of `]`; formatter and `CommentBeforeBraceBlankLineTests` put it in the elements' column — stale spec example on `main` (03-spec-author.md). Follow-up filter decides issue/register.
 - F3: switch section behind a `break`-ending section with an `#if` in front still gets no blank line (FMT-BLANK-006, RH5011-002), while `}`-ending sections now get them (04-spec-author.md).
+- F5: consider separating field groups also by accessibility (maintainer's idea, 2026-12-20, after R1); today's groups are kind-only per C1 A.
 - F4: blank-line placement around `#pragma`/`#nullable` in front of a member, left as written for now by the maintainer (O1 → C); carries O1' (options B, D, A) and P2 (B, C) as its question; cause: a directive that is neither conditional nor region directly above the code behind the gap.
 
 ## Worklist / next step
@@ -129,7 +131,8 @@ class D;
 - Done: test implementer 17 (ec3bb3bc): 5 stale tests from main updated (FMT-BLANK-022); all projects green.
 - Done: spec author 18 (3b2162bf): FMT-SPACE-038 output, scripts/README.md trivia-free wording.
 - Build (Release) green on b5d2344e, 0 warnings. Auditor 19 (full, audited SHA adee848c, base a315c7b8): findings — #1 (high) blank line behind a split commented field declaration removed, undecided → asked as output question R1 (2026-12-20); #2 (medium) missing FMT-BLANK-026 test for the region-skip branch → repair round 1 (test implementer).
-- Next: on R1's answer, repair round 1: spec author (change doc/FMT-BLANK-022 per answer) + test implementer (#2, and #1 per answer) [+ implementer if B] → cleaner → spec checker → auditor (repair only) → validator.
+- Repair round 1 started (R1 A).
+- Next: repair round 1: spec author (change doc/FMT-BLANK-022 per answer) + test implementer (#2, and #1 per answer) [+ implementer if B] → cleaner → spec checker → auditor (repair only) → validator.
 - Old: spec author 18 (main's new spec examples stale under the run) → cleaner if needed → build → auditor.
 - Old (was: spec author 13) (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture, RH5404 nested-type expectation) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
