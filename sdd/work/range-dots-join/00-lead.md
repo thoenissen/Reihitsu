@@ -43,4 +43,5 @@ None yet.
 - Before auditor: no open output questions; full audit (production change).
 - Auditor: pass, text cleanup (07-auditor.md, fc0f0d9). Audited SHA: cae54cf.
 - Cleaner: doc comments fixed (08-cleaner.md, f2c58f3); text-only proof vs cae54cf PASS.
-- Next: validator.
+- Validator: pass (09-validator.md, 1595c92).
+- Next: issue manager (TriviaFreeMinifier follow-up), note, register, publish.
