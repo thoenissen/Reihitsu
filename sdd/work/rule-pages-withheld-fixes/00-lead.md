@@ -16,12 +16,15 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Append "The code fix does this for you." where a deletion left a fix page silent about the fix | Accept | `create-rule-doc` requires *How to fix it* to say whether the fix does it | Part of the rule-page change asked as output question 1 (the shown *After* carries it) | 11b85ca |
+| 2 | spec author | RH5417: drop the list of member kinds the fix applies to | Accept | The list states the withheld fix by omission | Part of output question 1 | 11b85ca |
+| 3 | spec author | No spec change | Accept | Each removed behavior is already a requirement (handover table) | Specs are internal | 11b85ca |
 
 ## Follow-up candidates
 
-(none yet)
+- Rule pages still state rule-specific exceptions to what is reported (RH3001:24, RH1002:24, RH7310:12, RH8203:16, RH8306:37-39, others) — `01-spec-author.md` — `issue`: a documentation defect against `create-rule-doc` on a visible surface, not code behavior, so the code-behavior conditions of the filter do not apply and it is not a cleanup.
 
 ## State
 
-- Last step: claim, `00-lead.md` written.
-- Next: spawn spec author.
+- Last step: spec author done (11b85ca, lane check confirmed docs).
+- Next: output question 1 asked (rule pages drop withheld-fix sentences); waiting for the answer. Then spec checker, validator.
