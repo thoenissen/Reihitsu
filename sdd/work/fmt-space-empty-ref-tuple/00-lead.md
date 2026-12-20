@@ -35,6 +35,8 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | Do the issue comments headed "Maintainer decision (1.9.0 question round)", posted with the agent footer, count as the maintainer's answers? | Yes, as recorded maintainer answers | The coordinator records every maintainer decision as a comment on the issue (`.claude/commands/coordinator.md`); they name the question round, question, row, and answer | They are taken as the maintainer's answers; nothing is decided beyond them | — |
+| 2 | Spec author | Continue the spec author for #1559's full draft or spawn fresh? | Fresh agent | Its context growth was 125k with a cold cache (≥ 50k threshold, `lead.md` section 4) | Internal | — |
+| 3 | Spec author | The confirmed goto-label colon rule (`J:M();` → `J: M();`) goes beyond #1559's text | Taken into the run under #1559 | The maintainer asked for it in the answer to the run's shape question and confirmed it | Decided by the maintainer's confirmed answer | — |
 
 ## Follow-up candidates
 
