@@ -23,7 +23,7 @@ None yet.
 | 5 | skeptic | `RangeOperatorSpacingRule.TouchesWithADot` private copy | Cleanup → deferred register | `findings.md`, *Cleanups are not follow-up issues*; correct today | Nothing changes | |
 | 6 | test implementer | Three formatter tests pin today's kept line break when a comment or directive sits between the two `..` | Keep them as characterization tests; no output question | Output is unchanged from `main` and does not look wrong; the join refuses trivia in the gap | No output changes |  b9bcf5e |
 | 7 | implementer | Spec statements (FMT-BREAK-031, RH3002-008, FMT-SPACE-040) and a new core test message name a lexer error, but Roslyn reports it from the parser | Route wording correction to spec author and test implementer (message text only) | Statement must name the real cause | Wording of spec and a test message; no output changes | ad45dc7, 203cb7d |
-| 8 | auditor | Audit finding #1 (stale "lexer decides" doc comments in `TokenSeparationUtilities`) and hint on `CreateReplacement` summary | Route both doc-comment fixes to the cleaner; prove with `verify-text-only.sh` against audited SHA cae54cf | Comment-only findings after a passing audit (lead.md section 7) | Doc comments only | |
+| 8 | auditor | Audit finding #1 (stale "lexer decides" doc comments in `TokenSeparationUtilities`) and hint on `CreateReplacement` summary | Route both doc-comment fixes to the cleaner; prove with `verify-text-only.sh` against audited SHA cae54cf | Comment-only findings after a passing audit (lead.md section 7) | Doc comments only | f2c58f3 |
 | 9 | auditor | Rename `WouldMergeIntoOneToken` (hint) | No rename in this run | Compiled change for naming only; would need a re-audit; the summary states the full decision | Internal name | |
 
 ## Follow-up candidates
@@ -42,4 +42,5 @@ None yet.
 - Spec checker: consistent (06-spec-checker.md, 9d0ad69).
 - Before auditor: no open output questions; full audit (production change).
 - Auditor: pass, text cleanup (07-auditor.md, fc0f0d9). Audited SHA: cae54cf.
-- Next: cleaner for doc comments (row 8), then verify-text-only, validator.
+- Cleaner: doc comments fixed (08-cleaner.md, f2c58f3); text-only proof vs cae54cf PASS.
+- Next: validator.
