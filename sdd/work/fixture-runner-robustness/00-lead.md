@@ -26,6 +26,7 @@
 | 4 | Test implementer | Cost of the deep-nesting tests (up to 7 script runs of ~16 s) | Accept | A stack overflow kills the process, so only a child process can test it; the cost is bounded | Tooling only | e63ad01 |
 | 5 | Test implementer | `scripts/compile-fixture.sh` crashes the same way at `ulimit -s 1024`, N = 6400 | Follow-up, not an adjacent fix | Different entry point with its own test cost; tooling follow-ups are not filtered | Tooling only | – |
 | 6 | Implementer | #2315 fix lives in `scripts/apply-fix/Directory.Build.props` and `apply-fix.cs`, outside the paths 00-lead named | Accept | A runtimeconfig option of a library does not reach the app; both files are tooling and the change is small | Tooling only | 02f8056 |
+| 7 | Auditor | Hints: README "classified the same way in every environment" with a 64 MB-exhausting fixture; `NoFixOffered` summary; `RegisteredActions` not asserted for a later fixed diagnostic | Leave as is | Non-blocking; a fixture past 64 MB still fails identically everywhere, so the README sentence holds; the other two are pre-existing or rare | Tooling only | – |
 
 ## Follow-up candidates
 
@@ -37,4 +38,5 @@
 - 02 implementer done (02f8056, c37e20e): 13/13 handed-over tests pass.
 - 03 cleaner done (36a72fb): clean.
 - 04 spec checker done (2e8c5d0): consistent.
-- Next: auditor (05), full audit.
+- 05 auditor done (60b111d), audited SHA a2256e1: #2293 pass; #2315 pass, text cleanup (FC-031 test class summary comment in ApplyFixScriptDeepNestingTests.cs).
+- Next: cleaner (06) fixes the comment; prove with verify-text-only --base a2256e1; then validator.
