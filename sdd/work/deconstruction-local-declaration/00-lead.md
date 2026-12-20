@@ -28,6 +28,7 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Do other expression statements that declare a local (`out var` argument, pattern variable such as `_ = o is int n;`) count as local declarations too? | No: write them as non-goals of RH5029 and RH5021; they stay expression statements | The issue and #1001 Q1 name only deconstructions; their output does not look wrong | Their output stays as on `main` | (spec draft) |
 
 ## Follow-up candidates
 
@@ -35,5 +36,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 
 ## State
 
-- Last step: claim, intake check.
-- Next: spec author.
+- Last step: spec author `01-spec-author.md` handed over a shape question (mixed deconstruction `(var h, f) = t;`); asked as the first batch, with a neighbour on a discard-only left side.
+- Next: on the answer, continue the spec author for the full draft.
