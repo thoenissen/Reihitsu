@@ -161,6 +161,20 @@ if [[ "$(uname -s)" == "Linux" && -z "${GLIBC_TUNABLES+set}" ]]; then
     test_arguments+=("$test_host_setting")
 fi
 
+# On Linux, dotnet test creates the private directory it hands vstest.console
+# in VSTEST_ARTIFACTS_DIRECTORY under /run/user/<uid>. Where that directory is
+# missing, as in containers and CI agents without a login session, it sets no
+# variable, and vstest.console prints a warning that blames an outdated
+# Microsoft.NET.Test.Sdk reference after every project. A private base
+# directory for the run avoids that; a caller's own
+# VSTEST_ARTIFACTS_BASE_DIRECTORY wins; scripts/README.md, "Test artifacts
+# directory", has the details.
+if [[ "$(uname -s)" == "Linux" && -z "${VSTEST_ARTIFACTS_BASE_DIRECTORY+set}" && ! -d "/run/user/$(id -u)" ]]; then
+    VSTEST_ARTIFACTS_BASE_DIRECTORY="$(mktemp -d -t reihitsu-vstest-XXXXXX)"
+    export VSTEST_ARTIFACTS_BASE_DIRECTORY
+    trap 'rm -rf "$VSTEST_ARTIFACTS_BASE_DIRECTORY"' EXIT
+fi
+
 repository_root="$(reihitsu_repo_root)"
 
 # The limit is the blame collector's inactivity time, so it bounds a hang, not
