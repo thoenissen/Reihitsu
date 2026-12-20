@@ -55,3 +55,8 @@ Timing log: builds — 1 Release build by the lead, 67 s. Test runs — 2 focuse
 
 - The validator's build and test runs did not reach the timing log although its prompt named it; its role file may need the `SQUAD_ROLE=… REIHITSU_TIMING_LOG=…` prefix stated more prominently.
 - An agent-filed issue's goal may rest on a premise a recent merge removed (here thoenissen/Reihitsu#2328 for unused usings); an intake check of the claimed shape against current build settings would have caught it before the implementer.
+
+## After publishing
+
+- `main` moved by a change that touched none of the PR's files; merged without a new audit.
+- The maintainer answered the open `CLAUDE.md` question: update the sentence. One fresh implementer spawn edited the line; the text-only proof passed, so no audit and no validator ran. Decisions taken: 12 in total.
