@@ -18,6 +18,10 @@ None.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Implementer | Does "an unchanged requirement's example" mean an example only, or also a requirement statement that gives exactly one output? | Take the implementer's reading: an example, or a statement that gives exactly that one output for the case | Keeps the rule that a bug fix restoring an unchanged requirement puts nothing in question; the stricter reading would turn such bug fixes into output questions, which the issue does not ask for | Process text only; no surface of `squad/maintainer.md`, *What reaches the maintainer*, changes | 78ac648 |
+| 2 | Audit 1 | Finding 1 (architecture finding, FC-015): the new paragraph and the *resolved* paragraph of `squad/maintainer.md` state when a question may go unasked differently | Change the structure in this run: one statement, in the *resolved* paragraph. Follow the issue's text: an unchanged requirement's example, a recorded maintainer answer, or an answered pattern whose reason gives exactly one output still resolves a question; what the three kinds (kept output contradicting an unchanged requirement's main statement, a case an issue names as an output question, a decision covering a whole class) rule out is the lead deciding them by its own judgment. The whole-class clause concerns output questions only; withholding a fix or leaving a construct as written for a rare input class stays as `sdd/policy.md`, *Code-fix coverage*, decides it | The issue's text lets examples decide; one rule, one statement | Process text only | (repair) |
+| 3 | Audit 1 | Finding 2: the intake rule widens docs- and wording-lane issues too | Limit it to issues the lead would otherwise claim as tests, bug fix, or tooling; docs and wording issues keep their lane. Also avoid the word "narrow" for the later lane correction, since `squad/repairs.md` uses narrowing for another thing | The issue's evidence comes only from those lanes; docs and wording lanes already run the spec author over every path | Process text only | (repair) |
+| 4 | Audit 1 | Finding 3: broken anchor in the new paragraph | Repair | — | Process text only | (repair) |
+| 5 | Audit 1 | Hint: a several-issue bug-fix batch with one issue naming an output question would now need a split (escalation 8) | Accept as the consequence of the rule; no change | Such a batch claims behavior change as a whole when the lead widens it; the split question is cheap | Process text only | — |
 
 ## Follow-up candidates
 
@@ -25,7 +29,7 @@ None.
 
 ## State
 
-- Audited SHA: —
-- Open worklist: —
+- Audited SHA: 1eeaf34 (audit 1: findings)
+- Open worklist: repair round 1 — auditor findings 1–3 (03-auditor.md) to a fresh implementer.
 - Last step: spec checker consistent (e8dd4ba); main up to date; Release build green.
-- Next: auditor on e8dd4ba against main 1b07ee5.
+- Next: implementer repair, then spec checker, auditor on the repair, validator.
