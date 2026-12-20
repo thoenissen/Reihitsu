@@ -6,7 +6,7 @@ Read [`../README.md`](../README.md) first.
 
 ## When you run
 
-Once, on the final tree, in every lane except a docs lane whose diff contains no compiled file — and again whenever a compiled file changed since your last run. In this repository a formatter change can flip analyzer test results, because the code fixes delegate to the formatter, so an earlier green project result proves nothing about a changed tree (FC-032).
+Once, on the final tree, in every lane except a docs-lane run whose diff is build-free by [*Run*](#run) and touches no rule page under `documentation/rules/` — and again whenever a path changed since your last run that the build-free check of *Run* would print or that lies under `documentation/rules/`. The build-free case is the one *Run* states; a docs-lane diff that is not build-free, such as an edit of a packed package README under `src/`, gets you and the full run. In this repository a formatter change can flip analyzer test results, because the code fixes delegate to the formatter, so an earlier green project result proves nothing about a changed tree (FC-032).
 
 ## Run
 

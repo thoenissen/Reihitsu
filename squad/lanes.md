@@ -4,7 +4,7 @@ The lead claims a lane at the start. The diff's paths decide whether the claim h
 
 | Lane | Spec author | Skeptic | Test impl. | Implementer | Cleaner | Spec checker | Auditor | Validator |
 |---|---|---|---|---|---|---|---|---|
-| Docs / text only (proven) | ✓ writes the text | – | – | – | – | ✓ | – | only if a compiled file changed |
+| Docs / text only (proven) | ✓ writes the text | – | – | – | – | ✓ | – | unless the diff is build-free by [`roles/validator.md`](roles/validator.md#run) and touches no rule page under `documentation/rules/` ([*When you run*](roles/validator.md#when-you-run)) |
 | Wording | ✓ writes the texts | – | – | – | – | ✓ | – | ✓ |
 | Specs and tests for existing behavior | ✓ writes the spec, when the run adds one | ✓ spec against the code | ✓ | – | ✓ | ✓ | – | ✓ |
 | Bug fix | only for a clarification | ✓ premise check | ✓ reproduction | ✓ | ✓ | ✓ | ✓ | ✓ |

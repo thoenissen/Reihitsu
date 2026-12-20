@@ -152,7 +152,7 @@ When the auditor passes with comment or documentation findings only, route them 
 
 ## 8. Publish
 
-1. The validator runs once on the final tree. Any compiled change after that re-runs the validator; a compiled change after the audit also re-runs the auditor.
+1. The validator runs once on the final tree. A change after that re-runs it when [`roles/validator.md`](roles/validator.md#when-you-run), *When you run*, says so; a compiled change after the audit also re-runs the auditor.
 2. Run `scripts/lane-check.sh <lane>` on the head and keep its `LANE CHECK:` line.
 3. Ask every escalation 10 still open, and wait for the answer. When `00-lead.md` lists follow-up candidates marked `issue`, spawn the issue manager once with all of them (*Follow-ups*) and keep the issue numbers it returns.
 4. Run `scripts/usage.sh` (with `--session <id>` when another session of this project ran meanwhile). Write the run's note, `squad/notes/<yyyy-mm-dd>-<slug>.md`, in the form [`notes/README.md`](notes/README.md) prescribes, with the script's output unchanged under `Usage`, and its `Time` section from two sources: each spawn's duration from the `Duration` column of the same output, and the counts and sums of builds and test runs from the timing log `sdd/work/<slug>/timing.log` that the roles write ([`README.md`](README.md#rules-for-every-role)), read before the folder is deleted; write the run's entries and sightings of the deferred register (*Follow-ups*), and delete `sdd/work/<slug>/`, in one commit with `[skip ci]`. Prove that nothing else changed since the audit: `git diff --exit-code <audited-sha> HEAD -- . ':(exclude)sdd/work' ':(exclude)squad/notes' ':(exclude)squad/deferred'`.
