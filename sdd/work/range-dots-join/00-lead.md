@@ -30,4 +30,5 @@ None yet.
 ## Worklist
 
 - Skeptic: proceed (01-skeptic.md, d3c8bfb). No output questions.
-- Next: spec author (clarification of FMT-BREAK-031, RH3002-008), then test implementer.
+- Spec author: spec written (02-spec-author.md, ad7fd2e): FMT-BREAK-031, RH3002-008 clarified; FMT-SPACE-040 wording aligned. No output questions.
+- Next: test implementer.
