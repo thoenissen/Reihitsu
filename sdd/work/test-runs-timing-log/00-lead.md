@@ -1,0 +1,37 @@
+# Lead — test-runs-timing-log
+
+- Issues (prompt order): thoenissen/Reihitsu#2341 (`agent-filed`; goals are proposals), thoenissen/Reihitsu#2345 (`agent-filed`; goals are proposals).
+- Branch: `claude/keen-goodall-2ydbqz` (designated by the session). Draft PR: thoenissen/Reihitsu#2350.
+- Slug: `test-runs-timing-log`.
+- Lane: **tooling**, for both issues. Reason: every path either issue names is tooling by the lane-check table — `squad/**` (lead.md, README.md, lanes.md, roles/*.md), `scripts/**` (test.sh, README.md), and their tests in `Reihitsu.Tooling.Test` / `Reihitsu.ArchitectureTests`. Both issues share one mechanism: how the squad's roles run `scripts/test.sh`/`build.sh` and how those runs reach the timing log.
+- Roles: test implementer (test.sh has tests: `Reihitsu.Tooling.Test` `TestScriptTimingLogTests`, `ArchitectureTests` `TestScriptProjectSelectionTests`) → implementer → cleaner (runs only if a C# or build file changes) → spec checker → auditor → validator. No spec author, no skeptic (tooling lane).
+- Timing log for every role: `SQUAD_ROLE=<role> REIHITSU_TIMING_LOG=/home/user/Reihitsu/sdd/work/test-runs-timing-log/timing.log`.
+
+## Intake check
+
+- #2341 item 3 (`test.sh` fails at the end): checked by reading `scripts/test.sh` on `main` (1b07ee5): the project loop exits at the first failing project (line ~179). Goal does not hold yet.
+- #2341 items 1, 2, 4 (role files, validator, timing-log/run-note logging): text goals; `squad/roles/implementer.md`, `test-implementer.md`, `validator.md`, `lanes.md` on `main` still prescribe full project runs and the default run for every diff. Goals do not hold yet.
+- #2345: text goal; `squad/lead.md` on `main` names neither `SQUAD_ROLE` nor `REIHITSU_TIMING_LOG` (only `squad/README.md` does), and the scripts derive nothing. Goal does not hold yet.
+
+## Maintainer clarifications
+
+None in the issue comments. #2341 item 4 says the maintainer asked for the logging explicitly (stated by the agent-filed issue text, not by a maintainer comment).
+
+## Maintainer answers
+
+(none yet)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Start | Batch #2341 and #2345 into one run? | Yes, one tooling run | Same lane, shared mechanism (test/build runs and the timing log), few files | Tooling and process only | claim |
+
+## Follow-up candidates
+
+(none yet)
+
+## State
+
+- Last step finished: claim, `00-lead.md`.
+- Next: test implementer.
