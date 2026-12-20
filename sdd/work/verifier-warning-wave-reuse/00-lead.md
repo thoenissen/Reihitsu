@@ -21,7 +21,7 @@ None yet.
 
 ## Follow-up candidates
 
-- 02-implementer: `scripts/format.sh` rewrites an expression-bodied local function to a block body, which the repository's `.editorconfig` (`csharp_style_expression_bodied_local_functions = when_on_single_line:warning`, IDE0061) then fails in the build. Reclassified after 05-auditor: the formatter side is specified (FMT-STRUCT-005; RH3208 reports every expression-bodied local function), so the conflict is the repository's `.editorconfig` line 88 — a build/tooling follow-up, which the follow-up filter does not filter -> `issue`.
+- 02-implementer: `scripts/format.sh` rewrites an expression-bodied local function to a block body, which the repository's `.editorconfig` (`csharp_style_expression_bodied_local_functions = when_on_single_line:warning`, IDE0061) then fails in the build. Reclassified after 05-auditor: the formatter side is specified (FMT-STRUCT-005; RH3208 reports every expression-bodied local function), so the conflict is the repository's `.editorconfig` line 88 — a build/tooling follow-up, which the follow-up filter does not filter -> `issue` — filed as #2379 (07-issue-manager).
 
 ## Worklist / next step
 
