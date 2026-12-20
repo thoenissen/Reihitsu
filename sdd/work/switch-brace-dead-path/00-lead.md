@@ -30,6 +30,7 @@
 | 3 | Skeptic | Characterization tests for shapes with no coverage (comment after `{`, empty block, pre-C# 11 interpolation)? | No new tests | The run changes no reachable output; `ExistingBlockIsKeptAndBracesTheOtherSections` covers FMT-SWITCH-008 through the pipeline; coverage-first | No output changes | — |
 | 4 | Skeptic | Remove the extra stale comments (phase summary first line, rewriter class summary, `BuildSections` summary) and the helper `BraceTriviaCarriesCommentOrDirective` only the guard uses? | Yes, in scope | Same dead path; leaving them would be stale | Comments and dead code | — |
 | 5 | Spec author / test implementer | Lane check: `sdd/formatter-architecture.md` is tooling; with the coming production removal and no change doc no lane admits the diff | Widen bug fix → behavior change; the spec author writes a change doc (no visible output changes) | The architecture-doc edit cannot leave the diff: `EveryGuardNameInOwnershipMapResolves` fails once the guard is removed and its name stays | The change doc lists no visible output change; output is unchanged through every caller (skeptic probe) | — |
+| 6 | Spec author | Accept the change doc `sdd/changes/2026-12/switch-brace-dead-path.md`? | Accepted by the lead; status set to Accepted in a status-only follow-up before the spec checker | Skeptic ran before; no amendment pending; `Visible output changes`: none | No visible output change listed, so no output-question batch | — |
 
 ## Follow-up candidates
 
@@ -43,4 +44,5 @@
 
 - Skeptic done (01-skeptic.md, verdict proceed; no output questions, no follow-ups).
 - Spec author done (02, spec/doc clarification). Test implementer done (03: three RemoveBraces tests replaced by `LeavesSingleLineBlockUnchangedWhenNoSectionIsMultiLine`, failing until removal; two tests renamed).
-- Next: spec author writes the change doc (decision 5); lead accepts; then implementer.
+- Change doc written (3e86034), accepted (decision 6); output questions before test implementer: none.
+- Next: implementer (running), then cleaner; status-only follow-up to spec author before spec checker.
