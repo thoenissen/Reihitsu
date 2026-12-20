@@ -27,5 +27,5 @@ None.
 
 - Audited SHA: —
 - Open worklist: —
-- Last step: implementer done (78ac648, handover 1ef1d7d); lane check confirmed tooling; cleaner skipped (no C# or build file changed).
-- Next: spec checker.
+- Last step: spec checker consistent (e8dd4ba); main up to date; Release build green.
+- Next: auditor on e8dd4ba against main 1b07ee5.
