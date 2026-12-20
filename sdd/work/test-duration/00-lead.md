@@ -57,13 +57,15 @@ _None yet._
 - [x] Implementer (03, 1233a9d): analyzer 739→370 s (16,887 tests), formatter ~121→51 s (10,411), `--project cost` 204 s (33+26); CI not measured
 - [x] Cleaner (04, ac4b0b0): clean, no changes
 - [x] Spec checker (05, 0ffde7f): consistent
-- [ ] Auditor
+- [x] Merge origin/main (6ad0a9e) at c52ba2a: conflicts in `TimingLogFixture.cs` (test implementer, 06) and `scripts/test.sh` (implementer, 07), both sides kept; tooling 443 passed
+- [ ] Cleaner after merge (08)
+- [ ] Auditor (full)
 - [ ] Validator
 - [ ] Publish
 
 ## Next step
 
-Build, then spawn the auditor (06).
+Cleaner after the merge (08), then build, then the full auditor.
 
 ## Log
 
