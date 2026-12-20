@@ -334,7 +334,9 @@ internal static class TriviaFreeMeasurement
 
     /// <summary>
     /// Compares every gap between two tokens of both formatted outputs. The gap behind the last token, in front of the end of
-    /// the file, is not a gap between tokens and is not compared
+    /// the file, is not a gap between tokens and is not compared. A <c>break-missing</c> gap is accepted when both lines of A
+    /// next to it and B's joined line fit <see cref="LineLimit"/>, and, when A holds a blank line in it, only where a
+    /// <c>blank-missing</c> gap is accepted; a <c>blank-missing</c> gap is accepted between two statements, arms, or elements
     /// </summary>
     /// <param name="writtenRoot">Root of the formatted written file, A</param>
     /// <param name="triviaFreeRoot">Root of the formatted trivia-free form, B</param>
@@ -370,7 +372,9 @@ internal static class TriviaFreeMeasurement
                              {
                                  TriviaFreeGapKind.BreakMissing => FitsLineLimit(writtenText, written[index - 1].Span.End)
                                                                    && FitsLineLimit(writtenText, written[index].SpanStart)
-                                                                   && FitsLineLimit(triviaFreeText, triviaFree[index].SpanStart),
+                                                                   && FitsLineLimit(triviaFreeText, triviaFree[index].SpanStart)
+                                                                   && (writtenGap.LineBreaks < 2
+                                                                       || IsBetweenStatementsArmsOrElements(owner, leftChild, rightChild)),
                                  TriviaFreeGapKind.BlankMissing => IsBetweenStatementsArmsOrElements(owner, leftChild, rightChild),
                                  _ => false
                              };
