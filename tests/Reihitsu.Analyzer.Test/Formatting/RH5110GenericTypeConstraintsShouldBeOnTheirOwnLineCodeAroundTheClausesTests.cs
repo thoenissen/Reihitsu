@@ -121,8 +121,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies the RH5110-003 example: an expression body behind the last clause on its line, of a method and of a local
-    /// function, stays an expression body behind the clause and moves with it to the clause's line, with its code kept
+    /// Verifies the RH5110-003 example: the <c>=&gt;</c> of an expression body behind the last clause on its line, of a method and
+    /// of a local function, starts a line of its own below the clause, one level deeper than the declaration, and the expression
+    /// stays an expression body on the arrow's line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -130,7 +131,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5110-003")]
-    public async Task VerifySpecificationExampleOfAnExpressionBodyBehindTheClauseIsKept(string endOfLine)
+    public async Task VerifySpecificationExampleOfAnArrowOnTheClausesLineStartsALineBelowTheClause(string endOfLine)
     {
         const string testCode = """
                                 class D
@@ -147,12 +148,14 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                  class D
                                  {
                                      int M<T>()
-                                         where T : class => 1+2;
+                                         where T : class
+                                         => 1+2;
 
                                      void N()
                                      {
                                          int L<T>()
-                                             where T : class => 1+2;
+                                             where T : class
+                                             => 1+2;
                                      }
                                  }
                                  """;
@@ -1085,9 +1088,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies that an expression body on a later line behind the last clause stays an expression body and keeps its code: its
-    /// arrow is placed as the formatter places it, one level deeper than the declaration, where it was written there and where it
-    /// was written further right
+    /// Verifies the RH5110-003 example: an expression body on a later line behind the last clause stays an expression body and
+    /// keeps its code: its arrow is placed as the formatter places it, one level deeper than the declaration, where it was written
+    /// there and where it was written further right, and the expression joins the arrow's line where the arrow stood alone on its
+    /// line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1105,6 +1109,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
 
                                     int N<T>() {|RH5110:where|} T : class
                                                 => 3+4;
+
+                                    int O<T>() {|RH5110:where|} T : class
+                                        =>
+                                        5+6;
                                 }
                                 """;
         const string fixedCode = """
@@ -1117,10 +1125,128 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                      int N<T>()
                                          where T : class
                                          => 3+4;
+
+                                     int O<T>()
+                                         where T : class
+                                         => 5+6;
                                  }
                                  """;
 
         await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line between the last clause and an arrow that starts a later line is removed: the <c>=&gt;</c> starts
+    /// the line below the clause, one level deeper than the declaration
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixRemovesABlankLineInFrontOfTheArrow(string endOfLine)
+    {
+        const string testCode = """
+                                class D
+                                {
+                                    int M<T>() {|RH5110:where|} T : class
+
+                                        => 1+2;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class D
+                                 {
+                                     int M<T>()
+                                         where T : class
+                                         => 1+2;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an arrow at the end of the last clause's line, with its expression on the next line, starts a line of its own
+    /// below the clause, and the expression joins the arrow's line and stays an expression body, for a method returning
+    /// <c>int</c> and for an <c>async</c> method returning an alias
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixPlacesAnArrowAtTheEndOfTheClausesLineBelowTheClause(string endOfLine)
+    {
+        const string testCode = """
+                                using T = System.Threading.Tasks.Task;
+
+                                class D
+                                {
+                                    int M<U>() {|RH5110:where|} U : class =>
+                                        1+2;
+
+                                    async T N<U>() {|RH5110:where|} U : class =>
+                                        await T.Delay(1);
+                                }
+                                """;
+        const string fixedCode = """
+                                 using T = System.Threading.Tasks.Task;
+
+                                 class D
+                                 {
+                                     int M<U>()
+                                         where U : class
+                                         => 1+2;
+
+                                     async T N<U>()
+                                         where U : class
+                                         => await T.Delay(1);
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an expression over several lines behind an arrow alone on its line joins the arrow's line, and its later line
+    /// keeps its offset to the expression's first token: <c>Foo</c> moves from column 8 to column 11, so <c>2);</c> moves from
+    /// column 12 to column 15
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyFixKeepsTheOffsetOfALaterLineToTheFirstTokenOfAnExpressionBehindALoneArrow(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M<T>() {|RH5110:where|} T : class
+                                        =>
+                                        Foo(1,
+                                            2);
+
+                                    int Foo(int a, int b) => a;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M<T>()
+                                         where T : class
+                                         => Foo(1,
+                                                2);
+
+                                     int Foo(int a, int b) => a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -1277,8 +1403,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
 
     /// <summary>
     /// Verifies the other side of the RH5110-003 example of code that cannot keep its lines: where the later line of the expression
-    /// body stays right of the declaration's line once it moves with the clause, the expression body keeps its code and its lines,
-    /// and its later line moves by as many columns as the arrow
+    /// body stays right of the declaration's line once the expression moves with its first token behind the arrow, which starts a
+    /// line below the clause, the expression body keeps its code and its lines, and its later line moves by as many columns as the
+    /// expression's first token
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1301,8 +1428,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                  class C
                                  {
                                      int M<T>()
-                                         where T : class => Foo(1,
-                                                                2);
+                                         where T : class
+                                         => Foo(1,
+                                                2);
 
                                      int Foo(int a, int b) => a;
                                  }
@@ -1567,7 +1695,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                      }
 
                                      int N<U>()
-                                         where U : struct => 1+2;
+                                         where U : struct
+                                         => 1+2;
                                  }
                                  """;
 
