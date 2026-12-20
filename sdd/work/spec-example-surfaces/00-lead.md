@@ -19,6 +19,7 @@ None.
 |---|---|---|---|---|---|---|
 | 1 | Lane | Lane | tooling | `squad/roles/spec-author.md` is tooling | Process docs only | claim |
 | 2 | Lane | Test implementer | skipped | No tested tool changes; no test reads Example fences | Process docs only | – |
+| 3 | Implementer | Name non-C# inputs (json/xml/razor) and tab-marker `text` blocks under the code sub-bullet | Accepted | "Done when" asks existing specs to conform; these fences exist today | Spec-writing rule only | 6c05a4c |
 
 ## Follow-up candidates
 
@@ -26,4 +27,4 @@ None yet.
 
 ## Worklist / next step
 
-- Next: implementer.
+- Implementer done (01-implementer.md, tests pass). Next: spec checker.
