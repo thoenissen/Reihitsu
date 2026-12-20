@@ -75,5 +75,6 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Cleaner 10 (fbcf9fe): nothing to change, 0 warnings. Spec checker 11 (5bfdd21): consistent, no findings.
 - Merged origin/main 681eb32 (tooling only, no overlap); build green.
 - Auditor 12 (e62b5b1, audited c2a030b vs main 681eb32): #1440 findings, #2179 findings, #2153 pass. Repair round 1 of 3: decisions 9–11.
-- Next: spec author (13: 040 by cause + finding 3), test implementer (14), implementer (15: findings 1, 2), cleaner (16), spec checker (17), auditor on repair (18), validator (19).
+- Repair round 1 done: spec author 13 (f99786e), test implementer 14 (7420274), implementer 15 (1c91dd7), cleaner 16 (7c11254, clean), spec checker 17 (01e95f3, consistent). Build green; main not moved.
+- Next: auditor on the repair (18), then validator (19).
 - Old next (done): fresh spec author (07) amends 040 for decision 7; fresh test implementer (08) fixes the two tests (5, 6) and adds a `[.. ..5]` test; implementer (09) continued/fresh for 040.
