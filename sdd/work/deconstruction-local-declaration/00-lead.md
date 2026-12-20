@@ -56,4 +56,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Batch 2 asked (before the test implementer): Q1 FMT-BREAK-006 consequences, Q2 labeled deconstruction (row 6), Q3 rule-page sentence. Answered 1A, 2A, 3A.
 - Test implementer `05-test-implementer.md`: tests written (739750b); failures are the expected ones.
 - Implementer `06-implementer.md`: tests pass (a096b38), one test call-site to adapt.
-- Next: fresh test implementer for the call site; then cleaner.
+- Test implementer `07-test-implementer.md`: call site adapted (0243bae).
+- Next: cleaner; then status-only spec author (Accepted); then spec checker.
