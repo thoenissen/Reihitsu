@@ -36,6 +36,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-20 (f): batch started (origin/main 4826d711; merged #2307 #2308 #2309 #2310 #2364, no PR open); planning agent writes inventory/batch-1.9.0.md (file sets, graph, round 3 drafts for `#2357 #2358` and any other undecided output).
 Status 2026-12-20 (e): triage answered 1A, applied (milestones, 3 comments).
 Status 2026-12-20 (d): triage asked — 8 issues without milestone; claim PRs #2307–#2310 all merged. Question 1 (placements), options 1A apply / 1B change rows, recommended 1A: #2360 → 1.9.0 own run · #2357 #2358 → 1.9.0 one run (OQ, needs a decision round before it starts) · #2359 → 1.12.0 after `#2357 #2358` (OQ) · #2363 → 1.10.0 (OQ) · #2362 → vNext (idea) · #2356 → 1.9.0 own run · #2355 → 1.9.0 own run.
 Status 2026-12-20 (c): round 2 answered 1A 2A 3A, applied; maintainer finishes the four claim runs first.
