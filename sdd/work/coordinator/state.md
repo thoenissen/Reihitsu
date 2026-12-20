@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-20 · triage 1A: #2360 #2356 #2355 → 1.9.0 own runs; #2357 #2358 → 1.9.0 one run (OQ, decision round before it starts); #2359 → 1.12.0 after `#2357 #2358`; #2363 → 1.10.0; #2362 → vNext. Comments on #2357 #2358 #2359.
 - 2026-12-20 · 1.9.0 question round 2: 1A embedded statement of while/for/foreach/using/lock/fixed/do on its own line one level deeper, nested using/lock/fixed indented (not stacked); 2A `L: if (a)` with braces under `if`, RH5204 does not report; 3A #2172 closed (completed, FMT-BREAK-068 in 1.8.0), #2236 closed (not planned, no longer occurs). Comments on #2250 #2232 #2172 #2236. All outputs of 1.9.0 are now decided.
 - 2026-12-20 · the four claim runs (#2307–#2310, stalled since 12-13) are finished first.
 - 2026-12-13 · one version at a time: 1.9.0 runs started only after the v1.8.0 tag (now tagged).
@@ -18,7 +19,9 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 Open issues: 35 on milestone 17 (2026-12-20, v1.8.0 tagged). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
-Runs in progress (claim PRs, stalled since 2026-12-13 08:4x after the hold; finished first, in their own sessions — a new `/squad` on the same issues stops at the existing claim): #2307 (`#1440 #2179 #2153`), #2308 (#2227), #2309 (`#2177 #2065`), #2310 (#2231).
+Claim PRs #2307 #2308 #2309 #2310 all merged 2026-12-20; the after-merge list is re-derived at the next batch.
+
+Added by triage 2026-12-20 (no predecessors; file overlap checked at the next batch): #2360 (Core `TokenSeparationUtilities`; check against the `#2103 #2104 #2108` run) · #2356 (test csprojs / `scripts/test.sh`) · #2355 (`tests/Reihitsu.Analyzer.Test/Verifiers/`) · `#2357 #2358` (OQ: needs a decision round 3 before it starts; `horizontal-spacing.md`, HorizontalSpacing rules).
 
 Start-now set (given 2026-12-20; file sets in inventory/start-1.9.0.md, origin/main 5007f25f): #2300 · #2288 · #2287 — every formatter run shares a spec file with the claim PR #2309.
 
@@ -33,6 +36,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-20 (e): triage answered 1A, applied (milestones, 3 comments).
 Status 2026-12-20 (d): triage asked — 8 issues without milestone; claim PRs #2307–#2310 all merged. Question 1 (placements), options 1A apply / 1B change rows, recommended 1A: #2360 → 1.9.0 own run · #2357 #2358 → 1.9.0 one run (OQ, needs a decision round before it starts) · #2359 → 1.12.0 after `#2357 #2358` (OQ) · #2363 → 1.10.0 (OQ) · #2362 → vNext (idea) · #2356 → 1.9.0 own run · #2355 → 1.9.0 own run.
 Status 2026-12-20 (c): round 2 answered 1A 2A 3A, applied; maintainer finishes the four claim runs first.
 Status 2026-12-20 (b): start answered. Round 2 asked (inventory/start-1.9.0.md, section Round 2, verbatim): 1 unbraced embedded statement of while/for/foreach/using/lock/fixed/do on its owner's line (#2250 #2232): A own line one level deeper, nested using indented / B as A but nested using/lock/fixed stacked / C keep line, one space; 2 `if` behind a statement label (#2232): A `L: if`, braces under `if`, RH5204 does not report / B braces at the statement's column, RH5403 fix changed to match; 3 closes: #2172 (done by FMT-BREAK-068 in 1.8.0), #2236 (no longer occurs since 1.8.0): A close both / B keep. Recommended 1A 2A 3A.
@@ -42,4 +46,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the triage answer (Status d). Then on merges `/coordinator batch` (the claim PRs #2307–#2310 first; then the after-merge list). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+`/coordinator batch`: claim PRs merged — re-derive the plan, ask decision round 3 for `#2357 #2358`. Then on merges `/coordinator batch` (the claim PRs #2307–#2310 first; then the after-merge list). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
