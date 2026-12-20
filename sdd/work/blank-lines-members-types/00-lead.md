@@ -75,6 +75,7 @@ class D;
   - C1 → **A**: groups of consecutive field declarations by kind only — constants; static fields; instance fields; instance field-like events; static field-like events. Accessibility, `readonly`, `volatile` do not start a group. Inside a group no blank line (an author's blank line between undocumented members of one group is removed, Q6A/S2B/Q5A apply); between groups, and between a group and any other member, one blank line. Example decided:
     `public const int A = 1; private const int B = 2;` | `public static int s_a; private static readonly int s_b = 1;` | `public int _c; private readonly int _d;` | `public event EventHandler E1; private event EventHandler E2;` | `public static event EventHandler S1;` — `|` = one blank line.
   - C2 → **A**: where a member gap gets a blank line, it goes in front of the opening `#if`; none between `#if` and the member it guards; one behind `#endif`. Where the gap gets none (two fields of one group, using directives), none around the directive either. Same for switch sections (in front of `#if` when the section above ends with `}`). The decided C2 output is in the chat batch and in 04's prompt.
+- 2026-12-20 batch 2: O2 → **A** (a conditional group is placed by its directives alone; separated on both sides between a field and a method). O1: the maintainer leans to B ("then the blank line in front of the pragma is missing? rather B?") — asked back as O1' with the comment case and `#nullable` neighbours.
 
 ## Decisions taken
 
