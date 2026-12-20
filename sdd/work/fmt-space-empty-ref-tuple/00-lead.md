@@ -65,4 +65,5 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Implementer 06: formatter + RH6003 done (6d9dfa4); two code-fix tests disputed → decision 9.
 - Spec author 07: change docs corrected (e474824).
 - Test implementer 08: disputed tests aligned (faeb9d5, ce94781).
-- Next step: cleaner
+- Cleaner 09: clean (c78a714).
+- Next step: spec checker
