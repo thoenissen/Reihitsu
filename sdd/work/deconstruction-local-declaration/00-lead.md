@@ -43,10 +43,12 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 | 8 | spec author | Skeptic's note on a repeated gloss of SHARED-BLANK-009 in RH5021-002 and FMT-BLANK-002 | Leave for the spec checker's check against `sdd/README.md` | Spec wording only | Nothing visible | — |
 | 9 | implementer | `RequiresBlankLineForStatementKind` takes the previous statement instead of its kind (row 5); one Core test helper's call breaks | Route the call-site edit to a fresh test implementer; no assertion changes | The test implementer owns tests | Internal API; no expected value changes | a096b38 |
 | 10 | spec checker | Two findings (restated SHARED-BLANK-009 definition in FMT-BLANK-002, RH5021-001/002, RH5029-001; change doc's `Affected requirements` misses FMT-SPACE-024 and FMT-BREAK-056 examples) | Repair round 1: route both to a fresh spec author; cleaner skipped for this round (Markdown only); spec checker again | Same requirement, PR-introduced | Spec text only; examples unchanged | (repair) |
+| 11 | auditor | Hint 1: RH5029's registered statement kinds repeat the kinds `IsLocalDeclaration` accepts | Cleanup → deferred register | A rule stated in two places (findings.md, cleanups go to the register) | Nothing visible changes | — |
+| 12 | auditor | Hint 2: formatter test `DeconstructionDeclarationsInASwitchSectionAreSeparated` runs after the switch-brace phase, so it judges block statements | No change; Core and analyzer tests cover the switch section | Non-blocking; coverage exists | Nothing visible | — |
 
 ## Follow-up candidates
 
-(none yet)
+- RH5029 registration repeats the statement kinds `BlankLineSpacingPolicy.IsLocalDeclaration` accepts (`13-auditor.md`, hint 1) — `register` (cleanup: one rule stated in two places).
 
 ## State
 
@@ -64,4 +66,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Spec author `11-spec-author.md`: both findings repaired (8956899).
 - Spec checker `12-spec-checker.md`: consistent (cf8e3c5).
 - Merged origin/main (82ad10a, tooling only) as 091144b; Release build green.
-- Next: full audit (production code changed).
+- Auditor `13-auditor.md`: pass. Audited SHA: 06d4eaf (handover commit a9e7983).
+- Next: validator.
