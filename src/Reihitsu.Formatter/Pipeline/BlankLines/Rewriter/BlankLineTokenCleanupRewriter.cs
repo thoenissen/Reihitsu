@@ -48,6 +48,59 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
+    /// Collapses a leading run of blank-line trivia to zero or one line break. When the token starts the text, a byte
+    /// order mark that starts the run is kept at the start of what remains, because the parser reads it as white space
+    /// although it is the encoding signature of the text. It is joined with the indentation that follows it into one
+    /// white-space trivia, the shape the parser gives the same text, so the indentation phase sees one line-start white
+    /// space and the next run reads the same trivia
+    /// </summary>
+    /// <param name="token">The token to update</param>
+    /// <param name="endOfLine">The detected line ending, written for the line break that is kept</param>
+    /// <param name="keepSingleLineBreak">Whether one line break should be preserved</param>
+    /// <param name="startsText">Whether the token starts the text, the only place where a byte order mark is kept</param>
+    /// <returns>The updated token</returns>
+    internal static SyntaxToken CollapseLeadingBlankLines(SyntaxToken token, string endOfLine, bool keepSingleLineBreak, bool startsText = false)
+    {
+        var trivia = token.LeadingTrivia;
+        var indentationTrivia = new List<SyntaxTrivia>();
+        var runEnd = FindLeadingBlankLineRunEnd(trivia, indentationTrivia, out var endOfLineCount);
+
+        if (endOfLineCount == 0 || (keepSingleLineBreak && endOfLineCount == 1))
+        {
+            return token;
+        }
+
+        var newTrivia = new List<SyntaxTrivia>(trivia.Count - runEnd + indentationTrivia.Count + 2);
+        var keepByteOrderMark = startsText && ByteOrderMarkUtilities.StartsWithByteOrderMark(trivia[0]);
+
+        if (keepByteOrderMark && keepSingleLineBreak)
+        {
+            newTrivia.Add(ByteOrderMarkUtilities.CreateByteOrderMarkTrivia());
+        }
+
+        if (keepSingleLineBreak)
+        {
+            newTrivia.Add(SyntaxFactory.EndOfLine(endOfLine));
+        }
+
+        if (keepByteOrderMark && keepSingleLineBreak == false)
+        {
+            newTrivia.Add(ByteOrderMarkUtilities.CreateByteOrderMarkTrivia(indentationTrivia));
+        }
+        else
+        {
+            newTrivia.AddRange(indentationTrivia);
+        }
+
+        for (var triviaIndex = runEnd; triviaIndex < trivia.Count; triviaIndex++)
+        {
+            newTrivia.Add(trivia[triviaIndex]);
+        }
+
+        return token.WithLeadingTrivia(SyntaxFactory.TriviaList(newTrivia));
+    }
+
+    /// <summary>
     /// Determines whether the leading trivia contains documentation comments
     /// </summary>
     /// <param name="token">The token to inspect</param>
@@ -163,59 +216,6 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
         }
 
         return runEnd;
-    }
-
-    /// <summary>
-    /// Collapses a leading run of blank-line trivia to zero or one line break. When the token starts the text, a byte
-    /// order mark that starts the run is kept at the start of what remains, because the parser reads it as white space
-    /// although it is the encoding signature of the text. It is joined with the indentation that follows it into one
-    /// white-space trivia, the shape the parser gives the same text, so the indentation phase sees one line-start white
-    /// space and the next run reads the same trivia
-    /// </summary>
-    /// <param name="token">The token to update</param>
-    /// <param name="endOfLine">The detected line ending, written for the line break that is kept</param>
-    /// <param name="keepSingleLineBreak">Whether one line break should be preserved</param>
-    /// <param name="startsText">Whether the token starts the text, the only place where a byte order mark is kept</param>
-    /// <returns>The updated token</returns>
-    internal static SyntaxToken CollapseLeadingBlankLines(SyntaxToken token, string endOfLine, bool keepSingleLineBreak, bool startsText = false)
-    {
-        var trivia = token.LeadingTrivia;
-        var indentationTrivia = new List<SyntaxTrivia>();
-        var runEnd = FindLeadingBlankLineRunEnd(trivia, indentationTrivia, out var endOfLineCount);
-
-        if (endOfLineCount == 0 || (keepSingleLineBreak && endOfLineCount == 1))
-        {
-            return token;
-        }
-
-        var newTrivia = new List<SyntaxTrivia>(trivia.Count - runEnd + indentationTrivia.Count + 2);
-        var keepByteOrderMark = startsText && ByteOrderMarkUtilities.StartsWithByteOrderMark(trivia[0]);
-
-        if (keepByteOrderMark && keepSingleLineBreak)
-        {
-            newTrivia.Add(ByteOrderMarkUtilities.CreateByteOrderMarkTrivia());
-        }
-
-        if (keepSingleLineBreak)
-        {
-            newTrivia.Add(SyntaxFactory.EndOfLine(endOfLine));
-        }
-
-        if (keepByteOrderMark && keepSingleLineBreak == false)
-        {
-            newTrivia.Add(ByteOrderMarkUtilities.CreateByteOrderMarkTrivia(indentationTrivia));
-        }
-        else
-        {
-            newTrivia.AddRange(indentationTrivia);
-        }
-
-        for (var triviaIndex = runEnd; triviaIndex < trivia.Count; triviaIndex++)
-        {
-            newTrivia.Add(trivia[triviaIndex]);
-        }
-
-        return token.WithLeadingTrivia(SyntaxFactory.TriviaList(newTrivia));
     }
 
     /// <summary>

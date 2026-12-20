@@ -351,26 +351,53 @@ internal sealed class BlankLineEditor
     }
 
     /// <summary>
-    /// Finds the separation points of the gap in front of a token (FMT-BLANK-026). The gap is read line by line from the code
-    /// in front of it to the code behind it, blank lines aside. The last line of the code in front, an <c>#endif</c>, and a
-    /// directive that is neither a conditional nor a region directive end what stands above them; an <c>#if</c>, a comment on
-    /// its own line, and the first line of the code behind, with the comments glued to its first token, start what stands
-    /// below them. A separation point lies between a line that ends and the line that starts directly below it. A directive
-    /// run directly above the code behind — the non-conditional, non-region directives there, region directives aside —
-    /// belongs to that code: its first line starts in place of the code's first line, and when nothing but the run stands
-    /// between the code in front and the code behind, the gap has no separation point and stays as written
+    /// Determines whether a line of a gap ends what stands above it (FMT-BLANK-026): the last line of the code in front, an
+    /// active <c>#endif</c>, or a directive that is neither a conditional nor a region directive
+    /// </summary>
+    /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
+    /// <param name="contentIndex">The index of the line's first content trivia; <c>-1</c> for the last line of the code in front</param>
+    /// <returns><see langword="true"/> if the line ends what stands above it</returns>
+    private static bool EndsWhatStandsAbove(SyntaxTriviaList leadingTrivia, int contentIndex)
+    {
+        if (contentIndex < 0)
+        {
+            return true;
+        }
+
+        var trivia = leadingTrivia[contentIndex];
+
+        return (trivia.IsKind(SyntaxKind.EndIfDirectiveTrivia) && SyntaxTriviaUtilities.IsInactiveDirective(trivia) == false)
+               || IsNonConditionalDirective(trivia);
+    }
+
+    /// <summary>
+    /// Determines whether a line of a gap above the code behind it starts what stands below it (FMT-BLANK-026): an active
+    /// <c>#if</c> or a comment on its own line. The first line of the code behind, or of the directive run in front of it,
+    /// starts as well; the caller decides that line
+    /// </summary>
+    /// <param name="trivia">The line's first content trivia</param>
+    /// <returns><see langword="true"/> if the line starts what stands below it</returns>
+    private static bool StartsWhatStandsBelow(SyntaxTrivia trivia)
+    {
+        return (trivia.IsKind(SyntaxKind.IfDirectiveTrivia) && SyntaxTriviaUtilities.IsInactiveDirective(trivia) == false)
+               || SyntaxTriviaUtilities.IsCommentTrivia(trivia);
+    }
+
+    /// <summary>
+    /// Reads the lines of the gap in front of a token, blank lines aside. The first line is the last line of the code in
+    /// front, whose content lies in front of the list (content index <c>-1</c>), and the last one is the first line of the
+    /// code behind, whose content is the token behind the list (content index <c>Count</c>); the comments on the token's line
+    /// are glued to it and belong to that line
     /// </summary>
     /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
     /// <param name="previousTokenEndsLine">Whether the trailing trivia of the last token of the code in front of the gap ends its line</param>
     /// <returns>
-    /// The separation points in source order, each with the leading-trivia index at which the line below it starts and the
-    /// number of blank lines the point holds; empty when the code behind continues the line of the code in front
+    /// The lines in source order, each with the leading-trivia index at which it starts, the index of its first content
+    /// trivia, and the number of blank lines directly above it; empty when the code behind continues the
+    /// line of the code in front, so no line break outside a comment separates them (SHARED-COMMENT-012)
     /// </returns>
-    private static List<(int LineStartIndex, int BlankLineCount)> FindSeparationPoints(SyntaxTriviaList leadingTrivia, bool previousTokenEndsLine)
+    private static List<(int LineStartIndex, int ContentIndex, int BlankLineCount)> ReadGapLines(SyntaxTriviaList leadingTrivia, bool previousTokenEndsLine)
     {
-        // Each line holds the index at which it starts, the index of its first content trivia, and the blank lines above it.
-        // The first line is the last line of the code in front, whose content lies in front of the list (index -1), and the
-        // last one is the first line of the code behind, whose content is the token behind the list (index Count)
         var lines = new List<(int LineStartIndex, int ContentIndex, int BlankLineCount)>
                     {
                         (-1, -1, 0)
@@ -383,24 +410,17 @@ internal sealed class BlankLineEditor
         {
             var trivia = leadingTrivia[triviaIndex];
 
-            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
             {
-                if (lineHasContent)
-                {
-                    lineHasContent = false;
-                }
-                else
-                {
-                    blankLineCount++;
-                }
-
-                lineStartIndex = triviaIndex + 1;
-
                 continue;
             }
 
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
             {
+                blankLineCount += lineHasContent ? 0 : 1;
+                lineHasContent = false;
+                lineStartIndex = triviaIndex + 1;
+
                 continue;
             }
 
@@ -418,126 +438,98 @@ internal sealed class BlankLineEditor
             }
         }
 
-        if (lineHasContent)
-        {
-            if (lines.Count == 1)
-            {
-                // No line break outside a comment separates the code behind from the code in front (SHARED-COMMENT-012)
-                return [];
-            }
-
-            // The comments on the token's line are glued to it and belong to the code's first line
-            var lastLine = lines[lines.Count - 1];
-
-            lines[lines.Count - 1] = (lastLine.LineStartIndex, leadingTrivia.Count, lastLine.BlankLineCount);
-        }
-        else
+        if (lineHasContent == false)
         {
             lines.Add((lineStartIndex, leadingTrivia.Count, blankLineCount));
+
+            return lines;
         }
 
+        if (lines.Count == 1)
+        {
+            return [];
+        }
+
+        var lastLine = lines[lines.Count - 1];
+
+        lines[lines.Count - 1] = (lastLine.LineStartIndex, leadingTrivia.Count, lastLine.BlankLineCount);
+
+        return lines;
+    }
+
+    /// <summary>
+    /// Finds the line that starts the code behind a gap (FMT-BLANK-026): the first line of the directive run directly above
+    /// that code — the directives that are neither conditional nor region directives, region directives aside — or the
+    /// code's own first line when no such run stands there
+    /// </summary>
+    /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
+    /// <param name="lines">The lines of the gap, see <see cref="ReadGapLines"/></param>
+    /// <returns>The index of the line that starts the code behind; <c>-1</c> when nothing but the run stands between the code in front and the code behind, so the gap stays as written</returns>
+    private static int FindCodeStartLineIndex(SyntaxTriviaList leadingTrivia, List<(int LineStartIndex, int ContentIndex, int BlankLineCount)> lines)
+    {
         var codeLineIndex = lines.Count - 1;
         var runStartIndex = codeLineIndex;
+        var lineIndex = codeLineIndex - 1;
 
-        for (var lineIndex = codeLineIndex - 1; lineIndex > 0; lineIndex--)
+        while (lineIndex > 0)
         {
             var trivia = leadingTrivia[lines[lineIndex].ContentIndex];
 
-            if (SyntaxTriviaUtilities.IsRegionDirective(trivia))
+            if (IsNonConditionalDirective(trivia))
             {
-                continue;
+                runStartIndex = lineIndex;
             }
-
-            if (IsNonConditionalDirective(trivia) == false)
+            else if (SyntaxTriviaUtilities.IsRegionDirective(trivia) == false)
             {
                 break;
             }
 
-            runStartIndex = lineIndex;
+            lineIndex--;
         }
 
-        if (runStartIndex < codeLineIndex)
-        {
-            var lineAboveRunIndex = runStartIndex - 1;
+        // The loop stops at the first line above the run that is not a region directive; it reaches the last line of the
+        // code in front when nothing else stands above the run
+        return runStartIndex < codeLineIndex && lineIndex == 0
+                   ? -1
+                   : runStartIndex;
+    }
 
-            while (lineAboveRunIndex > 0
-                   && SyntaxTriviaUtilities.IsRegionDirective(leadingTrivia[lines[lineAboveRunIndex].ContentIndex]))
-            {
-                lineAboveRunIndex--;
-            }
-
-            if (lineAboveRunIndex == 0)
-            {
-                // Nothing but the directive run stands between the code in front and the code behind
-                return [];
-            }
-        }
-
+    /// <summary>
+    /// Finds the separation points of the gap in front of a token (FMT-BLANK-026). The gap is read line by line from the code
+    /// in front of it to the code behind it, blank lines aside (<see cref="ReadGapLines"/>). A separation point lies between a
+    /// line that ends what stands above it (<see cref="EndsWhatStandsAbove"/>) and the line that starts what stands below it
+    /// directly below (<see cref="StartsWhatStandsBelow"/>, or the line <see cref="FindCodeStartLineIndex"/> finds). The lines
+    /// of a directive run directly above the code behind belong to that code, so no separation point lies between them or
+    /// behind them
+    /// </summary>
+    /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
+    /// <param name="previousTokenEndsLine">Whether the trailing trivia of the last token of the code in front of the gap ends its line</param>
+    /// <returns>
+    /// The separation points in source order, each with the leading-trivia index at which the line below it starts and the
+    /// number of blank lines the point holds; empty when the gap stays as written
+    /// </returns>
+    private static List<(int LineStartIndex, int BlankLineCount)> FindSeparationPoints(SyntaxTriviaList leadingTrivia, bool previousTokenEndsLine)
+    {
         var separationPoints = new List<(int LineStartIndex, int BlankLineCount)>();
+        var lines = ReadGapLines(leadingTrivia, previousTokenEndsLine);
 
-        for (var lineIndex = 1; lineIndex <= runStartIndex; lineIndex++)
+        if (lines.Count == 0)
         {
-            if (EndsWhatStandsAbove(lineIndex - 1) && StartsWhatStandsBelow(lineIndex))
+            return separationPoints;
+        }
+
+        var codeStartLineIndex = FindCodeStartLineIndex(leadingTrivia, lines);
+
+        for (var lineIndex = 1; lineIndex <= codeStartLineIndex; lineIndex++)
+        {
+            if (EndsWhatStandsAbove(leadingTrivia, lines[lineIndex - 1].ContentIndex)
+                && (lineIndex == codeStartLineIndex || StartsWhatStandsBelow(leadingTrivia[lines[lineIndex].ContentIndex])))
             {
                 separationPoints.Add((lines[lineIndex].LineStartIndex, lines[lineIndex].BlankLineCount));
             }
         }
 
         return separationPoints;
-
-        bool EndsWhatStandsAbove(int lineIndex)
-        {
-            if (lineIndex == 0)
-            {
-                return true;
-            }
-
-            var trivia = leadingTrivia[lines[lineIndex].ContentIndex];
-
-            return (trivia.IsKind(SyntaxKind.EndIfDirectiveTrivia) && SyntaxTriviaUtilities.IsInactiveDirective(trivia) == false)
-                   || IsNonConditionalDirective(trivia);
-        }
-
-        bool StartsWhatStandsBelow(int lineIndex)
-        {
-            if (lineIndex == runStartIndex)
-            {
-                return true;
-            }
-
-            var trivia = leadingTrivia[lines[lineIndex].ContentIndex];
-
-            return (trivia.IsKind(SyntaxKind.IfDirectiveTrivia) && SyntaxTriviaUtilities.IsInactiveDirective(trivia) == false)
-                   || SyntaxTriviaUtilities.IsCommentTrivia(trivia);
-        }
-    }
-
-    /// <summary>
-    /// Inserts one blank line at every specified separation point that holds none, directly in front of the line below it
-    /// </summary>
-    /// <param name="token">The token whose leading trivia holds the separation points</param>
-    /// <param name="separationPoints">The separation points, in source order</param>
-    /// <returns>The token with the blank lines inserted, or the original if every point holds one</returns>
-    private SyntaxToken InsertBlankLinesAtSeparationPoints(SyntaxToken token, List<(int LineStartIndex, int BlankLineCount)> separationPoints)
-    {
-        var trivia = token.LeadingTrivia;
-        var isChanged = false;
-
-        // From the last point to the first, so an insertion never shifts the index of a point still to be visited
-        for (var pointIndex = separationPoints.Count - 1; pointIndex >= 0; pointIndex--)
-        {
-            if (separationPoints[pointIndex].BlankLineCount > 0)
-            {
-                continue;
-            }
-
-            trivia = trivia.Insert(separationPoints[pointIndex].LineStartIndex, SyntaxFactory.EndOfLine(_context.EndOfLine));
-            isChanged = true;
-        }
-
-        return isChanged
-                   ? token.WithLeadingTrivia(trivia)
-                   : token;
     }
 
     /// <summary>
@@ -574,6 +566,34 @@ internal sealed class BlankLineEditor
         var insertIndex = SyntaxTriviaUtilities.FindIndexAfterLeadingDirectives(firstToken.LeadingTrivia);
 
         return InsertBlankLineBeforeToken(node, firstToken, insertIndex);
+    }
+
+    /// <summary>
+    /// Inserts one blank line at every specified separation point that holds none, directly in front of the line below it
+    /// </summary>
+    /// <param name="token">The token whose leading trivia holds the separation points</param>
+    /// <param name="separationPoints">The separation points, in source order</param>
+    /// <returns>The token with the blank lines inserted, or the original if every point holds one</returns>
+    private SyntaxToken InsertBlankLinesAtSeparationPoints(SyntaxToken token, List<(int LineStartIndex, int BlankLineCount)> separationPoints)
+    {
+        var trivia = token.LeadingTrivia;
+        var isChanged = false;
+
+        // From the last point to the first, so an insertion never shifts the index of a point still to be visited
+        for (var pointIndex = separationPoints.Count - 1; pointIndex >= 0; pointIndex--)
+        {
+            if (separationPoints[pointIndex].BlankLineCount > 0)
+            {
+                continue;
+            }
+
+            trivia = trivia.Insert(separationPoints[pointIndex].LineStartIndex, SyntaxFactory.EndOfLine(_context.EndOfLine));
+            isChanged = true;
+        }
+
+        return isChanged
+                   ? token.WithLeadingTrivia(trivia)
+                   : token;
     }
 
     /// <summary>

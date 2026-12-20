@@ -209,7 +209,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
 
     #endregion // Methods
 
-    #region CSharpSyntaxRewriter
+    #region CSharpSyntaxVisitor
 
     /// <inheritdoc />
     public override SyntaxNode VisitCompilationUnit(CompilationUnitSyntax node)
@@ -325,5 +325,5 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
         return SeparateTypeMembers((ExtensionBlockDeclarationSyntax)base.VisitExtensionBlockDeclaration(node));
     }
 
-    #endregion // CSharpSyntaxRewriter
+    #endregion // CSharpSyntaxVisitor
 }
