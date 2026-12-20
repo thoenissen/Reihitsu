@@ -72,8 +72,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
 
     /// <summary>
     /// Gets the parts of the declaration (RH5110-003): the code in front of its first constraint clause, and the code behind
-    /// its last one — a body, an expression body, or the declaration's semicolon, a semicolon behind its closing brace
-    /// included. The construct's own tokens are only the tokens of its constraint clauses
+    /// its last one — a body, the expression of an expression body, or the declaration's semicolon, a semicolon behind its
+    /// closing brace included. The construct's own tokens are the tokens of its constraint clauses and the <c>=&gt;</c> of
+    /// an expression body, so the formatter lays out the arrow and the gaps on both sides of it (FMT-BREAK-026)
     /// </summary>
     /// <param name="declaration">The construct</param>
     /// <returns>The spans of the parts</returns>
@@ -86,8 +87,16 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
             return [];
         }
 
+        var expressionBody = declaration switch
+                             {
+                                 MethodDeclarationSyntax method => method.ExpressionBody,
+                                 LocalFunctionStatementSyntax localFunction => localFunction.ExpressionBody,
+                                 _ => null
+                             };
+        var lastOwnToken = expressionBody?.ArrowToken ?? clauses[clauses.Count - 1].GetLastToken();
+
         return ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, default, clauses[0].WhereKeyword)
-                                             .Concat(ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, clauses[clauses.Count - 1].GetLastToken(), default));
+                                             .Concat(ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, lastOwnToken, default));
     }
 
     /// <summary>

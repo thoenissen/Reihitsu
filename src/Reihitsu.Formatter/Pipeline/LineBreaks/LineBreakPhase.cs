@@ -48,7 +48,7 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new ContinuationJoinRewriter(context, cancellationToken),
                    new ListElementInteriorJoinRewriter(context, cancellationToken),
                    new LineBreakListRewriter(context, cancellationToken),
-                   new PropertyLayoutLineBreakRewriter(accessorListLayout, cancellationToken),
+                   new PropertyLayoutLineBreakRewriter(accessorListLayout, context.EndOfLine, cancellationToken),
                    new GenericConstraintLineBreakRewriter(context, cancellationToken),
                    new DeclarationBraceLineBreakRewriter(context, bracePlacer, accessorListLayout, cancellationToken),
                    new MemberLineStartRewriter(gapNormalizer, context.EndOfLine, cancellationToken),
