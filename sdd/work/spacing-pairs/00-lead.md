@@ -60,4 +60,5 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Maintainer answers: source records on branch `coordinator` (`sdd/work/coordinator/state.md` 2026-12-11 "6A spacing rows a–g", `inventory/survey-1.9.0.md` question 6).
 - Process: main's squad changes merged — prompts carry `SQUAD_ROLE=<role> REIHITSU_TIMING_LOG=/home/user/Reihitsu/sdd/work/spacing-pairs/timing.log`; follow-up filter; ask every output question no example decides.
 - Spec author amendment done (03-spec-author.md, 0358a99): 038 widened; Q3 now 13 rows. Internal choices accepted (keep 038 title; pointer row in prose only; RH6021 named as left out).
-- Batch 1 answered. Change doc accepted by the lead. Next: fresh spec author (04) records 1A/2A/3A in change doc Decisions + spec, sets Status: Accepted; then the test implementer (05).
+- Spec author 04 (6aa120e): answers carried in, change doc Accepted; 035 and 039 retitled, `__arglist` under 034 (parsed as invocation) — internal choices accepted.
+- Next: test implementer (05).
