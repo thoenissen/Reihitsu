@@ -25,12 +25,15 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Test implementer | Write a test for the warning? | No new test | A nested `dotnet test` run would repeat the validator's default run; a test of the mechanism would not show the effect (01-test-implementer.md) | Tooling only; no visible surface | b9e9bc1 |
+| 2 | Implementer | The issue proposes a newer `Microsoft.NET.Test.Sdk`; keep that goal? | Dropped; the fix sets `VSTEST_ARTIFACTS_BASE_DIRECTORY` in `scripts/test.sh` | 18.13.0 still prints the warning; the SDK's `dotnet test` prints it when `/run/user/<uid>` is missing (02-implementer.md). The issue is `agent-filed` and offered the script variable as an alternative | Tooling only | 631b10b |
+| 3 | Implementer | Run the cleaner? | Skipped | Tooling lane: the diff changes no C# and no build file (Bash and Markdown only) | Tooling only | — |
 
 ## Follow-up candidates
 
-None.
+- The SonarCloud workflow calls `dotnet test` directly, so its log may still print the warning where the runner lacks `/run/user/<uid>` (02-implementer.md). Tooling/CI follow-up, not filtered: `issue`.
 
 ## State
 
-- Last step: claim, intake check.
-- Next: test implementer.
+- Last step: implementer (631b10b); `LANE CHECK: confirmed — claimed tooling, diff needs tooling`.
+- Next: spec checker, then auditor, validator.
