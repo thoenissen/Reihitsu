@@ -236,12 +236,17 @@ internal static class Proof
     /// <summary>
     /// Paths that hold no compiled source and no build configuration
     /// </summary>
-    private static readonly string[] _nonCompiledPrefixes = [".claude/", ".github/ISSUE_TEMPLATE/", "documentation/", "plans/"];
+    private static readonly string[] _nonCompiledPrefixes = [".github/ISSUE_TEMPLATE/", "documentation/"];
 
     /// <summary>
-    /// Paths whose contents other than Markdown are executable behavior even though nothing there compiles
+    /// Paths whose contents other than Markdown are behavior even though nothing there compiles: they execute, or configure what executes
     /// </summary>
     private static readonly string[] _behavioralPrefixes = ["scripts/", ".github/workflows/"];
+
+    /// <summary>
+    /// Paths whose contents are behavior whatever their extension, Markdown included: they configure the agent sessions, and an agent or command definition carries its tools and model in Markdown frontmatter
+    /// </summary>
+    private static readonly string[] _agentConfigurationPrefixes = [".claude/"];
 
     /// <summary>
     /// Untracked files that were left out of the comparison
@@ -614,7 +619,12 @@ internal static class Proof
     {
         var normalized = path.Replace('\\', '/');
 
-        // Markdown is text wherever it lives, also under a behavioral prefix: nothing in it executes
+        if (_agentConfigurationPrefixes.Any(prefix => normalized.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+        {
+            return false;
+        }
+
+        // Outside the agent configuration, Markdown is text, also under a behavioral prefix: nothing in it executes
         if (normalized.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
         {
             return true;
