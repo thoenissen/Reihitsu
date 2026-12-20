@@ -67,4 +67,5 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Spec author 04 (6aa120e): answers carried in, change doc Accepted; 035 and 039 retitled, `__arglist` under 034 (parsed as invocation) — internal choices accepted.
 - Test implementer 05 (2a36e4e): tests written; 76 formatter cases + RH3202 case fail on spacing only; architecture 311/311.
 - Implementer 06 (a478484 code, 01a5c9d handover): test disputed — decisions 5–7.
-- Next: fresh spec author (07) amends 040 for decision 7; fresh test implementer (08) fixes the two tests (5, 6) and adds a `[.. ..5]` test; implementer (09) continued/fresh for 040.
+- Spec author 07 (551cd02): 040 amended; `[....5]` was a non-compiling output (CS8635), a safety rail repaired in scope by decision 7.
+- Next (was): fresh spec author (07) amends 040 for decision 7; fresh test implementer (08) fixes the two tests (5, 6) and adds a `[.. ..5]` test; implementer (09) continued/fresh for 040.
