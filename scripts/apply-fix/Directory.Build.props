@@ -8,4 +8,15 @@
       CodeStyle.props under scripts/.
    -->
    <Import Project="$(MSBuildThisFileDirectory)../CodeStyle.props" />
+
+   <!--
+      Gives every thread the runtime starts a fixed stack of 64 MB. Without it a thread pool thread gets the process's
+      stack limit (ulimit -s), so a deeply nested fixture parsed in one environment overflowed the stack in another, or
+      ended as parse-error under one line ending and parsed under the other, because Roslyn reports a parse that runs
+      short of stack as an error. The shim runs the command on a thread pool thread, so the main thread's stack, which
+      this option does not reach, decides nothing.
+   -->
+   <ItemGroup>
+      <RuntimeHostConfigurationOption Include="System.Threading.DefaultStackSize" Value="67108864" />
+   </ItemGroup>
 </Project>
