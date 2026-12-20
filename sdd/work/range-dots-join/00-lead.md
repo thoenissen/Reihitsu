@@ -37,4 +37,6 @@ None yet.
 - Implementer: tests pass (04-implementer.md, 5e1d984).
 - Wording correction (row 7): spec ad45dc7, tests 203cb7d.
 - Cleaner: clean (05-cleaner.md, ceb2bd4); Release build 0 warnings.
-- Next: spec checker.
+- Spec checker: consistent (06-spec-checker.md, 9d0ad69).
+- Before auditor: no open output questions; full audit (production change).
+- Next: auditor.
