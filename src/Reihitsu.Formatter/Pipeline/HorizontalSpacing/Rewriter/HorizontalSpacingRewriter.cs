@@ -38,6 +38,53 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
+    /// Builds the trailing trivia of a label's colon in front of the statement on its line (FMT-SPACE-042): one space in
+    /// front of each comment the colon carries and one space behind the last of them, inserted where the author wrote none,
+    /// so the gap reads <c>: /* c */ </c> whatever whitespace stood there
+    /// </summary>
+    /// <param name="trailingTrivia">The colon's trailing trivia, which holds no line break</param>
+    /// <returns>The trailing trivia with every run of whitespace made exactly one space</returns>
+    private static SyntaxTriviaList BuildTrailingTriviaBehindLabelColon(SyntaxTriviaList trailingTrivia)
+    {
+        var newTrailingTrivia = SyntaxFactory.TriviaList();
+
+        foreach (var trivia in trailingTrivia)
+        {
+            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
+            {
+                newTrailingTrivia = newTrailingTrivia.Add(SyntaxFactory.Space)
+                                                     .Add(trivia);
+            }
+        }
+
+        return newTrailingTrivia.Add(SyntaxFactory.Space);
+    }
+
+    /// <summary>
+    /// Builds the leading trivia of the first token of a statement behind a label's colon on the same line (FMT-SPACE-042):
+    /// one space behind each comment the token carries, such as a <c>/** */</c> comment, inserted where the author wrote
+    /// none. The space in front of the first such comment is the one the colon's trailing trivia ends with
+    /// (<see cref="BuildTrailingTriviaBehindLabelColon"/>)
+    /// </summary>
+    /// <param name="leadingTrivia">The token's leading trivia, which holds no line break</param>
+    /// <returns>The leading trivia with every run of whitespace made exactly one space</returns>
+    private static SyntaxTriviaList BuildLeadingTriviaBehindLabelColon(SyntaxTriviaList leadingTrivia)
+    {
+        var newLeadingTrivia = SyntaxFactory.TriviaList();
+
+        foreach (var trivia in leadingTrivia)
+        {
+            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
+            {
+                newLeadingTrivia = newLeadingTrivia.Add(trivia)
+                                                   .Add(SyntaxFactory.Space);
+            }
+        }
+
+        return newLeadingTrivia;
+    }
+
+    /// <summary>
     /// Applies the spacing decision for the gap in front of a token to the whitespace the token carries between the last
     /// comment in its own leading trivia and the token itself: removed when no space is allowed in front of the token, and
     /// set to the decided number of spaces otherwise
@@ -49,8 +96,9 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
     /// comment belongs to the previous token's trailing trivia, the part after it to this token's leading trivia.
     /// The whitespace in front of the comment is kept as written (FMT-SPACE-014), so the rule's decision is applied
     /// to the part behind the comment: <c>[Obsolete /** why */ ]</c> loses the space RH6014 reports, and
-    /// <c>case (1, 2) /** why */when b:</c> gets the space in front of <c>when</c>. A gap without a decision keeps its
-    /// whitespace. A gap that holds a line break — also the one that ends a <c>///</c> comment — is indentation and stays
+    /// <c>case (1, 2) /** why */when b:</c> gets the space in front of <c>when</c>. Behind a label's colon, every comment
+    /// the token carries gets one space behind it (FMT-SPACE-042, <see cref="BuildLeadingTriviaBehindLabelColon"/>). A gap
+    /// without a decision keeps its whitespace. A gap that holds a line break — also the one that ends a <c>///</c> comment — is indentation and stays
     /// as it is (FMT-SPACE-001)
     /// </remarks>
     private static SyntaxToken NormalizeGapBehindLeadingComment(SyntaxToken token)
@@ -71,6 +119,11 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
             || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token))
         {
             return token;
+        }
+
+        if (LabelColonSpacingUtilities.IsGapBehindLabelColon(previousToken, token))
+        {
+            return token.WithLeadingTrivia(BuildLeadingTriviaBehindLabelColon(leadingTrivia));
         }
 
         var desiredSpaces = SpacingPolicy.GetDesiredSpacesAfter(previousToken, token);
@@ -131,6 +184,13 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
         if (SyntaxTriviaUtilities.AreSeparatedByEndOfLine(originalToken, nextToken))
         {
             return token;
+        }
+
+        // Behind a label's colon, every run of whitespace in the gap is one space, also in front of and between the
+        // comments in it (FMT-SPACE-042), so the comment exemption below does not apply to that gap
+        if (LabelColonSpacingUtilities.IsGapBehindLabelColon(originalToken, nextToken))
+        {
+            return token.WithTrailingTrivia(BuildTrailingTriviaBehindLabelColon(token.TrailingTrivia));
         }
 
         // Spacing is decided from the token pair alone, so a comment the next token carries in its leading trivia is
