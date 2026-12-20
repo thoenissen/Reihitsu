@@ -35,5 +35,5 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 
 ## State
 
-- Last step finished: test implementer (01, tests 3ec985b, handover 72b662e).
-- Next: implementer.
+- Last step finished: cleaner (03, 6aa2176).
+- Next: spec checker.
