@@ -41,6 +41,7 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 | 5 | Skeptic | Code-fix results the change docs list (RH3202 for #1550, RH5417/RH5403 for #1559) | Follow the answered patterns | The fixes format through the formatter; the answers' reasons (as for a parameter; one space behind a label's colon) give exactly one output | Decided by the answered patterns; listed in the PR | — |
 | 6 | Skeptic | One shared label-colon predicate for FMT-SPACE-042 and RH6003-005, or two copies | One shared predicate (implementer places it) | Two copies of one decision can drift (FC-015, `findings.md`) | Internal | — |
 | 7 | Skeptic | #1550 goals: join part and `LineBreakPhase` surface already met on `main`; `scoped(int, int)` note | Join goal recorded as already met (PR states it); `scoped` note dropped (does not compile) | agent-filed goals, evidence in `03-skeptic.md` | Nothing visible changes | — |
+| 8 | Spec author 04 | Two comments in the label-colon gap (`default:  /* c */  /* d */;`) | `default: /* c */ /* d */ ;` — answered pattern of the confirmed comment rule | The rule "one space on each side of a comment" applied to each comment gives exactly one output | Follows the maintainer's confirmed rule; listed in the PR as input/output | — |
 
 ## Follow-up candidates
 
@@ -57,4 +58,5 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Open for the batch before the test implementer: comment in the label-colon gap (`G:/* c */M(x);`, `default:/* c */;`) — not covered by an answer's reason (space before or after the comment), ask.
 - Skeptic 03: proceed on both. Batch 2 asked: comment in the label-colon gap (A space after the comment, recommended / B space before). Answer (summarized): a space on both sides of the comment — a new rule, asked back for confirmation with concrete inputs. Confirmed rule: exactly one space on each side of a comment that stands between a label's colon and the statement on the same line: `case 1:/* c */; break;` → `case 1: /* c */ ; break;`; `G:/* c */M(x);` → `G: /* c */ M(x);`; `F: /* c */M(x);` → `F: /* c */ M(x);`; `E:  /* c */  M(x);` → `E: /* c */ M(x);`; `D: /* c */ M(x);` unchanged; `H: // c⏎M(x);` unchanged (statement on its own line, gap before `//` kept).
 - Extra stale tests for the test implementer: `03-skeptic.md` (#1550).
-- Next step: spec author status follow-up (accept both change docs, record batch-2 answer), then test implementer
+- Spec author 04: comment rule in FMT-SPACE-042, both change docs Accepted.
+- Next step: test implementer status follow-up (accept both change docs, record batch-2 answer), then test implementer
