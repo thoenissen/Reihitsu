@@ -7,8 +7,8 @@
 
 ## Issue summary
 
-1. `SwitchCaseBraceRewriter.RemoveBraces` and its guard `BraceTokensCarryCommentsOrDirectives` are claimed unreachable through the formatting pipeline (FMT-SWITCH-008); only three isolated unit tests reach them. Maintainer decision recorded on thoenissen/Reihitsu#919 (Q2): brace removal is not intended behavior; remove the path, the guard, the class-summary sentence about removing braces, and the three tests; brace removal stays a non-goal of `sdd/specs/formatter/switch-case-braces.md`.
-2. `SwitchExpressionContributor`'s summary says switch-expression braces align to the `switch` keyword; the code, FMT-INDENT-027, and tests align them to the first token of the governing expression. Maintainer decision recorded on thoenissen/Reihitsu#921 (Q4): the code is right; correct the summary and rename the regression test `SwitchExpressionArmsRemainAlignedWithSwitchKeyword` to name the actual anchor.
+1. `SwitchCaseBraceRewriter.RemoveBraces` and its guard `BraceTokensCarryCommentsOrDirectives` are claimed unreachable through the formatting pipeline (FMT-SWITCH-008); only three isolated unit tests reach them. Proposal cited by the issue from thoenissen/Reihitsu#919 (Q2; that comment carries the agent footer, so it is agent text, not a maintainer answer): brace removal is not intended behavior; remove the path, the guard, the class-summary sentence about removing braces, and the three tests; brace removal stays a non-goal of `sdd/specs/formatter/switch-case-braces.md`.
+2. `SwitchExpressionContributor`'s summary says switch-expression braces align to the `switch` keyword; the code, FMT-INDENT-027, and tests align them to the first token of the governing expression. Proposal cited by the issue from thoenissen/Reihitsu#921 (Q4; agent text likewise): the code is right; correct the summary and rename the regression test `SwitchExpressionArmsRemainAlignedWithSwitchKeyword` to name the actual anchor.
 - Done when: formatter output unchanged for every existing test input; FMT-SWITCH-008 and FMT-INDENT-027 unchanged.
 
 ## Intake check
@@ -25,6 +25,10 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Adopt the issue's two goals although the cited decisions are agent text? | Yes, both parts | Skeptic confirmed part 1 unreachable through every caller (probe: only the three isolated unit tests reach it) and part 2's code matches FMT-INDENT-027 | The path is unreachable through the pipeline; part 2 is comment and test-name text | — |
+| 2 | Skeptic | Who rewords the non-goal sentence in `sdd/specs/formatter/switch-case-braces.md` and drops `BraceTokensCarryCommentsOrDirectives` from `sdd/formatter-architecture.md`? | Run the spec author for this clarification (bug-fix lane allows it) | Spec and docs are the spec author's paths | Spec/doc text only; the non-goal stays | — |
+| 3 | Skeptic | Characterization tests for shapes with no coverage (comment after `{`, empty block, pre-C# 11 interpolation)? | No new tests | The run changes no reachable output; `ExistingBlockIsKeptAndBracesTheOtherSections` covers FMT-SWITCH-008 through the pipeline; coverage-first | No output changes | — |
+| 4 | Skeptic | Remove the extra stale comments (phase summary first line, rewriter class summary, `BuildSections` summary) and the helper `BraceTriviaCarriesCommentOrDirective` only the guard uses? | Yes, in scope | Same dead path; leaving them would be stale | Comments and dead code | — |
 
 ## Follow-up candidates
 
@@ -36,4 +40,5 @@
 
 ## Open worklist / next step
 
-- Next: skeptic.
+- Skeptic done (01-skeptic.md, verdict proceed; no output questions, no follow-ups).
+- Next: spec author (clarification) and test implementer, then implementer.
