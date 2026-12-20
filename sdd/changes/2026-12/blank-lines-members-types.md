@@ -29,7 +29,7 @@ No analyzer rule reports these gaps. The formatter does more than the analyzers 
 
 ## Visible output changes
 
-The formatter's output changes, and with it the output of the CLI and the Playground; their options, messages, and exit codes do not change. Code-fix results change where a fix formats a whole node that holds two members or such a switch section (last item). The rule pages do not change.
+The formatter's output changes, and with it the output of the CLI and the Playground; their options, messages, and exit codes do not change. Code-fix results change where a fix lays out a whole node as the formatter lays it out and that node holds a switch section behind a section that ends with a closing brace (last item). The rule pages do not change.
 
 ### The decided example
 
@@ -607,36 +607,35 @@ Sections that end in `return` or `throw` without braces get no blank line, as be
 
 ### Code fixes that format a whole node
 
-A code fix that formats a whole node through the formatter writes the new blank lines inside that node: the RH5110 fix on a type or a method, the RH3208 fix on a local function, the RH5205 and RH3004 fixes on a lambda, and the fixes that turn an expression body into a block on a member whose expression holds a lambda with such a switch statement. No fix writes a blank line in front of or behind the node it formats (FMT-PIPE-010). The fixes that format around parts keep the blank lines between two parts as written (FMT-PIPE-035), so the RH5404 fix still inserts no blank line between two members.
+A code fix whose result is the formatter's layout of a whole node writes the new blank lines inside that node. These fixes lay out the whole node they write, so a switch statement in a lambda inside it gets the blank line of FMT-BLANK-025: the RH5205 fix on a lambda, the RH3208 fix on a local function, the RH3202 and RH3203 fixes that turn an expression body into a block, and the RH3004 fix where the lambda it writes has an expression body. The RH3004 fix keeps the statements of an anonymous method's block as written, so its result for a block body does not change. No fix writes a blank line in front of or behind the node it formats (FMT-PIPE-010). The fixes that format around parts keep the blank lines between two parts as written (FMT-PIPE-035), and the line break SHARED-FIX-007 (*Shared line*) writes between two members that shared a line comes without a blank line (SHARED-FIX-007, *Blank lines*), so the RH5404 fix still inserts no blank line between two members. The RH5110 fix lays out only the constraint clauses and keeps the body as written (RH5110-003), so its result does not change.
 
-RH5110 · Generic type constraints should be on their own line:
+RH5205 · Statement lambda opening braces should be aligned:
 
 ```csharp
-class A<T> where T : class
+using System;
+
+class C
 {
-    int _x;
     void M()
     {
-    }
-}
-
-class B
-{
-    void M<T>(int x) where T : class
-    {
-        switch (x)
-        {
-            case 1:
+        Action<int> a = x =>
+            {
+                switch (x)
                 {
-                    M<T>(2);
+                    case 1:
+                        {
+                            x++;
 
-                    break;
+                            break;
+                        }
+                    default:
+                        {
+                            x--;
+
+                            break;
+                        }
                 }
-            default:
-                {
-                    break;
-                }
-        }
+            };
     }
 }
 ```
@@ -644,33 +643,30 @@ class B
 Before:
 
 ```csharp
-class A<T>
-    where T : class
+using System;
+
+class C
 {
-    int _x;
     void M()
     {
-    }
-}
+        Action<int> a = x =>
+                        {
+                            switch (x)
+                            {
+                                case 1:
+                                    {
+                                        x++;
 
-class B
-{
-    void M<T>(int x)
-        where T : class
-    {
-        switch (x)
-        {
-            case 1:
-                {
-                    M<T>(2);
+                                        break;
+                                    }
+                                default:
+                                    {
+                                        x--;
 
-                    break;
-                }
-            default:
-                {
-                    break;
-                }
-        }
+                                        break;
+                                    }
+                            }
+                        };
     }
 }
 ```
@@ -678,35 +674,31 @@ class B
 After:
 
 ```csharp
-class A<T>
-    where T : class
-{
-    int _x;
+using System;
 
+class C
+{
     void M()
     {
-    }
-}
+        Action<int> a = x =>
+                        {
+                            switch (x)
+                            {
+                                case 1:
+                                    {
+                                        x++;
 
-class B
-{
-    void M<T>(int x)
-        where T : class
-    {
-        switch (x)
-        {
-            case 1:
-                {
-                    M<T>(2);
+                                        break;
+                                    }
 
-                    break;
-                }
+                                default:
+                                    {
+                                        x--;
 
-            default:
-                {
-                    break;
-                }
-        }
+                                        break;
+                                    }
+                            }
+                        };
     }
 }
 ```

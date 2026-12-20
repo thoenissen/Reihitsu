@@ -526,7 +526,9 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
+
 class R : Attribute;
 
 [typevar: A]
@@ -852,6 +854,7 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
 
 class C
@@ -924,6 +927,7 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
 
 class C
@@ -1030,7 +1034,9 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
+
 class F : Attribute;
 
 class C
