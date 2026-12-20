@@ -30,7 +30,7 @@
 
 ## Follow-up candidates
 
-- `scripts/compile-fixture.sh` (`CompileFixtureCommand`) crashes with `Stack overflow` on the #2315 fixture (N = 6400) at `ulimit -s 1024` — from 01-test-implementer.md — `issue` (tooling follow-ups are not filtered)
+- `scripts/compile-fixture.sh` (`CompileFixtureCommand`) crashes with `Stack overflow` on the #2315 fixture (N = 6400) at `ulimit -s 1024` — from 01-test-implementer.md — `issue` (tooling follow-ups are not filtered) → filed as thoenissen/Reihitsu#2372
 
 ## Worklist / next step
 
