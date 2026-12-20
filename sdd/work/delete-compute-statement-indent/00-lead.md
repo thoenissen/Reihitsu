@@ -32,4 +32,5 @@ None yet.
 - Audited SHA: —
 - Skeptic: proceed narrower (01-skeptic.md, 5359257).
 - Test implementer: tests written (02-test-implementer.md, 70cf594).
-- Next step: implementer.
+- Implementer: tests pass (03-implementer.md, 73df583).
+- Next step: cleaner.
