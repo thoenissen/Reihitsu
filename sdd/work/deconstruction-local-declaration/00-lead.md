@@ -58,4 +58,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Implementer `06-implementer.md`: tests pass (a096b38), one test call-site to adapt.
 - Test implementer `07-test-implementer.md`: call site adapted (0243bae).
 - Cleaner `08-cleaner.md`: clean (5ac6dd5).
-- Next: status-only spec author (Accepted); then spec checker.
+- Spec author `09-spec-author.md`: change doc Accepted (98077ee).
+- Next: spec checker.
