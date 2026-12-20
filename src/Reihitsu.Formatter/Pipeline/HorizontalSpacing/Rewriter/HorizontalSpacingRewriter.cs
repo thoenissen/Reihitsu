@@ -48,13 +48,10 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
     {
         var newTrailingTrivia = SyntaxFactory.TriviaList();
 
-        foreach (var trivia in trailingTrivia)
+        foreach (var trivia in trailingTrivia.Where(static obj => obj.IsKind(SyntaxKind.WhitespaceTrivia) == false))
         {
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
-            {
-                newTrailingTrivia = newTrailingTrivia.Add(SyntaxFactory.Space)
-                                                     .Add(trivia);
-            }
+            newTrailingTrivia = newTrailingTrivia.Add(SyntaxFactory.Space)
+                                                 .Add(trivia);
         }
 
         return newTrailingTrivia.Add(SyntaxFactory.Space);
@@ -72,13 +69,10 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
     {
         var newLeadingTrivia = SyntaxFactory.TriviaList();
 
-        foreach (var trivia in leadingTrivia)
+        foreach (var trivia in leadingTrivia.Where(static obj => obj.IsKind(SyntaxKind.WhitespaceTrivia) == false))
         {
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
-            {
-                newLeadingTrivia = newLeadingTrivia.Add(trivia)
-                                                   .Add(SyntaxFactory.Space);
-            }
+            newLeadingTrivia = newLeadingTrivia.Add(trivia)
+                                               .Add(SyntaxFactory.Space);
         }
 
         return newLeadingTrivia;
