@@ -28,5 +28,5 @@
 
 ## State
 
-- Last step: spec author done (11b85ca, lane check confirmed docs).
-- Next: spec author follow-up carrying out the answers; then spec checker, validator.
+- Last step: validator pass at a555349 (handover 6bfcbcd); lane check confirmed docs. Validated SHA: 6bfcbcd.
+- Next: issue manager (1 candidate), note, delete sdd/work, trigger commit, PR.
