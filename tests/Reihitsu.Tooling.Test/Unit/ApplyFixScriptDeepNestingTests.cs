@@ -11,8 +11,8 @@ namespace Reihitsu.Tooling.Test.Unit;
 /// Tests for <c>scripts/apply-fix.sh</c> on a fixture nested so deeply that parsing it needs more stack than a small thread
 /// stack provides: the runner gives every arm a classification and an exit code of its own, and the same classification
 /// under every stack size the process is started with, instead of crashing or answering differently from one run to the next.
-/// The process's stack size is set with <c>ulimit -s</c>, which decides the stack of the main thread and of the threads the
-/// runtime starts
+/// The process's stack limit is set with <c>ulimit -s</c>; the main thread keeps it, while the runtime's threads, which would
+/// otherwise get it too, run with the fixed stack size the script's project settings give them
 /// </summary>
 [TestClass]
 [DoNotParallelize]
