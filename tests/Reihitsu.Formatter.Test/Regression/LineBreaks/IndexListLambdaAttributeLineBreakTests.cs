@@ -5,10 +5,10 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
-/// Full-pipeline tests for a list that holds an index and whose element holds a lambda with an attribute list the line-break
-/// phase puts on its own line (FMT-BREAK-014): the line break behind the attribute list and the splits it causes in a nested
-/// list do not count, so the index list is joined whichever other line break inside the element a join removes, for each of
-/// the three parents of an index list; a line break the author wrote and a comment or a directive keep the list wrapped
+/// Full-pipeline tests for a list that holds an index and whose element holds a lambda with an attribute list of its own: the
+/// list stays on the lambda's line (FMT-BREAK-027), so the lambda is an element on one line and the index list is joined
+/// whichever other line break inside the element a join removes, for each of the three parents of an index list (FMT-BREAK-014);
+/// a line break the author wrote between the arguments of a nested list and a comment or a directive keep the list wrapped
 /// </summary>
 [TestClass]
 public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
@@ -106,14 +106,15 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-014 in which a lambda whose attribute list the phase puts on its own line leaves a list
-    /// that holds an index joined, for each of the three parents and whichever other line break inside the element a join
-    /// removes, also when the lambda splits a nested argument list; a line break the author wrote between the arguments of the
-    /// nested list keeps the index list wrapped, and an argument list around the lambda gets one argument per line
+    /// Verifies that an attributed lambda, whose list stays on its line, leaves a list that holds an index joined, for each of
+    /// the three parents and whichever other line break inside the element a join removes, also inside a nested argument list,
+    /// which stays on one line; a line break the author wrote between the arguments of the nested list keeps the index list
+    /// wrapped, and an argument list around the lambda stays on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
-    public void SpecExampleLambdaAttributeLineBreakLeavesTheIndexListJoined()
+    [Requirement("FMT-BREAK-027")]
+    public void AttributedLambdaLeavesTheIndexListJoinedForEveryParent()
     {
         // Arrange
         const string input = """
@@ -188,27 +189,18 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
 
                                     void M(C m)
                                     {
-                                        _ = m[[A]
-                                              (int x) => N(x), 1];
-                                        _ = m[[A]
-                                              (int x) => x.GetHashCode(), 1];
-                                        _ = m?[[A]
-                                               (int x) => N(x), 1];
-                                        _ = m[N([A]
-                                                (int x) => x,
-                                                1), 2];
+                                        _ = m[[A] (int x) => N(x), 1];
+                                        _ = m[[A] (int x) => x.GetHashCode(), 1];
+                                        _ = m?[[A] (int x) => N(x), 1];
+                                        _ = m[N([A] (int x) => x, 1), 2];
                                         _ = new C
                                             {
-                                                [[A]
-                                                 (int x) => N(x), 1] = 2
+                                                [[A] (int x) => N(x), 1] = 2
                                             };
-                                        _ = m[N([A]
-                                                (int x) => x,
+                                        _ = m[N([A] (int x) => x,
                                                 1),
                                               2];
-                                        P([A]
-                                          (int x) => x,
-                                          1);
+                                        P([A] (int x) => x, 1);
                                     }
 
                                     int N(int x)
@@ -232,11 +224,12 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the join of a lambda parameter's attribute list onto its parameter, inside a lambda whose own attribute list
-    /// the phase puts on its own line, leaves the index list joined
+    /// Verifies that the join of a lambda parameter's attribute list onto its parameter, inside a lambda with an attribute list
+    /// of its own, leaves the index list joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void ParameterAttributeJoinInsideAnAttributedLambdaLeavesTheIndexListJoined()
     {
         // Arrange
@@ -249,8 +242,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[[A]
-                                                (int x, [A] int y) => x, 1];
+                                          _ = m[[A] (int x, [A] int y) => x, 1];
                                   """
                                 + Suffix;
 
@@ -264,6 +256,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void ChainJoinInsideAnAttributedLambdaLeavesConditionalAndImplicitIndexListsJoined()
     {
         // Arrange
@@ -279,12 +272,10 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m?[[A]
-                                                 (int x) => x.GetHashCode(), 1];
+                                          _ = m?[[A] (int x) => x.GetHashCode(), 1];
                                           _ = new C
                                               {
-                                                  [[A]
-                                                   (int x) => x.GetHashCode(), 1] = 2
+                                                  [[A] (int x) => x.GetHashCode(), 1] = 2
                                               };
                                   """
                                 + Suffix;
@@ -294,12 +285,13 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an attributed lambda that splits a nested argument list, whose opening parenthesis the phase joins, leaves the
-    /// list of a conditional element access and of an implicit element access joined
+    /// Verifies that an attributed lambda in a nested argument list, whose opening parenthesis the phase joins, leaves the nested
+    /// list on one line and the list of a conditional element access and of an implicit element access joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
-    public void AttributedLambdaSplittingANestedCallLeavesConditionalAndImplicitIndexListsJoined()
+    [Requirement("FMT-BREAK-027")]
+    public void AttributedLambdaInANestedCallLeavesConditionalAndImplicitIndexListsJoined()
     {
         // Arrange
         const string input = Prefix
@@ -314,14 +306,10 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m?[N([A]
-                                                   (int x) => x,
-                                                   1), 2];
+                                          _ = m?[N([A] (int x) => x, 1), 2];
                                           _ = new C
                                               {
-                                                  [N([A]
-                                                     (int x) => x,
-                                                     1), 2] = 2
+                                                  [N([A] (int x) => x, 1), 2] = 2
                                               };
                                   """
                                 + Suffix;
@@ -335,6 +323,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void ClosingParenthesisJoinInsideAnAttributedLambdaLeavesTheIndexListJoined()
     {
         // Arrange
@@ -347,8 +336,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[[A]
-                                                (int x) => N(x), 1];
+                                          _ = m[[A] (int x) => N(x), 1];
                                   """
                                 + Suffix;
 
@@ -362,6 +350,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void NestedIndexListWithAJoinInsideAnAttributedLambdaLeavesTheOuterIndexListJoined()
     {
         // Arrange
@@ -374,8 +363,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[m[[A]
-                                                  (int x) => N(x), 1], 2];
+                                          _ = m[m[[A] (int x) => N(x), 1], 2];
                                   """
                                 + Suffix;
 
@@ -389,6 +377,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void NestedIndexListWithAnAttributedLambdaOnOneLineLeavesTheOuterIndexListJoined()
     {
         // Arrange
@@ -400,8 +389,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[m[[A]
-                                                  (int x) => x, 1], 2];
+                                          _ = m[m[[A] (int x) => x, 1], 2];
                                   """
                                 + Suffix;
 
@@ -416,6 +404,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-001")]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void EndOfLineCommentInsideAnAttributedLambdaKeepsTheIndexListWrapped()
     {
         // Arrange
@@ -428,9 +417,8 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[[A]
-                                                (int x) => N( // c
-                                                             x),
+                                          _ = m[[A] (int x) => N( // c
+                                                                 x),
                                                 1];
                                   """
                                 + Suffix;
@@ -446,6 +434,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-001")]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void PragmaDirectiveInsideAnAttributedLambdaKeepsTheIndexListWrapped()
     {
         // Arrange
@@ -459,10 +448,9 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = Prefix
                                 + """
-                                          _ = m[[A]
-                                                (int x) => N(
+                                          _ = m[[A] (int x) => N(
                                   #pragma warning disable CS0168
-                                                             x),
+                                                                 x),
                                                 1];
                                   """
                                 + Suffix;
@@ -472,12 +460,13 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an attributed lambda that splits the inner of two nested argument lists leaves the index list joined: the
-    /// splits it causes count at no depth, while both argument lists get one argument per line
+    /// Verifies that an attributed lambda in the inner of two nested argument lists, written behind a line break the phase joins,
+    /// leaves both argument lists on one line and the index list joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
-    public void AttributedLambdaSplittingTwoNestedCallsLeavesTheIndexListJoined()
+    [Requirement("FMT-BREAK-027")]
+    public void AttributedLambdaInTwoNestedCallsLeavesTheIndexListJoined()
     {
         // Arrange
         const string input = NestedCallsPrefix
@@ -489,10 +478,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = NestedCallsPrefix
                                 + """
-                                          _ = m[P(N([A]
-                                                    (int x) => x,
-                                                    1),
-                                                  2), 3];
+                                          _ = m[P(N([A] (int x) => x, 1), 2), 3];
                                   """
                                 + Suffix;
 
@@ -501,12 +487,13 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an attributed lambda that splits the inner of two nested argument lists leaves the list of a conditional
-    /// element access and of an implicit element access joined
+    /// Verifies that an attributed lambda in the inner of two nested argument lists leaves the list of a conditional element
+    /// access and of an implicit element access joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
-    public void AttributedLambdaSplittingTwoNestedCallsLeavesConditionalAndImplicitIndexListsJoined()
+    [Requirement("FMT-BREAK-027")]
+    public void AttributedLambdaInTwoNestedCallsLeavesConditionalAndImplicitIndexListsJoined()
     {
         // Arrange
         const string input = NestedCallsPrefix
@@ -521,16 +508,10 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = NestedCallsPrefix
                                 + """
-                                          _ = m?[P(N([A]
-                                                     (int x) => x,
-                                                     1),
-                                                   2), 3];
+                                          _ = m?[P(N([A] (int x) => x, 1), 2), 3];
                                           _ = new C
                                               {
-                                                  [P(N([A]
-                                                       (int x) => x,
-                                                       1),
-                                                     2), 3] = 2
+                                                  [P(N([A] (int x) => x, 1), 2), 3] = 2
                                               };
                                   """
                                 + Suffix;
@@ -545,6 +526,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void AuthorWrittenLineBreakInTheOuterOfTwoNestedCallsKeepsTheIndexListWrapped()
     {
         // Arrange
@@ -557,9 +539,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = NestedCallsPrefix
                                 + """
-                                          _ = m[P(N([A]
-                                                    (int x) => x,
-                                                    1),
+                                          _ = m[P(N([A] (int x) => x, 1),
                                                   2),
                                                 3];
                                   """
@@ -575,6 +555,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-027")]
     public void AuthorWrittenLineBreakInTheInnerOfTwoNestedCallsKeepsTheIndexListWrapped()
     {
         // Arrange
@@ -587,8 +568,7 @@ public class IndexListLambdaAttributeLineBreakTests : FormatterTestsBase
                              + Suffix;
         const string expected = NestedCallsPrefix
                                 + """
-                                          _ = m[P(N([A]
-                                                    (int x) => x,
+                                          _ = m[P(N([A] (int x) => x,
                                                     1),
                                                   2),
                                                 3];

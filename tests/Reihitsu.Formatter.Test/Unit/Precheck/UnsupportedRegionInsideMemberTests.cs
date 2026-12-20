@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -823,7 +822,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a type declared in a file with top-level statements is decided by its own members: the file is refused, while
-    /// the class as a node-level input is not, through <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/>,
+    /// the class as a node-level input is not, through <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/>,
     /// <see cref="ReihitsuFormatter.FormatNode"/>, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -934,7 +933,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a method built with
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a method built with
     /// a region in its body is refused, and a class built with a region between its members is not
     /// </summary>
     [TestMethod]

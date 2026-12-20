@@ -6,11 +6,13 @@ Each script resolves the .NET SDK itself through `lib/dotnet-env.sh`: it probes 
 
 Paths are resolved against **your** working directory, not the repository root: the scripts address the solution, the test projects, and the CLI by absolute path instead of changing directory, so `scripts/format.sh Foo.cs` from a subdirectory means the `Foo.cs` next to you.
 
+An unused `using` directive fails every build, in Debug as in Release: the root `Directory.Build.props` enforces code style in every project of `Reihitsu.sln`, the file-based apps under `scripts/` import the same setting from `CodeStyle.props`, and the root `.editorconfig` makes IDE0005 an error. Because the rule holds in both configurations, a directive left in `Reihitsu.Cli`, in a project a script builds or references, or in a script app's own file stops that script with `error IDE0005` until it is removed — `build.sh` and `test.sh`, which build in Release by default, as well as `format.sh` and the script apps, which `dotnet run` builds in Debug.
+
 | Script | Purpose |
 |---|---|
 | `prepare.sh` | Verify the toolchain, installing the SDK only if needed |
-| `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug` |
-| `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout) |
+| `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug`, optionally recorded in the [timing log](#the-timing-log) |
+| `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout), optionally recorded in the [timing log](#the-timing-log) |
 | `format.sh` | Format the given paths through `Reihitsu.Cli` |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
@@ -172,7 +174,7 @@ The solution build passes the root `reihitsu.json` to the analyzers it loads fro
 scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH2111"
 ```
 
-`--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The filter selects every self-hosting row whose name carries one of the two rule IDs: the two analyzer rows, the two ruleset rows of each rule (`ReleaseRulesetReportsRuleAsError`, `DebugRulesetHasNoEntryForLineCountRule`), and the formatter rows of the source files named after the two rules — 18 tests today, none of them a `LineCountSelfHostingTests` method, which name no rule ID. They took 72 seconds after the build in a cloud sandbox, about as long as the rows of every analyzer: those rows share one analysis pass per project that runs every analyzer, so a filtered run pays for that pass in full. The squad's validator runs them when a run adds lines to a test file ([`squad/roles/validator.md`](../squad/roles/validator.md)); this section is the one statement of which rows they are.
+`--no-build` assumes a Release build of the same tree, as `scripts/build.sh` leaves it. The filter selects every self-hosting row whose name carries one of the two rule IDs: the two analyzer rows, the `.editorconfig` severity row of each rule (`EditorConfigReportsRuleAsWarning`), and the formatter rows of the source files named after the two rules — 16 tests today, none of them a `LineCountSelfHostingTests` method, which name no rule ID. They took 57 seconds after the build in a cloud sandbox, about as long as the rows of every analyzer: those rows share one analysis pass per project that runs every analyzer, so a filtered run pays for that pass in full. The squad's validator runs them when a run adds lines to a test file ([`squad/roles/validator.md`](../squad/roles/validator.md)); this section is the one statement of which rows they are.
 
 ## Hang timeout
 
@@ -185,6 +187,31 @@ CI applies the same limit: the build workflow runs `test.sh`, and the SonarCloud
 On Linux, `test.sh` passes every test host the glibc malloc setting `GLIBC_TUNABLES=glibc.malloc.mmap_threshold=131072:glibc.malloc.arena_max=2`, as a run setting (`RunConfiguration.EnvironmentVariables`), so it reaches the test hosts and the processes they start, but not the build or `dotnet test` itself. A caller that sets `GLIBC_TUNABLES` itself keeps its own value, and other platforms are not affected.
 
 Without it, the analyzer test host grows to about 9 GiB over a whole-project run, and a machine with little more memory than that, such as a cloud sandbox, kills it. The growth is native memory the test host has already freed and glibc keeps in its arenas: calling `malloc_trim(0)` in the running host at 7.0 GiB brought it down to 0.7 GiB, while the managed heap stayed near 250 MiB. It does not depend on the worker count, since one worker grew as fast per test as four. With the setting, the same run peaks at about 4.5 GiB and takes as long as before.
+
+## The timing log
+
+`build.sh` and `test.sh` record their wall-clock time when `REIHITSU_TIMING_LOG` names a file. The log is opt-in: unset or empty, the scripts write nothing anywhere. A relative path is resolved against your working directory, like every other path. Each line is appended, the file is never truncated, and a failed write is reported on standard error without changing the script's exit code.
+
+| Variable | Meaning |
+|---|---|
+| `REIHITSU_TIMING_LOG` | The log file; unset or empty writes no log |
+| `SQUAD_ROLE` | The calling squad role, written to every line; empty outside a squad run |
+
+`test.sh` writes one line per test project it runs — the default run writes one per project, in run order, and a run that stops at a failing project still writes that project's line. `build.sh` writes one line per invocation. A line is tab-separated `key=value` fields in this order:
+
+| Key | Value |
+|---|---|
+| `start` | Start time, UTC, `yyyy-MM-ddTHH:mm:ssZ` |
+| `seconds` | Duration in whole seconds |
+| `script` | `test.sh` or `build.sh` |
+| `project` | The test project's file name without `.csproj`, such as `Reihitsu.Tooling.Test`; `Reihitsu.sln` for a build |
+| `configuration` | `Release` or `Debug` |
+| `scope` | `full` for a whole test project, `focused` with `--filter`; `-` for a build |
+| `result` | `success` when `dotnet` exited with 0, otherwise `failure` |
+| `passed`, `failed`, `skipped` | The counts of the `dotnet test` summary line, whatever its indicator (`Passed!`, `Failed!`, or `Skipped!`); `-` when the run printed none, such as a test project that does not compile, and always `-` for a build |
+| `role` | The value of `SQUAD_ROLE` |
+
+With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal; standard error and the exit code are unchanged. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
 
 ## The text-only proof
 
@@ -207,7 +234,7 @@ Two things about `--head worktree`. Both sides are compared with normalized line
 
 Exit codes: `0` proven text-only, `1` not proven, `2` tool or setup error. The single `TEXT-ONLY PROOF: …` line is the quotable evidence the workflows record.
 
-The proof itself lives in `proof/verify-text-only.cs` as a standalone [file-based app](https://learn.microsoft.com/dotnet/core/sdk/file-based-programs). It is deliberately outside `Reihitsu.sln`: it ships with no package, is not built by CI, and its local `Directory.Build.props` keeps the solution's versioning, ruleset, and self-hosting analyzer references out of it. Its `#:package` directive pins Roslyn at the repository's one Roslyn version, the `RoslynVersion` property in the root `Directory.Build.props`, so the proof parses C# as the formatter and the analyzers do. It cannot read that property, so the version is written out; the Roslyn-version guard in `Reihitsu.ArchitectureTests` fails when a Roslyn `#:package` directive of a file-based program states any other version, so a change of `RoslynVersion` updates the pin with it.
+The proof itself lives in `proof/verify-text-only.cs` as a standalone [file-based app](https://learn.microsoft.com/dotnet/core/sdk/file-based-programs). It is deliberately outside `Reihitsu.sln`: it ships with no package, is not built by CI, and its local `Directory.Build.props` keeps the solution's versioning, rule severities, and self-hosting analyzer references out of it. Its `#:package` directive pins Roslyn at the repository's one Roslyn version, the `RoslynVersion` property in the root `Directory.Build.props`, so the proof parses C# as the formatter and the analyzers do. It cannot read that property, so the version is written out; the Roslyn-version guard in `Reihitsu.ArchitectureTests` fails when a Roslyn `#:package` directive of a file-based program states any other version, so a change of `RoslynVersion` updates the pin with it.
 
 One consequence is worth knowing: its leading `#:package` directive is not C# the Roslyn parser accepts, so `Reihitsu.Cli` reports the file as syntax-invalid and leaves it untouched, and neither self-hosting test sees it. Keep it to the repository's style by hand.
 
@@ -247,11 +274,13 @@ This table is the one statement of the classification, and other documents link 
 
 `usage.sh [--session <id|path>] [--projects-dir <dir>] [--json]` reads the transcripts Claude Code writes for a session and prints its token usage: one row for the main session (the squad's lead) and one row per spawned subagent, split by model. It needs `jq` and no .NET SDK. Without `--session` it takes the most recently modified transcript of the current directory's project.
 
-- **Spawns stay apart.** Every subagent has its own transcript, so a role spawned three times is three rows, numbered per agent type in start order. A subagent resumed through `SendMessage` writes to the same transcript and stays one row; its `Prompts` column counts the instructions it received, and `--json` breaks the row down per prompt.
+- **Spawns stay apart.** Every subagent has its own transcript, so a role spawned three times is three rows, numbered per agent type in start order. A subagent resumed through `SendMessage` writes to the same transcript and stays one row.
+- **Prompts.** A prompt is the set of a transcript's user lines that carry one `promptId`, and it starts at the earliest of them; each response belongs to the latest prompt that started at or before it, and to `-` when none did. This is the one definition the `Prompts` column, the per-prompt rows of `--json`, and the *Duration* below count by. A spawn's first instruction is its first prompt. Instructions that reach the agent later count as separate prompts only where the transcript gives them separate prompt ids; which id a `SendMessage` continuation or a message to a running agent carries is inferred, not yet observed in a transcript.
 - **Responses are counted once.** The transcript holds one line per content block of an API response, all with the same usage, so the report counts per message id.
 - **No prices.** The transcript carries tokens, not costs. Every row names its model so a cost can be computed from the counts.
 - **Context growth.** A response's context is its whole prompt: input, cache read, and cache write added together. Every spawn carries the context of its first and of its latest response, over all its prompts and tiers, and the growth between them; the Markdown table shows the first context in its *First context* column and the growth in its *Context growth* column, both repeated on each tier row of a spawn. The lead reads the growth as the agent's size when it chooses between continuing an agent and spawning a fresh one (`squad/lead.md`, section 4).
+- **Duration.** Every spawn carries its wall-clock duration: the sum, over its prompts, of the span from each prompt's first to its last response, over all tiers. The waits between the prompts of a continued spawn — for the maintainer's answer or for other roles — are not counted. The duration approximates the time the agent spent, within limits that follow from the definition of a prompt above: where two instructions share a prompt id, they form one span and the wait between them is counted; where a new prompt starts while the agent is still working, the time from its last response before that start to its first response after, such as a long tool call, is counted nowhere; and the lead's spans include the runs of the subagents it waits for in the foreground, while a background subagent adds to the lead's duration only the time the lead itself keeps responding meanwhile. The spans are summed in exact milliseconds, and the sum is floored to whole seconds once. The Markdown table shows it as `H:MM:SS`, with hours that do not wrap at 24, in its *Duration* column, repeated on each tier row of a spawn; `--json` holds it as `duration_seconds`, `null` for a spawn without a response.
 - **Cache writes by lifetime.** Next to the whole *Cache write*, the Markdown table shows its two parts, *Cache write 5m* and *Cache write 1h*, the tokens written with a 5-minute and with a 1-hour cache lifetime, on every spawn row, every tier row, and the total.
-- **`--json` holds everything the transcripts record:** cache writes by lifetime (per model of a spawn, per tier, and in the total), thinking tokens, web search and fetch requests, effort levels, and the first and last message of each model; and per spawn `first_context_tokens`, `last_context_tokens`, `context_growth_tokens`, and `last_response_at`, the time of the spawn's latest response.
+- **`--json` holds everything the transcripts record:** cache writes by lifetime (per model of a spawn, per tier, and in the total), thinking tokens, web search and fetch requests, effort levels, and the first and last message of each model; and per spawn `first_context_tokens`, `last_context_tokens`, `context_growth_tokens`, `last_response_at`, the time of the spawn's latest response, and `duration_seconds`.
 
 Exit codes are `0` when the report is printed and `2` for bad arguments, a missing transcript, or a missing `jq`. The report covers the session up to the moment it runs; a pull request's CI repairs after that are not in it.

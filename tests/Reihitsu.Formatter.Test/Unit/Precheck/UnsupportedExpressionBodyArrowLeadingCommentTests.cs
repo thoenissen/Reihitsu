@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -613,7 +612,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
 
     /// <summary>
     /// Verifies that a node-level input holds the shape only when it holds both the arrow and the token in front of it:
-    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the method and the root, and nothing for the arrow
+    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the method and the root, and nothing for the arrow
     /// clause, whose leading trivia holds the comment; and the node-level entry points do not refuse the arrow clause, neither as a
     /// target in its document nor as a node of its own
     /// </summary>
@@ -643,7 +642,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for an accessor, which holds its keyword and its
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for an accessor, which holds its keyword and its
     /// arrow: a getter with a comment behind its keyword is refused, and its arrow clause alone is not
     /// </summary>
     [TestMethod]
@@ -666,7 +665,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds, which stands in a
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds, which stands in a
     /// tree of its own: a member built with a comment in front of its arrow is refused, and its arrow clause is not
     /// </summary>
     [TestMethod]
@@ -689,7 +688,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same tree
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same tree
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]

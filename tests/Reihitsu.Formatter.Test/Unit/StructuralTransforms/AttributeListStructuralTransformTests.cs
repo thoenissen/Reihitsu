@@ -420,23 +420,24 @@ public class AttributeListStructuralTransformTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the structural-transform phase merges the <c>param:</c> lists and the <c>typevar:</c> lists of an owner
-    /// other than a parameter or type parameter, each into the first of them, does not split a <c>param:</c> or
-    /// <c>typevar:</c> list, and splits the other lists of the owner
+    /// Verifies that the structural-transform phase does not merge the <c>param:</c> lists or the <c>typevar:</c> lists of an
+    /// owner other than a parameter, a type parameter, or a lambda, and splits a <c>param:</c> or <c>typevar:</c> list with
+    /// several attributes like the other lists of the owner
     /// </summary>
     /// <param name="input">The input with LF line endings, whose first declaration with attribute lists is the owner</param>
     /// <param name="expected">The expected lists of the owner, separated by <c>|</c></param>
     [TestMethod]
+    [Requirement("FMT-STRUCT-028")]
     [Requirement("FMT-STRUCT-029")]
-    [DataRow("class C\n{\n    [param: A] [param: B] [typevar: C, D] [E, F] void M()\n    {\n    }\n}\n", "[param: A,B]|[typevar: C, D]|[E]|[F]", DisplayName = "MethodExample")]
-    [DataRow("[param: A] [param: B] delegate void D();\n", "[param: A,B]", DisplayName = "Delegate")]
-    [DataRow("[typevar: A] [typevar: B] class K\n{\n}\n", "[typevar: A,B]", DisplayName = "Class")]
-    [DataRow("class C\n{\n    [param: A] [param: B] int P { get; set; }\n}\n", "[param: A,B]", DisplayName = "Property")]
-    [DataRow("enum E\n{\n    [param: A] [param: B] X\n}\n", "[param: A,B]", DisplayName = "EnumMember")]
-    [DataRow("class C\n{\n    void N()\n    {\n        [param: A] [param: B] void L()\n        {\n        }\n    }\n}\n", "[param: A,B]", DisplayName = "LocalFunction")]
-    [DataRow("class C\n{\n    [param: A, B] void O()\n    {\n    }\n}\n", "[param: A, B]", DisplayName = "ParamListWithSeveralAttributes")]
-    [DataRow("class C\n{\n    [typevar: A, B] [C] void O()\n    {\n    }\n}\n", "[typevar: A, B]|[C]", DisplayName = "TypevarListWithSeveralAttributes")]
-    public void ParamAndTypevarListsOfAnotherOwnerAreMergedAndNotSplit(string input, string expected)
+    [DataRow("class C\n{\n    [param: A] [param: B] [typevar: C, D] [E, F] void M()\n    {\n    }\n}\n", "[param: A]|[param: B]|[typevar: C]|[typevar: D]|[E]|[F]", DisplayName = "MethodExample")]
+    [DataRow("[param: A] [param: B] delegate void D();\n", "[param: A]|[param: B]", DisplayName = "Delegate")]
+    [DataRow("[typevar: A] [typevar: B] class K\n{\n}\n", "[typevar: A]|[typevar: B]", DisplayName = "Class")]
+    [DataRow("class C\n{\n    [param: A] [param: B] int P { get; set; }\n}\n", "[param: A]|[param: B]", DisplayName = "Property")]
+    [DataRow("enum E\n{\n    [param: A] [param: B] X\n}\n", "[param: A]|[param: B]", DisplayName = "EnumMember")]
+    [DataRow("class C\n{\n    void N()\n    {\n        [param: A] [param: B] void L()\n        {\n        }\n    }\n}\n", "[param: A]|[param: B]", DisplayName = "LocalFunction")]
+    [DataRow("class C\n{\n    [param: A, B] void O()\n    {\n    }\n}\n", "[param: A]|[param: B]", DisplayName = "ParamListWithSeveralAttributes")]
+    [DataRow("class C\n{\n    [typevar: A, B] [C] void O()\n    {\n    }\n}\n", "[typevar: A]|[typevar: B]|[C]", DisplayName = "TypevarListWithSeveralAttributes")]
+    public void ParamAndTypevarListsOfAnotherOwnerAreSplitAndNotMerged(string input, string expected)
     {
         ForEachLineEnding(input,
                           (output, _, description) =>

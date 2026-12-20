@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Composition;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -47,20 +46,37 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
     }
 
     /// <summary>
-    /// Gets the parts of the statement, the statements that stand directly in one of its own blocks (RH5403-003, SHARED-FIX-013)
+    /// Gets the parts of the statement (RH5403-003, SHARED-FIX-013): the statements that stand directly in one of its own
+    /// blocks, and the code in front of the first opening brace, between a closing brace and the next opening brace, and
+    /// behind the last closing brace of those blocks — the header, such as <c>if (a > 0)</c>, the code between two blocks,
+    /// such as <c>else if (b)</c>, and the code behind the last block, such as the <c>while (a > 0);</c> of a <c>do</c>
+    /// statement. The construct's own tokens are only the braces of its own blocks
     /// </summary>
     /// <param name="statement">The construct</param>
     /// <returns>The spans of the parts</returns>
     private static IEnumerable<TextSpan> GetParts(SyntaxNode statement)
     {
-        return ConstructPartsCodeFixUtilities.GetStatementParts(GetOwnBlocks((StatementSyntax)statement));
+        var blocks = GetOwnBlocks((StatementSyntax)statement).ToList();
+        var parts = ConstructPartsCodeFixUtilities.GetStatementParts(blocks).ToList();
+        var previousToken = default(SyntaxToken);
+
+        foreach (var block in blocks)
+        {
+            parts.AddRange(ConstructPartsCodeFixUtilities.GetTokenRunPart(statement, previousToken, block.OpenBraceToken));
+
+            previousToken = block.CloseBraceToken;
+        }
+
+        parts.AddRange(ConstructPartsCodeFixUtilities.GetTokenRunPart(statement, previousToken, default));
+
+        return parts;
     }
 
     /// <summary>
-    /// Gets the own blocks of a statement (RH5403-003): the statement itself when it is a block; otherwise its body, the
-    /// body of its <c>else</c>, <c>catch</c>, or <c>finally</c> clause, a block in one of its switch sections, and the
-    /// blocks of an <c>if</c> statement that is the body of its <c>else</c>, along an <c>else if</c> chain. A block in the
-    /// header, such as the body of a lambda in a condition, is none of them
+    /// Gets the own blocks of a statement (RH5403-003), in their order: the statement itself when it is a block; otherwise
+    /// its body, the body of its <c>else</c> clause, and the blocks of an <c>if</c> statement that is the body of its
+    /// <c>else</c>, along an <c>else if</c> chain. A block in the header, such as the body of a lambda in a condition, and
+    /// an embedded statement that is not a block are none of them
     /// </summary>
     /// <param name="statement">The statement</param>
     /// <returns>The own blocks</returns>
@@ -87,18 +103,6 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
 
                 case ElseClauseSyntax { Statement: IfStatementSyntax elseIf }:
                     blocks.AddRange(GetOwnBlocks(elseIf));
-                    break;
-
-                case CatchClauseSyntax catchClause:
-                    blocks.Add(catchClause.Block);
-                    break;
-
-                case FinallyClauseSyntax finallyClause:
-                    blocks.Add(finallyClause.Block);
-                    break;
-
-                case SwitchSectionSyntax section:
-                    blocks.AddRange(section.Statements.OfType<BlockSyntax>());
                     break;
             }
         }

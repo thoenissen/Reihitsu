@@ -66,17 +66,19 @@ public class RH5403StatementMustNotBeOnSingleLineLinesAboveStatementsTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a comment above the else keyword, a token of the construct the fix lays out, is laid out as before, while
-    /// a comment above a statement of the else block stays with that statement and keeps its column
+    /// Verifies that a comment above the else keyword, which starts the part between the two blocks, stays with that part and
+    /// keeps its column, while the gap in front of it is laid out with a blank line, and that a comment above a statement of the
+    /// else block stays with that statement and keeps its column
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-037")]
-    public async Task FixLaysOutACommentAboveTheElseAndMovesACommentAboveAStatementOfTheElseBlockWithTheStatement(string endOfLine)
+    public async Task FixKeepsACommentAboveTheElseWithTheElseAndMovesACommentAboveAStatementOfTheElseBlockWithTheStatement(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -103,7 +105,7 @@ public class RH5403StatementMustNotBeOnSingleLineLinesAboveStatementsTests : Bat
                                              x++;
                                          }
 
-                                         // c
+                                             // c
                                          else
                                          {
                                                  // d

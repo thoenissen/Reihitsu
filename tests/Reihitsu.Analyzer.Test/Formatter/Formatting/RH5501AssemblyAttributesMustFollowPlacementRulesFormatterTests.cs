@@ -44,5 +44,46 @@ public class RH5501AssemblyAttributesMustFollowPlacementRulesFormatterTests : Fo
                               Diagnostics(RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the third FMT-BREAK-069 example: a file attribute list behind a file attribute list with a comment between its
+    /// brackets starts its own line, the comment stays where it is, and the analyzer reports nothing on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-069")]
+    public async Task VerifyFormatterStartsAFileAttributeListBehindAListWithACommentBetweenItsBracketsOnItsOwnLine()
+    {
+        const string input = """
+                             using System;
+
+                             {|#0:[assembly: A /* c */]|} [assembly: B]
+                             [module: A /* c */] [module: B]
+
+                             [AttributeUsage(AttributeTargets.All)]
+                             class A : Attribute;
+
+                             [AttributeUsage(AttributeTargets.All)]
+                             class B : Attribute;
+                             """;
+        const string fixedData = """
+                                 using System;
+
+                                 [assembly: A /* c */]
+                                 [assembly: B]
+                                 [module: A /* c */]
+                                 [module: B]
+
+                                 [AttributeUsage(AttributeTargets.All)]
+                                 class A : Attribute;
+
+                                 [AttributeUsage(AttributeTargets.All)]
+                                 class B : Attribute;
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5501AssemblyAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

@@ -487,7 +487,7 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for a node that holds the comma,
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for a node that holds the comma,
     /// and nothing for a node that holds only part of the gap: the element whose trailing trivia holds the comment, and the
     /// element behind the comma
     /// </summary>
@@ -508,7 +508,7 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same tree
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same tree
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]

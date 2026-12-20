@@ -93,5 +93,49 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesFormatterTests : Form
                               Diagnostics(RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter merges two own attribute lists of one target of a lambda into one list on the lambda's
+    /// line, which the rule does not report, so formatter and rule agree
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-029")]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyFormatterMergesTheListsOfALambdaAndTheRuleIsClean()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> a = [A] [B] (int x) => x;
+                                    }
+                                }
+
+                                sealed class A : Attribute;
+
+                                sealed class B : Attribute;
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> a = [A, B] (int x) => x;
+                                     }
+                                 }
+
+                                 sealed class A : Attribute;
+
+                                 sealed class B : Attribute;
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
+    }
+
     #endregion // Tests
 }

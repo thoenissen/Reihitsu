@@ -1,4 +1,4 @@
-#:package Microsoft.CodeAnalysis.CSharp@5.12.0
+#:package Microsoft.CodeAnalysis.CSharp@5.13.0
 
 // Syntax-aware proof that a change carries no compiled behavior.
 //

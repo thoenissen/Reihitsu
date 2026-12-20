@@ -434,13 +434,13 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an auto indexer whose signature comment prevents the collapse places each accessor on its own line,
-    /// and that the comment is not crossed
+    /// Verifies that an auto indexer with a comment between its closing bracket and the opening brace of its accessor list
+    /// refuses the input, which is returned unchanged
     /// </summary>
     [TestMethod]
-    public void AutoIndexerWithSignatureCommentIsLaidOut()
+    [Requirement("FMT-UNSUP-025")]
+    public void AutoIndexerWithSignatureCommentIsUnsupported()
     {
-        // Arrange
         const string input = """
                              interface I
                              {
@@ -448,19 +448,8 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
                                  { get; set; }
                              }
                              """;
-        const string expected = """
-                                interface I
-                                {
-                                    int this[int index] // note
-                                    {
-                                        get;
-                                        set;
-                                    }
-                                }
-                                """;
 
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(AccessorListGapCommentReason, input, "// note");
     }
 
     /// <summary>
@@ -569,11 +558,13 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an attributed auto-property whose initializer spans several lines is laid out with each accessor
-    /// on its own line, because the declaration no longer occupies a single line
+    /// Verifies that an attributed auto-property whose initializer spans several lines keeps its accessor list on the
+    /// property's line, because the initializer does not count, and that the initializer is laid out as it is without the
+    /// attribute
     /// </summary>
     [TestMethod]
-    public void AttributedAutoPropertyWithMultiLineInitializerIsLaidOut()
+    [Requirement("FMT-BREAK-024")]
+    public void AttributedAutoPropertyWithMultiLineInitializerKeepsTheAccessorListOnItsLine()
     {
         // Arrange
         const string input = """
@@ -586,13 +577,8 @@ public class AutoAccessorListLayoutTests : FormatterTestsBase
         const string expected = """
                                 internal class TestClass
                                 {
-                                    public int Value
-                                    {
-                                        [System.Obsolete]
-                                        get;
-                                        set;
-                                    } = 1
-                                        + 2;
+                                    public int Value { [System.Obsolete] get; set; } = 1
+                                                                                       + 2;
                                 }
                                 """;
 

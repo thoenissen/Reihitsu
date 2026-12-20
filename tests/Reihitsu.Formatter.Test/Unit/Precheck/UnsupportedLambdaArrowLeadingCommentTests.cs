@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -355,7 +354,7 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds: a lambda built
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds: a lambda built
     /// with a comment in front of its <c>=&gt;</c> is refused, and the same lambda without the comment is not
     /// </summary>
     [TestMethod]

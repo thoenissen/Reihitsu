@@ -1,10 +1,8 @@
 ﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -1729,18 +1727,19 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the change document's example: the fix, which formats the whole declaration, joins a constructor initializer
-    /// wrapped behind its colon onto the colon's line and a type parameter wrapped below <c>where</c> onto the keyword's line,
-    /// as whole-document formatting does, also when both diagnostics are fixed together
+    /// Verifies the change document's example: the fix keeps the line break behind a constructor initializer's colon that ends
+    /// the parameter list's line, which formatting moves across the colon rather than joins, and joins a type parameter wrapped
+    /// below <c>where</c> onto the keyword's line, as a join inside the signature, also when both diagnostics are fixed together
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("FMT-BREAK-055")]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-PIPE-035")]
     [Requirement("FMT-BREAK-037")]
-    public async Task VerifyFixJoinsAWrappedInitializerColonAndAWrappedWhere(string endOfLine)
+    public async Task VerifyFixKeepsAWrappedInitializerColonAndJoinsAWrappedWhere(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -1760,8 +1759,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     C(string s)
-                                         : this(1)
+                                     C(string s) :
+                                         this(1)
                                      {
                                      }
 
@@ -1822,15 +1821,15 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the initializer on its own line where a line comment behind the colon blocks the join, as
-    /// whole-document formatting does
+    /// Verifies that the fix keeps the signature as written where a line comment stands behind a colon that ends the parameter
+    /// list's line: the colon, the comment, and the initializer keep their lines
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("FMT-BREAK-055")]
+    [Requirement("RH5417-003")]
     public async Task VerifyFixKeepsTheInitializerBelowAColonWithACommentBehindIt(string endOfLine)
     {
         const string testCode = """
@@ -1847,9 +1846,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     C(string s)
-                                         : // c
-                                             this(1)
+                                     C(string s) : // c
+                                         this(1)
                                      {
                                      }
 
@@ -2148,17 +2146,19 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a comment above the set accessor, in front of a token of the construct the fix lays out, is laid out as
-    /// before, while a comment above a statement of the set accessor stays with that statement and keeps its column
+    /// Verifies that a comment above the set accessor, which starts the accessor's part, stays with that part and keeps its
+    /// column, while the gap in front of it is laid out with a blank line, and that a comment above a statement of the set
+    /// accessor stays with that statement and keeps its column
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5417-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-037")]
-    public async Task FixLaysOutACommentAboveTheSetAccessorAndMovesACommentAboveItsStatementWithTheStatement(string endOfLine)
+    public async Task FixKeepsACommentAboveTheSetAccessorWithTheAccessorAndMovesACommentAboveItsStatementWithTheStatement(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -2189,7 +2189,7 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                              return _x;
                                          }
 
-                                         // c
+                                             // c
                                          set
                                          {
                                                  // d
@@ -2203,15 +2203,147 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
+    /// Verifies the change doc's code-fix result: the fix formats the whole method, so the line break behind the
+    /// <c>readonly</c> of its <c>ref readonly</c> return type is joined, under LF and CRLF line endings
     /// </summary>
-    /// <param name="testCode">The source with markup and LF line endings</param>
-    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyUnderBothLineEndings(string testCode, string fixedCode)
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyFixJoinsTheLineBreakInsideARefReadonlyReturnType(string endOfLine)
     {
-        await Verify(testCode, fixedCode);
-        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
+        const string testData = """
+                                class C
+                                {
+                                    static int s_f;
+
+                                    ref readonly
+                                        int M() {|RH5417:{|} return ref s_f; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int s_f;
+
+                                     ref readonly int M()
+                                     {
+                                         return ref s_f;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a setter in an accessor list over several lines keeps the setter's <c>param:</c> list on a line
+    /// of its own, with the setter on the line behind it
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfASetterStaysOnItsOwnLineAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    private int _v;
+
+                                    int P
+                                    {
+                                        get {|RH5417:{|} return _v; }
+                                        [param: A]
+                                        set {|RH5417:{|} _v = value; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     private int _v;
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _v;
+                                         }
+                                         [param: A]
+                                         set
+                                         {
+                                             _v = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a method keeps the method's <c>param:</c> list on a line of its own, with the method on the line
+    /// behind it, and leaves <c>param:</c> lists that share the method's line as written
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfAMethodStaysWhereItStandsAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    [param: A]
+                                    void M() {|RH5417:{|} return; }
+
+                                    [param: A, B] [param: A] void N() {|RH5417:{|} return; }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     [param: A]
+                                     void M()
+                                     {
+                                         return;
+                                     }
+
+                                     [param: A, B] [param: A] void N()
+                                     {
+                                         return;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests
@@ -2230,6 +2362,18 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
         return solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
                    ? solution.WithProjectParseOptions(projectId, parseOptions.WithLanguageVersion(languageVersion))
                    : solution;
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="testCode">The source with markup and LF line endings</param>
+    /// <param name="fixedCode">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnderBothLineEndings(string testCode, string fixedCode)
+    {
+        await Verify(testCode, fixedCode);
+        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
     }
 
     #endregion // Methods

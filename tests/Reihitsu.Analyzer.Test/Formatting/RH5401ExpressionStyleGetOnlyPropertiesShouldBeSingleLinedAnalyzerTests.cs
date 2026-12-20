@@ -864,8 +864,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that a property whose attribute list keeps the property's line, because it holds a comment between its
-    /// brackets, gets the fix, and that the attribute list stays on the property's line
+    /// Verifies that a property whose attribute list holds a comment between its brackets gets the fix, and that the fix
+    /// places the list like every other list, on a line of its own, with the comment between the same two tokens
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -874,7 +874,7 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     [DataRow("\r\n")]
     [Requirement("RH5401-003")]
     [Requirement("RH5401-004")]
-    public async Task VerifyFixKeepsAnAttributeListWithACommentBetweenItsBracketsOnThePropertysLine(string endOfLine)
+    public async Task VerifyFixPlacesAnAttributeListWithACommentBetweenItsBracketsOnALineOfItsOwn(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -890,7 +890,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
                                  class C
                                  {
-                                     [Obsolete /* c */] int E => 1;
+                                     [Obsolete /* c */]
+                                     int E => 1;
                                  }
                                  """;
 
@@ -972,7 +973,7 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     /// Verifies the specification example: a blank line that the formatter keeps behind an attribute list, in front of a
     /// comment or of the next attribute list, a comment behind the closing bracket of an attribute list, and a comment
     /// between the brackets of an attribute list that shares its line with code in front of it do not keep the fix from
-    /// being offered and stay as written
+    /// being offered and stay as written; the list with the comment between its brackets is placed like every other list
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1035,7 +1036,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
                                      [Obsolete] // note
                                      int J => 1;
 
-                                     [Obsolete /* c */] int U => 1;
+                                     [Obsolete /* c */]
+                                     int U => 1;
 
                                      [Obsolete("a" /* c */)]
                                      int V => 1;
@@ -2536,6 +2538,83 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's code-fix result: a property whose <c>ref</c> return type is wrapped is offered the fix, because
+    /// the formatter joins the line break behind the <c>ref</c>, and the fixed property stands on one line, under LF and CRLF line
+    /// endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5401-003")]
+    [Requirement("FMT-BREAK-066")]
+    public async Task VerifyPropertyWithAWrappedRefReturnTypeIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    static int s_f;
+
+                                    {|RH5401:ref
+                                        int P =>
+                                        ref s_f;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int s_f;
+
+                                     ref int P => ref s_f;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an expression-bodied property keeps its <c>param:</c> list on a line of its own, with the property
+    /// on the line behind it
+    /// </summary>
+    /// <param name="endOfLine">The line ending of the source and of the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-027")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyParamListOfAnExpressionBodiedPropertyStaysOnItsOwnLineAfterTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    {|RH5401:[param: A]
+                                    int P =>
+                                        1;|}
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class A : Attribute;
+                                 class B : Attribute;
+
+                                 class C
+                                 {
+                                     [param: A]
+                                     int P => 1;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

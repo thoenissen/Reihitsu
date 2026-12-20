@@ -32,6 +32,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     #region Methods
 
     /// <summary>
+    /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="testData">The source with LF line endings</param>
+    /// <param name="fixedData">The fixed source with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
+    {
+        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that applying the first RH5111 code fix produces the same bytes as formatting the source
     /// </summary>
     /// <param name="source">Source containing one RH5111 diagnostic</param>
@@ -2866,15 +2878,178 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
+    /// Verifies the SHARED-FIX-007 example: the fix lays out a field's variable declarator within its declaration and keeps
+    /// the member behind it on its line, and lays out a property declaration and gives the member behind it the next line,
+    /// one fix at a time and with Fix All, under LF and CRLF
     /// </summary>
-    /// <param name="testData">The source with LF line endings</param>
-    /// <param name="fixedData">The fixed source with LF line endings</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheMemberBehindADeclaratorAndSeparatesTheMemberBehindAProperty(string endOfLine)
     {
-        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        const string testCode = """
+                                class C
+                                {
+                                    private int {|RH5111:_b =
+                                        1|}; private int _a;
+
+                                    {|RH5111:public int P { get; } =
+                                        1;|} private int _c;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _b = 1; private int _a;
+
+                                     public int P { get; } = 1;
+                                     private int _c;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of the type behind a property declaration that the fix lays out gets a line of its own,
+    /// in the column of the line on which the type starts, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixGivesTheClosingBraceOfTheTypeBehindAPropertyALineOfItsOwn(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5111:public int P { get; } =
+                                        1;|} }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     public int P { get; } = 1;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace of the type behind a field whose variable declarator the fix lays out within its
+    /// declaration stays behind the field, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheClosingBraceOfTheTypeBehindAFieldsDeclarator(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int {|RH5111:_b =
+                                        1|}; }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _b = 1; }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change doc's code-fix result: the fix formats the declarator only, so the line break behind the <c>using</c> of
+    /// a using declaration, which lies outside that node, stays as written, under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">The line break of the source and the fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsTheLineBreakBehindTheUsingOfAUsingDeclaration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        using
+                                            var {|RH5111:w =
+                                            new System.IO.MemoryStream()|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         using
+                                             var w = new System.IO.MemoryStream();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of the change doc: the fix that joins a declarator holding an attributed lambda keeps the
+    /// lambda's own attribute list on the lambda's line, as formatting the document does, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5111-004")]
+    [Requirement("FMT-BREAK-027")]
+    public async Task VerifyFixOfADeclaratorKeepsTheAttributeListOfTheLambdaOnItsLine(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> {|RH5111:a =
+                                        [A] (int x) => x|};
+                                    }
+                                }
+
+                                sealed class A : Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> a = [A] (int x) => x;
+                                     }
+                                 }
+
+                                 sealed class A : Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

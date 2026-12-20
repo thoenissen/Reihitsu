@@ -3211,6 +3211,33 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which reorders the modifiers, keeps the member in front of the method and the closing brace of
+    /// the type behind it on the method's line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixKeepsTheMemberInFrontAndTheClosingBraceBehindOnTheReorderedMembersLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a; {|RH7105:static|}
+                                    public void M() { } }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a; public static void M() { } }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

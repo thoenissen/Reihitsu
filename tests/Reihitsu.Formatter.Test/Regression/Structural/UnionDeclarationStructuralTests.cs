@@ -340,11 +340,12 @@ public class UnionDeclarationStructuralTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the attribute list of a union with a comment inside stays one list and stays as written, as a struct's
-    /// does
+    /// Verifies that the attribute list of a union with a comment inside stays one list, as a struct's does, and that the
+    /// declaration starts its own line behind it, as behind every other list
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-BREAK-069")]
     public void UnionAttributeListWithACommentInsideStaysOneList()
     {
         const string input = """
@@ -352,8 +353,15 @@ public class UnionDeclarationStructuralTests : FormatterTestsBase
 
                              [A /* c */, B] union U(int, string);
                              """;
+        const string expected = """
+                                [A /* c */, B]
+                                struct S;
 
-        AssertRuleResult(input, null, _cSharp15);
+                                [A /* c */, B]
+                                union U(int, string);
+                                """;
+
+        AssertRuleResult(input, expected, _cSharp15);
     }
 
     #endregion // Tests

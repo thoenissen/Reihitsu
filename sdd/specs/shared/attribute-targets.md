@@ -5,7 +5,7 @@
 | ID prefix | SHARED-ATTR |
 | Status | Active |
 | Code owners | `AttributeTargetRuleAnalyzerBase`, `TargetAttributePlacementAnalyzerBase`, `TargetAttributePlacementCodeFixProviderBase`, `TargetAttributeListShapeAnalyzerBase`, `TargetAttributeListShapeCodeFixProviderBase`, `AttributeTargetUtilities`, `AttributeListMergeSeparators` |
-| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, SHARED-DIAG-008, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011 |
+| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011 |
 
 This spec covers the rules that check attribute lists by the target the attributes apply to: how the target of an attribute list is resolved, how a placement rule decides whether a list is placed on its own line or on the line of what follows it, how a list-shape rule decides whether a list holds one attribute or the lists of one target are merged, where the diagnostic is, and what the placement and list-shape fixes produce. Each rule that uses this spec names its target, the declarations that carry it, its placement or its list shape, and any exception of its own. The formatter's counterparts are FMT-BREAK-027 for the placement, and FMT-STRUCT-028, FMT-STRUCT-029, and FMT-BREAK-032 for the list shape.
 
@@ -32,7 +32,7 @@ An attribute list without a target specifier, or with the `type:` specifier, MUS
 - event and event field — the event target;
 - parameter — the parameter target; type parameter — the type-parameter target.
 
-A rule MUST check only the lists that resolve to its target.
+A rule MUST check only the lists that resolve to its target, and none of a lambda's own lists (SHARED-ATTR-027).
 
 Why: These are the targets the compiler applies such an attribute to, so the rule that checks a list is the one named after what the attribute decorates. A `record` is a class and a `record struct` a struct, so they follow the rules of those declarations. The compiler emits a `union` as a struct and accepts on it exactly the attributes that are valid on a struct, so a union follows the struct rules too. `type:` names the default target of a type declaration; on any other declaration the compiler ignores it, and the list is laid out like every other list of that declaration.
 
@@ -125,6 +125,95 @@ record R([property: A] int Id);
 
 is not reported by RH5515.
 
+### SHARED-ATTR-027 — A lambda's own attribute lists are not checked
+
+A rule that uses this spec MUST NOT report an attribute list of a lambda itself, in front of its parameter list — an `AttributeListSyntax` whose parent is the lambda expression —, whatever its specifier: none, `type:`, `method:`, `return:`, `param:`, `typevar:`, `field:`, `property:`, `event:`, `assembly:`, `module:`, or one the compiler does not know. This holds whether the list shares its line with the token behind it or starts a line of its own, however many attributes it holds, and whether another of the lambda's lists names the same target. The lists still resolve to their target (SHARED-ATTR-001, SHARED-ATTR-002); no rule checks them. An attribute list whose parent is another node is not exempted: the lists of the lambda's parameters are a parameter's lists (SHARED-ATTR-003), and the lists of a local function, also one in a lambda's block, are a declaration's.
+
+Why: A lambda is an expression, not a declaration, and its own lists are part of it: the formatter keeps every one of them on the lambda's line and merges its lists of one target into one, whatever the target (FMT-BREAK-027, FMT-STRUCT-029). A rule that reported such a list because it shares its line, starts a line of its own, holds several attributes, or repeats a target would ask for a layout the formatter takes back (SHARED-DIAG-010). The exemption is decided by the list's parent, not by its target, so a target that names no part of a lambda, such as `field:`, is left alone like the others. Only a parenthesized lambda compiles with an attribute list (CS8916).
+
+Example:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        Func<int, int> a = [A] (int x) => x;
+        Func<int, int> b = [A, B] (int x) => x;
+        Func<int, int> m = [method: A] static (int x) => x;
+        Func<int, int> r = [return: A] (int x) => x;
+        Func<int, int> u = [return: A, B] (int x) => x;
+        Func<int, int> w = [A]
+            (int x) => x;
+        Func<int, int> f = [field: A, B] (int x) => x;
+        Func<int, int> p = [property: A] (int x) => x;
+        Func<int, int> e = [event: A] (int x) => x;
+        Func<int, int> s = [assembly: A] (int x) => x;
+        Func<int, int> o = [module: A] (int x) => x;
+        Func<int, int> q = [param: A] [param: B] (int x) => x;
+        Func<int, int> t = [typevar: A] [typevar: B] (int x) => x;
+        Func<int, int> v = [param: A]
+            (int x) => x;
+    }
+}
+```
+
+is not reported by any rule that uses this spec. A local function's list is a declaration's, and a lambda parameter's lists are a parameter's:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        {|RH5513:[A]|} int L() => 1;
+        Func<int, int> f = ([A] {|RH5524:[B]|} int x) => x;
+    }
+}
+```
+
+### SHARED-ATTR-028 — A `param:` or `typevar:` list on another owner is not checked
+
+A rule that uses this spec MUST NOT report an attribute list whose specifier is `param:` or `typevar:` when the node the list is attached to is neither a parameter nor a type parameter — a type, a delegate, a member, an enum member, a local function, or an accessor —, whether the list shares its line with the token behind it or starts a line of its own, however many attributes it holds, and whether another list of the same owner has the same specifier. A list attached to a parameter or a type parameter is not exempted, whatever its specifier: SHARED-ATTR-003 resolves the lists of such an owner that have no specifier, a specifier of SHARED-ATTR-002, or the specifier that names the owner's own target. A lambda's own lists are SHARED-ATTR-027's.
+
+Why: The maintainer decided that on such an owner the target a list names does not matter for its layout: the formatter places such a list on its own line and gives it one attribute, like every other list of the owner (FMT-BREAK-027, FMT-STRUCT-028, FMT-BREAK-032), and merges it with another list of its target only in an accessor list on the declaration's line, as it does every target there. A rule of the parameter or the type-parameter target would ask for the list on the line of what follows and for one list per target, a layout the formatter takes back (SHARED-DIAG-010). The rules of the owner's own targets do not check it either, because it names none of them (SHARED-ATTR-001). The exemption is decided by the node the list is attached to, not by where the list stands.
+
+Example — RH5523, RH5524, and RH5529 report the lists of a parameter and a type parameter, and none of a method's or a setter's:
+
+```csharp
+using System;
+
+class A : Attribute;
+class B : Attribute;
+
+class C
+{
+    [param: A]
+    [param: B]
+    void M<[typevar: A] {|RH5529:[typevar: B]|} T>({|RH5523:[param: A]|}
+        int a, [param: A] {|RH5524:[param: B]|} int b)
+    {
+    }
+
+    [typevar: A]
+    [typevar: B]
+    void N<T>()
+    {
+    }
+
+    int P
+    {
+        get;
+        [param: A]
+        [param: B]
+        set;
+    }
+}
+```
+
 ### SHARED-ATTR-004 — The token after the list is compared with its closing bracket
 
 A rule MUST compare the line of an attribute list's closing bracket with the line of the first token after it. A rule that requires the list on its own line MUST report the list when both are on the same line. A rule that requires the list on the line of what follows MUST report the list when that token starts on a later line. The first token after the list is the opening bracket of the next attribute list when one follows; for a list that spans several lines, the line of its closing bracket counts.
@@ -207,9 +296,9 @@ is not reported by RH5523.
 
 ### SHARED-ATTR-006 — Accessor lists of an inline auto-property stay on its line
 
-A rule that requires the list on its own line MUST NOT report an attribute list of an accessor when the property or indexer that owns the accessor is on one line, apart from its own attribute lists, no accessor of it has a body or an expression body, and its accessor list contains no comment or directive. A property attribute list on a line of its own and a comment after the accessor list do not change this.
+A rule that requires the list on its own line MUST NOT report an attribute list of an accessor when the property or indexer that owns the accessor is on one line, apart from its own attribute lists and from what follows its accessor list, no accessor of it has a body or an expression body, and its accessor list contains no comment or directive. A property attribute list on a line of its own and a comment after the accessor list do not change this, and neither does a property's initializer — from its `=` through its value and the `;` — however many lines it spans: `int U { [return: A] get; set; } = Compute(1,⏎2);` is not reported, nor is `int V { [return: A] get; set; }⏎= 1;`. The rule judges the code as written: a property written over several lines in front of its accessor list (`int⏎W { [return: A] get; set; }`) is reported, also where the formatter joins it.
 
-Why: Such a property is a one-line declaration whose accessor attributes stay as written (FMT-BREAK-024); breaking the line after an accessor attribute would turn it into a multi-line property for a single marker. Once an accessor has a body, or a comment sits between the accessors, the accessor list is laid out over several lines anyway.
+Why: Such a property is a one-line declaration whose accessor attributes stay as written (FMT-BREAK-024); breaking the line after an accessor attribute would turn it into a multi-line property for a single marker. The initializer follows the accessor list and says nothing about its accessors, so the formatter keeps the list on the property's line however many lines the initializer spans (FMT-BREAK-024), as the maintainer decided; reporting the list there would ask for a layout the formatter does not give. Once an accessor has a body, or a comment sits between the accessors, the accessor list is laid out over several lines anyway.
 
 Example — RH5527:
 
@@ -220,6 +309,15 @@ class C
 
     [B]
     int Q { [return: A] get; set; } = 1; // c
+
+    int U { [return: A] get; set; } = Compute(1,
+                                              2);
+
+    int V { [return: A] get; set; }
+        = 1;
+
+    int
+        W { {|RH5527:[return: A]|} get; set; }
 
     int R { {|RH5527:[return: A]|} get => 1; }
 
@@ -600,21 +698,90 @@ class C
 
 ### SHARED-ATTR-011 — The fix is withheld for a list with a comment or directive inside
 
-The code fix MUST NOT be offered when a comment or a preprocessor directive lies inside the attribute list, between its opening and its closing bracket. A comment in front of the list, such as a documentation comment, does not withhold it. The diagnostic is still reported.
+Status: Retired — the formatter places a list with a comment, a directive, or disabled text between its brackets like every other list (FMT-BREAK-069), so the placement fix writes the layout the formatter gives, and the comment stays between the same two tokens; the fix is offered for such a list, as SHARED-ATTR-029 states.
 
-Why: The placement of a list with a comment inside is reported like any other, but the comment belongs to the attribute it sits next to, and only the author can tell whether the new layout still reads right.
+### SHARED-ATTR-029 — A comment or directive inside the list does not withhold the placement fix
 
-Example — RH5505:
+The code fix of a placement rule MUST be offered for an attribute list that holds a comment, a directive, or disabled text between its brackets, as for any other list, and MUST leave that trivia as written: it rewrites only the gap between the list's `]` and the first token after it (SHARED-ATTR-008, SHARED-ATTR-010). Between its brackets means in the trivia between two tokens of the list, from its `[` through its `]`, around the target's `:` and inside the argument list of one of its attributes as well. For a list that such trivia keeps over several lines, the line of its `]` counts (SHARED-ATTR-004). A comment, directive, or disabled text behind the `]` is not between the brackets; SHARED-ATTR-005 decides it. Trivia in front of the `[`, such as a documentation comment, is not between the brackets either and does not withhold the fix. The fix is offered for the list of a field or an event field with a comment between its brackets too, although the formatter refuses such a declaration (FMT-UNSUP-004).
+
+Why: The formatter places such a list like every other list (FMT-BREAK-069), so the fix writes what the formatter writes, and the gap it rewrites holds none of the trivia between the brackets: the comment stays between the same two tokens (SHARED-FIX-003). The maintainer decided that the fix is offered. The list-shape fixes rewrite the inside of the list and stay withheld for such a list (SHARED-ATTR-019, SHARED-ATTR-020).
+
+Example — RH5513:
 
 ```csharp
-{|RH5505:[A /* c */]|} class C
+class C
 {
+    {|RH5513:[A /* c */]|} void M()
+    {
+    }
+
+    {|RH5513:[A // c
+    ]|} void N()
+    {
+    }
+
+    {|RH5513:[A
+#if DEBUG
+    , B
+#endif
+    ]|} void O()
+    {
+    }
 }
 ```
 
-is reported, and no code fix is offered.
+```csharp
+class C
+{
+    [A /* c */]
+    void M()
+    {
+    }
 
-Example — RH5513:
+    [A // c
+    ]
+    void N()
+    {
+    }
+
+    [A
+#if DEBUG
+    , B
+#endif
+    ]
+    void O()
+    {
+    }
+}
+```
+
+Example — RH5523:
+
+```csharp
+class C
+{
+    void M({|RH5523:[A /* c */]|}
+           int a,
+           {|RH5523:[B // c
+           ]|}
+           int b)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M([A /* c */] int a,
+           [B // c
+           ] int b)
+    {
+    }
+}
+```
+
+Example — RH5513, a documentation comment in front of the list:
 
 ```csharp
 class C
@@ -657,7 +824,7 @@ is reported, and no code fix is offered.
 
 ### SHARED-ATTR-013 — A list with several attributes is reported
 
-A rule that requires one attribute per list MUST report every attribute list of its target that holds more than one attribute and is not attached to an accessor, whether the list is on its own line or shares its line with other code, and whatever comments surround it. A list attached to an accessor is reported as SHARED-ATTR-014 specifies. It MUST NOT report a list that holds one attribute.
+A rule that requires one attribute per list MUST report every attribute list of its target that holds more than one attribute and is not attached to an accessor, whether the list is on its own line or shares its line with other code, and whatever comments surround it. A list attached to an accessor is reported as SHARED-ATTR-014 specifies, and a lambda's own list is not reported (SHARED-ATTR-027). It MUST NOT report a list that holds one attribute.
 
 Why: On a declaration every attribute gets a line of its own (FMT-STRUCT-028), so a change to one attribute changes exactly one line. A list with several attributes ties unrelated attributes to one line; where the list is placed is the placement rule's decision, not this one's.
 
@@ -685,7 +852,7 @@ class C
 
 ### SHARED-ATTR-014 — Accessor lists of an inline auto-property are not split
 
-A rule that requires one attribute per list MUST NOT report an attribute list of an accessor whose lists SHARED-ATTR-006 exempts from the separate-line placement. When the property, indexer, or event that owns the accessor spans more than one line, apart from its own attribute lists, the rule MUST report a list of the accessor that holds more than one attribute, as SHARED-ATTR-013 specifies for other lists.
+A rule that requires one attribute per list MUST NOT report an attribute list of an accessor whose lists SHARED-ATTR-006 exempts from the separate-line placement. When the property, indexer, or event that owns the accessor spans more than one line, apart from its own attribute lists and from what follows its accessor list, the rule MUST report a list of the accessor that holds more than one attribute, as SHARED-ATTR-013 specifies for other lists.
 
 Why: Such an accessor list stays on the property's line (FMT-BREAK-024), so a second list would sit on the same line and only repeat the brackets; one list there says the same in less space. In an accessor list over several lines, each attribute has a line of its own to take, as on any other declaration.
 
@@ -695,6 +862,9 @@ Example — RH5528:
 class C
 {
     int P { [return: A, B] get; set; }
+
+    int Q { [return: A, B] get; set; } = Compute(1,
+                                                 2);
 
     int R
     {
@@ -707,7 +877,7 @@ class C
 
 ### SHARED-ATTR-015 — The lists of one target are merged into the first
 
-A rule that requires one list per target MUST report every attribute list of its target that follows another list of the same declaration naming the same target, and MUST NOT report the first such list or a list that is the only one of its target on the declaration. A list names the target its specifier names (SHARED-ATTR-002), with `param:` naming the parameter target and `typevar:` the type-parameter target; a list without a specifier names the target of the declaration it is attached to (SHARED-ATTR-001). A list with the `type:` specifier on a declaration other than a type or a delegate MUST NOT be reported and MUST NOT count as a list of any target. Lists of other targets between them do not separate the lists of one target.
+A rule that requires one list per target MUST report every attribute list of its target that follows another list of the same declaration naming the same target, and MUST NOT report the first such list or a list that is the only one of its target on the declaration. A lambda's own lists are not reported (SHARED-ATTR-027), nor is a `param:` or `typevar:` list attached to a node that is neither a parameter nor a type parameter (SHARED-ATTR-028). A list names the target its specifier names (SHARED-ATTR-002), with `param:` naming the parameter target and `typevar:` the type-parameter target; a list without a specifier names the target of the declaration it is attached to (SHARED-ATTR-001). A list with the `type:` specifier on a declaration other than a type or a delegate MUST NOT be reported and MUST NOT count as a list of any target. Lists of other targets between them do not separate the lists of one target.
 
 Why: The compiler applies every list of one target alike, so separate lists only repeat the brackets. Lists that name different targets apply to different things, and merging them would move an attribute from one target to the other. The compiler ignores a `type:` list on such a declaration, so merging it would start applying its attributes.
 
@@ -1215,7 +1385,7 @@ namespace N { {|RH5506:[A, B]|} class E { } }
 
 class C { {|RH5514:[A, B]|} void M() { } }
 
-class C2 { Func<int> f = {|RH5514:[A, B]|} () => 1; }
+class C2 { Func<int> f = () => { {|RH5514:[A, B]|} int L() => 1; return L(); }; }
 
 class C3 { void M() { } {|RH5514:[A, B]|} void N() { } }
 
@@ -1223,7 +1393,7 @@ class D
 {
     void N() { {|RH5514:[A, B]|} void L() { } }
 
-    void O() { Func<int> f = {|RH5514:[A, B]|} () => 1; }
+    void O() { Func<int> f = () => { {|RH5514:[A, B]|} int L() => 1; return L(); }; }
 
     void P(int x)
     {
@@ -1254,7 +1424,7 @@ class C
 
     void M()
     {
-        Func<int> f = {|RH5514:[A, B]|} () => 1;
+        {|RH5514:[A, B]|} int L() => 1;
     }
 }
 ```
@@ -1274,8 +1444,8 @@ class C
 
     void M()
     {
-        Func<int> f = [A]
-        [B] () => 1;
+        [A]
+        [B] int L() => 1;
     }
 }
 ```
@@ -1387,7 +1557,7 @@ In a document whose line breaks are all a lone `\r`, no fix is offered for this 
 
 ### SHARED-ATTR-024 — A list inside a non-verbatim interpolation is not required on its own line before C# 11
 
-A rule that uses this requirement and requires the list on its own line MUST NOT report an attribute list that stands, at any depth, inside an interpolation of an interpolated string that is not verbatim — one that starts with `$"`, not with `$@"` or `@$"` — when the code is compiled with C# 10 or earlier, such as the list of a lambda, or of a local function in a lambda's block, inside the interpolation. This holds also when a verbatim interpolated string lies between the list and that interpolation. A list inside an interpolation of a verbatim interpolated string that no interpolation of a non-verbatim one contains, the list of a declaration that only contains an interpolated string, and every list when the code is compiled with C# 11 or later MUST be judged as SHARED-ATTR-004 states.
+A rule that uses this requirement and requires the list on its own line MUST NOT report an attribute list that stands, at any depth, inside an interpolation of an interpolated string that is not verbatim — one that starts with `$"`, not with `$@"` or `@$"` — when the code is compiled with C# 10 or earlier, such as the list of a local function in a lambda's block inside the interpolation; a lambda's own list is not reported anywhere (SHARED-ATTR-027). This holds also when a verbatim interpolated string lies between the list and that interpolation. A list inside an interpolation of a verbatim interpolated string that no interpolation of a non-verbatim one contains, the list of a declaration that only contains an interpolated string, and every list when the code is compiled with C# 11 or later MUST be judged as SHARED-ATTR-004 states.
 
 Why: Before C# 11, an interpolation of a non-verbatim interpolated string cannot contain a line break (CS8967), so the token after the list cannot start a new line inside it, and the change the rule asks for cannot be written there (SHARED-DIAG-011). An interpolation of a verbatim interpolated string accepts line breaks in every language version, and an interpolated string inside the declaration lies behind the gap the rule checks.
 
@@ -1400,13 +1570,13 @@ class C
 {
     static int F(Func<int> f) => f();
 
-    string M() => $"a {F([A] () => 1)} b {F([return: A] () => 2)}";
+    string M() => $"a {F(() => { [A] int L() => 1; return L(); })} b {F(() => { [return: A] int L() => 2; return L(); })}";
 
-    string N() => $@"x {$"a {F([A] () => 1)} b"} y";
+    string N() => $@"x {$"a {F(() => { [A] int L() => 1; return L(); })} b"} y";
 
     void O()
     {
-        Func<int> f = {|RH5513:[A]|} () => $"{1}".Length;
+        {|RH5513:[A]|} int L() => $"{1}".Length;
     }
 }
 ```
@@ -1420,9 +1590,9 @@ class C
 {
     static int F(Func<int> f) => f();
 
-    string M() => $"a {F({|RH5513:[A]|} () => 1)} b {F({|RH5527:[return: A]|} () => 2)}";
+    string M() => $"a {F(() => { {|RH5513:[A]|} int L() => 1; return L(); })} b {F(() => { {|RH5527:[return: A]|} int L() => 2; return L(); })}";
 
-    string N() => $@"x {$"a {F({|RH5513:[A]|} () => 1)} b"} y";
+    string N() => $@"x {$"a {F(() => { {|RH5513:[A]|} int L() => 1; return L(); })} b"} y";
 }
 ```
 
@@ -1435,7 +1605,7 @@ class C
 {
     static int F(Func<int> f) => f();
 
-    string M() => $@"a {F({|RH5513:[A]|} () => 1)} b";
+    string M() => $@"a {F(() => { {|RH5513:[A]|} int L() => 1; return L(); })} b";
 }
 ```
 

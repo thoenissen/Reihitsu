@@ -1,0 +1,221 @@
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Reihitsu.Tooling.Test.Helpers;
+
+/// <summary>
+/// Runs <c>scripts/test.sh</c> or <c>scripts/build.sh</c> against a stand-in <c>dotnet</c>, in a temporary working
+/// directory and home directory, so a test observes the timing log the script writes without building or testing anything
+/// </summary>
+internal sealed class TimingLogFixture : IDisposable
+{
+    #region Constants
+
+    /// <summary>
+    /// The variable that names the timing log; without it, or with it empty, no line is written
+    /// </summary>
+    internal const string LogVariable = "REIHITSU_TIMING_LOG";
+
+    /// <summary>
+    /// The variable that names the calling squad role
+    /// </summary>
+    internal const string RoleVariable = "SQUAD_ROLE";
+
+    /// <summary>
+    /// The summary line <c>dotnet test</c> prints at minimal verbosity for a passing test project
+    /// </summary>
+    internal const string PassedSummary = "Passed!  - Failed:     0, Passed:     7, Skipped:     0, Total:     7, Duration: 87 ms - Reihitsu.Tooling.Test.dll (net11.0)";
+
+    /// <summary>
+    /// The summary line <c>dotnet test</c> prints at minimal verbosity for a test project with failing and skipped tests
+    /// </summary>
+    internal const string FailedSummary = "Failed!  - Failed:     2, Passed:    15, Skipped:     3, Total:    20, Duration: 1 s - Reihitsu.Tooling.Test.dll (net11.0)";
+
+    /// <summary>
+    /// The summary line <c>dotnet test</c> prints at minimal verbosity for a test project whose every run test ended
+    /// skipped or inconclusive, verbatim from a real run: one space in front of the dash
+    /// </summary>
+    internal const string SkippedSummary = "Skipped! - Failed:     0, Passed:     0, Skipped:     2, Total:     2, Duration: 61 ms - Reihitsu.Tooling.Test.dll (net11.0)";
+
+    /// <summary>
+    /// The stand-in <c>dotnet</c>: it reports a .NET 11 SDK, and for every other command optionally sleeps, prints the
+    /// text of <c>FAKE_DOTNET_OUTPUT</c> followed by a line feed unless <c>FAKE_DOTNET_UNTERMINATED</c> is set, and exits
+    /// with <c>FAKE_DOTNET_EXIT</c>
+    /// </summary>
+    private const string FakeDotnetScript = "#!/usr/bin/env bash\n"
+                                            + "case \"${1:-}\" in\n"
+                                            + "    --list-sdks) echo \"11.0.100 [/fake/sdk]\"; exit 0 ;;\n"
+                                            + "    --version) echo \"11.0.100\"; exit 0 ;;\n"
+                                            + "esac\n"
+                                            + "if [[ -n \"${FAKE_DOTNET_SLEEP:-}\" ]]; then sleep \"$FAKE_DOTNET_SLEEP\"; fi\n"
+                                            + "if [[ -n \"${FAKE_DOTNET_OUTPUT:-}\" ]]; then printf '%s' \"$FAKE_DOTNET_OUTPUT\"; fi\n"
+                                            + "if [[ -n \"${FAKE_DOTNET_OUTPUT:-}\" && -z \"${FAKE_DOTNET_UNTERMINATED:-}\" ]]; then printf '\\n'; fi\n"
+                                            + "exit \"${FAKE_DOTNET_EXIT:-0}\"\n";
+
+    #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// Temporary root holding the stand-in, the working directory, and the home directory
+    /// </summary>
+    private readonly TemporaryDirectoryFixture _root = new();
+
+    #endregion // Fields
+
+    #region Constructor
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TimingLogFixture"/> class
+    /// </summary>
+    internal TimingLogFixture()
+    {
+        var dotnet = _root.CreateFile(Path.Combine("bin", "dotnet"), FakeDotnetScript);
+
+        if (OperatingSystem.IsLinux() || OperatingSystem.IsMacOS())
+        {
+            File.SetUnixFileMode(dotnet, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+
+        BinDirectory = Path.GetDirectoryName(dotnet);
+        WorkingDirectory = System.IO.Path.Combine(_root.Path, "work");
+        HomeDirectory = System.IO.Path.Combine(_root.Path, "home");
+        LogDirectory = System.IO.Path.Combine(_root.Path, "logs");
+
+        Directory.CreateDirectory(WorkingDirectory);
+        Directory.CreateDirectory(HomeDirectory);
+        Directory.CreateDirectory(LogDirectory);
+
+        Environment = new Dictionary<string, string>
+                      {
+                          ["PATH"] = $"{BinDirectory}{System.IO.Path.PathSeparator}{System.Environment.GetEnvironmentVariable("PATH")}",
+                          ["HOME"] = HomeDirectory,
+                          ["XDG_STATE_HOME"] = System.IO.Path.Combine(HomeDirectory, ".local", "state"),
+                          ["XDG_CACHE_HOME"] = System.IO.Path.Combine(HomeDirectory, ".cache"),
+                          ["XDG_DATA_HOME"] = System.IO.Path.Combine(HomeDirectory, ".local", "share"),
+                          ["TMPDIR"] = HomeDirectory,
+                          [LogVariable] = null,
+                          [RoleVariable] = null,
+                          ["FAKE_DOTNET_OUTPUT"] = null,
+                          ["FAKE_DOTNET_EXIT"] = null,
+                          ["FAKE_DOTNET_UNTERMINATED"] = null,
+                          ["FAKE_DOTNET_SLEEP"] = null
+                      };
+    }
+
+    #endregion // Constructor
+
+    #region Properties
+
+    /// <summary>
+    /// Directory holding the stand-in <c>dotnet</c>
+    /// </summary>
+    internal string BinDirectory { get; }
+
+    /// <summary>
+    /// Working directory the script is started in
+    /// </summary>
+    internal string WorkingDirectory { get; }
+
+    /// <summary>
+    /// Home directory the script sees, also its temporary and XDG directories
+    /// </summary>
+    internal string HomeDirectory { get; }
+
+    /// <summary>
+    /// Directory for a timing log a test names
+    /// </summary>
+    internal string LogDirectory { get; }
+
+    /// <summary>
+    /// Environment of the script; a <see langword="null"/> value removes the inherited variable
+    /// </summary>
+    internal Dictionary<string, string> Environment { get; }
+
+    #endregion // Properties
+
+    #region Methods
+
+    /// <summary>
+    /// Lists every file below a directory, relative to it
+    /// </summary>
+    /// <param name="directory">Directory to list</param>
+    /// <returns>Relative paths of every file</returns>
+    internal static string[] ListFiles(string directory)
+    {
+        return Directory.GetFiles(directory, "*", SearchOption.AllDirectories)
+                        .Select(path => System.IO.Path.GetRelativePath(directory, path))
+                        .ToArray();
+    }
+
+    /// <summary>
+    /// Points the timing log at a file in <see cref="LogDirectory"/>
+    /// </summary>
+    /// <returns>The full path of the timing log</returns>
+    internal string EnableLog()
+    {
+        var path = System.IO.Path.Combine(LogDirectory, "timing.log");
+
+        Environment[LogVariable] = path;
+
+        return path;
+    }
+
+    /// <summary>
+    /// Points the timing log at a file in a directory that does not exist, so no line can be appended
+    /// </summary>
+    /// <returns>The full path of the timing log</returns>
+    internal string EnableUnwritableLog()
+    {
+        var path = System.IO.Path.Combine(LogDirectory, "missing", "timing.log");
+
+        Environment[LogVariable] = path;
+
+        return path;
+    }
+
+    /// <summary>
+    /// Sets what the stand-in <c>dotnet</c> prints and the exit code it returns for a build or test command
+    /// </summary>
+    /// <param name="output">Text printed to standard output, or <see langword="null"/> for none</param>
+    /// <param name="exitCode">Exit code</param>
+    internal void SetDotnetResult(string output, int exitCode)
+    {
+        Environment["FAKE_DOTNET_OUTPUT"] = output;
+        Environment["FAKE_DOTNET_EXIT"] = exitCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Makes the stand-in <c>dotnet</c> end its output without a line feed after the last line
+    /// </summary>
+    internal void LeaveLastLineUnterminated()
+    {
+        Environment["FAKE_DOTNET_UNTERMINATED"] = "1";
+    }
+
+    /// <summary>
+    /// Runs a repository script in <see cref="WorkingDirectory"/> with <see cref="Environment"/>
+    /// </summary>
+    /// <param name="bash">Full path of the Bash executable</param>
+    /// <param name="scriptName">Script file name under <c>scripts/</c></param>
+    /// <param name="arguments">Arguments passed to the script</param>
+    /// <param name="cancellationToken">Token that cancels waiting for the script</param>
+    /// <returns>The exit code and the captured output and error text</returns>
+    internal Task<(int ExitCode, string Output, string Error)> RunAsync(string bash, string scriptName, string[] arguments, CancellationToken cancellationToken)
+    {
+        return RepositoryScriptRunner.RunAsync(bash, scriptName, arguments, WorkingDirectory, Environment, cancellationToken);
+    }
+
+    #endregion // Methods
+
+    #region IDisposable
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _root.Dispose();
+    }
+
+    #endregion // IDisposable
+}

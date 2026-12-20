@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -35,9 +33,25 @@ internal static class ConstructPartsCodeFixUtilities
     /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part (FMT-PIPE-037); <see langword="false"/> only for a rule whose spec has the formatter lay them out</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The document with the construct laid out</returns>
-    public static async Task<Document> FormatAroundPartsAsync(Document document, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts, CancellationToken cancellationToken)
+    public static Task<Document> FormatAroundPartsAsync(Document document, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, construct, getParts(construct).ToList(), keepsLinesAboveParts, cancellationToken).ConfigureAwait(false)).Output;
+        return FormatAroundPartsAsync(document, construct, getParts, keepsLinesAboveParts, keepsLineBreaksInParts: false, cancellationToken);
+    }
+
+    /// <summary>
+    /// Lays out a construct in its document around its parts, which keep their own code (FMT-PIPE-035) and, where the caller
+    /// asks for it, every line break inside them (FMT-PIPE-038)
+    /// </summary>
+    /// <param name="document">Document</param>
+    /// <param name="construct">The construct, which belongs to <paramref name="document"/></param>
+    /// <param name="getParts">Gets the parts of the construct</param>
+    /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part (FMT-PIPE-037)</param>
+    /// <param name="keepsLineBreaksInParts">Whether every line break inside a part stays in its gap (FMT-PIPE-038); <see langword="true"/> only for a rule whose parts are the code around what it lays out</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The document with the construct laid out</returns>
+    public static async Task<Document> FormatAroundPartsAsync(Document document, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts, bool keepsLineBreaksInParts, CancellationToken cancellationToken)
+    {
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, construct, getParts(construct).ToList(), keepsLinesAboveParts, keepsLineBreaksInParts, cancellationToken).ConfigureAwait(false)).Output;
     }
 
     /// <summary>
@@ -56,7 +70,7 @@ internal static class ConstructPartsCodeFixUtilities
     /// <param name="text">Text of the document</param>
     /// <param name="construct">The construct, in <paramref name="root"/></param>
     /// <param name="getParts">Gets the parts of the construct</param>
-    /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part (FMT-PIPE-037), as the fix passes it to <see cref="FormatAroundPartsAsync"/></param>
+    /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part (FMT-PIPE-037), as the fix passes it to <see cref="FormatAroundPartsAsync(Document, SyntaxNode, Func{SyntaxNode, IEnumerable{TextSpan}}, bool, CancellationToken)"/></param>
     /// <returns><see langword="true"/> if a part that spans lines has a tab in front of one of its lines, or a moving line above a part has one</returns>
     public static bool HoldsTabInFrontOfALineOfAPart(SyntaxNode root, SourceText text, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts)
     {
@@ -150,6 +164,28 @@ internal static class ConstructPartsCodeFixUtilities
             {
                 yield return element.Span;
             }
+        }
+    }
+
+    /// <summary>
+    /// Gets the part that is the run of a construct's tokens between two of its own tokens, such as a statement's header in
+    /// front of its first block's opening brace or a member's signature in front of its body (RH5403-003, RH5404-003,
+    /// RH5417-003, SHARED-FIX-013)
+    /// </summary>
+    /// <param name="construct">The construct</param>
+    /// <param name="behind">The own token the run follows, or <see langword="default"/> for a run from the construct's first token</param>
+    /// <param name="inFrontOf">The own token the run precedes, or <see langword="default"/> for a run through the construct's last token</param>
+    /// <returns>The span of the part, or no span where no token lies between the two</returns>
+    public static IEnumerable<TextSpan> GetTokenRunPart(SyntaxNode construct, SyntaxToken behind, SyntaxToken inFrontOf)
+    {
+        var first = behind.IsKind(SyntaxKind.None) ? construct.GetFirstToken() : behind.GetNextToken();
+        var last = inFrontOf.IsKind(SyntaxKind.None) ? construct.GetLastToken() : inFrontOf.GetPreviousToken();
+
+        if (first.IsKind(SyntaxKind.None) == false
+            && last.IsKind(SyntaxKind.None) == false
+            && first.SpanStart <= last.SpanStart)
+        {
+            yield return TextSpan.FromBounds(first.SpanStart, last.Span.End);
         }
     }
 

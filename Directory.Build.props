@@ -2,7 +2,7 @@
    <!--
       The SDK defaults Configuration to Debug only after this file is imported, so a build that names
       no configuration (dotnet run, or dotnet build without -c) would otherwise skip the
-      configuration-specific properties below, including the ruleset. Apply the same default here.
+      configuration-specific properties below, including TreatWarningsAsErrors. Apply the same default here.
    -->
    <PropertyGroup>
       <Configuration Condition="'$(Configuration)' == ''">Debug</Configuration>
@@ -11,7 +11,7 @@
    <PropertyGroup>
       <LangVersion>latest</LangVersion>
 
-      <VersionPrefix>1.7.0</VersionPrefix>
+      <VersionPrefix>1.8.0</VersionPrefix>
       <!-- Beta counter; leave empty for a stable release -->
       <BetaNumber></BetaNumber>
       <!-- Release candidate counter; leave empty for a stable release -->
@@ -32,19 +32,28 @@
       <InformationalVersion>$(Version)</InformationalVersion>
    </PropertyGroup>
 
+   <!--
+      Code style is enforced in the build of every project and every configuration. Every rule severity lives in the
+      root .editorconfig and is a warning (or none for a rule that is off); the Release configuration sets
+      TreatWarningsAsErrors below, so a warning, an unused using directive (IDE0005) included, fails a Release build.
+      The compiler runs IDE0005 only when documentation generation is on, which the DocumentationFile of the Debug
+      and Release groups below provides.
+   -->
+   <PropertyGroup>
+      <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+   </PropertyGroup>
+
    <PropertyGroup>
       <!-- The one Roslyn version every non-Testing Microsoft.CodeAnalysis* package reference uses -->
-      <RoslynVersion>5.12.0</RoslynVersion>
+      <RoslynVersion>5.13.0</RoslynVersion>
    </PropertyGroup>
    
    <PropertyGroup Condition="'$(Configuration)'=='Debug'">
       <DocumentationFile>bin\Debug\$(MSBuildProjectName).xml</DocumentationFile>
-      <CodeAnalysisRuleSet>$(MSBuildThisFileDirectory)Debug.ruleset</CodeAnalysisRuleSet>
    </PropertyGroup>
 
    <PropertyGroup Condition="'$(Configuration)'=='Release'">
       <DocumentationFile>bin\Release\$(MSBuildProjectName).xml</DocumentationFile>
-      <CodeAnalysisRuleSet>$(MSBuildThisFileDirectory)Release.ruleset</CodeAnalysisRuleSet>
       <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
       <MSTestAnalysisMode>Recommended</MSTestAnalysisMode>
    </PropertyGroup>
@@ -70,7 +79,13 @@
    -->
    <Import Project="$(MSBuildThisFileDirectory)src\Reihitsu.Analyzer.Package\buildTransitive\Reihitsu.Analyzer.targets" />
 
+   <!--
+      The compiler comes from this package, not from the installed SDK, so the build runs the Roslyn version the
+      analyzer binaries above reference on any SDK: an analyzer that references a newer compiler than the running one
+      is rejected.
+   -->
    <ItemGroup>
+     <PackageReference Include="Microsoft.Net.Compilers.Toolset" Version="$(RoslynVersion)" PrivateAssets="all" />
      <PackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" PrivateAssets="all" />
    </ItemGroup>
 </Project>

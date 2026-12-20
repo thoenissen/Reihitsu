@@ -45,5 +45,47 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesFormatterTests : Fo
                               Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter merges the lists of an accessor of a property whose object creation it lays out over
+    /// several lines, keeps the accessor list on the property's line, and leaves code the analyzer does not report
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterMergesAccessorAttributeListsOfPropertyWithMultiLineInitializer()
+    {
+        const string input = """
+                             sealed class AAttribute : System.Attribute;
+                             sealed class BAttribute : System.Attribute;
+                             class X
+                             {
+                                 public int A { get; set; }
+                             }
+                             class C
+                             {
+                                 X T { [A] {|#0:[B]|} get; set; } = new X { A = 1 };
+                             }
+                             """;
+
+        const string fixedData = """
+                                 sealed class AAttribute : System.Attribute;
+                                 sealed class BAttribute : System.Attribute;
+                                 class X
+                                 {
+                                     public int A { get; set; }
+                                 }
+                                 class C
+                                 {
+                                     X T { [A, B] get; set; } = new X
+                                                                {
+                                                                    A = 1
+                                                                };
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

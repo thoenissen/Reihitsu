@@ -20,6 +20,51 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     #region Tests
 
     /// <summary>
+    /// Verifies the example of SHARED-ATTR-027: no own attribute list of a lambda is reported, whatever its target, whether it
+    /// shares its line with the lambda or starts a line of its own, and however many attributes it holds
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForTheOwnAttributeListsOfALambda()
+    {
+        await Verify(LambdaOwnAttributeListSources.EveryTarget);
+    }
+
+    /// <summary>
+    /// Verifies the second example of SHARED-ATTR-027: the exemption is decided by the list's parent, so the list of a local
+    /// function and the lists of a lambda's parameter stay checked
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyDiagnosticForTheListsOfALambdasParameter()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        [A] int L() => 1;
+                                        Func<int, int> f = ([A] {|RH5524:[B]|} int x) => x;
+                                    }
+                                }
+
+                                sealed class A : Attribute
+                                {
+                                }
+
+                                sealed class B : Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that policy violations are detected and fixed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -419,16 +464,18 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that split parameter-specifier lists on an accessor of a single-line property are still reported and merged
+    /// Verifies that split <c>param:</c> lists on an accessor of a single-line property are not reported, because the list
+    /// is attached to the accessor, which is neither a parameter nor a type parameter
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticForSplitParameterSpecifierListsOnSingleLinePropertyAccessor()
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyNoDiagnosticForSplitParameterSpecifierListsOnSingleLinePropertyAccessor()
     {
         const string testData = """
                                 internal class Example
                                 {
-                                    public int Value { get; [param: First] {|#0:[param: Second]|} set; }
+                                    public int Value { get; [param: First] [param: Second] set; }
                                 }
                                 sealed class FirstAttribute : System.Attribute
                                 {
@@ -437,22 +484,8 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
                                 {
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     public int Value { get; [param: First, Second] set; }
-                                 }
-                                 sealed class FirstAttribute : System.Attribute
-                                 {
-                                 }
-                                 sealed class SecondAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>
@@ -1835,6 +1868,186 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
                          test.FixedState.MarkupHandling = MarkupMode.Allow;
                          test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
                      });
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5524-001: a <c>param:</c> list attached to a node that is neither a parameter nor a type
+    /// parameter is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5524-001")]
+    public async Task VerifyNoDiagnosticForTheListsOfANodeThatIsNeitherAParameterNorATypeParameter()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    [param: A]
+                                    [param: B]
+                                    void M(int a)
+                                    {
+                                    }
+
+                                    int P { get; [param: A] [param: B] set; }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: the lists of a parameter and a type parameter are reported, and none
+    /// of a method's or a setter's
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifySharedExampleReportsOnlyTheListsOfAParameterAndATypeParameter()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C
+                                {
+                                    [param: A]
+                                    [param: B]
+                                    void M<[typevar: A] [typevar: B] T>([param: A]
+                                        int a, [param: A] {|RH5524:[param: B]|} int b)
+                                    {
+                                    }
+
+                                    [typevar: A]
+                                    [typevar: B]
+                                    void N<T>()
+                                    {
+                                    }
+
+                                    int P
+                                    {
+                                        get;
+                                        [param: A]
+                                        [param: B]
+                                        set;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that no <c>param:</c> or <c>typevar:</c> list is reported on a type, an interface, a delegate, an enum
+    /// member, a constructor, a field, a method, a local function, an event and its accessors, an indexer and its setter,
+    /// and a setter in an accessor list on the declaration's line and over several lines, whether the list shares its line
+    /// with the token behind it or starts a line of its own, however many attributes it holds, and whether another list
+    /// of the owner has the same specifier
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+                                class F : Attribute;
+
+                                [typevar: A] [typevar: B] class D<T>;
+
+                                [typevar: A, B]
+                                [typevar: F]
+                                interface I<T>;
+
+                                [param: A, B]
+                                [param: F]
+                                delegate void E(int x);
+
+                                enum G
+                                {
+                                    [param: A] [param: B] X,
+                                    [param: A]
+                                    Y
+                                }
+
+                                class C
+                                {
+                                    private int _v;
+
+                                    [param: A] [param: B] C()
+                                    {
+                                    }
+
+                                    [param: A]
+                                    [param: B]
+                                    private int _f;
+
+                                    [typevar: A, B] [typevar: F] void M<T>()
+                                    {
+                                        [param: A]
+                                        [param: B] void L()
+                                        {
+                                        }
+                                    }
+
+                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
+                                        remove { } }
+
+                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
+
+                                    int P { get; [param: A] [param: B] set; }
+
+                                    int Q
+                                    {
+                                        get => _v;
+                                        [param: A]
+                                        [param: B] set => _v = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>param:</c> list on a type parameter and a <c>typevar:</c> list on a parameter are not exempted
+    /// and keep the diagnostics they had: only the list marked here is reported by this rule
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyCrossedSpecifierOnAParameterOrATypeParameterKeepsItsDiagnostic()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+
+                                class C<[param: A] {|RH5524:[param: B]|} T>
+                                {
+                                    void M([typevar: A] [typevar: B] int a, [typevar: A]
+                                        int b)
+                                    {
+                                    }
+
+                                    void N<[param: A]
+                                        U>()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Tests

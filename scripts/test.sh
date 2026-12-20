@@ -16,6 +16,9 @@
 # for that long, the host is ended and the run fails, whatever the hung code
 # checks; scripts/README.md, "Hang timeout", states the limit and why.
 #
+# With REIHITSU_TIMING_LOG set, every test project run appends one line to that
+# log; scripts/README.md, "The timing log", states the format.
+#
 # Test projects are addressed by absolute path, so the caller's working
 # directory is never changed and relative arguments keep their meaning.
 #
@@ -29,6 +32,8 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck source=lib/dotnet-env.sh
 . "$script_dir/lib/dotnet-env.sh"
+# shellcheck source=lib/timing.sh
+. "$script_dir/lib/timing.sh"
 
 project="all"
 filter=""
@@ -136,12 +141,41 @@ repository_root="$(reihitsu_repo_root)"
 # file behind.
 hang_arguments=(--blame-hang-timeout 10min --blame-hang-dump-type none)
 
+if [[ -n "$filter" ]]; then
+    filter_arguments=(--filter "$filter")
+    scope="focused"
+else
+    filter_arguments=()
+    scope="full"
+fi
+
 for test_project in "${projects[@]}"; do
     echo "==> $test_project"
 
-    if [[ -n "$filter" ]]; then
-        dotnet test "$repository_root/$test_project" -c "$configuration" --verbosity minimal "${hang_arguments[@]}" --filter "$filter" "${test_arguments[@]+"${test_arguments[@]}"}"
+    test_command=(dotnet test "$repository_root/$test_project" -c "$configuration" --verbosity minimal "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}")
+
+    if ! reihitsu_timing_enabled; then
+        "${test_command[@]}"
+        continue
+    fi
+
+    # The line is written before a failing run ends the script, so the log
+    # holds the failing project too.
+    start="$(reihitsu_timing_now)"
+    status=0
+    reihitsu_timing_run_test "${test_command[@]}" || status=$?
+
+    if [[ "$status" -eq 0 ]]; then
+        result="success"
     else
-        dotnet test "$repository_root/$test_project" -c "$configuration" --verbosity minimal "${hang_arguments[@]}" "${test_arguments[@]+"${test_arguments[@]}"}"
+        result="failure"
+    fi
+
+    project_name="$(basename "$test_project" .csproj)"
+    reihitsu_timing_write "$start" "test.sh" "$project_name" "$configuration" "$scope" "$result" \
+                          "$REIHITSU_TIMING_PASSED" "$REIHITSU_TIMING_FAILED" "$REIHITSU_TIMING_SKIPPED"
+
+    if [[ "$status" -ne 0 ]]; then
+        exit "$status"
     fi
 done

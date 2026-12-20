@@ -95,5 +95,68 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesFormatterTests : F
                               Diagnostics(RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter splits a <c>param:</c> list with several attributes on a method and does not merge the
+    /// <c>param:</c> lists of a setter in an accessor list over several lines, giving each list a line of its own, and that the
+    /// rule reports none of these lists before or after
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-028")]
+    [Requirement("FMT-BREAK-032")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyFormatterSplitsParamListsOfAMethodAndASetterAndTheRuleIsClean()
+    {
+        const string input = """
+                             using System;
+
+                             internal sealed class A : Attribute;
+                             internal sealed class B : Attribute;
+
+                             internal class C
+                             {
+                                 private int _v;
+
+                                 [param: A, B]
+                                 internal void M(int a)
+                                 {
+                                 }
+
+                                 internal int P
+                                 {
+                                     get => _v;
+                                     [param: A] [param: B] set => _v = value;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 using System;
+
+                                 internal sealed class A : Attribute;
+                                 internal sealed class B : Attribute;
+
+                                 internal class C
+                                 {
+                                     private int _v;
+
+                                     [param: A]
+                                     [param: B]
+                                     internal void M(int a)
+                                     {
+                                     }
+
+                                     internal int P
+                                     {
+                                         get => _v;
+                                         [param: A]
+                                         [param: B]
+                                         set => _v = value;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

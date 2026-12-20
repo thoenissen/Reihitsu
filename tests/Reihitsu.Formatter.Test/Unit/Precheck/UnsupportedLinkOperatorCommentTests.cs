@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -739,7 +738,7 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a node-level input holds a <c>?.</c> only when it holds its conditional access:
-    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the conditional access and the root, and nothing
+    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the conditional access and the root, and nothing
     /// for the conditional access's branch, whose <c>.</c> holds the comment in its leading trivia; and the node-level entry points
     /// do not refuse the branch
     /// </summary>
@@ -772,7 +771,7 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a node-level input holds a <c>!.</c> only when it holds its member access:
-    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the member access, and nothing for the
+    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the member access, and nothing for the
     /// null-forgiving operator alone, whose <c>!</c> holds the comment in its trailing trivia; and the node-level entry points do
     /// not refuse the null-forgiving operator
     /// </summary>
@@ -805,7 +804,7 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a node-level input holds a <c>!?.</c> only when it holds its conditional access:
-    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for the conditional access, and nothing for the
+    /// <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for the conditional access, and nothing for the
     /// null-forgiving operator alone, whose <c>!</c> holds the comment in its trailing trivia, nor for the branch, whose <c>.</c>
     /// holds a comment in its leading trivia
     /// </summary>
@@ -834,7 +833,7 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> answers for a node a code fix builds, which stands in a
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> answers for a node a code fix builds, which stands in a
     /// tree of its own: an expression built with a comment inside a link operator is refused, and the same expression without the
     /// comment is not
     /// </summary>
@@ -860,7 +859,7 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same tree
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same tree
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]
