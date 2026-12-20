@@ -91,6 +91,7 @@ A change doc is required **only when intended behavior changes**: a requirement 
 Not required:
 
 - a PR that touches no spec;
+- a change with no observable behavior — removing unused `using` directives, a comment or documentation edit, a refactoring that keeps every output — since no intended behavior changes;
 - a bug fix — the code is brought back to the spec;
 - a clarification — the spec gains a requirement that writes down behavior that already exists, for example a gap a bug fix exposed. Add it in the same PR.
 
