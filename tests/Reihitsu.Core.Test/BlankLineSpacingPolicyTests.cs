@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Text;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -13,6 +14,21 @@ namespace Reihitsu.Core.Test;
 [TestClass]
 public class BlankLineSpacingPolicyTests
 {
+    #region Constants
+
+    /// <summary>
+    /// The nesting depth of the deep left side of a deconstruction, deep enough to reach the deep end of the nesting axis and
+    /// shallow enough for the parser to read it without an error
+    /// </summary>
+    private const int DeepNestingDepth = 2000;
+
+    /// <summary>
+    /// The element count of the long left side of a deconstruction
+    /// </summary>
+    private const int LongTupleLength = 5000;
+
+    #endregion // Constants
+
     #region Tests
 
     /// <summary>
@@ -415,6 +431,181 @@ public class BlankLineSpacingPolicyTests
         Assert.IsTrue(BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[0], statements[1]));
     }
 
+    /// <summary>
+    /// Verifies that a deconstruction whose left side holds a declaration expression, directly or inside a nested tuple, is a
+    /// local declaration behind an expression statement, and that a deconstructing assignment or an expression statement that
+    /// declares a variable anywhere else is not
+    /// </summary>
+    /// <param name="statement">The statement behind <c>a++;</c></param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
+    [DataRow("var (b, c) = t;", true)]
+    [DataRow("(int e, int g) = t;", true)]
+    [DataRow("(var h, f) = t;", true)]
+    [DataRow("var (_, _) = t;", true)]
+    [DataRow("(var _, f) = t;", true)]
+    [DataRow("(int _, f) = t;", true)]
+    [DataRow("(f, (var i, _)) = n;", true)]
+    [DataRow("(f, var (i, j)) = n;", true)]
+    [DataRow("var (k, (l, m)) = n;", true)]
+    [DataRow("var (b, c) = (d, e) = t;", true)]
+    [DataRow("(a, f) = t;", false)]
+    [DataRow("(_, _) = t;", false)]
+    [DataRow("(a, (f, _)) = n;", false)]
+    [DataRow("a = 1;", false)]
+    [DataRow("(_arr[N(out var x)], f) = t;", false)]
+    [DataRow("(a, f) = (N(out var y), 1);", false)]
+    [DataRow("a = N(out var z);", false)]
+    [DataRow("int.TryParse(s, out var p);", false)]
+    [DataRow("_ = o is int q;", false)]
+    public void RequiresBlankLineBetweenStatementsSeparatesDeconstructionDeclarationFromExpressionStatementInFront(string statement, bool expected)
+    {
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"a++; {statement}"));
+    }
+
+    /// <summary>
+    /// Verifies that an expression statement that is not an assignment is separated from a deconstruction declaration in front
+    /// of it, and not from a deconstructing assignment or another expression statement that declares a variable elsewhere
+    /// </summary>
+    /// <param name="previous">The statement in front of <c>M(a);</c></param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
+    [DataRow("var (b, c) = t;", true)]
+    [DataRow("(int e, int g) = t;", true)]
+    [DataRow("(var h, f) = t;", true)]
+    [DataRow("var (_, _) = t;", true)]
+    [DataRow("(var _, f) = t;", true)]
+    [DataRow("(int _, f) = t;", true)]
+    [DataRow("(f, (var i, _)) = n;", true)]
+    [DataRow("(f, var (i, j)) = n;", true)]
+    [DataRow("var (k, (l, m)) = n;", true)]
+    [DataRow("var (b, c) = (d, e) = t;", true)]
+    [DataRow("(a, f) = t;", false)]
+    [DataRow("(_, _) = t;", false)]
+    [DataRow("(a, (f, _)) = n;", false)]
+    [DataRow("(_arr[N(out var x)], f) = t;", false)]
+    [DataRow("(a, f) = (N(out var y), 1);", false)]
+    [DataRow("a = N(out var z);", false)]
+    [DataRow("int.TryParse(s, out var p);", false)]
+    [DataRow("_ = o is int q;", false)]
+    public void RequiresBlankLineBetweenStatementsSeparatesExpressionStatementFromDeconstructionDeclarationInFront(string previous, bool expected)
+    {
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"{previous} M(a);"));
+    }
+
+    /// <summary>
+    /// Verifies that a run of local declarations stays together whichever syntax declares its variables, that an assignment
+    /// behind a deconstruction declaration is exempt as behind a local declaration statement, and that a local declaration
+    /// behind a deconstructing assignment without a declaration is separated
+    /// </summary>
+    /// <param name="body">The method body, whose last two statements are inspected</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
+    [DataRow("var b = a; var (c, d) = t;", false)]
+    [DataRow("var b = a; (var h, f) = t;", false)]
+    [DataRow("var (b, c) = t; var d = b;", false)]
+    [DataRow("var (b, c) = t; (int e, int g) = t;", false)]
+    [DataRow("var (_, _) = t; var (b, c) = t;", false)]
+    [DataRow("const int b = 1; var (c, d) = t;", false)]
+    [DataRow("using var r = s; var (c, d) = t;", false)]
+    [DataRow("var (b, c) = t; using var r = s;", false)]
+    [DataRow("var (b, c) = t; a = b;", false)]
+    [DataRow("var (b, c) = t; a += b;", false)]
+    [DataRow("var (b, c) = t; (a, f) = t;", false)]
+    [DataRow("var (b, c) = t; a++;", true)]
+    [DataRow("var b = a; (a, f) = t;", false)]
+    [DataRow("(a, f) = t; var b = a;", true)]
+    [DataRow("(a, f) = t; (var h, f) = t;", true)]
+    [DataRow("var b = a; int.TryParse(s, out var p);", true)]
+    public void RequiresBlankLineBetweenStatementsTreatsDeconstructionDeclarationsAsLocalDeclarationsInARun(string body, bool expected)
+    {
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements(body));
+    }
+
+    /// <summary>
+    /// Verifies that a deconstruction declaration behind a label is a labeled statement and counts as a local declaration
+    /// neither as the statement in question nor as the statement in front of it
+    /// </summary>
+    /// <param name="body">The method body, whose last two statements are inspected</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
+    [DataRow("a++; L: var (b, c) = t;", false)]
+    [DataRow("L: var (b, c) = t; var d = b;", true)]
+    [DataRow("L: var (b, c) = t; M(a);", false)]
+    [DataRow("var d = a; L: var (b, c) = t;", false)]
+    public void RequiresBlankLineBetweenStatementsTreatsLabeledDeconstructionDeclarationAsLabeledStatement(string body, bool expected)
+    {
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements(body));
+    }
+
+    /// <summary>
+    /// Verifies that the deconstruction declaration of a switch section is a local declaration for the statements around it
+    /// </summary>
+    /// <param name="section">The statements of the switch section, whose last two are inspected</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
+    [DataRow("a++; var (b, c) = t; break;", true)]
+    [DataRow("a++; var (b, c) = t; M(b); break;", true)]
+    [DataRow("var d = a; var (b, c) = t; break;", false)]
+    public void RequiresBlankLineBetweenStatementsSeparatesDeconstructionDeclarationInSwitchSection(string section, bool expected)
+    {
+        var source = $"class C {{ int M(int a) {{ switch (a) {{ case 1: {section} }} return 0; }} }}";
+        var statements = CoreSyntaxTestHelper.GetSingleNode<SwitchSectionSyntax>(source).Statements;
+
+        Assert.AreEqual(expected, BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 3], statements[statements.Count - 2]));
+    }
+
+    /// <summary>
+    /// Verifies the deep end of the nesting depth of a deconstruction's left side: a declaration expression at the innermost
+    /// level of a deeply nested tuple still makes the statement a local declaration, and the same tuple without it does not
+    /// </summary>
+    /// <param name="innermost">The innermost element of the nested tuple</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
+    [DataRow("var z", true)]
+    [DataRow("a", false)]
+    public void RequiresBlankLineBetweenStatementsFindsDeclarationAtTheDeepEndOfANestedLeftSide(string innermost, bool expected)
+    {
+        var leftSide = new StringBuilder();
+
+        for (var depth = 0; depth < DeepNestingDepth; depth++)
+        {
+            leftSide.Append("(a, ");
+        }
+
+        leftSide.Append(innermost).Append(", a");
+        leftSide.Append(')', DeepNestingDepth);
+
+        var statement = $"{leftSide} = n;";
+
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"a++; {statement}"));
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"{statement} M(a);"));
+    }
+
+    /// <summary>
+    /// Verifies the long end of the element count of a deconstruction's left side: a declaration expression as the last of
+    /// many elements still makes the statement a local declaration, and the same tuple without it does not
+    /// </summary>
+    /// <param name="last">The last element of the tuple</param>
+    /// <param name="expected">The expected result</param>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
+    [DataRow("var z", true)]
+    [DataRow("a", false)]
+    public void RequiresBlankLineBetweenStatementsFindsDeclarationAsTheLastElementOfALongLeftSide(string last, bool expected)
+    {
+        var statement = $"({string.Join(", ", Enumerable.Repeat("a", LongTupleLength))}, {last}) = n;";
+
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"a++; {statement}"));
+        Assert.AreEqual(expected, RequiresBlankLineBetweenLastTwoStatements($"{statement} M(a);"));
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -456,6 +647,22 @@ public class BlankLineSpacingPolicyTests
                                    .DescendantNodes()
                                    .OfType<BlockSyntax>()
                                    .Single(block => block.Statements.Any(statement => statement.ToString() == "Target();"));
+    }
+
+    /// <summary>
+    /// Parses the statements of a method body and determines whether a statement rule separates its last two statements
+    /// </summary>
+    /// <param name="body">The method body</param>
+    /// <returns>The result of <see cref="BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements"/> for the last two statements</returns>
+    private static bool RequiresBlankLineBetweenLastTwoStatements(string body)
+    {
+        var compilationUnit = CoreSyntaxTestHelper.ParseCompilationUnit($"class C {{ int M(int a) {{ {body} }} }}");
+
+        Assert.DoesNotContain(DiagnosticSeverity.Error, compilationUnit.GetDiagnostics().Select(diagnostic => diagnostic.Severity), "The body must parse without errors.");
+
+        var statements = compilationUnit.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().Body.Statements;
+
+        return BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 2], statements[statements.Count - 1]);
     }
 
     #endregion // Methods

@@ -198,6 +198,50 @@ public class RH5021LocalDeclarationsShouldBeFollowedByABlankLineFormatterTests :
     }
 
     /// <summary>
+    /// Verifies that the formatter inserts the blank line behind a deconstruction declaration, of the <c>var (…)</c> form and
+    /// of the tuple form, in front of an expression statement that is not an assignment, and none in front of a deconstructing
+    /// assignment, so its output is clean for the analyzer under LF and CRLF and stable on a second pass
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BLANK-009")]
+    public async Task VerifyFormatterInsertsBlankLineBehindDeconstructionDeclaration()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int a, int f, (int, int) t)
+                                 {
+                                     var (b, c) = t;
+                                     M(b + c, f, t);
+                                     (var h, f) = t;
+                                     (a, f) = t;
+                                     M(h, f, t);
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a, int f, (int, int) t)
+                                     {
+                                         var (b, c) = t;
+
+                                         M(b + c, f, t);
+
+                                         (var h, f) = t;
+                                         (a, f) = t;
+                                         M(h, f, t);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              ExpectedDiagnostic(RH5021LocalDeclarationsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 6, 9, 6, 10, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies the formatter leaves already compliant code unchanged
     /// </summary>
     /// <param name="source">Source code</param>
