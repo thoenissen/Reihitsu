@@ -43,6 +43,7 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 | 7 | Skeptic | #1550 goals: join part and `LineBreakPhase` surface already met on `main`; `scoped(int, int)` note | Join goal recorded as already met (PR states it); `scoped` note dropped (does not compile) | agent-filed goals, evidence in `03-skeptic.md` | Nothing visible changes | — |
 | 8 | Spec author 04 | Two comments in the label-colon gap (`default:  /* c */  /* d */;`) | `default: /* c */ /* d */ ;` — answered pattern of the confirmed comment rule | The rule "one space on each side of a comment" applied to each comment gives exactly one output | Follows the maintainer's confirmed rule; listed in the PR as input/output | — |
 | 9 | Implementer 06 | Disputed code-fix tests: RH5417 (`L:M(x);` in a laid-out body) and RH3202 (`ref(int, int) M()` signature) expect the new spacing, but SHARED-FIX-013 (a part keeps its own code) and SHARED-BODY-003 (signature stays as written, the fix does not format the member) forbid it | Unchanged requirements decide: these fixes keep the gaps as written. Decision 5 is corrected for RH5417/RH5403/RH3202: no code-fix output changes. Spec author removes the code-fix claims and examples from both change docs; test implementer removes or rewrites the two disputed tests (LF and CRLF) | Unchanged shared requirements give exactly one output, which is `main`'s | Unchanged requirements decide the fix output; it equals `main`'s, so no visible output changes | — |
+| 10 | Spec author 07 | Decision 9 said no code-fix output changes; code a fix builds itself (RH3202's new block body, SHARED-FIX-007) gets the new spacing (`L: M();`, `ref (int, int) r` inside a lambda of the converted body) | Correct decision 9: kept-as-written code keeps its gaps; code a fix lays out follows the formatter. Change docs state both sides; tests: the two disputed tests expect the kept gaps | Unchanged SHARED-FIX-007/013 and SHARED-BODY-003 plus the answered formatter rules give one output each | Decided by unchanged requirements and answered rules; listed in the PR | e474824 |
 
 ## Follow-up candidates
 
@@ -62,4 +63,5 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Spec author 04: comment rule in FMT-SPACE-042, both change docs Accepted.
 - Test implementer 05: tests written for both (82f63e1).
 - Implementer 06: formatter + RH6003 done (6d9dfa4); two code-fix tests disputed → decision 9.
-- Next step: spec author (change-doc correction), then test implementer (disputed tests), then cleaner
+- Spec author 07: change docs corrected (e474824).
+- Next step: test implementer (disputed tests), then cleaner
