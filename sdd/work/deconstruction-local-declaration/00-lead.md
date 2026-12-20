@@ -42,6 +42,7 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 | 7 | skeptic | Two consequences through FMT-BREAK-006 (empty statement in front of a deconstruction; multi-line comment starting on the previous line) | Amend the change doc's visible output changes; ask with the batch before the test implementer | They are visible output changes of the change | Asked | (spec amendment) |
 | 8 | spec author | Skeptic's note on a repeated gloss of SHARED-BLANK-009 in RH5021-002 and FMT-BLANK-002 | Leave for the spec checker's check against `sdd/README.md` | Spec wording only | Nothing visible | — |
 | 9 | implementer | `RequiresBlankLineForStatementKind` takes the previous statement instead of its kind (row 5); one Core test helper's call breaks | Route the call-site edit to a fresh test implementer; no assertion changes | The test implementer owns tests | Internal API; no expected value changes | a096b38 |
+| 10 | spec checker | Two findings (restated SHARED-BLANK-009 definition in FMT-BLANK-002, RH5021-001/002, RH5029-001; change doc's `Affected requirements` misses FMT-SPACE-024 and FMT-BREAK-056 examples) | Repair round 1: route both to a fresh spec author; cleaner skipped for this round (Markdown only); spec checker again | Same requirement, PR-introduced | Spec text only; examples unchanged | (repair) |
 
 ## Follow-up candidates
 
@@ -59,4 +60,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Test implementer `07-test-implementer.md`: call site adapted (0243bae).
 - Cleaner `08-cleaner.md`: clean (5ac6dd5).
 - Spec author `09-spec-author.md`: change doc Accepted (98077ee).
-- Next: spec checker.
+- Spec checker `10-spec-checker.md`: findings (f83d7d4). Repair round 1 of 3.
+- Next: fresh spec author for the two findings; then spec checker again.
