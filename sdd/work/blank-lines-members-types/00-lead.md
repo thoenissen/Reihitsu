@@ -83,6 +83,7 @@ class D;
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 6 | Implementer 10 | 27 stale expectations in untouched test files (PhaseCombination, LineEnding Unicode rows, Union structural, RH5111, RH5404, RH7310, RH7101, RH3005) | Test implementer updates them (inputs where a test asserts formatting changes nothing) | Each output follows a decided answer: members (FMT-BLANK-021, 1.9.0 answer), field groups (C1A, Q6A) | Outputs decided by maintainer answers | (11) |
 | 5 | Cleaner 09 | 3 failing tests in BlankLinePhaseDocumentationCommentTests (doc comment kept behind a field's code; extra line break) | Code is wrong; tests stand | FMT-BLANK-012 is unchanged and FMT-BLANK-021/022 give the same outputs (two fields of one group) | Unchanged requirement decides it | (10) |
 | 4 | Implementer 08 | New type `BlankLineMemberSpacingRewriter`, `CollapseLeadingBlankLines` widened to internal | Accept | The issues' own fix (not a structural change under escalation 9); widening reuses an owner instead of copying it | Internal structure | c36345a5 |
 | 3 | Spec author 06 | Using tail `using …; #if X / using …; / #endif / #nullable enable / namespace N;` | Blank line behind `#endif`, none between `#nullable enable` and `namespace N;` — answered pattern of P3 B + C2 + P2 A | P3's reason ("the `#if` group follows C2; only the non-conditional directive directly above the code stays as written") gives exactly one output; C2 decided the blank behind the using block's `#endif` | Covered by an answered pattern; listed in the PR's Review notes | 9e59d63e |
@@ -111,6 +112,7 @@ class D;
 - Done: test implementer 07 (64075cb7, 84e17f37): tests written, ~230 formatter + 39 analyzer + 2 CLI expectations updated (blank lines only).
 - Done: implementer 08 (c36345a5, 8b05228b, self-hosting reformat 5183cc50 — 9 files, blank lines only; S5 pragma+comment case and `}` switch sections).
 - Done: cleaner 09 (67b7a9a7): format and Release build clean; 3 existing formatter tests fail → implementer 10 (fresh), with full formatter/analyzer/CLI project runs.
-- Next: cleaner again after 10, then spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
+- Done: implementer 10 (555d3448): 2 of 3 fixed; whole-project runs show 27 stale tests in untouched files (see 10). → test implementer 11 (fresh).
+- Next: cleaner after 11, then spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
