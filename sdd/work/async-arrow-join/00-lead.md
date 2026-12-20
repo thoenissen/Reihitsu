@@ -24,6 +24,7 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author (shape) | Which spec carries the join | Widen FMT-BREAK-026 to every expression-bodied member whose arrow reaches the line-break phase, as the spec author recommended; no separate requirement keyed on FMT-STRUCT-025/007 | One rule in one place, matching answers 1A and 2A | Spec ownership is internal; the output is the maintainer's answers | (spec author's draft) |
+| 3 | Spec author (draft) | Are the multi-line-head join and the RH5110 fix's joined arrow covered by answer 2A's pattern | No: kept open as output questions for the batch before the test implementer | 2A's reason ("on the declaration's line") does not give one output for a head over several lines, and the RH5110 fix result is another surface the answer did not show | They are asked, not decided | — |
 | 2 | Spec author (shape) | Continue or fresh spec author for the full draft | Fresh | Context growth 74k with cold cache (>50k) | Process only | — |
 
 ## Follow-up candidates
@@ -36,4 +37,4 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Next step
 
-Fresh spec author writes the full draft (change doc + spec diff) on answers 1A, 2A.
+Full draft done (02-spec-author.md, 313934b; lane check confirmed). Next: skeptic; then the output batch before the test implementer: (a) arrow join behind a head over several lines (constraint clause, ctor initializer, wrapped parameter list), (b) RH5110 fix result joining the arrow behind the last clause, plus whatever the skeptic raises.
