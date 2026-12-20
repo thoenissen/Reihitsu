@@ -76,5 +76,10 @@ All candidates above are marked `issue` (extend #2228).
 - Cleaner 09 done (`3dc08d5c`): Release build 0 warnings. (Its note on the four CLI mocks is stale: fixed in `a428ee7b`.)
 - Spec checker 10 done (`49a10ecc`): consistent, no findings.
 - Merged origin/main again (tooling-only change); Release build green.
-- Next: full audit (production diff, not text-only).
+- Audit 1 (`d8525113`, handover 11) on audited SHA `0950c33a`: findings. Repair round 1 worklist:
+  1. Finding #1 (same requirement FMT-PIPE-040, test-only): observe the split-field path (`FormatSplitFieldInContext`, both `FormatContext` runs) and the `targetNode == contextNode` delegation of `FormatNodeInDocumentWithContextAsync`, with and without a passed length → test implementer.
+  2. Hint 2 (same requirement SHARED-FIX-014, test strength): the call-site architecture test asserts the scanned compilation has no errors and finds all the call sites → test implementer.
+  - Hint 1 (order of `Error:` lines for configuration paths that differ only in case): asked the maintainer as batch 5; ordinal kept meanwhile.
+  - Hint 3: recorded only.
+- Next: test implementer (repair), cleaner, spec checker, auditor on the repair, validator.
 - Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
