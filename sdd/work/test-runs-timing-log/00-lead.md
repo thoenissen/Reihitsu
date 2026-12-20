@@ -26,6 +26,8 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | Batch #2341 and #2345 into one run? | Yes, one tooling run | Same lane, shared mechanism (test/build runs and the timing log), few files | Tooling and process only | claim |
+| 2 | Test implementer | #2345: lead prompts carry the variables, or scripts derive them? | The lead's spawn prompts in `squad/lead.md` carry `SQUAD_ROLE` and `REIHITSU_TIMING_LOG` | A script cannot know the calling role, and a log path guessed from `sdd/work/*/` is ambiguous with several work folders | Process text only | (implementer) |
+| 3 | Test implementer | #2341 item 3: exit code and report of a run with failing projects | Exit with the first failing project's code in run order; report each failing project by name on standard error, passing ones not named; single-project runs report the same | Issue asks only for non-zero; keeps today's single-project code | `test.sh` is repository tooling, not a visible surface | 3ec985b |
 
 ## Follow-up candidates
 
@@ -33,5 +35,5 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 
 ## State
 
-- Last step finished: claim, `00-lead.md`.
-- Next: test implementer.
+- Last step finished: test implementer (01, tests 3ec985b, handover 72b662e).
+- Next: implementer.
