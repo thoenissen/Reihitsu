@@ -83,5 +83,6 @@ All candidates above are marked `issue` (extend #2228).
   - Hint 3: recorded only.
 - Repair 1 tests done (`71d19abc`, `8db0239f`, handover 12): both items covered, shown able to fail.
 - Cleaner 13 clean (`ce9f5522`).
-- Next: spec checker (repair); auditor on the repair after the batch-5 answer; validator.
+- Spec checker 14 consistent (`26ec9aa4`).
+- Next: waiting for the batch-5 answer (order of `Error:` lines for paths differing only in case); then auditor on the repair; validator.
 - Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
