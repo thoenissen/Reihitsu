@@ -83,3 +83,25 @@ Results on a07da82:
 ## Follow-up candidates
 
 _None_ beyond those in `01-skeptic.md`.
+
+## Amendment — wording correction after the implementer
+
+Commit: ad45dc7
+
+The lead asked for this correction after `04-implementer.md` and the amendment in `02-spec-author.md`: CS8635 for `....` comes from the parser, which composes touching dots across the gap, and not from the lexer. I changed only the wording of my new tests:
+- **Doc comments:** the `TokenSeparationUtilitiesTests` method summary, the `JoinGapsWritesSpaceBetweenTwoRangeOperators` summary, the `RangeOperatorJoinTests` class summary, and the `RH3002…SpreadOfRangeTests` class summary.
+- **Assertion messages:** two messages in `TokenSeparationUtilitiesTests`. They now say "do not parse back as the same two tokens" and "parse back as the same two tokens".
+
+Asserted values, inputs, and requirement tags are unchanged. `scripts/verify-text-only.sh --base HEAD --head worktree`:
+- three files are text-only (documentation trivia);
+- `TokenSeparationUtilitiesTests.cs` differs only in those two message string literals.
+
+The test names, requirement IDs, and helpers in *Tests* stand as written. The `Expected now` column describes a07da82, so it is historical. In the table and in *Scenarios*, read "lexer error" as "parser error (CS8635)".
+
+Results on ad45dc7 with the wording change:
+- core `TokenSeparationUtilitiesTests`: 6 passed;
+- formatter `RangeOperatorJoinTests` and `LineBreakTriviaUtilitiesTests`: 31 passed;
+- analyzer `RH3002…SpreadOfRangeTests`: 15 passed;
+- architecture: 331 passed.
+
+The commands are those in *Commands*.

@@ -13,15 +13,15 @@ public class TokenSeparationUtilitiesTests
     #region Tests
 
     /// <summary>
-    /// Verifies that two <c>..</c> tokens need a separating space: written together as <c>....</c>, the lexer reads them back
-    /// as two <c>..</c> tokens but reports an error for the pair
+    /// Verifies that two <c>..</c> tokens need a separating space: written together as <c>....</c>, their dots touch and the
+    /// parser composes them across the gap, rejecting the text with CS8635
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-031")]
     [Requirement("RH3002-008")]
     public void WouldMergeReturnsTrueForTwoRangeOperators()
     {
-        Assert.IsTrue(TokenSeparationUtilities.WouldMergeIntoOneToken("..", ".."), "Two '..' written together read back only with a lexer error, so they need a space.");
+        Assert.IsTrue(TokenSeparationUtilities.WouldMergeIntoOneToken("..", ".."), "Two '..' written together do not parse back as the same two tokens, so they need a space.");
     }
 
     /// <summary>
@@ -47,7 +47,7 @@ public class TokenSeparationUtilitiesTests
     [DataRow("^", DisplayName = "Hat operator")]
     public void WouldMergeReturnsFalseForRangeOperatorInFrontOfTokenWithoutDot(string right)
     {
-        Assert.IsFalse(TokenSeparationUtilities.WouldMergeIntoOneToken("..", right), $"'..' and '{right}' written together read back as the same two tokens without an error.");
+        Assert.IsFalse(TokenSeparationUtilities.WouldMergeIntoOneToken("..", right), $"'..' and '{right}' written together parse back as the same two tokens.");
     }
 
     /// <summary>

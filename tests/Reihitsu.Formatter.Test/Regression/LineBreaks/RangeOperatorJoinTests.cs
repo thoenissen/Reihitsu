@@ -1,4 +1,4 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -6,7 +6,7 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
 /// Full-pipeline tests for a wrap behind the <c>..</c> of a range inside a list element, which the line-break phase joins: two
-/// <c>..</c> joined onto one line keep one space between them, because <c>....</c> reads back only with an error of the lexer,
+/// <c>..</c> joined onto one line keep one space between them, because the parser composes the touching dots of <c>....</c> and rejects them,
 /// while a comment or a directive in the gap keeps the line break
 /// </summary>
 [TestClass]

@@ -319,8 +319,8 @@ public class LineBreakTriviaUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that a join writes one space between two <c>..</c> tokens, which written without whitespace read back as the
-    /// same two tokens but with an error of the lexer
+    /// Verifies that a join writes one space between two <c>..</c> tokens, whose dots, written without whitespace, the parser
+    /// composes across the gap, so the text would not parse back as the same two tokens
     /// </summary>
     /// <param name="endOfLine">The line break in the joined gap</param>
     [TestMethod]

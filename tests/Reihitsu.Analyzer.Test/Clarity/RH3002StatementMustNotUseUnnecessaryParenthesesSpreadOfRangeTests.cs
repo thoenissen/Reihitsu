@@ -1,4 +1,4 @@
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -11,8 +11,8 @@ namespace Reihitsu.Analyzer.Test.Clarity;
 /// <summary>
 /// Test methods for <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer"/> and <see cref="RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider"/>
 /// on parentheses around the operand of a spread element written directly behind its <c>..</c>, where the operand starts with
-/// a dot: a range without a left operand, whose <c>..</c> written together with the spread's <c>..</c> reads back only with an
-/// error of the lexer, and a real literal without its integer part
+/// a dot: a range without a left operand, whose <c>..</c> written together with the spread's <c>..</c> gives touching
+/// dots that the parser composes and rejects, and a real literal without its integer part
 /// </summary>
 [TestClass]
 public class RH3002StatementMustNotUseUnnecessaryParenthesesSpreadOfRangeTests : BatchCodeFixTestsBase<RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer, RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider>
