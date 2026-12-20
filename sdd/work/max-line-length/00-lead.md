@@ -81,5 +81,6 @@ All candidates above are marked `issue` (extend #2228).
   2. Hint 2 (same requirement SHARED-FIX-014, test strength): the call-site architecture test asserts the scanned compilation has no errors and finds all the call sites → test implementer.
   - Hint 1 (order of `Error:` lines for configuration paths that differ only in case): asked the maintainer as batch 5; ordinal kept meanwhile.
   - Hint 3: recorded only.
-- Next: test implementer (repair), cleaner, spec checker, auditor on the repair, validator.
+- Repair 1 tests done (`71d19abc`, `8db0239f`, handover 12): both items covered, shown able to fail.
+- Next: cleaner, spec checker; auditor on the repair after the batch-5 answer; validator.
 - Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
