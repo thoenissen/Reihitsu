@@ -44,4 +44,5 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 - Spec checker 07 (06fba00): consistent.
 - Auditor 08 (8c99d07): findings 1–3 closed; new finding 4 repeats finding 1's class → architecture finding, decision 6.
 - Implementer 09 (6df6e9b): decision 6 carried out.
-- Next: spec checker (10), auditor on the change (11), validator.
+- Spec checker 10 (4d678a0): consistent.
+- Next: auditor on the change (11), validator.
