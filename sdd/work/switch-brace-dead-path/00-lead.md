@@ -38,7 +38,7 @@
 
 ## Audited SHA
 
-(none yet)
+`a6c9b1d0ebd8bfb572e4c4929cdc0c9e31858014` (main `82ad10a` merged). Verdict: pass, text cleanup (finding #1: two summaries overclaim 'every'/'all' sections get braces).
 
 ## Open worklist / next step
 
@@ -46,4 +46,5 @@
 - Spec author done (02, spec/doc clarification). Test implementer done (03: three RemoveBraces tests replaced by `LeavesSingleLineBlockUnchangedWhenNoSectionIsMultiLine`, failing until removal; two tests renamed).
 - Change doc written (3e86034), accepted (decision 6); output questions before test implementer: none.
 - Implementer done (884468e), cleaner clean (fbda498), change doc Accepted (6891627).
-- Next: spec checker, then auditor (full), validator.
+- Spec checker consistent (1a5441e). Merged main 82ad10a. Auditor pass, text cleanup (6915a9d).
+- Next: cleaner fixes the two comments; prove text-only against a6c9b1d; validator; publish.
