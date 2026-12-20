@@ -35,5 +35,5 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 
 ## State
 
-- Last step finished: cleaner (03, 6aa2176).
-- Next: spec checker.
+- Last step finished: spec checker (04, f4b41e4): consistent.
+- Next: auditor.
