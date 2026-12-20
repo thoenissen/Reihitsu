@@ -6,7 +6,7 @@
 - Branch: `claude/zen-cori-0dvv62` (session-designated). Draft PR: thoenissen/Reihitsu#2366.
 - Intake check: none — the goal is deleting an internal method; no repository script runs that input and it is not a text goal. The skeptic keeps the premise check (that no production caller remains).
 - Lane: bug-fix — the diff holds a production path (`src/Reihitsu.Core/SyntaxIndentationUtilities.cs`) and test paths, no change doc; no visible surface changes (Core is internal, `sdd/policy.md`, *Supported inputs*).
-- Roles run: skeptic → test implementer (deletes the two tests; no reproduction exists for dead code) → implementer → cleaner → spec checker → auditor → validator.
+- Roles run: skeptic → test implementer (repoints the two tests, decision 3; no reproduction exists for dead code) → implementer → cleaner → spec checker → auditor → validator.
 - Roles skipped: spec author — no spec, rule page, or documentation names the method (search over the repository outside `src/` and `tests/` found nothing), so no clarification is needed.
 - Timing log prefix: `SQUAD_ROLE=<role> REIHITSU_TIMING_LOG=/home/user/Reihitsu/sdd/work/delete-compute-statement-indent/timing.log`
 
@@ -20,6 +20,8 @@ None.
 |---|---|---|---|---|---|---|
 | 1 | Lane | Which lane | bug-fix | Production and test paths, no change doc | Internal Core method, no visible surface | claim |
 | 2 | Lane | Skip spec author | Skip | No spec or doc names the method | — | — |
+| 3 | Skeptic | Delete the two tests (issue goal) or keep them | Keep both, renamed to `ComputeIndentLevel…` and calling `ComputeIndentLevel` with unchanged inputs and expected values | They are the only direct tests of `ComputeIndentLevel` (lead confirmed: no other call in `tests`); the deleted method only forwarded to it; agent-filed goal adjusted | Tests are internal | — |
+| 4 | Skeptic | Stale `<see cref>` references at lines 71 and 211 | In scope for the implementer: repoint them; keep the deleted summary's contrast with `ComputeBaseIndentLevel` where it still holds | Deleting the method leaves them dangling | Doc comments of an internal assembly | — |
 
 ## Follow-up candidates
 
@@ -28,4 +30,5 @@ None yet.
 ## State
 
 - Audited SHA: —
-- Next step: skeptic.
+- Skeptic: proceed narrower (01-skeptic.md, 5359257).
+- Next step: test implementer.
