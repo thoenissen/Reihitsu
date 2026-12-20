@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `ArgumentListSpacingRule`, `KeywordParenthesisSpacingRule`, `AliasQualifierSpacingRule`, `InitializerBraceSpacingRule`, `ModifierTupleTypeSpacingRule`, `SwitchExpressionKeywordSpacingRule`, `RangeOperatorSpacingRule`, `WhenConditionSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Uses | FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -1356,6 +1356,7 @@ The formatter MUST put exactly one space between each of these keywords and the 
 
 - a lambda modifier: `static`, `async`;
 - a modifier of an argument, a parameter, or an expression: `ref`, `out`, `in`, `readonly`, `scoped`, `this`, `params`;
+- the `ref` and the `readonly` of a `ref` type;
 - `await` and `stackalloc`;
 - `var` in front of a parenthesized designation (`var (x, y)`);
 - the `not` of a pattern;
@@ -1367,14 +1368,13 @@ Each of these positions is decided as follows, wherever the token behind the key
 
 - A lambda modifier gets the space also in front of the lambda's return type: `static (int, int) () => (1, 2)`.
 - A parameter modifier is also one of a function pointer's parameter: `delegate*<ref (int, int), void>`.
-- The `ref` and the `readonly` of a lambda's return type get the space: `ref (int, int) () => ref t`.
+- The `ref` and the `readonly` of a `ref` type get the space wherever the type stands: as a lambda's return type (`ref (int, int) () => ref t`) and as a declaration's type — a local's, a `foreach` variable's, a field's, a property's, an indexer's, and the return type of a method, a local function, or a delegate (`ref (int, int) r = ref t;`, `ref readonly (int, int) M()`, `ref (int, int) F;`). The token behind the keyword is the `(` of a tuple type that starts the type the `ref` type holds; what the tuple type is built into does not matter (`ref (int, int)[] A;`). The `ref` of a ref type in front of a word, as in `ref int r` or `ref readonly int M()`, needs whitespace to stay two tokens, which FMT-SPACE-002 already makes one space. A keyword in front of the `ref` type is not this bullet's: in `scoped ref (int, int) q` and `public ref (int, int) M()`, `scoped` and `public` stand in front of `ref`, a word. The gap is decided alike whether the author wrote it on one line or the line-break phase joined it (FMT-BREAK-066): `ref⏎(int, int) w = ref t;` becomes `ref (int, int) w = ref t;`.
 - The `ref` of a ref expression gets the space wherever the expression stands, in an argument as in a statement: `ref (b ? ref x : ref y)`, `return ref (x);`, `return ref *p;`.
 - `var` in front of the designation of a deconstruction gets the space as in a pattern: `var (u, w) = t;`.
-- The `ref` and the `readonly` of any other type — a local's, a `foreach` variable's, a field's, a return type's — are outside this rule and keep the author's spacing: `ref(int, int) r = ref t;`, `ref readonly(int, int) M()`, and `ref(int, int) F;` keep their gap.
 - The modifiers of a local function are modifiers of a declaration, like a member's, and are not this rule's: FMT-SPACE-038 gives `static(int, int) K()` and a member's `readonly` in `public readonly(int, int) M()` the space.
 - The `this` and `base` of a constructor initializer and the `this` of an indexer declaration are not modifiers and are not decided by this rule: in `: this(a)` and `: base(a)`, FMT-SPACE-034 decides the gap in front of the `(`, and `int this[int i]` keeps its gap.
 
-Why: Each of these keywords modifies or introduces the operand behind it and is not called with it: `await(t)` and `async(x) => x` read like calls to methods named `await` and `async`, and `not"x"` or `out*p` glue the keyword to an operand of another kind. A keyword followed by an identifier or another keyword needs the space anyway; one followed by `(`, `[`, `*`, `@`, a literal, or an operator does not, so a join leaves that gap empty (FMT-BREAK-031) and only this rule keeps the space a joined pair had before.
+Why: Each of these keywords modifies or introduces the operand behind it and is not called with it: `await(t)` and `async(x) => x` read like calls to methods named `await` and `async`, and `not"x"` or `out*p` glue the keyword to an operand of another kind. A keyword followed by an identifier or another keyword needs the space anyway; one followed by `(`, `[`, `*`, `@`, a literal, or an operator does not, so a join leaves that gap empty (FMT-BREAK-031) and only this rule keeps the space a joined pair had before. The `ref` of a `ref` type belongs to the type in the syntax, but it reads as a modifier of the type behind it, as a parameter's `ref` does; the maintainer chose the space behind the `ref` and the `readonly` of a declaration's `ref` type as for a parameter, so `ref (int, int)` reads alike as a parameter's type, a lambda's return type, and a declaration's type.
 
 Example:
 
@@ -1450,7 +1450,7 @@ static class C
 
 `typeof(C)`, `default(int)`, and `nameof(a)` stay tight: FMT-SPACE-035 and FMT-SPACE-034 decide their gaps, not this rule.
 
-Example — a lambda's return type, a function pointer's parameter, ref expressions, and a deconstruction get the space; a local's `ref` type keeps its gap, and a local function's modifier gets the space from FMT-SPACE-038:
+Example — a lambda's return type, a function pointer's parameter, ref expressions, a deconstruction, and a local's `ref` type get the space, and a local function's modifier gets the space from FMT-SPACE-038:
 
 ```csharp
 unsafe class C
@@ -1498,7 +1498,7 @@ unsafe class C
 
     static void L()
     {
-        ref(int, int) r = ref s_t;
+        ref (int, int) r = ref s_t;
 
         static (int, int) K()
         {
@@ -1506,6 +1506,85 @@ unsafe class C
         }
     }
 }
+```
+
+Example — the `ref` and the `readonly` of a declaration's `ref` type get the space in front of a tuple type, in a field, a property, an indexer, a method, a local, a `scoped` local, a `foreach` variable, a local function, and a delegate, also where the tuple type is built into an array type and where the line-break phase joins a line break behind `ref` (FMT-BREAK-066):
+
+```csharp
+using System;
+
+ref struct S
+{
+    static (int, int) s_t;
+    static (int, int)[] s_a = new (int, int)[1];
+
+    ref(int, int) _f;
+    ref readonly(int, int) _g;
+    ref(int, int)[] _h;
+
+    ref(int, int) P => ref s_t;
+
+    ref readonly(int, int) this[int i] => ref s_t;
+
+    ref readonly(int, int) M()
+    {
+        ref(int, int) r = ref s_t;
+        scoped ref(int, int) q = ref r;
+        ref
+            (int, int) w = ref s_t;
+
+        foreach (ref(int, int) e in new Span<(int, int)>(s_a))
+        {
+        }
+
+        static ref(int, int) L()
+        {
+            return ref s_t;
+        }
+
+        return ref r;
+    }
+}
+
+delegate ref(int, int) D();
+```
+
+```csharp
+using System;
+
+ref struct S
+{
+    static (int, int) s_t;
+    static (int, int)[] s_a = new (int, int)[1];
+
+    ref (int, int) _f;
+    ref readonly (int, int) _g;
+    ref (int, int)[] _h;
+
+    ref (int, int) P => ref s_t;
+
+    ref readonly (int, int) this[int i] => ref s_t;
+
+    ref readonly (int, int) M()
+    {
+        ref (int, int) r = ref s_t;
+        scoped ref (int, int) q = ref r;
+        ref (int, int) w = ref s_t;
+
+        foreach (ref (int, int) e in new Span<(int, int)>(s_a))
+        {
+        }
+
+        static ref (int, int) L()
+        {
+            return ref s_t;
+        }
+
+        return ref r;
+    }
+}
+
+delegate ref (int, int) D();
 ```
 
 ### FMT-SPACE-025 — One space on each side of `with`
@@ -2617,7 +2696,7 @@ class C
 
 The formatter MUST put exactly one space between a modifier of a member declaration or of a local function and the `(` directly behind it when that `(` opens a tuple type and is the first token of the declaration's type — the type of a field, a property, or an indexer, or the return type of a method, an operator, or a local function. The conditions, each with both sides:
 
-- **A modifier of the declaration.** The left token is one of the declaration's modifiers, such as `public`, `static`, `readonly`, or `unsafe`, of a member or of a local function. The modifier of a lambda and of a parameter are FMT-SPACE-024's, which gives them the same space (`static (int, int) () => (1, 2)`, `this (int, int) t`). The `ref` or `ref readonly` of a type is no modifier of the declaration: `ref(int, int) F;` and `ref readonly(int, int) M()` keep their gap (FMT-SPACE-024), and in `public ref(int, int) M()` the modifier `public` stands in front of `ref`, a word.
+- **A modifier of the declaration.** The left token is one of the declaration's modifiers, such as `public`, `static`, `readonly`, or `unsafe`, of a member or of a local function. The modifier of a lambda and of a parameter are FMT-SPACE-024's, which gives them the same space (`static (int, int) () => (1, 2)`, `this (int, int) t`). The `ref` or `ref readonly` of a type is no modifier of the declaration: FMT-SPACE-024 gives the space behind it (`ref (int, int) F;`, `ref readonly (int, int) M()`), and in `public ref (int, int) M()` the modifier `public` stands in front of `ref`, a word.
 - **A type that starts with a tuple type behind it.** The right token is the `(` that opens a tuple type, and that `(` is the first token of the declaration's type: the type is the tuple type itself (`public(int, int) G;`), or an array, a nullable, or a pointer type built on it (`public(int, int)[] A;`, `public(int, int)? O;`, `static(int, int)[] K()`, `unsafe(int, int)* P;`). What the tuple type is built into does not matter, only that the type's first token is its `(`. A tuple type further inside the type does not stand behind the modifier: in `public List<(int, int)> L;` the modifier stands in front of `List`, a word, and the `(` behind `<` is FMT-SPACE-005's. A modifier in front of a word needs whitespace to stay two tokens, which FMT-SPACE-002 already makes one space, the member modifier `new` gets the space from FMT-SPACE-012, and a modifier in front of an identifier written with `@` gets it from FMT-SPACE-031.
 - **Written on one line or joined.** The line-break phase joins a line break behind a modifier with the minimal separator (FMT-BREAK-041, FMT-BREAK-031), which in front of a `(` is none; this rule writes the space in a joined gap as in one the author wrote on one line.
 
