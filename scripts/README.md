@@ -206,6 +206,10 @@ On Linux, `test.sh` passes every test host the glibc malloc setting `GLIBC_TUNAB
 
 Without it, the analyzer test host grows to about 9 GiB over a whole-project run, and a machine with little more memory than that, such as a cloud sandbox, kills it. The growth is native memory the test host has already freed and glibc keeps in its arenas: calling `malloc_trim(0)` in the running host at 7.0 GiB brought it down to 0.7 GiB, while the managed heap stayed near 250 MiB. It does not depend on the worker count, since one worker grew as fast per test as four. With the setting, the same run peaks at about 4.5 GiB and takes as long as before.
 
+## Test artifacts directory
+
+On Linux, `dotnet test` creates a private directory for each run under `/run/user/<uid>` and passes it to vstest.console in `VSTEST_ARTIFACTS_DIRECTORY`. Where `/run/user/<uid>` does not exist — a container, or a CI agent without a login session — it passes none, and vstest.console prints, after every test project, that `VSTEST_ARTIFACTS_DIRECTORY` was not found and that an outdated `Microsoft.NET.Test.Sdk` reference is the likely cause. The package version is not the cause: the check and the message are in the SDK's own vstest.console, and a newer package prints the same line. In that case `test.sh` creates a private base directory for the run with `mktemp -d`, passes it in `VSTEST_ARTIFACTS_BASE_DIRECTORY`, which `dotnet test` then uses in place of `/run/user/<uid>`, and removes it when the run ends. A caller that sets `VSTEST_ARTIFACTS_BASE_DIRECTORY` itself keeps its own value, and other platforms are not affected.
+
 ## The timing log
 
 `build.sh` and `test.sh` record their wall-clock time when `REIHITSU_TIMING_LOG` names a file. The log is opt-in: unset or empty, the scripts write nothing anywhere. A relative path is resolved against your working directory, like every other path. Each line is appended, the file is never truncated, and a failed write is reported on standard error without changing the script's exit code.
