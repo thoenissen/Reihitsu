@@ -73,5 +73,6 @@ All candidates above are marked `issue` (extend #2228).
 - Test implementer 06 done (`c2786a5b`, `445d5eda`): held tests written; member list for the implementer in 06.
 - Implementer 07 done (`081b86e3`, `7d64c42a`): all tests pass except 4 disputed CLI tests (row 16).
 - Test implementer 08 done (`a428ee7b`): CLI 639 passed.
-- Next: cleaner (CS1574 cref warnings in Formatter tests); then spec checker.
+- Cleaner 09 done (`3dc08d5c`): Release build 0 warnings. (Its note on the four CLI mocks is stale: fixed in `a428ee7b`.)
+- Next: spec checker.
 - Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
