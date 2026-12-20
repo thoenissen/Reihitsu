@@ -83,6 +83,7 @@ class D;
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 10 | Spec author 18 | Update examples in main's change docs token-pair-spacing.md / max-line-length.md? | No | A change doc records its decision as made; the specs carry the current examples | Internal record | 3b2162bf |
 | 9 | Implementer 12 | RH5404 nested type that cannot keep its code, then another member: blank line between them? (replaces row 7) | Yes — the test's expected output gets the blank line; spec author narrows RH5404-003's "no blank line is inserted between two members" to members that keep their code, and lists the case in the change doc | Answered pattern of S6 A (a fix that lays out a node as formatting the document gives writes the formatter's blank lines); FMT-PIPE-035 lays out such a part "as if it were no part"; RH5404-003's Why gives "the result formatting the document gives"; the alternative (~85 lines, breaks FixLaysOutTheLinesAboveAMemberThatDoesNotKeepItsCode) is rejected | Covered by the S6 answered pattern; listed in the PR's Review notes with input and output | (13/14) |
 | 8 | Test implementer 11 | RH7310 SHARED-FIX-007 example keeps blank lines between undocumented instance fields of one group, which FMT-BLANK-022 now removes | Spec author changes the example's members to different groups/kinds; test fixture follows | The RH7310 fix keeps blank lines as written (not changed code); the example only illustrates blank-line handling and does not depend on member kind | No input's output changes; the fix's behavior is unchanged | (13/14) |
 | 7 | Test implementer 11 | RH5404 nested-type fix now writes a blank line between parts | Code wrong; test stands | RH5404-003 and FMT-PIPE-035 (unchanged) keep blank lines between parts as written | Unchanged requirement decides it | (12) |
@@ -124,7 +125,9 @@ class D;
 - Done: spec checker 16 (aa014cda): consistent, no findings.
 - Merged origin/main (3 commits: #2307 spacing, #2308 max line length, #2310 trivia-free) cleanly.
 - Done: test implementer 17 (ec3bb3bc): 5 stale tests from main updated (FMT-BLANK-022); all projects green.
-- Next: spec author 18 (main's new spec examples stale under the run) → cleaner if needed → build → auditor.
+- Done: spec author 18 (3b2162bf): FMT-SPACE-038 output, scripts/README.md trivia-free wording.
+- Next: build, auditor (full).
+- Old: spec author 18 (main's new spec examples stale under the run) → cleaner if needed → build → auditor.
 - Old (was: spec author 13) (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture, RH5404 nested-type expectation) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
