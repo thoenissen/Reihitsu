@@ -27,7 +27,7 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 
 ## Maintainer answers
 
-(none in this run yet)
+- Batch 1 (shape questions of #1559, `01-spec-author.md`): asked — 1 goto label in front of an empty statement (A switch labels only / B every label, recommended), 2 RH6003 on the space between a label's colon and an empty statement (A not reported, recommended / B still reported). Answer: pending.
 
 ## Decisions taken
 
@@ -37,10 +37,10 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 
 ## Follow-up candidates
 
-(none yet)
+- #1559, `01-spec-author.md`: empty statement behind another token on its line (`while (b) ;` → `while (b);`, `M(); ;` → `M();;`) — no damage, no corpus hit → `register` (rare shape, passes no filter condition).
 
 ## State
 
 - Audited SHA: —
-- Last step finished: claim, intake check
-- Next step: spawn spec author
+- Last step finished: spec author (#1550 change doc written; #1559 shape question)
+- Next step: wait for batch-1 answers; continue the spec author for #1559's full draft, then skeptic
