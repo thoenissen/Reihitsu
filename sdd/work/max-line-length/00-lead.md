@@ -43,6 +43,7 @@ Text goals (specs `shared/configured-limits.md`, `analyzer/RH0001.md`, `cli/reih
 | 12 | batch 3/4 | Owner of the code-fix no-wrap value and its enforcement | Revises rows 2 and 3: code fixes do not read `formatting.maximumLineLength` (no code-fix reader for it; SHARED-LIMIT-001 is not widened to code fixes for this setting); every code-fix call of a formatting entry point passes the one "no limit" value (int.MaxValue), enforced by the call-site architecture test of row 3; the default 150 stays the formatter's one constant for callers that pass nothing | Answer batch 4 1A; one statement of "fixes don't wrap" | Decided by the maintainer's answer | — |
 | 13 | batch 3 | How the CLI's up-front check relates to RH0001 | Row 1 stands: the CLI uses `ConfigurationManager`'s problems (RH0001's own texts) for the abort lines | One owner of the rules and texts | Texts are RH0001's, answered in batch 3 | — |
 | 14 | spec author 05 | Error-line text and "path order" of batch 3 answer 1A | `<problem>` is RH0001's description without the "The reihitsu.json configuration is invalid: " prefix (as shown in the batch-3 rows); unreadable file: `the file could not be read (<message>).`; several files ordered by full path, ordinal | Matches the rows the maintainer answered | Shown in batch 3 | 0643186a |
+| 15 | test implementer 06 | Code-fix calls of `OrganizeUsingDirectivesInDocumentAsync` / `FormatDocumentationElementInDocumentAsync` outside SHARED-FIX-014 | Follow-up into #2228, not this run | No output changes until wrapping exists; the wrap engine is where the limit is first read | Nothing wraps in this run | — |
 
 ## Follow-up candidates
 
@@ -51,6 +52,10 @@ From 02-skeptic (to extend thoenissen/Reihitsu#2228):
 - `PipelineTraceCommand` builds its own formatting context and traces with 150 regardless of `reihitsu.json` / `--max-line-length`.
 - The repository's root `reihitsu.json` can gain a `formatting` section only after `binaries/` is rebuilt with this RH0001.
 - Package users have no documentation of the setting (package README / docs).
+
+From 06-test-implementer (to extend thoenissen/Reihitsu#2228): code fixes also call `OrganizeUsingDirectivesInDocumentAsync` (context with default 150) and `FormatDocumentationElementInDocumentAsync`; SHARED-FIX-014 does not name them. No output change today; once wrapping lands, these must honor the maintainer's "no new line breaks through a code fix" too.
+
+All candidates above are marked `issue` (extend #2228).
 
 ## Worklist / next step
 
@@ -63,5 +68,6 @@ From 02-skeptic (to extend thoenissen/Reihitsu#2228):
 - Batches 2–4 answered (abort rule; code fixes never wrap). Test implementer (running) told to hold CLI invalid-configuration tests and code-fix limit tests.
 - Test implementer done (handover 04, `04731820`): tests for RH0001, CLI option/lookup (valid/absent files), formatter context; pending: CLI-027 / invalid-configuration CLI rows, `--max-line-length` not reading the file, SHARED-FIX-014 and the call-site architecture test. CLI and formatter test projects do not compile until the implementer adds the members 04 lists.
 - Spec author 05 done (`0643186a`, `e65d7866`): CLI-027 stop rule, SHARED-FIX-014 = 2147483647, no new IDs.
-- Next: test implementer (fresh) for the held tests per 05; then implementer.
+- Test implementer 06 done (`c2786a5b`, `445d5eda`): held tests written; member list for the implementer in 06.
+- Next: implementer.
 - Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
