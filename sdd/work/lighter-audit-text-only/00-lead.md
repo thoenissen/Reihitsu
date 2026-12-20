@@ -32,6 +32,7 @@ None yet.
 | 1 | Implementer | How to run the reduced audit at medium effort when effort is fixed per wrapper | Keep the separate `auditor-light` wrapper (opus, medium) | The issue asks for medium effort; the lead passes no effort argument, so a second wrapper is the only route that keeps tuning a frontmatter change | Process files only | 22e3d87 |
 | 2 | Implementer | Cover the issue's one-line-refactor example | No; it keeps the full audit | The issue's proposed change names only text-only, docs/wording, and usings-only diffs; a refactor's equivalence has no mechanical proof | Process files only | 22e3d87 |
 | 3 | Implementer | Usings-only shape confirmed by reading the diff, not a script | Accept, with FC-006 and FC-020 kept in the reduced check | No tool proves a deleted `using` unused; the kept classes cover the binding and build-configuration risk | Process files only | 22e3d87 |
+| 4 | Before auditor | The diff is proven text-only, so the run's own new rule would allow the reduced audit | Full audit with `auditor` | The diff changes the audit itself; the new rule is not on `main` yet, and a change to the audit should not be judged by its own reduced form | Process files only | – |
 
 ## Follow-up candidates
 
@@ -39,4 +40,4 @@ None yet.
 
 ## Worklist
 
-- Implementer done (tests pass, lane check confirmed tooling). Next: spec checker.
+- Implementer done (tests pass, lane check confirmed tooling). Spec checker: consistent, no findings. Build green on dd481cb+41f2237; main 1b07ee5 merged (up to date). Next: auditor (full) against 1b07ee5.
