@@ -45,4 +45,5 @@
 - Skeptic done (01-skeptic.md, verdict proceed; no output questions, no follow-ups).
 - Spec author done (02, spec/doc clarification). Test implementer done (03: three RemoveBraces tests replaced by `LeavesSingleLineBlockUnchangedWhenNoSectionIsMultiLine`, failing until removal; two tests renamed).
 - Change doc written (3e86034), accepted (decision 6); output questions before test implementer: none.
-- Next: implementer (running), then cleaner; status-only follow-up to spec author before spec checker.
+- Implementer done (884468e), cleaner clean (fbda498), change doc Accepted (6891627).
+- Next: spec checker, then auditor (full), validator.
