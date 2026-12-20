@@ -53,7 +53,10 @@ public static class FixtureRunner
     /// passes producing the same text: a fixture carrying several occurrences legitimately changes on every
     /// iteration while still converging. A fix that replaces the analyzed document's identity (for example a
     /// rename) is followed into the next iteration under its new path, and counts as progress on its own even
-    /// when the text is unchanged, so a rename-only fix converges instead of being mistaken for an ineffective one
+    /// when the text is unchanged, so a rename-only fix converges instead of being mistaken for an ineffective one. Each
+    /// iteration fixes the first diagnostic in source order the provider offers an action for, so a diagnostic whose fix is
+    /// withheld does not hide a later one, and the run ends as <see cref="FixtureOutcome.NoFixOffered"/> once only
+    /// diagnostics without an offered action are left
     /// </summary>
     /// <param name="target">Analyzer and code fix provider the diagnostic ID resolved to</param>
     /// <param name="source">Fixture source</param>
@@ -288,7 +291,9 @@ public static class FixtureRunner
 
     /// <summary>
     /// Analyzes one iteration and either returns a terminal result or the source and document path produced by
-    /// the first code action
+    /// the first code action offered. The diagnostics are asked for actions in source order, and the first one the provider
+    /// offers an action for is fixed, so a withheld fix of an earlier diagnostic does not hide the fix of a later one; the
+    /// iteration ends as <see cref="FixtureOutcome.NoFixOffered"/> only when the provider offers no action for any of them
     /// </summary>
     /// <param name="target">Resolved analyzer and code fix target</param>
     /// <param name="normalized">Original normalized fixture source</param>
@@ -343,7 +348,7 @@ public static class FixtureRunner
                 return (terminalResult, null, null, state.RegisteredActions);
             }
 
-            var actions = await RegisterActionsAsync(document, target, diagnostics[0], cancellationToken).ConfigureAwait(false);
+            var actions = await RegisterFirstOfferedActionsAsync(document, target, diagnostics, cancellationToken).ConfigureAwait(false);
 
             if (actions.Count == 0)
             {
@@ -480,6 +485,33 @@ public static class FixtureRunner
 #pragma warning restore S8949
 
         return diagnostics;
+    }
+
+    /// <summary>
+    /// Asks the provider for code actions on each diagnostic in turn and returns the actions of the first diagnostic it
+    /// registers any for
+    /// </summary>
+    /// <param name="document">Document the diagnostics were reported on</param>
+    /// <param name="target">Analyzer and code fix provider the diagnostic ID resolved to</param>
+    /// <param name="diagnostics">Diagnostics to offer a fix for, in source order</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The code actions of the first diagnostic with any, or an empty list when the provider offers none for any diagnostic</returns>
+    private static async Task<List<CodeAction>> RegisterFirstOfferedActionsAsync(Document document,
+                                                                                 CodeFixTarget target,
+                                                                                 ImmutableArray<Diagnostic> diagnostics,
+                                                                                 CancellationToken cancellationToken)
+    {
+        foreach (var diagnostic in diagnostics)
+        {
+            var actions = await RegisterActionsAsync(document, target, diagnostic, cancellationToken).ConfigureAwait(false);
+
+            if (actions.Count > 0)
+            {
+                return actions;
+            }
+        }
+
+        return [];
     }
 
     /// <summary>
