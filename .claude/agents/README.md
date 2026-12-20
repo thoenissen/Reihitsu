@@ -13,7 +13,7 @@ The lead spawns a role by its `subagent_type` and passes no model argument, so r
 | `cleaner` | `sonnet` | `low` | base, `Edit` | Formats files and resolves warnings by form-only changes; little judgment |
 | `spec-checker` | `sonnet` | `medium` | base | Compares written text with the diff against a fixed checklist |
 | `auditor` | `opus` | `high` | base | The last independent check, against the specs and every failure class |
-| `auditor-light` | `opus` | `medium` | base | The auditor for a reduced audit (`squad/roles/auditor.md`, *Reduced audit*): a proven text-only diff of Markdown or comments reaches few failure classes, so the same model at less depth is enough; the lead spawns it instead of `auditor` when it asks for a reduced audit |
+| `auditor-light` | `opus` | `medium` | base | The auditor for a reduced audit (`squad/roles/auditor.md`, *Reduced audit*): a diff of the shape that section names reaches few failure classes, so the same model at less depth is enough; the lead spawns it instead of `auditor` when it asks for a reduced audit |
 | `validator` | `haiku` | `low` | base | Runs three scripts and reports; keeps thousands of output lines out of the lead's context |
 | `issue-manager` | `sonnet` | `medium` | base | Searches for duplicates and writes self-contained issues from the run's candidates; keeps the search results out of the lead's context, which is the most expensive one |
 
