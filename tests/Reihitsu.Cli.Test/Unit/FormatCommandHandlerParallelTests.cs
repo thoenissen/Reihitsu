@@ -221,7 +221,7 @@ public sealed class FormatCommandHandlerParallelTests
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();
 
-                              holdFormatting?.Invoke(syntaxTree.FilePath, callInfo.ArgAt<CancellationToken>(1));
+                              holdFormatting?.Invoke(syntaxTree.FilePath, callInfo.ArgAt<CancellationToken>(2));
 
                               if (syntaxTree.FilePath == failingPath)
                               {

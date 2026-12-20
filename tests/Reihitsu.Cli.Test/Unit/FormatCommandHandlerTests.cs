@@ -1344,7 +1344,7 @@ public sealed class FormatCommandHandlerTests
                  .Returns(callInfo =>
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();
-                              var cancellationToken = callInfo.ArgAt<CancellationToken>(1);
+                              var cancellationToken = callInfo.ArgAt<CancellationToken>(2);
                               var formattedContent = syntaxTree.GetText(cancellationToken).ToString() == editedContent
                                                          ? formattedEditedContent
                                                          : FormattedCsContent;
