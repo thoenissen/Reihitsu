@@ -39,7 +39,13 @@ internal sealed class TimingLogFixture : IDisposable
     internal const string SkippedSummary = "Skipped! - Failed:     0, Passed:     0, Skipped:     2, Total:     2, Duration: 61 ms - Reihitsu.Tooling.Test.dll (net11.0)";
 
     /// <summary>
-    /// The stand-in <c>dotnet</c>: it reports a .NET 11 SDK, and for every other command appends the name of the
+    /// Separates two arguments of one recorded invocation of the stand-in <c>dotnet</c>
+    /// </summary>
+    private const char ArgumentSeparator = '\u001f';
+
+    /// <summary>
+    /// The stand-in <c>dotnet</c>: it reports a .NET 11 SDK, and for every other command appends its arguments as one
+    /// line to the file <c>FAKE_DOTNET_ARGUMENTS</c> names when that variable is set, and appends the name of the
     /// <c>.csproj</c> argument, without its extension, to the file <c>FAKE_DOTNET_CALLS</c> names; when that project is
     /// listed as <c>name=code</c> in <c>FAKE_DOTNET_FAILING_PROJECTS</c>, it prints a failing test summary and exits with
     /// that code; otherwise it optionally sleeps, prints the text of <c>FAKE_DOTNET_OUTPUT</c> followed by a line feed
@@ -50,6 +56,7 @@ internal sealed class TimingLogFixture : IDisposable
                                             + "    --list-sdks) echo \"11.0.100 [/fake/sdk]\"; exit 0 ;;\n"
                                             + "    --version) echo \"11.0.100\"; exit 0 ;;\n"
                                             + "esac\n"
+                                            + "if [[ -n \"${FAKE_DOTNET_ARGUMENTS:-}\" ]]; then printf '%s\\037' \"$@\" >> \"$FAKE_DOTNET_ARGUMENTS\"; printf '\\n' >> \"$FAKE_DOTNET_ARGUMENTS\"; fi\n"
                                             + "fake_project=\"\"\n"
                                             + "for fake_argument in \"$@\"; do\n"
                                             + "    case \"$fake_argument\" in *.csproj) fake_project=\"$(basename \"$fake_argument\" .csproj)\" ;; esac\n"
@@ -114,6 +121,7 @@ internal sealed class TimingLogFixture : IDisposable
                           ["FAKE_DOTNET_EXIT"] = null,
                           ["FAKE_DOTNET_UNTERMINATED"] = null,
                           ["FAKE_DOTNET_SLEEP"] = null,
+                          ["FAKE_DOTNET_ARGUMENTS"] = null,
                           ["FAKE_DOTNET_CALLS"] = null,
                           ["FAKE_DOTNET_FAILING_PROJECTS"] = null
                       };
@@ -165,6 +173,26 @@ internal sealed class TimingLogFixture : IDisposable
     }
 
     /// <summary>
+    /// Reads the invocations the stand-in <c>dotnet</c> recorded, in the order it was called
+    /// </summary>
+    /// <param name="path">File <see cref="RecordDotnetArguments"/> returned</param>
+    /// <param name="cancellationToken">Token that cancels the read</param>
+    /// <returns>The arguments of every invocation; none when the stand-in was never called</returns>
+    internal static async Task<string[][]> ReadDotnetInvocationsAsync(string path, CancellationToken cancellationToken)
+    {
+        if (File.Exists(path) == false)
+        {
+            return [];
+        }
+
+        var lines = await File.ReadAllLinesAsync(path, cancellationToken);
+
+        return lines.Where(line => line.Length > 0)
+                    .Select(line => line.TrimEnd(ArgumentSeparator).Split(ArgumentSeparator))
+                    .ToArray();
+    }
+
+    /// <summary>
     /// Reads the test projects the stand-in <c>dotnet</c> ran, in run order
     /// </summary>
     /// <param name="path">The file <see cref="RecordTestProjectRuns"/> returned</param>
@@ -198,6 +226,20 @@ internal sealed class TimingLogFixture : IDisposable
         var path = System.IO.Path.Combine(LogDirectory, "missing", "timing.log");
 
         Environment[LogVariable] = path;
+
+        return path;
+    }
+
+    /// <summary>
+    /// Makes the stand-in <c>dotnet</c> record the arguments of every build or test command into a file in
+    /// <see cref="LogDirectory"/>, one line per invocation
+    /// </summary>
+    /// <returns>The full path of the file holding the recorded invocations</returns>
+    internal string RecordDotnetArguments()
+    {
+        var path = System.IO.Path.Combine(LogDirectory, "dotnet-arguments.txt");
+
+        Environment["FAKE_DOTNET_ARGUMENTS"] = path;
 
         return path;
     }

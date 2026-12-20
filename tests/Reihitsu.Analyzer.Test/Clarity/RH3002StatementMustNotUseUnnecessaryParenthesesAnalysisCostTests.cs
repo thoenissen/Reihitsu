@@ -29,6 +29,7 @@ namespace Reihitsu.Analyzer.Test.Clarity;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
 {
     #region Constants

@@ -26,6 +26,7 @@ namespace Reihitsu.Formatter.Test.Regression.FullPipeline;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class LongExpressionCostTests : FormatterTestsBase
 {
     #region Constants
