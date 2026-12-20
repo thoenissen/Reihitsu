@@ -8,8 +8,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Reihitsu.Core;
 
 /// <summary>
-/// Decides whether two tokens written without any separation would not read back as themselves. The C# lexer decides
-/// it, so formatter phases and code fixes that place two tokens next to each other share one exact answer
+/// Decides whether two tokens written without any separation would not read back as themselves. The C# lexer's
+/// tokens decide it, together with the parser's composition of touching dot tokens, so formatter phases and code fixes
+/// that place two tokens next to each other share one exact answer
 /// </summary>
 public static class TokenSeparationUtilities
 {
@@ -31,8 +32,8 @@ public static class TokenSeparationUtilities
 
     /// <summary>
     /// Determines whether two texts written without any separation would not read back as the left text followed by the
-    /// right one. Each text is one lexical unit, as provided by <see cref="GetLexicalUnitText"/>. The C# lexer decides
-    /// this: the texts merge when the lexer reads their concatenation as other tokens or other trivia than it reads each
+    /// right one. Each text is one lexical unit, as provided by <see cref="GetLexicalUnitText"/>. The lexer's tokens
+    /// decide this, with one clause for the parser: the texts merge when the lexer reads their concatenation as other tokens or other trivia than it reads each
     /// text alone. That covers <c>return</c> + <c>value</c>, an identifier that starts with a Unicode escape, a comment
     /// start such as <c>/</c> + <c>/</c>, and <c>..</c> in front of a token that changes its dots. The lexer reads
     /// <c>..</c> as two dot tokens that the parser composes, so the texts also merge when a dot token ends the left text
