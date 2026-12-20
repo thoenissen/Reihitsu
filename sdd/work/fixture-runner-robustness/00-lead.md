@@ -21,11 +21,16 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | Reproduction-only pass for #2315 before the lane's roles | One test-implementer spawn: reproduction attempt for #2315 and, for #2293, its tests; if #2315 reproduces, the same pass writes its matrix too | The tooling lane's first role is the test implementer anyway, so no other role sits between the reproduction pass and the matrix pass; one spawn per role for the run | `apply-fix.sh` is repository tooling, not a visible surface | – |
+| 2 | Test implementer | #2315 reproduces only with a reduced process stack (`ulimit -s` 1024/2048), not at the default 8192 KB | Accept as reproduced; tests run `scripts/apply-fix.sh` in a child bash with `ulimit -s` | The crash and the unstable verdict the issue reports both show; the stack size differs between machines, so a stable verdict must not depend on it | Tooling only | e63ad01 |
+| 3 | Test implementer | #2293 goal "say which diagnostic produced the result" / per-diagnostic status has no defined output format | Dropped: the runner tries diagnostics in source order and applies the first offered action; no per-diagnostic status line. PR states the difference | The issue's purpose (a withheld first fix no longer hides a later offered one) is met by the tested behavior; agent-filed goal | `apply-fix.sh` output is tooling, not a visible surface | e63ad01 |
+| 4 | Test implementer | Cost of the deep-nesting tests (up to 7 script runs of ~16 s) | Accept | A stack overflow kills the process, so only a child process can test it; the cost is bounded | Tooling only | e63ad01 |
+| 5 | Test implementer | `scripts/compile-fixture.sh` crashes the same way at `ulimit -s 1024`, N = 6400 | Follow-up, not an adjacent fix | Different entry point with its own test cost; tooling follow-ups are not filtered | Tooling only | – |
 
 ## Follow-up candidates
 
-(none yet)
+- `scripts/compile-fixture.sh` (`CompileFixtureCommand`) crashes with `Stack overflow` on the #2315 fixture (N = 6400) at `ulimit -s 1024` — from 01-test-implementer.md — `issue` (tooling follow-ups are not filtered)
 
 ## Worklist / next step
 
-- Next: test implementer (01).
+- 01 test implementer done (e63ad01): #2293 reproduced, #2315 reproduced (reduced stack).
+- Next: implementer (02).
