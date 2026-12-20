@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | FMT-BLANK-004, FMT-BLANK-006, FMT-BLANK-016, FMT-BLANK-018, FMT-BLANK-021, FMT-BLANK-022, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-025 |
+| Affected requirements | FMT-BLANK-004, FMT-BLANK-006, FMT-BLANK-016, FMT-BLANK-018, FMT-BLANK-021, FMT-BLANK-022, FMT-BLANK-023, FMT-BLANK-024, FMT-BLANK-025, FMT-BLANK-026 |
 
 ## What
 
@@ -15,11 +15,13 @@ The formatter's blank-line phase inserts one blank line where none is written in
 - behind the head of a file-scoped namespace, `namespace N;` (FMT-BLANK-024);
 - in front of a switch section when the section in front of it ends with a closing brace (FMT-BLANK-025).
 
-Two fields that follow each other are the one exception: they get no blank line, and a blank line the author wrote between them is removed unless a comment on its own line, a directive, or disabled text stands in the gap (FMT-BLANK-022). A field with a documentation comment, or an ordinary comment, on its own line in front of it keeps the blank line above that comment (FMT-BLANK-011).
+Two declarations of one field group that follow each other are the one exception (FMT-BLANK-022). The groups are constants, static fields, instance fields, instance field-like events, and static field-like events; accessibility, `readonly`, and `volatile` start no group. Two declarations of one group get no blank line, and a blank line the author wrote between them is removed when neither has a comment in front of it and no directive or disabled text stands in the gap. A declaration with a comment in front of it — a documentation comment, an ordinary comment on its own line, or one glued to its first token — gets one blank line above that comment, and the author's blank line behind it is kept.
 
-An existing blank line is kept, not doubled. No blank line is inserted behind an opening brace or in front of a closing brace (FMT-BLANK-007), and none between the members of an enum. A directive directly in front of the member, section, or element suppresses the new blank line, and with a comment between the directive and the code, the blank line goes behind the directive, as for the statement rules (FMT-BLANK-006, FMT-BLANK-016). A comment glued to the first token of the member takes the blank line above it (FMT-BLANK-018).
+An existing blank line is kept, not doubled. No blank line is inserted behind an opening brace or in front of a closing brace (FMT-BLANK-007), none between the members of an enum, and none between the accessors of an accessor list. A comment glued to the first token of a member takes the blank line above it (FMT-BLANK-018).
 
-The non-goal "Blank lines between type members" of `sdd/specs/formatter/blank-lines.md` is replaced by "Blank lines between the members of an enum". FMT-BLANK-004 now names the closing-brace case beside the `break` case. Every formatter example in the specs whose output holds one of these gaps is updated.
+In a gap that holds a preprocessor directive, a conditional directive stays with the code it guards (FMT-BLANK-026): the blank line goes in front of an `#if` and behind an `#endif`, never between a directive and the code it guards, and a whole conditional group whose code the build does not compile is separated on both sides like a member. Behind the using block, a conditional group at the end of the block stays with it; behind the head of a file-scoped namespace, the blank line goes directly behind the head. Behind any other directive, such as `#pragma`, the blank line goes behind the directive. Where no blank line is asked for — two fields of one group, two using directives — none is inserted around a directive either. The statement rules keep their own placement (FMT-BLANK-006, FMT-BLANK-016).
+
+The non-goal "Blank lines between type members" of `sdd/specs/formatter/blank-lines.md` is replaced by "Blank lines between the members of an enum and between the accessors of an accessor list". FMT-BLANK-004 now names the closing-brace case beside the `break` case. Every formatter example in the specs whose output holds one of these gaps is updated.
 
 ## Why
 
@@ -193,14 +195,16 @@ namespace N
 }
 ```
 
-### Fields
+### Fields and field-like events
 
-Blank lines between undocumented fields are removed, also between fields that span several lines or carry attribute lists; a field behind a comment on its own line keeps the blank line above the comment.
+Constants, static fields, and instance fields are separated from each other; blank lines between undocumented fields of one group are removed, also between fields that span several lines or carry attribute lists; a field behind a documentation comment, an ordinary comment, or a glued comment gets the blank line above the comment, and the blank line the author wrote behind such a field is kept.
 
 ```csharp
 class C
 {
     private const int A = 1;
+    private const int B = 2;
+    private static int s_a;
     private int _a;
 
     private int _b; // b
@@ -208,18 +212,21 @@ class C
     private int _c;
     /// <summary>D</summary>
     private int _d;
-    // e
-    private int _e;
 
-    /* f */ private int _f;
-    private int[] _g = new[]
+    private int _e;
+    // f
+    private int _f;
+
+    private int _g;
+    /* h */ private int _h;
+    private int[] _i = new[]
                        {
                            1,
                            2
                        };
 
     [System.NonSerialized]
-    private int _h;
+    private int _j;
     public int P { get; }
 }
 ```
@@ -230,6 +237,8 @@ Before:
 class C
 {
     private const int A = 1;
+    private const int B = 2;
+    private static int s_a;
     private int _a;
 
     private int _b; // b
@@ -241,18 +250,21 @@ class C
     /// </summary>
     private int _d;
 
-    // e
     private int _e;
 
-    /* f */ private int _f;
-    private int[] _g = new[]
+    // f
+    private int _f;
+
+    private int _g;
+    /* h */ private int _h;
+    private int[] _i = new[]
                        {
                            1,
                            2
                        };
 
     [System.NonSerialized]
-    private int _h;
+    private int _j;
     public int P { get; }
 }
 ```
@@ -263,6 +275,10 @@ After:
 class C
 {
     private const int A = 1;
+    private const int B = 2;
+
+    private static int s_a;
+
     private int _a;
     private int _b; // b
     private int _c;
@@ -272,38 +288,27 @@ class C
     /// </summary>
     private int _d;
 
-    // e
     private int _e;
-    /* f */ private int _f;
-    private int[] _g = new[]
+
+    // f
+    private int _f;
+
+    private int _g;
+
+    /* h */ private int _h;
+    private int[] _i = new[]
                        {
                            1,
                            2
                        };
     [System.NonSerialized]
-    private int _h;
+    private int _j;
 
     public int P { get; }
 }
 ```
 
-A directive in the gap between two fields keeps the gap as written:
-
-```csharp
-class C
-{
-    private int _a;
-
-#if DEBUG
-    private int _b;
-#endif
-    private int _c;
-}
-```
-
-Before and after: unchanged.
-
-### An event declared like a field
+Field-like events with the same `static` modifier stay together, and are separated from the fields and from the static events:
 
 ```csharp
 using System;
@@ -311,7 +316,10 @@ using System;
 class C
 {
     private int _a;
-    public event EventHandler E;
+    public event EventHandler E1;
+    public event EventHandler E2;
+
+    public static event EventHandler S1;
     private int _b;
 }
 ```
@@ -327,11 +335,30 @@ class C
 {
     private int _a;
 
-    public event EventHandler E;
+    public event EventHandler E1;
+    public event EventHandler E2;
+
+    public static event EventHandler S1;
 
     private int _b;
 }
 ```
+
+A directive in the gap between two fields of one group keeps the author's blank line, and none is inserted:
+
+```csharp
+class C
+{
+    private int _a;
+
+#if DEBUG
+    private int _b;
+#endif
+    private int _c;
+}
+```
+
+Before and after: unchanged.
 
 ### Namespaces, and a type behind the top-level statements
 
@@ -436,15 +463,27 @@ class C
 }
 ```
 
-### Directives in front of a member
+### Directives in front of a member, behind the using block, and in front of a switch section
+
+A conditional group at the end of the using block stays with the block; the fields of one group get no blank line around the directives; an `#if` in front of a member gets the blank line in front of it, and the member behind an `#endif` gets one behind it:
 
 ```csharp
+using System;
+#if NET
+using System.Runtime.CompilerServices;
+#endif
+namespace N;
 class C
 {
+    private int _a;
+#if DEBUG
+    private int _b;
+#endif
+    private int _c;
     void M()
     {
     }
-#if DEBUG
+#if !NET
     void N()
     {
     }
@@ -452,9 +491,73 @@ class C
     void O()
     {
     }
+}
+```
+
+Before: unchanged.
+
+After:
+
+```csharp
+using System;
+#if NET
+using System.Runtime.CompilerServices;
+#endif
+
+namespace N;
+
+class C
+{
+    private int _a;
+#if DEBUG
+    private int _b;
+#endif
+    private int _c;
+
+    void M()
+    {
+    }
+
+#if !NET
+    void N()
+    {
+    }
+#endif
+
+    void O()
+    {
+    }
+}
+```
+
+A whole conditional group whose code the build does not compile is separated on both sides; a comment behind an `#if` stays with it, and a comment behind an `#endif` gets the blank line above it; behind `#pragma`, the blank line goes behind the directive (still open, written on the recommended answer):
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+#if NEVER
+    void N()
+    {
+    }
+#endif
+    void O()
+    {
+    }
+#if !NEVER
+    // about P
+    void P()
+    {
+    }
+#endif
+    // about Q
+    void Q()
+    {
+    }
 #pragma warning disable CS0169
-    // p
-    int _p;
+    int _r;
 }
 ```
 
@@ -468,18 +571,145 @@ class C
     void M()
     {
     }
-#if DEBUG
+
+#if NEVER
     void N()
     {
     }
 #endif
+
     void O()
+    {
+    }
+
+#if !NEVER
+    // about P
+    void P()
+    {
+    }
+#endif
+
+    // about Q
+    void Q()
     {
     }
 #pragma warning disable CS0169
 
-    // p
-    int _p;
+    int _r;
+}
+```
+
+Switch sections behind a section that ends with a closing brace, with conditional groups between them:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    break;
+                }
+#if NEVER
+            case 2:
+                {
+                    break;
+                }
+#endif
+            case 3:
+                {
+                    break;
+                }
+#if !NEVER
+            case 4:
+                {
+                    break;
+                }
+#endif
+            default:
+                {
+                    break;
+                }
+        }
+    }
+}
+```
+
+Before: unchanged.
+
+After:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    break;
+                }
+
+#if NEVER
+            case 2:
+                {
+                    break;
+                }
+#endif
+
+            case 3:
+                {
+                    break;
+                }
+
+#if !NEVER
+            case 4:
+                {
+                    break;
+                }
+#endif
+
+            default:
+                {
+                    break;
+                }
+        }
+    }
+}
+```
+
+Behind the head of a file-scoped namespace, the blank line goes directly behind the head:
+
+```csharp
+namespace N;
+#if NEVER
+using System.Text;
+#endif
+using System;
+class C
+{
+    Action _a;
+}
+```
+
+Before: unchanged.
+
+After:
+
+```csharp
+namespace N;
+
+#if NEVER
+using System.Text;
+#endif
+using System;
+
+class C
+{
+    Action _a;
 }
 ```
 
@@ -711,19 +941,37 @@ The maintainer decided the layout in the 1.9.0 question round (question 1, answe
 
 ### Which cases follow from it
 
-The cases the decision does not name are listed above as visible output changes, each with its own example: namespaces as members, a type declaration behind the top-level statements, an event declared like a field, fields that span lines or carry attribute lists, and directives in the gap. They are open until the maintainer answers them; this section records the answers.
+The maintainer answered the cases the 1.9.0 decision does not name on 2026-12-20, in the run's first question batch, and confirmed two of the answers in a second message. Each answer is shown above as a visible output change:
+
+- **Namespaces** are members of the list they stand in and are separated like types (FMT-BLANK-021).
+- **The declaration behind the top-level statements** is separated from them (FMT-BLANK-021).
+- **An event declared like a field** between fields is separated from them (FMT-BLANK-022).
+- **Fields that span several lines or carry attribute lists** are fields like any other: the author's blank line between them is removed (FMT-BLANK-022).
+- **A field behind a comment glued to it at the start of its line** gets the blank line above the comment, as behind a comment on its own line, so the code analysis rule "Comments should be preceded by a blank line" no longer reports the formatter's output (FMT-BLANK-022, FMT-BLANK-018).
+- **An undocumented field behind a field with a comment in front of it** keeps the blank line the author wrote between them, and gets none where the author wrote none (FMT-BLANK-022).
+- **The field groups.** Constants, static fields, and instance fields are the three groups the maintainer separates; field-like events with the same modifiers stay together, while static and instance ones are separated. Confirmed: only the kind starts a group — constant, static field, instance field, instance field-like event, static field-like event —, and accessibility, `readonly`, and `volatile` do not (FMT-BLANK-022).
+- **A blank line the author wrote in front of a directive between two fields of one group** stays (FMT-BLANK-022).
+- **Directives in the gap.** A blank line goes behind a directive that closes a conditional group (`#endif`), none behind one that opens a group in front of the member, and one in front of the `#if`. Confirmed: where a gap gets a blank line, it goes in front of the opening `#if`, none between the `#if` and the member it guards, and one behind the `#endif`; where the gap gets none — two fields of one group, two using directives — none goes around the directive either; the same holds for switch sections (FMT-BLANK-026). The decided output of the confirmation is the first example under *Directives in front of a member, behind the using block, and in front of a switch section*.
+- **Code fixes that lay out a whole node** write the blank line in front of a switch section behind a section that ends with a closing brace, as the formatter does.
 
 ### One requirement per gap
 
-Each gap is its own requirement, because each has its own reason: the members of a list (FMT-BLANK-021), the fields as the exception (FMT-BLANK-022), the end of the using block (FMT-BLANK-023), the head of a file-scoped namespace (FMT-BLANK-024), and the switch section behind a closing brace (FMT-BLANK-025). The placement of the blank line around comments and directives is not restated in each: FMT-BLANK-006 and FMT-BLANK-016, which already decide it for the statement rules, now name the new requirements too, and FMT-BLANK-018 names the first token of a member, of an element behind the header, and of such a switch section.
+Each gap is its own requirement, because each has its own reason: the members of a list (FMT-BLANK-021), the field groups as the exception (FMT-BLANK-022), the end of the using block (FMT-BLANK-023), the head of a file-scoped namespace (FMT-BLANK-024), and the switch section behind a closing brace (FMT-BLANK-025). Where the blank line goes in a gap that holds a directive is one requirement for all four gaps (FMT-BLANK-026), because the maintainer decided it once for all of them; the statement rules keep FMT-BLANK-006 and FMT-BLANK-016, which now say that they do not place these blank lines. FMT-BLANK-018 names the first token of a member, of an element behind the header, and of such a switch section.
 
 ### The boundary is the member list
 
-A member is decided by the syntax tree: every declaration in the member list of the compilation unit, a namespace, or a type body — the body of an extension block included. An enum's members are not such a list. A field is a field declaration of any shape; an event declared like a field is an event. The gap between two members is the trivia between the last token of the first and the first token of the second, so a trailing comment of the first member and a comment glued to the second are decided with it.
+A member is decided by the syntax tree: every declaration in the member list of the compilation unit, a namespace, or a type body — the body of an extension block included. An enum's members are not such a list, and neither are the accessors of an accessor list. The group of a field or a field-like event is decided by its declaration kind and its `const` and `static` modifiers alone. The gap between two members is the trivia between the last token of the first and the first token of the second, so a trailing comment of the first member and a comment glued to the second are decided with it.
+
+### Directives by the code they guard
+
+The formatter does not read disabled text, so a conditional group whose code the build does not compile is placed by its directives alone: in a gap between two members or in front of a switch section it is separated on both sides, as a member is; at the end of the using block it stays with the block, as the maintainer decided; directly behind the head of a file-scoped namespace it stays with the code behind it, because the head is one line that no directive belongs to. A directive that is not a conditional or a region directive, such as `#pragma`, is followed by the blank line, as where a comment follows it.
+
+Two of these placements are still open output questions of the run and are written on the recommended answer until the maintainer answers them: the blank line behind a `#pragma` directly in front of a member, and the blank line in front of a disabled conditional group behind a field when a member of another kind follows the group.
 
 ## Alternatives considered
 
 - **A blank line only where one of the two members spans several lines**, as thoenissen/Reihitsu#2177 proposed — rejected: the maintainer decided a blank line between every two members, with the fields as the one exception.
 - **Keep the author's blank lines between fields** — rejected: the maintainer decided that a blank line between two undocumented fields is removed.
-- **Insert the blank line in front of a directive that directly precedes a member** — rejected: a blank line there separates the directive from the code the author grouped behind it, which FMT-BLANK-006 and FMT-BLANK-016 already avoid for statements.
+- **All fields as one group, or field-like events as members of their own** — rejected: the maintainer decided the five groups.
+- **No blank line in a gap whose member is directly preceded by a directive, as for statements, or the blank line behind the last directive** — rejected: the maintainer decided the blank line in front of the `#if` and behind the `#endif`.
 - **A requirement per member kind** — rejected: the list a member stands in decides, not its kind, so one requirement covers every kind and no kind is missed.
