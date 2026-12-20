@@ -16,15 +16,17 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane | tooling, not tests | Harness logic change needs implementer and auditor; tooling admits a test-only diff | Test harness only; no shipped surface | claim |
+| 3 | Auditor | Class of the `.editorconfig` IDE0061 candidate | Build/tooling follow-up, filed as an issue | Formatter behavior is specified; the conflicting statement is the build configuration | Follow-up text only | — |
 | 2 | Implementer | Issue goal: reuse the source-state result between verifications of a test | Adjusted (agent-filed): compile the fixed states first and the source state only when a fixed state holds a warning-wave diagnostic, once for both; no cross-verification cache | Each test runs its own verifier; a cross-verification cache needs a key over every compilation input, the stale reuse the new tests catch. Measured analyzer run: 389.2 s -> 364.7 s mean (about -6 %) | Test harness only | f1505d5 |
 
 ## Follow-up candidates
 
-- 02-implementer: `scripts/format.sh` rewrites an expression-bodied local function to a block body, which the repository's `.editorconfig` (`csharp_style_expression_bodied_local_functions = when_on_single_line:warning`, IDE0061) then fails in the build. Code behavior of the formatter; no damage to user code; no corpus hit -> `register`.
+- 02-implementer: `scripts/format.sh` rewrites an expression-bodied local function to a block body, which the repository's `.editorconfig` (`csharp_style_expression_bodied_local_functions = when_on_single_line:warning`, IDE0061) then fails in the build. Reclassified after 05-auditor: the formatter side is specified (FMT-STRUCT-005; RH3208 reports every expression-bodied local function), so the conflict is the repository's `.editorconfig` line 88 — a build/tooling follow-up, which the follow-up filter does not filter -> `issue`.
 
 ## Worklist / next step
 
 - Done: test implementer (01, 3 tests, 0c0aaaf), implementer (02, f1505d5/64e2d80).
 - Done: cleaner (03, clean, c2b2beb).
 - Done: spec checker (04, consistent, 79abebb).
-- Next: auditor (full).
+- Done: auditor (05, pass, full audit). Audited SHA: d7f1c4d (origin/main 82ad10a).
+- Next: validator, then issue manager, then publish.
