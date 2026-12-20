@@ -24,11 +24,11 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     private const string RegionsBetweenMembersTestCode = """
                                                          class C
                                                          {
-                                                             int _a;
+                                                             const int A = 1;
 
                                                              {|RH7310:#region Fields|}
                                                              #endregion // Fields
-                                                             int _b;
+                                                             static int s_b;
 
                                                              {|RH7310:#region Methods|}
 
@@ -44,9 +44,9 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     private const string RegionsBetweenMembersFixedCode = """
                                                           class C
                                                           {
-                                                              int _a;
+                                                              const int A = 1;
 
-                                                              int _b;
+                                                              static int s_b;
 
                                                               int _c;
                                                           }
@@ -605,7 +605,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         const string testData = """
                                 class C
                                 {
-                                    int _a;
+                                    const int A = 1;
 
                                     {|RH7310:#region Methods|}
 
@@ -618,7 +618,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         const string fixedData = """
                                  class C
                                  {
-                                     int _a;
+                                     const int A = 1;
 
                                      int _b;
                                  }
@@ -677,7 +677,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         const string testData = """
                                 class C
                                 {
-                                    int _a;
+                                    const int A = 1;
 
                                     #region Methods
 
@@ -690,7 +690,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         const string fixedData = """
                                  class C
                                  {
-                                     int _a;
+                                     const int A = 1;
 
                                      int _b;
                                  }
