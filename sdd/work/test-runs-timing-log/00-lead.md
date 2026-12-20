@@ -33,10 +33,11 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 
 ## Follow-up candidates
 
-(none yet)
+- Docs lane skips the validator, so a rule-page or package-README edit there gets no local run of the analyzer self-hosting tests that read those files (pre-existing; named in 05-auditor.md and 06-implementer.md). Process follow-up, not filtered → `issue`.
 
 ## State
 
 - Audited SHA: 4bfe200 (base 1b07ee5). Auditor 05 (cf3f82d): findings 1–3, all Markdown.
 - Repair round 1: worklist = auditor findings 1, 2, 3 → implementer (tooling lane owns the Markdown); then spec checker, auditor on the repair, validator. Cleaner skipped if no C#/build file changes.
-- Next: repair round 1 implementer (06).
+- Repair round 1 implementer done: 06 (0bc7f1e), Markdown only; cleaner skipped (no C#/build file changed in the repair).
+- Next: spec checker (07), then auditor on the repair (08), then validator.
