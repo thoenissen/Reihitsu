@@ -66,13 +66,14 @@ _None yet._
 - [x] Repair round 1: test implementer (10, 93ed8c5): guard covers every default-run project, trigger check rewritten; ArchitectureTests now references Playground.Test. Then cleaner, spec checker, auditor on the repair
 - [x] Cleaner (11): clean; spec checker (12): consistent
 - [x] Auditor on the repair (13): pass; audited SHA 2ef1305892034ae8f48b19018dd01921b9642f93 (main 6ad0a9e)
+- [x] Cleaner comment fix (14, e72ad80): TEXT-ONLY PROOF: PASS against 2ef1305
 - PR review notes to carry: the cost tests no longer run under SonarCloud's coverage instrumentation (auditor hint)
 - [ ] Validator
 - [ ] Publish
 
 ## Next step
 
-Cleaner comment fix (14), text-only proof against audited 2ef1305, then validator (15).
+Validator (15).
 
 ## Log
 
