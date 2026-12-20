@@ -16,12 +16,15 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Maintainer answers
 
-(none yet)
+- Shape batch, question 1 (01-spec-author.md): **1A** — a wrap directly in front of or behind the `=>` of an async method or local function whose expression body is kept because its return type is an alias or custom task type is joined; a wrap inside the expression stays.
+- Shape batch, question 2: **2A** — the join applies to every member arrow the formatter keeps, whatever kept it (conditional group crossing the body, unsafe rewrite), for methods, local functions, constructors, finalizers, operators, conversion operators; disabled branches stay as written.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author (shape) | Which spec carries the join | Widen FMT-BREAK-026 to every expression-bodied member whose arrow reaches the line-break phase, as the spec author recommended; no separate requirement keyed on FMT-STRUCT-025/007 | One rule in one place, matching answers 1A and 2A | Spec ownership is internal; the output is the maintainer's answers | (spec author's draft) |
+| 2 | Spec author (shape) | Continue or fresh spec author for the full draft | Fresh | Context growth 74k with cold cache (>50k) | Process only | — |
 
 ## Follow-up candidates
 
@@ -33,4 +36,4 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Next step
 
-Waiting for the maintainer on the shape-question batch (01-spec-author.md, questions 1 and 2); then continue or re-spawn the spec author with the answers for the full draft.
+Fresh spec author writes the full draft (change doc + spec diff) on answers 1A, 2A.
