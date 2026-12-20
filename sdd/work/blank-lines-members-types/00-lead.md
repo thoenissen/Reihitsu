@@ -67,6 +67,10 @@ class D;
 - 2026-12-11 (1.9.0 question round, before this run): question 1, answer A with the field exception — as summarized above. Applies to both issues.
 
 - 2026-12-20 batch 1: S6 → **A** (the whole-node fixes RH5205, RH3208, RH3202/RH3203, RH3004 with an expression-bodied lambda write the switch-section blank line as the formatter does). Q1, Q2, Q3, Q5, Q6, S1–S5 still open (a reply "b" was asked back).
+- 2026-12-20 batch 1 answers: Q1 A, Q2 A, Q3 A, Q6 A, S2 B, S1 A, Q5 A, S6 A (confirmed).
+  - S4 → B with a rule of its own: field-like events with the same modifiers stay together, but e.g. static and non-static are separated. **Not yet confirmed** (asked back as C1).
+  - S3 → all three separated: constants, static fields, instance fields are the three groups to separate. **Not yet confirmed** (C1: what exactly makes a group).
+  - S5 → C, plus a blank line in front of the `#if` as well. **Not yet confirmed** (C2).
 
 ## Decisions taken
 
