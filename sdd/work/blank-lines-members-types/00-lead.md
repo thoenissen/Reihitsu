@@ -68,9 +68,13 @@ class D;
 
 - 2026-12-20 batch 1: S6 → **A** (the whole-node fixes RH5205, RH3208, RH3202/RH3203, RH3004 with an expression-bodied lambda write the switch-section blank line as the formatter does). Q1, Q2, Q3, Q5, Q6, S1–S5 still open (a reply "b" was asked back).
 - 2026-12-20 batch 1 answers: Q1 A, Q2 A, Q3 A, Q6 A, S2 B, S1 A, Q5 A, S6 A (confirmed).
-  - S4 → B with a rule of its own: field-like events with the same modifiers stay together, but e.g. static and non-static are separated. **Not yet confirmed** (asked back as C1).
-  - S3 → all three separated: constants, static fields, instance fields are the three groups to separate. **Not yet confirmed** (C1: what exactly makes a group).
-  - S5 → C, plus a blank line in front of the `#if` as well. **Not yet confirmed** (C2).
+  - S4 → B with a rule of its own: field-like events with the same modifiers stay together, but e.g. static and non-static are separated. Confirmed by C1.
+  - S3 → all three separated: constants, static fields, instance fields are the three groups to separate. Confirmed by C1.
+  - S5 → C, plus a blank line in front of the `#if` as well. Confirmed by C2.
+- 2026-12-20 confirmations:
+  - C1 → **A**: groups of consecutive field declarations by kind only — constants; static fields; instance fields; instance field-like events; static field-like events. Accessibility, `readonly`, `volatile` do not start a group. Inside a group no blank line (an author's blank line between undocumented members of one group is removed, Q6A/S2B/Q5A apply); between groups, and between a group and any other member, one blank line. Example decided:
+    `public const int A = 1; private const int B = 2;` | `public static int s_a; private static readonly int s_b = 1;` | `public int _c; private readonly int _d;` | `public event EventHandler E1; private event EventHandler E2;` | `public static event EventHandler S1;` — `|` = one blank line.
+  - C2 → **A**: where a member gap gets a blank line, it goes in front of the opening `#if`; none between `#if` and the member it guards; one behind `#endif`. Where the gap gets none (two fields of one group, using directives), none around the directive either. Same for switch sections (in front of `#if` when the section above ends with `}`). The decided C2 output is in the chat batch and in 04's prompt.
 
 ## Decisions taken
 
@@ -93,4 +97,5 @@ class D;
 - Asked 2026-12-20: batch 1 = Q1, Q2, Q3, Q5, Q6 (01) and S1–S6 (02), labels as drafted; S5 replaces Q4. Waiting for the answers.
 - 2026-12-20: maintainer asked to merge main (29 commits, incl. #2316 RH5110 changes only the reported code — S6 likely stale). Merge conflict in structural-transforms.md → spec author (03) resolves, re-checks spec/change doc and re-runs every batch-1 question. Done (03, merge 279babc3): Q1, Q2, Q3, Q5, Q6, S1–S5 still hold as asked; S6 re-issued from 03 (RH5205 on a lambda with a braced switch section; same labels). Waiting for the batch-1 answers.
 - Process changed on main: timing-log prefix in every role prompt; follow-up filter (sdd/policy.md) and deferred register (squad/deferred/) decide `issue`/`register`; reduced audit option; validator build-free case.
-- Next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
+- Next: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
+- Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
