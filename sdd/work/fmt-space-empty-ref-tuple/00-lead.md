@@ -73,4 +73,5 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Audit 1 (11-auditor, head dd58b0f, base 82ad10a): findings #1, #2 (low). Repair round 1 of 3.
 - Repair 1: test implementer 12 (87902ad), implementer 13 (8aff8ad).
 - Repair 1: cleaner 14, spec checker 15 consistent, auditor 16 pass with text cleanup (#3, comment in `HorizontalSpacingRewriter.VisitToken`).
-- Next step: cleaner (comment #3), verify-text-only against 31266fc, validator
+- Cleaner 17: comment #3 fixed (7d9a1c4); TEXT-ONLY PROOF: PASS against 31266fc.
+- Next step: validator
