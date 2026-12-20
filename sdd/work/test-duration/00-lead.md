@@ -37,6 +37,7 @@ _None yet._
 | 3 | After profile | Mechanism for leaving the cost tests out: a new test project or a test category filtered out of the default run | A test category in the existing projects, filtered out of the default run and the SonarCloud step and selected by a separate `scripts/test.sh` selection and the new workflow | The cost tests use formatter internals visible only to the existing test assemblies; a new project needs an `InternalsVisibleTo` in `src/*/Properties/AssemblyInfo.cs`, a production path, which next to tooling paths without a change doc fits no lane | Test infrastructure, scripts, and CI only | — |
 | 5 | After tests | Details the test implementer chose where decisions 2–3 left them open (see Log) | Accepted as chosen | They follow decisions 2–3 and keep focused runs unchanged apart from the exclusion | Test infrastructure, scripts, and CI only | 0b269c1 |
 | 4 | After profile | Profile candidate "`Reihitsu.Cli.Test` not profiled" | Dropped: it reports no find, only an unmeasured area | Not a follow-up candidate | — | — |
+| 6 | After implementer | A focused `--project analyzer`/`formatter` run no longer reaches a cost test; should the role files (`squad/roles/implementer.md` step 7, `validator.md`) say so | No change: `scripts/README.md` states it, and the cost tests run in CI on every pull request like the self-hosting scans, which the role files already treat as outside a local run | One statement of the default run stays in `scripts/README.md` | Process text only | — |
 
 ## Follow-up candidates
 
@@ -45,6 +46,7 @@ _None yet._
 | The warning-wave check of the code-fix verifier rebuilds source and fixed compilations per verification (+27 ms of 61 ms per trivial verification) | 01-implementer-profile.md | issue — tooling, not filtered |
 | Every `dotnet test` run prints the `VSTEST_ARTIFACTS_DIRECTORY … outdated Microsoft.NET.Test.Sdk` warning | 01-implementer-profile.md | issue — tooling, not filtered |
 | `Reihitsu.Cli.Test` not profiled | 01-implementer-profile.md | dropped (decision 4) |
+| `RewriteBindingUtilitiesTests` (Core.Test) and `FixtureRunner` build their own reference set from `TRUSTED_PLATFORM_ASSEMBLIES`, a copy of `HostMetadataReferences` | 03-implementer.md | register — cleanup (a private copy of a shared helper) |
 
 ## Worklist
 
@@ -52,7 +54,7 @@ _None yet._
 - [x] Implementer: measurement pass → `01-implementer-profile.md` (baseline at 94789eb: analyzer 739 s, formatter 118–129 s, build 122 s)
 - [x] Lead: decide the run's goals from the profile
 - [x] Test implementer (02)
-- [ ] Implementer
+- [x] Implementer (03, 1233a9d): analyzer 739→370 s (16,887 tests), formatter ~121→51 s (10,411), `--project cost` 204 s (33+26); CI not measured
 - [ ] Cleaner
 - [ ] Spec checker
 - [ ] Auditor
@@ -61,7 +63,7 @@ _None yet._
 
 ## Next step
 
-Spawn the implementer (03).
+Spawn the cleaner (04).
 
 ## Log
 
