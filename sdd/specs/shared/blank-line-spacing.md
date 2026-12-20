@@ -5,13 +5,13 @@
 | ID prefix | SHARED-BLANK |
 | Status | Active |
 | Code owners | `BlankLineSpacingPolicy`, `TokenGapAnalysis`, `SyntaxTokenPositionUtilities`, `RegionDirectiveBlankLineUtilities`, `FormattingTextAnalysisUtilities` |
-| Uses | FMT-BLANK-001, FMT-BLANK-004, FMT-INDENT-002, FMT-INDENT-034, FMT-PIPE-002 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-004, FMT-INDENT-002, FMT-INDENT-034, FMT-PIPE-002 |
 
-This spec covers the blank-line rules that analyzer, code fixes, and formatter decide through the same `Reihitsu.Core` code: what counts as a blank line and as the start of a line, the blank line after a closing brace, the exemption of a switch section's terminal `break`, and the blank lines around `#region` and `#endregion`. The formatter's own blank-line decisions are specified in FMT-BLANK.
+This spec covers the blank-line rules that analyzer, code fixes, and formatter decide through the same `Reihitsu.Core` code: what counts as a blank line and as the start of a line, the blank line after a closing brace, the exemption of a switch section's terminal `break`, which statements count as local declarations, and the blank lines around `#region` and `#endregion`. The formatter's own blank-line decisions are specified in FMT-BLANK.
 
 ## Non-goals
 
-- The statement-kind rules (blank line before `if`, `return`, local declarations, and so on, RH5001–RH5019, RH5021, RH5029), comment boundaries (RH5020), and blank lines next to braces (RH5022, RH5024–RH5028). Each analyzer and the formatter implement these separately; the formatter's side is FMT-BLANK.
+- The statement-kind rules (blank line before `if`, `return`, local declarations, and so on, RH5001–RH5019, RH5021, RH5029), comment boundaries (RH5020), and blank lines next to braces (RH5022, RH5024–RH5028). Each analyzer and the formatter implement these separately; the formatter's side is FMT-BLANK. Which statements these rules count as local declarations is the exception, stated once in SHARED-BLANK-009.
 - Collapsing consecutive blank lines (RH5023 and FMT-BLANK). The analyzer and the formatter do not share code for it.
 - Where a code fix or the formatter writes the inserted line break, beyond what a requirement here states.
 
@@ -506,5 +506,73 @@ At the start of a file, the first token behind a `///` comment starts its line a
 public class C
 {
     int _a;
+}
+```
+
+### SHARED-BLANK-009 — A deconstruction that holds a declaration is a local declaration
+
+Analyzer and formatter MUST count as a local declaration, wherever a blank-line rule decides by whether a statement is one — RH5021, RH5029, and FMT-BLANK-002, for the statement in question and for the statement in front of it alike —, a local declaration statement, a `const` or `using` declaration included, and a deconstruction declaration. A deconstruction declaration is an expression statement whose expression is a simple assignment (`=`) whose left side is a declaration expression, such as `var (b, c)`, or a tuple expression that holds a declaration expression as an element, directly or inside a nested tuple expression, such as `(int e, int g)`, `(var h, f)`, or `(f, (var i, _))`. What the declaration expression designates does not matter: `var (_, _)` and `(var _, f)` declare no variable and are deconstruction declarations all the same. An expression statement whose assignment has no declaration expression on its left side, such as `(a, f) = t;`, `(_, _) = t;`, or `a = 1;`, is not a local declaration.
+
+Why: A deconstruction declaration introduces local state as a declaration statement does, and declarations are to stand out from the actions around them; a run of declarations reads as one unit, whichever syntax declares its variables. A left side that mixes declarations with existing variables still declares, so it stands out too, and a left side written in a declaration form reads as a declaration whether or not its elements are discards. The maintainer decided both. The left side's syntax alone decides, so analyzer and formatter, which reads no semantic model, count the same statements.
+
+Example — the formatter separates every deconstruction declaration as a local declaration, and leaves the two deconstructing assignments that declare nothing as expression statements:
+
+```csharp
+class C
+{
+    void M(int a, int f, (int, int) t, (int, (int, int)) n)
+    {
+        a++;
+        var (b, c) = t;
+        var d = b + c;
+        M(d, f, t, n);
+        (int e, int g) = t;
+        M(e + g, f, t, n);
+        (var h, f) = t;
+        M(h + f, f, t, n);
+        (f, (var i, _)) = n;
+        M(i, f, t, n);
+        var (_, _) = t;
+        M(a, f, t, n);
+        (a, f) = t;
+        M(a, f, t, n);
+        (_, _) = t;
+        M(a, f, t, n);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, int f, (int, int) t, (int, (int, int)) n)
+    {
+        a++;
+
+        var (b, c) = t;
+        var d = b + c;
+
+        M(d, f, t, n);
+
+        (int e, int g) = t;
+
+        M(e + g, f, t, n);
+
+        (var h, f) = t;
+
+        M(h + f, f, t, n);
+
+        (f, (var i, _)) = n;
+
+        M(i, f, t, n);
+
+        var (_, _) = t;
+
+        M(a, f, t, n);
+        (a, f) = t;
+        M(a, f, t, n);
+        (_, _) = t;
+        M(a, f, t, n);
+    }
 }
 ```

@@ -1654,7 +1654,6 @@ class C
         }
 
         var (a, b) = t;
-
         var q = from int w in xs
                 select w;
         int Local()
