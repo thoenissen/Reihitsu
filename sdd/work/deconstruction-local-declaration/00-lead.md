@@ -62,4 +62,6 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Spec author `09-spec-author.md`: change doc Accepted (98077ee).
 - Spec checker `10-spec-checker.md`: findings (f83d7d4). Repair round 1 of 3.
 - Spec author `11-spec-author.md`: both findings repaired (8956899).
-- Next: spec checker (fresh); then section 6 (merge main, build, audit).
+- Spec checker `12-spec-checker.md`: consistent (cf8e3c5).
+- Merged origin/main (82ad10a, tooling only) as 091144b; Release build green.
+- Next: full audit (production code changed).
