@@ -633,7 +633,7 @@ public class BlankLineSpacingPolicyTests
 
         Assert.HasCount(2, statements);
 
-        return BlankLineSpacingPolicy.RequiresBlankLineForStatementKind(statements[1], statements[0].Kind(), isTerminalDirectSwitchSectionBreak);
+        return BlankLineSpacingPolicy.RequiresBlankLineForStatementKind(statements[1], statements[0], isTerminalDirectSwitchSectionBreak);
     }
 
     /// <summary>
