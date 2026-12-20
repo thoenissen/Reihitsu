@@ -65,7 +65,7 @@ The blank line before the second `a++` is SHARED-BLANK-003.
 
 ### FMT-BLANK-002 — Local declarations are separated from other statements
 
-The formatter MUST insert a blank line before a local declaration whose preceding statement is not a local declaration, and before an expression statement that is not a local declaration whose preceding statement is a local declaration, unless that expression statement is an assignment. A local declaration is what SHARED-BLANK-009 defines: a local declaration statement or a deconstruction declaration, such as `var (b, c) = t;` or `(var h, f) = t;`; a deconstructing assignment that holds no declaration, such as `(a, f) = t;`, is an assignment.
+The formatter MUST insert a blank line before a local declaration whose preceding statement is not a local declaration, and before an expression statement that is not a local declaration whose preceding statement is a local declaration, unless that expression statement is an assignment. Which statements are local declarations is SHARED-BLANK-009.
 
 Why: A run of declarations reads as one unit — the setup of the code that follows. The assignment exception lets a declaration be followed directly by the statement that completes its initialization. The formatter mirrors RH5029 and RH5021.
 

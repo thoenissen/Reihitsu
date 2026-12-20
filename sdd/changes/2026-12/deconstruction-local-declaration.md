@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-BLANK-009 (new), RH5029-001, RH5029-002, RH5021-001, RH5021-002, FMT-BLANK-002, FMT-BREAK-006 (example) |
+| Affected requirements | SHARED-BLANK-009 (new), RH5029-001, RH5029-002, RH5021-001, RH5021-002, FMT-BLANK-002, FMT-BREAK-006 (example), FMT-BREAK-056 (example), FMT-SPACE-024 (example) |
 
 ## What
 
