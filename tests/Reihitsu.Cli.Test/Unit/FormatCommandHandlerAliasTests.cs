@@ -83,7 +83,7 @@ public sealed class FormatCommandHandlerAliasTests
                             [FormattedPrefix] = FormattedPrefixFormatted
                         };
 
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(callInfo =>
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();

@@ -1752,7 +1752,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, which a code fix calls on the member it
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which a code fix calls on the member it
     /// rewrites, splits the member's attribute list and merges its parameter's lists
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1796,7 +1796,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, which a code fix calls on the member it
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which a code fix calls on the member it
     /// rewrites, splits and places the method's <c>param:</c> and <c>typevar:</c> lists like its other lists, without merging
     /// them, and merges its parameter's <c>param:</c> lists
     /// </summary>

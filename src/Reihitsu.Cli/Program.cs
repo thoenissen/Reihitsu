@@ -27,6 +27,11 @@ internal static class Program
     /// </summary>
     private const string MaxParallelismOption = "--max-parallelism";
 
+    /// <summary>
+    /// The option that sets the maximum line length of every file
+    /// </summary>
+    private const string MaxLineLengthOption = "--max-line-length";
+
     #endregion // Constants
 
     #region Methods
@@ -79,7 +84,8 @@ internal static class Program
                                         result.LanguageVersion,
                                         dependencies,
                                         result.SuppressUnsupported,
-                                        result.MaxParallelism);
+                                        result.MaxParallelism,
+                                        result.MaxLineLength);
     }
 
     /// <summary>
@@ -90,7 +96,7 @@ internal static class Program
     internal static ParseResult ParseArguments(string[] args)
     {
         var paths = new List<string>();
-        var result = new ParseResult(false, false, false, false, false, false, false, false, paths, null, LanguageVersionResolver.MaxSupportedLanguageVersion, null, null, Environment.ProcessorCount);
+        var result = new ParseResult(false, false, false, false, false, false, false, false, paths, null, LanguageVersionResolver.MaxSupportedLanguageVersion, null, null, Environment.ProcessorCount, null);
         var pathsOnly = false;
         string optionExpectingValue = null;
 
@@ -110,7 +116,7 @@ internal static class Program
                 // Everything after the "--" separator is treated as a path, even if it starts with "-".
                 pathsOnly = true;
             }
-            else if (arg is LanguageVersionOption or MaxParallelismOption)
+            else if (arg is LanguageVersionOption or MaxParallelismOption or MaxLineLengthOption)
             {
                 optionExpectingValue = arg;
             }
@@ -188,7 +194,7 @@ internal static class Program
     }
 
     /// <summary>
-    /// Applies the value of <c>--lang-version</c> or <c>--max-parallelism</c>
+    /// Applies the value of <c>--lang-version</c>, <c>--max-parallelism</c>, or <c>--max-line-length</c>
     /// </summary>
     /// <param name="result">The arguments parsed so far</param>
     /// <param name="option">The option the value belongs to</param>
@@ -196,9 +202,19 @@ internal static class Program
     /// <returns>The arguments with the value applied, or with an argument error when the value is invalid</returns>
     private static ParseResult ApplyOptionValue(ParseResult result, string option, string value)
     {
+        if (option == MaxLineLengthOption)
+        {
+            return TryParseWholeNumber(value, out var requestedLength)
+                       ? result with
+                                {
+                                    MaxLineLength = requestedLength
+                                }
+                       : WithArgumentError(result, $"Invalid value for {MaxLineLengthOption}: '{value}'. Expected a whole number of 1 or more.");
+        }
+
         if (option == MaxParallelismOption)
         {
-            return TryParseMaxParallelism(value, out var requestedParallelism)
+            return TryParseWholeNumber(value, out var requestedParallelism)
                        ? result with
                                 {
                                     MaxParallelism = requestedParallelism
@@ -360,19 +376,22 @@ internal static class Program
         writer.WriteLine("               LangVersion from project files is not read");
         writer.WriteLine("  --max-parallelism <count>");
         writer.WriteLine("               Maximum number of files processed at the same time (default: the number of logical processors)");
+        writer.WriteLine("  --max-line-length <length>");
+        writer.WriteLine("               Maximum line length (default: formatting.maximumLineLength of the nearest reihitsu.json, or 150)");
         writer.WriteLine("  --help, -h   Show this help message");
         writer.WriteLine("  --version    Show version information");
         writer.WriteLine("  --           Treat all following arguments as paths");
     }
 
     /// <summary>
-    /// Parses a <c>--max-parallelism</c> count: decimal digits <c>0</c>-<c>9</c> only, with a value from 1 to
-    /// <see cref="int.MaxValue"/>; a sign, white space, any other character, and a larger value are rejected (CLI-023)
+    /// Parses a <c>--max-parallelism</c> count or a <c>--max-line-length</c> length: decimal digits <c>0</c>-<c>9</c> only,
+    /// with a value from 1 to <see cref="int.MaxValue"/>; a sign, white space, any other character, and a larger value are
+    /// rejected (CLI-023, CLI-025)
     /// </summary>
     /// <param name="value">The value given to the option</param>
-    /// <param name="count">The parsed count, when the value is accepted</param>
+    /// <param name="count">The parsed number, when the value is accepted</param>
     /// <returns><see langword="true"/> when the value is accepted; otherwise, <see langword="false"/></returns>
-    private static bool TryParseMaxParallelism(string value, out int count)
+    private static bool TryParseWholeNumber(string value, out int count)
     {
         // NumberStyles.None accepts the ASCII digits 0-9 only: no sign, white space, separator, or exponent
         return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out count)

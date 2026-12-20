@@ -143,7 +143,7 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     /// <summary>
     /// Verifies the specification example of the clause boundaries: the keyword that starts a clause or a query continuation gets
     /// one space behind a closing parenthesis, bracket, or brace, while the token in front of a query's first <c>from</c> keeps its
-    /// gap inside parentheses, initializer braces, and an interpolation hole
+    /// gap inside parentheses and an interpolation hole, and gets the initializer rule's space behind an initializer's brace
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-030")]
@@ -188,7 +188,7 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
                                         var w = from x in xs.ToArray() join y in ys on x equals y select x;
                                         var m = from x in xs from y in new[] { x } from z in ys select z;
                                         var k = (from x in xs select x).ToArray();
-                                        var u = new[] {from x in xs select x };
+                                        var u = new[] { from x in xs select x };
                                         var s = $"{from x in xs select x}";
                                     }
 

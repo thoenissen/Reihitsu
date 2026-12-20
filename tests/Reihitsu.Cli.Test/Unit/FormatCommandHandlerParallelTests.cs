@@ -216,12 +216,12 @@ public sealed class FormatCommandHandlerParallelTests
     {
         var formatter = Substitute.For<ISourceFormatter>();
 
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(callInfo =>
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();
 
-                              holdFormatting?.Invoke(syntaxTree.FilePath, callInfo.ArgAt<CancellationToken>(1));
+                              holdFormatting?.Invoke(syntaxTree.FilePath, callInfo.ArgAt<CancellationToken>(2));
 
                               if (syntaxTree.FilePath == failingPath)
                               {

@@ -1150,7 +1150,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, as a code fix calls it, keeps the interpolation
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, as a code fix calls it, keeps the interpolation
     /// on one line in a C# 10 project
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
