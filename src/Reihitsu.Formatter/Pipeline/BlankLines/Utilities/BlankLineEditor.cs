@@ -170,6 +170,38 @@ internal sealed class BlankLineEditor
     }
 
     /// <summary>
+    /// Determines whether a comment in the gap in front of a token starts its line: a comment on its own line, or one glued
+    /// to the token that starts the token's line. A comment that continues the line of the code in front of the gap, such
+    /// as a documentation comment written behind a field (FMT-BLANK-012), does not
+    /// </summary>
+    /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
+    /// <param name="previousTokenEndsLine">Whether the trailing trivia of the last token of the code in front of the gap ends its line</param>
+    /// <returns><see langword="true"/> if a comment of the gap starts its line</returns>
+    public static bool HasCommentStartingItsLine(SyntaxTriviaList leadingTrivia, bool previousTokenEndsLine)
+    {
+        var lines = ReadGapLines(leadingTrivia, previousTokenEndsLine);
+
+        for (var lineIndex = 1; lineIndex < lines.Count; lineIndex++)
+        {
+            var contentIndex = lines[lineIndex].LineStartIndex;
+
+            while (contentIndex < leadingTrivia.Count
+                   && leadingTrivia[contentIndex].IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                contentIndex++;
+            }
+
+            if (contentIndex < leadingTrivia.Count
+                && SyntaxTriviaUtilities.IsCommentTrivia(leadingTrivia[contentIndex]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Ensures a blank line exists before every active region or end region directive of the specified kind in the token's
     /// leading trivia that SHARED-BLANK-005 requires one for (<see cref="IsMissingRequiredBlankLineBeforeRegionDirective"/>).
     /// Directives inside a branch the compiler skipped are passed over
@@ -333,38 +365,6 @@ internal sealed class BlankLineEditor
         }
 
         return InsertBlankLinesAtSeparationPoints(token, separationPoints);
-    }
-
-    /// <summary>
-    /// Determines whether a comment in the gap in front of a token starts its line: a comment on its own line, or one glued
-    /// to the token that starts the token's line. A comment that continues the line of the code in front of the gap, such
-    /// as a documentation comment written behind a field (FMT-BLANK-012), does not
-    /// </summary>
-    /// <param name="leadingTrivia">The leading trivia of the first token of the code behind the gap</param>
-    /// <param name="previousTokenEndsLine">Whether the trailing trivia of the last token of the code in front of the gap ends its line</param>
-    /// <returns><see langword="true"/> if a comment of the gap starts its line</returns>
-    public static bool HasCommentStartingItsLine(SyntaxTriviaList leadingTrivia, bool previousTokenEndsLine)
-    {
-        var lines = ReadGapLines(leadingTrivia, previousTokenEndsLine);
-
-        for (var lineIndex = 1; lineIndex < lines.Count; lineIndex++)
-        {
-            var contentIndex = lines[lineIndex].LineStartIndex;
-
-            while (contentIndex < leadingTrivia.Count
-                   && leadingTrivia[contentIndex].IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                contentIndex++;
-            }
-
-            if (contentIndex < leadingTrivia.Count
-                && SyntaxTriviaUtilities.IsCommentTrivia(leadingTrivia[contentIndex]))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>
