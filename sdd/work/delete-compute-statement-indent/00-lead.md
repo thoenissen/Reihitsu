@@ -34,4 +34,5 @@ None yet.
 - Test implementer: tests written (02-test-implementer.md, 70cf594).
 - Implementer: tests pass (03-implementer.md, 73df583).
 - Cleaner: clean (04-cleaner.md, 69278a2).
-- Next step: spec checker.
+- Spec checker: consistent (05-spec-checker.md, 9b82948).
+- Next step: auditor (full audit; the diff deletes compiled code, so not text-only).
