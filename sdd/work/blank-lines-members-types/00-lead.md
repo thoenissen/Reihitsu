@@ -102,6 +102,7 @@ class D;
 - 2026-12-20: maintainer asked to merge main (29 commits, incl. #2316 RH5110 changes only the reported code — S6 likely stale). Merge conflict in structural-transforms.md → spec author (03) resolves, re-checks spec/change doc and re-runs every batch-1 question. Done (03, merge 279babc3): Q1, Q2, Q3, Q5, Q6, S1–S5 still hold as asked; S6 re-issued from 03 (RH5205 on a lambda with a braced switch section; same labels). Waiting for the batch-1 answers.
 - Process changed on main: timing-log prefix in every role prompt; follow-up filter (sdd/policy.md) and deferred register (squad/deferred/) decide `issue`/`register`; reduced audit option; validator build-free case.
 - Done: spec author 04 (95c5fc83): answers applied, FMT-BLANK-026 new, change doc still Draft; open O1 (#pragma in front of a member), O2 (switched-off #if field between a field and a method) — asked 2026-12-20 as batch 2.
-- Next: fresh spec author (05) applies O1 C and O2 A, sets Status: Accepted; then test implementer.
+- Done: spec author 05 (ffabbb95): O1 C, O2 A applied, change doc Accepted. 05 widened O1-C three ways (other non-conditional directives; all four gaps incl. using tail; whole gap incl. an #if before the pragma). Not decided by the answer → asked 2026-12-20 as P1–P3.
+- Next: route P1–P3 answers to a spec author, then test implementer.
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
