@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Core.Rewriter;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
@@ -103,14 +104,16 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     /// <summary>
     /// Determines whether a declaration is converted. The declaration is read as it stands in the tree this rewriter visits,
     /// before its members are visited, so the tokens behind its closing brace are reached (FMT-STRUCT-018); converting its
-    /// members leaves what this check reads unchanged
+    /// members leaves what this check reads unchanged. Braces that belong to a part that keeps its code in the layout-only
+    /// mode stay (FMT-PIPE-035)
     /// </summary>
     /// <param name="declaration">The declaration in the visited tree</param>
     /// <param name="minimumLanguageVersion">The version from which the declaration's kind has a semicolon form</param>
     /// <returns><see langword="true"/> if the declaration is converted; otherwise, <see langword="false"/></returns>
     private bool CanConvert(TypeDeclarationSyntax declaration, LanguageVersion minimumLanguageVersion)
     {
-        return EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(declaration, declaration.Kind(), minimumLanguageVersion, _languageVersion, _isRootFollowedByDisabledText);
+        return KeptParts.IsKeptToken(declaration.OpenBraceToken) == false
+               && EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(declaration, declaration.Kind(), minimumLanguageVersion, _languageVersion, _isRootFollowedByDisabledText);
     }
 
     #endregion // Methods

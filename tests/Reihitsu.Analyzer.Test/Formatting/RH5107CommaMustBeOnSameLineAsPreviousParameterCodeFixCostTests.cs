@@ -33,6 +33,7 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
 {
     #region Constants

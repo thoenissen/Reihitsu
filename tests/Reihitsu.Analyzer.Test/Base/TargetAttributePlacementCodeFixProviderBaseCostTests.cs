@@ -33,6 +33,7 @@ namespace Reihitsu.Analyzer.Test.Base;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class TargetAttributePlacementCodeFixProviderBaseCostTests
 {
     #region Constants

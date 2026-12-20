@@ -1,6 +1,4 @@
-﻿using System;
-using System.Diagnostics;
-using System.Linq;
+﻿using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 using Microsoft.CodeAnalysis.CSharp;
@@ -28,6 +26,7 @@ namespace Reihitsu.Formatter.Test.Regression.FullPipeline;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class LongExpressionCostTests : FormatterTestsBase
 {
     #region Constants
@@ -350,9 +349,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that wrapped index lists nested in their first element around a lambda whose attribute list the line-break phase
-    /// puts on its own line cost at most a few times as much as the same lists around a lambda whose only line break stands
-    /// between a parameter's type and its name, which the line-break phase also joins inside the element
+    /// Verifies that wrapped index lists nested in their first element around a lambda with an attribute list of its own, which
+    /// stays on the lambda's line, cost at most a few times as much as the same lists around a lambda whose only line break stands
+    /// between a parameter's type and its name, which the line-break phase joins inside the element
     /// </summary>
     [TestMethod]
     public void IndexListsNestedAroundAnAttributedLambdaCostAboutAsMuchAsAroundAJoinedParameter()

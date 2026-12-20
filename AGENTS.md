@@ -44,6 +44,7 @@ scripts/format.sh <changed-path-1> [<changed-path-2> ...]
 The rules below live in their own files. They apply whether or not you read them, so read each one when its condition holds:
 
 - Before you work on an issue — check its premise, judge its goals, or decide whether to implement it — read *Issue intake* and *Supported inputs* in [`sdd/policy.md`](sdd/policy.md).
+- Before you hand over or file a follow-up candidate, read *Follow-up filter* in [`sdd/policy.md`](sdd/policy.md).
 - Before you write or change a code fix, a formatter phase, or a spec requirement or test about either, and before you decide to withhold a fix, leave a construct as written, or declare a shape unsupported, read *Code-fix coverage* in [`sdd/policy.md`](sdd/policy.md).
 - Before you ask the maintainer anything, read [`sdd/asking-the-maintainer.md`](sdd/asking-the-maintainer.md).
 - Before you write or change a code fix, change `Reihitsu.Formatter`, or change the CLI's formatting flow, read [`sdd/formatter-architecture.md`](sdd/formatter-architecture.md).

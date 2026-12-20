@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -17,6 +16,18 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : BatchCodeFixTestsBase<RH5515PropertyAttributesMustFollowPlacementRulesAnalyzer, RH5515PropertyAttributesMustFollowPlacementRulesCodeFixProvider>
 {
     #region Tests
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-027: no own attribute list of a lambda is reported, whatever its target, whether it
+    /// shares its line with the lambda or starts a line of its own, and however many attributes it holds
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-027")]
+    public async Task VerifyNoDiagnosticForTheOwnAttributeListsOfALambda()
+    {
+        await Verify(LambdaOwnAttributeListSources.EveryTarget);
+    }
 
     /// <summary>
     /// Verifies that policy violations are detected and fixed
@@ -85,50 +96,37 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that commented violations are still reported without offering an unsafe code fix
+    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
+    /// and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5515-004")]
-    [Requirement("SHARED-ATTR-011")]
-    public async Task VerifyDiagnosticWithoutCodeFixWhenCommentsArePresent()
+    [Requirement("RH5515-003")]
+    [Requirement("SHARED-ATTR-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
-        const string testData = """
-                                internal class Example
+        const string testCode = """
+                                class C
                                 {
-                                    {|#0:[First /* keep */]|} internal int Value { get; set; }
+                                    {|RH5515:[A /* c */]|} int P { get; set; }
                                 }
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                sealed class SecondAttribute : System.Attribute
-                                {
-                                }
+
+                                sealed class A : System.Attribute;
                                 """;
-        const string codeFixData = """
-                                   internal class Example
-                                   {
-                                       [First /* keep */] internal int Value { get; set; }
-                                   }
-                                   sealed class FirstAttribute : System.Attribute
-                                   {
-                                   }
-                                   sealed class SecondAttribute : System.Attribute
-                                   {
-                                   }
-                                   """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     [A /* c */]
+                                     int P { get; set; }
+                                 }
 
-        await Verify(testData,
-                     Diagnostics(RH5515PropertyAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+                                 sealed class A : System.Attribute;
+                                 """;
 
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH5515PropertyAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<AttributeListSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -253,6 +251,30 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic is reported and no code fix is offered for the list of a property when the class that
+    /// encloses it is missing its closing brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5515-004")]
+    [Requirement("SHARED-ATTR-012")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task NoFixIsOfferedWhenTheEnclosingClassIsMissingItsClosingBrace(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                internal class C
+                                {
+                                    [Obsolete] internal int P { get; set; }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

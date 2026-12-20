@@ -878,6 +878,71 @@ public class RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzerTests : 
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the change doc's example: a comment in front of the opening brace of the property's list of auto accessors withholds
+    /// the fix for a null-forgiving operator that ends a chain in its initializer, because the fix formats the chain's member,
+    /// which the formatter refuses (FMT-UNSUP-025), and the diagnostic stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task NoFixIsOfferedForAChainInTheInitializerOfAPropertyWithACommentInFrontOfItsAccessorList(string endOfLine)
+    {
+        const string source = """
+                              #nullable enable
+                              class C
+                              {
+                                  static string? S;
+
+                                  string P /* p */ { get; } = S!.Trim()
+                                                                .ToUpper()
+                                      {|RH5116:!|};
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change doc's other side: the plain join of a null-forgiving operator outside a chain does not go through the
+    /// formatter, so a comment in front of the opening brace of the property's list of auto accessors does not withhold it, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixIsOfferedOutsideAChainInTheInitializerOfAPropertyWithACommentInFrontOfItsAccessorList(string endOfLine)
+    {
+        const string testData = """
+                                #nullable enable
+                                class C
+                                {
+                                    static string? S;
+
+                                    string P /* p */ { get; } = S
+                                        {|RH5116:!|};
+                                }
+                                """;
+        const string fixedData = """
+                                 #nullable enable
+                                 class C
+                                 {
+                                     static string? S;
+
+                                     string P /* p */ { get; } = S!;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

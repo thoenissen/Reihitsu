@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -621,7 +620,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> reports the shape for a node that holds the binary
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> reports the shape for a node that holds the binary
     /// expression, and nothing for a node that holds only part of it: the right operand, whose leading trivia holds the comment,
     /// and the left operand; and that <see cref="ReihitsuFormatter.FormatNode"/> does not refuse the right operand
     /// </summary>
@@ -642,7 +641,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax"/> gives the answer the precheck gives for the same tree
+    /// Verifies that <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/> gives the answer the precheck gives for the same tree
     /// </summary>
     /// <param name="input">The source text</param>
     [TestMethod]

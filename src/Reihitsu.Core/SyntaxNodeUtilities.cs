@@ -243,15 +243,18 @@ public static class SyntaxNodeUtilities
 
     /// <summary>
     /// Determines whether a property, indexer, or event declaration is single line once its own attribute
-    /// lists are excluded from the measured span. <see cref="IsSingleLine(SyntaxNode)"/> measures
-    /// <see cref="SyntaxNode.Span"/>, which starts at the first attribute list, so a declaration whose
+    /// lists and what follows its accessor list are excluded from the measured span. <see cref="IsSingleLine(SyntaxNode)"/>
+    /// measures <see cref="SyntaxNode.Span"/>, which starts at the first attribute list, so a declaration whose
     /// property-level attribute occupies a line of its own is otherwise misclassified as multi-line even when
-    /// the declaration proper occupies exactly one line
+    /// the declaration proper occupies exactly one line. The span ends at the accessor list's closing brace, so a property's
+    /// initializer and its semicolon do not count however many lines they span (FMT-BREAK-024, SHARED-ATTR-006); a
+    /// declaration without an accessor list is measured through its end. This is the one statement of that test for the
+    /// analyzers, the code fixes, and the formatter
     /// </summary>
     /// <param name="basePropertyDeclaration">The property, indexer, or event declaration to inspect</param>
     /// <returns>
-    /// <see langword="true"/> if the declaration is single line once its own attribute lists are excluded;
-    /// otherwise <see langword="false"/>
+    /// <see langword="true"/> if the declaration is single line once its own attribute lists and what follows its accessor
+    /// list are excluded; otherwise <see langword="false"/>
     /// </returns>
     public static bool IsSingleLineExcludingAttributeLists(BasePropertyDeclarationSyntax basePropertyDeclaration)
     {
@@ -270,7 +273,9 @@ public static class SyntaxNodeUtilities
             return false;
         }
 
-        return IsSingleLineSpan(basePropertyDeclaration.SyntaxTree, TextSpan.FromBounds(startToken.SpanStart, basePropertyDeclaration.Span.End));
+        var end = basePropertyDeclaration.AccessorList?.Span.End ?? basePropertyDeclaration.Span.End;
+
+        return IsSingleLineSpan(basePropertyDeclaration.SyntaxTree, TextSpan.FromBounds(startToken.SpanStart, end));
     }
 
     /// <summary>

@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -141,45 +140,35 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the specification example: only the first declarator joins the type, a later declarator keeps its
-    /// line, a type that ends in <c>?</c> gets its space, and the designation behind a recursive pattern keeps its
-    /// line break
+    /// line, and a type that ends in <c>?</c> gets its space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-056")]
     [Requirement("FMT-SPACE-021")]
-    public void SpecExampleOnlyTheFirstDeclaratorJoinsAndADesignationBehindAPatternStays()
+    public void SpecExampleOnlyTheFirstDeclaratorJoins()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 void M(object o)
+                                 void M()
                                  {
                                      int
                                          x1 = 1,
                                          x2 = 2;
                                      int?
                                          n = null;
-                                     if (o is { }
-                                         r)
-                                     {
-                                     }
                                  }
                              }
                              """;
         const string expected = """
                                 class C
                                 {
-                                    void M(object o)
+                                    void M()
                                     {
                                         int x1 = 1,
                                             x2 = 2;
                                         int? n = null;
-
-                                        if (o is { }
-                                            r)
-                                        {
-                                        }
                                     }
                                 }
                                 """;
@@ -1177,12 +1166,12 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the designation behind a list pattern stands behind a pattern that is no type, so its line
-    /// break is kept
+    /// Verifies that the designation behind a list pattern stands behind a pattern that is no type, so its gap is not
+    /// this requirement's but FMT-BREAK-067's, which joins it
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-056")]
-    public void DesignationBehindAListPatternKeepsItsLineBreak()
+    [Requirement("FMT-BREAK-067")]
+    public void DesignationBehindAListPatternJoinsThePattern()
     {
         // Arrange
         const string input = """
@@ -1197,9 +1186,20 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        if (xs is [1] f)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertLineBreakIsKept(input, "xs is [1]", "f)");
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

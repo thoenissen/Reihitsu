@@ -407,7 +407,7 @@ class C
 
 ### FMT-BREAK-013 — A multi-line element splits its list
 
-When an element of an argument, parameter, or attribute argument list spans several lines — a nested wrapped list, a lambda with a block body, an initializer — the list MUST put every element on its own line, as if it were wrapped. A line break that a join of this phase removes inside the element does not make it span several lines (FMT-BREAK-063). The line break this phase writes behind a lambda's attribute list (FMT-BREAK-027) does: `P([A] (int x) => x, 1)` gets one argument per line, while a list that holds an index does not count that line break (FMT-BREAK-014). This holds for the bracketed parameter list of an indexer as for any other parameter list (FMT-BREAK-011): a parameter that spans several lines keeps FMT-BREAK-058 from joining the list.
+When an element of an argument, parameter, or attribute argument list spans several lines — a nested wrapped list, a lambda with a block body, an initializer — the list MUST put every element on its own line, as if it were wrapped. A line break that a join of this phase removes inside the element does not make it span several lines (FMT-BREAK-063). A lambda's own attribute lists stay on the lambda's line (FMT-BREAK-027), so they do not make it span several lines: `P([A] (int x) => x, 1)` stays on one line, as `P((int x) => x, 1)` does, while a lambda with a block body spans several lines with or without them. This holds for the bracketed parameter list of an indexer as for any other parameter list (FMT-BREAK-011): a parameter that spans several lines keeps FMT-BREAK-058 from joining the list.
 
 Why: An element that spans lines already breaks the list's one-line shape; continuing the list on the element's last line would hide the following elements behind it.
 
@@ -446,20 +446,11 @@ class C
 
 A wrapped bracketed argument list that holds an index, type argument list, type parameter list, and function-pointer parameter list MUST be joined onto one line, unless an element itself spans several lines. Whether an element of any of these lists spans several lines is judged on the element as this phase leaves it, for an angle-bracket list as for a bracketed argument list. A line break inside it that a join of this phase removes does not count (FMT-BREAK-063), such as a wrap inside the element that FMT-BREAK-015 joins (`m[i:⏎1,⏎2]`), the line breaks around an assignment operator that FMT-BREAK-016 joins (FMT-BREAK-047), the line breaks of a member access that FMT-BREAK-020 and the chain layout join (FMT-BREAK-061, `m[1,⏎int⏎.MaxValue]`), also inside an attribute argument of a type parameter (`class C<[A(int⏎.MaxValue)] T,⏎U>` becomes `class C<[A(int.MaxValue)] T, U>`), the line break behind a cast that FMT-BREAK-041 joins (`m[(int)⏎a,⏎2]`), and the line breaks in front of the closing parenthesis of an argument list or an attribute argument list that FMT-BREAK-059 joins. A line break the phase keeps inside the element counts, such as a binary operator wrap whose operator FMT-BREAK-017 moves to the start of the next line (`m[a +⏎b,⏎2]`). A line break the phase writes inside the element counts as well, also in an element written on one line: the line break the chain layout writes in front of a later link of a wrapped chain (`m[s⏎.Trim().Length,⏎2]`, SHARED-CHAIN-005), and the line breaks of a conditional expression with a nested conditional in a branch (`m[c ? 1 : d ? 2 : 3,⏎2]`, FMT-BREAK-018) or of an object or collection initializer (FMT-BREAK-021) keep their list wrapped.
 
-In a list that holds an index, the line breaks a lambda's attribute list causes do not count: the element is judged as this phase would leave it if every attribute list of a lambda inside it (an `AttributeListSyntax` whose parent is a `LambdaExpressionSyntax`) that is written on the lambda's line stayed on that line. The line breaks this leaves out are the one the phase writes behind such a list, where FMT-BREAK-027 does not keep it on the lambda's line (FMT-BREAK-062), and every line break the phase writes in a construct of the element only because the lambda then spans two lines, at every depth and whatever construct stands between the index list and the lambda. Among them are the line breaks FMT-BREAK-013 writes between the elements of a list FMT-BREAK-012 lays out around the lambda, those of a conditional expression laid out one branch per line (FMT-BREAK-018), the braces of an array initializer on lines of their own (FMT-BREAK-046), and the one element per line of a collection expression (FMT-BREAK-022). So `this[[A] (int x) => x,⏎1]` becomes `this[[A]⏎(int x) => x, 1]`; `m[N(⏎[A] (int x) => x, 1),⏎2]` becomes `m[N([A]⏎(int x) => x,⏎1), 2]`, where the argument list of `N` gets one argument per line and the index list is joined; and in `m[c ? [A] (int y) => N(⏎y) : null,⏎1]` and `m[new Func<int, int>[] { null, [A] (int y) => N(⏎y) },⏎1]` the conditional gets one branch per line and the array initializer its braces on lines of their own, while the index list is joined behind `: null` and behind `}`. Because the element is judged with the lambda's attribute list on the lambda's line, the index list is joined whichever other line break inside the element a join removes (FMT-BREAK-063): `m[[A] (int x) => N(⏎x),⏎1]`, `m[[A] (int x) => x⏎.GetHashCode(),⏎1]`, and `m[[A] (int x, [A]⏎int y) => x,⏎1]` are joined as `m[[A] (int x) => x,⏎1]` is, for each of the three parents of an index list.
-
-A line break with another cause counts as stated above, whichever construct inside the element holds it:
-
-- A line break the author wrote and the phase keeps, behind the lambda's attribute list or anywhere else in the element: in `m[c ? [A]⏎(int y) => y : null,⏎1]` the conditional is laid out one branch per line and the index list stays wrapped, and in `m[N([A] (int x) => x,⏎1),⏎2]` the argument list of `N` is wrapped as written and the index list stays wrapped.
-- A line break the phase writes whether or not the lambda's attribute list stays on its line: a conditional expression with a nested conditional in a branch gets one branch per line in any case (FMT-BREAK-018), so `m[c ? d ? [A] (int y) => y : null : null,⏎1]` stays wrapped.
-
-This exception holds for a list that holds an index only: an argument list, a parameter list, and an attribute argument list count the line break behind a lambda's attribute list, and FMT-BREAK-013 gives them one element per line (`P([A] (int x) => x, 1)` becomes `P([A]⏎(int x) => x,⏎1)`); no lambda can stand in an angle-bracket list.
-
 Because every element is judged as this phase leaves it, the first pass already gives the list its final layout, and formatting that output again leaves it unchanged (FMT-PIPE-004); a list that only a second pass joined would break that requirement, because formatting the first pass's output would still change it. The join only rewrites the gaps between the delimiters and the elements, so a comment behind the closing delimiter does not block it.
 
 A bracketed argument list holds an index when its parent in the syntax tree is an `ElementAccessExpressionSyntax` (`m[1, 2]`, also behind a null-forgiving operator, `d![1, 2]`), the `ElementBindingExpressionSyntax` of a conditional element access (the `[1, 2]` of `c?[1, 2]`), or an `ImplicitElementAccessSyntax` (`[1, 2] = 3` in an object or dictionary initializer). Which of the three it is MUST NOT change whether the list is joined: `m[1,⏎2]`, `d![1,⏎2]`, and `c?[1,⏎2]` all become one line. The bracketed argument list of a fixed-size buffer's declarator (`fixed int b[3];`, parent `VariableDeclaratorSyntax`) holds a size, not an index, and this requirement does not decide it. For a conditional element access, this requirement owns the gaps from the list's `[` to its `]`; the gap in front of the `?` and the gap between the `?` and the `[` are FMT-BREAK-040's.
 
-Why: These lists are short by nature and read as part of a name or an index; wrapping them breaks up a type or an access expression without making it clearer. The `?` of a conditional element access and the `!` of a null-forgiving operator in front of the brackets change what the access does when the receiver is null, not what its index is, so the index reads the same behind them. RH5307 reports a wrapped index list with the same guard. The maintainer decided that a list that holds an index judges a lambda's attribute list as if it stayed on the lambda's line, so neither the line break the phase writes behind it nor any line break that line break causes in the constructs around the lambda counts, while an argument list keeps counting it: this keeps the layout already decided for such a lambda in each list kind, and joins the index whichever other line break of the element the phase removes, so no wrapped index depends on a line break that no longer exists.
+Why: These lists are short by nature and read as part of a name or an index; wrapping them breaks up a type or an access expression without making it clearer. The `?` of a conditional element access and the `!` of a null-forgiving operator in front of the brackets change what the access does when the receiver is null, not what its index is, so the index reads the same behind them. RH5307 reports a wrapped index list with the same guard.
 
 Example:
 
@@ -529,7 +520,7 @@ class C
 }
 ```
 
-Example — an element is judged as the phase leaves it: a member access and a cast that the phase joins leave their lists on one line in the first pass; a binary operator wrap the phase keeps, a chain link the chain layout writes onto its own line, and a nested conditional the phase lays out one branch per line make their elements span several lines, so those lists stay wrapped; the line break the phase writes behind a lambda's attribute list does not count, and that list is joined:
+Example — an element is judged as the phase leaves it: a member access and a cast that the phase joins leave their lists on one line in the first pass; a binary operator wrap the phase keeps, a chain link the chain layout writes onto its own line, and a nested conditional the phase lays out one branch per line make their elements span several lines, so those lists stay wrapped; a lambda's attribute list stays on the lambda's line (FMT-BREAK-027), so the lambda is an element on one line, and that list is joined:
 
 ```csharp
 using System;
@@ -588,8 +579,7 @@ class C
                           ? 2
                           : 3,
                   2];
-        var v = this[[A]
-                     (int x) => x, 1];
+        var v = this[[A] (int x) => x, 1];
 
         return x + z + w + u + t + v;
     }
@@ -597,217 +587,6 @@ class C
 ```
 
 The blank line in front of `return` is FMT-BLANK-001's.
-
-Example — a lambda whose attribute list the phase puts on its own line leaves a list that holds an index joined, for each of the three parents and whichever other line break inside the element a join removes, also when the lambda splits a nested argument list; a line break the author wrote between the arguments of the nested list keeps the index list wrapped, and an argument list around the lambda gets one argument per line:
-
-```csharp
-using System;
-
-class A : Attribute;
-
-class C
-{
-    int this[Func<int, int> f, int i]
-    {
-        get => i;
-        set { }
-    }
-
-    int this[int k, int i] => i;
-
-    void M(C m)
-    {
-        _ = m[[A] (int x) => N(
-            x),
-            1];
-        _ = m[[A] (int x) => x
-            .GetHashCode(),
-            1];
-        _ = m?[[A] (int x) => N(
-            x),
-            1];
-        _ = m[N(
-            [A] (int x) => x, 1),
-            2];
-        _ = new C { [[A] (int x) => N(
-            x),
-            1] = 2 };
-        _ = m[N([A] (int x) => x,
-            1),
-            2];
-        P([A] (int x) => x, 1);
-    }
-
-    int N(int x)
-    {
-        return x;
-    }
-
-    int N(Func<int, int> f, int i)
-    {
-        return i;
-    }
-
-    void P(Func<int, int> f, int i)
-    {
-    }
-}
-```
-
-```csharp
-using System;
-
-class A : Attribute;
-
-class C
-{
-    int this[Func<int, int> f, int i]
-    {
-        get => i;
-        set
-        {
-        }
-    }
-
-    int this[int k, int i] => i;
-
-    void M(C m)
-    {
-        _ = m[[A]
-              (int x) => N(x), 1];
-        _ = m[[A]
-              (int x) => x.GetHashCode(), 1];
-        _ = m?[[A]
-               (int x) => N(x), 1];
-        _ = m[N([A]
-                (int x) => x,
-                1), 2];
-        _ = new C
-            {
-                [[A]
-                 (int x) => N(x), 1] = 2
-            };
-        _ = m[N([A]
-                (int x) => x,
-                1),
-              2];
-        P([A]
-          (int x) => x,
-          1);
-    }
-
-    int N(int x)
-    {
-        return x;
-    }
-
-    int N(Func<int, int> f, int i)
-    {
-        return i;
-    }
-
-    void P(Func<int, int> f, int i)
-    {
-    }
-}
-```
-
-Example — the line breaks a lambda's attribute list causes in a conditional expression and in an array initializer around the lambda do not count either: the conditional gets one branch per line and the array initializer its braces on lines of their own, while the index list is joined, for an implicit element access too; a line break the author wrote behind the lambda's attribute list counts, and so do the line breaks of a conditional with a nested conditional in a branch, so those index lists stay wrapped:
-
-```csharp
-using System;
-
-class A : Attribute;
-
-class C
-{
-    int this[object f, int i]
-    {
-        get => i;
-        set { }
-    }
-
-    int N(int x)
-    {
-        return x;
-    }
-
-    void M(C m, bool c, bool d)
-    {
-        _ = m[c ? [A] (int y) => N(
-            y) : null,
-            1];
-        _ = m[new Func<int, int>[] { null, [A] (int y) => N(
-            y) },
-            1];
-        _ = new C { [new Func<int, int>[] { null, [A] (int y) => N(
-            y) },
-            1] = 2 };
-        _ = m[c ? [A]
-            (int y) => y : null,
-            1];
-        _ = m[c ? d ? [A] (int y) => y : null : null,
-            1];
-    }
-}
-```
-
-```csharp
-using System;
-
-class A : Attribute;
-
-class C
-{
-    int this[object f, int i]
-    {
-        get => i;
-        set
-        {
-        }
-    }
-
-    int N(int x)
-    {
-        return x;
-    }
-
-    void M(C m, bool c, bool d)
-    {
-        _ = m[c
-                  ? [A]
-              (int y) => N(y)
-                  : null, 1];
-        _ = m[new Func<int, int>[]
-              {
-                  null, [A]
-                      (int y) => N(y)
-              }, 1];
-        _ = new C
-            {
-                [new Func<int, int>[]
-                 {
-                     null, [A]
-                         (int y) => N(y)
-                 }, 1] = 2
-            };
-        _ = m[c
-                  ? [A]
-              (int y) => y
-                  : null,
-              1];
-        _ = m[c
-                  ? d
-                      ? [A]
-              (int y) => y
-                      : null
-                  : null,
-              1];
-    }
-}
-```
-
-This requirement decides the line breaks of this example; its columns are the indentation phase's (`indentation.md`).
 
 Example — the chain join inside an attribute argument of a type parameter leaves the type parameter list joined in the first pass; a comment in front of the link keeps its line break, which counts (FMT-BREAK-001), and that list stays wrapped:
 
@@ -861,7 +640,7 @@ class D<[A(int // c
 
 ### FMT-BREAK-015 — Wraps inside a list element are joined
 
-A line inside an element of an argument, parameter, function-pointer parameter, attribute argument, tuple, or type-argument list that starts at a token other than the element's first token MUST be joined onto the previous line. A gap whose layout another requirement owns MUST NOT be joined by this rule: list boundaries, the opening parenthesis of a parameter list other than that of a parenthesized lambda without an explicit return type (behind a lambda's return type, FMT-BREAK-045 joins it), the opening parenthesis of an argument list (FMT-BREAK-039), the gap in front of an element access, a conditional element access, or a null-forgiving operator and the gap inside a conditional element access (FMT-BREAK-040), operator wraps of binary, conditional, member-access, postfix, `is`-pattern, and assignment expressions (FMT-BREAK-016 to FMT-BREAK-020), multi-line literals, attribute placement, every line inside a nested braced, bracketed, or query construct, and the gaps FMT-BREAK-041 joins, which it joins inside a list element as anywhere else and of which it is the one owner — behind a lambda's modifier, so in front of the `(` of a lambda without a return type in `N(static⏎(int x) => x)`, in front of a lambda's `=>` in `Bar(x⏎=> x + 1)`, and behind a lambda's `=>` in `Bar(x =>⏎x + 1)`, among others. The same holds for the gaps FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, and FMT-BREAK-056 join, each the one owner of its gaps inside a list element as anywhere else: behind a relational pattern's operator (`N(o is >⏎1)`), behind a prefix operator (`N(-⏎a)`), next to the `.` or `::` of a name (`N(default(System.⏎String))`), in front of a postfix `++` or `--` (`N(i⏎++)`), in front of an array rank specifier (`void M(int⏎[] a)`), and between the type of a declaration expression and its designation (`N(out int⏎x)`, `(int⏎c, int d) = t`). The gap between a parameter's type and its name, and between a tuple element's type and its name in a tuple type (`(int⏎a, int b) t;`), is not a declaration FMT-BREAK-056 names: it stays a wrap inside the element, which this rule joins. The operator wrap of a postfix expression is the gap behind its `++`, `--`, or null-forgiving `!`: this rule does not join it, also where no other requirement joins it, as in front of the `..` of a range (`xs[i++⏎..j]` keeps its line break, while `xs[i⏎..j]` is joined); the gap in front of the operator is FMT-BREAK-053's or FMT-BREAK-040's. This rule joins the opening parenthesis of a parenthesized lambda without an explicit return type only where none of these owners decides its gap, as behind the `:` of a named argument (`N(f:⏎(x) => x)`). The `=` of a parameter's default value is not such an operator wrap: the gap in front of it is a wrap inside the element, and this rule joins it, in a bracketed parameter list as in a parenthesized one (FMT-BREAK-016 defers to it there). The gap behind it is not this rule's: FMT-BREAK-016 places the value, as for every equals-value clause.
+A line inside an element of an argument, parameter, function-pointer parameter, attribute argument, tuple, or type-argument list that starts at a token other than the element's first token MUST be joined onto the previous line. A gap whose layout another requirement owns MUST NOT be joined by this rule: list boundaries, the opening parenthesis of a parameter list other than that of a parenthesized lambda without an explicit return type (behind a lambda's return type, FMT-BREAK-045 joins it), the opening parenthesis of an argument list (FMT-BREAK-039), the gap in front of an element access, a conditional element access, or a null-forgiving operator and the gap inside a conditional element access (FMT-BREAK-040), operator wraps of binary, conditional, member-access, postfix, `is`-pattern, and assignment expressions (FMT-BREAK-016 to FMT-BREAK-020), multi-line literals, attribute placement, every line inside a nested braced, bracketed, or query construct, and the gaps FMT-BREAK-041 joins, which it joins inside a list element as anywhere else and of which it is the one owner — behind a lambda's modifier, so in front of the `(` of a lambda without a return type in `N(static⏎(int x) => x)`, in front of a lambda's `=>` in `Bar(x⏎=> x + 1)`, and behind a lambda's `=>` in `Bar(x =>⏎x + 1)`, among others. The same holds for the gaps FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-066, and FMT-BREAK-067 join, each the one owner of its gaps inside a list element as anywhere else: behind a relational pattern's operator (`N(o is >⏎1)`), behind a prefix operator (`N(-⏎a)`), next to the `.` or `::` of a name (`N(default(System.⏎String))`), in front of a postfix `++` or `--` (`N(i⏎++)`), in front of an array rank specifier (`void M(int⏎[] a)`), between the type of a declaration expression and its designation (`N(out int⏎x)`, `(int⏎c, int d) = t`), and between a recursive or list pattern and its designation (`N(o is { }⏎r)`). The gap between a parameter's type and its name, and between a tuple element's type and its name in a tuple type (`(int⏎a, int b) t;`), is not a declaration FMT-BREAK-056 names: it stays a wrap inside the element, which this rule joins. The operator wrap of a postfix expression is the gap behind its `++`, `--`, or null-forgiving `!`: this rule does not join it, also where no other requirement joins it, as in front of the `..` of a range (`xs[i++⏎..j]` keeps its line break, while `xs[i⏎..j]` is joined); the gap in front of the operator is FMT-BREAK-053's or FMT-BREAK-040's. This rule joins the opening parenthesis of a parenthesized lambda without an explicit return type only where none of these owners decides its gap, as behind the `:` of a named argument (`N(f:⏎(x) => x)`). The `=` of a parameter's default value is not such an operator wrap: the gap in front of it is a wrap inside the element, and this rule joins it, in a bracketed parameter list as in a parenthesized one (FMT-BREAK-016 defers to it there). The gap behind it is not this rule's: FMT-BREAK-016 places the value, as for every equals-value clause.
 
 Why: A wrap such as `out⏎var value` or `message:⏎"x"` splits one element over two lines without structuring anything. Joining runs before the list layout, so a list that was multi-line only because of such a wrap is laid out as the one-line list it becomes. No analyzer rule reports these wraps; the join is a formatter-only decision.
 
@@ -3835,19 +3614,16 @@ This holds for every parameter list FMT-BREAK-012 lays out — of a method, a co
 
 A parenthesized lambda whose parameter list this requirement leaves on one line is an element on one line of every list that holds it, at every depth — every list FMT-BREAK-012 lays out, and an index list FMT-BREAK-014 joins, which judges its elements as this phase leaves them: `M(([A]⏎int a) => a, y)` becomes `M(([A] int a) => a, y)`, in `M(z => N(([A]⏎int a) => a, 1), y)` both argument lists stay on one line, and `this[([A]⏎int x, int z) => x, y]` becomes `this[([A] int x, int z) => x, y]`. Where a construct between the list and the lambda lays out its own lines, that construct's requirement decides them, such as FMT-BREAK-022 for a collection expression.
 
-An attribute list of the lambda itself, in front of its parameter list, belongs to no parameter; what decides is whether FMT-BREAK-027 keeps it on the lambda's line:
-
-- An own list whose target is `param:` or `typevar:` stays on the lambda's line (FMT-BREAK-027). The line break that join removes behind it counts for nothing, as behind a parameter's list, whatever token stands behind it — a modifier such as `static` or `async`, a return type, another attribute list of the lambda, or the parameter list — and with the same conditions (a comment, a directive, or disabled text in the gap keeps its line break). The lambda is then an element on one line of every list that holds it: `M([param: A]⏎(int a) => a, y)` becomes `M([param: A] (int a) => a, y)`, `M([param: A]⏎int (int a) => a, y)` becomes `M([param: A] int (int a) => a, y)`, and `M([param: A]⏎static (int a) => a, y)` becomes `M([param: A] static (int a) => a, y)`. A line break behind another own list is decided by that list's target, as in the next bullet: in `M([param: A]⏎[B]⏎(int a) => a, y)` the line break behind `[param: A]` is removed, the one behind `[B]` stays, and the lambda spans two lines.
-- An own list of any other target — none, `return:`, `method:`, or a specifier the compiler does not know — is not kept on the lambda's line by FMT-BREAK-027, and this requirement does not decide the line break behind it. The phase keeps that line break, so the lambda spans two lines, and FMT-BREAK-013 makes its list one element per line: `M([A]⏎(int a) => a, y)` and `M([return: A]⏎(int a) => a, y)` get one argument per line. A list that holds an index does not count the line break the phase writes there, nor any line break it causes in the constructs around the lambda (FMT-BREAK-014).
+An attribute list of the lambda itself, in front of its parameter list, belongs to no parameter; FMT-BREAK-027 keeps it on the lambda's line whatever its specifier — none, a known target such as `method:`, `return:`, `param:`, `typevar:`, or `field:`, or one the compiler does not know. The line break that join removes behind it counts for nothing, as behind a parameter's list, whatever token stands behind it — a modifier such as `static` or `async`, a return type, another attribute list of the lambda, or the parameter list — and with the same conditions (a comment, a directive, or disabled text in the gap keeps its line break). The lambda is then an element on one line of every list that holds it: `M([A]⏎(int a) => a, y)` becomes `M([A] (int a) => a, y)`, `M([return: A]⏎(int a) => a, y)` becomes `M([return: A] (int a) => a, y)`, `M([param: A]⏎int (int a) => a, y)` becomes `M([param: A] int (int a) => a, y)`, and `M([param: A]⏎static (int a) => a, y)` becomes `M([param: A] static (int a) => a, y)`. In `M([param: A]⏎[B]⏎(int a) => a, y)` both line breaks are removed, and the lambda stays on one line. A list that holds an index judges such a lambda in the same way (FMT-BREAK-014): `this[[A]⏎(int x) => x,⏎1]` becomes `this[[A] (int x) => x, 1]`.
 
 The condition is the line break that remains in the parameter once the join is made, on either side:
 
 - A line break the join removes counts for nothing (FMT-BREAK-063), and so does a blank line the join removes with it: `void P([A]⏎int a, int b)`, `void P([A]⏎⏎int a, int b)`, `void P(int a, [A]⏎int b)`, and `void P(⏎[A]⏎int a, int b)` become one line each.
 - A comment, a directive, or disabled text in the gap keeps its line break (FMT-BREAK-001), which then counts: in `void P([A] // c⏎int a, int b)` and `void P([A]⏎/* c */ int a, int b)` the parameter spans two lines, and the list gets one parameter per line (FMT-BREAK-013).
-- A line break inside an attribute list, from its `[` through its `]`, is not in the gap. One that this phase keeps there — between two attributes, in an attribute argument list that stays multi-line, or behind the `[` or in front of the `]` — counts: `void P([A(1,⏎2)] int a, int b)` and `void P([A,⏎B] int a, int b)` get one parameter per line. One that this phase removes there is decided by the requirement that removes it, not by this one; `void P([A(1⏎)] int a, int b)`, whose line break FMT-BREAK-059 joins, stays on one line (FMT-BREAK-012). Where lists of one target are merged, FMT-STRUCT-029 decides which line breaks inside them the merge keeps: `void P([A,⏎D] [B] int x, int y)` becomes `void P([A, D, B] int x, int y)`.
+- A line break inside an attribute list, from its `[` through its `]`, is not in the gap. One that this phase keeps there — between two attributes, in an attribute argument list that stays multi-line, or one that a comment, a directive, or disabled text keeps behind the `[`, around the specifier's colon, or in front of the `]` (FMT-BREAK-001, FMT-BREAK-068) — counts: `void P([A(1,⏎2)] int a, int b)`, `void P([A,⏎B] int a, int b)`, and `void P([ // c⏎A] int a, int b)` get one parameter per line. One that this phase removes there is decided by the requirement that removes it, not by this one; `void P([A(1⏎)] int a, int b)`, whose line break FMT-BREAK-059 joins, and `void P([⏎A] int a, int b)` and `void P([A⏎] int a, int b)`, whose line breaks FMT-BREAK-068 joins, stay on one line (FMT-BREAK-012). Where lists of one target are merged, FMT-STRUCT-029 decides which line breaks inside them the merge keeps: `void P([A,⏎D] [B] int x, int y)` becomes `void P([A, D, B] int x, int y)`.
 - A line break between two parameters is decided by FMT-BREAK-012: `void P([A]⏎int a,⏎int b)` becomes `void P([A] int a,⏎int b)`.
 
-Why: FMT-BREAK-012 asks whether the elements of a list are on one line. A line break behind a parameter's attribute list never separated two parameters; once the phase joins it, the parameter is on one line, and keeping the list wrapped would lay out a one-line list as multi-line because of a line break that no longer exists. The joins of FMT-BREAK-015, FMT-BREAK-047, FMT-BREAK-059, and FMT-BREAK-061 inside a list element already leave their list on one line, and FMT-BREAK-058 and FMT-BREAK-014 already judge an indexer's parameter list and a type parameter list after this join. The maintainer decided that this join is laid out alike, for every parameter list, for every list around such a lambda, for a line break between two attribute lists of one parameter, and for the join of a lambda's own `param:` or `typevar:` list, which FMT-BREAK-027 keeps on the lambda's line as it keeps a parameter's list. A comment or a directive in the gap cannot be crossed (FMT-BREAK-001), and a line break this phase keeps inside an attribute list is not joined, so either still leaves the parameter on several lines. RH5523 and RH5524 report a parameter's attribute list off the parameter's line and a second list of one target, and their fixes already give the one-line list; no rule reports the wrapped list (RH5102, RH5109; [P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: FMT-BREAK-012 asks whether the elements of a list are on one line. A line break behind a parameter's attribute list never separated two parameters; once the phase joins it, the parameter is on one line, and keeping the list wrapped would lay out a one-line list as multi-line because of a line break that no longer exists. The joins of FMT-BREAK-015, FMT-BREAK-047, FMT-BREAK-059, and FMT-BREAK-061 inside a list element already leave their list on one line, and FMT-BREAK-058 and FMT-BREAK-014 already judge an indexer's parameter list and a type parameter list after this join. The maintainer decided that this join is laid out alike, for every parameter list, for every list around such a lambda, for a line break between two attribute lists of one parameter, and for the join of a lambda's own `param:` or `typevar:` list, which FMT-BREAK-027 keeps on the lambda's line as it keeps a parameter's list; a lambda's own lists of every other target are kept on its line in the same way (FMT-BREAK-027), so the line break behind them counts for nothing either. A comment or a directive in the gap cannot be crossed (FMT-BREAK-001), and a line break this phase keeps inside an attribute list is not joined, so either still leaves the parameter on several lines. RH5523 and RH5524 report a parameter's attribute list off the parameter's line and a second list of one target, and their fixes already give the one-line list; no rule reports the wrapped list (RH5102, RH5109; [P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example — the parameter lists of a delegate, a record, a constructor, a method, and a local function, with the line break behind the attribute list of their first or a later parameter, behind the opening parenthesis, and with a blank line behind the attribute list:
 
@@ -4004,7 +3780,7 @@ class C
 }
 ```
 
-Example — a lambda's own `param:` or `typevar:` list, in front of its parameter list and in front of its return type, as the first and as a later argument; an own list without a target or with `return:` keeps its line break (the input compiles with warning CS0657):
+Example — a lambda's own `param:` or `typevar:` list, in front of its parameter list and in front of its return type, as the first and as a later argument, and an own list without a target or with `return:`, are all kept on the lambda's line (the input compiles with warning CS0657):
 
 ```csharp
 using System;
@@ -4060,12 +3836,8 @@ class C
         M([typevar: A] (int a) => a, y);
         M([param: A] int (int a) => a, y);
         N(y, [param: A] (int a) => a);
-        M([A]
-          (int a) => a,
-          y);
-        M([return: A]
-          (int a) => a,
-          y);
+        M([A] (int a) => a, y);
+        M([return: A] (int a) => a, y);
     }
 }
 ```

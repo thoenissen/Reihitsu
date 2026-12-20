@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Utilities;
 
@@ -15,7 +16,8 @@ internal static class ExpressionBodiedTransformUtilities
 
     /// <summary>
     /// Determines whether an expression-bodied member must keep its expression body because a
-    /// directive in its span would not survive the rewrite
+    /// directive in its span would not survive the rewrite, or because the expression body belongs to a part that keeps its
+    /// code in the layout-only mode (FMT-PIPE-035)
     /// </summary>
     /// <param name="member">The member declaration that owns the expression body</param>
     /// <param name="expressionBody">The expression body to inspect</param>
@@ -31,7 +33,8 @@ internal static class ExpressionBodiedTransformUtilities
                                                             ArrowExpressionClauseSyntax expressionBody,
                                                             SyntaxToken semicolonToken)
     {
-        return ExpressionBodyRewriteUtilities.BlocksRewrite(member, expressionBody, semicolonToken);
+        return KeptParts.IsKeptNode(expressionBody)
+               || ExpressionBodyRewriteUtilities.BlocksRewrite(member, expressionBody, semicolonToken);
     }
 
     /// <summary>

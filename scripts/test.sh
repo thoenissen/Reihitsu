@@ -3,7 +3,7 @@
 #
 #   scripts/test.sh [options] [<extra dotnet test arguments>...]
 #
-#   --project <analyzer|formatter|core|cli|architecture|tooling|playground|selfhosting|all>   default: all
+#   --project <analyzer|formatter|core|cli|architecture|tooling|playground|selfhosting|cost|all>   default: all
 #   --filter <expression>                                              focused run
 #   --configuration <Release|Debug>                                    default: Release
 #   --no-build                                                         reuse the previous build of that configuration
@@ -12,9 +12,21 @@
 # "all" is the default run; the all) branch below defines its projects, and
 # scripts/README.md, "The default test run", states what it covers and why.
 #
+# The default run and the analyzer and formatter selections leave out the
+# tests of the "Cost" test category, the serial cost and scaling tests; "cost"
+# runs only that category, in the projects that hold it. A caller's --filter is
+# combined with either, so it narrows the selection instead of replacing it.
+#
 # Every test host runs under a hang timeout: when no test starts or finishes
 # for that long, the host is ended and the run fails, whatever the hung code
 # checks; scripts/README.md, "Hang timeout", states the limit and why.
+#
+# Every selected project runs, even after one fails; at the end the script
+# names every failing project on standard error and exits with the exit code of
+# the first failing one.
+#
+# With REIHITSU_TIMING_LOG set, every test project run appends one line to that
+# log; scripts/README.md, "The timing log", states the format.
 #
 # Test projects are addressed by absolute path, so the caller's working
 # directory is never changed and relative arguments keep their meaning.
@@ -23,12 +35,15 @@
 #   scripts/test.sh
 #   scripts/test.sh --project analyzer --filter "FullyQualifiedName~RH3204"
 #   scripts/test.sh --project selfhosting
+#   scripts/test.sh --project cost
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # shellcheck source=lib/dotnet-env.sh
 . "$script_dir/lib/dotnet-env.sh"
+# shellcheck source=lib/timing.sh
+. "$script_dir/lib/timing.sh"
 
 project="all"
 filter=""
@@ -40,7 +55,7 @@ while [[ "$#" -gt 0 ]]; do
     case "$1" in
         --project)
             if [[ "$#" -lt 2 ]]; then
-                echo "test.sh: --project expects a value (analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, or all)." >&2
+                echo "test.sh: --project expects a value (analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, cost, or all)." >&2
                 exit 2
             fi
 
@@ -78,15 +93,31 @@ done
 
 declare -a projects
 
+# The test category filter of the selection: empty, or the condition every
+# project of the selection runs under.
+category_filter=""
+cost_exclusion="TestCategory!=Cost"
+
 case "$project" in
-    analyzer) projects=("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj") ;;
-    formatter) projects=("tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj") ;;
+    analyzer)
+        projects=("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj")
+        category_filter="$cost_exclusion"
+        ;;
+    formatter)
+        projects=("tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj")
+        category_filter="$cost_exclusion"
+        ;;
     core) projects=("tests/Reihitsu.Core.Test/Reihitsu.Core.Test.csproj") ;;
     cli) projects=("tests/Reihitsu.Cli.Test/Reihitsu.Cli.Test.csproj") ;;
     architecture) projects=("tests/Reihitsu.ArchitectureTests/Reihitsu.ArchitectureTests.csproj") ;;
     tooling) projects=("tests/Reihitsu.Tooling.Test/Reihitsu.Tooling.Test.csproj") ;;
     playground) projects=("tests/Reihitsu.Playground.Test/Reihitsu.Playground.Test.csproj") ;;
     selfhosting) projects=("tests/Reihitsu.SelfHosting.Test/Reihitsu.SelfHosting.Test.csproj") ;;
+    cost)
+        projects=("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj"
+                  "tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj")
+        category_filter="TestCategory=Cost"
+        ;;
     all)
         projects=("tests/Reihitsu.Analyzer.Test/Reihitsu.Analyzer.Test.csproj"
                   "tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj"
@@ -95,9 +126,10 @@ case "$project" in
                   "tests/Reihitsu.ArchitectureTests/Reihitsu.ArchitectureTests.csproj"
                   "tests/Reihitsu.Tooling.Test/Reihitsu.Tooling.Test.csproj"
                   "tests/Reihitsu.Playground.Test/Reihitsu.Playground.Test.csproj")
+        category_filter="$cost_exclusion"
         ;;
     *)
-        echo "test.sh: unknown --project value '$project' (use analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, or all)." >&2
+        echo "test.sh: unknown --project value '$project' (use analyzer, formatter, core, cli, architecture, tooling, playground, selfhosting, cost, or all)." >&2
         exit 2
         ;;
 esac
@@ -136,12 +168,68 @@ repository_root="$(reihitsu_repo_root)"
 # file behind.
 hang_arguments=(--blame-hang-timeout 10min --blame-hang-dump-type none)
 
+# The scope records the caller's filter only: a run that the category filter
+# alone narrows is still the full run of its selection.
+if [[ -n "$filter" ]]; then
+    scope="focused"
+else
+    scope="full"
+fi
+
+if [[ -n "$filter" && -n "$category_filter" ]]; then
+    filter_arguments=(--filter "($filter)&$category_filter")
+elif [[ -n "$filter" ]]; then
+    filter_arguments=(--filter "$filter")
+elif [[ -n "$category_filter" ]]; then
+    filter_arguments=(--filter "$category_filter")
+else
+    filter_arguments=()
+fi
+
+# Every selected project runs, even after one fails, so a run reports every
+# failing project at once; the script exits at the end with the exit code of
+# the first failing project in run order.
+failed_projects=()
+first_failure_status=0
+
 for test_project in "${projects[@]}"; do
     echo "==> $test_project"
 
-    if [[ -n "$filter" ]]; then
-        dotnet test "$repository_root/$test_project" -c "$configuration" --verbosity minimal "${hang_arguments[@]}" --filter "$filter" "${test_arguments[@]+"${test_arguments[@]}"}"
+    test_command=(dotnet test "$repository_root/$test_project" -c "$configuration" --verbosity minimal "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}")
+    project_name="$(basename "$test_project" .csproj)"
+    status=0
+
+    if reihitsu_timing_enabled; then
+        start="$(reihitsu_timing_now)"
+        reihitsu_timing_run_test "${test_command[@]}" || status=$?
+
+        if [[ "$status" -eq 0 ]]; then
+            result="success"
+        else
+            result="failure"
+        fi
+
+        reihitsu_timing_write "$start" "test.sh" "$project_name" "$configuration" "$scope" "$result" \
+                              "$REIHITSU_TIMING_PASSED" "$REIHITSU_TIMING_FAILED" "$REIHITSU_TIMING_SKIPPED"
     else
-        dotnet test "$repository_root/$test_project" -c "$configuration" --verbosity minimal "${hang_arguments[@]}" "${test_arguments[@]+"${test_arguments[@]}"}"
+        "${test_command[@]}" || status=$?
+    fi
+
+    if [[ "$status" -ne 0 ]]; then
+        failed_projects+=("$project_name")
+
+        if [[ "$first_failure_status" -eq 0 ]]; then
+            first_failure_status="$status"
+        fi
     fi
 done
+
+if [[ "${#failed_projects[@]}" -gt 0 ]]; then
+    echo "test.sh: ${#failed_projects[@]} of ${#projects[@]} test project(s) failed:" >&2
+
+    for failed_project in "${failed_projects[@]}"; do
+        echo "  $failed_project" >&2
+    done
+
+    exit "$first_failure_status"
+fi

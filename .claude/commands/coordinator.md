@@ -138,7 +138,7 @@ These are decided; do not reopen them.
 ### Runs and the dependency graph
 
 - A run passes `squad/several-issues.md` as written: one lane, picked for each issue as `squad/lead.md` section 3 describes; one shared mechanism — a component, a decision, or a helper, not just a code area; at most three issues and two or three rules or fixes. When in doubt, plan singletons. The planning agent reads `squad/several-issues.md` and the latest `squad/notes/` before it groups issues.
-- Runs open at the same time share no file except `sdd/specs/requirement-ids.txt`, and have no logical dependency. Registry files count as shared: `*.resx`, `Resources.Designer.cs`, `Debug.ruleset`, `Release.ruleset`, the spec index, the package `README.MD`.
+- Runs open at the same time share no file except `sdd/specs/requirement-ids.txt`, and have no logical dependency. Registry files count as shared: `*.resx`, `Resources.Designer.cs`, `.editorconfig`, the spec index, the package `README.MD`.
 - A code fix that delegates layout to the formatter runs after a formatter run that could change its expected output.
 - A dependency rests on a concrete shared file or a concrete logical link, never on a guess about what a run might touch. A run whose file set is genuinely unknowable — a repository-wide refactor for a newly enforced rule — runs alone.
 - Plan a dependency graph, not batches: each run lists its predecessors; the answer is the start-now set plus the after-merge list, re-derived on every report of merges. The answer shows the start-now set; the after-merge list lives in `Plan`. A run starts as soon as its predecessors merge.
@@ -146,6 +146,7 @@ These are decided; do not reopen them.
 ### Placement (follow-up rule)
 
 - A new issue joins the active milestone only when that milestone's own features need it to be implemented well — a defect or gap in what it ships — or when it is small and will not trigger further follow-ups. Everything else goes to the roadmap milestone of its theme.
+- A rare case is not an issue and takes no milestone: a follow-up that fails the filter in `sdd/policy.md`, *Follow-up filter*, and a cleanup that `squad/findings.md`, *Architecture findings*, sends there go to the deferred register, `squad/deferred/`, which its README governs. The milestone `Backlog` takes no new rare case.
 - A rule that ships with a default limit is tried on this repository's own code before the release.
 - Before a release, the read-only release check (`finish`); only its findings may still enter the release.
 

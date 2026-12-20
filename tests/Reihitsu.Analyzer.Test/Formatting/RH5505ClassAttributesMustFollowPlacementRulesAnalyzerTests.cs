@@ -76,44 +76,35 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that commented violations are still reported without offering an unsafe code fix
+    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
+    /// and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5505-004")]
-    [Requirement("SHARED-ATTR-011")]
-    public async Task VerifyDiagnosticWithoutCodeFixWhenCommentsArePresent()
+    [Requirement("RH5505-003")]
+    [Requirement("SHARED-ATTR-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
-        const string testData = """
-                                {|#0:[First /* keep */]|} internal class Example { }
-                                sealed class FirstAttribute : System.Attribute
+        const string testCode = """
+                                {|RH5505:[A /* c */]|} class C
                                 {
                                 }
-                                sealed class SecondAttribute : System.Attribute
-                                {
-                                }
+
+                                sealed class A : System.Attribute;
                                 """;
-        const string codeFixData = """
-                                   [First /* keep */] internal class Example { }
-                                   sealed class FirstAttribute : System.Attribute
-                                   {
-                                   }
-                                   sealed class SecondAttribute : System.Attribute
-                                   {
-                                   }
-                                   """;
+        const string fixedCode = """
+                                 [A /* c */]
+                                 class C
+                                 {
+                                 }
 
-        await Verify(testData,
-                     Diagnostics(RH5505ClassAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+                                 sealed class A : System.Attribute;
+                                 """;
 
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH5505ClassAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<AttributeListSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -358,16 +349,21 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a violation with a preprocessor directive inside the attribute list is still reported without offering a code fix
+    /// Verifies that the code fix is offered for a list with a preprocessor directive and disabled text between its brackets,
+    /// moves the class onto the next line, and leaves the directive and the disabled text between the same two tokens, under
+    /// LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5505-004")]
-    [Requirement("SHARED-ATTR-011")]
-    public async Task VerifyDiagnosticWithoutCodeFixWhenDirectiveIsInsideAttributeList()
+    [Requirement("RH5505-003")]
+    [Requirement("SHARED-ATTR-029")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyCodeFixKeepsADirectiveBetweenTheListsBrackets(string endOfLine)
     {
-        const string testData = """
-                                {|#0:[First
+        const string testCode = """
+                                {|RH5505:[First
                                 #if FEATURE
                                 , Second
                                 #endif
@@ -379,31 +375,22 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                 {
                                 }
                                 """;
-        const string codeFixData = """
-                                   [First
-                                   #if FEATURE
-                                   , Second
-                                   #endif
-                                   ] internal class Example { }
-                                   sealed class FirstAttribute : System.Attribute
-                                   {
-                                   }
-                                   sealed class SecondAttribute : System.Attribute
-                                   {
-                                   }
-                                   """;
+        const string fixedCode = """
+                                 [First
+                                 #if FEATURE
+                                 , Second
+                                 #endif
+                                 ]
+                                 internal class Example { }
+                                 sealed class FirstAttribute : System.Attribute
+                                 {
+                                 }
+                                 sealed class SecondAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
 
-        await Verify(testData,
-                     Diagnostics(RH5505ClassAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH5505ClassAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<AttributeListSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -812,6 +799,79 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the rule of the owner's own target reports no <c>param:</c> or <c>typevar:</c> list on a type, a
+    /// delegate, a member, an enum member, a local function, or an accessor, wherever the list stands, however many
+    /// attributes it holds, and whether another list of the owner has the same specifier
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    {
+        const string testData = """
+                                using System;
+
+                                class A : Attribute;
+                                class B : Attribute;
+                                class F : Attribute;
+
+                                [typevar: A] [typevar: B] class D<T>;
+
+                                [typevar: A, B]
+                                [typevar: F]
+                                interface I<T>;
+
+                                [param: A, B]
+                                [param: F]
+                                delegate void E(int x);
+
+                                enum G
+                                {
+                                    [param: A] [param: B] X,
+                                    [param: A]
+                                    Y
+                                }
+
+                                class C
+                                {
+                                    private int _v;
+
+                                    [param: A] [param: B] C()
+                                    {
+                                    }
+
+                                    [param: A]
+                                    [param: B]
+                                    private int _f;
+
+                                    [typevar: A, B] [typevar: F] void M<T>()
+                                    {
+                                        [param: A]
+                                        [param: B] void L()
+                                        {
+                                        }
+                                    }
+
+                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
+                                        remove { } }
+
+                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
+
+                                    int P { get; [param: A] [param: B] set; }
+
+                                    int Q
+                                    {
+                                        get => _v;
+                                        [param: A]
+                                        [param: B] set => _v = value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Tests

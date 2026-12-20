@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
-using System.Linq;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -25,13 +24,6 @@ public class CommentBeforeBraceBlankLineTests : FormatterTestsBase
                                                          {
                                                              class C
                                                              {
-                                                                 int P
-                                                                 // accessor
-
-                                                                 {
-                                                                     get;
-                                                                 }
-
                                                                  void M(int a, object o)
                                                                  // body
 
@@ -89,13 +81,6 @@ public class CommentBeforeBraceBlankLineTests : FormatterTestsBase
                                                             {
                                                                 class C
                                                                 {
-                                                                    int P
-
-                                                                    // accessor
-                                                                    {
-                                                                        get;
-                                                                    }
-
                                                                     void M(int a, object o)
 
                                                                     // body
@@ -537,10 +522,10 @@ public class CommentBeforeBraceBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the blank line between an own-line comment and the brace or bracket behind it is removed for an
-    /// accessor list, a method body, an <c>if</c> body, a block's closing brace, an object initializer's braces, the
-    /// closing brackets of a collection expression and a list pattern, a switch expression's closing brace, a lambda body,
-    /// and a type's closing brace
+    /// Verifies that the blank line between an own-line comment and the brace or bracket behind it is removed for a method
+    /// body, an <c>if</c> body, a block's closing brace, an object initializer's braces, the closing brackets of a
+    /// collection expression and a list pattern, a switch expression's closing brace, a lambda body, and a type's closing
+    /// brace
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-020")]
