@@ -25,6 +25,7 @@
 | 3 | Test implementer | #2293 goal "say which diagnostic produced the result" / per-diagnostic status has no defined output format | Dropped: the runner tries diagnostics in source order and applies the first offered action; no per-diagnostic status line. PR states the difference | The issue's purpose (a withheld first fix no longer hides a later offered one) is met by the tested behavior; agent-filed goal | `apply-fix.sh` output is tooling, not a visible surface | e63ad01 |
 | 4 | Test implementer | Cost of the deep-nesting tests (up to 7 script runs of ~16 s) | Accept | A stack overflow kills the process, so only a child process can test it; the cost is bounded | Tooling only | e63ad01 |
 | 5 | Test implementer | `scripts/compile-fixture.sh` crashes the same way at `ulimit -s 1024`, N = 6400 | Follow-up, not an adjacent fix | Different entry point with its own test cost; tooling follow-ups are not filtered | Tooling only | – |
+| 6 | Implementer | #2315 fix lives in `scripts/apply-fix/Directory.Build.props` and `apply-fix.cs`, outside the paths 00-lead named | Accept | A runtimeconfig option of a library does not reach the app; both files are tooling and the change is small | Tooling only | 02f8056 |
 
 ## Follow-up candidates
 
@@ -33,4 +34,5 @@
 ## Worklist / next step
 
 - 01 test implementer done (e63ad01): #2293 reproduced, #2315 reproduced (reduced stack).
-- Next: implementer (02).
+- 02 implementer done (02f8056, c37e20e): 13/13 handed-over tests pass.
+- Next: cleaner (03).
