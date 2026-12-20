@@ -113,25 +113,42 @@ A `ref` type in front of a word does not change (`ref int r`, `ref readonly int 
 
 ### Code fixes
 
-A code fix that formats a node through the formatter writes the space inside the part of the node it formats, as formatting the document does. A fix that keeps a part as written keeps the gap there as written. For example, RH3202 formats the method whose expression body it converts:
+A code fix writes the space only in the code it lays out as the formatter lays it out (SHARED-FIX-007). Code a fix keeps as written keeps the gap as written. RH3202 shows both: it keeps the method's signature, its return type included, as written, and it lays out the block body it writes (SHARED-BODY-003):
 
 ```csharp
-ref struct S
+using System;
+
+class C
 {
     static (int, int) s_t;
 
-    ref(int, int) M() => ref s_t;
+    ref(int, int) M() => ref Get(() => { ref(int, int) r = ref s_t; });
+
+    ref (int, int) Get(Action a)
+    {
+        return ref s_t;
+    }
 }
 ```
 
 Before:
 
 ```csharp
-ref struct S
+using System;
+
+class C
 {
     static (int, int) s_t;
 
     ref(int, int) M()
+    {
+        return ref Get(() =>
+                       {
+                           ref(int, int) r = ref s_t;
+                       });
+    }
+
+    ref (int, int) Get(Action a)
     {
         return ref s_t;
     }
@@ -141,16 +158,28 @@ ref struct S
 After:
 
 ```csharp
-ref struct S
+using System;
+
+class C
 {
     static (int, int) s_t;
 
-    ref (int, int) M()
+    ref(int, int) M()
+    {
+        return ref Get(() =>
+                       {
+                           ref (int, int) r = ref s_t;
+                       });
+    }
+
+    ref (int, int) Get(Action a)
     {
         return ref s_t;
     }
 }
 ```
+
+The return type `ref(int, int)` of `M` keeps its gap, because the fix does not format the member's signature (SHARED-BODY-003). A fix that keeps the parts of a construct as written (SHARED-FIX-013) keeps the gap inside a part in the same way.
 
 No rule page changes. The formatter is not described on rule pages, and no analyzer reports either gap: RH6001, RH6003, RH6006, and RH6021 report nothing on the output above.
 

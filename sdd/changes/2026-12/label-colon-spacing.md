@@ -164,7 +164,9 @@ RH3102 · Code must not contain empty statements still reports each of these emp
 
 ### Code fixes
 
-A code fix that formats a node through the formatter writes the space inside the part it formats, as formatting the document does. RH5417 and RH5403 format the body they lay out. For example, RH5417:
+A code fix writes the space only in the code it lays out as the formatter lays it out (SHARED-FIX-007). Code a fix keeps as written keeps the gap as written.
+
+- RH5417 and RH5403 lay out a body or a block around its statements, and each statement is a part that keeps its own code (SHARED-FIX-013). The gap behind a label's colon lies inside such a part, so these fixes keep it as written, as before:
 
 ```csharp
 class C
@@ -173,7 +175,7 @@ class C
 }
 ```
 
-Before:
+Before and after (RH5417):
 
 ```csharp
 class C
@@ -186,15 +188,61 @@ class C
 }
 ```
 
+- A fix that builds new code lays that code out as the formatter does, so a label inside it gets the space. For example, RH3202 lays out the block body it writes (SHARED-BODY-003), including a lambda's block inside it:
+
+```csharp
+using System;
+
+class C
+{
+    void M() => Run(() => { goto L; L:M(); });
+
+    void Run(Action a)
+    {
+    }
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        Run(() =>
+            {
+                goto L;
+                L:M();
+            });
+    }
+
+    void Run(Action a)
+    {
+    }
+}
+```
+
 After:
 
 ```csharp
+using System;
+
 class C
 {
-    void M(int x)
+    void M()
     {
-        goto L;
-        L: M(x);
+        Run(() =>
+            {
+                goto L;
+                L: M();
+            });
+    }
+
+    void Run(Action a)
+    {
     }
 }
 ```
