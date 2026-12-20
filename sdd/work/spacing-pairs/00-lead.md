@@ -42,6 +42,9 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 | 6 | implementer | `VerbatimIdentifierKeywordSpacingTests.VerbatimStringLiteralBehindAKeywordKeepsItsGap` asserts `when@"y"` stays | Test is wrong for `when`: expect `when @"y"`; other keywords of that test unchanged | Answered pattern: 1.9.0 Q6 row e, "one space behind every `when` keyword" | Follows answered pattern; listed in PR Review notes | (repair) |
 | 7 | implementer | FMT-SPACE-040 turns `[.. ..5]` into `[....5]` | Amend 040: the gap between a spread's `..` and a range's `..` behind it is not 040's; it keeps the spread's gap as written (`[.. ..5]` stays) | Maintainer's #2179 answer: only the range operator is tight, a spread element keeps its space | Follows the maintainer's answer; listed in PR Review notes | (repair) |
 | 8 | implementer | Eight new rule types vs folding into existing rules | Keep one type per requirement | Keeps FMT-SPACE-002's order; the issue's own fix, not a structural change (escalation 9 does not apply) | Internal structure | a478484 |
+| 9 | auditor (12) | Finding 1: range `..` glued to a neighbouring dot (`a[1 .. .5]` → `a[1...5]`, CS8635) | Repair round 1: state FMT-SPACE-040's boundary by the cause — the gap is not decided when the token on the other side ends or starts with `.` — replacing the spread-only guard; such gaps stay as written | Refuse by the cause, not the cell (findings.md); safety rail repaired in scope | Leaving a gap as written for a rare class is not in question; `[.. ..5]` etc. unchanged; Review notes | (repair) |
+| 10 | auditor (12) | Finding 2: `ArgumentListSpacingRule` copies `AttachedPartGapUtilities.StartsAttachedPart` | Repair: decide through the shared owner | One owner per decision (FC-015) | Same outputs | (repair) |
+| 11 | auditor (12) | Finding 3: stale "keeps its gap" sentences at horizontal-spacing.md 1372, 1906, 2045, 2063 | Repair by spec author | Spec text only | Text only | (repair) |
 | 4 | lead | Merge `origin/main` (29 commits, squad process changes) after the skeptic, as the maintainer asked | Merged, no conflicts; FMT-SPACE-034..041 still free on main | Maintainer request | No output of the run changed | (merge) |
 
 ## Follow-up candidates
@@ -71,5 +74,6 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Test implementer 08 (9f3037f), implementer 09 (b75a30c code, 9b97895 handover): all run tests pass.
 - Cleaner 10 (fbcf9fe): nothing to change, 0 warnings. Spec checker 11 (5bfdd21): consistent, no findings.
 - Merged origin/main 681eb32 (tooling only, no overlap); build green.
-- Next: full auditor (12), then validator (13).
+- Auditor 12 (e62b5b1, audited c2a030b vs main 681eb32): #1440 findings, #2179 findings, #2153 pass. Repair round 1 of 3: decisions 9–11.
+- Next: spec author (13: 040 by cause + finding 3), test implementer (14), implementer (15: findings 1, 2), cleaner (16), spec checker (17), auditor on repair (18), validator (19).
 - Old next (done): fresh spec author (07) amends 040 for decision 7; fresh test implementer (08) fixes the two tests (5, 6) and adds a `[.. ..5]` test; implementer (09) continued/fresh for 040.
