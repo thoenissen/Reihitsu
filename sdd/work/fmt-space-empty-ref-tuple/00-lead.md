@@ -59,4 +59,5 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Skeptic 03: proceed on both. Batch 2 asked: comment in the label-colon gap (A space after the comment, recommended / B space before). Answer (summarized): a space on both sides of the comment — a new rule, asked back for confirmation with concrete inputs. Confirmed rule: exactly one space on each side of a comment that stands between a label's colon and the statement on the same line: `case 1:/* c */; break;` → `case 1: /* c */ ; break;`; `G:/* c */M(x);` → `G: /* c */ M(x);`; `F: /* c */M(x);` → `F: /* c */ M(x);`; `E:  /* c */  M(x);` → `E: /* c */ M(x);`; `D: /* c */ M(x);` unchanged; `H: // c⏎M(x);` unchanged (statement on its own line, gap before `//` kept).
 - Extra stale tests for the test implementer: `03-skeptic.md` (#1550).
 - Spec author 04: comment rule in FMT-SPACE-042, both change docs Accepted.
-- Next step: test implementer status follow-up (accept both change docs, record batch-2 answer), then test implementer
+- Test implementer 05: tests written for both (82f63e1).
+- Next step: implementer
