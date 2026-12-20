@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `ArgumentListSpacingRule`, `KeywordParenthesisSpacingRule`, `AliasQualifierSpacingRule`, `InitializerBraceSpacingRule`, `ModifierTupleTypeSpacingRule`, `SwitchExpressionKeywordSpacingRule`, `RangeOperatorSpacingRule`, `WhenConditionSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Uses | FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -2673,9 +2673,7 @@ struct S
 class C
 {
     public (int, int) G;
-
     public (int, int)[] A;
-
     public (int, int)? O;
 
     public (int, int) P { get; set; }
@@ -2712,6 +2710,8 @@ struct S
     }
 }
 ```
+
+The blank lines between `G`, `A`, and `O` are removed by FMT-BLANK-022, not by this rule: the three are undocumented instance fields of one group.
 
 ### FMT-SPACE-039 — One space in front of a switch expression's `switch`
 
