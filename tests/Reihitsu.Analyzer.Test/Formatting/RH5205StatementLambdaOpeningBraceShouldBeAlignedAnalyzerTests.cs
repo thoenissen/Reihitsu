@@ -718,6 +718,80 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change example: the fix lays out the lambda as the formatter does, so a switch section behind a section
+    /// that ends with a closing brace gets the blank line in front of it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5205-003")]
+    [Requirement("FMT-BLANK-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixSeparatesSwitchSectionBehindClosingBraceInLambda(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action<int> a = x =>
+                                            {|#0:{|}
+                                                switch (x)
+                                                {
+                                                    case 1:
+                                                        {
+                                                            x++;
+
+                                                            break;
+                                                        }
+                                                    default:
+                                                        {
+                                                            x--;
+
+                                                            break;
+                                                        }
+                                                }
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> a = x =>
+                                                         {
+                                                             switch (x)
+                                                             {
+                                                                 case 1:
+                                                                     {
+                                                                         x++;
+
+                                                                         break;
+                                                                     }
+
+                                                                 default:
+                                                                     {
+                                                                         x--;
+
+                                                                         break;
+                                                                     }
+                                                             }
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), Diagnostics(RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -392,5 +392,39 @@ public class RH5020CommentsShouldBePrecededByABlankLineFormatterTests : Formatte
                               Diagnostics(RH5020CommentsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter inserts the blank line above a comment glued to the first token of a field behind a
+    /// field of its group, which the rule reports, and keeps the author's blank line above such a comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public async Task VerifyFormatterSeparatesCommentGluedToFieldOfItsGroup()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 private int _a;
+
+                                 /* b */ private int _b;
+                                 {|#0:/* c */|} private int _c;
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     private int _a;
+
+                                     /* b */ private int _b;
+
+                                     /* c */ private int _c;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH5020CommentsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

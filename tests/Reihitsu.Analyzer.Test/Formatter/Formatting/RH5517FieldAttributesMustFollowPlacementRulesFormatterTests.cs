@@ -41,7 +41,9 @@ public class RH5517FieldAttributesMustFollowPlacementRulesFormatterTests : Forma
                                      [First]
                                      internal int value;
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -62,7 +64,9 @@ public class RH5517FieldAttributesMustFollowPlacementRulesFormatterTests : Forma
                              {
                                  public int Value { [field: First] get; set; }
                              }
+
                              sealed class FirstAttribute : System.Attribute;
+
                              sealed class SecondAttribute : System.Attribute;
                              """;
 

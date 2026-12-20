@@ -236,6 +236,7 @@ public class StatementBehindMultiLineCommentTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             default:
                                                 {
                                                     return 0;
@@ -286,6 +287,7 @@ public class StatementBehindMultiLineCommentTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             default:
                                                 {
                                                     return 0;

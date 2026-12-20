@@ -401,6 +401,7 @@ public class IndentationTests : FormatterTestsBase
         // Arrange
         const string input = """
                              namespace X;
+
                              class C;
                              """;
 
@@ -434,6 +435,7 @@ public class IndentationTests : FormatterTestsBase
                                     void M()
                                     {
                                     }
+
                                     void N()
                                     {
                                     }
@@ -1509,6 +1511,7 @@ public class IndentationTests : FormatterTestsBase
                                 class Data
                                 {
                                     public string Category { get; set; }
+
                                     public string Group { get; set; }
                                 }
                                 """;
@@ -2387,6 +2390,7 @@ public class IndentationTests : FormatterTestsBase
                                 class AssignmentData
                                 {
                                     public ulong RoleId { get; set; }
+
                                     public int Points { get; set; }
                                 }
                                 """;
@@ -2569,6 +2573,7 @@ public class IndentationTests : FormatterTestsBase
                                 class AppointmentRecord
                                 {
                                     public bool IsCommitted { get; set; }
+
                                     public DateTime TimeStamp { get; set; }
                                 }
                                 """;
@@ -2673,6 +2678,7 @@ public class IndentationTests : FormatterTestsBase
                                 class UserData
                                 {
                                     public long UserId { get; set; }
+
                                     public List<PointEntry> Entries { get; set; }
                                 }
 
@@ -2842,6 +2848,7 @@ public class IndentationTests : FormatterTestsBase
                                 class LogEntry
                                 {
                                     public long GroupId { get; set; }
+
                                     public long Id { get; set; }
                                 }
                                 """;

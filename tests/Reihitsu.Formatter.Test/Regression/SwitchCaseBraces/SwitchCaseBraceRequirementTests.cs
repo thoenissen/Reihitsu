@@ -497,6 +497,7 @@ public class SwitchCaseBraceRequirementTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             case 2:
                                                 {
                                                     return 2;
@@ -551,6 +552,7 @@ public class SwitchCaseBraceRequirementTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             case 2:
                                                 {
                                                     return 2;

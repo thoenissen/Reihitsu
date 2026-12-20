@@ -37,7 +37,9 @@ public class RH5526DelegateAttributeListsMustFollowShapeRulesFormatterTests : Fo
                                  [First]
                                  [Second]
                                  internal delegate void ExampleDelegate();
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

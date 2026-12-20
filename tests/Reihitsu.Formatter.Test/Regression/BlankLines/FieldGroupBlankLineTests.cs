@@ -1,0 +1,558 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Formatter.Test.Helpers;
+
+namespace Reihitsu.Formatter.Test.Regression.BlankLines;
+
+/// <summary>
+/// Full-pipeline tests for the field groups — constants, static fields, instance fields, instance field-like events,
+/// and static field-like events: two declarations of one group get no blank line, the author's blank lines between
+/// undocumented ones are removed, and a declaration with a comment in front of it gets the blank line above the comment
+/// </summary>
+[TestClass]
+public class FieldGroupBlankLineTests : FormatterTestsBase
+{
+    #region Methods
+
+    #region Spec examples
+
+    /// <summary>
+    /// Verifies the spec example: constants, static fields, instance fields, instance field-like events, and static field-
+    /// like events are each written together, whatever their accessibility and read-only modifier, and each group is
+    /// separated from the next
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-021")]
+    public void FiveFieldGroupsAreEachWrittenTogetherAndSeparated()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 public const int A = 1;
+                                 private const int B = 2;
+                                 public static int s_a;
+                                 private static readonly int s_b = 1;
+                                 public int _c;
+                                 private readonly int _d;
+                                 public event EventHandler E1;
+                                 private event EventHandler E2;
+                                 public static event EventHandler S1;
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    public const int A = 1;
+                                    private const int B = 2;
+
+                                    public static int s_a;
+                                    private static readonly int s_b = 1;
+
+                                    public int _c;
+                                    private readonly int _d;
+
+                                    public event EventHandler E1;
+                                    private event EventHandler E2;
+
+                                    public static event EventHandler S1;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the blank lines between undocumented fields are removed, also behind a trailing comment;
+    /// a field behind a documentation comment, an ordinary comment, or a glued comment gets the blank line above the
+    /// comment; the blank line the author wrote behind such a field is kept; and the fields a split creates are not
+    /// separated
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-018")]
+    [Requirement("FMT-STRUCT-021")]
+    public void BlankLinesBetweenUndocumentedFieldsAreRemovedAndCommentedFieldsAreSeparated()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int _a;
+
+                                 private int _b; // b
+
+                                 private int _c;
+                                 /// <summary>D</summary>
+                                 private int _d;
+
+                                 private int _e;
+                                 // f
+                                 private int _f;
+
+                                 private int _g;
+                                 /* h */ private int _h;
+                                 private int _i, _j;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    private int _a;
+                                    private int _b; // b
+                                    private int _c;
+
+                                    /// <summary>
+                                    /// D
+                                    /// </summary>
+                                    private int _d;
+
+                                    private int _e;
+
+                                    // f
+                                    private int _f;
+
+                                    private int _g;
+
+                                    /* h */ private int _h;
+                                    private int _i;
+                                    private int _j;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the blank line between a field that spans several lines and a field with an attribute
+    /// list is removed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public void MultiLineFieldAndAttributedFieldAreFieldsLikeAnyOther()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int[] _a = new[]
+                                                    {
+                                                        1,
+                                                        2
+                                                    };
+
+                                 [System.NonSerialized]
+                                 private int _b;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    private int[] _a = new[]
+                                                       {
+                                                           1,
+                                                           2
+                                                       };
+                                    [System.NonSerialized]
+                                    private int _b;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: an event declared like a field is of another group than the fields around it and is
+    /// separated from both
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-021")]
+    public void FieldLikeEventIsSeparatedFromTheFieldsAroundIt()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 private int _a;
+                                 public event EventHandler E;
+                                 private int _b;
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    private int _a;
+
+                                    public event EventHandler E;
+
+                                    private int _b;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: in a gap between two fields of one group that holds a directive, the author's blank line
+    /// in front of the #if is kept and none is inserted behind the #endif
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public void DirectiveInTheGapKeepsTheAuthorsBlankLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int _a;
+
+                             #if DEBUG
+                                 private int _b;
+                             #endif
+                                 private int _c;
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    #endregion // Spec examples
+
+    #region Group boundaries
+
+    /// <summary>
+    /// Verifies that instance fields with different accessibility and with the volatile, readonly, required, and new
+    /// modifiers, and a fixed-size buffer, form one group without blank lines
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public void AccessibilityVolatileRequiredNewAndFixedSizeBufferStartNoGroup()
+    {
+        // Arrange
+        const string input = """
+                             unsafe struct S
+                             {
+                                 public int _a;
+                                 private volatile int _b;
+                                 private readonly int _c;
+                                 public required int _d;
+                                 public new int _e;
+                                 private fixed int _buf[4];
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that an instance field, a static field, a constant, and another static field are separated from each other,
+    /// because each declaration is of another group than the one in front of it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-021")]
+    public void GroupsAreSeparatedWhateverTheirOrder()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int _a;
+                                 private static int s_b;
+                                 private const int C1 = 1;
+                                 private static int s_c;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    private int _a;
+
+                                    private static int s_b;
+
+                                    private const int C1 = 1;
+
+                                    private static int s_c;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line the author wrote between two declarations of different groups is kept, not removed and
+    /// not doubled
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-021")]
+    public void AuthorsBlankLineBetweenGroupsIsKept()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private const int A = 1;
+
+                                 private static int s_b;
+
+                                 private int _c;
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that a field-like event and an event declared with accessors are not of one group, so they are separated
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-021")]
+    public void FieldLikeEventIsSeparatedFromEventWithAccessors()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 public event EventHandler A;
+                                 public event EventHandler B
+                                 {
+                                     add
+                                     {
+                                     }
+                                     remove
+                                     {
+                                     }
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    public event EventHandler A;
+
+                                    public event EventHandler B
+                                    {
+                                        add
+                                        {
+                                        }
+                                        remove
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    #endregion // Group boundaries
+
+    #region Blank lines and comments between fields of one group
+
+    /// <summary>
+    /// Verifies that every blank line of a run between two undocumented fields of one group is removed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public void RunOfBlankLinesBetweenFieldsOfOneGroupIsRemoved()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int _a;
+
+
+                                 private int _b;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    private int _a;
+                                    private int _b;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is inserted between a field with a comment in front of it and an undocumented field of
+    /// its group behind it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public void NoBlankLineIsInsertedBehindCommentedField()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 // a
+                                 private int _a;
+                                 private int _b;
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that a field behind a comment glued to its first token keeps the author's blank line above the comment, and
+    /// the field behind it, with a glued comment of its own, gets one above its comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-018")]
+    public void GluedCommentOfSecondFieldGetsBlankLineAbove()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int _a;
+
+                                 /* b */ private int _b;
+                                 /* c */ private int _c;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    private int _a;
+
+                                    /* b */ private int _b;
+
+                                    /* c */ private int _c;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a field behind a delimited documentation comment that starts its line gets the blank line above the
+    /// comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public void GluedDocumentationCommentOfSecondFieldGetsBlankLineAbove()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int _c;
+                                 /** <summary>D</summary> */ private int _d;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    private int _c;
+
+                                    /** <summary>D</summary> */ private int _d;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a whole conditional group whose code the build does not compile, between two fields of one group, gets
+    /// no blank line on either side
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-026")]
+    public void DisabledGroupBetweenFieldsOfOneGroupGetsNoBlankLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int _a;
+                             #if NEVER
+                                 private int _b;
+                             #endif
+                                 private int _c;
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that a region between fields of one group is framed by the blank lines of the region rules, which the field
+    /// rule does not remove
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    [Requirement("FMT-BLANK-013")]
+    public void RegionBetweenFieldsOfOneGroupKeepsTheRegionRules()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 private int _a;
+                                 #region R
+                                 private int _b;
+                                 #endregion
+                                 private int _c;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    private int _a;
+
+                                    #region R
+
+                                    private int _b;
+
+                                    #endregion // R
+
+                                    private int _c;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    #endregion // Blank lines and comments between fields of one group
+
+    #endregion // Methods
+}

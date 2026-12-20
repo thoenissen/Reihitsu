@@ -36,7 +36,9 @@ public class RH5529GenericParameterAttributeListsMustFollowShapeRulesFormatterTe
                              """;
         const string fixedData = """
                                  internal class Example<[typevar: First, Second] T>;
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 
@@ -68,6 +70,7 @@ public class RH5529GenericParameterAttributeListsMustFollowShapeRulesFormatterTe
                                  using System;
 
                                  internal sealed class A : Attribute;
+
                                  internal sealed class B : Attribute;
 
                                  [typevar: A]

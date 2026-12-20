@@ -836,6 +836,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                 class C
                                 {
                                     int P => 1 /** x */;
+
                                     int Q => 1 /** y */;
 
                                     [Obsolete /** why */]

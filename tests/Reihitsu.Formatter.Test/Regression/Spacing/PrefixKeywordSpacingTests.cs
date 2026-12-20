@@ -1095,6 +1095,7 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                              {
                                  static (int, int) s_t;
                                  static (int, int)[] s_a;
+
                                  ref(int, int) _f;
                                  ref readonly(int, int) _g;
                                  ref (int, int) _h;

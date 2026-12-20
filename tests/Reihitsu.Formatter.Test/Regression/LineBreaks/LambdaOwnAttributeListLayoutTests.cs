@@ -22,6 +22,7 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
                                   using System;
 
                                   class A : Attribute;
+
                                   class B : Attribute;
 
                                   class C
@@ -48,6 +49,7 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
                                            using System.Collections.Generic;
 
                                            class A : Attribute;
+
                                            class B : Attribute;
 
                                            class C
@@ -108,6 +110,7 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
                                                     using System.Collections.Generic;
 
                                                     class A : Attribute;
+
                                                     class B : Attribute;
 
                                                     class C
@@ -547,7 +550,9 @@ public class LambdaOwnAttributeListLayoutTests : FormatterTestsBase
                                 using System.Threading.Tasks;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
+
                                 class Authorize : Attribute;
 
                                 class C

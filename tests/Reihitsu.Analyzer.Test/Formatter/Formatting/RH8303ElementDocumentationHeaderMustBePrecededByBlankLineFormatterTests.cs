@@ -350,5 +350,41 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineFormatterT
         await VerifyFormatter(input);
     }
 
+    /// <summary>
+    /// Verifies that the formatter inserts the blank line above the documentation header of a field behind a field of its
+    /// group, so the field groups leave no violation of the rule
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-022")]
+    public async Task VerifyFormatterSeparatesDocumentedFieldFromFieldOfItsGroup()
+    {
+        const string input = """
+                             internal class Example
+                             {
+                                 private int _a;
+                                 {|#0:///|} <summary>
+                                 /// B
+                                 /// </summary>
+                                 private int _b;
+                             }
+                             """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     private int _a;
+
+                                     /// <summary>
+                                     /// B
+                                     /// </summary>
+                                     private int _b;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              Diagnostics(RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

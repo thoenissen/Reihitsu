@@ -55,6 +55,7 @@ public class RH5404ElementMustNotBeOnSingleLineFormatterTests : FormatterTestsBa
                                      public void Foo()
                                      {
                                      }
+
                                      public void Bar()
                                      {
                                      }

@@ -153,6 +153,7 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineFormatterTests :
                                 {
                                     private int A { get; } = 1 // c
                                         ;
+
                                     private int _b;
                                 }
                                 """;

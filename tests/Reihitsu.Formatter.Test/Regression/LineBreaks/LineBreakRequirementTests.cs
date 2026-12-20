@@ -232,9 +232,12 @@ public class LineBreakRequirementTests : FormatterTestsBase
                                 class C
                                 {
                                     int _a;
+
                                     event Action E;
+
                                     int P { get; set; } = 5;
                                 }
+
                                 delegate void D();
                                 """;
 
