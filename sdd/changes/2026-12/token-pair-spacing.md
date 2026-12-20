@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-SPACE-002, FMT-SPACE-005, FMT-SPACE-006, FMT-SPACE-009, FMT-SPACE-020, FMT-SPACE-022, FMT-SPACE-024, FMT-SPACE-030, FMT-SPACE-034, FMT-SPACE-035, FMT-SPACE-036, FMT-SPACE-037, FMT-SPACE-038, FMT-SPACE-039, FMT-SPACE-040, FMT-SPACE-041 |
 
@@ -10,12 +10,12 @@
 
 The horizontal-spacing phase decides token pairs it used to leave to the author, which it only collapsed (FMT-SPACE-002):
 
-- **FMT-SPACE-034** removes the space in front of the `(` of an invocation's or an object creation's argument list and in front of the `[` of an element access: `M (a)`, `new List<int> ()`, `nameof (a)`, and `arr [0]` become `M(a)`, `new List<int>()`, `nameof(a)`, and `arr[0]`.
-- **FMT-SPACE-035** removes the space between `typeof` and its parenthesis: `typeof (C)` becomes `typeof(C)`.
+- **FMT-SPACE-034** removes the space in front of the `(` of an argument list — of an invocation, an object creation, a constructor initializer, or a primary-constructor base type — and in front of the `[` of an element access: `M (a)`, `new List<int> ()`, `nameof (a)`, `: base (1)`, `class D(int a) : B (a);`, and `arr [0]` become `M(a)`, `new List<int>()`, `nameof(a)`, `: base(1)`, `class D(int a) : B(a);`, and `arr[0]`.
+- **FMT-SPACE-035** removes the space between a keyword and the parenthesis its expression owns — `typeof`, `default`, `sizeof`, `checked`, `unchecked`, `__makeref`, `__reftype`, and `__refvalue`: `typeof (C)`, `default (int)`, and `checked (a + 1)` become `typeof(C)`, `default(int)`, and `checked(a + 1)`.
 - **FMT-SPACE-036** removes the space on both sides of the alias qualifier: `global :: System` becomes `global::System`.
 - **FMT-SPACE-037** puts one space behind the `{` of an initializer or a property pattern written on one line. FMT-SPACE-009 already puts one in front of the `}`, so `new int[] {1, 2}`, `new[]{1,2}`, and `o is string{Length:1}` become `new int[] { 1, 2 }`, `new[] { 1, 2 }`, and `o is string { Length: 1 }`.
 - **FMT-SPACE-038** puts one space between a member's or a local function's modifier and the `(` of a tuple type that starts the declared type — the tuple type itself, or an array, nullable, or pointer type built on it: `public(int, int) G;`, `public(int, int)[] A;`, and `static(int A,int B)M()` become `public (int, int) G;`, `public (int, int)[] A;`, and `static (int A, int B) M()`.
-- **FMT-SPACE-039** puts one space in front of a switch expression's `switch` behind `)` or `]`: `N(i)switch` becomes `N(i) switch`.
+- **FMT-SPACE-039** puts one space in front of a switch expression's `switch`, whatever token ends the expression in front of it: `N(i)switch`, `"x"switch`, `s!switch`, and `r.End..switch` become `N(i) switch`, `"x" switch`, `s! switch`, and `r.End.. switch`.
 - **FMT-SPACE-040** removes the space on both sides of a range operator: `s[ .. 1]` and `text[from .. to]` become `s[..1]` and `text[from..to]`. The `..` of a spread element and of a slice pattern is not a range operator and keeps its gap: `[.. items]`.
 - **FMT-SPACE-041** puts one space behind every `when` keyword — of a `case` guard, a switch-expression arm, and a `catch` filter: `when!b`, `when-i > 0`, and `when(b)` become `when !b`, `when -i > 0`, and `when (b)`.
 - **FMT-SPACE-005** covers a function pointer's parameter list as well: `delegate* < int, void >` becomes `delegate*<int, void>`.
@@ -87,17 +87,100 @@ class C
 }
 ```
 
-### Formatter — `typeof` (FMT-SPACE-035)
+### Formatter — constructor initializers and primary-constructor base types (FMT-SPACE-034)
+
+```csharp
+class B
+{
+    public B(int a)
+    {
+    }
+
+    public B() : this (0)
+    {
+    }
+}
+
+class D(int a) : B (a);
+
+class E : B
+{
+    public E() : base (1)
+    {
+    }
+}
+```
+
+Before:
+
+```csharp
+class B
+{
+    public B(int a)
+    {
+    }
+
+    public B()
+        : this (0)
+    {
+    }
+}
+
+class D(int a) : B (a);
+
+class E : B
+{
+    public E()
+        : base (1)
+    {
+    }
+}
+```
+
+After:
+
+```csharp
+class B
+{
+    public B(int a)
+    {
+    }
+
+    public B()
+        : this(0)
+    {
+    }
+}
+
+class D(int a) : B(a);
+
+class E : B
+{
+    public E()
+        : base(1)
+    {
+    }
+}
+```
+
+### Formatter — a keyword's own parenthesis (FMT-SPACE-035)
 
 ```csharp
 using System.Collections.Generic;
 
 class C
 {
-    void M()
+    void M(int a)
     {
         var t = typeof (C);
         var u = typeof  (List<int>);
+        var d = default (int);
+        var c = checked (a + 1);
+        var k = unchecked (a + 1);
+        var s = sizeof (int);
+        var r = __makeref (a);
+        var y = __reftype (r);
+        var v = __refvalue (r, int);
     }
 }
 ```
@@ -109,10 +192,17 @@ using System.Collections.Generic;
 
 class C
 {
-    void M()
+    void M(int a)
     {
         var t = typeof (C);
         var u = typeof (List<int>);
+        var d = default (int);
+        var c = checked (a + 1);
+        var k = unchecked (a + 1);
+        var s = sizeof (int);
+        var r = __makeref (a);
+        var y = __reftype (r);
+        var v = __refvalue (r, int);
     }
 }
 ```
@@ -124,10 +214,17 @@ using System.Collections.Generic;
 
 class C
 {
-    void M()
+    void M(int a)
     {
         var t = typeof(C);
         var u = typeof(List<int>);
+        var d = default(int);
+        var c = checked(a + 1);
+        var k = unchecked(a + 1);
+        var s = sizeof(int);
+        var r = __makeref(a);
+        var y = __reftype(r);
+        var v = __refvalue(r, int);
     }
 }
 ```
@@ -348,7 +445,7 @@ struct S
 }
 ```
 
-### Formatter — `)` or `]` in front of `switch` (FMT-SPACE-039)
+### Formatter — the token in front of a switch expression's `switch` (FMT-SPACE-039)
 
 ```csharp
 class C
@@ -417,6 +514,183 @@ class C
                    1 => 2,
                    _ => w
                };
+    }
+}
+```
+
+Every other token that can end the governing expression gets the space as well:
+
+```csharp
+using System;
+
+class C
+{
+    int N(int x)
+    {
+        return x;
+    }
+
+    void M(int i, string s, int[] arr, Range r)
+    {
+        var a = N(i)switch { _ => 1 };
+        var b = arr[0]switch { _ => 1 };
+        var c = "x"switch { _ => 1 };
+        var d = $"x"switch { _ => 1 };
+        var e = """x"""switch { _ => 1 };
+        var f = 'c'switch { _ => 1 };
+        var g = 1.5switch { _ => 1 };
+        var h = s!switch { _ => 1 };
+        var j = i++switch { _ => 1 };
+        var k = i--switch { _ => 1 };
+        var l = new[] { 1 }switch { _ => 1 };
+        var m = i switch { _ => 1 }switch { _ => 1 };
+        var n = r.End..switch { _ => 1 };
+    }
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    int N(int x)
+    {
+        return x;
+    }
+
+    void M(int i, string s, int[] arr, Range r)
+    {
+        var a = N(i)switch
+                {
+                    _ => 1
+                };
+        var b = arr[0]switch
+                {
+                    _ => 1
+                };
+        var c = "x"switch
+                {
+                    _ => 1
+                };
+        var d = $"x"switch
+                {
+                    _ => 1
+                };
+        var e = """x"""switch
+                {
+                    _ => 1
+                };
+        var f = 'c'switch
+                {
+                    _ => 1
+                };
+        var g = 1.5switch
+                {
+                    _ => 1
+                };
+        var h = s!switch
+                {
+                    _ => 1
+                };
+        var j = i++switch
+                {
+                    _ => 1
+                };
+        var k = i--switch
+                {
+                    _ => 1
+                };
+        var l = new[] { 1 }switch
+                {
+                    _ => 1
+                };
+        var m = i switch
+                {
+                    _ => 1
+                }switch
+                {
+                    _ => 1
+                };
+        var n = r.End..switch
+                {
+                    _ => 1
+                };
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    int N(int x)
+    {
+        return x;
+    }
+
+    void M(int i, string s, int[] arr, Range r)
+    {
+        var a = N(i) switch
+                {
+                    _ => 1
+                };
+        var b = arr[0] switch
+                {
+                    _ => 1
+                };
+        var c = "x" switch
+                {
+                    _ => 1
+                };
+        var d = $"x" switch
+                {
+                    _ => 1
+                };
+        var e = """x""" switch
+                {
+                    _ => 1
+                };
+        var f = 'c' switch
+                {
+                    _ => 1
+                };
+        var g = 1.5 switch
+                {
+                    _ => 1
+                };
+        var h = s! switch
+                {
+                    _ => 1
+                };
+        var j = i++ switch
+                {
+                    _ => 1
+                };
+        var k = i-- switch
+                {
+                    _ => 1
+                };
+        var l = new[] { 1 } switch
+                {
+                    _ => 1
+                };
+        var m = i switch
+                {
+                    _ => 1
+                } switch
+                {
+                    _ => 1
+                };
+        var n = r.End.. switch
+                {
+                    _ => 1
+                };
     }
 }
 ```
@@ -751,6 +1025,14 @@ No rule page changes: the formatter is not described on rule pages, and what the
 
 The maintainer decided each output in an earlier question round, recorded on the issues: the element access, invocation, `typeof`, `::`, and initializer-brace pairs with thoenissen/Reihitsu#958 and thoenissen/Reihitsu#1440; the explicit-interface dot in Q1 of thoenissen/Reihitsu#1107; the function pointer's angle brackets in SP-Q2 of thoenissen/Reihitsu#1369; and, in the 1.9.0 question round, the modifier in front of a tuple type, the property-pattern brace, `)` or `]` in front of `switch`, the range operator with the spread element keeping its space, and one space behind every `when` keyword.
 
+### Answers of the run's question batch
+
+The maintainer answered three questions the issues left open (answer A each):
+
+- **Constructor initializers and primary-constructor base types are argument lists like any other.** FMT-SPACE-034 makes `: this (0)`, `: base (1)`, and `class D(int a) : B (a);` tight, as `new B (1)` is. An attribute's argument list is not part of this change.
+- **Every keyword that owns its parenthesis is written as `typeof` is.** FMT-SPACE-035 covers `default`, `sizeof`, `checked`, `unchecked`, `__makeref`, `__reftype`, and `__refvalue` besides `typeof`, so `default (int)` does not stay apart next to `typeof(C)`. `nameof` and `__arglist` are invocations and FMT-SPACE-034's.
+- **One space in front of every switch expression's `switch`.** FMT-SPACE-039 decides the gap whatever token ends the governing expression — `)`, `]`, `}`, a literal, the end of an interpolated string, a postfix `!`, `++`, or `--`, or the `..` of a range without a right operand — not only behind `)` and `]`. It decides before FMT-SPACE-040, so `r.End..switch` becomes `r.End.. switch` while every range keeps its tight bounds.
+
 ### The modifier rule follows the token in front of the type
 
 FMT-SPACE-038 applies whenever the declared type starts with the `(` of a tuple type, not only when the type is itself a tuple type: `public(int, int)[] A;`, `public(int, int)? O;`, and a local `static(int, int)[] K()` get the space as `public(int, int) G;` does. This follows the decided reason — the modifier is a keyword in front of a type — which gives one output whatever the tuple type is built into, as FMT-SPACE-024 already writes `this (int, int)[] t` for a parameter. A tuple type further inside the type, as in `public List<(int, int)> L;`, does not stand behind the modifier.
@@ -772,3 +1054,6 @@ The new rules stand behind every existing rule in FMT-SPACE-002's order. Where a
 - **Keep the pairs collapse-only, as the non-goal stated** — rejected by the maintainer: `arr [0]`, `{1, 2 }`, and `when(b)` read unformatted after a formatter run.
 - **One space in front of the `(` and `[` instead of none** — rejected: the line-break phase already joins these parts without a space (FMT-BREAK-039, FMT-BREAK-040), and the maintainer decided `M(a)` and `arr[0]`.
 - **Tighten the `..` of a spread element and a slice pattern too** — rejected by the maintainer: they stand in front of a whole element or pattern, not between two bounds, and keep their space.
+- **Keep the space in front of a constructor initializer's and a base type's argument list** — rejected by the maintainer: they pass arguments to a constructor as `new B(1)` does, and the line-break phase already joins `base⏎(1)` to `base(1)`.
+- **Tighten only `typeof`, leaving `default`, `sizeof`, `checked`, and `unchecked` as written** — rejected by the maintainer: each owns its parenthesis as `typeof` does.
+- **Put the space in front of `switch` only behind `)` and `]`** — rejected by the maintainer: `"x"switch`, `s!switch`, and `}switch` glue the keyword to the expression as `N(i)switch` does, and `r.End.. switch` would lose its space to the range rule.

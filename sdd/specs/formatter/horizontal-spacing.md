@@ -46,7 +46,7 @@ delegate void D()    /// stray
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), `typeof` (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -1358,7 +1358,7 @@ The formatter MUST put exactly one space between each of these keywords and the 
 - the `not` of a pattern;
 - the `in` of a `foreach` statement and of a `from` or `join` clause.
 
-A keyword whose next token is its own parenthesis, such as `typeof`, `sizeof`, `default`, `checked`, `unchecked`, `nameof`, or `__arglist`, is not one of these keywords (for `typeof`, see FMT-SPACE-035), `new` is decided by FMT-SPACE-012, and the `checked` of an operator head by FMT-SPACE-032. A modifier of a member or a local function is not decided by this rule either: in front of a type that starts with a tuple type, as in `static(int, int) F() => default;`, `public(int, int) G;`, and `public(int, int)[] A;`, FMT-SPACE-038 puts the space behind `static` and `public`, and in front of an identifier written with `@`, as in `public@T G;`, FMT-SPACE-031 does — while in `N(static(int v) => v)` and `static void E(this(int, int) t)` the lambda modifier and the parameter modifier get the space from this rule.
+A keyword whose next token is its own parenthesis, such as `typeof`, `sizeof`, `default`, `checked`, `unchecked`, `nameof`, or `__arglist`, is not one of these keywords (see FMT-SPACE-035 and, for `nameof` and `__arglist`, FMT-SPACE-034), `new` is decided by FMT-SPACE-012, and the `checked` of an operator head by FMT-SPACE-032. A modifier of a member or a local function is not decided by this rule either: in front of a type that starts with a tuple type, as in `static(int, int) F() => default;`, `public(int, int) G;`, and `public(int, int)[] A;`, FMT-SPACE-038 puts the space behind `static` and `public`, and in front of an identifier written with `@`, as in `public@T G;`, FMT-SPACE-031 does — while in `N(static(int v) => v)` and `static void E(this(int, int) t)` the lambda modifier and the parameter modifier get the space from this rule.
 
 Each of these positions is decided as follows, wherever the token behind the keyword is a `(`, a `[`, or a `*`:
 
@@ -1445,7 +1445,7 @@ static class C
 }
 ```
 
-`typeof(C)`, `default(int)`, and `nameof(a)` keep their gap.
+`typeof(C)`, `default(int)`, and `nameof(a)` stay tight: FMT-SPACE-035 and FMT-SPACE-034 decide their gaps, not this rule.
 
 Example — a lambda's return type, a function pointer's parameter, ref expressions, and a deconstruction get the space; a local's `ref` type keeps its gap, and a local function's modifier gets the space from FMT-SPACE-038:
 
@@ -2350,15 +2350,16 @@ class D
 
 ### FMT-SPACE-034 — No space in front of an argument list or an element access's brackets
 
-The formatter MUST remove the whitespace between the `(` of the argument list of an invocation or of an object creation and the token in front of it, and between the `[` of the bracketed argument list of an element access and the token in front of it. The conditions, each with both sides:
+The formatter MUST remove the whitespace between the `(` of an argument list and the token in front of it — the argument list of an invocation, of an object creation, of a constructor initializer, or of a primary-constructor base type — and between the `[` of the bracketed argument list of an element access and the token in front of it. The conditions, each with both sides:
 
-- **Whatever is invoked, created, or accessed.** The token in front of the `(` or the `[` is the last token of the invoked expression, of the created type, or of the accessed expression, whichever token that is: an identifier (`M (a)`, `arr [0]`), the `>` of a generic name (`M<int> ()`, `new List<int> ()`), the `)` or `]` of the expression in front (`F() (1)`, `j[0] [1]`), or the `this` or `base` of an element access (`this [0]`, `base [0]`). An invocation of `nameof` is an invocation like any other: `nameof (a)` becomes `nameof(a)`.
+- **Whatever is invoked, created, or accessed.** The token in front of the `(` or the `[` is the last token of the invoked expression, of the created type, or of the accessed expression, whichever token that is: an identifier (`M (a)`, `arr [0]`), the `>` of a generic name (`M<int> ()`, `new List<int> ()`), the `)` or `]` of the expression in front (`F() (1)`, `j[0] [1]`), or the `this` or `base` of an element access (`this [0]`, `base [0]`). An invocation of `nameof` is an invocation like any other: `nameof (a)` becomes `nameof(a)`, and so is `__arglist (a)`, which the compiler parses as an invocation of the `__arglist` keyword.
+- **Whatever constructor the arguments are passed to.** The argument list of a constructor initializer stands behind its `this` or `base` keyword (`: this (0)` becomes `: this(0)`, `: base (1)` becomes `: base(1)`), and that of a primary-constructor base type behind the last token of the base type's name (`class D(int a) : B (a);` becomes `class D(int a) : B(a);`). The colon in front of them is FMT-SPACE-009's.
 - **Other argument lists decided alike.** The `(` of an implicit object creation (`new ()`) gets no space from FMT-SPACE-012, and the `(` of the `with(…)` element of a collection expression none from FMT-SPACE-028; both decide before this rule and give the same output. The `[` of a conditional element access stands behind its `?`, which FMT-SPACE-006 tightens (`n? [0]` becomes `n?[0]`); the `[` of an implicit element access (`["a"] = 1` in an object initializer) has no expression in front of it.
 - **Written on one line or joined.** A line break in the gap is removed by the line-break phase, which writes no space there (FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-031); this rule removes the whitespace of a gap the author wrote on one line, so both give `M(a)` and `arr[0]`.
 
 This requirement specifies the outcome only for the argument lists and the bracketed argument list it names.
 
-Why: An argument list and an element access belong to the expression in front of them, and the line-break phase already joins them onto its line for that reason (FMT-BREAK-039, FMT-BREAK-040). `M (a)` sets the arguments apart as if a parenthesized expression followed, and `arr [0]` the index as if a collection expression followed. Without this rule, a gap the author wrote on one line kept the author's space, while the same gap written across a line break came out tight, so the output depended on where the author broke the line.
+Why: An argument list and an element access belong to the expression in front of them, and the line-break phase already joins them onto its line for that reason (FMT-BREAK-039, FMT-BREAK-040). A constructor initializer and a primary-constructor base type pass their arguments to a constructor exactly as an object creation does, and the line-break phase joins `base⏎(1)` to `base(1)` as it joins `new B⏎(1)`; the maintainer chose to write them tight like every other argument list. `M (a)` sets the arguments apart as if a parenthesized expression followed, and `arr [0]` the index as if a collection expression followed. Without this rule, a gap the author wrote on one line kept the author's space, while the same gap written across a line break came out tight, so the output depended on where the author broke the line.
 
 Example:
 
@@ -2408,13 +2409,62 @@ class C
 }
 ```
 
-### FMT-SPACE-035 — No space between `typeof` and its parenthesis
+and the argument lists of a constructor initializer and of a primary-constructor base type:
 
-The formatter MUST remove the whitespace between the `typeof` keyword of a `typeof` expression and the `(` behind it.
+```csharp
+class B
+{
+    public B(int a)
+    {
+    }
 
-This requirement specifies the outcome only for the `typeof` keyword.
+    public B() : this (0)
+    {
+    }
+}
 
-Why: `typeof(C)` names the type it takes as a call names its arguments, and the maintainer chose to write it as the invocation's argument list is written (FMT-SPACE-034): `typeof (C)` sets the type apart as if a parenthesized expression followed.
+class D(int a) : B (a);
+
+class E : B
+{
+    public E() : base (1)
+    {
+    }
+}
+```
+
+```csharp
+class B
+{
+    public B(int a)
+    {
+    }
+
+    public B()
+        : this(0)
+    {
+    }
+}
+
+class D(int a) : B(a);
+
+class E : B
+{
+    public E()
+        : base(1)
+    {
+    }
+}
+```
+
+### FMT-SPACE-035 — No space between a keyword and the parenthesis it owns
+
+The formatter MUST remove the whitespace between the keyword of an expression whose own syntax node holds the parenthesis behind the keyword and that `(`: the `typeof`, `default`, `sizeof`, `checked`, and `unchecked` keywords of their expressions, and the `__makeref`, `__reftype`, and `__refvalue` keywords. The conditions, each with both sides:
+
+- **The keyword owns the parenthesis.** The `(` belongs to the keyword's expression, so `typeof (C)`, `default (int)`, `sizeof (int)`, `checked (a + 1)`, and `__makeref (a)` become `typeof(C)`, `default(int)`, `sizeof(int)`, `checked(a + 1)`, and `__makeref(a)`. When the `(` belongs to another node behind the keyword, the gap is not this rule's: in an operator head, `checked (int, int)` keeps its space, because the `(` opens the conversion's tuple type (FMT-SPACE-032), and a `checked` or `unchecked` statement has a block, whose brace is FMT-SPACE-009's. The `default` literal has no parenthesis.
+- **Keywords that are invoked.** `nameof (a)` and `__arglist (a)` are invocations, which FMT-SPACE-034 decides with the same output.
+
+Why: Each of these keywords owns its parenthesis as a method owns its argument list: `typeof(C)` names the type it takes as a call names its arguments, and `checked(a + 1)` evaluates the expression it encloses. The maintainer chose to write them as an invocation's argument list is written (FMT-SPACE-034), all alike, so that `default (int)` does not stay apart next to `typeof(C)`; `typeof (C)` sets the type apart as if a parenthesized expression followed.
 
 Example:
 
@@ -2423,10 +2473,17 @@ using System.Collections.Generic;
 
 class C
 {
-    void M()
+    void M(int a)
     {
         var t = typeof (C);
         var u = typeof  (List<int>);
+        var d = default (int);
+        var c = checked (a + 1);
+        var k = unchecked (a + 1);
+        var s = sizeof (int);
+        var r = __makeref (a);
+        var y = __reftype (r);
+        var v = __refvalue (r, int);
     }
 }
 ```
@@ -2436,10 +2493,17 @@ using System.Collections.Generic;
 
 class C
 {
-    void M()
+    void M(int a)
     {
         var t = typeof(C);
         var u = typeof(List<int>);
+        var d = default(int);
+        var c = checked(a + 1);
+        var k = unchecked(a + 1);
+        var s = sizeof(int);
+        var r = __makeref(a);
+        var y = __reftype(r);
+        var v = __refvalue(r, int);
     }
 }
 ```
@@ -2646,13 +2710,14 @@ struct S
 }
 ```
 
-### FMT-SPACE-039 — One space in front of a switch expression's `switch` behind `)` or `]`
+### FMT-SPACE-039 — One space in front of a switch expression's `switch`
 
-The formatter MUST put exactly one space between the `switch` keyword of a switch expression and the token in front of it when that token is a `)` or a `]` that ends the governing expression, such as an invocation, a parenthesized expression, a tuple, or an element access. The keyword of a `switch` statement is FMT-SPACE-012's.
+The formatter MUST put exactly one space between the `switch` keyword of a switch expression and the token in front of it, which is the last token of the governing expression, whatever token that is. The conditions, each with both sides:
 
-This requirement specifies the outcome only for a `)` or a `]` in front of the keyword.
+- **Whatever ends the governing expression.** A token that needs no whitespace in front of `switch` gets the space as well as one that does: the `)` of an invocation, a parenthesized expression, or a tuple (`N(i)switch`), the `]` of an element access (`arr[0]switch`), the `}` of an initializer, an anonymous object, or another switch expression, a literal of any kind (`"x"switch`, `'c'switch`, `1.5switch`), the end of an interpolated string, a postfix `!`, `++`, or `--` (`s!switch`, `i++switch`), and the `..` of a range without a right operand (`r.End..switch`). An identifier or a keyword in front of `switch` needs whitespace to stay a token of its own, which this rule makes one space as FMT-SPACE-002 did (`i switch`).
+- **A switch expression, not a statement.** The keyword of a `switch` statement is FMT-SPACE-012's.
 
-Why: `N(i)switch` glues the keyword to the expression it switches on, which an identifier in front of it would not allow (`i switch` needs the space to stay two tokens). The maintainer chose `N(i) switch`.
+Why: The space separates the keyword from the expression it switches on, whatever that expression ends with; `N(i)switch` glues the keyword to it, which an identifier in front of it would not allow. `when` (FMT-SPACE-020, FMT-SPACE-041) and `case` (FMT-SPACE-033) already get one space whatever stands next to them. The maintainer chose one space in front of every switch expression's `switch`, also behind a range's `..`, where it decides before FMT-SPACE-040.
 
 Example:
 
@@ -2698,9 +2763,111 @@ class C
 }
 ```
 
+and behind every other token that can end the governing expression:
+
+```csharp
+using System;
+
+class C
+{
+    int N(int x)
+    {
+        return x;
+    }
+
+    void M(int i, string s, int[] arr, Range r)
+    {
+        var a = N(i)switch { _ => 1 };
+        var b = arr[0]switch { _ => 1 };
+        var c = "x"switch { _ => 1 };
+        var d = $"x"switch { _ => 1 };
+        var e = """x"""switch { _ => 1 };
+        var f = 'c'switch { _ => 1 };
+        var g = 1.5switch { _ => 1 };
+        var h = s!switch { _ => 1 };
+        var j = i++switch { _ => 1 };
+        var k = i--switch { _ => 1 };
+        var l = new[] { 1 }switch { _ => 1 };
+        var m = i switch { _ => 1 }switch { _ => 1 };
+        var n = r.End..switch { _ => 1 };
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    int N(int x)
+    {
+        return x;
+    }
+
+    void M(int i, string s, int[] arr, Range r)
+    {
+        var a = N(i) switch
+                {
+                    _ => 1
+                };
+        var b = arr[0] switch
+                {
+                    _ => 1
+                };
+        var c = "x" switch
+                {
+                    _ => 1
+                };
+        var d = $"x" switch
+                {
+                    _ => 1
+                };
+        var e = """x""" switch
+                {
+                    _ => 1
+                };
+        var f = 'c' switch
+                {
+                    _ => 1
+                };
+        var g = 1.5 switch
+                {
+                    _ => 1
+                };
+        var h = s! switch
+                {
+                    _ => 1
+                };
+        var j = i++ switch
+                {
+                    _ => 1
+                };
+        var k = i-- switch
+                {
+                    _ => 1
+                };
+        var l = new[] { 1 } switch
+                {
+                    _ => 1
+                };
+        var m = i switch
+                {
+                    _ => 1
+                } switch
+                {
+                    _ => 1
+                };
+        var n = r.End.. switch
+                {
+                    _ => 1
+                };
+    }
+}
+```
+
 ### FMT-SPACE-040 — No space on either side of a range operator
 
-The formatter MUST remove the whitespace on both sides of the `..` of a range expression, whichever of its operands are written: `s[ .. 1]` becomes `s[..1]`, `text[from .. to]` becomes `text[from..to]`, `s[^1 ..]` becomes `s[^1..]`, and `s[.. ^1]` becomes `s[..^1]`. The `..` of a spread element in a collection expression (`[.. items]`) and of a slice pattern (`[1, .. var rest]`) is no range operator, and this rule does not decide the gap behind it: it keeps the author's spacing, collapsed (FMT-SPACE-002).
+The formatter MUST remove the whitespace on both sides of the `..` of a range expression, whichever of its operands are written: `s[ .. 1]` becomes `s[..1]`, `text[from .. to]` becomes `text[from..to]`, `s[^1 ..]` becomes `s[^1..]`, and `s[.. ^1]` becomes `s[..^1]`. The `..` of a spread element in a collection expression (`[.. items]`) and of a slice pattern (`[1, .. var rest]`) is no range operator, and this rule does not decide the gap behind it: it keeps the author's spacing, collapsed (FMT-SPACE-002). Behind a range without a right operand, the gap between the `..` and the `switch` of a switch expression that switches on the range is FMT-SPACE-039's, which decides before this rule and puts one space there (`r.End.. switch`).
 
 Why: The range operator joins its two bounds into one value, as `from..to`, and the maintainer chose to write it tight. The `..` of a spread element and of a slice pattern stands in front of a whole element or pattern, not between two bounds, and the maintainer chose to keep its space: `[.. items]`.
 
