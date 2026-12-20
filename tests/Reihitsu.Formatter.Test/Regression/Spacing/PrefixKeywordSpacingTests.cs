@@ -1051,11 +1051,12 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side of the rule: a modifier of a member keeps the gap in front of a tuple type as written
+    /// Verifies that a modifier of a member is not this rule's: in front of a tuple type it gets the space from FMT-SPACE-038,
+    /// whether the author wrote it or not
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-024")]
-    public void MemberModifiersInFrontOfATupleTypeKeepTheirGap()
+    [Requirement("FMT-SPACE-038")]
+    public void MemberModifiersInFrontOfATupleTypeGetOneSpace()
     {
         // Arrange
         const string input = """
@@ -1074,9 +1075,25 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    public (int, int) G;
+
+                                    static (int, int) F()
+                                    {
+                                        return default;
+                                    }
+
+                                    static (int, int) H()
+                                    {
+                                        return default;
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -1134,12 +1151,12 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the modifier of a local function is a modifier of a declaration and keeps the gap in front of a tuple type
-    /// as written
+    /// Verifies that the modifier of a local function is a modifier of a declaration and gets the space in front of a tuple type
+    /// from FMT-SPACE-038, whether the author wrote it or not
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-024")]
-    public void LocalFunctionModifierInFrontOfATupleTypeKeepsItsGap()
+    [Requirement("FMT-SPACE-038")]
+    public void LocalFunctionModifierInFrontOfATupleTypeGetsOneSpace()
     {
         // Arrange
         const string input = """
@@ -1159,18 +1176,35 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        static (int, int) K()
+                                        {
+                                            return default;
+                                        }
+
+                                        static (int, int) L()
+                                        {
+                                            return default;
+                                        }
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that the <c>readonly</c> of a member is a modifier of a declaration and keeps the gap in front of a tuple type as
-    /// written
+    /// Verifies that the <c>readonly</c> of a member is a modifier of a declaration and gets the space in front of a tuple type
+    /// from FMT-SPACE-038, whether the author wrote it or not
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-024")]
-    public void MemberReadonlyInFrontOfATupleTypeKeepsItsGap()
+    [Requirement("FMT-SPACE-038")]
+    public void MemberReadonlyInFrontOfATupleTypeGetsOneSpace()
     {
         // Arrange
         const string input = """
@@ -1187,18 +1221,34 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                struct S
+                                {
+                                    public readonly (int, int) M()
+                                    {
+                                        return default;
+                                    }
+
+                                    public readonly (int, int) N()
+                                    {
+                                        return default;
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
     /// Verifies that the <c>this</c> and <c>base</c> of a constructor initializer and the <c>this</c> of an indexer declaration are
-    /// not modifiers: the rule does not decide their gap, and it is kept as written
+    /// not modifiers: the rule does not decide their gap, so a constructor initializer's argument list gets FMT-SPACE-034's tight
+    /// gap, and the indexer declaration's gap is kept as written
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
-    public void ConstructorInitializersAndIndexerDeclarationsKeepTheirGap()
+    [Requirement("FMT-SPACE-034")]
+    public void ConstructorInitializersAreTightAndIndexerDeclarationsKeepTheirGap()
     {
         // Arrange
         const string input = """
@@ -1236,9 +1286,44 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                  int this [int i, int j] => i;
                              }
                              """;
+        const string expected = """
+                                class B
+                                {
+                                    public B(int a)
+                                    {
+                                    }
+
+                                    int this[int i] => i;
+                                }
+
+                                class E : B
+                                {
+                                    public E(int a)
+                                        : base(a)
+                                    {
+                                    }
+
+                                    public E()
+                                        : base(1)
+                                    {
+                                    }
+
+                                    public E(int a, int b)
+                                        : this(a)
+                                    {
+                                    }
+
+                                    public E(string s)
+                                        : this(1)
+                                    {
+                                    }
+
+                                    int this [int i, int j] => i;
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

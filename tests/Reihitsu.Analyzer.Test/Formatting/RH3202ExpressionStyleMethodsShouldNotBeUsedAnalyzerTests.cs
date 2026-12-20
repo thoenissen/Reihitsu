@@ -608,6 +608,58 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the change example of the token-pair spacing: the fix formats the method it converts, so the property pattern's
+    /// brace, the element access, the argument list, the range, the <c>switch</c>, and the initializer's brace in its expression
+    /// get the formatter's spacing, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-SPACE-034")]
+    [Requirement("FMT-SPACE-037")]
+    [Requirement("FMT-SPACE-039")]
+    [Requirement("FMT-SPACE-040")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpacingOfTokenPairsInTheConvertedMethod(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int[] a, object o, string s, int i) {|#0:=> o is string{Length:1} ? a [i] : F (s[1 .. 2].Length)switch { 1 => new int[] {1}[0], _ => 0 }|};
+
+                                    static int F(int x)
+                                    {
+                                        return x;
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      int M(int[] a, object o, string s, int i)
+                                      {
+                                          return o is string { Length: 1 }
+                                                     ? a[i]
+                                                     : F(s[1..2].Length) switch
+                                                       {
+                                                           1 => new int[] { 1 }[0],
+                                                           _ => 0
+                                                       };
+                                      }
+
+                                      static int F(int x)
+                                      {
+                                          return x;
+                                      }
+                                  }
+                                  """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(resultData, endOfLine), Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifying that the fix keeps the documentation comment of the method it converts as written, and changes only the
     /// indentation of a raw string literal in the body it replaces, keeping the literal's value
     /// </summary>

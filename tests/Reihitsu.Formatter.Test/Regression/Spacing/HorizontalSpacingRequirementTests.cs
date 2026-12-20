@@ -1318,8 +1318,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of the requirement: every <c>when</c> gets one space in front of it, and the space behind it stays as
-    /// written
+    /// Verifies the example of the requirement: every <c>when</c> gets one space in front of it, and the space behind it is
+    /// FMT-SPACE-041's one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-020")]
@@ -1368,7 +1368,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                             case (1, 2) when b:
                                                 break;
 
-                                            case int i when(i > 0):
+                                            case int i when (i > 0):
                                                 break;
                                         }
 
@@ -1464,7 +1464,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the example of the requirement: a one-line accessor list gets one space behind its <c>{</c> and between its
-    /// accessors, while an initializer's braces keep their spacing
+    /// accessors, while an initializer's braces get their spaces from other rules
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-022")]
@@ -1492,7 +1492,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
                                     int Q { [Obsolete] get; private set; }
 
-                                    int[] R = new[] {1, 2 };
+                                    int[] R = new[] { 1, 2 };
                                 }
                                 """;
 
@@ -1614,8 +1614,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the second example of the requirement: a lambda's return type behind its modifiers, a function pointer's
-    /// parameter, ref expressions, and a deconstruction get one space; a local's <c>ref</c> type and a local function's modifier
-    /// keep their gap
+    /// parameter, ref expressions, and a deconstruction get one space; a local's <c>ref</c> type keeps its gap, and a local
+    /// function's modifier gets the space from FMT-SPACE-038
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
@@ -1669,7 +1669,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                     {
                                         ref(int, int) r = ref s_t;
 
-                                        static(int, int) K()
+                                        static (int, int) K()
                                         {
                                             return default;
                                         }
