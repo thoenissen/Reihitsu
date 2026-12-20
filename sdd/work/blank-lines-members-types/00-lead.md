@@ -82,5 +82,6 @@ class D;
 
 - Done: claim, intake check, spec author (01, spec written; change doc Draft; output questions Q1–Q6 for the batch before the test implementer).
 - Done: skeptic (02): #2065 proceeds; #2177 needs output questions. Batch = Q1, Q2, Q3, Q5, Q6 (01-spec-author.md) + S1–S6 (02-skeptic.md; S5 replaces Q4). Skeptic's internal spec recommendations go to the spec author with the answers.
-- PAUSED by the maintainer (2026-12-13): after the skeptic's handover, push and start no further role until the maintainer says to resume.
-- Next on resume: ask Q1–Q6 plus the skeptic's output questions as one batch, before the test implementer.
+- Paused by the maintainer 2026-12-13; resumed 2026-12-20.
+- Asked 2026-12-20: batch 1 = Q1, Q2, Q3, Q5, Q6 (01) and S1–S6 (02), labels as drafted; S5 replaces Q4. Waiting for the answers.
+- Next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
