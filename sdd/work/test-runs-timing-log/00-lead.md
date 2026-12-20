@@ -53,4 +53,5 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 - Implementer 12 (f567869): decision 7 carried out.
 - Spec checker 13 (bf94cb44): finding 1 → repair round 2 (decision 9).
 - Implementer 14 (11f34c4): repair 2 done; cleaner skipped (Markdown only).
-- Next: spec checker (15); auditor (16) on the change since 1122a77 (last audited head); validator.
+- Spec checker 15: consistent.
+- Next: auditor (16) on the change since 1122a77; validator.
