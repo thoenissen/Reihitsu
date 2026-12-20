@@ -44,12 +44,14 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 | 8 | Spec author 04 | Two comments in the label-colon gap (`default:  /* c */  /* d */;`) | `default: /* c */ /* d */ ;` — answered pattern of the confirmed comment rule | The rule "one space on each side of a comment" applied to each comment gives exactly one output | Follows the maintainer's confirmed rule; listed in the PR as input/output | — |
 | 9 | Implementer 06 | Disputed code-fix tests: RH5417 (`L:M(x);` in a laid-out body) and RH3202 (`ref(int, int) M()` signature) expect the new spacing, but SHARED-FIX-013 (a part keeps its own code) and SHARED-BODY-003 (signature stays as written, the fix does not format the member) forbid it | Unchanged requirements decide: these fixes keep the gaps as written. Decision 5 is corrected for RH5417/RH5403/RH3202: no code-fix output changes. Spec author removes the code-fix claims and examples from both change docs; test implementer removes or rewrites the two disputed tests (LF and CRLF) | Unchanged shared requirements give exactly one output, which is `main`'s | Unchanged requirements decide the fix output; it equals `main`'s, so no visible output changes | — |
 | 10 | Spec author 07 | Decision 9 said no code-fix output changes; code a fix builds itself (RH3202's new block body, SHARED-FIX-007) gets the new spacing (`L: M();`, `ref (int, int) r` inside a lambda of the converted body) | Correct decision 9: kept-as-written code keeps its gaps; code a fix lays out follows the formatter. Change docs state both sides; tests: the two disputed tests expect the kept gaps | Unchanged SHARED-FIX-007/013 and SHARED-BODY-003 plus the answered formatter rules give one output each | Decided by unchanged requirements and answered rules; listed in the PR | e474824 |
+| 11 | Auditor 11 | Finding #1: `LabelColonSpacingRule` is registered in `SpacingPolicy` but never decides (the rewriter checks the shared predicate first and writes the space itself) — delete the rule, or make it the only decision | Keep the rule as the only decision of the space count: the rewriter takes the count from `SpacingPolicy`; add a `SpacingPolicyTests` case. Finding #2 (stale summaries in `HorizontalSpacingRewriter.cs`) goes to the implementer with it | The spacing policy is the one owner of same-line gaps; a rewriter-side decision is a second statement of the rule (`findings.md`) | Output unchanged; internal structure | — |
 
 ## Follow-up candidates
 
 - #1559, `01-spec-author.md`: empty statement behind another token on its line (`while (b) ;` → `while (b);`, `M(); ;` → `M();;`) — no damage, no corpus hit → `register` (rare shape, passes no filter condition).
 - #1559, `03-skeptic.md`: space in front of a label's colon kept as written (`K :M(x);`, `case 3 :`) — no damage, no corpus hit → `register`.
 - #1559, `03-skeptic.md`: `/** */` comment behind a goto label's colon moved to its own line with a blank line (`J:/** e */;`) — relocates a comment within its gap, no corpus hit; not damage to content → `register`.
+- `11-auditor.md` (pre-existing): `/** */` comment at a line start in front of `;` keeps a double space (`{⏎/** d */  ;⏎}`), RH6003 reports it without a fix — no damage, no corpus hit → `register`.
 - #1559, `03-skeptic.md`: no analyzer reports a missing space behind a label's colon (new-rule candidate) — no corpus hit → `register`.
 
 ## State
@@ -68,4 +70,5 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Cleaner 09: clean (c78a714).
 - Spec checker 10: consistent, no findings (8676a11).
 - Merged origin/main (82ad10a, tooling only); Release build green; no open output questions.
-- Next step: full audit
+- Audit 1 (11-auditor, head dd58b0f, base 82ad10a): findings #1, #2 (low). Repair round 1 of 3.
+- Next step: repair round 1 — test implementer (SpacingPolicyTests case), implementer (#1, #2), cleaner, spec checker, auditor (repair only), validator
