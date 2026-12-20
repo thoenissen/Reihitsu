@@ -56,7 +56,7 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 
 ## State
 
-- Audited SHA: —
+- Audited SHA: 31266fca67d02e0f0301b56f4acf5565a9b2ef52 (repair-round-1 audit: pass, text cleanup — finding #3 comment)
 - Last step finished: spec author (#1550 change doc written; #1559 shape question)
 - Last step finished: spec author 02 (#1559 full draft: FMT-SPACE-042, RH6003-005, change doc `label-colon-spacing.md`)
 - Open for the batch before the test implementer: comment in the label-colon gap (`G:/* c */M(x);`, `default:/* c */;`) — not covered by an answer's reason (space before or after the comment), ask.
@@ -72,4 +72,5 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Merged origin/main (82ad10a, tooling only); Release build green; no open output questions.
 - Audit 1 (11-auditor, head dd58b0f, base 82ad10a): findings #1, #2 (low). Repair round 1 of 3.
 - Repair 1: test implementer 12 (87902ad), implementer 13 (8aff8ad).
-- Next step: cleaner, spec checker, auditor (repair only), validator
+- Repair 1: cleaner 14, spec checker 15 consistent, auditor 16 pass with text cleanup (#3, comment in `HorizontalSpacingRewriter.VisitToken`).
+- Next step: cleaner (comment #3), verify-text-only against 31266fc, validator
