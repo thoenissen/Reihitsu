@@ -2450,7 +2450,7 @@ class C
     int[] F = [
                   1
 
-              // end of list
+                  // end of list
               ];
 
     void M(int a)
