@@ -83,6 +83,7 @@ class D;
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 4 | Implementer 08 | New type `BlankLineMemberSpacingRewriter`, `CollapseLeadingBlankLines` widened to internal | Accept | The issues' own fix (not a structural change under escalation 9); widening reuses an owner instead of copying it | Internal structure | c36345a5 |
 | 3 | Spec author 06 | Using tail `using …; #if X / using …; / #endif / #nullable enable / namespace N;` | Blank line behind `#endif`, none between `#nullable enable` and `namespace N;` — answered pattern of P3 B + C2 + P2 A | P3's reason ("the `#if` group follows C2; only the non-conditional directive directly above the code stays as written") gives exactly one output; C2 decided the blank behind the using block's `#endif` | Covered by an answered pattern; listed in the PR's Review notes | 9e59d63e |
 | 2 | Skeptic | File the extern-alias / file-attribute-list blank lines as a follow-up? | Drop | The question as asked in the 1.9.0 round stated its list of places is complete, so the maintainer's answer already decides these gaps stay as written (02-skeptic.md) | Decided by the maintainer's answer; nothing changes | — |
 | 1 | Intake | Do the recorded decision comments (agent footer) count as maintainer answers? | Yes | The coordinator's `state.md` Decisions line of 2026-12-11 records the same answer as the maintainer's, from the 1.9.0 question round; the comments only copy it onto the issues | Internal: which record holds the answer | — |
@@ -107,6 +108,7 @@ class D;
 - Done: spec author 05 (ffabbb95): O1 C, O2 A applied, change doc Accepted. 05 widened O1-C three ways (other non-conditional directives; all four gaps incl. using tail; whole gap incl. an #if before the pragma). Not decided by the answer → asked 2026-12-20 as P1–P3.
 - Done: spec author 06 (9e59d63e): P1–P3 applied, change doc Accepted, no open questions.
 - Done: test implementer 07 (64075cb7, 84e17f37): tests written, ~230 formatter + 39 analyzer + 2 CLI expectations updated (blank lines only).
-- Next: implementer (08). Note: self-hosting reformat of src/ and tests/ needed after the change.
+- Done: implementer 08 (c36345a5, 8b05228b, self-hosting reformat 5183cc50 — 9 files, blank lines only; S5 pragma+comment case and `}` switch sections).
+- Next: cleaner (09), then spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
