@@ -33,4 +33,5 @@ None yet.
 - Skeptic: proceed narrower (01-skeptic.md, 5359257).
 - Test implementer: tests written (02-test-implementer.md, 70cf594).
 - Implementer: tests pass (03-implementer.md, 73df583).
-- Next step: cleaner.
+- Cleaner: clean (04-cleaner.md, 69278a2).
+- Next step: spec checker.
