@@ -11,6 +11,8 @@
 ## Maintainer answers
 
 - Q1 (rule pages drop withheld-fix sentences): A — the new texts are fine. But the appended sentence "The code fix does this for you." is unnecessary (the fix has nothing else to do); keep the pages clean, i.e. delete only, append nothing. Also: a general note in `general-notes.md` that only safe fixes are applied is enough. Both points asked back for confirmation with concrete text (new rule, `asking-the-maintainer.md`).
+- Confirmation 1: OK — remove the sentences and append nothing on the 30 pages where "The code fix does this for you." was appended; pages that described the fix before keep their original sentence (RH5417 keeps "The code fix applies this change automatically.").
+- Confirmation 2: A — `documentation/rules/general-notes.md`, *A diagnostic without a code fix*, becomes exactly: "Some violations can only be corrected by hand. A code fix is offered only where it can change the code safely; where the change could alter what the code does, or the corrected name would collide with a name that already exists, the diagnostic is reported without a code fix. This is intended behavior, not an error in the rule."
 
 ## Decisions taken
 
@@ -27,4 +29,4 @@
 ## State
 
 - Last step: spec author done (11b85ca, lane check confirmed docs).
-- Next: confirmation asked (no appended sentence; general-notes sentence wording). Then route to spec author (fresh or continued), spec checker, validator.
+- Next: spec author follow-up carrying out the answers; then spec checker, validator.
