@@ -86,9 +86,10 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Decides the blank lines between two declarations of one field group (FMT-BLANK-022). A gap that holds a directive or
-    /// disabled text is left as written. Where a comment stands in front of the second declaration, one blank line goes above
-    /// the first comment of the gap; where one stands only in front of the first declaration, the author's blank lines are
-    /// kept; otherwise the blank lines between the two are removed
+    /// disabled text is left as written. Where a comment in front of the second declaration starts its line, one blank line
+    /// goes above the first comment of the gap; a documentation comment that continues the first declaration's line starts
+    /// none and gets no blank line (FMT-BLANK-012). Where a comment stands only in front of the first declaration, the
+    /// author's blank lines are kept; otherwise the blank lines between the two are removed
     /// </summary>
     /// <param name="previous">The first declaration</param>
     /// <param name="firstToken">The first token of the second declaration</param>
@@ -103,7 +104,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
             return firstToken;
         }
 
-        if (leadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia))
+        if (BlankLineEditor.HasCommentStartingItsLine(leadingTrivia, previousTokenEndsLine))
         {
             return _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previousTokenEndsLine);
         }
