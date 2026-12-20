@@ -36,6 +36,7 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 | 5 | skeptic | Architecture finding (FC-015): what counts as a local declaration is decided in three places (`BlankLineSpacingPolicy` by statement kind, RH5029 registration + `IsRelevant`, RH5021 `IsRelevant`) | Change the structure in this run: one predicate in `Reihitsu.Core` (`BlankLineSpacingPolicy`), deciding from the statement rather than its kind, used by both analyzers and both formatter phases that read the policy | A narrow fix would change three copies of one rule (findings.md: the narrow fix would itself keep the second statement); stays within components the run changes; small, no new type | Structure only; outputs are those SHARED-BLANK-009 states | (implementer) |
 | 6 | skeptic | Labeled deconstruction `L: var (b, c) = t;` | Not a local declaration; output unchanged from `main`; test on each side | SHARED-BLANK-009 counts an expression statement; a label hides every other statement kind the same way | Output stays as on `main` | (spec amendment) |
 | 7 | skeptic | Two consequences through FMT-BREAK-006 (empty statement in front of a deconstruction; multi-line comment starting on the previous line) | Amend the change doc's visible output changes; ask with the batch before the test implementer | They are visible output changes of the change | Asked | (spec amendment) |
+| 8 | spec author | Skeptic's note on a repeated gloss of SHARED-BLANK-009 in RH5021-002 and FMT-BLANK-002 | Leave for the spec checker's check against `sdd/README.md` | Spec wording only | Nothing visible | — |
 
 ## Follow-up candidates
 
@@ -46,4 +47,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Last step: spec author `01-spec-author.md` handed over a shape question (mixed deconstruction `(var h, f) = t;`); asked as the first batch, with a neighbour on a discard-only left side.
 - Spec author `02-spec-author.md`: spec written (7174316), change doc Draft. Lane check confirmed behavior-change.
 - Skeptic `03-skeptic.md`: proceed (8d97967); amendment + architecture finding decided (rows 5-7).
-- Next: fresh spec author for the amendment; then accept the change doc and ask the batch before the test implementer.
+- Spec author `04-spec-author.md`: amendment written (1e4dc9d).
+- Batch 2 asked (before the test implementer): Q1 FMT-BREAK-006 consequences, Q2 labeled deconstruction (row 6), Q3 rule-page sentence. Waiting.
