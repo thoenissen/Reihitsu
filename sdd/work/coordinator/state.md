@@ -9,6 +9,8 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-20 · 1.9.0 question round 2: 1A embedded statement of while/for/foreach/using/lock/fixed/do on its own line one level deeper, nested using/lock/fixed indented (not stacked); 2A `L: if (a)` with braces under `if`, RH5204 does not report; 3A #2172 closed (completed, FMT-BREAK-068 in 1.8.0), #2236 closed (not planned, no longer occurs). Comments on #2250 #2232 #2172 #2236. All outputs of 1.9.0 are now decided.
+- 2026-12-20 · the four claim runs (#2307–#2310, stalled since 12-13) are finished first.
 - 2026-12-13 · one version at a time: 1.9.0 runs started only after the v1.8.0 tag (now tagged).
 - 2026-12-11 · 1.9.0 question round 1: 1A with no blank line between two fields (an authored one between undocumented fields removed); 2A `reihitsu.json` `formatting.maximumLineLength` 150 + CLI `--max-line-length`; 3A outermost first; 4A keep authored wraps that fit; 5A enum one per line (shipped in 1.8.0); 6A spacing rows a–g; 7A join rows a–i; 8B keep braces, indented under the label (already so on main).
 
@@ -16,7 +18,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 Open issues: 35 on milestone 17 (2026-12-20, v1.8.0 tagged). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
-Runs in progress (claim PRs, started before the tag, may merge now): #2307 (`#1440 #2179 #2153`), #2308 (#2227), #2309 (`#2177 #2065`), #2310 (#2231).
+Runs in progress (claim PRs, stalled since 2026-12-13 08:4x after the hold; finished first, in their own sessions — a new `/squad` on the same issues stops at the existing claim): #2307 (`#1440 #2179 #2153`), #2308 (#2227), #2309 (`#2177 #2065`), #2310 (#2231).
 
 Start-now set (given 2026-12-20; file sets in inventory/start-1.9.0.md, origin/main 5007f25f): #2300 · #2288 · #2287 — every formatter run shares a spec file with the claim PR #2309.
 
@@ -26,11 +28,12 @@ After-merge list:
 - #2309 → #2098 · #950 · `#1659 #1538` (tests lane) · #1095
 - `#2103 #2104 #2108` → `#2097 #2105 #2106`
 - #2308, #2309, the three join runs (`#2103 #2104 #2108`, `#2097 #2105 #2106`, #2098) and preferably `#2250 #2232` → #2228 → #2229 → #2230 → close umbrella #2176
-- after round 2: `#2250 #2232`, after #2307 #2308 #2309 and `#1559 #1550`; never beside #2228 (`indentation.md`)
+- `#2250 #2232` (round 2 decided), after #2307 #2308 #2309 and `#1559 #1550`; never beside #2228 (`indentation.md`)
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-20: latest 11.0.101 ships 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-20 (c): round 2 answered 1A 2A 3A, applied; maintainer finishes the four claim runs first.
 Status 2026-12-20 (b): start answered. Round 2 asked (inventory/start-1.9.0.md, section Round 2, verbatim): 1 unbraced embedded statement of while/for/foreach/using/lock/fixed/do on its owner's line (#2250 #2232): A own line one level deeper, nested using indented / B as A but nested using/lock/fixed stacked / C keep line, one space; 2 `if` behind a statement label (#2232): A `L: if`, braces under `if`, RH5204 does not report / B braces at the statement's column, RH5403 fix changed to match; 3 closes: #2172 (done by FMT-BREAK-068 in 1.8.0), #2236 (no longer occurs since 1.8.0): A close both / B keep. Recommended 1A 2A 3A.
 Status 2026-12-20 (a): start 1.9.0 — origin/main merged; header and pilot way of working written; planning agent checks per issue whether its output is decided, drafts round 2 for the undecided ones, and re-derives the run graph against origin/main.
 Status 2026-12-19 (f): bump PR #2339 open; #2340 on 1.9.0 (runs once a stable SDK ships Roslyn 5.13).
@@ -38,4 +41,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the round-2 answers (Status 2026-12-20 (b)): post them as comments on #2250 #2232, close #2172 #2236 if 3A, then `#2250 #2232` joins the plan. On merges `/coordinator batch`.
+On merges `/coordinator batch` (the claim PRs #2307–#2310 first; then the after-merge list). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
