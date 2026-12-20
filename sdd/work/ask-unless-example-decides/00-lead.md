@@ -17,6 +17,7 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Implementer | Does "an unchanged requirement's example" mean an example only, or also a requirement statement that gives exactly one output? | Take the implementer's reading: an example, or a statement that gives exactly that one output for the case | Keeps the rule that a bug fix restoring an unchanged requirement puts nothing in question; the stricter reading would turn such bug fixes into output questions, which the issue does not ask for | Process text only; no surface of `squad/maintainer.md`, *What reaches the maintainer*, changes | 78ac648 |
 
 ## Follow-up candidates
 
@@ -26,5 +27,5 @@ None.
 
 - Audited SHA: —
 - Open worklist: —
-- Last step: claim, intake check, lane claimed.
-- Next: implementer.
+- Last step: implementer done (78ac648, handover 1ef1d7d); lane check confirmed tooling; cleaner skipped (no C# or build file changed).
+- Next: spec checker.
