@@ -928,7 +928,7 @@ Sections that end in `return` or `throw` without braces get no blank line, as be
 
 ### Code fixes that format a whole node
 
-A code fix whose result is the formatter's layout of a whole node writes the new blank lines inside that node. These fixes lay out the whole node they write, so a switch statement in a lambda inside it gets the blank line of FMT-BLANK-025: the RH5205 fix on a lambda, the RH3208 fix on a local function, the RH3202 and RH3203 fixes that turn an expression body into a block, and the RH3004 fix where the lambda it writes has an expression body. The RH3004 fix keeps the statements of an anonymous method's block as written, so its result for a block body does not change. No fix writes a blank line in front of or behind the node it formats (FMT-PIPE-010). The fixes that format around parts keep the blank lines between two parts as written (FMT-PIPE-035), and the line break SHARED-FIX-007 (*Shared line*) writes between two members that shared a line comes without a blank line (SHARED-FIX-007, *Blank lines*), so the RH5404 fix still inserts no blank line between two members. The RH5110 fix lays out only the constraint clauses and keeps the body as written (RH5110-003), so its result does not change.
+A code fix whose result is the formatter's layout of a whole node writes the new blank lines inside that node. These fixes lay out the whole node they write, so a switch statement in a lambda inside it gets the blank line of FMT-BLANK-025: the RH5205 fix on a lambda, the RH3208 fix on a local function, the RH3202 and RH3203 fixes that turn an expression body into a block, and the RH3004 fix where the lambda it writes has an expression body. The RH3004 fix keeps the statements of an anonymous method's block as written, so its result for a block body does not change. No fix writes a blank line in front of or behind the node it formats (FMT-PIPE-010). The fixes that format around parts keep the blank lines between two parts as written (FMT-PIPE-035), and the line break SHARED-FIX-007 (*Shared line*) writes between two members that shared a line comes without a blank line (SHARED-FIX-007, *Blank lines*), so the RH5404 fix still inserts no blank line between two members that both keep their code. A member that FMT-PIPE-035 does not let keep its code is laid out as formatting the document lays it out (RH5404-003), so the gaps around it are no gaps between two parts and get the formatter's blank lines: a member behind a nested type whose semicolon the RH5404 fix removes (FMT-STRUCT-031) gets the blank line of FMT-BLANK-021. The RH5110 fix lays out only the constraint clauses and keeps the body as written (RH5110-003), so its result does not change.
 
 RH5205 · Statement lambda opening braces should be aligned:
 
@@ -1024,6 +1024,45 @@ class C
 }
 ```
 
+RH5404 · Element must not be on a single line, on a nested type that does not keep its code, followed by another member:
+
+```csharp
+class H { class I
+    {
+        int _x;
+    }
+    ;
+    int  _y;
+}
+```
+
+Before:
+
+```csharp
+class H
+{
+    class I
+    {
+        int _x;
+    }
+    int  _y;
+}
+```
+
+After:
+
+```csharp
+class H
+{
+    class I
+    {
+        int _x;
+    }
+
+    int  _y;
+}
+```
+
 ## Decisions
 
 ### The layout
@@ -1048,7 +1087,7 @@ The maintainer answered the cases the 1.9.0 decision does not name on 2026-12-20
 - **`#line`, `#warning`, and `#error` directly in front of a member** are left as written, as `#pragma` and `#nullable` are (FMT-BLANK-026). Answered in the run's third batch.
 - **A `#nullable` directive between the using block and the head of a file-scoped namespace** is left as written as well; only the blank line behind the namespace head is added (FMT-BLANK-026, FMT-BLANK-024). Answered in the run's third batch.
 - **A conditional group above a `#pragma` that stands directly in front of a member** keeps its placement: a blank line in front of the `#if` and one behind the `#endif`, in front of the `#pragma`; only the `#pragma` directly above the member stays as written, with no blank line inserted between it and the member (FMT-BLANK-026). The decided output is the example under *Directives in front of a member, behind the using block, and in front of a switch section* that starts with this case. Answered in the run's third batch.
-- **Code fixes that lay out a whole node** write the blank line in front of a switch section behind a section that ends with a closing brace, as the formatter does.
+- **Code fixes that lay out a whole node** write the blank line in front of a switch section behind a section that ends with a closing brace, as the formatter does. The RH5404 fix follows the same answer for a member it lays out as formatting the document does, because that member cannot keep its code: the member behind it gets the blank line formatting the document gives.
 
 ### One requirement per gap
 
