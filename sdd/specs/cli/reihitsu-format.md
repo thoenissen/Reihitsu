@@ -5,7 +5,7 @@
 | ID prefix | CLI |
 | Status | Active |
 | Code owners | `Program`, `ParseResult`, `FormatCommandHandler`, `BufferedConsoleOutput`, `ExitCodes`, `GeneratedFileUtilities`, `FileProcessResult`, `DefaultFileSystem`, `DefaultConsoleInput`, `DefaultSourceFormatter`, `DiffGenerator`, `DefaultDiffGenerator`, `PathComparison` |
-| Uses | FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-033, FMT-PIPE-037, FMT-UNSUP-001, FMT-UNSUP-002, RH0001-001, RH0001-009, RH0001-011, SHARED-LIMIT-003 |
+| Uses | FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-033, FMT-PIPE-040, FMT-UNSUP-001, FMT-UNSUP-002, RH0001-003, RH0001-004, RH0001-008, RH0001-010, RH0001-011, SHARED-FIX-014, SHARED-LIMIT-001, SHARED-LIMIT-003 |
 
 This spec covers the `reihitsu-format` .NET tool: its arguments, which files it selects and skips, how it reads and writes them, the maximum line length it passes to the formatter for each file, the `--check` and `--dry-run` modes, its console output, and its exit codes. What the formatter does to a file's content is specified under `formatter/`.
 
@@ -14,7 +14,7 @@ This spec covers the `reihitsu-format` .NET tool: its arguments, which files it 
 - The formatting itself — FMT-PIPE and the phase specs.
 - The pipeline trace (`scripts/trace.sh`), which reuses internal CLI types but is a repository tool, not part of `reihitsu-format`.
 - Reading `LangVersion` or `.editorconfig` from the project. The tool takes the language version only from its argument.
-- Reading any setting of `reihitsu.json` other than the maximum line length (CLI-026), and reporting the problems RH0001 reports in the file's other sections and settings.
+- Reading any setting of `reihitsu.json` other than the maximum line length (CLI-026), and reporting the problems RH0001 reports in the file's other sections; CLI-027 names the problems that concern the maximum line length.
 - The order in which a directory's files are selected (CLI-006). Processing files in parallel (CLI-022) keeps that order and does not sort it.
 - How fast a run is, how many processor cores it uses, and how much memory it takes. CLI-022 and CLI-023 state what parallel processing must keep, not how much faster it is.
 - Formatting one file in parallel. Parallel processing is between files; each file is formatted as a whole by one worker.
@@ -430,7 +430,7 @@ and exits with code 0. Without `--verbose`, the first line is not written. `reih
 
 The CLI MAY process up to as many selected files at the same time as the degree of parallelism allows (CLI-023). Whatever the degree, it MUST give the result it gives when it processes the files one after another in the order it selects them (CLI-006):
 
-- the same lines on standard output and on standard error, in the same order on each stream — every line a file causes, `Formatted:`, `Not formatted:`, `Would format:` with its diff, `Unchanged:`, `Skipped (…):`, `Error processing …`, and the `error:` or `warning:` line of an unsupported file (CLI-019, CLI-020), comes after every line of the files selected before it and before every line of the files selected after it, and the lines of one file keep their order across both streams;
+- the same lines on standard output and on standard error, in the same order on each stream — every line a file causes, `Formatted:`, `Not formatted:`, `Would format:` with its diff, `Unchanged:`, `Skipped (…):`, `Error processing …`, the `error:` or `warning:` line of an unsupported file (CLI-019, CLI-020), and the `Warning:` lines of a configuration file the file is the first to use (CLI-027), comes after every line of the files selected before it and before every line of the files selected after it, and the lines of one file keep their order across both streams;
 - the same files written, with the same content and encoding (CLI-009 to CLI-011);
 - the same summary (CLI-014) and the same exit code (CLI-017).
 
@@ -567,7 +567,7 @@ Would format: /home/me/proj/src/A.cs
 
 ### CLI-025 — `--max-line-length` sets the maximum line length for every file
 
-With `--max-line-length <length>`, the CLI MUST pass `<length>` to the formatter as the maximum line length (FMT-PIPE-037) of every file it formats, whatever configuration file lies above the file (CLI-026). `<length>` MUST be accepted when it consists of the decimal digits `0`–`9` only and its value is from 1 to 2147483647, the range RH0001 accepts for `formatting.maximumLineLength` (RH0001-011); every other value — a sign, white space, a decimal point, a letter, `0`, or a larger number — is invalid. An invalid or missing length fails as CLI-002 states. When the option is given more than once with valid lengths, the last one MUST be used.
+With `--max-line-length <length>`, the CLI MUST pass `<length>` to the formatter as the maximum line length (FMT-PIPE-040) of every file it formats, whatever configuration file lies above the file (CLI-026). `<length>` MUST be accepted when it consists of the decimal digits `0`–`9` only and its value is from 1 to 2147483647, the range RH0001 accepts for `formatting.maximumLineLength` (RH0001-011); every other value — a sign, white space, a decimal point, a letter, `0`, or a larger number — is invalid. An invalid or missing length fails as CLI-002 states. When the option is given more than once with valid lengths, the last one MUST be used.
 
 The usage text MUST list the option, after `--max-parallelism`, as
 
@@ -584,7 +584,7 @@ Example:
 reihitsu-format --check --max-line-length 120 src/
 ```
 
-checks `src/` with the maximum line length 120 for every file, and writes what `reihitsu-format --check src/` writes (FMT-PIPE-037).
+checks `src/` with the maximum line length 120 for every file, and writes what `reihitsu-format --check src/` writes (FMT-PIPE-040).
 
 ```shell
 reihitsu-format --check --max-line-length 0 src/
@@ -600,15 +600,15 @@ exit code 2. The same holds for `-1`, `+120`, ` 120`, `wide`, `120.5`, and `2147
 
 ### CLI-026 — Without `--max-line-length`, each file takes the maximum line length of the nearest `reihitsu.json`
 
-Without `--max-line-length`, the CLI MUST pass to the formatter, for each file it formats, the maximum line length (SHARED-LIMIT-003) of the configuration file nearest to the file: the first file named `reihitsu.json` — compared case-insensitively, as RH0001-001 compares it — found by searching the directory that holds the file and then each directory above it in turn, up to the root of the file system. The directories searched are those of the file's full path as the CLI selects it (CLI-006); symbolic links are not resolved. A directory named `reihitsu.json` is not a configuration file and MUST be passed over.
+Without `--max-line-length`, the CLI MUST pass to the formatter, for each file it formats, the maximum line length that SHARED-LIMIT-001 and SHARED-LIMIT-003 give for the configuration file nearest to the file — the value a code fix passes in a project whose analyzers load that file (SHARED-FIX-014), and 150 when no configuration file lies above the file. The nearest configuration file is the first file whose name is exactly `reihitsu.json`, found by searching the directory that holds the file and then each directory above it in turn, up to the root of the file system. The directories searched are those of the file's full path as the CLI selects it (CLI-006); symbolic links are not resolved. A directory named `reihitsu.json` is not a configuration file and MUST be passed over. A file whose name differs from `reihitsu.json` only in case, such as `Reihitsu.json`, is not the configuration file on a file system whose names are case-sensitive.
 
-- When no such file lies above the file, or the nearest one holds no `formatting` section or a `formatting` section without `maximumLineLength`, the CLI MUST pass 150.
-- When the nearest one holds a valid `formatting.maximumLineLength` (RH0001-011), the CLI MUST pass its value — also when RH0001 reports problems in other sections of the file, or in other settings of the `formatting` section. When the setting or its section is written more than once and its first occurrence is valid, the first occurrence's value MUST be passed (RH0001-009).
+- The CLI MUST read the configuration file as it reads a C# file (CLI-009): its encoding is taken from its byte order mark, and a file whose bytes are not valid in that encoding cannot be read, so SHARED-LIMIT-001 gives 150 for it.
 - A configuration file in a directory further up MUST NOT be read for a file once a nearer one is found, also when the nearer one gives no value and the one further up does.
+- How the CLI reports a nearest configuration file that gives no value, or whose `formatting` section RH0001 reports, is CLI-027's.
 
 Files in different directories MAY take different configuration files in one run. This requirement specifies the outcome only for the configuration files it names and leaves every other one unspecified.
 
-Why: The CLI runs without a project, so it cannot know which `reihitsu.json` the project hands the analyzers; the nearest one above a file is the one that configures the code in that directory, as other tools look up their configuration file. Searching per file lets one run cover several projects with their own settings. Matching the name as RH0001 matches it means a file the IDE reads as the configuration is also found by the CLI on a file system whose names are case-sensitive. Stopping at the nearest file keeps one file in charge of a directory: a value from a file further up would mix two projects' configurations. The value does not change the formatted output yet (FMT-PIPE-037).
+Why: The CLI runs without a project, so it cannot know which `reihitsu.json` the project hands the analyzers; the nearest one above a file is the one that configures the code in that directory, as other tools look up their configuration file. Searching per file lets one run cover several projects with their own settings. Taking the value by SHARED-LIMIT-001 and SHARED-LIMIT-003, the rules the code fixes follow, gives the CLI and the code fixes the same length for every content of the same file. The exact name is probed in each directory, because comparing names case-insensitively on a case-sensitive file system would need every directory above every file listed. Reading the file as a C# file is read gives a file with a byte order mark the content the analyzers see. Stopping at the nearest file keeps one file in charge of a directory: a value from a file further up would mix two projects' configurations. The value does not change the formatted output yet (FMT-PIPE-040).
 
 Example — `/work/reihitsu.json` holds `{ "formatting": { "maximumLineLength": 120 } }`, `/work/src/legacy/reihitsu.json` holds `{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }`, and `/work/tools/reihitsu.json` holds `{ "formatting": { "maximumLineLength": 100 }, "naming": 1 }`:
 
@@ -616,4 +616,46 @@ Example — `/work/reihitsu.json` holds `{ "formatting": { "maximumLineLength": 
 reihitsu-format --check /work /other/D.cs
 ```
 
-formats `/work/src/A.cs` with 120, `/work/src/legacy/B.cs` with 150 — its nearest file holds no `formatting` section, and `/work/reihitsu.json` is not read for it — and `/work/tools/C.cs` with 100, although RH0001 reports that the `naming` section must be an object. `/other/D.cs`, with no `reihitsu.json` above it, is formatted with 150. With `--max-line-length 80`, all four files are formatted with 80. The output is the one the run gives without any `reihitsu.json` (FMT-PIPE-037).
+formats `/work/src/A.cs` with 120, `/work/src/legacy/B.cs` with 150 — its nearest file holds no `formatting` section, and `/work/reihitsu.json` is not read for it — and `/work/tools/C.cs` with 100, although RH0001 reports that the `naming` section must be an object. `/other/D.cs`, with no `reihitsu.json` above it, is formatted with 150. With `--max-line-length 80`, all four files are formatted with 80, and no `reihitsu.json` is read. The output is the one the run gives without any `reihitsu.json` (FMT-PIPE-040), and no warning is written (CLI-027).
+
+With `/work/src/legacy/reihitsu.json` renamed to `Reihitsu.json` on a case-sensitive file system, `/work/src/legacy/B.cs` takes 120 from `/work/reihitsu.json`. With `/work/reihitsu.json` holding `{ "formatting": { "maximumLineLength": 120, "maximumLineLength": 0 } }`, `/work/src/A.cs` is formatted with 120; with `{ "formatting": { "maximumLineLength": 0, "maximumLineLength": 120 } }` or `{ "formatting": { "maximumLineLength": 120 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }`, which RH0001 reports as invalid JSON syntax (RH0001-010), with 150.
+
+### CLI-027 — A nearest `reihitsu.json` that RH0001 reports for the maximum line length is named in a warning
+
+When the CLI takes the maximum line length of a configuration file (CLI-026), it MUST write a warning to standard error for each problem that RH0001 reports in that file and that concerns the maximum line length, and one when the file cannot be read. A problem concerns the maximum line length when it is one of these, by the reason RH0001 has to report it:
+
+- the file as a whole gives no sections: it is empty, whitespace-only, or not valid JSON (RH0001-003, RH0001-010), or its root is not an object (RH0001-004);
+- the problem lies on a property of the root object named exactly `formatting` — on its name or anywhere in its value: the section is not an object (RH0001-004), the section is written more than once (RH0001-008), or a setting in it is unknown, invalid, or written more than once (RH0001-008, RH0001-011).
+
+A problem in another section, or on a root property of another name such as `Formatting`, is not written. Each warning MUST read
+
+```text
+Warning: <path>: <problem> Using the maximum line length <length>.
+```
+
+where `<path>` is the configuration file's full path, `<problem>` is RH0001's text of the problem without its prefix "The reihitsu.json configuration is invalid: " and with its closing period, and `<length>` is the length the CLI passes for the file (CLI-026) — also where the file gives a valid value despite the problem. For a file the CLI cannot read, or whose bytes are not valid in its encoding (CLI-026), `<problem>` is `the file could not be read (<message>).`, with the system's message of the failure, and `<length>` is 150. The warnings of one file MUST be written in the order of the positions of their problems in the file.
+
+- The warnings of a configuration file MUST be written once per run, directly before the first line of the first file, in the order the CLI selects the files (CLI-006), that the CLI passes to the formatter with that configuration file's length; they count as that file's lines (CLI-022). A file the CLI skips before formatting — generated (CLI-007), with syntax errors (CLI-008), not decodable (CLI-009), or with hidden code (CLI-021) — does not use the configuration file, so a configuration file used only by such files gets no warning. A file the formatter refuses as unsupported (CLI-019, CLI-020) is passed to the formatter and does use it.
+- A write run that asks for confirmation (CLI-018) writes the warnings after the question, and none when the user aborts.
+- With `--max-line-length`, no configuration file is read and no warning is written.
+- A warning MUST NOT change the exit code or the summary, and the file is processed as without it; it is not an error under CLI-016.
+
+Why: CI often runs the CLI without the analyzers, so a configuration that does not take effect as written would otherwise go unnoticed; the warning names the file and the problem in RH0001's words, and the length the run uses. A problem elsewhere in the file does not touch the maximum line length, and RH0001 reports it in the IDE and the build, so the CLI does not repeat it. Failing every file below the configuration file would break a run over a setting that changes no output yet. Writing the warnings with the first file that uses the configuration keeps the output the same for every degree of parallelism (CLI-022), and a file that is not formatted has no length to warn about.
+
+Example — `reihitsu-format --check src/`, where `/work/src/A.cs` needs no formatting and `/work/src/reihitsu.json` is its nearest configuration file:
+
+| `/work/src/reihitsu.json` | Standard error | Length |
+|---|---|---|
+| absent, `{ "formatting": { "maximumLineLength": 120 } }`, or `{ "formatting": { "maximumLineLength": 120 }, "naming": 1 }` | nothing | 150, 120, 120 |
+| `{ "Formatting": { "maximumLineLength": 120 } }` | nothing (not the `formatting` section) | 150 |
+| `{ "formatting": { "maximumLineLength": 0 } }` | `Warning: /work/src/reihitsu.json: The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647. Using the maximum line length 150.` | 150 |
+| `{ "formatting": 150 }` | `Warning: /work/src/reihitsu.json: The 'formatting' section must be a JSON object. Using the maximum line length 150.` | 150 |
+| `{ "formatting": { "maximumLineWidth": 120 } }` | `Warning: /work/src/reihitsu.json: Unknown configuration setting 'formatting.maximumLineWidth'. Using the maximum line length 150.` | 150 |
+| `{ "formatting": { "maximumLineLength": 120, "maximumLineLength": 0 } }` | `Warning: /work/src/reihitsu.json: The 'formatting.maximumLineLength' setting appears more than once. Using the maximum line length 120.` | 120 |
+| `{ "formatting": { "maximumLineLength": 0, "maximumLineLength": 120 } }` | the setting's warning for `0`, then the warning that it appears more than once, each ending `Using the maximum line length 150.` | 150 |
+| `{ "formatting": { }, "formatting": { "maximumLineLength": 120 } }` | `Warning: /work/src/reihitsu.json: The 'formatting' section appears more than once. Using the maximum line length 150.` | 150 |
+| empty | `Warning: /work/src/reihitsu.json: The configuration file must not be empty or whitespace-only. Using the maximum line length 150.` | 150 |
+| `{ } junk`, or `{ "formatting": { "maximumLineLength": 120 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }` | `Warning: /work/src/reihitsu.json: The configuration file contains invalid JSON syntax. Using the maximum line length 150.` | 150 |
+| no read permission, or bytes that are not valid UTF-8 | `Warning: /work/src/reihitsu.json: the file could not be read (<message>). Using the maximum line length 150.` | 150 |
+
+In every row the run writes `0 of 1 file(s) need formatting.` and exits with code 0. With `--max-line-length 100`, no row writes a warning. When every file below `/work/src/reihitsu.json` is skipped — `A.g.cs`, or a file with syntax errors — no row writes a warning. `--max-parallelism 1` and `--max-parallelism 4` write the same lines in the same order.

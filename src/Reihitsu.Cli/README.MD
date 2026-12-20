@@ -50,7 +50,7 @@ For each file, `reihitsu-format` reads the nearest `reihitsu.json` — in the fi
 }
 ```
 
-Without a `reihitsu.json`, or without the setting, the maximum line length is `150`. `--max-line-length` overrides it for every file of the run. The analyzer package's code fixes read the same setting from the `reihitsu.json` of the project. The formatter does not wrap long lines yet, so the setting does not change the formatted output.
+Without a `reihitsu.json`, or without the setting, the maximum line length is `150`. `--max-line-length` overrides it for every file of the run. When the nearest `reihitsu.json` cannot be read, is not valid JSON, or has a problem in its `formatting` section, `reihitsu-format` names the file and the problem in a warning on standard error, together with the maximum line length it uses instead; the warning does not change the exit code. Only a file named exactly `reihitsu.json` is read. The analyzer package's code fixes read the same setting from the `reihitsu.json` of the project. The formatter does not wrap long lines yet, so the setting does not change the formatted output.
 
 ### Exit Codes
 

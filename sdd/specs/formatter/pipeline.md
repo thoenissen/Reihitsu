@@ -13,7 +13,7 @@ This spec covers what holds for the formatter as a whole: the public entry point
 
 - The decisions of a single phase — each phase has its own spec, or two for the indentation phase, listed in FMT-PIPE-001.
 - File and directory walking, skipped file names, `--check`, `--dry-run`, and exit codes — those belong to the CLI specs.
-- Configuration. The formatter applies one fixed style and reads no `.editorconfig`, rule set, or `reihitsu.json`. The one value it takes from its caller, the maximum line length, does not change its output (FMT-PIPE-037); which value a caller passes is the caller's (SHARED-FIX-014, CLI-026).
+- Configuration. The formatter applies one fixed style and reads no `.editorconfig`, rule set, or `reihitsu.json`. The one value it takes from its caller, the maximum line length, does not change its output (FMT-PIPE-040); which value a caller passes is the caller's (SHARED-FIX-014, CLI-026).
 - Formatting of code with syntax errors or of generated code (see FMT-PIPE-005 and FMT-PIPE-006).
 - Elastic trivia that a node passed to a node-level entry point already carries: whether a phase keeps or drops it is not decided (FMT-PIPE-034 decides only that no phase adds any).
 - Node-level inputs that none of the repository's own callers passes (`sdd/policy.md`, *Supported inputs*). The node-level requirements decide the nodes a code fix passes. Their examples call the entry points directly with such nodes, and a node no caller passes is decided only as far as a requirement names it.
@@ -3333,11 +3333,11 @@ class C
 }
 ```
 
-### FMT-PIPE-037 — The formatting entry points take a maximum line length that does not change the output
+### FMT-PIPE-040 — The formatting entry points take a maximum line length that does not change the output
 
-`FormatDocumentAsync`, `FormatSyntaxTree`, `FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST accept a maximum line length, a whole number of 1 or more, from their caller, and MUST use 150, the default of SHARED-LIMIT-003, when the caller passes none. The value MUST reach every phase of the run, and the formatter's output MUST be the same for every maximum line length: no phase wraps or joins a line because of its length.
+`FormatDocumentAsync`, `FormatSyntaxTree`, `FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST accept a maximum line length, a whole number of 1 or more, from their caller, and MUST use 150, the default of SHARED-LIMIT-003, when the caller passes none. The formatting context of the run (`FormattingContext`), from which every phase reads what the caller passed, and every copy of it that the run makes, such as the one that carries the parts of the layout-only mode (FMT-PIPE-035), MUST carry the value, and the formatter's output MUST be the same for every maximum line length: no phase wraps or joins a line because of its length.
 
-Why: The formatter does not wrap long lines yet. The limit is carried to the phases first, from every host — the CLI and the code fixes, which take it from `reihitsu.json` — so that the work that wraps lines finds it in place; until that work specifies what the limit changes, passing a value must not change a single formatted file. A host without a configuration file, such as the Playground, passes none and gets the default.
+Why: The formatter does not wrap long lines yet. The limit is carried to the phases first, in the context every phase reads, from every host — the CLI and the code fixes, which take it from `reihitsu.json` — so that the work that wraps lines finds it in place; until that work specifies what the limit changes, passing a value must not change a single formatted file. A host without a configuration file, such as the Playground, passes none and gets the default.
 
 Example — this input, formatted with the maximum line length 40 or 150, or without one:
 
