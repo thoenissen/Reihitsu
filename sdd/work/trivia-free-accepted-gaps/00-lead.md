@@ -38,9 +38,9 @@ The issue proposes: the measurement counts two kinds of differing gaps as accept
 
 ## Follow-up candidates
 
-- Formatter: uneven spacing inside array-initializer braces from trivia-free input (`new[] {1, 2 }`) — `01-test-implementer.md`, unchecked against a spec.
-- Formatter: joining `}, new Item` between array-initializer elements holding object initializers — `01-test-implementer.md`, unchecked against a spec.
-- trivia-free measurement: blank lines between type members (`blank-missing in ClassDeclaration`, 4531 in src/, 2775 in Scruffy) and namespace/file-level blank lines keep almost every file failing — accept them in the measurement or close them in the formatter — `02-implementer.md`.
+- Formatter: uneven spacing inside array-initializer braces from trivia-free input (`new[] {1, 2 }`) — `01-test-implementer.md`, unchecked against a spec. → `register` (code behavior; no damage; no corpus file named).
+- Formatter: joining `}, new Item` between array-initializer elements holding object initializers — `01-test-implementer.md`, unchecked against a spec. → `register` (code behavior; no damage; no corpus file named).
+- trivia-free measurement: blank lines between type members (`blank-missing in ClassDeclaration`, 4531 in src/, 2775 in Scruffy) and namespace/file-level blank lines keep almost every file failing — accept them in the measurement or close them in the formatter — `02-implementer.md`. → `issue` (tooling follow-up; the filter does not filter tooling).
 
 ## Audited SHA
 
