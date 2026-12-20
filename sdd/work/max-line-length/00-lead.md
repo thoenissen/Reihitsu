@@ -15,7 +15,12 @@ Text goals (specs `shared/configured-limits.md`, `analyzer/RH0001.md`, `cli/reih
 ## Maintainer answers
 
 - 1.9.0 question round (2026-12-11, recorded on the `coordinator` branch, `sdd/work/coordinator/state.md` and `inventory/survey-1.9.0.md`), question 2, answer **A**: `reihitsu.json` gets a section `formatting` with the setting `maximumLineLength`, default 150; the CLI reads the nearest `reihitsu.json` above each file and takes `--max-line-length <n>` to override it; the code fixes read the same file the analyzers already read. The issue text restates this answer and adds: RH0001 reports an invalid value as it reports other invalid settings; no analyzer reports an over-long line; this run wraps nothing and formatted output does not change.
-- Open per the issue: how the CLI reports an unreadable or invalid `reihitsu.json` where the CLI spec's existing error handling does not decide it — an output question if the spec author finds it undecided.
+- Batch 1 (2026-12-20), maintainer answered "1 as recommended, 2 as recommended, 3 as recommended":
+  - **1 → B2**: for a nearest `reihitsu.json` that cannot give the limit, the CLI writes one `Warning: <path>: <RH0001 problem text>. Using the maximum line length <n>.` per configuration file on standard error (before the output of the first file that uses it, stable across `--max-parallelism`, after the confirmation prompt, not when only skipped files use it), and also warns for every RH0001 problem inside the `formatting` section or about the section itself even when a limit is taken; unreadable / non-UTF-8 file: `Warning: <path>: the file could not be read (<system message>). Using the maximum line length 150.`; exit code unchanged. `--max-line-length` skips reading. Exact-name `reihitsu.json` only; `Formatting` section is not the section. Rows as asked in the batch (lead's chat message).
+  - **2 → A**: RH0001 texts for the `formatting` section as in change doc visible output change 1.
+  - **3 → A**: `--max-line-length` texts and parsing as in change doc visible output change 2 (as `--max-parallelism`, last wins, usage lines).
+  - The maintainer also asked to merge `main` again (done in the spec-author amendment stage; conflict in `sdd/specs/shared/code-fixes.md`).
+- Was open per the issue: how the CLI reports an unreadable or invalid `reihitsu.json` where the CLI spec's existing error handling does not decide it — an output question if the spec author finds it undecided.
 
 ## Decisions taken
 
@@ -29,6 +34,9 @@ Text goals (specs `shared/configured-limits.md`, `analyzer/RH0001.md`, `cli/reih
 | 6 | skeptic | FMT-PIPE-037 untestable wording; tests that cannot fail on `main` | Word it as "the formatting context of the run, and every copy of it, carries the value"; tests check the context per entry point and `WithKeptParts`; `ISourceFormatter.FormatSyntaxTree` takes the length so CLI tests see the value per file | Requirements need tests that fail on `main` | Internal seams | — |
 | 7 | skeptic | The CLI reads `reihitsu.json` through its decoding path (CLI-009) | Yes | A BOM/UTF-16 file reads as the analyzer reads it | Agrees with the analyzers | — |
 | 8 | skeptic | Issue goals: RH0001 rule page; "code-fix test shows the limit reaching the formatter" | Rule page unchanged (stays true); replaced by decision 3's tests | `agent-filed` goals; no visible output shows the value yet | Nothing visible changes | — |
+| 9 | spec author 03 | Several problems in one file under B2 | One warning line per problem, in file order (e.g. a repeated setting with an invalid first value gives two lines, both ending "Using the maximum line length 150.") | Answered pattern: answer 1 B2 warns "for every problem" inside the section | Covered by answer 1 (B2) | 0f991eea |
+| 10 | spec author 03 | Root that is not an object (`[ ]`) | Warning, as for invalid JSON | Answered pattern: answer 1 B/B2's reason (a configured limit that is not in effect is named) gives one output | Covered by answer 1 (B2) | 0f991eea |
+| 11 | spec author 03 | Requirement-ID collision after the merge: main added its own FMT-PIPE-037 | This run's requirement is FMT-PIPE-040 everywhere; handovers 01/02 and rows above that say FMT-PIPE-037 for this run mean FMT-PIPE-040 | IDs are unique | Internal | 0f991eea |
 
 ## Follow-up candidates
 
@@ -42,4 +50,9 @@ From 02-skeptic (to extend thoenissen/Reihitsu#2228):
 
 - Spec author done (`61668ffa`, handover 01): change doc `sdd/changes/2026-12/max-line-length.md` Draft; one open output question (CLI on a nearest `reihitsu.json` that cannot give the limit: A silent 150 / B warning on stderr + 150 (rec.) / C error, exit 2). Lane check confirmed behavior-change.
 - Skeptic done (`51fa33db`, handover 02): output question (amendment B2 + rows), internal choices decided as rows 1–8.
-- Next: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
+- Output-question batch 1 asked and answered (see Maintainer answers).
+- Merge of `origin/main` started; conflict in `sdd/specs/shared/code-fixes.md` routed to the spec author.
+- Merge concluded `9a25bf72` (three conflicts resolved by the spec author). Spec amendment `0f991eea`, handover 03 (`746e66b8`): change doc Accepted; new CLI-027 (B2 warnings).
+- Batch 2 asked at once (2026-12-20): unsupported-syntax file and the configuration warning (spec 03 reads: it uses the file, gets the warning). Test implementer started meanwhile, leaving that one case untested until the answer.
+- Next: test implementer (running); route batch-2 answer; then implementer.
+- Old: output-question batch 1 asked (question 1 CLI fallback A/B/B2/C; question 2 RH0001 texts; question 3 CLI option texts). Waiting for answers; then spec-author amendment (decisions 4–6 + answers + Status Accepted), then test implementer.
