@@ -1,10 +1,10 @@
 Role: implementer
-Commit: <sha>
+Commit: 5183cc50
 Verdict: tests pass
 
 The prompt carried no intended fix, suspected cause, or hoped-for verdict; there was nothing to ignore.
 
-Commits: c36345a5 (production change), the separation-point split commit after it (method size, member order; no behavior change), and the self-hosting reformat commit (blank lines only).
+Commits: c36345a5 (production change), 8b05228b (separation-point reader split for method size, member order; no behavior change), 5183cc50 (self-hosting reformat, blank lines only).
 
 ## Changes
 | File | What changed | Requirement |
