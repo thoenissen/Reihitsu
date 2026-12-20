@@ -33,11 +33,14 @@ _None._
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Lane | Who writes the `scripts/README.md` paragraph in a lane without a spec author | The implementer, with the code change | Tooling lane runs no spec author; the README is tooling documentation of the script it changes | Repository tooling and its documentation are not a visible surface | — |
+| 2 | Cleaner | The first cleaner pass did not format `scripts/proof/verify-text-only.cs` | Fresh cleaner pass for that file (departure from "continue once": the first agent's claim was unchecked, a fresh read is cleaner); the formatter skips it as a syntax error (`#:` directive), nothing changed | Role step 1 covers every changed C# file | Nothing changed | f20a199 |
+| 3 | Cleaner | Follow-up candidate: the formatter skips file-based apps that begin with `#:` directives | `register` | Follow-up filter: no damage (the file is skipped, unchanged); no corpus hit (corpus is `src/` and Scruffy; file-based apps live under `scripts/`) | Not taken into the run | — |
 
 ## Follow-up candidates
 
-_None._
+- The formatter skips a file-based app that begins with a `#:` directive as a syntax error (`04-cleaner.md`) — `register`: no damage, no corpus hit.
 
 ## Worklist / next step
 
-- Next: test implementer.
+- Done: test implementer (5ad9259), implementer (0583816), cleaner (8c9b8a9, f20a199).
+- Next: spec checker, then auditor, then validator.
