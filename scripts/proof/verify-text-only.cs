@@ -236,12 +236,12 @@ internal static class Proof
     /// <summary>
     /// Paths that hold no compiled source and no build configuration
     /// </summary>
-    private static readonly string[] _nonCompiledPrefixes = [".claude/", ".github/ISSUE_TEMPLATE/", "documentation/", "plans/"];
+    private static readonly string[] _nonCompiledPrefixes = [".github/ISSUE_TEMPLATE/", "documentation/", "plans/"];
 
     /// <summary>
-    /// Paths whose contents other than Markdown are executable behavior even though nothing there compiles
+    /// Paths whose contents other than Markdown are behavior even though nothing there compiles: they execute, or configure what executes
     /// </summary>
-    private static readonly string[] _behavioralPrefixes = ["scripts/", ".github/workflows/"];
+    private static readonly string[] _behavioralPrefixes = ["scripts/", ".github/workflows/", ".claude/"];
 
     /// <summary>
     /// Untracked files that were left out of the comparison
