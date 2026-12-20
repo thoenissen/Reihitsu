@@ -172,7 +172,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that formatting the compilation unit with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, which formats
+    /// Verifies that formatting the compilation unit with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which formats
     /// the whole file, removes the spaces behind the last token of a document without a final line break
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>

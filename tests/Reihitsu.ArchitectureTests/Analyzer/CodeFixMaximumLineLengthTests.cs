@@ -83,6 +83,11 @@ public class CodeFixMaximumLineLengthTests
                                                                    "FormatNodeInDocumentWithContextAsync"
                                                                };
 
+    /// <summary>
+    /// The characters that separate the segments of a path
+    /// </summary>
+    private static readonly char[] _pathSeparators = [Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar];
+
     #endregion // Fields
 
     #region Tests
@@ -97,7 +102,7 @@ public class CodeFixMaximumLineLengthTests
         var projectDirectory = Path.Combine(RepositoryRoot.Find(), "src", "Reihitsu.Analyzer.CodeFixes");
         var syntaxTrees = Directory.EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories)
                                    .Where(path => IsBuildOutput(projectDirectory, path) == false)
-                                   .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), ParseOptions, path))
+                                   .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), ParseOptions, path, cancellationToken: TestContext.CancellationToken))
                                    .ToList();
 
         var violations = FindCallsThatDoNotPassTheLargestLength(CreateCompilation(syntaxTrees), projectDirectory, out var callCount);
@@ -164,6 +169,11 @@ public class CodeFixMaximumLineLengthTests
     #region Properties
 
     /// <summary>
+    /// Test context for the current test
+    /// </summary>
+    public TestContext TestContext { get; set; }
+
+    /// <summary>
     /// The parse options of the code-fix project
     /// </summary>
     private static CSharpParseOptions ParseOptions => CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
@@ -192,58 +202,71 @@ public class CodeFixMaximumLineLengthTests
 
             foreach (var name in syntaxTree.GetRoot().DescendantNodes().OfType<SimpleNameSyntax>())
             {
-                if (_entryPointNames.Contains(name.Identifier.ValueText) == false
-                    || IsInsideNameOf(name))
-                {
-                    continue;
-                }
-
-                var symbolInfo = semanticModel.GetSymbolInfo(name);
-                var methods = symbolInfo.Symbol != null
-                                  ? ImmutableArray.Create(symbolInfo.Symbol)
-                                  : symbolInfo.CandidateSymbols;
-
-                if (methods.OfType<IMethodSymbol>().Any(IsEntryPoint) == false)
-                {
-                    continue;
-                }
-
-                var lineSpan = name.GetLocation().GetLineSpan();
-                var location = $"{(baseDirectory == null ? lineSpan.Path : Path.GetRelativePath(baseDirectory, lineSpan.Path))}:{lineSpan.StartLinePosition.Line + 1}";
-                var callee = name.Parent is MemberAccessExpressionSyntax memberAccess && memberAccess.Name == name
-                                 ? (ExpressionSyntax)memberAccess
-                                 : name;
-
-                if (callee.Parent is not InvocationExpressionSyntax invocation
-                    || invocation.Expression != callee)
-                {
-                    violations.Add($"{location}: {name.Identifier.ValueText} is referenced without being called, so the maximum line length it is passed cannot be checked.");
-
-                    continue;
-                }
-
-                callCount++;
-
-                if (semanticModel.GetOperation(invocation) is not IInvocationOperation operation
-                    || IsEntryPoint(operation.TargetMethod) == false)
-                {
-                    violations.Add($"{location}: the call of {name.Identifier.ValueText} could not be bound.");
-
-                    continue;
-                }
-
-                var argument = operation.Arguments.FirstOrDefault(candidate => candidate.Parameter?.Name == MaximumLineLengthParameter);
-
-                if (argument == null
-                    || argument.ArgumentKind == ArgumentKind.DefaultValue
-                    || IsLargestLength(argument.Value) == false)
-                {
-                    violations.Add($"{location}: the call of {name.Identifier.ValueText} does not pass {int.MaxValue} as {MaximumLineLengthParameter}.");
-                }
+                callCount += CheckName(semanticModel, name, baseDirectory, violations);
             }
         }
 
         return violations;
+    }
+
+    /// <summary>
+    /// Checks one name and records a violation when it names a node-level entry point that is not called with the largest maximum line length
+    /// </summary>
+    /// <param name="semanticModel">The semantic model</param>
+    /// <param name="name">The name</param>
+    /// <param name="baseDirectory">The directory the reported paths are relative to, or <see langword="null"/> for the paths as they are</param>
+    /// <param name="violations">The violations</param>
+    /// <returns>1 when the name is a call of a node-level entry point, otherwise 0</returns>
+    private static int CheckName(SemanticModel semanticModel, SimpleNameSyntax name, string baseDirectory, List<string> violations)
+    {
+        if (_entryPointNames.Contains(name.Identifier.ValueText) == false
+            || IsInsideNameOf(name))
+        {
+            return 0;
+        }
+
+        var symbolInfo = semanticModel.GetSymbolInfo(name);
+        var methods = symbolInfo.Symbol != null
+                          ? ImmutableArray.Create(symbolInfo.Symbol)
+                          : symbolInfo.CandidateSymbols;
+
+        if (methods.OfType<IMethodSymbol>().Any(IsEntryPoint) == false)
+        {
+            return 0;
+        }
+
+        var lineSpan = name.GetLocation().GetLineSpan();
+        var location = $"{(baseDirectory == null ? lineSpan.Path : Path.GetRelativePath(baseDirectory, lineSpan.Path))}:{lineSpan.StartLinePosition.Line + 1}";
+        var callee = name.Parent is MemberAccessExpressionSyntax memberAccess && memberAccess.Name == name
+                         ? (ExpressionSyntax)memberAccess
+                         : name;
+
+        if (callee.Parent is not InvocationExpressionSyntax invocation
+            || invocation.Expression != callee)
+        {
+            violations.Add($"{location}: {name.Identifier.ValueText} is referenced without being called, so the maximum line length it is passed cannot be checked.");
+
+            return 0;
+        }
+
+        if (semanticModel.GetOperation(invocation) is not IInvocationOperation operation
+            || IsEntryPoint(operation.TargetMethod) == false)
+        {
+            violations.Add($"{location}: the call of {name.Identifier.ValueText} could not be bound.");
+
+            return 0;
+        }
+
+        var argument = operation.Arguments.FirstOrDefault(candidate => candidate.Parameter?.Name == MaximumLineLengthParameter);
+
+        if (argument == null
+            || argument.ArgumentKind == ArgumentKind.DefaultValue
+            || IsLargestLength(argument.Value) == false)
+        {
+            violations.Add($"{location}: the call of {name.Identifier.ValueText} does not pass {int.MaxValue} as {MaximumLineLengthParameter}.");
+        }
+
+        return 1;
     }
 
     /// <summary>
@@ -292,7 +315,7 @@ public class CodeFixMaximumLineLengthTests
     /// <returns><see langword="true"/> for a file below <c>bin</c> or <c>obj</c></returns>
     private static bool IsBuildOutput(string projectDirectory, string path)
     {
-        var firstSegment = Path.GetRelativePath(projectDirectory, path).Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
+        var firstSegment = Path.GetRelativePath(projectDirectory, path).Split(_pathSeparators)[0];
 
         return firstSegment is "bin" or "obj";
     }

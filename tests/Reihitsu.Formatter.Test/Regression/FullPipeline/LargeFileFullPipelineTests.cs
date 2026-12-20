@@ -135,7 +135,7 @@ public class LargeFileFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the class <c>Generated</c> in a document with the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// Formats the class <c>Generated</c> in a document with the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
     /// </summary>
     /// <param name="text">The document text</param>
     /// <returns>The document's text after formatting</returns>
