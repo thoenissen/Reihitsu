@@ -76,6 +76,7 @@ class D;
     `public const int A = 1; private const int B = 2;` | `public static int s_a; private static readonly int s_b = 1;` | `public int _c; private readonly int _d;` | `public event EventHandler E1; private event EventHandler E2;` | `public static event EventHandler S1;` — `|` = one blank line.
   - C2 → **A**: where a member gap gets a blank line, it goes in front of the opening `#if`; none between `#if` and the member it guards; one behind `#endif`. Where the gap gets none (two fields of one group, using directives), none around the directive either. Same for switch sections (in front of `#if` when the section above ends with `}`). The decided C2 output is in the chat batch and in 04's prompt.
 - 2026-12-20 batch 2: O2 → **A** (a conditional group is placed by its directives alone; separated on both sides between a field and a method). O1: the maintainer leans to B ("then the blank line in front of the pragma is missing? rather B?") — asked back as O1' with the comment case and `#nullable` neighbours.
+- 2026-12-20 O1 → **C** ("leave it for now"): a member gap whose directive directly in front of the member is `#pragma` or `#nullable` is left as written — no blank line inserted or removed around it. S5's comment case is unchanged (the blank line above a comment between `#pragma` and the member comes from the comment rule). `#if`/`#endif` per C2.
 
 ## Decisions taken
 
@@ -90,6 +91,7 @@ class D;
 - F1: RH5020 reports a `/* */` comment that starts its line with code behind it, while the formatter removes the blank line above it in front of a statement — formatter/analyzer disagreement already on `main` (02-skeptic.md).
 - F2: FMT-BLANK-020's first example shows `// end of list` in the column of `]`; formatter and `CommentBeforeBraceBlankLineTests` put it in the elements' column — stale spec example on `main` (03-spec-author.md). Follow-up filter decides issue/register.
 - F3: switch section behind a `break`-ending section with an `#if` in front still gets no blank line (FMT-BLANK-006, RH5011-002), while `}`-ending sections now get them (04-spec-author.md).
+- F4: blank-line placement around `#pragma`/`#nullable` in front of a member, left as written for now by the maintainer (O1 → C); carries O1' (options B, D, A) as its question.
 
 ## Worklist / next step
 
@@ -100,6 +102,6 @@ class D;
 - 2026-12-20: maintainer asked to merge main (29 commits, incl. #2316 RH5110 changes only the reported code — S6 likely stale). Merge conflict in structural-transforms.md → spec author (03) resolves, re-checks spec/change doc and re-runs every batch-1 question. Done (03, merge 279babc3): Q1, Q2, Q3, Q5, Q6, S1–S5 still hold as asked; S6 re-issued from 03 (RH5205 on a lambda with a braced switch section; same labels). Waiting for the batch-1 answers.
 - Process changed on main: timing-log prefix in every role prompt; follow-up filter (sdd/policy.md) and deferred register (squad/deferred/) decide `issue`/`register`; reduced audit option; validator build-free case.
 - Done: spec author 04 (95c5fc83): answers applied, FMT-BLANK-026 new, change doc still Draft; open O1 (#pragma in front of a member), O2 (switched-off #if field between a field and a method) — asked 2026-12-20 as batch 2.
-- Next: on answers, continue 04's agent (or fresh) to apply them and set Status: Accepted; then test implementer.
+- Next: fresh spec author (05) applies O1 C and O2 A, sets Status: Accepted; then test implementer.
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
