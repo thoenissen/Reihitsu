@@ -16,7 +16,7 @@ Claude runs in a Linux cloud sandbox, so let the repository scripts install .NET
 
 Issues are implemented by the squad described in [`squad/README.md`](squad/README.md). Start a run with `/squad <issue>`, or with `/squad <issue> <issue> ...` for one run with one pull request over several issues: the session agent becomes the lead and follows [`squad/lead.md`](squad/lead.md).
 
-The roles are defined as subagents under `.claude/agents/`, one thin wrapper per role that sets model, effort, and tools and points at `squad/roles/<role>.md`. Continue an agent with `SendMessage` (a deferred tool: load it with `ToolSearch` first) where `squad/lead.md` says to continue; otherwise spawn a role by its `subagent_type` and pass no model argument, so re-tuning a role stays a one-line frontmatter change; [`.claude/agents/README.md`](.claude/agents/README.md) records the current assignment.
+The roles are defined as subagents under `.claude/agents/`, one thin wrapper per role, and a second one for the auditor's reduced audit, each of which sets model, effort, and tools and points at `squad/roles/<role>.md`. Continue an agent with `SendMessage` (a deferred tool: load it with `ToolSearch` first) where `squad/lead.md` says to continue; otherwise spawn a role by its `subagent_type` and pass no model argument, so re-tuning a role stays a one-line frontmatter change; [`.claude/agents/README.md`](.claude/agents/README.md) records the current assignment.
 
 The lead manages the pull request; the `issue-manager` agent manages issues, so in a squad run only it writes to the issue tracker, once before the PR is published.
 
