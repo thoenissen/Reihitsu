@@ -6,9 +6,9 @@ using Reihitsu.Formatter.Pipeline.SwitchCaseBraces.Rewriter;
 namespace Reihitsu.Formatter.Pipeline.SwitchCaseBraces;
 
 /// <summary>
-/// Adds or removes braces from switch case sections based on multi-line detection.
+/// Adds braces to switch case sections based on multi-line detection.
 /// If any section in a switch statement is multi-line, all sections get braces.
-/// If all sections are single-line, braces are removed from all sections
+/// If all sections are single-line, the switch is left as written; braces are never removed
 /// </summary>
 internal sealed class SwitchCaseBracePhase : IFormattingPhase
 {
