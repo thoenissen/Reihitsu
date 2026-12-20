@@ -83,6 +83,7 @@ class D;
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 5 | Cleaner 09 | 3 failing tests in BlankLinePhaseDocumentationCommentTests (doc comment kept behind a field's code; extra line break) | Code is wrong; tests stand | FMT-BLANK-012 is unchanged and FMT-BLANK-021/022 give the same outputs (two fields of one group) | Unchanged requirement decides it | (10) |
 | 4 | Implementer 08 | New type `BlankLineMemberSpacingRewriter`, `CollapseLeadingBlankLines` widened to internal | Accept | The issues' own fix (not a structural change under escalation 9); widening reuses an owner instead of copying it | Internal structure | c36345a5 |
 | 3 | Spec author 06 | Using tail `using …; #if X / using …; / #endif / #nullable enable / namespace N;` | Blank line behind `#endif`, none between `#nullable enable` and `namespace N;` — answered pattern of P3 B + C2 + P2 A | P3's reason ("the `#if` group follows C2; only the non-conditional directive directly above the code stays as written") gives exactly one output; C2 decided the blank behind the using block's `#endif` | Covered by an answered pattern; listed in the PR's Review notes | 9e59d63e |
 | 2 | Skeptic | File the extern-alias / file-attribute-list blank lines as a follow-up? | Drop | The question as asked in the 1.9.0 round stated its list of places is complete, so the maintainer's answer already decides these gaps stay as written (02-skeptic.md) | Decided by the maintainer's answer; nothing changes | — |
@@ -109,6 +110,7 @@ class D;
 - Done: spec author 06 (9e59d63e): P1–P3 applied, change doc Accepted, no open questions.
 - Done: test implementer 07 (64075cb7, 84e17f37): tests written, ~230 formatter + 39 analyzer + 2 CLI expectations updated (blank lines only).
 - Done: implementer 08 (c36345a5, 8b05228b, self-hosting reformat 5183cc50 — 9 files, blank lines only; S5 pragma+comment case and `}` switch sections).
-- Next: cleaner (09), then spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
+- Done: cleaner 09 (67b7a9a7): format and Release build clean; 3 existing formatter tests fail → implementer 10 (fresh), with full formatter/analyzer/CLI project runs.
+- Next: cleaner again after 10, then spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
