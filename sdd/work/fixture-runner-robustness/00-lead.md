@@ -36,4 +36,5 @@
 - 01 test implementer done (e63ad01): #2293 reproduced, #2315 reproduced (reduced stack).
 - 02 implementer done (02f8056, c37e20e): 13/13 handed-over tests pass.
 - 03 cleaner done (36a72fb): clean.
-- Next: spec checker (04).
+- 04 spec checker done (2e8c5d0): consistent.
+- Next: auditor (05), full audit.
