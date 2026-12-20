@@ -74,7 +74,7 @@ The implementation lives in `benchmark/benchmark.cs`, a standalone file-based ap
 
 The target is named by **diagnostic ID**, because `FixableDiagnosticIds` and `SupportedDiagnostics` are the only public, stable handles on these types: analyzer and code-fix type names carry no compatibility contract, and the formatter's structural transforms are `internal` and stay that way. An ID no analyzer reports, an ID no provider fixes, or an ID claimed by more than one provider fails before any fixture runs, naming every candidate — the runner never silently picks one.
 
-Fixtures are only read, and paths resolve against the caller's working directory, so a read-only workflow keeps its fixture directory outside the repository and deletes it afterwards. The whole directory is one invocation: process startup is paid once, not once per candidate. Every fixture is run twice, normalized to LF and to CRLF, because the two differ in the trivia the code reads rather than only in the bytes.
+Fixtures are only read, and paths resolve against the caller's working directory, so a read-only workflow keeps its fixture directory outside the repository and deletes it afterwards. The whole directory is one invocation: process startup is paid once, not once per candidate. The runner works on threads with a fixed stack of 64 MB, whatever stack limit (`ulimit -s`) the process starts with, so a deeply nested fixture is classified the same way in every environment. Every fixture is run twice, normalized to LF and to CRLF, because the two differ in the trivia the code reads rather than only in the bytes.
 
 `--lang-version` sets the C# language version of every parse and compilation the runner makes — the fixture's own parse check, the ad-hoc project in which the analyzer reports and the code fix runs, and the compile check of each fix result. It takes the values `reihitsu-format` accepts for its option of that name and resolves them the same way: without it, and with `latest`, the runner uses the newest C# version the formatter supports, and a newer value such as `preview` is lowered to that version with a warning on standard error. A value that is not a C# language version, a missing value, and a repeated option are argument errors.
 
@@ -86,15 +86,17 @@ Each arm prints a header, an optional line-ending note, an optional document-ren
 
 | Status | Meaning |
 |---|---|
-| `fixed (N action(s), M iteration(s))` | The fix was applied until the diagnostic stopped being reported. `N` above one means the provider offered several actions and the first was taken |
+| `fixed (N action(s), M iteration(s))` | The fix was applied until the diagnostic stopped being reported. `N` is the number of actions the provider offered for the first diagnostic it fixed; above one, the first was taken |
 | `no-diagnostic` | The analyzer never reported — the fixture does not reproduce |
-| `no-fix-offered` | Reported, but the provider registered no action. A **supported end state**, per the code-fix coverage policy in `sdd/policy.md`, not a failure |
+| `no-fix-offered` | Reported, but the provider registered no action for any diagnostic left. The diff shows the fixes applied before, when a fix of another diagnostic was offered. A **supported end state**, per the code-fix coverage policy in `sdd/policy.md`, not a failure |
 | `not-converged (M iteration(s))` | Still reported when the iteration cap was reached |
 | `no-progress (M iteration(s))` | An action was applied but changed nothing, so the diagnostic can never clear. Reported apart from the cap because an ineffective fix is a defect in the rule and a cap is not |
 | `analyzer-failure` | An analyzer threw. Roslyn reports this as `AD0001` rather than as a failure, so the runner surfaces it explicitly — filtering it away would make a crashed analyzer read as "does not reproduce" |
 | `parse-error` | The fixture itself does not parse |
 | `invalid-result (M iteration(s))` | The applied fix produced source that no longer parses or compiles: under the chosen language version, it carries a compile error ID the fixture did not have. Only IDs are compared, so an error ID the fixture already had does not count however often the result repeats it or whatever name its message shows after a rename |
 | `[line-ending-drift]` | Suffix on any status whose result stopped using the arm's line ending exclusively — what a fix inserting `Environment.NewLine` instead of the document's own separator looks like |
+
+Each iteration asks the provider for actions on the arm's diagnostics in source order and applies the first action of the first diagnostic it offers any for, so a diagnostic whose fix is withheld does not hide the fix of a later one.
 
 Convergence is decided by **the diagnostic disappearing**, not by two consecutive passes producing the same text. A fixture carrying the same diagnostic in several places legitimately changes on every iteration while still converging, and a text-equality definition would misreport exactly that case.
 
