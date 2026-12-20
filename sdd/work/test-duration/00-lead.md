@@ -62,13 +62,14 @@ _None yet._
 - [x] Cleaner after merge (08): clean; Release build green
 - [x] Auditor (full, 09, audited 0018863 against main 6ad0a9e): findings #1 medium, #2 low
 - [x] Repair round 1: test implementer (10, 93ed8c5): guard covers every default-run project, trigger check rewritten; ArchitectureTests now references Playground.Test. Then cleaner, spec checker, auditor on the repair
+- [x] Cleaner (11): clean; spec checker (12): consistent
 - PR review notes to carry: the cost tests no longer run under SonarCloud's coverage instrumentation (auditor hint)
 - [ ] Validator
 - [ ] Publish
 
 ## Next step
 
-Repair round 1 — cleaner (11), spec checker (12), auditor on the repair (13).
+Repair round 1 — auditor on the repair (13).
 
 ## Log
 
