@@ -39,6 +39,7 @@ _None._
 | 5 | Audit 1 | Finding 2: README sentence on the lane check names only `scripts/**` | Name `.claude/**` too | PR-introduced documentation gap | Tooling docs | — |
 | 6 | Audit 1 | `plans/` prefix in `_nonCompiledPrefixes` matches no tracked path and no documented one | Adjacent fix: remove it, flip its test row | Same array line the run changes; few lines; gets a test | Tooling only | — |
 | 7 | Audit 1 | Hint: `TextOnlyProofFixture.RunAsync` repeats `RepositoryScriptRunner.RunAsync` | PR-introduced private copy: test implementer reuses the existing helper where it fits | Avoids a cleanup entry for code the run adds | Tests only | — |
+| 8 | Audit 2 | Hint: a `.claude/**` Markdown edit next to a comment-only C# edit under `src/` now gets "no lane" from the lane check instead of `tooling` | Accept | The cautious direction, as `scripts/**` already behaves; past combined commits carried real C# changes | Tooling only | — |
 
 ## Follow-up candidates
 
@@ -48,4 +49,6 @@ _None._
 
 - Done: test implementer (5ad9259), implementer (0583816), cleaner (8c9b8a9, f20a199).
 - Done: spec checker (78d4d15, consistent); audit 1 (17530c3) at base af8657e: findings.
-- Repair round 1 (of 3): test implementer (decisions 4, 6, 7), then implementer (4, 5, 6), then cleaner, spec checker, auditor on the repair, validator.
+- Repair round 1 done: 76c69bd, c6a714c; cleaner 1212438; spec checker 8163da0 consistent; merged main 093c57e; audit 2 (8de4ff8) pass.
+- **Audited SHA: e522bff** (base 093c57e).
+- Next: validator, then publish.
