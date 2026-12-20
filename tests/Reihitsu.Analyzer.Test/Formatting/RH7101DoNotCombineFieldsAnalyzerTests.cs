@@ -521,6 +521,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                               class C
                               {
                                   private static bool _f;
+
                                   private Action _a = () => { if (_f) return; }, {|RH7101:_b|};
                                   private int[] _c = { 1, 2, }, {|RH7101:_d|};
                               }
@@ -532,6 +533,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                    class C
                                    {
                                        private static bool _f;
+
                                        private Action _a = () =>
                                                            {
                                                                if (_f)
