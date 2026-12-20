@@ -35,6 +35,7 @@ _None yet._
 | 1 | Claim | Order of the tooling lane: the issue's first step is a profile whose result decides what the run changes, and the test implementer cannot derive tests before that is known | The implementer runs first for a measurement pass only (profile, figures, and a recommendation; no change committed besides its handover); the lead then decides the run's goals, and the lane continues in its order from the test implementer | The tests depend on which suites move and what is shared; a measurement is not a test or a fix | Only test infrastructure and CI are concerned | — |
 | 2 | After profile | Which of the issue's proposed steps the run takes | (a) Share the host metadata references of the test helpers (`HostMetadataReferences`) across tests, without shared mutable state; (b) take the 11 serial cost-test classes (10 in `Reihitsu.Analyzer.Test`, `LongExpressionCostTests` in `Reihitsu.Formatter.Test`) out of the default run and out of the SonarCloud test step, and run them in CI on every pull request in a workflow of their own, as `Reihitsu.SelfHosting.Test` is; the two parallel precheck cost classes stay; (c) the PR records the figures before and after | Profile (01-implementer-profile.md): (a) −27 % of the analyzer parallel phase, kernel CPU 6 m 23 s → 20 s; (b) 194 s of serial analyzer time and 52 s of serial formatter time; together 739 s → 414 s for the analyzer run, under the issue's 8-minute target. The issue's three named classes are widened to all 11 serial cost classes, same mechanism; the sharing is the issue's step 2 | Test infrastructure, scripts, and CI only | — |
 | 3 | After profile | Mechanism for leaving the cost tests out: a new test project or a test category filtered out of the default run | A test category in the existing projects, filtered out of the default run and the SonarCloud step and selected by a separate `scripts/test.sh` selection and the new workflow | The cost tests use formatter internals visible only to the existing test assemblies; a new project needs an `InternalsVisibleTo` in `src/*/Properties/AssemblyInfo.cs`, a production path, which next to tooling paths without a change doc fits no lane | Test infrastructure, scripts, and CI only | — |
+| 5 | After tests | Details the test implementer chose where decisions 2–3 left them open (see Log) | Accepted as chosen | They follow decisions 2–3 and keep focused runs unchanged apart from the exclusion | Test infrastructure, scripts, and CI only | 0b269c1 |
 | 4 | After profile | Profile candidate "`Reihitsu.Cli.Test` not profiled" | Dropped: it reports no find, only an unmeasured area | Not a follow-up candidate | — | — |
 
 ## Follow-up candidates
@@ -50,7 +51,7 @@ _None yet._
 - [x] Claim, draft PR, `scripts/prepare.sh`
 - [x] Implementer: measurement pass → `01-implementer-profile.md` (baseline at 94789eb: analyzer 739 s, formatter 118–129 s, build 122 s)
 - [x] Lead: decide the run's goals from the profile
-- [ ] Test implementer
+- [x] Test implementer (02)
 - [ ] Implementer
 - [ ] Cleaner
 - [ ] Spec checker
@@ -60,4 +61,8 @@ _None yet._
 
 ## Next step
 
-Spawn the test implementer (02).
+Spawn the implementer (03).
+
+## Log
+
+- 02-test-implementer (0b269c1): tests written. Details the tests choose, accepted by the lead (decision 5): category `Cost`; the default run and `--project analyzer`/`formatter` exclude it; `--project cost` selects it; a caller filter combines as `(X)&TestCategory!=Cost`; SonarCloud loop carries `--filter TestCategory!=Cost`; one new workflow runs `--project cost` on pull requests; `HostMetadataReferences.Create()` returns shared instances in a set the caller cannot change for the next caller. Open for the validator: `--project cost` must run 33 analyzer + 26 formatter tests, `--project analyzer` 16,887.
