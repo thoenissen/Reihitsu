@@ -36,4 +36,5 @@ None yet.
 - Test implementer: reproduced (03-test-implementer.md, b9bcf5e); 17 tests fail on a07da82 as expected.
 - Implementer: tests pass (04-implementer.md, 5e1d984).
 - Wording correction (row 7): spec ad45dc7, tests 203cb7d.
-- Next: cleaner.
+- Cleaner: clean (05-cleaner.md, ceb2bd4); Release build 0 warnings.
+- Next: spec checker.
