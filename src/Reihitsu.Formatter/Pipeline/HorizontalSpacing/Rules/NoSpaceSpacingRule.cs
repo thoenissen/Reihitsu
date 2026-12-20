@@ -8,9 +8,9 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
 /// <summary>
 /// Removes spacing between tokens that must stay adjacent, such as inside parentheses and brackets,
-/// before commas and semicolons, around generic angle brackets, member-access symbols (the dot, the
-/// conditional-access question mark and the pointer arrow), nullable question marks, and tight unary
-/// operators
+/// before commas and semicolons, around generic angle brackets and a function pointer's parameter-list angle brackets,
+/// member-access symbols (the dot, including that of an explicit interface specifier, the conditional-access question mark
+/// and the pointer arrow), nullable question marks, and tight unary operators
 /// </summary>
 internal sealed class NoSpaceSpacingRule : ISpacingRule
 {
@@ -47,25 +47,27 @@ internal sealed class NoSpaceSpacingRule : ISpacingRule
     }
 
     /// <summary>
-    /// Determines whether the token is a generic opening angle bracket
+    /// Determines whether the token is a generic opening angle bracket: the <c>&lt;</c> of a type argument list, a type
+    /// parameter list, or a function pointer's parameter list (FMT-SPACE-005)
     /// </summary>
     /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if the token opens a generic argument or parameter list; otherwise, <see langword="false"/></returns>
+    /// <returns><see langword="true"/> if the token opens a generic argument or parameter list or a function pointer's parameter list; otherwise, <see langword="false"/></returns>
     private static bool IsGenericOpeningAngleBracket(SyntaxToken token)
     {
         return token.IsKind(SyntaxKind.LessThanToken)
-               && (token.Parent is TypeArgumentListSyntax || token.Parent is TypeParameterListSyntax);
+               && token.Parent is TypeArgumentListSyntax or TypeParameterListSyntax or FunctionPointerParameterListSyntax;
     }
 
     /// <summary>
-    /// Determines whether the token is a generic closing angle bracket
+    /// Determines whether the token is a generic closing angle bracket: the <c>&gt;</c> of a type argument list, a type
+    /// parameter list, or a function pointer's parameter list (FMT-SPACE-005)
     /// </summary>
     /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if the token closes a generic argument or parameter list; otherwise, <see langword="false"/></returns>
+    /// <returns><see langword="true"/> if the token closes a generic argument or parameter list or a function pointer's parameter list; otherwise, <see langword="false"/></returns>
     private static bool IsGenericClosingAngleBracket(SyntaxToken token)
     {
         return token.IsKind(SyntaxKind.GreaterThanToken)
-               && (token.Parent is TypeArgumentListSyntax || token.Parent is TypeParameterListSyntax);
+               && token.Parent is TypeArgumentListSyntax or TypeParameterListSyntax or FunctionPointerParameterListSyntax;
     }
 
     /// <summary>
@@ -95,7 +97,9 @@ internal sealed class NoSpaceSpacingRule : ISpacingRule
     }
 
     /// <summary>
-    /// Determines whether the token is a member-access dot token
+    /// Determines whether the token is a member-access dot token: the dot of a member access, a member binding, a qualified
+    /// name, or an explicit interface specifier, which stands between the interface's name and the name of the member it
+    /// implements (FMT-SPACE-006)
     /// </summary>
     /// <param name="token">The token to inspect</param>
     /// <returns><see langword="true"/> if the token is a member-access dot; otherwise, <see langword="false"/></returns>
@@ -105,7 +109,8 @@ internal sealed class NoSpaceSpacingRule : ISpacingRule
                && (token.Parent is MemberAccessExpressionSyntax
                    || token.Parent is MemberBindingExpressionSyntax
                    || token.Parent is QualifiedNameSyntax
-                   || token.Parent is AliasQualifiedNameSyntax);
+                   || token.Parent is AliasQualifiedNameSyntax
+                   || token.Parent is ExplicitInterfaceSpecifierSyntax);
     }
 
     /// <summary>

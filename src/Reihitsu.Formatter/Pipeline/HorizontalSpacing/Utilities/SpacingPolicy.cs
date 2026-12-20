@@ -21,7 +21,9 @@ internal static class SpacingPolicy
     /// arrow → conditional operator → name colon → <c>when</c> → declared name → accessor list → relational pattern →
     /// modifier and prefix keyword → <c>with</c> → lambda return type → function-pointer calling convention → the <c>in</c>
     /// of a <c>foreach</c> statement → a query clause's keyword → a keyword in front of an identifier written with <c>@</c> →
-    /// the <c>checked</c> of an operator head
+    /// the <c>checked</c> of an operator head → an argument list or an element access → a keyword's own parenthesis → the alias
+    /// qualifier → the opening brace of an initializer or a property pattern → a declaration's modifier in front of a tuple
+    /// type → the <c>switch</c> of a switch expression → a range operator → the token behind <c>when</c>
     /// </summary>
     private static readonly ISpacingRule[] _rules = [
                                                         new AttributeListCloseBracketSpacingRule(),
@@ -46,7 +48,15 @@ internal static class SpacingPolicy
                                                         new ForEachInSpacingRule(),
                                                         new QueryKeywordSpacingRule(),
                                                         new VerbatimIdentifierKeywordSpacingRule(),
-                                                        new CheckedOperatorSpacingRule()
+                                                        new CheckedOperatorSpacingRule(),
+                                                        new ArgumentListSpacingRule(),
+                                                        new KeywordParenthesisSpacingRule(),
+                                                        new AliasQualifierSpacingRule(),
+                                                        new InitializerBraceSpacingRule(),
+                                                        new ModifierTupleTypeSpacingRule(),
+                                                        new SwitchExpressionKeywordSpacingRule(),
+                                                        new RangeOperatorSpacingRule(),
+                                                        new WhenConditionSpacingRule()
                                                     ];
 
     #endregion // Fields
