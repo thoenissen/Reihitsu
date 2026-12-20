@@ -16,11 +16,18 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | skeptic | Take the RH3002 code-fix case (`[..(..5)]` → `[....5]`, same shared predicate) into the run? | Yes, as an adjacent fix with tests | Same cause and component (`TokenSeparationUtilities`); the shared-predicate fix corrects it anyway | Brings the fix back to SHARED-FIX-003 / RH3002-008; output `[.. ..5]` follows from the unchanged separator rule once the cause is stated | |
+| 2 | skeptic | Issue's expected `a[1 .. ..2]` and "or leave the line break" | Adjust to `a[1.. ..2]`, `a[.. ..]`; drop the line-break alternative | FMT-BREAK-015/031 and FMT-SPACE-040 examples decide the output; issue is `agent-filed` and said "for example" | Unchanged requirements decide every output | |
+| 3 | skeptic | Spec clarification: add "the lexer reports an error for the pair written together" with the `..` `..` example to FMT-BREAK-031 and RH3002-008 | Route to spec author as a clarification (bug-fix lane), no change doc | The requirements' outcome lists do not literally cover `....`; the intent (output parses) is unchanged | Clarification of an existing requirement's intent, no new output | |
+| 4 | skeptic | `TriviaFreeMinifier.IsLexedApart` same flaw — adjacent fix? | Follow-up issue, not taken in | Tooling path next to production without a change doc is no lane; tooling follow-ups are not filtered | Tooling, not a visible surface | |
+| 5 | skeptic | `RangeOperatorSpacingRule.TouchesWithADot` private copy | Cleanup → deferred register | `findings.md`, *Cleanups are not follow-up issues*; correct today | Nothing changes | |
 
 ## Follow-up candidates
 
-None yet.
+- `TriviaFreeMinifier.IsLexedApart` treats `..` + `..` as lexed apart (01-skeptic.md, #1) — **issue** (tooling follow-ups are not filtered).
+- `RangeOperatorSpacingRule.TouchesWithADot` restates the shared merge decision (01-skeptic.md, #2) — **register** (cleanup).
 
 ## Worklist
 
-- Next: skeptic.
+- Skeptic: proceed (01-skeptic.md, d3c8bfb). No output questions.
+- Next: spec author (clarification of FMT-BREAK-031, RH3002-008), then test implementer.
