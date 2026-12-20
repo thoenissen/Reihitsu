@@ -19,7 +19,7 @@ Two declarations of one field group that follow each other are the one exception
 
 An existing blank line is kept, not doubled. No blank line is inserted behind an opening brace or in front of a closing brace (FMT-BLANK-007), none between the members of an enum, and none between the accessors of an accessor list. A comment glued to the first token of a member takes the blank line above it (FMT-BLANK-018).
 
-In a gap that holds a preprocessor directive, a conditional directive stays with the code it guards (FMT-BLANK-026): the blank line goes in front of an `#if` and behind an `#endif`, never between a directive and the code it guards, and a whole conditional group whose code the build does not compile is separated on both sides like a member. Behind the using block, a conditional group at the end of the block stays with it; behind the head of a file-scoped namespace, the blank line goes directly behind the head. A directive that is neither a conditional nor a region directive, such as `#pragma` or `#nullable`, leaves the gap as written when it stands directly above the code behind; with a comment between it and the code, the blank line goes behind the directive, above the comment. Where no blank line is asked for — two fields of one group, two using directives — none is inserted around a directive either. The statement rules keep their own placement (FMT-BLANK-006, FMT-BLANK-016).
+In a gap that holds a preprocessor directive, a conditional directive stays with the code it guards (FMT-BLANK-026): the blank line goes in front of an `#if` and behind an `#endif`, never between a directive and the code it guards, and a whole conditional group whose code the build does not compile is separated on both sides like a member. Behind the using block, a conditional group at the end of the block stays with it; behind the head of a file-scoped namespace, the blank line goes directly behind the head. A directive that is neither a conditional nor a region directive, such as `#pragma`, `#nullable`, `#line`, `#warning`, or `#error`, stays as written where it stands directly above the code behind: with nothing but such directives between the code in front and the code behind, the gap is left as written, and with an `#endif` above them, the blank line goes behind the `#endif`, in front of the directives. With a comment between such a directive and the code, the blank line goes behind the directive, above the comment. Where no blank line is asked for — two fields of one group, two using directives — none is inserted around a directive either. The statement rules keep their own placement (FMT-BLANK-006, FMT-BLANK-016).
 
 The non-goal "Blank lines between type members" of `sdd/specs/formatter/blank-lines.md` is replaced by "Blank lines between the members of an enum and between the accessors of an accessor list". FMT-BLANK-004 now names the closing-brace case beside the `break` case. Every formatter example in the specs whose output holds one of these gaps is updated.
 
@@ -646,6 +646,50 @@ class C
 }
 ```
 
+A conditional group above a directive that stands directly in front of a member keeps its placement: the blank line goes in front of the `#if` and behind the `#endif`, while the `#pragma` directly above `O` stays as written:
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+#if DEBUG
+    void N()
+    {
+    }
+#endif
+#pragma warning disable CA1822
+    void O()
+    {
+    }
+}
+```
+
+Before: unchanged.
+
+After:
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+
+#if DEBUG
+    void N()
+    {
+    }
+#endif
+
+#pragma warning disable CA1822
+    void O()
+    {
+    }
+}
+```
+
 Switch sections behind a section that ends with a closing brace, with conditional groups between them:
 
 ```csharp
@@ -1001,6 +1045,9 @@ The maintainer answered the cases the 1.9.0 decision does not name on 2026-12-20
 - **Directives in the gap.** A blank line goes behind a directive that closes a conditional group (`#endif`), none behind one that opens a group in front of the member, and one in front of the `#if`. Confirmed: where a gap gets a blank line, it goes in front of the opening `#if`, none between the `#if` and the member it guards, and one behind the `#endif`; where the gap gets none — two fields of one group, two using directives — none goes around the directive either; the same holds for switch sections (FMT-BLANK-026). The decided output of the confirmation is the first example under *Directives in front of a member, behind the using block, and in front of a switch section*.
 - **A conditional group whose code the build does not compile, between a field and a member of another kind,** is placed by its directives alone and separated on both sides, as a member is; the formatter does not read the disabled code to find a field in it (FMT-BLANK-026). Answered in the run's second batch.
 - **A `#pragma` or `#nullable` directive directly in front of a member** leaves the gap as written for now: no blank line is inserted or removed around it. The case where a comment stands between such a directive and the member keeps its answer, the blank line behind the directive above the comment, which the comment rule places; `#if` and `#endif` keep the placement confirmed above. The maintainer accepted that these gaps are then less uniform than those with an `#if` (FMT-BLANK-026). Answered in the run's second batch.
+- **`#line`, `#warning`, and `#error` directly in front of a member** are left as written, as `#pragma` and `#nullable` are (FMT-BLANK-026). Answered in the run's third batch.
+- **A `#nullable` directive between the using block and the head of a file-scoped namespace** is left as written as well; only the blank line behind the namespace head is added (FMT-BLANK-026, FMT-BLANK-024). Answered in the run's third batch.
+- **A conditional group above a `#pragma` that stands directly in front of a member** keeps its placement: a blank line in front of the `#if` and one behind the `#endif`, in front of the `#pragma`; only the `#pragma` directly above the member stays as written, with no blank line inserted between it and the member (FMT-BLANK-026). The decided output is the example under *Directives in front of a member, behind the using block, and in front of a switch section* that starts with this case. Answered in the run's third batch.
 - **Code fixes that lay out a whole node** write the blank line in front of a switch section behind a section that ends with a closing brace, as the formatter does.
 
 ### One requirement per gap
@@ -1013,7 +1060,7 @@ A member is decided by the syntax tree: every declaration in the member list of 
 
 ### Directives by the code they guard
 
-The formatter does not read disabled text, so a conditional group whose code the build does not compile is placed by its directives alone: in a gap between two members or in front of a switch section it is separated on both sides, as a member is; at the end of the using block it stays with the block, as the maintainer decided; directly behind the head of a file-scoped namespace it stays with the code behind it, because the head is one line that no directive belongs to. A directive that is not a conditional or a region directive, such as `#pragma`, opens no group of code and ends what stands above it, so the blank line goes behind it where a comment or an `#if` follows it. Where it stands directly above the code behind, the gap is left as written, as the maintainer decided for now. The condition is where the directive stands — the line directly above the code behind, blank lines and region directives aside —, not which directive it is or which gap holds it, so `#line` and the other directives of the kind are treated as `#pragma` and `#nullable` are, and the gap behind the using block, behind the head of a file-scoped namespace, and in front of a switch section is left as written as the gap between two members is. A list of the two directive kinds the answer names would leave the other kinds with a blank line behind them, a placement nobody decided.
+The formatter does not read disabled text, so a conditional group whose code the build does not compile is placed by its directives alone: in a gap between two members or in front of a switch section it is separated on both sides, as a member is; at the end of the using block it stays with the block, as the maintainer decided; directly behind the head of a file-scoped namespace it stays with the code behind it, because the head is one line that no directive belongs to. A directive that is not a conditional or a region directive, such as `#pragma`, opens no group of code and ends what stands above it, so the blank line goes behind it where a comment or an `#if` follows it. Where such directives stand directly above the code behind, they form a run that stays with that code as written, as the maintainer decided for now; what the maintainer left open is only where the blank line goes when nothing but the run stands between the code in front and the code behind, so that gap is left as written. Where an `#endif` stands above the run, the conditional group keeps its decided placement, and the blank line goes behind the `#endif`, in front of the run. The condition is where the directive stands — the lines directly above the code behind, blank lines and region directives aside —, not which directive it is or which gap holds it: the maintainer decided that `#line`, `#warning`, and `#error` are treated as `#pragma` and `#nullable` are, and that the gap behind the using block is left as written as the gap between two members is, so the gap behind the head of a file-scoped namespace and in front of a switch section follows the same rule. A list of directive kinds or of gaps would leave the others with a placement nobody decided.
 
 ## Alternatives considered
 
@@ -1022,5 +1069,6 @@ The formatter does not read disabled text, so a conditional group whose code the
 - **All fields as one group, or field-like events as members of their own** — rejected: the maintainer decided the five groups.
 - **No blank line in a gap whose member is directly preceded by a directive, as for statements, or the blank line behind the last directive** — rejected: the maintainer decided the blank line in front of the `#if` and behind the `#endif`.
 - **A blank line behind a `#pragma` or `#nullable` directive directly in front of a member, or one in front of it as in front of an `#if`** — not taken for now: the maintainer left such gaps as written.
+- **The whole gap left as written when a `#pragma` stands directly in front of a member, a conditional group above it included** — rejected: the maintainer decided that the conditional group keeps its blank line in front of the `#if` and behind the `#endif`.
 - **A disabled conditional group behind a field kept with that field when a member of another kind follows** — rejected: it needs the formatter to read disabled text and decide its kind; the maintainer decided the group is placed by its directives.
 - **A requirement per member kind** — rejected: the list a member stands in decides, not its kind, so one requirement covers every kind and no kind is missed.
