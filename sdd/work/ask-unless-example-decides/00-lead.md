@@ -29,7 +29,7 @@ None.
 
 ## State
 
-- Audited SHA: 1eeaf34 (audit 1: findings)
-- Open worklist: repair round 1 done by implementer (e794e58, handover 1b2cddf); spec checker and auditor on the repair next.
-- Last step: spec checker consistent (e8dd4ba); main up to date; Release build green.
-- Next: spec checker, then auditor on the repair, then validator.
+- Audited SHA: 60b7159 (audit 2 of repair round 1: pass; audit 1 of 1eeaf34: findings)
+- Open worklist: none.
+- Last step: audit pass on 60b7159 (handover 9ec7e46).
+- Next: validator, then note, delete sdd/work, trigger commit, publish.
