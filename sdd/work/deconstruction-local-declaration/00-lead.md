@@ -33,6 +33,9 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 | 2 | spec author | `(var _, f) = t;` (a declared discard in a mixed tuple) | Counts as a local declaration | Answered pattern: Q2 B counts a left side by its declaration syntax, not by whether it binds a variable, and Q1 B counts a left side that holds any declaration; the declaration syntax gives exactly one output. Listed in the PR | Follows Q1 B and Q2 B | 7174316 |
 | 3 | spec author | Where the shared predicate is stated | New SHARED-BLANK-009 in `sdd/specs/shared/blank-line-spacing.md`, referenced by RH5029-001, RH5021-001/002, FMT-BLANK-002 | One statement of the rule, so the analyzers and the formatter cannot drift | Spec structure only | 7174316 |
 | 4 | spec author | One sentence on the RH5029 and RH5021 rule pages | Keep; it is part of the change doc's visible output changes asked before the test implementer | The pages describe what counts as a declaration | Asked with the batch before the test implementer | 7174316 |
+| 5 | skeptic | Architecture finding (FC-015): what counts as a local declaration is decided in three places (`BlankLineSpacingPolicy` by statement kind, RH5029 registration + `IsRelevant`, RH5021 `IsRelevant`) | Change the structure in this run: one predicate in `Reihitsu.Core` (`BlankLineSpacingPolicy`), deciding from the statement rather than its kind, used by both analyzers and both formatter phases that read the policy | A narrow fix would change three copies of one rule (findings.md: the narrow fix would itself keep the second statement); stays within components the run changes; small, no new type | Structure only; outputs are those SHARED-BLANK-009 states | (implementer) |
+| 6 | skeptic | Labeled deconstruction `L: var (b, c) = t;` | Not a local declaration; output unchanged from `main`; test on each side | SHARED-BLANK-009 counts an expression statement; a label hides every other statement kind the same way | Output stays as on `main` | (spec amendment) |
+| 7 | skeptic | Two consequences through FMT-BREAK-006 (empty statement in front of a deconstruction; multi-line comment starting on the previous line) | Amend the change doc's visible output changes; ask with the batch before the test implementer | They are visible output changes of the change | Asked | (spec amendment) |
 
 ## Follow-up candidates
 
@@ -42,4 +45,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 
 - Last step: spec author `01-spec-author.md` handed over a shape question (mixed deconstruction `(var h, f) = t;`); asked as the first batch, with a neighbour on a discard-only left side.
 - Spec author `02-spec-author.md`: spec written (7174316), change doc Draft. Lane check confirmed behavior-change.
-- Next: skeptic (fresh).
+- Skeptic `03-skeptic.md`: proceed (8d97967); amendment + architecture finding decided (rows 5-7).
+- Next: fresh spec author for the amendment; then accept the change doc and ask the batch before the test implementer.
