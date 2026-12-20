@@ -16,7 +16,7 @@ This file is the core of the process: every role reads it. The lead's playbook i
 | [Cleaner](roles/cleaner.md) | Runs `reihitsu-format`, makes the Release build warning-free | Change behavior, add suppressions or ruleset changes, change assertions |
 | [Spec checker](roles/spec-checker.md) | Verifies specs, change doc, user documentation, and the requirement tags of new tests against the diff | Change anything |
 | [Auditor](roles/auditor.md) | Final quality check of the finished tree against specs and the failure-class catalog | Change anything |
-| [Validator](roles/validator.md) | Builds the solution and runs the default test set ([`scripts/README.md`](../scripts/README.md#the-default-test-run)), or, on a diff that changes no compiled file, the architecture tests and the tests that read the documents it touches | Diagnose or fix |
+| [Validator](roles/validator.md) | Builds the solution and runs the default test set ([`scripts/README.md`](../scripts/README.md#the-default-test-run)), or, in its build-free case ([`roles/validator.md`](roles/validator.md#run)), the architecture tests and the tests that read the documents it touches | Diagnose or fix |
 | [Issue manager](roles/issue-manager.md) | Manages issues: searches duplicates, creates and extends follow-up issues, labels them `agent-filed`, attaches sub-issues | Touch the repository or the pull request |
 
 Roles are strictly separated. A role that has to re-read everything was given a poor handover; a lead that knows everything has done too much itself.

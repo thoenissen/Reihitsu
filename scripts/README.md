@@ -219,7 +219,7 @@ With the log on, `test.sh` reads the test output line by line to find the summar
 
 ## The text-only proof
 
-`verify-text-only` answers one question mechanically: **can this change affect compiled behavior?** The squad uses it through `lane-check`, which runs it before classifying a diff ([The lane check](#the-lane-check) says which C# files it can make text), to prove that a comment cleanup after a passing audit did not invalidate the audit, and in the validator's choice of run ([`squad/roles/validator.md`](../squad/roles/validator.md#run)), which a proof that passes on a changed C# file does not shorten.
+`verify-text-only` answers one question mechanically: **can this change affect compiled behavior?** The squad uses it in two places: through `lane-check`, which runs it before classifying a diff ([The lane check](#the-lane-check) says which C# files it can make text), and to prove that a comment cleanup after a passing audit did not invalidate the audit. The validator's choice of run does not use it: the changed paths alone decide that ([`squad/roles/validator.md`](../squad/roles/validator.md#run)).
 
 It is syntax-aware rather than line-based, because a `grep` over the diff does not recognize every block-comment form and cannot tell a comment apart from a directive or from comment-looking text inside a string literal. For every changed C# file it parses both versions with Roslyn and proves that
 
