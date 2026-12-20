@@ -33,11 +33,16 @@ None yet.
 | 2 | Implementer | Cover the issue's one-line-refactor example | No; it keeps the full audit | The issue's proposed change names only text-only, docs/wording, and usings-only diffs; a refactor's equivalence has no mechanical proof | Process files only | 22e3d87 |
 | 3 | Implementer | Usings-only shape confirmed by reading the diff, not a script | Accept, with FC-006 and FC-020 kept in the reduced check | No tool proves a deleted `using` unused; the kept classes cover the binding and build-configuration risk | Process files only | 22e3d87 |
 | 4 | Before auditor | The diff is proven text-only, so the run's own new rule would allow the reduced audit | Full audit with `auditor` | The diff changes the audit itself; the new rule is not on `main` yet, and a change to the audit should not be judged by its own reduced form | Process files only | – |
+| 5 | Audit 1 #1 | Usings-only shape: unused usings already fail every build since thoenissen/Reihitsu#2328 (`.editorconfig` IDE0005, `Directory.Build.props`) | Drop the usings-only reduced audit (role text, lead step, wrapper description); keep the `sdd/README.md` change-doc bullet | Verified on `main`; a correct usings-only diff cannot occur, so the shape only admits unsafe diffs. Goal of an `agent-filed` issue | Process files only | – |
+| 6 | Audit 1 #2 (architecture) | Who decides the audit depth | The lead decides and names the reduced audit in the spawn; the auditor confirms the shape and returns `full audit needed` when it does not hold; without that request the auditor audits fully | One owner of the decision; the confirmation is a check, not a second decision | Process files only | – |
+| 7 | Audit 1 #3 | Reduced list drops check 7 and others | The reduced audit keeps a soundness check of the changed text (check 7 in substance) besides the reduced failure classes | The issue proposed reducing failure classes only; soundness of a process rule is the audit's core for tooling Markdown | Process files only | – |
+| 8 | Audit 1 #4 | Text-only proof counts executed `.claude/*.json` as text | The reduced shape requires every changed path to be Markdown, or C# the proof covers; any other path gets the full audit | Fixes the run's own exposure without changing the proof; the proof's classification is a separate tooling follow-up | Process files only | – |
+| 9 | Audit 1 #5, #6, hint | Wording: "one thin wrapper per role"; "documentation edit" in `sdd/README.md`; scope of `full audit needed` in a repair round | Fix both sentences (rule pages are visible, so qualify or drop "documentation edit"); state that `full audit needed` means a full audit of the whole diff | Correctness of the text | Process files only | – |
 
 ## Follow-up candidates
 
-None yet.
+- `scripts/verify-text-only.sh` classes non-Markdown files under `.claude/` (`settings.json` with permissions and hooks, `launch.json`) as text, although they execute or configure execution — from `03-auditor.md`. Tooling follow-up, not filtered: `issue`.
 
 ## Worklist
 
-- Implementer done (tests pass, lane check confirmed tooling). Spec checker: consistent, no findings. Build green on dd481cb+41f2237; main 1b07ee5 merged (up to date). Next: auditor (full) against 1b07ee5.
+- Implementer done (tests pass, lane check confirmed tooling). Spec checker: consistent, no findings. Build green on dd481cb+41f2237; main 1b07ee5 merged (up to date). Audit 1 (affeea7): findings, 4 medium, 2 low. Repair round 1 routed to a fresh implementer (decisions 5–9). Next: spec checker, auditor on the repair, validator.
