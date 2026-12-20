@@ -5,9 +5,13 @@
 #
 # For every C# file of each corpus, the file without comments is formatted (A), and its tokens,
 # written again with only the separators the lexer needs, are formatted too (B); the file passes
-# when A and B are the same text. The report gives per corpus the counts, the files left out, and
-# the gaps where A and B differ, grouped by class with counts, files, and one example each, and
-# ends with one `TRIVIA-FREE: <passed> / <measured> passed (<rate> %)` line over all corpora.
+# when A and B are the same text apart from line endings, the end of the file, and accepted gaps:
+# authored wraps within 150 characters and authored blank lines between statements, switch-
+# expression arms, or collection elements (scripts/README.md states the rule). The report gives
+# per corpus the counts, the files left out, and the differing and the accepted gaps, grouped by
+# class with counts, files, and one example each, and ends with one
+# `TRIVIA-FREE: <passed> / <measured> passed (<rate> %), <accepted> accepted gaps` line over all
+# corpora.
 # Without a corpus, it measures src/ of the Reihitsu checkout the current directory lies in and
 # https://github.com/thoenissen/Scruffy.
 # A clone URL is cloned shallowly into a temporary directory, which is deleted afterwards. Paths
