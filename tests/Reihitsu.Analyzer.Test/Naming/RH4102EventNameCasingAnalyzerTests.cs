@@ -1340,6 +1340,7 @@ public class RH4102EventNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4102Ev
     #region Types
 
 #pragma warning disable RH2101 // The provider is a focused test adapter owned by this fixture
+
     /// <summary>
     /// Supplies the diagnostics of the Fix All tests that use every RH4102 provider
     /// </summary>
