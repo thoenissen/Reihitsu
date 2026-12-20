@@ -45,8 +45,8 @@ _None yet._
 
 | Candidate | Handover | Decision |
 |---|---|---|
-| The warning-wave check of the code-fix verifier rebuilds source and fixed compilations per verification (+27 ms of 61 ms per trivial verification) | 01-implementer-profile.md | issue — tooling, not filtered |
-| Every `dotnet test` run prints the `VSTEST_ARTIFACTS_DIRECTORY … outdated Microsoft.NET.Test.Sdk` warning | 01-implementer-profile.md | issue — tooling, not filtered |
+| The warning-wave check of the code-fix verifier rebuilds source and fixed compilations per verification (+27 ms of 61 ms per trivial verification) | 01-implementer-profile.md | issue — tooling, not filtered → #2355 |
+| Every `dotnet test` run prints the `VSTEST_ARTIFACTS_DIRECTORY … outdated Microsoft.NET.Test.Sdk` warning | 01-implementer-profile.md | issue — tooling, not filtered → #2356 |
 | `Reihitsu.Cli.Test` not profiled | 01-implementer-profile.md | dropped (decision 4) |
 | `RewriteBindingUtilitiesTests` (Core.Test) and `FixtureRunner` build their own reference set from `TRUSTED_PLATFORM_ASSEMBLIES`, a copy of `HostMetadataReferences` | 03-implementer.md | register — cleanup (a private copy of a shared helper) |
 | The `test.sh` project-selection branches are parsed by the same regex in three architecture-test places, and project paths extracted in two | 13-auditor.md | register — cleanup (duplicate) |
@@ -67,13 +67,17 @@ _None yet._
 - [x] Cleaner (11): clean; spec checker (12): consistent
 - [x] Auditor on the repair (13): pass; audited SHA 2ef1305892034ae8f48b19018dd01921b9642f93 (main 6ad0a9e)
 - [x] Cleaner comment fix (14, e72ad80): TEXT-ONLY PROOF: PASS against 2ef1305
+- [x] Issue manager (16): #2355, #2356
+- [x] Validator (15, at 207c2e2): default run green (analyzer 16,887 in 6 m 11 s, formatter 10,411 in 1 m 07 s), cost 59 passed; FAIL in the line-count rows: `AnalyzerReportsNoViolationsOnOwnSourceCode` RH2008/RH2111 — "Project 'Reihitsu.ArchitectureTests' references undiscovered project '.../Reihitsu.Playground.Test.csproj'" — PR-introduced by repair round 1's project reference
+- [ ] Repair round 2
+- Deferred entries written, uncommitted: `trusted-platform-reference-set-copies.md`, `test-script-selection-parsed-in-several-architecture-tests.md`
 - PR review notes to carry: the cost tests no longer run under SonarCloud's coverage instrumentation (auditor hint)
 - [ ] Validator
 - [ ] Publish
 
 ## Next step
 
-Validator (15).
+Repair round 2 — test implementer (17) for the validator's line-count failure, then cleaner, spec checker, auditor on the repair, validator.
 
 ## Log
 
