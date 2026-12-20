@@ -120,7 +120,8 @@ class D;
 - Done: implementer 12 (0cd260fe): no code change; RH5404 test disputed → decision 9.
 - Done: spec author 13 (e85f6254): SHARED-FIX-007/RH7310-004 examples, RH3005 examples, RH5404-003 narrowed + change doc entry.
 - Done: test implementer 14 (a33a859e): all formatter/analyzer/CLI/architecture tests pass (Debug).
-- Next: cleaner 15 (RH7103 warning BlankLineEditor.cs:346, format, Release build, reformat of projects outside the catalog) → spec checker.
+- Done: cleaner 15 (6d289535): Release build clean; self-hosting rows pass (only WorkingDocumentsDirectoryContainsNoFiles fails, from sdd/work/).
+- Next: spec checker 16.
 - Old (was: spec author 13) (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture, RH5404 nested-type expectation) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
