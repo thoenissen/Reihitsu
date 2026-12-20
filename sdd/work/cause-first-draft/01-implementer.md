@@ -29,3 +29,6 @@ _None._
 
 ## Follow-up candidates
 _None._
+
+## Repair
+Auditor finding 1 (`03-auditor.md`, wording, low): in step 6 of `squad/roles/spec-author.md`, "by its cause" could be read as part of "declares unsupported". I re-derived the fix instead of taking the suggestion as given: the first sentence now names the rule before the list ("state each of these by its cause: every requirement, every refusal — … — and every shape the change doc declares unsupported."), and a separate sentence gives the terms the cause is named in. "Never state it" became "Never state one", because the sentence before it now names three objects. The meaning is unchanged, and no other file changed.
