@@ -37,10 +37,17 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 | 1 | Start | Do the issue comments headed "Maintainer decision (1.9.0 question round)", posted with the agent footer, count as the maintainer's answers? | Yes, as recorded maintainer answers | The coordinator records every maintainer decision as a comment on the issue (`.claude/commands/coordinator.md`); they name the question round, question, row, and answer | They are taken as the maintainer's answers; nothing is decided beyond them | — |
 | 2 | Spec author | Continue the spec author for #1559's full draft or spawn fresh? | Fresh agent | Its context growth was 125k with a cold cache (≥ 50k threshold, `lead.md` section 4) | Internal | — |
 | 3 | Spec author | The confirmed goto-label colon rule (`J:M();` → `J: M();`) goes beyond #1559's text | Taken into the run under #1559 | The maintainer asked for it in the answer to the run's shape question and confirmed it | Decided by the maintainer's confirmed answer | — |
+| 4 | Skeptic | Accept the change docs `ref-type-tuple-spacing.md` and `label-colon-spacing.md`? | Accepted (status set by the spec author with its next follow-up) | Skeptic proceeds on both; no amendment | Their visible output changes are answered (see 5) | — |
+| 5 | Skeptic | Code-fix results the change docs list (RH3202 for #1550, RH5417/RH5403 for #1559) | Follow the answered patterns | The fixes format through the formatter; the answers' reasons (as for a parameter; one space behind a label's colon) give exactly one output | Decided by the answered patterns; listed in the PR | — |
+| 6 | Skeptic | One shared label-colon predicate for FMT-SPACE-042 and RH6003-005, or two copies | One shared predicate (implementer places it) | Two copies of one decision can drift (FC-015, `findings.md`) | Internal | — |
+| 7 | Skeptic | #1550 goals: join part and `LineBreakPhase` surface already met on `main`; `scoped(int, int)` note | Join goal recorded as already met (PR states it); `scoped` note dropped (does not compile) | agent-filed goals, evidence in `03-skeptic.md` | Nothing visible changes | — |
 
 ## Follow-up candidates
 
 - #1559, `01-spec-author.md`: empty statement behind another token on its line (`while (b) ;` → `while (b);`, `M(); ;` → `M();;`) — no damage, no corpus hit → `register` (rare shape, passes no filter condition).
+- #1559, `03-skeptic.md`: space in front of a label's colon kept as written (`K :M(x);`, `case 3 :`) — no damage, no corpus hit → `register`.
+- #1559, `03-skeptic.md`: `/** */` comment behind a goto label's colon moved to its own line with a blank line (`J:/** e */;`) — relocates a comment within its gap, no corpus hit; not damage to content → `register`.
+- #1559, `03-skeptic.md`: no analyzer reports a missing space behind a label's colon (new-rule candidate) — no corpus hit → `register`.
 
 ## State
 
@@ -48,4 +55,6 @@ The maintainer's decisions of the 1.9.0 question round are recorded as comments 
 - Last step finished: spec author (#1550 change doc written; #1559 shape question)
 - Last step finished: spec author 02 (#1559 full draft: FMT-SPACE-042, RH6003-005, change doc `label-colon-spacing.md`)
 - Open for the batch before the test implementer: comment in the label-colon gap (`G:/* c */M(x);`, `default:/* c */;`) — not covered by an answer's reason (space before or after the comment), ask.
-- Next step: skeptic
+- Skeptic 03: proceed on both. Batch 2 asked: comment in the label-colon gap (A space after the comment, recommended / B space before). Answer: pending.
+- Extra stale tests for the test implementer: `03-skeptic.md` (#1550).
+- Next step: wait for batch 2; then spec author status follow-up (accept both change docs, record batch-2 answer), then test implementer
