@@ -116,7 +116,7 @@ public sealed class FormatCommandHandlerTests
     {
         var formattedTree = CSharpSyntaxTree.ParseText(formattedContent);
 
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>()).Returns(new FormattingResult<SyntaxTree>(formattedTree, null));
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>()).Returns(new FormattingResult<SyntaxTree>(formattedTree, null));
     }
 
     /// <summary>
@@ -128,7 +128,7 @@ public sealed class FormatCommandHandlerTests
     /// <param name="start">The offset of the first character of the shape in the received tree</param>
     private static void SetupRefusingFormatter(ISourceFormatter formatter, string reason, int start)
     {
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(callInfo =>
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();
@@ -229,7 +229,7 @@ public sealed class FormatCommandHandlerTests
         SyntaxTree parsedTree = null;
 
         SetupSingleFile(fileSystem, filePath, ValidCsContent);
-        formatter.FormatSyntaxTree(Arg.Do<SyntaxTree>(tree => parsedTree = tree), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Do<SyntaxTree>(tree => parsedTree = tree), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(new FormattingResult<SyntaxTree>(CSharpSyntaxTree.ParseText(ValidCsContent), null));
 
         var handler = CreateHandler([filePath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, languageVersion: languageVersion);
@@ -598,7 +598,7 @@ public sealed class FormatCommandHandlerTests
 
         await handler.ExecuteAsync(CancellationToken.None);
 
-        formatter.DidNotReceive().FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>());
+        formatter.DidNotReceive().FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>());
         Assert.Contains(line => line.Contains("Skipped 1 file(s) with syntax errors."), console.StandardOutput);
     }
 
@@ -1340,7 +1340,7 @@ public sealed class FormatCommandHandlerTests
 
         fileSystem.ReadFileAsync(editedFile, Arg.Any<CancellationToken>())
                   .Returns(_ => new FileReadResult(currentContent, _utf8NoBom));
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(callInfo =>
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();
@@ -2252,7 +2252,7 @@ public sealed class FormatCommandHandlerTests
 
             await handler.ExecuteAsync(cts.Token);
 
-            formatter.Received(1).FormatSyntaxTree(Arg.Any<SyntaxTree>(), cts.Token);
+            formatter.Received(1).FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), cts.Token);
         }
     }
 
