@@ -91,7 +91,7 @@ Verdict: spec written | change doc written | text written | shape question | ope
 <one line per example: requirement ID, the commands run, and what they showed — matches and compiles, or parsed only with the compiler errors that remain>
 
 ## Output questions
-<one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading in the shape of *Output questions*, recommendation, and the facts `sdd/policy.md`, *Follow-up filter*, reads — or _None._>
+<one block per question within the run's issues — input, real output, why it looks wrong, requirement IDs, the output of each reading in the shape of *Output questions*, and recommendation — or _None._>
 
 ## Internal choices
 <one line per choice you made on your own recommendation, with the alternative; or _None._>
