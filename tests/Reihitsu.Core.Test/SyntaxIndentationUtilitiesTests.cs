@@ -18,7 +18,7 @@ public class SyntaxIndentationUtilitiesTests
     /// on the same physical line
     /// </summary>
     [TestMethod]
-    public void ComputeStatementIndentLevelCountsInlineExplicitSwitchSectionBlock()
+    public void ComputeIndentLevelCountsInlineExplicitSwitchSectionBlock()
     {
         const string source = """
                               internal class C
@@ -39,14 +39,14 @@ public class SyntaxIndentationUtilitiesTests
 
         var breakStatement = CoreSyntaxTestHelper.GetSingleNode<BreakStatementSyntax>(source);
 
-        Assert.AreEqual(5, SyntaxIndentationUtilities.ComputeStatementIndentLevel(breakStatement));
+        Assert.AreEqual(5, SyntaxIndentationUtilities.ComputeIndentLevel(breakStatement));
     }
 
     /// <summary>
     /// Verifies indentation includes unbraced embedded ancestors between a statement and its containing block
     /// </summary>
     [TestMethod]
-    public void ComputeStatementIndentLevelCountsUnbracedEmbeddedAncestor()
+    public void ComputeIndentLevelCountsUnbracedEmbeddedAncestor()
     {
         const string source = """
                               internal class C
@@ -65,7 +65,7 @@ public class SyntaxIndentationUtilitiesTests
 
         var breakStatement = CoreSyntaxTestHelper.GetSingleNode<BreakStatementSyntax>(source);
 
-        Assert.AreEqual(4, SyntaxIndentationUtilities.ComputeStatementIndentLevel(breakStatement));
+        Assert.AreEqual(4, SyntaxIndentationUtilities.ComputeIndentLevel(breakStatement));
     }
 
     /// <summary>
