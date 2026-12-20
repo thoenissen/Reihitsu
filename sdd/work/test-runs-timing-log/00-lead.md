@@ -35,6 +35,7 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 | 8 | Implementer (12) | The tooling-lane cleaner-skip list of "files the build reads" in `lanes.md` | Leave as is | A separate decision from the validator's; it predates the run, and the validator's full run now catches what a skipped cleaner misses | Process text only | - |
 | 9 | Spec checker (13) | Finding 1: `validator.md` *When you run* and the `lanes.md` docs-lane cell still decide by "compiled file" | Repair round 2 → implementer: both places take their condition from *Run*. The validator is skipped only in a docs-lane run whose diff is build-free by *Run* and touches no `documentation/rules/` file; otherwise it runs as *Run* says. This also takes in the docs-lane follow-up candidate as an adjacent fix (same files, a few lines, no visible output) | One statement of the condition; the gap the follow-up named sits in the exact sentence being repaired | Process text only | 11f34c4 (also `lead.md` §8 step 1 now points to *When you run*; accepted) |
 | 10 | Auditor (16) | Findings 6 and 7; hint on the validator's commands lacking the timing-log prefix | Repair round 3 (the last) → implementer: finding 6 (count of proof uses in `scripts/README.md`), finding 7 (the build-free check must be portable to macOS and fail closed: any error means not build-free), and, under #2345, the validator's role file must make its own build and test commands carry the timing-log prefix (af8657e9's run note saw a validator miss the log despite the prompt). Finding 7 is not taken as a repeat of the class of 1/4/5: the path set is right; only the command's execution fails | Same requirements of the run; small Markdown changes | Process text only | 644c37a0 |
+| 11 | Auditor (19) | Hint: the build-free check depends on the working directory | Not acted on | No caller runs it outside the repository root; every validator command is root-relative | Process text only | - |
 
 ## Follow-up candidates
 
@@ -59,4 +60,6 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 - Auditor 16 (567cde98): finding 5 closed; findings 6, 7 (low) → repair round 3 (decision 10).
 - Implementer 17 (644c37a0, handover f6c29f05): repair 3 done.
 - Spec checker 18 (8470674e): consistent.
-- Next: auditor (19) on repair 3; validator.
+- Merged origin/main 093c57ea (0a02c0a5).
+- Auditor 19 (47680029): pass. **Audited SHA: 0a02c0a5a8b1a226e038bf61905984c9dff5a786.**
+- Next: validator (20); then publish (section 8).
