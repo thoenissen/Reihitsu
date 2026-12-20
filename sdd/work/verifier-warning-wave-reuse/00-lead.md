@@ -26,4 +26,5 @@ None yet.
 
 - Done: test implementer (01, 3 tests, 0c0aaaf), implementer (02, f1505d5/64e2d80).
 - Done: cleaner (03, clean, c2b2beb).
-- Next: spec checker.
+- Done: spec checker (04, consistent, 79abebb).
+- Next: auditor (full).
