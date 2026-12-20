@@ -29,7 +29,10 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | spec author | Do other expression statements that declare a local (`out var` argument, pattern variable such as `_ = o is int n;`) count as local declarations too? | No: write them as non-goals of RH5029 and RH5021; they stay expression statements | The issue and #1001 Q1 name only deconstructions; their output does not look wrong | Their output stays as on `main` | (spec draft) |
+| 1 | spec author | Do other expression statements that declare a local (`out var` argument, pattern variable such as `_ = o is int n;`) count as local declarations too? | No: write them as non-goals of RH5029 and RH5021; they stay expression statements | The issue and #1001 Q1 name only deconstructions; their output does not look wrong | Their output stays as on `main` | 7174316 |
+| 2 | spec author | `(var _, f) = t;` (a declared discard in a mixed tuple) | Counts as a local declaration | Answered pattern: Q2 B counts a left side by its declaration syntax, not by whether it binds a variable, and Q1 B counts a left side that holds any declaration; the declaration syntax gives exactly one output. Listed in the PR | Follows Q1 B and Q2 B | 7174316 |
+| 3 | spec author | Where the shared predicate is stated | New SHARED-BLANK-009 in `sdd/specs/shared/blank-line-spacing.md`, referenced by RH5029-001, RH5021-001/002, FMT-BLANK-002 | One statement of the rule, so the analyzers and the formatter cannot drift | Spec structure only | 7174316 |
+| 4 | spec author | One sentence on the RH5029 and RH5021 rule pages | Keep; it is part of the change doc's visible output changes asked before the test implementer | The pages describe what counts as a declaration | Asked with the batch before the test implementer | 7174316 |
 
 ## Follow-up candidates
 
@@ -38,4 +41,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 ## State
 
 - Last step: spec author `01-spec-author.md` handed over a shape question (mixed deconstruction `(var h, f) = t;`); asked as the first batch, with a neighbour on a discard-only left side.
-- Answers received (1B, 2B). Next: continue the spec author for the full draft.
+- Spec author `02-spec-author.md`: spec written (7174316), change doc Draft. Lane check confirmed behavior-change.
+- Next: skeptic (fresh).
