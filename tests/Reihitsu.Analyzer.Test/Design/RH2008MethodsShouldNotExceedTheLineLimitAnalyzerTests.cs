@@ -479,7 +479,7 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     [TestMethod]
     [Requirement("SHARED-LINES-002")]
     [Requirement("SHARED-LIMIT-001")]
-    [DataRow("""{ "design": { "maximumMethodLines": 2 }, "formatting": 1 }""")]
+    [DataRow("""{ "design": { "maximumMethodLines": 2 }, "layout": 1 }""")]
     [DataRow("""{ "design": { "maximumMethodLines": 2, "maximumTypeLines": "500" } }""")]
     [DataRow("""{ "design": { "maximumMethodLines": 2, "maximumTestMethodLines": 0 } }""")]
     [DataRow("""{ "design": { "maximumMethodLines": 2, "maximumFileLines": 900 } }""")]

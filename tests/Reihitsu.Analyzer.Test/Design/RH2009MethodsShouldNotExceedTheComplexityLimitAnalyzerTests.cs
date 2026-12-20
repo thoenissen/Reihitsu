@@ -361,7 +361,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [TestMethod]
     [Requirement("RH2009-001")]
     [Requirement("SHARED-LIMIT-001")]
-    [DataRow("""{ "design": { "maximumMethodComplexity": 10 }, "formatting": 1 }""")]
+    [DataRow("""{ "design": { "maximumMethodComplexity": 10 }, "layout": 1 }""")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 10, "maximumMethodLines": "60" } }""")]
     [DataRow("""{ "design": { "maximumMethodComplexity": 10, "maximumTestMethodComplexity": 30 } }""")]
     [DataRow("""{ "copyright": "x", "design": { "maximumMethodComplexity": 10 } }""")]
