@@ -123,7 +123,8 @@ class D;
 - Done: cleaner 15 (6d289535): Release build clean; self-hosting rows pass (only WorkingDocumentsDirectoryContainsNoFiles fails, from sdd/work/).
 - Done: spec checker 16 (aa014cda): consistent, no findings.
 - Merged origin/main (3 commits: #2307 spacing, #2308 max line length, #2310 trivia-free) cleanly.
-- Next: test implementer 17 (full projects after merge, main's new tests stale under the run) → spec author 18 (main's new spec examples stale under the run) → cleaner if needed → build → auditor.
+- Done: test implementer 17 (ec3bb3bc): 5 stale tests from main updated (FMT-BLANK-022); all projects green.
+- Next: spec author 18 (main's new spec examples stale under the run) → cleaner if needed → build → auditor.
 - Old (was: spec author 13) (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture, RH5404 nested-type expectation) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
