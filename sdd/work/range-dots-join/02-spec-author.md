@@ -64,3 +64,24 @@ _None._ Every output named here follows from unchanged requirements, as `01-skep
 ## Follow-up candidates
 
 _None_ beyond those in `01-skeptic.md`.
+
+## Amendment — wording correction after the implementer
+
+Commit: b38237b
+
+Correction requested by the lead. The implementer probed Roslyn 5.13's `SyntaxFactory.ParseTokens` (`04-implementer.md`, *Why a dot-kind check, not a lexer-error check*):
+- `..` lexes as two `DotToken`s and `....` as four.
+- No token carries a diagnostic.
+- The parser composes touching dots and reports CS8635.
+
+So my wording "an error of the lexer" named the wrong component. I did not repeat the probe. `scripts/compile-fixture.sh` shows the CS8635 but not which stage reports it. Corrected statements:
+
+- **FMT-BREAK-031:** the cause is now "would not parse back as the same two tokens". Its explanation lists one token, another pair, the start of a comment, or "a dot that ends the first touches a dot that starts the second, and the parser composes dots across the gap". The example `....` → CS8635 stays. The Why sentence now reads "Touching dots need the space for the same reason, because the parser composes them across the gap …".
+- **RH3002-008:** the same cause and the same dot explanation; `....` "parses with the error CS8635".
+- **FMT-SPACE-040:**
+  - The normative text "for which the lexer reports an error" becomes "which the parser rejects".
+  - In its Why, the older "a sequence the lexer rejects (CS8635 …)" becomes "the parser rejects". This is the same statement and the same inaccuracy, so I fixed it too.
+
+No output, requirement ID, `Uses` row, or example changes. Not touched: the "lexer" in the FMT-SPACE unary-operator Why and in RH6018, RH6019, and RH6020. Those cases, `--a`, `++a`, and `&&a`, really are lexed as one token.
+
+The test comments the implementer names ("read back only with a lexer error") are outside my role. The test implementer or cleaner should align them.
