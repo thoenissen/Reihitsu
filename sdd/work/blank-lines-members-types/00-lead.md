@@ -118,6 +118,7 @@ class D;
 - Done: implementer 10 (555d3448): 2 of 3 fixed; whole-project runs show 27 stale tests in untouched files (see 10). → test implementer 11 (fresh).
 - Done: test implementer 11 (b34e378f): 23 updated; open: RH5404 ×2 (code), RH7310 ×2 (spec example); RH3005 spec examples lack the const/field blank line; RH7103 warning in BlankLineEditor.cs:346 (cleaner).
 - Done: implementer 12 (0cd260fe): no code change; RH5404 test disputed → decision 9.
-- Next: spec author 13 (+ RH5404-003 narrowing, change doc entry) (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture, RH5404 nested-type expectation) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
+- Done: spec author 13 (e85f6254): SHARED-FIX-007/RH7310-004 examples, RH3005 examples, RH5404-003 narrowed + change doc entry.
+- Next (was: spec author 13) (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture, RH5404 nested-type expectation) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
