@@ -2,7 +2,7 @@
 
 - Issue: thoenissen/Reihitsu#950 — `agent-filed` (goals are proposals). Labels: formatter, maintenance. Milestone 1.9.0.
 - Branch: `claude/vibrant-babbage-ehqfwl` (session-designated). Draft PR: #2377. Base at claim: `fbb4eb8`.
-- Lane: **bug fix**. Reason: the change removes production code (an unreachable brace-removal path and its guard), corrects two documentation comments, and changes formatter unit/regression tests; it requests no new or changed visible behavior, so no change doc is expected. The issue's own `Lane:` line also proposes bug fix.
+- Lane: **behavior change** (widened from bug fix, decision 5). Originally claimed: bug fix. Reason: the change removes production code (an unreachable brace-removal path and its guard), corrects two documentation comments, and changes formatter unit/regression tests; it requests no new or changed visible behavior, so no change doc is expected. The issue's own `Lane:` line also proposes bug fix.
 - Roles run: skeptic (premise and reachability check), test implementer, implementer, cleaner, spec checker, auditor, validator. Skipped: spec author (bug-fix lane runs it only for a clarification; none is needed yet).
 
 ## Issue summary
@@ -29,6 +29,7 @@
 | 2 | Skeptic | Who rewords the non-goal sentence in `sdd/specs/formatter/switch-case-braces.md` and drops `BraceTokensCarryCommentsOrDirectives` from `sdd/formatter-architecture.md`? | Run the spec author for this clarification (bug-fix lane allows it) | Spec and docs are the spec author's paths | Spec/doc text only; the non-goal stays | — |
 | 3 | Skeptic | Characterization tests for shapes with no coverage (comment after `{`, empty block, pre-C# 11 interpolation)? | No new tests | The run changes no reachable output; `ExistingBlockIsKeptAndBracesTheOtherSections` covers FMT-SWITCH-008 through the pipeline; coverage-first | No output changes | — |
 | 4 | Skeptic | Remove the extra stale comments (phase summary first line, rewriter class summary, `BuildSections` summary) and the helper `BraceTriviaCarriesCommentOrDirective` only the guard uses? | Yes, in scope | Same dead path; leaving them would be stale | Comments and dead code | — |
+| 5 | Spec author / test implementer | Lane check: `sdd/formatter-architecture.md` is tooling; with the coming production removal and no change doc no lane admits the diff | Widen bug fix → behavior change; the spec author writes a change doc (no visible output changes) | The architecture-doc edit cannot leave the diff: `EveryGuardNameInOwnershipMapResolves` fails once the guard is removed and its name stays | The change doc lists no visible output change; output is unchanged through every caller (skeptic probe) | — |
 
 ## Follow-up candidates
 
@@ -41,4 +42,5 @@
 ## Open worklist / next step
 
 - Skeptic done (01-skeptic.md, verdict proceed; no output questions, no follow-ups).
-- Next: spec author (clarification) and test implementer, then implementer.
+- Spec author done (02, spec/doc clarification). Test implementer done (03: three RemoveBraces tests replaced by `LeavesSingleLineBlockUnchangedWhenNoSectionIsMultiLine`, failing until removal; two tests renamed).
+- Next: spec author writes the change doc (decision 5); lead accepts; then implementer.
