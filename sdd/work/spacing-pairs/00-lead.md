@@ -29,7 +29,7 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 ## Maintainer answers
 
 - Earlier rounds (recorded before this run; source: issue comments and branch `coordinator`, `sdd/work/coordinator/state.md` 2026-12-11 "6A spacing rows a–g", `inventory/survey-1.9.0.md` question 6): every output the change doc lists is decided — invocation/element access/`typeof`/`::`/initializer braces (#958, #1440), explicit-interface dot (#1107 Q1), function-pointer brackets (#1369 SP-Q2), modifier before tuple type, property-pattern brace, `)`/`]` before `switch`, tight range with spread keeping its space, one space behind every `when` (1.9.0 round, question 6 A). These are resolved and not re-asked.
-- Batch 1 (2026-12-20, before the test implementer): Q1 constructor-initializer/base-type argument lists, Q2 `default`/`sizeof`/`checked`/`unchecked`, Q3 space before `switch` whatever ends the expression (03-spec-author.md). Answer: pending.
+- Batch 1 (2026-12-20, before the test implementer): Q1 constructor-initializer/base-type argument lists, Q2 `default`/`sizeof`/`checked`/`unchecked`, Q3 space before `switch` whatever ends the expression (03-spec-author.md). Answer (2026-12-20): **1A, 2A, 3A** — Q1: `: this(0)`, `: base(1)`, primary-ctor base `B(a)` tight; attribute `[Obsolete ("x")]` stays as written (follow-up F1). Q2: `default(int)`, `sizeof(int)`, `checked(a + 1)`, `unchecked(a + 1)` tight (and `__makeref` etc. alike). Q3: one space in front of every switch expression's `switch` whatever token ends the expression, incl. `r.End.. switch`.
 
 ## Decisions taken
 
@@ -60,4 +60,4 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Maintainer answers: source records on branch `coordinator` (`sdd/work/coordinator/state.md` 2026-12-11 "6A spacing rows a–g", `inventory/survey-1.9.0.md` question 6).
 - Process: main's squad changes merged — prompts carry `SQUAD_ROLE=<role> REIHITSU_TIMING_LOG=/home/user/Reihitsu/sdd/work/spacing-pairs/timing.log`; follow-up filter; ask every output question no example decides.
 - Spec author amendment done (03-spec-author.md, 0358a99): 038 widened; Q3 now 13 rows. Internal choices accepted (keep 038 title; pointer row in prose only; RH6021 named as left out).
-- WAITING for the maintainer's answers to batch 1. Next: route answers to the spec author (change doc Decisions + spec), set Status: Accepted, then the test implementer.
+- Batch 1 answered. Change doc accepted by the lead. Next: fresh spec author (04) records 1A/2A/3A in change doc Decisions + spec, sets Status: Accepted; then the test implementer (05).
