@@ -28,6 +28,8 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 | 1 | Start | Batch #2341 and #2345 into one run? | Yes, one tooling run | Same lane, shared mechanism (test/build runs and the timing log), few files | Tooling and process only | claim |
 | 2 | Test implementer | #2345: lead prompts carry the variables, or scripts derive them? | The lead's spawn prompts in `squad/lead.md` carry `SQUAD_ROLE` and `REIHITSU_TIMING_LOG` | A script cannot know the calling role, and a log path guessed from `sdd/work/*/` is ambiguous with several work folders | Process text only | (implementer) |
 | 3 | Test implementer | #2341 item 3: exit code and report of a run with failing projects | Exit with the first failing project's code in run order; report each failing project by name on standard error, passing ones not named; single-project runs report the same | Issue asks only for non-zero; keeps today's single-project code | `test.sh` is repository tooling, not a visible surface | 3ec985b |
+| 4 | Auditor (05) | Finding 1: text-only diffs that touch Markdown other tests read (rule pages, package README) | Repair: keep those documents covered locally rather than accept the CI risk; the owner derives how | The issue's risk named only doc–test couplings outside the architecture tests as acceptable at CI; these couplings are known and cheap to run | Process text only | (repair 1) |
+| 5 | Auditor (05) | Hints: Ctrl-C behavior, third copy of the default-run list | Not acted on, no follow-up | Not findings; agents are unaffected, the list copy fails loudly | Process/tooling only | - |
 
 ## Follow-up candidates
 
@@ -35,5 +37,6 @@ None in the issue comments. #2341 item 4 says the maintainer asked for the loggi
 
 ## State
 
-- Last step finished: spec checker (04, f4b41e4): consistent.
-- Next: auditor.
+- Audited SHA: 4bfe200 (base 1b07ee5). Auditor 05 (cf3f82d): findings 1–3, all Markdown.
+- Repair round 1: worklist = auditor findings 1, 2, 3 → implementer (tooling lane owns the Markdown); then spec checker, auditor on the repair, validator. Cleaner skipped if no C#/build file changes.
+- Next: repair round 1 implementer (06).
