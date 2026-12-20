@@ -55,6 +55,7 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - F3 (02-skeptic.md): space in front of a positional pattern's parenthesis (`o is T (1, 2)`) — carries an output question.
 - F4 (02-skeptic.md): gap behind a spread's or slice pattern's `..` — carries an output question.
 - F5 (02-skeptic.md): analyzer rules reporting the newly decided pairs (RH6006/RH6007 check only after the bracket; RH6001 has no `when`).
+- F6 (18-auditor.md): pre-existing on `main` — the line-break join writes no separator between two `..` tokens (`a[1 ..⏎..2]` → `a[1....2]`, CS8635); cause `TokenSeparationUtilities.WouldMergeIntoOneToken` misses `..`+`..`. Damages user code (a parsing file stops parsing) → `issue`, filed as `bug`, named first in the PR's Review notes. Only non-compiling inputs reach it.
 - All candidates need the follow-up filter facts (corpus hit / damage) before publish (`sdd/policy.md`, *Follow-up filter*); F5 is analyzer behavior, same filter.
 
 ## State
@@ -76,5 +77,6 @@ Note: these comments carry the agent footer; they record the maintainer's answer
 - Merged origin/main 681eb32 (tooling only, no overlap); build green.
 - Auditor 12 (e62b5b1, audited c2a030b vs main 681eb32): #1440 findings, #2179 findings, #2153 pass. Repair round 1 of 3: decisions 9–11.
 - Repair round 1 done: spec author 13 (f99786e), test implementer 14 (7420274), implementer 15 (1c91dd7), cleaner 16 (7c11254, clean), spec checker 17 (01e95f3, consistent). Build green; main not moved.
-- Next: auditor on the repair (18), then validator (19).
+- Auditor 18 (b832e75): pass for all three; **audited SHA df658984cf1fb71749e973a4f016b52316b4a2f8**. Findings 1–3 closed.
+- Next: validator (19); then follow-up filter + issue manager; note; delete sdd/work; trigger commit; PR.
 - Old next (done): fresh spec author (07) amends 040 for decision 7; fresh test implementer (08) fixes the two tests (5, 6) and adds a `[.. ..5]` test; implementer (09) continued/fresh for 040.
