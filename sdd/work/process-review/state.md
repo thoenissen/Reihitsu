@@ -1,6 +1,6 @@
 # Process review state
 
-Last finished review: none. Open review: 2026-12-19 (base `origin/main` 55c8d14).
+Last finished review: 2026-12-19 (base `origin/main` 55c8d14; notes up to and including 2026-12-19, PR #2337).
 
 ## Prices
 
@@ -24,10 +24,12 @@ _None._
 - #2342: full Analyzer test run in the sandbox 12–14 min → ≤ 8 min; CI full test step 15.7 → ≤ 11 min.
 - #2343: median auditor spawns per behavior run 2.0 → ≤ 1.5; median re-spawns per run 9 → ≤ 6.
 - #2344: auditor cost per spawn on docs, wording, text-only, usings-only runs −50 %.
+- #2346: PRs rejected or largely reverted after publishing 1 in 67 runs → 0; lanes widened mid-run 7 of 67 → ≤ 1 per 20 runs; escalation-10 answers as recommended ~62 % → ≥ 85 %; watch questions per run (median 1–2) for growth.
 - #2345: run notes with a complete timing log 6 of 9 → all.
 
 ## Status
 
+- Status 2026-12-20: review 2026-12-19 closed (`reviews/2026-12-19.md`): issues #2341–#2346; notes PR #2347; register: no issues (maintainer's answer), all entries stay.
 - Status 2026-12-20: issues #2341–#2345 filed for groups 1, 2, 4, 5, 6.
 - Status 2026-12-20: answers 1–3, 5–8, 10 recorded; 4 and 9 asked back and explained again.
 - Status 2026-12-19: findings and proposals P1–P7 written to `reviews/2026-12-19.md`; ten questions posted to the maintainer.
@@ -35,4 +37,4 @@ _None._
 
 ## Next
 
-Wait for answers 4 and 9 (explained again 2026-12-20); then group 3 (P4), the register issues, the notes PR (section 7), and close (section 8).
+`/process-review` once new notes have merged; check the open expectations of every issue above that has merged by then.
