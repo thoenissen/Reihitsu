@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -94,9 +95,23 @@ public class CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix> : CSharpCodeFixTest<
     }
 
     /// <summary>
+    /// Fails the test when a fixed state holds a warning-wave diagnostic the source state does not hold
+    /// </summary>
+    /// <param name="sourceDiagnostics">Warning-wave diagnostics of the source state</param>
+    /// <param name="fixedDiagnostics">Warning-wave diagnostics of the fixed state; empty for a fixed state that is not checked</param>
+    /// <param name="stateName">Name of the fixed state in the failure message</param>
+    private static void VerifyNoWarningWaveDiagnosticIsIntroduced(List<Diagnostic> sourceDiagnostics, List<Diagnostic> fixedDiagnostics, string stateName)
+    {
+        var introduced = WarningWaveDiagnostics.GetIntroduced(sourceDiagnostics, fixedDiagnostics);
+
+        Verify.True(introduced.IsEmpty, WarningWaveDiagnostics.CreateMessage(stateName, introduced));
+    }
+
+    /// <summary>
     /// Fails the test when its fixed state or its Fix All fixed state holds a warning-wave diagnostic its source state
     /// does not hold. The states are evaluated as the testing library evaluates them for its own checks, after those
-    /// checks passed, so the fixed states hold exactly the text the code fix produced
+    /// checks passed, so the fixed states hold exactly the text the code fix produced. The fixed states are compiled
+    /// first; the source state is compiled only when one of them holds a warning-wave diagnostic, and then once for both
     /// </summary>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -123,33 +138,36 @@ public class CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix> : CSharpCodeFixTest<
             return;
         }
 
-        var sourceSolution = await GetStateSolutionAsync(testState, cancellationToken).ConfigureAwait(false);
+        var fixedDiagnostics = checksFixedState
+                                   ? await GetStateDiagnosticsAsync(fixedState, cancellationToken).ConfigureAwait(false)
+                                   : [];
+        var batchFixedDiagnostics = checksBatchFixedState
+                                        ? await GetStateDiagnosticsAsync(batchFixedState, cancellationToken).ConfigureAwait(false)
+                                        : [];
 
-        if (checksFixedState)
+        if (fixedDiagnostics.Count == 0
+            && batchFixedDiagnostics.Count == 0)
         {
-            await VerifyNoWarningWaveDiagnosticIsIntroducedAsync(sourceSolution, fixedState, "fixed state", cancellationToken).ConfigureAwait(false);
+            return;
         }
 
-        if (checksBatchFixedState)
-        {
-            await VerifyNoWarningWaveDiagnosticIsIntroducedAsync(sourceSolution, batchFixedState, "Fix All fixed state", cancellationToken).ConfigureAwait(false);
-        }
+        var sourceDiagnostics = await GetStateDiagnosticsAsync(testState, cancellationToken).ConfigureAwait(false);
+
+        VerifyNoWarningWaveDiagnosticIsIntroduced(sourceDiagnostics, fixedDiagnostics, "fixed state");
+        VerifyNoWarningWaveDiagnosticIsIntroduced(sourceDiagnostics, batchFixedDiagnostics, "Fix All fixed state");
     }
 
     /// <summary>
-    /// Fails the test when the fixed state holds a warning-wave diagnostic the source state does not hold
+    /// Gets the warning-wave diagnostics of a test state, compiled as <see cref="WarningWaveDiagnostics"/> compiles every state
     /// </summary>
-    /// <param name="sourceSolution">Solution of the source state</param>
-    /// <param name="fixedState">Fixed state</param>
-    /// <param name="stateName">Name of the fixed state in the failure message</param>
+    /// <param name="state">State</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyNoWarningWaveDiagnosticIsIntroducedAsync(Solution sourceSolution, SolutionState fixedState, string stateName, CancellationToken cancellationToken)
+    /// <returns>The warning-wave diagnostics</returns>
+    private async Task<List<Diagnostic>> GetStateDiagnosticsAsync(SolutionState state, CancellationToken cancellationToken)
     {
-        var fixedSolution = await GetStateSolutionAsync(fixedState, cancellationToken).ConfigureAwait(false);
-        var introduced = await WarningWaveDiagnostics.GetIntroducedAsync(sourceSolution, fixedSolution, cancellationToken).ConfigureAwait(false);
+        var solution = await GetStateSolutionAsync(state, cancellationToken).ConfigureAwait(false);
 
-        Verify.True(introduced.IsEmpty, WarningWaveDiagnostics.CreateMessage(stateName, introduced));
+        return await WarningWaveDiagnostics.GetAsync(solution, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
