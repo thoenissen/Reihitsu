@@ -105,9 +105,18 @@ public class CodeFixMaximumLineLengthTests
                                    .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), ParseOptions, path, cancellationToken: TestContext.CancellationToken))
                                    .ToList();
 
-        var violations = FindCallsThatDoNotPassTheLargestLength(CreateCompilation(syntaxTrees), projectDirectory, out var callCount);
+        var compilation = CreateCompilation(syntaxTrees);
+        var errors = compilation.GetDiagnostics(TestContext.CancellationToken)
+                                .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
+                                .ToList();
 
-        Assert.IsGreaterThan(0, callCount, "The code-fix project must call a node-level entry point.");
+        Assert.IsEmpty(errors, $"The scanned code-fix project must compile, so every call binds:{Environment.NewLine}{string.Join(Environment.NewLine, errors)}");
+
+        var violations = FindCallsThatDoNotPassTheLargestLength(compilation, projectDirectory, out var callCount);
+        var writtenCallCount = CountCallsWrittenOnTheFormatter(syntaxTrees);
+
+        Assert.IsGreaterThan(0, writtenCallCount, "The code-fix project must call a node-level entry point.");
+        Assert.IsGreaterThanOrEqualTo(writtenCallCount, callCount, "Every call written as ReihitsuFormatter.<entry point>(...) must be checked.");
         Assert.IsEmpty(violations, string.Join(Environment.NewLine, violations));
     }
 
@@ -207,6 +216,21 @@ public class CodeFixMaximumLineLengthTests
         }
 
         return violations;
+    }
+
+    /// <summary>
+    /// Counts, from the syntax alone, the calls of a node-level entry point written with the formatter's type as the receiver,
+    /// so the check can be shown to reach each of them
+    /// </summary>
+    /// <param name="syntaxTrees">The syntax trees</param>
+    /// <returns>The number of such calls</returns>
+    private static int CountCallsWrittenOnTheFormatter(IEnumerable<SyntaxTree> syntaxTrees)
+    {
+        return syntaxTrees.SelectMany(syntaxTree => syntaxTree.GetRoot().DescendantNodes().OfType<InvocationExpressionSyntax>())
+                          .Count(invocation => invocation.Expression is MemberAccessExpressionSyntax memberAccess
+                                               && _entryPointNames.Contains(memberAccess.Name.Identifier.ValueText)
+                                               && memberAccess.Expression is IdentifierNameSyntax { Identifier.ValueText: "ReihitsuFormatter" }
+                                                                          or MemberAccessExpressionSyntax { Name.Identifier.ValueText: "ReihitsuFormatter" });
     }
 
     /// <summary>

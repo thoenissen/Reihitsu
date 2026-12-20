@@ -57,6 +57,24 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                                          }
                                          """;
 
+    /// <summary>
+    /// The path of <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> for a field declaration the structural
+    /// phase splits, on a line of its own
+    /// </summary>
+    private const string SplitFieldOnItsOwnLine = "SplitFieldOnItsOwnLine";
+
+    /// <summary>
+    /// The path of <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> for a field declaration the structural
+    /// phase splits, behind another member on its line and behind a comment that spans lines, so the first layout leaves the
+    /// first field on that line and the context is laid out a second time
+    /// </summary>
+    private const string SplitFieldBehindAMember = "SplitFieldBehindAMember";
+
+    /// <summary>
+    /// The path of <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> for a target that is its own context
+    /// </summary>
+    private const string TargetIsTheContext = "TargetIsTheContext";
+
     #endregion // Constants
 
     #region Methods
@@ -146,6 +164,48 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
 
         Assert.IsNotEmpty(contexts);
         Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 150), $"A phase of {entryPoint} received another maximum line length.");
+    }
+
+    /// <summary>
+    /// Verifies that every context the phases receive on each path of <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/>
+    /// carries the maximum line length the caller passes: a field declaration the structural phase splits, laid out once on its
+    /// own line and twice behind another member on its line, and a target that is its own context
+    /// </summary>
+    /// <param name="scenario">The path of the entry point</param>
+    /// <param name="expectedRuns">The number of runs of the phases the path makes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-040")]
+    [DataRow(SplitFieldOnItsOwnLine, 1)]
+    [DataRow(SplitFieldBehindAMember, 2)]
+    [DataRow(TargetIsTheContext, 1)]
+    public async Task EveryPathOfTheContextEntryPointPassesTheCallersMaximumLineLength(string scenario, int expectedRuns)
+    {
+        var contexts = await ObserveContextPath(scenario, 40);
+
+        Assert.HasCount(expectedRuns, contexts.Distinct(ReferenceEqualityComparer.Instance).ToList(), $"The runs of the phases on the path {scenario}.");
+        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 40), $"A phase on the path {scenario} received another maximum line length.");
+    }
+
+    /// <summary>
+    /// Verifies that every context the phases receive on each path of <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/>
+    /// carries 150 when the caller passes no maximum line length
+    /// </summary>
+    /// <param name="scenario">The path of the entry point</param>
+    /// <param name="expectedRuns">The number of runs of the phases the path makes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-040")]
+    [Requirement("SHARED-LIMIT-003")]
+    [DataRow(SplitFieldOnItsOwnLine, 1)]
+    [DataRow(SplitFieldBehindAMember, 2)]
+    [DataRow(TargetIsTheContext, 1)]
+    public async Task EveryPathOfTheContextEntryPointWithoutMaximumLineLengthPassesTheDefault(string scenario, int expectedRuns)
+    {
+        var contexts = await ObserveContextPath(scenario, null);
+
+        Assert.HasCount(expectedRuns, contexts.Distinct(ReferenceEqualityComparer.Instance).ToList(), $"The runs of the phases on the path {scenario}.");
+        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 150), $"A phase on the path {scenario} received another maximum line length.");
     }
 
     /// <summary>
@@ -323,6 +383,80 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
         using (FormattingPipeline.ObserveContexts(contexts.Enqueue))
         {
             await Format(entryPoint, ExampleInput, maximumLineLength);
+        }
+
+        return contexts.ToList();
+    }
+
+    /// <summary>
+    /// Runs <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> on one of its paths and collects the contexts
+    /// its phases receive
+    /// </summary>
+    /// <param name="scenario">The path</param>
+    /// <param name="maximumLineLength">The maximum line length, or <see langword="null"/> to pass none</param>
+    /// <returns>The contexts</returns>
+    private async Task<List<FormattingContext>> ObserveContextPath(string scenario, int? maximumLineLength)
+    {
+        var input = scenario switch
+                    {
+                        SplitFieldOnItsOwnLine => """
+                                                  class C
+                                                  {
+                                                      private int _x, _y;
+                                                  }
+                                                  """,
+                        SplitFieldBehindAMember => """
+                                                   class C
+                                                   {
+                                                       private int _p; /* a
+                                                          b */ private int _x, _y;
+                                                   }
+                                                   """,
+                        _ => ExampleInput
+                    };
+        var contexts = new ConcurrentQueue<FormattingContext>();
+        string output;
+
+        using (var workspace = new AdhocWorkspace())
+        {
+            var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
+            var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+            SyntaxNode target;
+            SyntaxNode context;
+
+            if (scenario == TargetIsTheContext)
+            {
+                target = GetMethodM(root);
+                context = target;
+            }
+            else
+            {
+                target = root.DescendantNodes()
+                             .OfType<FieldDeclarationSyntax>()
+                             .Single(field => field.Declaration.Variables.Count == 2);
+                context = target.Parent;
+
+                Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration((FieldDeclarationSyntax)target), "The structural phase must split the target.");
+            }
+
+            FormattingResult<Document> result;
+
+            using (FormattingPipeline.ObserveContexts(contexts.Enqueue))
+            {
+                result = maximumLineLength == null
+                             ? await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, context, TestContext.CancellationToken)
+                             : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, context, cancellationToken: TestContext.CancellationToken, maximumLineLength: maximumLineLength.Value);
+            }
+
+            Assert.IsNull(result.Unsupported);
+
+            output = (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
+        }
+
+        if (scenario != TargetIsTheContext)
+        {
+            Assert.Contains("private int _x;", output, "The target must be replaced by the fields of the split.");
+            Assert.Contains("private int _y;", output, "The target must be replaced by the fields of the split.");
         }
 
         return contexts.ToList();
