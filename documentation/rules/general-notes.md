@@ -28,7 +28,7 @@ Generated code is not analyzed. This covers files with names such as `*.g.cs` or
 
 ## A diagnostic without a code fix
 
-Some violations can only be corrected by hand. A diagnostic that is reported without a code fix is intended behavior, not an error in the rule.
+Some violations can only be corrected by hand. A code fix is offered only where it can change the code safely; where the change could alter what the code does, or the corrected name would collide with a name that already exists, the diagnostic is reported without a code fix. This is intended behavior, not an error in the rule.
 
 ## Turning a rule off
 
