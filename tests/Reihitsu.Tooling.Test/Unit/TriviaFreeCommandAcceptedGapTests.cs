@@ -58,10 +58,10 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     private const string CollectionInitializerElementsSource = "class C\n{\n    List<int> b = new List<int>\n                  {\n                      1,\n\n                      2\n                  };\n}\n";
 
     /// <summary>
-    /// A blank line between two fields of a class: a <c>blank-missing</c> gap that is not between statements, arms, or
-    /// collection elements
+    /// A blank line between two members of an enum, which the formatter keeps and does not insert: a <c>blank-missing</c> gap
+    /// that is not between statements, arms, or collection elements
     /// </summary>
-    private const string TypeMembersSource = "class C\n{\n    int a;\n\n    int b;\n}\n";
+    private const string EnumMembersSource = "enum E\n{\n    A,\n\n    B\n}\n";
 
     /// <summary>
     /// A blank line between two assignments of an object initializer, whose members are not collection elements
@@ -75,9 +75,9 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     private const string CollectionExpressionOpeningBracketSource = "class C\n{\n    Item[] a = [\n\n                   new Item { A = 1 },\n                   new Item { A = 2 }\n               ];\n}\n";
 
     /// <summary>
-    /// A blank line between two type members next to a blank line between two statements of a block
+    /// A blank line between two enum members next to a blank line between two statements of a block
     /// </summary>
-    private const string MixedSource = "class C\n{\n    int a;\n\n    int b;\n\n    void M()\n    {\n        a = 1;\n\n        b = 2;\n    }\n}\n";
+    private const string MixedSource = "enum E\n{\n    A,\n\n    B\n}\n\nclass C\n{\n    void M()\n    {\n        a = 1;\n\n        b = 2;\n    }\n}\n";
 
     /// <summary>
     /// An array initializer whose elements hold object initializers. The trivia-free form joins the two elements on one short
@@ -177,14 +177,14 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     /// <summary>
     /// Verifies that an authored blank line in a gap that is neither between two statements of a block, two switch-expression
     /// arms, nor two collection elements still fails the file and is listed as a differing gap class, not as accepted: between
-    /// two type members, between two members of an object initializer, and behind the opening bracket of a collection
+    /// two enum members, between two members of an object initializer, and behind the opening bracket of a collection
     /// expression, in front of its first element
     /// </summary>
     /// <param name="source">The written file</param>
     /// <param name="gapClass">Class of the differing gap</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    [DataRow(TypeMembersSource, "blank-missing in ClassDeclaration")]
+    [DataRow(EnumMembersSource, "blank-missing in EnumDeclaration")]
     [DataRow(ObjectInitializerMembersSource, "blank-missing in ObjectInitializerExpression")]
     [DataRow(CollectionExpressionOpeningBracketSource, "blank-missing in CollectionExpression")]
     public async Task ExecuteAsyncDoesNotAcceptAnAuthoredBlankLineOutsideStatementsArmsAndCollectionElements(string source, string gapClass)
@@ -253,10 +253,10 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             var differing = GetSection(output, DifferingHeader);
             var accepted = GetSection(output, AcceptedHeader);
 
-            Assert.StartsWith($"{DifferingHeader} 1\n  blank-missing in ClassDeclaration: ", differing);
+            Assert.StartsWith($"{DifferingHeader} 1\n  blank-missing in EnumDeclaration: ", differing);
             Assert.DoesNotContain("in Block", differing);
             Assert.AreEqual($"{AcceptedHeader} 1\n  blank-missing in Block: 1 occurrence(s) in 1 file(s)", GetFirstLines(accepted, 2));
-            Assert.DoesNotContain("ClassDeclaration", accepted);
+            Assert.DoesNotContain("EnumDeclaration", accepted);
         }
     }
 

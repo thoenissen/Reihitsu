@@ -70,9 +70,7 @@ public class ModifierTupleTypeSpacingTests : FormatterTestsBase
                                 class C
                                 {
                                     public (int, int) G;
-
                                     public (int, int)[] A;
-
                                     public (int, int)? O;
 
                                     public (int, int) P { get; set; }
