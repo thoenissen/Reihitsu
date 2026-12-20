@@ -77,6 +77,7 @@ class D;
   - C2 → **A**: where a member gap gets a blank line, it goes in front of the opening `#if`; none between `#if` and the member it guards; one behind `#endif`. Where the gap gets none (two fields of one group, using directives), none around the directive either. Same for switch sections (in front of `#if` when the section above ends with `}`). The decided C2 output is in the chat batch and in 04's prompt.
 - 2026-12-20 batch 2: O2 → **A** (a conditional group is placed by its directives alone; separated on both sides between a field and a method). O1: the maintainer leans to B ("then the blank line in front of the pragma is missing? rather B?") — asked back as O1' with the comment case and `#nullable` neighbours.
 - 2026-12-20 O1 → **C** ("leave it for now"): a member gap whose directive directly in front of the member is `#pragma` or `#nullable` is left as written — no blank line inserted or removed around it. S5's comment case is unchanged (the blank line above a comment between `#pragma` and the member comes from the comment rule). `#if`/`#endif` per C2.
+- 2026-12-20 P1 → **A** (`#line`/`#warning`/`#error` in front of a member: as written, like `#pragma`/`#nullable`). P2 → **A** (`using …;` / `#nullable enable` / `namespace N;`: as written; only the blank line behind the namespace head is added). P3 → **B** (`}` / `#if … #endif` / `#pragma` / member: the `#if` group follows C2 — blank line in front of `#if` and behind `#endif`; only the `#pragma` directly above the member stays as written).
 
 ## Decisions taken
 
@@ -91,7 +92,7 @@ class D;
 - F1: RH5020 reports a `/* */` comment that starts its line with code behind it, while the formatter removes the blank line above it in front of a statement — formatter/analyzer disagreement already on `main` (02-skeptic.md).
 - F2: FMT-BLANK-020's first example shows `// end of list` in the column of `]`; formatter and `CommentBeforeBraceBlankLineTests` put it in the elements' column — stale spec example on `main` (03-spec-author.md). Follow-up filter decides issue/register.
 - F3: switch section behind a `break`-ending section with an `#if` in front still gets no blank line (FMT-BLANK-006, RH5011-002), while `}`-ending sections now get them (04-spec-author.md).
-- F4: blank-line placement around `#pragma`/`#nullable` in front of a member, left as written for now by the maintainer (O1 → C); carries O1' (options B, D, A) as its question.
+- F4: blank-line placement around `#pragma`/`#nullable` in front of a member, left as written for now by the maintainer (O1 → C); carries O1' (options B, D, A) and P2 (B, C) as its question; cause: a directive that is neither conditional nor region directly above the code behind the gap.
 
 ## Worklist / next step
 
@@ -103,6 +104,6 @@ class D;
 - Process changed on main: timing-log prefix in every role prompt; follow-up filter (sdd/policy.md) and deferred register (squad/deferred/) decide `issue`/`register`; reduced audit option; validator build-free case.
 - Done: spec author 04 (95c5fc83): answers applied, FMT-BLANK-026 new, change doc still Draft; open O1 (#pragma in front of a member), O2 (switched-off #if field between a field and a method) — asked 2026-12-20 as batch 2.
 - Done: spec author 05 (ffabbb95): O1 C, O2 A applied, change doc Accepted. 05 widened O1-C three ways (other non-conditional directives; all four gaps incl. using tail; whole gap incl. an #if before the pragma). Not decided by the answer → asked 2026-12-20 as P1–P3.
-- Next: route P1–P3 answers to a spec author, then test implementer.
+- Next: fresh spec author (06) applies P3 B (P1 A and P2 A already match 05's spec); then test implementer.
 - Old: spec author (fresh, 04) amends the change doc and spec with the answers + 02 internal recommendations, sets Status: Accepted; then test implementer.
 - Old next: record answers; continue/spawn spec author with the answers plus the skeptic's internal recommendations (02 *Internal choices*) and Status: Accepted; then test implementer.
