@@ -131,7 +131,7 @@ class D;
 - Done: test implementer 17 (ec3bb3bc): 5 stale tests from main updated (FMT-BLANK-022); all projects green.
 - Done: spec author 18 (3b2162bf): FMT-SPACE-038 output, scripts/README.md trivia-free wording.
 - Build (Release) green on b5d2344e, 0 warnings. Auditor 19 (full, audited SHA adee848c, base a315c7b8): findings — #1 (high) blank line behind a split commented field declaration removed, undecided → asked as output question R1 (2026-12-20); #2 (medium) missing FMT-BLANK-026 test for the region-skip branch → repair round 1 (test implementer).
-- Repair round 1 started (R1 A). Spec author 20 (a8ea65eb) done.
+- Repair round 1 started (R1 A). Spec author 20 (a8ea65eb) done. Test implementer 21 (c1c07cfc) done. Next: cleaner 22 → spec checker 23 → auditor 24 (repair only).
 - Next: repair round 1: spec author (change doc/FMT-BLANK-022 per answer) + test implementer (#2, and #1 per answer) [+ implementer if B] → cleaner → spec checker → auditor (repair only) → validator.
 - Old: spec author 18 (main's new spec examples stale under the run) → cleaner if needed → build → auditor.
 - Old (was: spec author 13) (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture, RH5404 nested-type expectation) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
