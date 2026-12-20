@@ -84,6 +84,7 @@ class D;
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 13 | Test implementer 21 | Expected output of `DirectiveRunAcrossRegionGetsBlankLineBehindEndIf` (`}` / `#if NEVER … #endif` / `#pragma` / `#region R` / `#pragma` / member) | Blank line behind `#endif`; region blank lines per FMT-BLANK-013 | Answered pattern of P3 B and C2 with a region inside the directive run (auditor 24 hint) | Covered by answered patterns; FMT-BLANK-013 unchanged | c1c07cfc |
 | 12 | Auditor 19 hint | Behind the using block, a disabled `#if X` group holding a type gets no blank line in front of `#if` (blank behind `#endif`), an active `#if !X` group gets one in front | Follows the answers; no question | C2's decided example (disabled `#if NET` holding a using gets none in front) and O2 A (switched-off code is never read) give the disabled case exactly one output; the active case is a type behind the using block (FMT-BLANK-023 + C2) | Covered by answered patterns; listed in the PR's Review notes | adee848c |
 | 11 | Before audit | Re-run the spec checker after the post-merge sweep (17, 18)? | No; the auditor reads the whole diff against the specs | 17/18 changed only test expectations and example outputs that the run's requirements decide, plus one README sentence | Internal process | — |
 | 10 | Spec author 18 | Update examples in main's change docs token-pair-spacing.md / max-line-length.md? | No | A change doc records its decision as made; the specs carry the current examples | Internal record | 3b2162bf |
@@ -131,7 +132,7 @@ class D;
 - Done: test implementer 17 (ec3bb3bc): 5 stale tests from main updated (FMT-BLANK-022); all projects green.
 - Done: spec author 18 (3b2162bf): FMT-SPACE-038 output, scripts/README.md trivia-free wording.
 - Build (Release) green on b5d2344e, 0 warnings. Auditor 19 (full, audited SHA adee848c, base a315c7b8): findings — #1 (high) blank line behind a split commented field declaration removed, undecided → asked as output question R1 (2026-12-20); #2 (medium) missing FMT-BLANK-026 test for the region-skip branch → repair round 1 (test implementer).
-- Repair round 1 started (R1 A). Spec author 20 (a8ea65eb) done. Test implementer 21 (c1c07cfc) done. Cleaner 22 (77568632) clean; spec checker 23 (a182b85d) consistent. Next: auditor 24 (repair only).
+- Repair round 1 started (R1 A). Spec author 20 (a8ea65eb) done. Test implementer 21 (c1c07cfc) done. Cleaner 22 (77568632) clean; spec checker 23 (a182b85d) consistent. Auditor 24 (b21d5583): pass, text cleanup — finding #3 (low): FMT-BLANK-022's split-declaration sentence omits the no-directive condition. Audited SHA f9f846ba. Next: spec author 25 rewords; prove with verify-text-only --base f9f846ba; then validator.
 - Next: repair round 1: spec author (change doc/FMT-BLANK-022 per answer) + test implementer (#2, and #1 per answer) [+ implementer if B] → cleaner → spec checker → auditor (repair only) → validator.
 - Old: spec author 18 (main's new spec examples stale under the run) → cleaner if needed → build → auditor.
 - Old (was: spec author 13) (SHARED-FIX-007 RH7310 example, RH3005 examples) → test implementer 14 (RH7310 fixture, RH5404 nested-type expectation) → cleaner → spec checker (note from 08: `sdd/formatter-architecture.md` BlankLinePhase row does not name the new subphase).
