@@ -518,11 +518,13 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side of the identifier condition: a verbatim string literal directly behind the <c>when</c> of a
-    /// <c>case</c> guard is a literal token, not an identifier, and keeps its gap
+    /// <c>case</c> guard is a literal token, not an identifier, so the gap is not the verbatim-identifier rule's; it is the gap
+    /// behind <c>when</c>, which gets one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-031")]
-    public void VerbatimStringLiteralBehindAKeywordKeepsItsGap()
+    [Requirement("FMT-SPACE-041")]
+    public void VerbatimStringLiteralBehindWhenGetsOneSpace()
     {
         // Arrange
         const string input = """
@@ -540,9 +542,24 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    int M(string s)
+                                    {
+                                        switch (s)
+                                        {
+                                            case string t when @"y" == t:
+                                                return 2;
+                                        }
+
+                                        return 0;
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

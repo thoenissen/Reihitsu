@@ -147,7 +147,7 @@ public class UsingDirectiveNameValueTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that whitespace around the <c>::</c> of a <c>global::</c> qualifier does not take the directive out of
-    /// the <c>System</c> group
+    /// the <c>System</c> group; the spacing phase then removes the whitespace (FMT-SPACE-036)
     /// </summary>
     [TestMethod]
     [Requirement("SHARED-USING-004")]
@@ -166,7 +166,7 @@ public class UsingDirectiveNameValueTests : FormatterTestsBase
                              """;
         const string expected = """
                                 using System;
-                                using global :: System.IO;
+                                using global::System.IO;
 
                                 using Microsoft.Win32;
 
