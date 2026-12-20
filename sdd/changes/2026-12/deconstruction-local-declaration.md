@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | SHARED-BLANK-009 (new), RH5029-001, RH5029-002, RH5021-001, RH5021-002, FMT-BLANK-002, FMT-BREAK-006 (example) |
 
@@ -214,7 +214,15 @@ What counts as a local declaration is stated once, in SHARED-BLANK-009, and deci
 
 ### A labeled deconstruction is not a local declaration
 
-`L: var (b, c) = t;` is a labeled statement. A label hides the statement it holds from every rule that decides by the statement's kind, so a labeled deconstruction is placed as any other labeled statement, and its output is unchanged.
+`L: var (b, c) = t;` is a labeled statement. A label hides the statement it holds from every rule that decides by the statement's kind, so a labeled deconstruction is placed as any other labeled statement, and its output is unchanged. The maintainer confirmed that its output stays as it is.
+
+### The line-break phase splits lines in front of and behind a deconstruction declaration
+
+The maintainer decided that a deconstruction declaration behind an empty statement, or next to a multi-line comment that starts on the previous statement's line, is treated like a local declaration statement in the same place: the line is broken behind the `;` or the comment's `*/`, and the blank line is inserted (FMT-BREAK-006).
+
+### The rule pages say that a deconstruction counts
+
+The maintainer decided that the rule pages of RH5029 and RH5021 each gain the sentence quoted under `Visible output changes`.
 
 ## Alternatives considered
 
