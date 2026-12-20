@@ -14,7 +14,7 @@ The horizontal-spacing phase decides token pairs it used to leave to the author,
 - **FMT-SPACE-035** removes the space between `typeof` and its parenthesis: `typeof (C)` becomes `typeof(C)`.
 - **FMT-SPACE-036** removes the space on both sides of the alias qualifier: `global :: System` becomes `global::System`.
 - **FMT-SPACE-037** puts one space behind the `{` of an initializer or a property pattern written on one line. FMT-SPACE-009 already puts one in front of the `}`, so `new int[] {1, 2}`, `new[]{1,2}`, and `o is string{Length:1}` become `new int[] { 1, 2 }`, `new[] { 1, 2 }`, and `o is string { Length: 1 }`.
-- **FMT-SPACE-038** puts one space between a member's or a local function's modifier and the tuple type behind it: `public(int, int) G;` and `static(int A,int B)M()` become `public (int, int) G;` and `static (int A, int B) M()`.
+- **FMT-SPACE-038** puts one space between a member's or a local function's modifier and the `(` of a tuple type that starts the declared type — the tuple type itself, or an array, nullable, or pointer type built on it: `public(int, int) G;`, `public(int, int)[] A;`, and `static(int A,int B)M()` become `public (int, int) G;`, `public (int, int)[] A;`, and `static (int A, int B) M()`.
 - **FMT-SPACE-039** puts one space in front of a switch expression's `switch` behind `)` or `]`: `N(i)switch` becomes `N(i) switch`.
 - **FMT-SPACE-040** removes the space on both sides of a range operator: `s[ .. 1]` and `text[from .. to]` become `s[..1]` and `text[from..to]`. The `..` of a spread element and of a slice pattern is not a range operator and keeps its gap: `[.. items]`.
 - **FMT-SPACE-041** puts one space behind every `when` keyword — of a `case` guard, a switch-expression arm, and a `catch` filter: `when!b`, `when-i > 0`, and `when(b)` become `when !b`, `when -i > 0`, and `when (b)`.
@@ -261,6 +261,10 @@ class C
 {
     public(int, int) G;
 
+    public(int, int)[] A;
+
+    public(int, int)? O;
+
     public(int, int) P { get; set; }
 
     static(int A,int B)M()
@@ -278,6 +282,11 @@ class C
         static(int, int) K()
         {
             return default;
+        }
+
+        static(int, int)[] L()
+        {
+            return default!;
         }
     }
 }
@@ -300,6 +309,10 @@ class C
 {
     public (int, int) G;
 
+    public (int, int)[] A;
+
+    public (int, int)? O;
+
     public (int, int) P { get; set; }
 
     static (int A, int B) M()
@@ -317,6 +330,11 @@ class C
         static (int, int) K()
         {
             return default;
+        }
+
+        static (int, int)[] L()
+        {
+            return default!;
         }
     }
 }
@@ -732,6 +750,14 @@ No rule page changes: the formatter is not described on rule pages, and what the
 ### The decided outputs
 
 The maintainer decided each output in an earlier question round, recorded on the issues: the element access, invocation, `typeof`, `::`, and initializer-brace pairs with thoenissen/Reihitsu#958 and thoenissen/Reihitsu#1440; the explicit-interface dot in Q1 of thoenissen/Reihitsu#1107; the function pointer's angle brackets in SP-Q2 of thoenissen/Reihitsu#1369; and, in the 1.9.0 question round, the modifier in front of a tuple type, the property-pattern brace, `)` or `]` in front of `switch`, the range operator with the spread element keeping its space, and one space behind every `when` keyword.
+
+### The modifier rule follows the token in front of the type
+
+FMT-SPACE-038 applies whenever the declared type starts with the `(` of a tuple type, not only when the type is itself a tuple type: `public(int, int)[] A;`, `public(int, int)? O;`, and a local `static(int, int)[] K()` get the space as `public(int, int) G;` does. This follows the decided reason — the modifier is a keyword in front of a type — which gives one output whatever the tuple type is built into, as FMT-SPACE-024 already writes `this (int, int)[] t` for a parameter. A tuple type further inside the type, as in `public List<(int, int)> L;`, does not stand behind the modifier.
+
+### Not in this change
+
+What the analyzers report does not change. thoenissen/Reihitsu#1440 leaves the analyzers to a later change, and its request to check RH6021's exemption of conditional and named-argument colons for consistency is not part of this change.
 
 ### One requirement per decision
 

@@ -1358,7 +1358,7 @@ The formatter MUST put exactly one space between each of these keywords and the 
 - the `not` of a pattern;
 - the `in` of a `foreach` statement and of a `from` or `join` clause.
 
-A keyword whose next token is its own parenthesis, such as `typeof`, `sizeof`, `default`, `checked`, `unchecked`, `nameof`, or `__arglist`, is not one of these keywords (for `typeof`, see FMT-SPACE-035), `new` is decided by FMT-SPACE-012, and the `checked` of an operator head by FMT-SPACE-032. A modifier of a member or a local function is not decided by this rule either: in front of a tuple type, as in `static(int, int) F() => default;` and `public(int, int) G;`, FMT-SPACE-038 puts the space behind `static` and `public`, and in front of an identifier written with `@`, as in `public@T G;`, FMT-SPACE-031 does — while in `N(static(int v) => v)` and `static void E(this(int, int) t)` the lambda modifier and the parameter modifier get the space from this rule.
+A keyword whose next token is its own parenthesis, such as `typeof`, `sizeof`, `default`, `checked`, `unchecked`, `nameof`, or `__arglist`, is not one of these keywords (for `typeof`, see FMT-SPACE-035), `new` is decided by FMT-SPACE-012, and the `checked` of an operator head by FMT-SPACE-032. A modifier of a member or a local function is not decided by this rule either: in front of a type that starts with a tuple type, as in `static(int, int) F() => default;`, `public(int, int) G;`, and `public(int, int)[] A;`, FMT-SPACE-038 puts the space behind `static` and `public`, and in front of an identifier written with `@`, as in `public@T G;`, FMT-SPACE-031 does — while in `N(static(int v) => v)` and `static void E(this(int, int) t)` the lambda modifier and the parameter modifier get the space from this rule.
 
 Each of these positions is decided as follows, wherever the token behind the keyword is a `(`, a `[`, or a `*`:
 
@@ -2548,13 +2548,13 @@ class C
 
 ### FMT-SPACE-038 — One space behind a declaration's modifier in front of a tuple type
 
-The formatter MUST put exactly one space between a modifier of a member declaration or of a local function and the `(` of a tuple type directly behind it — the type of a field, a property, or an indexer, or the return type of a method, an operator, or a local function. The conditions, each with both sides:
+The formatter MUST put exactly one space between a modifier of a member declaration or of a local function and the `(` directly behind it when that `(` opens a tuple type and is the first token of the declaration's type — the type of a field, a property, or an indexer, or the return type of a method, an operator, or a local function. The conditions, each with both sides:
 
 - **A modifier of the declaration.** The left token is one of the declaration's modifiers, such as `public`, `static`, `readonly`, or `unsafe`, of a member or of a local function. The modifier of a lambda and of a parameter are FMT-SPACE-024's, which gives them the same space (`static (int, int) () => (1, 2)`, `this (int, int) t`). The `ref` or `ref readonly` of a type is no modifier of the declaration: `ref(int, int) F;` and `ref readonly(int, int) M()` keep their gap (FMT-SPACE-024), and in `public ref(int, int) M()` the modifier `public` stands in front of `ref`, a word.
-- **A tuple type behind it.** The right token is the `(` that opens the tuple type which is the declaration's type. A modifier in front of a word needs whitespace to stay two tokens, which FMT-SPACE-002 already makes one space, the member modifier `new` gets the space from FMT-SPACE-012, and a modifier in front of an identifier written with `@` gets it from FMT-SPACE-031.
+- **A type that starts with a tuple type behind it.** The right token is the `(` that opens a tuple type, and that `(` is the first token of the declaration's type: the type is the tuple type itself (`public(int, int) G;`), or an array, a nullable, or a pointer type built on it (`public(int, int)[] A;`, `public(int, int)? O;`, `static(int, int)[] K()`, `unsafe(int, int)* P;`). What the tuple type is built into does not matter, only that the type's first token is its `(`. A tuple type further inside the type does not stand behind the modifier: in `public List<(int, int)> L;` the modifier stands in front of `List`, a word, and the `(` behind `<` is FMT-SPACE-005's. A modifier in front of a word needs whitespace to stay two tokens, which FMT-SPACE-002 already makes one space, the member modifier `new` gets the space from FMT-SPACE-012, and a modifier in front of an identifier written with `@` gets it from FMT-SPACE-031.
 - **Written on one line or joined.** The line-break phase joins a line break behind a modifier with the minimal separator (FMT-BREAK-041, FMT-BREAK-031), which in front of a `(` is none; this rule writes the space in a joined gap as in one the author wrote on one line.
 
-Why: A modifier is a keyword in front of the declaration's type, and every other keyword in front of a type is separated from it, as `static int F()` is; `static(int, int) F()` glues the keyword to the type and reads like a call of a method named `static`. The maintainer chose the space for a member's and a local function's modifiers alike, as FMT-SPACE-024 already writes it behind a lambda's and a parameter's.
+Why: A modifier is a keyword in front of the declaration's type, and every other keyword in front of a type is separated from it, as `static int F()` is; `static(int, int) F()` glues the keyword to the type and reads like a call of a method named `static`. The maintainer chose the space for a member's and a local function's modifiers alike, as FMT-SPACE-024 already writes it behind a lambda's and a parameter's, whatever the type is built into (`this (int, int)[] t`). The gap is decided by the token in front of the type, so `public(int, int)[] A;` gets the space as `public(int, int) G;` does.
 
 Example:
 
@@ -2562,6 +2562,10 @@ Example:
 class C
 {
     public(int, int) G;
+
+    public(int, int)[] A;
+
+    public(int, int)? O;
 
     public(int, int) P { get; set; }
 
@@ -2581,6 +2585,11 @@ class C
         {
             return default;
         }
+
+        static(int, int)[] L()
+        {
+            return default!;
+        }
     }
 }
 
@@ -2597,6 +2606,10 @@ struct S
 class C
 {
     public (int, int) G;
+
+    public (int, int)[] A;
+
+    public (int, int)? O;
 
     public (int, int) P { get; set; }
 
@@ -2615,6 +2628,11 @@ class C
         static (int, int) K()
         {
             return default;
+        }
+
+        static (int, int)[] L()
+        {
+            return default!;
         }
     }
 }
