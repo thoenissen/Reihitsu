@@ -69,7 +69,8 @@ _None yet._
 - [x] Cleaner comment fix (14, e72ad80): TEXT-ONLY PROOF: PASS against 2ef1305
 - [x] Issue manager (16): #2355, #2356
 - [x] Validator (15, at 207c2e2): default run green (analyzer 16,887 in 6 m 11 s, formatter 10,411 in 1 m 07 s), cost 59 passed; FAIL in the line-count rows: `AnalyzerReportsNoViolationsOnOwnSourceCode` RH2008/RH2111 — "Project 'Reihitsu.ArchitectureTests' references undiscovered project '.../Reihitsu.Playground.Test.csproj'" — PR-introduced by repair round 1's project reference
-- [ ] Repair round 2
+- [x] Repair round 2: test implementer (17, c4e6410): reference made build-order only, guard loads assemblies by path, self-hosting loader skips `ReferenceOutputAssembly=false`; line-count rows 16 passed, architecture 311 passed
+- [ ] Round 2: cleaner (18), spec checker (19), auditor (20), validator (21)
 - Deferred entries written, uncommitted: `trusted-platform-reference-set-copies.md`, `test-script-selection-parsed-in-several-architecture-tests.md`
 - PR review notes to carry: the cost tests no longer run under SonarCloud's coverage instrumentation (auditor hint)
 - [ ] Validator
