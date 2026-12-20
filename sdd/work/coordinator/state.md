@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-20 · round 3: 1A #2357 tight `(`/`[` for declarations, types, attributes (comment on #2357); 3A #2271 closed (completed by #2350). Question 2 (#2358) asked back: maintainer asked why spread is spaced but range tight, and for Microsoft examples.
 - 2026-12-20 · triage 1A: #2360 #2356 #2355 → 1.9.0 own runs; #2357 #2358 → 1.9.0 one run (OQ, decision round before it starts); #2359 → 1.12.0 after `#2357 #2358`; #2363 → 1.10.0; #2362 → vNext. Comments on #2357 #2358 #2359.
 - 2026-12-20 · 1.9.0 question round 2: 1A embedded statement of while/for/foreach/using/lock/fixed/do on its own line one level deeper, nested using/lock/fixed indented (not stacked); 2A `L: if (a)` with braces under `if`, RH5204 does not report; 3A #2172 closed (completed, FMT-BREAK-068 in 1.8.0), #2236 closed (not planned, no longer occurs). Comments on #2250 #2232 #2172 #2236. All outputs of 1.9.0 are now decided.
 - 2026-12-20 · the four claim runs (#2307–#2310, stalled since 12-13) are finished first.
@@ -32,10 +33,10 @@ After-merge list:
 - round 3 answered, R15 and #2360 → `#2357 #2358` (cleanup of `RangeOperatorSpacingRule`'s dot check after #2360)
 - R8, R9, #2098 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-20: latest 11.0.101 ships 5.12.0); else to 1.10.0 at finish
-- obsolete candidate: #2271 (done by #2350), close asked in round 3, question 3
 
 ## Status
 
+Status 2026-12-20 (h): round 3 answered 1A 3A, applied. Question 2 (#2358) pending: answered the maintainer's why (spread/slice are list elements, range is an operator; Microsoft Learn code samples: `[.. vowels, .. consonants]`, `[.. var s]`, `numbers[..^1]`; repo src 16 spaced vs 2 tight), recommendation still 2A.
 Status 2026-12-20 (g): batch answered with the start-now set above. Round 3 asked (inventory/batch-1.9.0.md, section Round 3, verbatim): 1 #2357 no space before `(`/`[` of declarations, types, attributes: A tight (recommended) / B keep as written; 2 #2358 one space behind `..` of spread and slice pattern with a pattern: A one space (recommended) / B keep; 3 close #2271 as completed by #2350: A close (recommended) / B keep open.
 Status 2026-12-20 (f): batch started (origin/main 4826d711; merged #2307 #2308 #2309 #2310 #2364, no PR open); planning agent writes inventory/batch-1.9.0.md (file sets, graph, round 3 drafts for `#2357 #2358` and any other undecided output).
 Status 2026-12-20 (e): triage answered 1A, applied (milestones, 3 comments).
@@ -48,4 +49,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the round 3 answer (Status g): comments on #2357 #2358 with the decision; close #2271 if 3A. Then on merges `/coordinator batch`. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the answer to round 3 question 2 (#2358, Status h): comment on #2358. Then on merges `/coordinator batch`. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
