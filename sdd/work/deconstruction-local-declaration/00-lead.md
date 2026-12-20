@@ -57,4 +57,5 @@ The issue records a decision on Q1 of thoenissen/Reihitsu#1001 (an open-question
 - Test implementer `05-test-implementer.md`: tests written (739750b); failures are the expected ones.
 - Implementer `06-implementer.md`: tests pass (a096b38), one test call-site to adapt.
 - Test implementer `07-test-implementer.md`: call site adapted (0243bae).
-- Next: cleaner; then status-only spec author (Accepted); then spec checker.
+- Cleaner `08-cleaner.md`: clean (5ac6dd5).
+- Next: status-only spec author (Accepted); then spec checker.
