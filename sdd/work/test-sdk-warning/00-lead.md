@@ -35,5 +35,5 @@ None.
 
 ## State
 
-- Last step: implementer (631b10b); `LANE CHECK: confirmed — claimed tooling, diff needs tooling`.
-- Next: spec checker, then auditor, validator.
+- Last step: audit passed, audited SHA 03ba875 (handover c6256da). Spec checker consistent.
+- Next: validator, then issue manager (one candidate), note, publish.
