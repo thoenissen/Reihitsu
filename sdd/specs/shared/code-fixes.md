@@ -5,7 +5,7 @@
 | ID prefix | SHARED-FIX |
 | Status | Active |
 | Code owners | `ConstructPartsCodeFixUtilities` |
-| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH0001-001, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5304-004, RH5308-004, RH7004-004, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
+| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5304-004, RH5308-004, RH7004-004, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
@@ -2456,13 +2456,13 @@ the fields the fix would build, `private int /* note */ _value;` and `private in
 
 Example — RH5303, whose fix formats the object creation of a collection initializer: for the input of RH5303-005 whose object creation stands behind the last line of a multi-line comment, `var d = /* a` …, the object creation holds neither the variable declaration nor its `=` (FMT-UNSUP-003), and the fix is offered, although the formatter refuses the document as a whole.
 
-### SHARED-FIX-014 — A fix formats with the configured maximum line length
+### SHARED-FIX-014 — A fix formats without a maximum line length
 
-A code fix that formats through `FormatNode`, `FormatNodeInDocumentAsync`, or `FormatNodeInDocumentWithContextAsync` MUST pass the formatter (FMT-PIPE-040) the maximum line length (SHARED-LIMIT-003) of the configuration file that the analyzers of the fix's project load (RH0001-001), and the default of 150 when that file gives the setting no valid value (SHARED-LIMIT-001). The fix's result does not change with the value (FMT-PIPE-040).
+A code fix that formats through `FormatNode`, `FormatNodeInDocumentAsync`, or `FormatNodeInDocumentWithContextAsync` MUST pass the formatter (FMT-PIPE-040) the largest maximum line length the entry points accept, 2147483647, whatever the configuration file of the fix's project holds: the fix does not read `formatting.maximumLineLength` (SHARED-LIMIT-003), neither when the setting has a valid value nor when it has none, and does not use its default of 150. The fix's result does not change with the value (FMT-PIPE-040).
 
-Why: A team sets the maximum line length once in `reihitsu.json`, and a fix lays out its code as the formatter does (SHARED-FIX-007), so the fix has to format with the length the team set, not with a fixed one. Reading the file the analyzers read keeps the fix and the rules of one project on one configuration, and a problem RH0001 reports does not turn a fix off.
+Why: The maintainer decided that a code fix never adds a line break because a line is long: a fix changes one construct, and wrapping the lines around it is the formatter's job when the whole document is formatted, not a side effect of an unrelated fix. Passing the largest length, rather than the configured one or the default, keeps every fix from wrapping once the formatter wraps long lines, whatever the project configures.
 
-Example — in a project whose additional files hold a `reihitsu.json` with `{ "formatting": { "maximumLineLength": 120 } }`, every such fix passes 120; in a project without a `reihitsu.json`, or with `{ "formatting": { "maximumLineLength": 0 } }`, it passes 150. The RH3202 fix of
+Example — in a project whose additional files hold a `reihitsu.json` with `{ "formatting": { "maximumLineLength": 120 } }`, in a project without a `reihitsu.json`, and in one with `{ "formatting": { "maximumLineLength": 0 } }`, every such fix passes 2147483647. The RH3202 fix of
 
 ```csharp
 class C

@@ -3337,7 +3337,7 @@ class C
 
 `FormatDocumentAsync`, `FormatSyntaxTree`, `FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST accept a maximum line length, a whole number of 1 or more, from their caller, and MUST use 150, the default of SHARED-LIMIT-003, when the caller passes none. The formatting context of the run (`FormattingContext`), from which every phase reads what the caller passed, and every copy of it that the run makes, such as the one that carries the parts of the layout-only mode (FMT-PIPE-035), MUST carry the value, and the formatter's output MUST be the same for every maximum line length: no phase wraps or joins a line because of its length.
 
-Why: The formatter does not wrap long lines yet. The limit is carried to the phases first, in the context every phase reads, from every host — the CLI and the code fixes, which take it from `reihitsu.json` — so that the work that wraps lines finds it in place; until that work specifies what the limit changes, passing a value must not change a single formatted file. A host without a configuration file, such as the Playground, passes none and gets the default.
+Why: The formatter does not wrap long lines yet. The limit is carried to the phases first, in the context every phase reads, from every host — the CLI, which takes it from `reihitsu.json`, and the code fixes, which pass the largest length so that they never wrap — so that the work that wraps lines finds it in place; until that work specifies what the limit changes, passing a value must not change a single formatted file. A host without a configuration file, such as the Playground, passes none and gets the default.
 
 Example — this input, formatted with the maximum line length 40 or 150, or without one:
 
