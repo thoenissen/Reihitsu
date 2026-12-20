@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Concurrent;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -9,6 +10,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
 using Reihitsu.Analyzer.Rules.Clarity;
 using Reihitsu.Analyzer.Test.Base;
+using Reihitsu.Formatter.Pipeline;
 
 namespace Reihitsu.Analyzer.Test.Formatting;
 
@@ -19,6 +21,56 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer, RH3202ExpressionStyleMethodsShouldNotBeUsedCodeFixProvider>
 {
     #region Tests
+
+    /// <summary>
+    /// Verifies the SHARED-FIX-014 example: in a project whose <c>reihitsu.json</c> sets the maximum line length 120, in one
+    /// without a <c>reihitsu.json</c>, and in one whose setting RH0001 does not accept, the fix gives the same result, and every
+    /// phase the fix runs receives the largest maximum line length, 2147483647
+    /// </summary>
+    /// <param name="configuration">Text of <c>reihitsu.json</c>, or <see langword="null"/> for no file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-014")]
+    [DataRow("""{ "formatting": { "maximumLineLength": 120 } }""")]
+    [DataRow(null)]
+    [DataRow("""{ "formatting": { "maximumLineLength": 0 } }""")]
+    public async Task VerifyFixFormatsWithoutAMaximumLineLengthWhateverTheConfigurationFileHolds(string configuration)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int Get() {|RH3202:=> 1|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      int Get()
+                                      {
+                                          return 1;
+                                      }
+                                  }
+                                  """;
+
+        var lengths = new ConcurrentQueue<int>();
+
+        using (FormattingPipeline.ObserveContexts(context => lengths.Enqueue(context.MaximumLineLength)))
+        {
+            await Verify(testData,
+                         resultData,
+                         test =>
+                         {
+                             if (configuration != null)
+                             {
+                                 test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
+                             }
+                         });
+        }
+
+        Assert.IsNotEmpty(lengths, "The fix must format through the formatter.");
+        Assert.IsTrue(lengths.All(length => length == int.MaxValue), $"A phase received the maximum line length {lengths.FirstOrDefault(length => length != int.MaxValue)}.");
+    }
 
     /// <summary>
     /// Verifies the change doc's example: a line comment between a method's return type and its name withholds the fix, because

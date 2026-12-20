@@ -193,6 +193,59 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the overload of the layout-only mode that keeps the lines above the parts and the line breaks in them, the
+    /// one the code fixes call, passes the caller's maximum line length to every phase, also the largest one
+    /// </summary>
+    /// <param name="maximumLineLength">The maximum line length</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-040")]
+    [DataRow(40)]
+    [DataRow(int.MaxValue)]
+    public async Task LayoutOnlyModeThatKeepsLinesPassesTheCallersMaximumLineLength(int maximumLineLength)
+    {
+        const string input = """
+                             class C
+                             {
+                                 static string Outer(string a, string b) => a + b;
+
+                                 static string Use()
+                                 {
+                                     return Outer(
+                                         "a",
+                                         "b");
+                                 }
+                             }
+                             """;
+        var contexts = new ConcurrentQueue<FormattingContext>();
+
+        using (var workspace = new AdhocWorkspace())
+        {
+            var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
+            var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+            var target = root.DescendantNodes()
+                             .OfType<InvocationExpressionSyntax>()
+                             .Single(invocation => invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "Outer" })
+                             .ArgumentList;
+            var parts = target.Arguments.Select(argument => argument.Span).ToList();
+
+            using (FormattingPipeline.ObserveContexts(contexts.Enqueue))
+            {
+                await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                  target,
+                                                                  parts,
+                                                                  keepsLinesAboveParts: true,
+                                                                  keepsLineBreaksInParts: true,
+                                                                  cancellationToken: TestContext.CancellationToken,
+                                                                  maximumLineLength: maximumLineLength);
+            }
+        }
+
+        Assert.IsNotEmpty(contexts);
+        Assert.IsTrue(contexts.All(context => context.MaximumLineLength == maximumLineLength), "A phase received another maximum line length.");
+    }
+
+    /// <summary>
     /// Verifies the FMT-PIPE-040 example through the whole-document entry points: the output is the same with the maximum
     /// line length 40, with 150, and without one, under LF and CRLF, and a second pass leaves it unchanged
     /// </summary>
