@@ -1,0 +1,44 @@
+# Lead — embedded-statement-lines
+
+- Issues (prompt order): thoenissen/Reihitsu#2250, thoenissen/Reihitsu#2232 — both `agent-filed`; milestone 1.9.0.
+- Branch: `claude/relaxed-maxwell-rhxmva` (session-designated). Draft PR: thoenissen/Reihitsu#2383.
+- Slug: `embedded-statement-lines`.
+- Lane: **behavior-change** (both). Reason: both request new formatter output (line breaks / brace columns) and #2232 changes RH5204's result; each names output questions; a change doc is required.
+- Batch: shared mechanism — the line placement and indentation of an embedded statement next to its owner's header (#2232's `while (b) if (a)` shape is the `if` case of #2250's rule); the maintainer asked for them to run together.
+- Roles: spec author → skeptic → test implementer → implementer → cleaner → spec checker → auditor → validator; issue manager before publishing if candidates are marked `issue`. None skipped.
+- Timing-log prefix: `SQUAD_ROLE=<role> REIHITSU_TIMING_LOG=/home/user/Reihitsu/sdd/work/embedded-statement-lines/timing.log`
+
+## Intake check (main a3b5b25, `scripts/format.sh`)
+
+Input (inside a method): `while (x)x = false;`, `do x = false; while (x);`, `for (;;) x = false;`, `foreach (var c in "") x = false;`, `lock (this) x = false;`, `using (...) x = false;`, `using (...) using (...) { }`, `while (b) if (a) { ... }`, `L: if (a) { ... }`.
+
+Observed: every embedded statement stays on its owner's line (`while (x)x = false;` keeps the empty gap); `using (...) using (...)` stays on one line with the braces one level deeper; `while (b) if (a)` stays on one line, braces at 12; `L: if (a)` braces at 8 (under `L`, not under `if`). → **The goal does not hold yet** for either issue; the run goes on.
+
+## Maintainer clarifications (summarized, from the issue comments)
+
+Both issue comments are maintainer decisions from the 1.9.0 question round 2 (they carry the agent footer, but they record the maintainer's answers; treated as the maintainer's answers to the issues' output questions):
+
+- #2250 (a) answer A: an unbraced embedded statement of `while`, `for`, `foreach`, `using`, `lock`, `fixed`, `do` that shares its owner's line starts its own line, one level deeper than its owner; the `while` of a `do` with an unbraced body starts its own line too (`do` / `    x = false;` / `while (x);`). (b): a nested `using`/`lock`/`fixed` is indented like any embedded statement, not stacked. (c) is moot since (a) is A. `if`/`else` bodies stay as today (braced anyway); an `else if` stays on its `else` line.
+- #2232 point 2: the embedded `if` of a `while` header moves onto its own line, one level deeper, braces under it (covered by #2250's answer A). Point 1 (question 2, answer A): `L: if (a)` puts the braces under the `if` keyword and the body one level deeper; RH5204 does not report these columns.
+
+## Maintainer answers
+
+(none yet in this run)
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Intake | Do the issue comments count as maintainer clarifications despite the agent footer? | Yes, as recorded maintainer answers to the issues' own output questions | Each states "Maintainer decision (1.9.0 question round 2)" with a chosen option; the triage pairing matches the prompt | They decide visible output only as the maintainer's answers; any case they do not cover is still asked | — |
+
+## Follow-up candidates
+
+(none yet)
+
+## Audited SHA
+
+(none yet)
+
+## Worklist / next step
+
+- Next: spawn spec author.
