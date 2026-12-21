@@ -5,9 +5,9 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakInitializerRewriter`, `LineBreakAssignmentRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `ArrayInitializerBraceLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5308-001, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012 |
+| Uses | FMT-BLANK-001, FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5308-001, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012 |
 
-This spec covers the line breaks of lists and expressions: argument, parameter, attribute, and type-argument lists, list elements, assignments, operators, conditionals, chains, initializers, collection expressions, patterns, the arms of switch expressions, base lists, and lambda return types. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
+This spec covers the line breaks of lists and expressions: argument, parameter, attribute, and type-argument lists, list elements, the orderings of an `orderby` clause, assignments, operators, conditionals, chains, initializers, collection expressions, patterns, the arms of switch expressions, base lists, and lambda return types. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
 ## Non-goals
 
@@ -640,7 +640,7 @@ class D<[A(int // c
 
 ### FMT-BREAK-015 — Wraps inside a list element are joined
 
-A line inside an element of an argument, parameter, function-pointer parameter, attribute argument, tuple, or type-argument list that starts at a token other than the element's first token MUST be joined onto the previous line. A gap whose layout another requirement owns MUST NOT be joined by this rule: list boundaries, the opening parenthesis of a parameter list other than that of a parenthesized lambda without an explicit return type (behind a lambda's return type, FMT-BREAK-045 joins it), the opening parenthesis of an argument list (FMT-BREAK-039), the gap in front of an element access, a conditional element access, or a null-forgiving operator and the gap inside a conditional element access (FMT-BREAK-040), operator wraps of binary, conditional, member-access, postfix, `is`-pattern, and assignment expressions (FMT-BREAK-016 to FMT-BREAK-020), multi-line literals, attribute placement, every line inside a nested braced, bracketed, or query construct, and the gaps FMT-BREAK-041 joins, which it joins inside a list element as anywhere else and of which it is the one owner — behind a lambda's modifier, so in front of the `(` of a lambda without a return type in `N(static⏎(int x) => x)`, in front of a lambda's `=>` in `Bar(x⏎=> x + 1)`, and behind a lambda's `=>` in `Bar(x =>⏎x + 1)`, among others. The same holds for the gaps FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-066, FMT-BREAK-067, and FMT-BREAK-071 join, each the one owner of its gaps inside a list element as anywhere else: behind a relational pattern's operator (`N(o is >⏎1)`), behind a prefix operator (`N(-⏎a)`), next to the `.` or `::` of a name (`N(default(System.⏎String))`), in front of a postfix `++` or `--` (`N(i⏎++)`), in front of an array rank specifier (`void M(int⏎[] a)`), between the type of a declaration expression and its designation (`N(out int⏎x)`, `(int⏎c, int d) = t`), between a recursive or list pattern and its designation (`N(o is { }⏎r)`), and on either side of a range's `..` (`xs[1⏎..⏎2]`). The gap between a parameter's type and its name, and between a tuple element's type and its name in a tuple type (`(int⏎a, int b) t;`), is not a declaration FMT-BREAK-056 names: it stays a wrap inside the element, which this rule joins. The operator wrap of a postfix expression is the gap behind its `++`, `--`, or null-forgiving `!`: this rule does not join it. Where a range's `..` stands behind it, FMT-BREAK-071 joins that gap (`xs[i++⏎..j]` becomes `xs[i++..j]`); the gap in front of the operator is FMT-BREAK-053's or FMT-BREAK-040's. This rule joins the opening parenthesis of a parenthesized lambda without an explicit return type only where none of these owners decides its gap, as behind the `:` of a named argument (`N(f:⏎(x) => x)`). The `=` of a parameter's default value is not such an operator wrap: the gap in front of it is a wrap inside the element, and this rule joins it, in a bracketed parameter list as in a parenthesized one (FMT-BREAK-016 defers to it there). The gap behind it is not this rule's: FMT-BREAK-016 places the value, as for every equals-value clause.
+A line inside an element of an argument, parameter, function-pointer parameter, attribute argument, tuple, or type-argument list that starts at a token other than the element's first token MUST be joined onto the previous line. A gap whose layout another requirement owns MUST NOT be joined by this rule: list boundaries, the opening parenthesis of a parameter list other than that of a parenthesized lambda without an explicit return type (behind a lambda's return type, FMT-BREAK-045 joins it), the opening parenthesis of an argument list (FMT-BREAK-039), the gap in front of an element access, a conditional element access, or a null-forgiving operator and the gap inside a conditional element access (FMT-BREAK-040), operator wraps of binary, conditional, member-access, postfix, `is`-pattern, and assignment expressions (FMT-BREAK-016 to FMT-BREAK-020), multi-line literals, attribute placement, every line inside a nested braced, bracketed, or query construct, and the gaps FMT-BREAK-041 joins, which it joins inside a list element as anywhere else and of which it is the one owner — behind a lambda's modifier, so in front of the `(` of a lambda without a return type in `N(static⏎(int x) => x)`, in front of a lambda's `=>` in `Bar(x⏎=> x + 1)`, and behind a lambda's `=>` in `Bar(x =>⏎x + 1)`, among others. The same holds for the gaps FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-071, and FMT-BREAK-074 join, each the one owner of its gaps inside a list element as anywhere else: behind a relational pattern's operator (`N(o is >⏎1)`), behind a prefix operator (`N(-⏎a)`), next to the `.` or `::` of a name (`N(default(System.⏎String))`), in front of a postfix `++` or `--` (`N(i⏎++)`), in front of an array rank specifier (`void M(int⏎[] a)`), between the type of a declaration expression and its designation (`N(out int⏎x)`, `(int⏎c, int d) = t`), between a recursive or list pattern and its designation (`N(o is { }⏎r)`), on either side of a range's `..` (`xs[1⏎..⏎2]`), and in front of a nullable type's `?`, a pointer type's `*`, or a type argument list's `<` (`N((int⏎?)o)`). The gap between a parameter's type and its name, and between a tuple element's type and its name in a tuple type (`(int⏎a, int b) t;`), is not a declaration FMT-BREAK-056 names: it stays a wrap inside the element, which this rule joins. The operator wrap of a postfix expression is the gap behind its `++`, `--`, or null-forgiving `!`: this rule does not join it. Where a range's `..` stands behind it, FMT-BREAK-071 joins that gap (`xs[i++⏎..j]` becomes `xs[i++..j]`); the gap in front of the operator is FMT-BREAK-053's or FMT-BREAK-040's. This rule joins the opening parenthesis of a parenthesized lambda without an explicit return type only where none of these owners decides its gap, as behind the `:` of a named argument (`N(f:⏎(x) => x)`). The `=` of a parameter's default value is not such an operator wrap: the gap in front of it is a wrap inside the element, and this rule joins it, in a bracketed parameter list as in a parenthesized one (FMT-BREAK-016 defers to it there). The gap behind it is not this rule's: FMT-BREAK-016 places the value, as for every equals-value clause.
 
 Why: A wrap such as `out⏎var value` or `message:⏎"x"` splits one element over two lines without structuring anything. Joining runs before the list layout, so a list that was multi-line only because of such a wrap is laid out as the one-line list it becomes. No analyzer rule reports these wraps; the join is a formatter-only decision.
 
@@ -4013,6 +4013,250 @@ class C
     void T([A]
            /* c */ int a,
            int b)
+    {
+    }
+}
+```
+
+### FMT-BREAK-073 — An `orderby` clause is on one line or one ordering per line
+
+The orderings of an `orderby` clause MUST either all stand on the clause's line or each stand on a line of their own. Which of the two the clause gets is decided by its orderings and the gaps behind its commas alone, with line breaks counted as SHARED-BLANK-008 counts them:
+
+- **Wrapped.** The clause is wrapped when one of its orderings spans several lines, or when a line break and a comment, a directive, or disabled text stand together in the gap between a comma and the ordering behind it, so that the line break stays (FMT-BREAK-001). A line break MUST then stand between every comma and the ordering behind it; where the gap has none, it goes in front of the ordering, behind a comment that stands behind the comma on its line. A gap that already has one is left as written, blank lines included (FMT-BREAK-030).
+- **On one line.** In every other clause, the line breaks, and the blank lines with them, MUST be removed from every gap behind a comma, whatever the length of the line this gives.
+
+In both cases the line breaks in front of a comma MUST be removed, so that the comma stands at the end of the ordering in front of it. Behind an `ascending` or a `descending`, FMT-BREAK-048 joins that gap already.
+
+The conditions, each with both sides:
+
+- **An ordering spans several lines.** An ordering, its `ascending` or `descending` included, spans several lines when its last token ends on a later line of the text than the one its first token starts on, judged as this phase leaves the ordering, as for an element of an argument list (FMT-BREAK-013). A line break that a join of this phase removes inside it does not count (FMT-BREAK-063): `orderby -⏎y,⏎y + 2` becomes `orderby -y, y + 2`. One the phase keeps counts (`y⏎+ 1`), and so does one the phase writes, also in a clause written on one line, such as the block of a lambda or the branches of a nested conditional expression. A line break inside a multi-line literal or a multi-line comment between two tokens of the ordering counts as well.
+- **A comment, a directive, or disabled text keeps a line break behind a comma.** Both have to stand in the same gap. A comment behind a comma on the line of the ordering behind it keeps nothing: `orderby y, /* c */ -y` stays on one line, `orderby y⏎, /* c */ -y` becomes that line, and in `orderby y, /* a⏎ b */ -y` the line break is part of the comment's text. A line break with none of them in its gap is removed. In front of a comma on a later line, none of them can stand: the formatter refuses the input (FMT-UNSUP-009).
+- **The clause's own orderings.** In a query nested inside an ordering, an `orderby` clause is decided on its own; whether it is wrapped reaches the outer clause only through the lines the ordering that holds it spans.
+
+The first ordering stands on the line of the `orderby` (FMT-BREAK-048), and the later orderings of a wrapped clause align under it (FMT-INDENT-041). A join writes the minimal separator (FMT-BREAK-031), and FMT-SPACE spaces the comma.
+
+Why: The orderings of a clause are a short list, and a line break between two of them left the later one on a continuation line that related it to nothing. The maintainer chose to join it on whichever side of the comma it stands, as any other short list, and whatever the length of the line, since no join of this phase looks at a length. Where an ordering spans several lines, an ordering joined behind its last line is easy to miss, and where a comment or a directive keeps one ordering on a line of its own, the clause cannot be one line; for both, the maintainer chose the layout of a multi-line argument list, one per line (FMT-BREAK-012). Unlike an argument list, a clause whose orderings each fit on one line is not wrapped by a line break its author wrote between two of them.
+
+Example — a line break behind a comma, in front of one, and on both sides is joined, blank lines included, and a comment that shares the line with both orderings changes nothing:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from y in xs
+                orderby y,
+                -y
+                select y;
+        var b = from y in xs
+                orderby y
+                , -y descending,
+
+                y + 2
+                select y;
+        var c = from y in xs
+                orderby y
+                ,
+                -
+                y
+                select y;
+        var d = from y in xs
+                orderby y, /* c */ -y
+                select y;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from y in xs
+                orderby y, -y
+                select y;
+        var b = from y in xs
+                orderby y, -y descending, y + 2
+                select y;
+        var c = from y in xs
+                orderby y, -y
+                select y;
+        var d = from y in xs
+                orderby y, /* c */ -y
+                select y;
+    }
+}
+```
+
+Example — an ordering that spans several lines puts every ordering on a line of its own, also in a clause written on one line:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from y in xs
+                orderby y
+                        + 1,
+                -y, y + 2
+                select y;
+        var b = from y in xs
+                orderby y,
+                y
+                + 1
+                select y;
+        var c = from y in xs
+                orderby xs.Count(z => { return z > y; }), -y
+                select y;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from y in xs
+                orderby y
+                        + 1,
+                        -y,
+                        y + 2
+                select y;
+        var b = from y in xs
+                orderby y,
+                        y
+                        + 1
+                select y;
+        var c = from y in xs
+                orderby xs.Count(z =>
+                                 {
+                                     return z > y;
+                                 }),
+                        -y
+                select y;
+    }
+}
+```
+
+Example — a comment or a directive that keeps a line break behind a comma puts every ordering on a line of its own; the comment behind a comma stays behind it. The clause of `b` is shown as parsed in a build that does not define `DEBUG`:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from y in xs
+                orderby y, // c
+                -y, /* d */ y + 2
+                select y;
+        var b = from y in xs
+                orderby y,
+#if DEBUG
+                y + 2,
+#endif
+                -y, y + 3
+                select y;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var a = from y in xs
+                orderby y, // c
+                        -y, /* d */
+                        y + 2
+                select y;
+        var b = from y in xs
+                orderby y,
+#if DEBUG
+                y + 2,
+#endif
+                        -y,
+                        y + 3
+                select y;
+    }
+}
+```
+
+Example — the length of the joined line does not matter:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var q = from y in xs
+                orderby y ascending,
+                xs.Where(z => z > y).OrderBy(z => z).Select(z => z + y).Concat(xs).Distinct().Count(),
+                xs.Where(z => z < y).Select(z => z - y).Distinct().Count() descending
+                select y;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var q = from y in xs
+                orderby y ascending, xs.Where(z => z > y).OrderBy(z => z).Select(z => z + y).Concat(xs).Distinct().Count(), xs.Where(z => z < y).Select(z => z - y).Distinct().Count() descending
+                select y;
+    }
+}
+```
+
+Example — a query inside an argument is laid out alike, and its joined line break does not wrap the argument list (FMT-BREAK-063):
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        N(1, from y in xs orderby y,
+             -y select y);
+    }
+
+    void N(int a, object b)
+    {
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        N(1, from y in xs orderby y, -y select y);
+    }
+
+    void N(int a, object b)
     {
     }
 }

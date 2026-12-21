@@ -682,7 +682,7 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 - between the `=>` of a lambda with an expression body and the first token of that expression;
 - between the last token of the expression a `with` expression copies and the `with`.
 
-The gaps are those FMT-UNSUP-017 names, with the same conditions on both sides, except those that other requirements join and FMT-UNSUP-017 still refuses: the gap between a pattern combinator (`and`, `or`) and its right pattern, which FMT-BREAK-017 joins; the gaps in front of and behind the `=` of an anonymous-object member and of a `let` clause, which FMT-BREAK-016 joins; and the gaps behind the modifiers of a parameter or of a function-pointer parameter (`delegate*<ref⏎int, void>`), which stand inside a list element whose wraps FMT-BREAK-015 joins; and the gaps FMT-BREAK-009, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-070, FMT-BREAK-071, and FMT-BREAK-072 join. Conversely, the gap behind the `is` of a type test is joined by this requirement and refused by FMT-UNSUP-011. A gap next to the same tokens but outside this list — such as the gap behind a switch arm's `=>`, behind a base list's `:` (FMT-BREAK-042 joins it), in front of the first modifier, behind the `(` of a `for` header, in front of a cast's `)`, behind the `=>` of a lambda with a block body, behind `with`, or between `return` or `throw` and the `;` of a statement without an expression (`return⏎;`, `throw⏎;`, which FMT-BREAK-051 joins) — is not joined by this requirement and keeps its line breaks unless another requirement joins it. A line that starts behind such a gap is a continuation line (FMT-INDENT-034). A comment, a directive, or disabled text behind a switch arm's `=>` is refused (FMT-UNSUP-021); a line break alone there is kept. The `new` of an anonymous object creation is not in the list: the opening brace behind it starts its own line (FMT-BREAK-021). The `(` behind the `new` of an implicit object creation (`new()`) is joined by FMT-BREAK-039.
+The gaps are those FMT-UNSUP-017 names, with the same conditions on both sides, except those that other requirements join and FMT-UNSUP-017 still refuses: the gap between a pattern combinator (`and`, `or`) and its right pattern, which FMT-BREAK-017 joins; the gaps in front of and behind the `=` of an anonymous-object member and of a `let` clause, which FMT-BREAK-016 joins; and the gaps behind the modifiers of a parameter or of a function-pointer parameter (`delegate*<ref⏎int, void>`), which stand inside a list element whose wraps FMT-BREAK-015 joins; and the gaps FMT-BREAK-009, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, and FMT-BREAK-074 join. Conversely, the gap behind the `is` of a type test is joined by this requirement and refused by FMT-UNSUP-011. A gap next to the same tokens but outside this list — such as the gap behind a switch arm's `=>`, behind a base list's `:` (FMT-BREAK-042 joins it), in front of the first modifier, behind the `(` of a `for` header, in front of a cast's `)`, behind the `=>` of a lambda with a block body, behind `with`, or between `return` or `throw` and the `;` of a statement without an expression (`return⏎;`, `throw⏎;`, which FMT-BREAK-051 joins) — is not joined by this requirement and keeps its line breaks unless another requirement joins it. A line that starts behind such a gap is a continuation line (FMT-INDENT-034). A comment, a directive, or disabled text behind a switch arm's `=>` is refused (FMT-UNSUP-021); a line break alone there is kept. The `new` of an anonymous object creation is not in the list: the opening brace behind it starts its own line (FMT-BREAK-021). The `(` behind the `new` of an implicit object creation (`new()`) is joined by FMT-BREAK-039.
 
 The pattern behind `is` or `not` is not joined where FMT-BREAK-022 starts its first token on a line of its own, and only there; FMT-BREAK-022 alone decides it, by its own conditions, behind `not` as behind `is`. That token is the opening parenthesis of a parenthesized pattern and the opening brace of a property pattern without a type, each when it spans several lines, unless a `case` label introduces that pattern (FMT-BREAK-022); it keeps its own line below the `is` or the `not`. A `case` label introduces a pattern behind its `not` (FMT-BREAK-022), so there the brace or the parenthesis is a first token like any other and joins the `not`: `case not⏎{` becomes `case not {` and `case not⏎(` becomes `case not (`, while `o is not⏎{` and `o is not⏎(` keep the brace and the parenthesis below the `not`.
 
@@ -1191,7 +1191,7 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 
 The conditions, each with both sides:
 
-- **Next to a keyword.** The gaps behind and in front of each keyword join, inside the clause: `from⏎int y`, `y⏎in arr`, `in⏎arr`, `join⏎b`, `x⏎equals b`, `equals⏎b`, `b⏎into g` and `into⏎g` of a `join` clause, `let⏎n`, `where⏎y > 0`, `orderby⏎y`, `y⏎descending`, `descending⏎, -y`, `select⏎n`, `group⏎y`, `y⏎by y`, and the `into⏎z` of a query continuation. A gap between two tokens of which neither is a keyword of the clause is not this requirement's, such as a wrap inside a clause's expression (`where y > 0⏎&& y < 9`, FMT-BREAK-017), the gap in front of or behind an ordering's comma where no `ascending` or `descending` stands next to it (`orderby y,⏎-y`), and the gap between a range variable's type and its name (`from int⏎y`), which FMT-BREAK-056 joins. The `=` of a `let` clause is no keyword: the gaps around it are FMT-BREAK-016's.
+- **Next to a keyword.** The gaps behind and in front of each keyword join, inside the clause: `from⏎int y`, `y⏎in arr`, `in⏎arr`, `join⏎b`, `x⏎equals b`, `equals⏎b`, `b⏎into g` and `into⏎g` of a `join` clause, `let⏎n`, `where⏎y > 0`, `orderby⏎y`, `y⏎descending`, `descending⏎, -y`, `select⏎n`, `group⏎y`, `y⏎by y`, and the `into⏎z` of a query continuation. A gap between two tokens of which neither is a keyword of the clause is not this requirement's, such as a wrap inside a clause's expression (`where y > 0⏎&& y < 9`, FMT-BREAK-017), the gap in front of or behind an ordering's comma where no `ascending` or `descending` stands next to it (`orderby y,⏎-y`), which FMT-BREAK-073 decides, and the gap between a range variable's type and its name (`from int⏎y`), which FMT-BREAK-056 joins. The `=` of a `let` clause is no keyword: the gaps around it are FMT-BREAK-016's.
 - **Inside one clause.** A gap between two clauses — between the last token of a clause and the keyword that starts the next one, or the `into` that starts a query continuation (`select x⏎into z`) — lies inside no clause and keeps its line breaks; a clause that starts a line is aligned by FMT-INDENT-035, and a gap between two clauses written on one line gets one space from FMT-SPACE-030 (`where (x > 0)select x` becomes `where (x > 0) select x`). A query continuation holds the clauses behind its name, but they are clauses of their own: the innermost clause that holds the continuation's name and the first token behind it is the continuation, whose only keyword is its `into`, so that gap keeps its line breaks too.
 - **The clause's own keyword.** A keyword counts by the clause it belongs to in the syntax tree, not by its token kind: the `in` of a `foreach` statement, of a parameter modifier, or of a type parameter's variance is no keyword of a query clause, and in a query nested inside a clause's expression the nested query's clauses are the innermost ones. In `where (from y in ys⏎select y).Any()`, the gap in front of the nested `select` lies between two clauses of the nested query and keeps its line break, while `from⏎y` of the nested query joins as any `from`.
 
@@ -1703,7 +1703,7 @@ class C
 
 The formatter MUST remove the line breaks, and the blank lines with them, in front of the `[` of every array rank specifier, so that it stands on the line of the token in front of it — the last token of the element type, or the `]` of the rank specifier in front of it — wherever the array type stands: an array creation, a `stackalloc` array creation, the type of a field, a local, a parameter, or a member, a cast, `typeof`, `default`, a pattern, a type argument, and everywhere else.
 
-No other `[` is this requirement's: the `[` of `new[]` and of `stackalloc []` belongs to the creation and FMT-BREAK-041 joins it, the `[` of an element access is FMT-BREAK-040's, and an attribute list, a collection expression, and a list pattern are not array types. Neither are the gaps inside a rank specifier (`[,⏎]`), or the other parts of a type such as the `?` of a nullable type and the `*` of a pointer type.
+No other `[` is this requirement's: the `[` of `new[]` and of `stackalloc []` belongs to the creation and FMT-BREAK-041 joins it, the `[` of an element access is FMT-BREAK-040's, and an attribute list, a collection expression, and a list pattern are not array types. Neither are the gaps inside a rank specifier (`[,⏎]`), or the other parts of a type: in front of the `?` of a nullable type, the `*` of a pointer type, and the `<` of a type argument list, FMT-BREAK-074 joins.
 
 The join writes the minimal separator (FMT-BREAK-031) and never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-017), so FMT-BREAK-001 never has to refuse it.
 
@@ -1763,7 +1763,7 @@ The conditions, each with both sides:
 
 - **The first declarator.** The gap in front of a variable declaration's first declarator is joined. The gap in front of a later declarator stands behind a `,`; it is not this requirement's, and `int⏎x1 = 1,⏎x2 = 2;` becomes `int x1 = 1,⏎x2 = 2;`, the later declarator on its line.
 - **A type in front of the name.** The token in front of the gap is the last token of the declaration's type, or the `var` of a `var` pattern. A designation behind a pattern that is no type — behind a recursive pattern (`o is { }⏎r`) or a list pattern (`o is [1]⏎f`) — is FMT-BREAK-067's. A parameter's type and its name, and a tuple element's type and its name in a tuple type, are wraps inside a list element that FMT-BREAK-015 joins; a type declaration's keyword and its name (`class⏎C`) are FMT-BREAK-066's.
-- **Only this gap.** The gaps in front of the type are other requirements': an attribute list (FMT-BREAK-027), a modifier (FMT-BREAK-041), the keyword of a delegate, an event, or an operator head (FMT-BREAK-057), and the `using` of a using declaration (FMT-BREAK-066). The gaps inside the type are decided as anywhere else, such as the gaps behind the keywords of a `ref` or `scoped` type (FMT-BREAK-066), the gap in front of an array rank specifier (FMT-BREAK-054) or next to the `.` of a qualified name (FMT-BREAK-052), and a comment, a directive, or disabled text inside the type refuses the input (FMT-UNSUP-024); the gaps behind the name are decided as anywhere else as well, such as the one in front of a parameter list (FMT-BREAK-011).
+- **Only this gap.** The gaps in front of the type are other requirements': an attribute list (FMT-BREAK-027), a modifier (FMT-BREAK-041), the keyword of a delegate, an event, or an operator head (FMT-BREAK-057), and the `using` of a using declaration (FMT-BREAK-066). The gaps inside the type are decided as anywhere else, such as the gaps behind the keywords of a `ref` or `scoped` type (FMT-BREAK-066), the gap in front of an array rank specifier (FMT-BREAK-054), next to the `.` of a qualified name (FMT-BREAK-052), or in front of a `?`, a `*`, or a type argument list (FMT-BREAK-074), and a comment, a directive, or disabled text inside the type refuses the input (FMT-UNSUP-024); the gaps behind the name are decided as anywhere else as well, such as the one in front of a parameter list (FMT-BREAK-011).
 
 A comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one and leaves no continuation line behind the type. Inside a variable declaration, a comment in the gap gives FMT-UNSUP-004's reason, and a directive or disabled text in a field declaration with several declarators FMT-UNSUP-010's.
 
@@ -3232,6 +3232,121 @@ class C
                                 Length: 2
                             }
                      ];
+    }
+}
+```
+
+### FMT-BREAK-074 — A nullable type's `?`, a pointer type's `*`, and a type argument list's `<` join the token in front of them
+
+The formatter MUST remove the line breaks, and the blank lines with them, from each of these gaps, so that the token behind the gap stands on the line of the token in front of it:
+
+- between the last token of a nullable type's element type and its `?`;
+- between the last token of a pointer type's element type and its `*`;
+- between the name of a generic name and the `<` of its type argument list, whether its type arguments are written or omitted.
+
+The conditions, each with both sides:
+
+- **The node that owns the token decides.** The `?` is that of a nullable type, the `*` that of a pointer type, and the `<` that of a type argument list. The `?` of a conditional expression (`o is int⏎? 1 : 2`, FMT-BREAK-018), the `?` of a conditional access, and the `*` of a multiplication are not. Neither are the `*` and the `<` of a function-pointer type (`delegate⏎*<int, void>`) or the `<` of a type parameter list (`class G⏎<T>`): the list of the three gaps is complete, and no join of this requirement reaches another one.
+- **Wherever the type or the name stands.** The type of a field, a local, a parameter, or a member, a cast, a `typeof`, a `sizeof`, a `default`, an `as`, a pattern, an object or array creation, a base type, a constraint, a type argument, an attribute's name, an explicit interface specifier, and a using directive join alike. So does the type argument list of a method's name in an invocation or a member access: `Array.Empty⏎<int>()` becomes `Array.Empty<int>()`. A type argument list inside a documentation comment is no code, and nothing in it is joined.
+- **In front of the token.** The gap behind the `?` or the `*` and the gaps inside the type argument list are other requirements', such as FMT-BREAK-056 between a declaration's type and its name, FMT-BREAK-054 in front of an array rank specifier, and FMT-BREAK-014 inside the list. A gap on one line is not joined, and its space is FMT-SPACE's.
+
+The join writes the minimal separator (FMT-BREAK-031) and never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-017, FMT-UNSUP-024), so FMT-BREAK-001 never has to refuse it. This requirement is the one owner of the three gaps, also inside a list element (FMT-BREAK-015) and inside a constraint (FMT-BREAK-037).
+
+Why: The token belongs to the type or the name in front of it, and on a line of its own it reads as something else: a `?` as the start of a conditional expression, a `*` as an indirection or a multiplication, a `<` as a comparison. It is one type, so the line break tells the reader nothing. The maintainer chose the join for these three gaps wherever the type stands, as for an array's brackets (FMT-BREAK-054), and for the type arguments of a generic method as for those of a type, since the same call was already joined inside an argument list.
+
+Example:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class C : List
+    <int>
+{
+    int
+        ? _a;
+
+    List
+        <int> P { get; set; }
+
+    unsafe void M(object o)
+    {
+        int
+            * p = null;
+        int
+            *
+            * q = null;
+        var a = (int
+
+            ?)o;
+        var b = sizeof(int
+            *);
+        var c = new List
+            <int>();
+        var d = typeof(Dictionary
+            <,>);
+        var e = o as int
+            ? ?? 1;
+        var f = new int
+            ?[3];
+        var g = Array.Empty
+            <int>();
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class C : List<int>
+{
+    int? _a;
+
+    List<int> P { get; set; }
+
+    unsafe void M(object o)
+    {
+        int* p = null;
+        int** q = null;
+        var a = (int?)o;
+        var b = sizeof(int*);
+        var c = new List<int>();
+        var d = typeof(Dictionary<,>);
+        var e = o as int? ?? 1;
+        var f = new int?[3];
+        var g = Array.Empty<int>();
+    }
+}
+```
+
+Example — the other side: the `?` of a conditional expression behind a type test is laid out by FMT-BREAK-018, and the line breaks in front of a type parameter list's `<` and of a function-pointer type's `*` are not joined:
+
+```csharp
+class C
+    <T>
+{
+    unsafe void M(object o)
+    {
+        delegate
+            *<int, void> p = null;
+        var a = o is int
+            ? 1 : 2;
+    }
+}
+```
+
+```csharp
+class C
+    <T>
+{
+    unsafe void M(object o)
+    {
+        delegate
+            *<int, void> p = null;
+        var a = o is int
+                    ? 1
+                    : 2;
     }
 }
 ```
