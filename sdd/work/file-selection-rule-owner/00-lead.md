@@ -47,4 +47,5 @@ No repository script runs this issue's input: its goal is a code-structure chang
 - Cleaner done (07, clean, 6dee893).
 - Spec checker done (08, consistent, 1b89c03).
 - Section 6: main not ahead; build green. Full audit passed (09, 245fc01). Audited SHA: 99c41a2 (base main 9d2887a).
-- Next: validator; then publish (section 8).
+- Validator done (10, pass, d053caa).
+- Next: section 8 — lane check, issue manager for C1, note + register (C2, C3), delete sdd/work, trigger, PR body, ready.
