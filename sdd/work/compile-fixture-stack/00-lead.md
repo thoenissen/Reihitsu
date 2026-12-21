@@ -25,7 +25,7 @@ None.
 
 | # | Candidate | From | Decision |
 |---|---|---|---|
-| 1 | `scripts/trace.sh` overflows its stack on a deeply nested fixture (6400 levels: `Stack overflow.` under `ulimit -s 1024`, `Insufficient stack` failure under 8 MB); `scripts/trace/trace.cs` runs its command on the main thread and `scripts/trace/Directory.Build.props` sets no `DefaultStackSize`. A third copy of the setting suggests a shared props under `scripts/` for the fixture tools | `05-auditor.md` | `issue` — a script/tooling follow-up, not filtered (`sdd/policy.md`, *Follow-up filter*); another tool than the run's, so not an adjacent fix |
+| 1 | `scripts/trace.sh` overflows its stack on a deeply nested fixture (6400 levels: `Stack overflow.` under `ulimit -s 1024`, `Insufficient stack` failure under 8 MB); `scripts/trace/trace.cs` runs its command on the main thread and `scripts/trace/Directory.Build.props` sets no `DefaultStackSize`. A third copy of the setting suggests a shared props under `scripts/` for the fixture tools | `05-auditor.md` | `issue` → #2389 — a script/tooling follow-up, not filtered (`sdd/policy.md`, *Follow-up filter*); another tool than the run's, so not an adjacent fix |
 
 ## Worklist
 
