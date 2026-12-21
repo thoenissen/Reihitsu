@@ -40,4 +40,4 @@ Tests lane: spec author (FMT-STRUCT-003 `Why:` text for #1538; nothing for #1659
 
 ## Next step
 
-Spec author amendment done (03-spec-author.md, 73ea67d). Next: test implementer (#1659 throw-only test, decision 4).
+Test implementer done (04-test-implementer.md, 168892a). Next: cleaner, then spec checker, validator.
