@@ -30,8 +30,9 @@ An earlier recorded answer (`sdd/changes/2026-12/unowned-gap-joins.md`, *Decisio
 
 ## Follow-up candidates
 
-None.
+- Function pointer head line breaks kept (`01-spec-author.md`): `register` (no damage, no corpus hit).
+- Line break in front of a type parameter list on types and delegates (`01-spec-author.md`): `register`, a sighting in `line-break-before-type-parameter-list.md`.
 
 ## State
 
-Last step: answers of the first batch recorded. Next: spec author.
+Last step: second batch asked, questions 1 to 6 of `01-spec-author.md` (shape questions). Next: record the answers and continue the spec author (or a fresh one).
