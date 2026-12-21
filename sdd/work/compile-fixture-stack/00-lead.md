@@ -26,5 +26,5 @@ None yet.
 
 ## Worklist
 
-- Last step finished: claim, lane, `00-lead.md`.
-- Next: test implementer (reproduction + test).
+- Test implementer (01): reproduced at 91cc759 — `Stack overflow.` under `ulimit -s 1024` (and at 8 MB for 6400 levels). Lane check: confirmed.
+- Next: implementer.
