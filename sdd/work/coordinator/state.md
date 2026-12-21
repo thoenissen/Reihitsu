@@ -22,25 +22,27 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 22 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 16 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
-Merged since Status 2026-12-21 c: #2384 (`#1659 #1538`) #2385 (#2380) #2386 (#2381) #2387 (#2379) #2388 (#2372).
+Merged since Status 2026-12-21 (f): #2382 (R8) #2391 (#2389) #2392 (#2187) #2393 (#2220) #2394 (#2206) #2395 (#2203) #2396 (#1330); #2371 closed.
 
-Runs in progress: #2382 (R8 `#2103 #2104 #2108`), #2383 (R15 `#2250 #2232`).
+Runs in progress: #2383 (R15 `#2250 #2232`; files: line-breaks-statements.md, indentation.md, pipeline.md, switch-case-braces.md, formatter-architecture.md, RH3208/RH5403 specs and fixes, LineBreakPhase, LineBreakContainedBlockRewriter, LayoutComputer, Core SyntaxTokenPositionUtilities).
 
-Start-now set (2026-12-21 (f)+(h), origin/main 9d2887a4; #2371 closed 20:25): #2389 · #2220 · #2206 · #2203 · #2187 · #1330 (the last five from Backlog, inventory/backlog-parallel.md) — mutually disjoint and disjoint from #2382 #2383 #2389; no output decision. Still in Backlog: #2015 (OQ error text; after #2187), #2209 (OQ; after #2206), #2254 (runs alone), #2216 (OQ AOT trade-off), #2074 #1864 (SHARED-COMMENT-012 decisions with #1572; after #2382 #2383).
+Start-now set (given 2026-12-21 (l), origin/main 68909056): `#2097 #2105 #2106` (R9; join code, line-breaks-joins.md, line-breaks.md, using-directives.md — none in #2383's file list) · #2399 (SelfHosting.Test) · #2398 (Tooling.Test helpers)
+
+Still in Backlog with a predecessor merged: #2015 (OQ error text; #2187 merged), #2209 (OQ options; #2206 merged).
 
 After-merge list:
-- R8 → `#2097 #2105 #2106` (R9; join code, `line-breaks.md` FMT-BREAK-031 list)
 - R15 → `#2357 #2358` (RS; `horizontal-spacing.md`; outputs decided in round 3)
-- R8 and R15 → #2370 (both change analyzer specs; R8 also `documentation/rules/RH5113.md`; #2370 runs beside no run that changes a rule page or analyzer spec)
-- R8, R9 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
+- R15 → #2370 (R15 changes RH3208/RH5403 specs; #2370 runs beside no run that changes a rule page or analyzer spec)
+- R9 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-21: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-21 (l): batch — 7 merges; start-now R9, #2399, #2398; R15 in progress.
 Status 2026-12-21 (k): triage answered 1A, applied.
 Status 2026-12-21 (j): triage asked — 3 issues. Question 1, 1A apply / 1B change rows, recommended 1A: #2399 → 1.9.0 own run (SelfHosting.Test RepositoryRoot) · #2398 → 1.9.0 own run (Tooling.Test deep-nesting helpers) · #2397 → Backlog (architecture test for dead Core members; open points, may remove FluentChain.AttachedParts and touch specs).
 Status 2026-12-21 (i): answered 1A — five Backlog issues moved to 1.9.0.
@@ -66,4 +68,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-`/coordinator batch` now (#2382 #2391–#2396 merged; #2383 in progress; new #2399 #2398). Then On merges `/coordinator batch` (in progress or to start: #2382 #2383 #2389 #2220 #2206 #2203 #2187 #1330). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (R15 #2383 in progress; R9, #2399, #2398 to start). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
