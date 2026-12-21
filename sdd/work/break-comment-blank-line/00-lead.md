@@ -15,7 +15,7 @@
 
 ## Maintainer answers
 
-- Open: escalation 4, close the issue without a run, or add the one missing test.
+- Escalation 4: close the issue without a run; the maintainer told the lead to close the issue as well as the PR.
 
 ## Decisions taken
 
@@ -28,4 +28,4 @@ None.
 
 ## Next step
 
-Close answer: drop `Closes #1562` from the PR, close the PR, end the run. Test answer: claim the `tests` lane and run its roles.
+None; the run ended.
