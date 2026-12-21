@@ -154,7 +154,7 @@ internal sealed class SelfHostingSolution
     private static IEnumerable<SelfHostingProject> DiscoverProjects(string solutionRoot)
     {
         var candidateProjects = Directory.EnumerateFiles(solutionRoot, "*.csproj", SearchOption.AllDirectories)
-                                         .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
+                                         .Where(path => RepositoryRoot.IsInBuildOutputPath(solutionRoot, path) == false)
                                          .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
                                          .Select(SelfHostingProject.Load)
                                          .ToArray();
@@ -253,10 +253,8 @@ internal sealed class SelfHostingSolution
     {
         foreach (var file in Directory.EnumerateFiles(projectDirectoryPath, "*.cs", SearchOption.AllDirectories))
         {
-            var relativePath = Path.GetRelativePath(solutionRoot, file);
-
-            if (RepositoryRoot.IsInBuildOutputPath(relativePath)
-                || RepositoryRoot.IsGeneratedSourceFile(relativePath))
+            if (RepositoryRoot.IsInBuildOutputPath(solutionRoot, file)
+                || RepositoryRoot.IsGeneratedSourceFile(file))
             {
                 continue;
             }
