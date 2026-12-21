@@ -35,4 +35,4 @@ No repository script runs this issue's input: its goal is the structure of test 
 
 ## Worklist / next step
 
-- Skeptic done (01-skeptic.md, verdict proceed narrower). Next: test implementer.
+- Skeptic, test implementer (7633199), cleaner done. Next: spec checker, then validator.
