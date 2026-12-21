@@ -23,7 +23,6 @@ Open issues: 35 on milestone 17 (2026-12-20, v1.8.0 tagged). Inventory restored 
 
 Claim PRs #2307 #2308 #2309 #2310 all merged 2026-12-20; the after-merge list is re-derived at the next batch.
 
-Added by triage 2026-12-20 (no predecessors; file overlap checked at the next batch): #2360 (Core `TokenSeparationUtilities`; check against the `#2103 #2104 #2108` run) · #2356 (test csprojs / `scripts/test.sh`) · #2355 (`tests/Reihitsu.Analyzer.Test/Verifiers/`) · `#2357 #2358` (OQ: needs a decision round 3 before it starts; `horizontal-spacing.md`, HorizontalSpacing rules).
 
 Merged since Status g (all eleven start-now runs): #2365 (#2300) #2366 (#2288) #2367 (#2287) #2368 (`#2293 #2315`) #2369 (#2356) #2373 (#2355) #2374 (#2360) #2375 (`#1559 #1550`) #2376 (#2098) #2377 (#950) #2378 (#1095). No PR open.
 
