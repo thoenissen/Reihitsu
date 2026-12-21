@@ -15,8 +15,7 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// statement's <c>;</c> (FMT-BREAK-051), on both sides of a name's separator (FMT-BREAK-052), and in front of a postfix
 /// <c>++</c> or <c>--</c> and of an array rank specifier (FMT-BREAK-053, FMT-BREAK-054), which the precheck refuses when they
 /// hold a comment, a directive, or disabled text (FMT-UNSUP-017), of the gap in front of the <c>;</c> of an expression body the
-/// formatter converts into a block, which the precheck refuses as well and no requirement joins, and of the gaps of a
-/// declaration's head — between a declaration's type and the name it declares (FMT-BREAK-056), behind the <c>delegate</c>,
+/// formatter keeps (FMT-BREAK-009), which the precheck refuses as well, and of the gaps of a declaration's head — between a declaration's type and the name it declares (FMT-BREAK-056), behind the <c>delegate</c>,
 /// <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of a declaration head
 /// (FMT-BREAK-057), between an indexer's <c>this</c> and its <c>[</c>, and in front of the <c>(</c> of a parameter list behind
 /// the token of its owner (FMT-BREAK-011, FMT-BREAK-045), and behind the keyword of a type declaration, a namespace, a using

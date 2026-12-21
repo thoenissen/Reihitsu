@@ -167,10 +167,8 @@ internal enum JoinedGap
     GotoTarget,
 
     /// <summary>
-    /// Between the keywords of an extern alias directive's or a using directive's head — <c>extern alias</c>, <c>
-    /// global
-    /// using
-    /// </c>, <c>using static</c>, <c>using unsafe</c> — and in front of the name of a using alias (FMT-BREAK-070)
+    /// Between the keywords of an extern alias directive's or a using directive's head — <c>extern alias</c>, <c>global using</c>, <c>using static</c>, <c>using unsafe</c> — and in front of the name of a
+    /// using alias (FMT-BREAK-070)
     /// </summary>
     DirectiveHeadKeyword,
 
