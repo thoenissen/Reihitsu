@@ -92,6 +92,7 @@ Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
 - Spec author 07 done (9e9cdc6): FMT-SPACE-014 example, FMT-STRUCT-015, SHARED-GETONLY-003, RH5408-005, change doc. Implementer 08 running.
 - Implementer 08 (e3f62e1, 5782a03): production code in, decision 3 carried out (~110 added / 61 removed lines, no new type); verdict test disputed (decision 13).
 - Spec author 10 (cfbde23) and test implementer 09 (9845890) done; one test left failing on purpose (decision 15).
-- Next: spec author 11 and cleaner 12 in parallel; then test implementer 13 for the FMT-SPACE-033 test; then spec checker.
+- Spec author 11 (25830b3) and cleaner 12 (2901432, Release build clean) done.
+- Next: test implementer 13 for the FMT-SPACE-033 test (also runs the architecture tests); then spec checker 14.
 - Was: test implementer (05), and in parallel a spec author follow-up (06) recording 16A/17A in the change doc's Decisions.
 - Was: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
