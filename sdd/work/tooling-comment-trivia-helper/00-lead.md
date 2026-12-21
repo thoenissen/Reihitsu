@@ -24,8 +24,8 @@ None yet.
 
 ## Audited SHA
 
-–
+`8da606c` (full audit of tree `d3fbaac`, passed, no findings)
 
 ## Next step
 
-Test implementer.
+Validator, then publish.
