@@ -52,7 +52,8 @@ Batch 2:
 ## Worklist / next step
 
 - 01-spec-author: `shape question` (c8597b1). First batch asked: questions 1 (label statements other than `if`), 2 (RH5204 columns), 3 (empty embedded statement), 4 (confirm the recorded decisions). Answered 2A, 3A; Batch 2 answered 5C, 6 yes; Q7 answered C (F1 follow-up).
-- Next: fresh spec author for the full draft on the answers (Q2A, Q3A, Q5C, Q6 yes, Q7C); the first spec author's context is large and cold.
+- 02-spec-author: `spec written` (f98b44f); change doc `sdd/changes/2026-12/embedded-statement-lines.md` (Draft); new FMT-BREAK-070/071, FMT-PIPE-041, RH5204-007; output question Q8 (RH5204 mixed columns). Lane check after it: confirmed behavior-change.
+- Next: skeptic; then the batch before the test implementer (change doc's visible output changes not yet decided + Q8 + skeptic's questions).
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
 
 ## Appendix — questions 5 and 6 as asked (the answers are under *Maintainer answers*)
