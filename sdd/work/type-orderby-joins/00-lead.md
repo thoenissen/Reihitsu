@@ -44,6 +44,11 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 | 5 | Skeptic | `orderby y, /** c */ -y` against FMT-BREAK-073's "a comment on one line changes nothing" | One sentence in FMT-BREAK-073 for a documentation comment, and a test: the clause is wrapped | The documentation-comment phase already moves the comment to its own line, so the kept break wraps the clause | phase order (unchanged requirement) and answer 6 give this one output (answered pattern; list in the PR) | 26783c3 |
 | 6 | Skeptic | FMT-BREAK-074 excludes documentation comments only for the type argument list | State the exclusion for the whole requirement | A `cref` can hold all three | wording; today's output is kept | 26783c3 |
 | 7 | Lead | Accept the change doc | Accepted with the amendment | Skeptic: proceed for both issues | every listed change is answered | 26783c3 |
+| 8 | Implementer | `orderby ( // c⏎y), -y`: column of `y` | The test is wrong; `y` stays four columns right of the line that starts with `orderby` | FMT-INDENT-034 measures from the start of the construct's line | unchanged requirement decides it | see 07 |
+| 9 | Implementer | RH3202's fix and a wrapped return type | The test and the change doc are wrong; the fix keeps `int⏎? N()` as written | SHARED-BODY-003: everything in front of `=>` stays as written | unchanged requirement; the maintainer was never shown the wrong output | see 07, 08 |
+| 10 | Implementer | RH5403's fix and a wrapped `orderby` in the header | The test is wrong; `-y` keeps its written column | RH5403-003, SHARED-FIX-013: the header keeps its code apart from joined breaks | unchanged requirement | see 07, 08 |
+| 11 | Implementer | RH5419 test applies one fix to three diagnostics | The test uses the wrong helper | the specified example holds | test only | see 07 |
+| 12 | Implementer | `LineBreakTriviaUtilities.JoinGaps`, a shared helper, rewrites in one walk | Accepted in scope | the cost bound needs it; same result, three lines | internal | c821fe7 |
 
 ## Follow-up candidates
 
@@ -53,4 +58,4 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 
 ## State
 
-Last step: tests written (`05-test-implementer.md`, 545a4ef; 257 rows fail as intended). Next: implementer (`06-implementer.md`), then cleaner (`07`), spec checker, auditor, validator.
+Last step: implementer (`06-implementer.md`, c821fe7), four disputed tests decided (8 to 11). Next: test implementer (`07`) and spec author (`08`, change doc only), then cleaner (`09`), spec checker, auditor, validator.
