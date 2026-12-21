@@ -28,6 +28,7 @@ No repository script runs this issue's input: its goal is a code-structure chang
 | 4 | spec author | Code-owner cell in `sdd/specs/cli/reihitsu-format.md` and `sdd/specs/README.md` when the owner type is renamed/added | Spec author writes the two-cell edit in a follow-up after the implementer, before the cleaner, since `SpecConsistencyTests` fails on an owner that does not exist yet | Specs are the spec author's | Spec metadata only | 21b8428 |
 | 5 | skeptic | Keep the issue's goal that the architecture tests call the shared owner? | Drop it (agent-filed goal). The owner is shared by `Reihitsu.Cli` and `Reihitsu.Tooling` only; `BuildOutputDirectories` and the other test copies stay. Decision 3 becomes moot; the change doc drops "the architecture tests take the CLI's case sensitivity" and "the owner decides a single directory name too", and no `InternalsVisibleTo("Reihitsu.ArchitectureTests")` is added | The architecture tests' helper decides which repository files convention scans read, a different decision from CLI-006/007; coupling them makes a later visible CLI change silently change the scans, and the full goal would also need four more test copies in projects that do not reference the CLI. Tooling's copy is the one bound to the CLI by contract (`scripts/README.md`) | No visible surface changes; architecture tests are internal | |
 | 6 | skeptic | PR link | `Closes #2187`; the PR states the departure (architecture tests keep their own helper) | The issue's purpose — one owner for the CLI's rule and the copy that must match it — is met | Internal | |
+| 7 | spec checker | Backslash inside a Linux directory name (04, *Not covered*) as a follow-up? | Dropped | No caller is known to produce it and behavior is unchanged from main (`sdd/policy.md`, *Supported inputs*) | Behavior unchanged | |
 
 ## Follow-up candidates
 
@@ -43,4 +44,5 @@ No repository script runs this issue's input: its goal is a code-structure chang
 - Implementer done (05, tests pass, 4b611d7; owner `FileSelection` in Reihitsu.Cli). Open: SpecConsistencyTests code-owner cells (decision 4).
 - Spec author code-owner pass done (06, 21b8428; architecture 331/331).
 - Cleaner done (07, clean, 6dee893).
-- Next: spec checker.
+- Spec checker done (08, consistent, 1b89c03).
+- Next: section 6 (merge main if behind, build), then full auditor.
