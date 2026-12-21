@@ -3,6 +3,7 @@ using System.Globalization;
 
 using Microsoft.CodeAnalysis.CSharp;
 
+using Reihitsu.Cli;
 using Reihitsu.Formatter.Utilities;
 using Reihitsu.Tooling.Enumerations;
 
@@ -43,15 +44,6 @@ public static class TriviaFreeCommand
     private const string MessagePrefix = "trivia-free: ";
 
     #endregion // Constants
-
-    #region Fields
-
-    /// <summary>
-    /// File-name endings by which the command-line tool skips a file as generated
-    /// </summary>
-    private static readonly string[] _generatedFileSuffixes = [".Designer.cs", ".g.cs", ".g.i.cs"];
-
-    #endregion // Fields
 
     #region Methods
 
@@ -202,34 +194,18 @@ public static class TriviaFreeCommand
     }
 
     /// <summary>
-    /// Selects the C# files of a corpus the command-line tool would format from a directory argument: below the root, outside a
-    /// <c>bin</c> or <c>obj</c> directory below it, and without a generated-file name (<c>.Designer.cs</c>, <c>.g.cs</c>,
-    /// <c>.g.i.cs</c>). The tool's own checks are internal to <c>Reihitsu.Cli</c>, so these restate them
+    /// Selects the C# files of a corpus the command-line tool would format from a directory argument, by the tool's own
+    /// file-selection rule (<see cref="FileSelection"/>)
     /// </summary>
     /// <param name="root">Full path of the corpus</param>
     /// <returns>The full paths of the files, ordered by their path</returns>
     private static List<string> SelectFiles(string root)
     {
-        var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
-
         return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-                        .Where(file => IsInBuildOutputDirectory(Path.GetRelativePath(root, file), comparer) == false
-                                       && _generatedFileSuffixes.Any(suffix => file.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) == false)
+                        .Where(file => FileSelection.IsInBuildOutputDirectory(file, root) == false
+                                       && FileSelection.IsGeneratedFile(file) == false)
                         .Order(StringComparer.Ordinal)
                         .ToList();
-    }
-
-    /// <summary>
-    /// Determines whether a file lies in a <c>bin</c> or <c>obj</c> directory below the corpus root
-    /// </summary>
-    /// <param name="relativePath">Path of the file relative to the corpus root</param>
-    /// <param name="comparer">The platform's path comparer</param>
-    /// <returns><see langword="true"/> when it does; otherwise, <see langword="false"/></returns>
-    private static bool IsInBuildOutputDirectory(string relativePath, StringComparer comparer)
-    {
-        var segments = relativePath.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries);
-
-        return segments.SkipLast(1).Any(segment => comparer.Equals(segment, "bin") || comparer.Equals(segment, "obj"));
     }
 
     /// <summary>

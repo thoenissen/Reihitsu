@@ -12,7 +12,7 @@ This spec covers the line breaks of blocks, statements, and switch statements: b
 ## Non-goals
 
 - The non-goals of [line-breaks.md](line-breaks.md), which hold for every area spec of the phase.
-- The body of an `if` or an `else` that FMT-STRUCT-001 leaves without braces keeps the line breaks the author wrote, and an `else if` stays on its `else`'s line. FMT-BREAK-070 and FMT-BREAK-071 decide the embedded statements of the other statements that have one.
+- The body of an `if` or an `else` that FMT-STRUCT-001 leaves without braces keeps the line breaks the author wrote, and an `else if` stays on its `else`'s line. FMT-BREAK-073 and FMT-BREAK-074 decide the embedded statements of the other statements that have one.
 - The line break between a label's colon and the statement it labels is kept as the author wrote it: a statement behind a label stays on the label's line, and a statement below it stays there (FMT-SPACE-042). The opening brace of a block behind a label starts its own line (FMT-BREAK-002).
 
 ## Requirements
@@ -1083,7 +1083,7 @@ class C
 }
 ```
 
-### FMT-BREAK-070 — The unbraced embedded statement of a loop, `using`, `lock`, or `fixed` starts its own line
+### FMT-BREAK-073 — The unbraced embedded statement of a loop, `using`, `lock`, or `fixed` starts its own line
 
 The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement MUST start its own line when it is not a block and stands on the line on which its owner's header ends: the line of the closing parenthesis of the header, or of the `do` keyword. The line break MUST go in front of the embedded statement's first token, so a comment between the header and the embedded statement stays behind the header, on its line (FMT-BREAK-001). The gap is judged as the phases before the line-break phase leave it: when documentation comments are parsed, a `/** */` comment in it is a documentation comment, which the documentation-comment phase has already moved onto a line of its own in front of the embedded statement, so the gap holds a line break and this requirement adds none; when they are not parsed, it is a comment like any other and stays behind the header. FMT-INDENT-004 places the embedded statement one level deeper than its owner, and a label in front of the owner does not change that: the embedded statement stands one level deeper than the label. The line break is one that FMT-SWITCH-003 counts: a switch section that holds such a statement is multi-line once it is added, and FMT-SWITCH-001 braces every section of that switch.
 
@@ -1294,16 +1294,16 @@ class C
 }
 ```
 
-### FMT-BREAK-071 — The `while` of a `do` whose body is not a block starts its own line
+### FMT-BREAK-074 — The `while` of a `do` whose body is not a block starts its own line
 
 The `while` keyword of a `do` statement whose embedded statement is not a block MUST start its own line when it stands on the line on which the embedded statement ends. The line break MUST go in front of the `while` keyword, so a comment behind the embedded statement stays on that statement's line (FMT-BREAK-001). The `while` takes the column of its `do` (FMT-INDENT-004), also behind a label, where that is the label's column.
 
 The conditions, each with both sides:
 
 - **Not a block.** Behind a block, FMT-BREAK-004 gives the `while` its own line.
-- **On the line on which the embedded statement ends.** The gap between the embedded statement's last token and the `while` keyword holds no line break, outside a comment or inside one. This holds wherever the embedded statement stands: behind the `do` keyword, where FMT-BREAK-070 moves it, or on a line of its own, as in `do` ⏎ `x = false; while (x);`. A `while` that already starts its line keeps it. A `while` behind the closing `*/` of a delimited comment that starts on the embedded statement's line and spans several lines does not stand on that line (SHARED-COMMENT-012): it stays behind the `*/`, for the reason FMT-BREAK-070 gives.
+- **On the line on which the embedded statement ends.** The gap between the embedded statement's last token and the `while` keyword holds no line break, outside a comment or inside one. This holds wherever the embedded statement stands: behind the `do` keyword, where FMT-BREAK-073 moves it, or on a line of its own, as in `do` ⏎ `x = false; while (x);`. A `while` that already starts its line keeps it. A `while` behind the closing `*/` of a delimited comment that starts on the embedded statement's line and spans several lines does not stand on that line (SHARED-COMMENT-012): it stays behind the `*/`, for the reason FMT-BREAK-073 gives.
 
-Why: Once the body has a line of its own (FMT-BREAK-070), a `while (x);` behind it reads as a loop of its own with an empty body. On its own line in the `do`'s column, it reads as the footer of the `do`, as it does behind a block (FMT-BREAK-004). The maintainer decided this together with FMT-BREAK-070.
+Why: Once the body has a line of its own (FMT-BREAK-073), a `while (x);` behind it reads as a loop of its own with an empty body. On its own line in the `do`'s column, it reads as the footer of the `do`, as it does behind a block (FMT-BREAK-004). The maintainer decided this together with FMT-BREAK-073.
 
 Example:
 

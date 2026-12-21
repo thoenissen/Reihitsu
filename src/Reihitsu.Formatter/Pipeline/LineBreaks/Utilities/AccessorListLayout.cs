@@ -125,8 +125,9 @@ internal sealed class AccessorListLayout
     }
 
     /// <summary>
-    /// Collapses each accessor's modifiers, keyword, and semicolon onto the accessor line. The accessors carry no attribute
-    /// lists: a list with an attributed accessor is never collapsed
+    /// Collapses each accessor's modifiers and keyword onto the accessor line. The accessors carry no attribute lists: a list
+    /// with an attributed accessor is never collapsed. The gap in front of an accessor's <c>;</c> is not this layout's: the
+    /// declaration-semicolon join, which runs before it, joins it (FMT-BREAK-009)
     /// </summary>
     /// <typeparam name="TNode">The declaration type</typeparam>
     /// <param name="updatedNode">The declaration whose accessors are collapsed</param>
@@ -148,12 +149,6 @@ internal sealed class AccessorListLayout
             }
 
             updatedNode = LineBreakTriviaUtilities.CollapseTokenToSameLine(updatedNode, accessor.Keyword);
-            accessor = updatedNode.AccessorList.Accessors[accessorIndex];
-
-            if (accessor.SemicolonToken.IsMissing == false)
-            {
-                updatedNode = LineBreakTriviaUtilities.CollapseTokenToSameLine(updatedNode, accessor.SemicolonToken);
-            }
         }
 
         return updatedNode;

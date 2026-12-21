@@ -1192,69 +1192,53 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that a comment between the initializer value and a semicolon on the same line no longer exempts the
-    /// property. The collapse never joins across that gap, and the formatter already reformats the shape
+    /// Verifying that a comment between the initializer value and a semicolon on the same line does not exempt the property, and
+    /// that no fix is offered, because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
     [Requirement("RH5408-005")]
-    public async Task VerifyCommentBetweenInitializerValueAndSemicolonIsDetectedAndFixed()
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyCommentBetweenInitializerValueAndSemicolonIsReportedWithoutAFix()
     {
         const string testData = """
                                 internal class RH5408
                                 {
-                                    {|#0:public int Value
+                                    {|RH5408:public int Value
                                     {
                                         get;
                                         set;
                                     } = 1 /* note */;|}
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int Value { get; set; } = 1 /* note */;
-                                 }
-                                 """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
-    /// Verifying that the one-line documentation comment of a property carrying a trailing initializer comment stays as
-    /// written when the property is collapsed, because the leading trivia of the formatted property is not part of what the
-    /// fix formats
+    /// Verifying that a documented property carrying a trailing initializer comment is reported, and that no fix is offered,
+    /// because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-006")]
-    public async Task VerifyDocumentedPropertyWithTrailingInitializerCommentIsDetectedAndFixed()
+    [Requirement("RH5408-005")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyDocumentedPropertyWithTrailingInitializerCommentIsReportedWithoutAFix()
     {
         const string testData = """
                                 internal class RH5408
                                 {
                                     /// <summary>The value.</summary>
-                                    {|#0:public int Value
+                                    {|RH5408:public int Value
                                     {
                                         get;
                                         set;
                                     } = 1 /* note */;|}
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     /// <summary>The value.</summary>
-                                     public int Value { get; set; } = 1 /* note */;
-                                 }
-                                 """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -1292,101 +1276,80 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that an init accessor with a trailing initializer comment is collapsed
+    /// Verifying that an init accessor with a trailing initializer comment is reported, and that no fix is offered, because the
+    /// formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
     [Requirement("RH5408-005")]
-    public async Task VerifyInitPropertyWithTrailingInitializerCommentIsDetectedAndFixed()
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyInitPropertyWithTrailingInitializerCommentIsReportedWithoutAFix()
     {
         const string testData = """
                                 internal class RH5408
                                 {
-                                    {|#0:public int Value
+                                    {|RH5408:public int Value
                                     {
                                         get;
                                         init;
                                     } = 1 /* note */;|}
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int Value { get; init; } = 1 /* note */;
-                                 }
-                                 """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
-    /// Verifying that an accessor modifier is preserved when a property with a trailing initializer comment is
-    /// collapsed
+    /// Verifying that a property with an accessor modifier and a trailing initializer comment is reported, and that no fix is
+    /// offered, because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
     [Requirement("RH5408-005")]
-    public async Task VerifyAccessorModifierWithTrailingInitializerCommentIsDetectedAndFixed()
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyAccessorModifierWithTrailingInitializerCommentIsReportedWithoutAFix()
     {
         const string testData = """
                                 internal class RH5408
                                 {
-                                    {|#0:public int Value
+                                    {|RH5408:public int Value
                                     {
                                         get;
                                         private set;
                                     } = 1 /* note */;|}
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int Value { get; private set; } = 1 /* note */;
-                                 }
-                                 """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
-    /// Verifying that a single-line generic initializer value with a trailing comment is collapsed
+    /// Verifying that a single-line generic initializer value with a comment in front of the semicolon is reported, and that
+    /// no fix is offered, because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
     [Requirement("RH5408-005")]
-    public async Task VerifyGenericInitializerWithTrailingCommentIsDetectedAndFixed()
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyGenericInitializerWithACommentInFrontOfTheSemicolonIsReportedWithoutAFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
 
                                 internal class RH5408
                                 {
-                                    {|#0:public Dictionary<int, string> Value
+                                    {|RH5408:public Dictionary<int, string> Value
                                     {
                                         get;
                                         set;
                                     } = new Dictionary<int, string>() /* note */;|}
                                 }
                                 """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
 
-                                 internal class RH5408
-                                 {
-                                     public Dictionary<int, string> Value { get; set; } = new Dictionary<int, string>() /* note */;
-                                 }
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>

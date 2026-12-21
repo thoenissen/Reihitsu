@@ -69,13 +69,13 @@ public class DocumentationCommentRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a documentation comment followed by a semicolon stays where it was written,
-    /// and the semicolon on the line behind it is a continuation line of its declaration
+    /// Verifies the specification example: a documentation comment in front of the semicolon of a member declaration is
+    /// refused, and the input is left unchanged as a whole
     /// </summary>
     [TestMethod]
     [Requirement("FMT-DOC-003")]
-    [Requirement("FMT-INDENT-034")]
-    public void StrandedDocumentationBeforeSemicolonStaysOnItsLineAndSemicolonIsAContinuationLine()
+    [Requirement("FMT-UNSUP-017")]
+    public void StrandedDocumentationBeforeSemicolonIsRefused()
     {
         // Arrange
         const string input = """
@@ -85,16 +85,9 @@ public class DocumentationCommentRequirementTests : FormatterTestsBase
                                      ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int A => 1 /// stray
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// stray");
     }
 
     /// <summary>

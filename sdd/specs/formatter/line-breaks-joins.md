@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `DeclarationSemicolonLineBreakRewriter`, `AttachedPartLineStartRewriter`, `AttachedPartGapUtilities`, `ContinuationJoinRewriter`, `JoinedGap`, `JoinedGapUtilities` |
-| Uses | FMT-BLANK-001, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-STRUCT-017, FMT-STRUCT-021, FMT-UNSUP-004, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-021, FMT-UNSUP-024, SHARED-CHAIN-001 |
+| Uses | FMT-BLANK-001, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-SPACE-040, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-021, FMT-UNSUP-024, SHARED-CHAIN-001 |
 
 This spec covers the line breaks of the joins that put a token onto the line of the code in front of it: declaration semicolons, attached parts, the closing parenthesis of an argument list, and the continuations behind keywords, operators, and names. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -15,40 +15,228 @@ This spec covers the line breaks of the joins that put a token onto the line of 
 
 ## Requirements
 
-### FMT-BREAK-009 — Declaration semicolons stay on the declaration line
+### FMT-BREAK-009 — A declaration's or a directive's `;` joins the line of the code in front of it
 
-The terminating semicolon of a field, an event field, a delegate, and a property with an initializer MUST stay on the line that ends the declaration.
+The formatter MUST remove the line breaks, and the blank lines with them, between the `;` that ends a declaration or a directive and the token in front of it, so that the `;` stands at the end of the declaration's or the directive's last line. This holds for every such `;` that is not a statement's (FMT-BREAK-051):
 
-Why: A semicolon on a line of its own looks like an empty statement and splits a single declaration over lines for no reason. RH5113 reports the same shape.
+- the `;` of a using directive, of an extern alias directive, and of a file-scoped namespace's head;
+- the `;` of a field, an event field, and a delegate;
+- the `;` of a property behind its initializer;
+- the `;` of a method, a constructor, a finalizer, an operator, and a conversion operator without a body — abstract, extern, partial, or in an interface —, also behind a constraint clause;
+- the `;` behind the expression body of a property, an indexer, or an accessor, and of a method, a constructor, a finalizer, an operator, or a conversion operator whose expression body the formatter keeps (FMT-STRUCT-004, FMT-STRUCT-005);
+- the `;` of an accessor without a body, in an accessor list on one line and in one laid out over several lines alike;
+- the `;` of a type declared with a `;` instead of a body — a class, a struct, an interface, a record, a record struct, or a union —, also behind a parameter list, a base list, or a constraint clause.
+
+The conditions, each with both sides:
+
+- **The `;` that ends the declaration.** The `;` behind the closing brace of a type, an enum, or a namespace ends no declaration of its own: the formatter removes it (FMT-STRUCT-031), and this requirement does not join it. A `;` that ends a statement, a local function included, is FMT-BREAK-051's.
+- **The one owner of the gap.** This requirement is the one owner of the gap in front of each of these `;`, the accessor's included: FMT-BREAK-024 lays out an accessor list around its accessors, and the line break this requirement joins in front of an accessor's `;` does not decide that layout (FMT-BREAK-024).
+- **Whatever stands in front of it.** The token in front of the `;` may end a parameter list, a constraint clause, a base list, an initializer's value, an expression, or a name, and may close a construct written over several lines; the `;` joins that token's line alike.
+- **A comment against a directive.** A comment in the gap is refused (FMT-UNSUP-004, FMT-UNSUP-017), so the join never meets one. A preprocessor directive or disabled text in the gap is supported — a conditional group that ends a member has to close in front of the `;` both builds share —, and the join is refused across it (FMT-BREAK-001): the `;` keeps its line below the directive, where FMT-INDENT-034 places it.
+
+The join writes the minimal separator (FMT-BREAK-031).
+
+Why: A `;` alone on a line looks like an empty statement and splits a single declaration over lines for no reason. RH5113 reports the shape for a field, an event field, a delegate, and a property with an initializer; the cause is the same for every `;` that ends a declaration or a directive, so the maintainer chose the join for all of them, the `;` behind an expression body the formatter keeps included, as for every statement's `;` (FMT-BREAK-051). The maintainer kept a directive in front of the `;` supported and refused a comment there, the rule chosen for a statement's `;`: a conditional tail of a member, such as a part of its expression that only one build compiles, is written with its group closing in front of the `;`, which must stand outside the group for both builds to compile.
 
 Example:
 
 ```csharp
-class C
+extern alias Foo
+    ;
+using System
+    ;
+
+namespace N
+    ;
+
+abstract class C
 {
     int _a
         ;
-    event Action E
+
+    event Action E1
         ;
-    int P { get; set; }
+
+    int Q { get; set; }
         = 5
         ;
+
+    int B
+    {
+        [Obsolete]
+        get
+            ;
+        set;
+    }
+
+    public abstract void M()
+        ;
+
+    public extern C()
+        ;
+
+    extern ~C()
+        ;
+
+    public static extern C operator -(C c)
+        ;
+
+    public static extern implicit operator int(C c)
+        ;
+
+    public abstract void G<T>()
+        where T : class
+        ;
+
+    public int P => 1
+        ;
+
+    public int this[int i] => i
+        ;
+
+    public event Action E2
+    {
+        add => M()
+            ;
+        remove => M()
+            ;
+    }
 }
-delegate void D()
+
+interface I
+{
+    void N()
+        ;
+}
+
+partial class D
+{
+    partial void O()
+        ;
+}
+
+delegate void H()
+    ;
+
+record R(int X)
+    ;
+
+record struct S(int Y)
+    ;
+
+class F : D
     ;
 ```
 
 ```csharp
-class C
+extern alias Foo;
+using System;
+
+namespace N;
+
+abstract class C
 {
     int _a;
 
-    event Action E;
+    event Action E1;
 
-    int P { get; set; } = 5;
+    int Q { get; set; } = 5;
+
+    int B
+    {
+        [Obsolete]
+        get;
+        set;
+    }
+
+    public abstract void M();
+
+    public extern C();
+
+    extern ~C();
+
+    public static extern C operator -(C c);
+
+    public static extern implicit operator int(C c);
+
+    public abstract void G<T>()
+        where T : class;
+
+    public int P => 1;
+
+    public int this[int i] => i;
+
+    public event Action E2
+    {
+        add => M();
+        remove => M();
+    }
 }
 
-delegate void D();
+interface I
+{
+    void N();
+}
+
+partial class D
+{
+    partial void O();
+}
+
+delegate void H();
+
+record R(int X);
+
+record struct S(int Y);
+
+class F : D;
+```
+
+Example — the other side: a conditional group or a `#pragma` pair that closes in front of a member's `;` keeps the `;` on its line below the directive, and the `;` behind a type's closing brace is removed (FMT-STRUCT-031), not joined:
+
+```csharp
+abstract class C
+{
+    public abstract void M()
+#if DEBUG
+        ;
+#else
+        ;
+#endif
+
+    public abstract void N()
+#pragma warning disable CS0618
+        ;
+#pragma warning restore CS0618
+}
+
+class D
+{
+    int _x;
+}
+;
+```
+
+```csharp
+abstract class C
+{
+    public abstract void M()
+#if DEBUG
+        ;
+#else
+        ;
+#endif
+
+    public abstract void N()
+#pragma warning disable CS0618
+        ;
+#pragma warning restore CS0618
+}
+
+class D
+{
+    int _x;
+}
 ```
 
 ### FMT-BREAK-039 — An argument list starts on the line of the code in front of it
@@ -494,7 +682,7 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 - between the `=>` of a lambda with an expression body and the first token of that expression;
 - between the last token of the expression a `with` expression copies and the `with`.
 
-The gaps are those FMT-UNSUP-017 names, with the same conditions on both sides, except those that other requirements join and FMT-UNSUP-017 still refuses: the gap between a pattern combinator (`and`, `or`) and its right pattern, which FMT-BREAK-017 joins; the gaps in front of and behind the `=` of an anonymous-object member and of a `let` clause, which FMT-BREAK-016 joins; and the gaps behind the modifiers of a parameter or of a function-pointer parameter (`delegate*<ref⏎int, void>`), which stand inside a list element whose wraps FMT-BREAK-015 joins; and the gaps FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, and FMT-BREAK-054 join. Conversely, the gap behind the `is` of a type test is joined by this requirement and refused by FMT-UNSUP-011. A gap next to the same tokens but outside this list — such as the gap behind a switch arm's `=>`, behind a base list's `:` (FMT-BREAK-042 joins it), in front of the first modifier, behind the `(` of a `for` header, in front of a cast's `)`, behind the `=>` of a lambda with a block body, behind `with`, or between `return` or `throw` and the `;` of a statement without an expression (`return⏎;`, `throw⏎;`, which FMT-BREAK-051 joins) — is not joined by this requirement and keeps its line breaks unless another requirement joins it. A line that starts behind such a gap is a continuation line (FMT-INDENT-034). A comment, a directive, or disabled text behind a switch arm's `=>` is refused (FMT-UNSUP-021); a line break alone there is kept. The `new` of an anonymous object creation is not in the list: the opening brace behind it starts its own line (FMT-BREAK-021). The `(` behind the `new` of an implicit object creation (`new()`) is joined by FMT-BREAK-039.
+The gaps are those FMT-UNSUP-017 names, with the same conditions on both sides, except those that other requirements join and FMT-UNSUP-017 still refuses: the gap between a pattern combinator (`and`, `or`) and its right pattern, which FMT-BREAK-017 joins; the gaps in front of and behind the `=` of an anonymous-object member and of a `let` clause, which FMT-BREAK-016 joins; and the gaps behind the modifiers of a parameter or of a function-pointer parameter (`delegate*<ref⏎int, void>`), which stand inside a list element whose wraps FMT-BREAK-015 joins; and the gaps FMT-BREAK-009, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-070, FMT-BREAK-071, and FMT-BREAK-072 join. Conversely, the gap behind the `is` of a type test is joined by this requirement and refused by FMT-UNSUP-011. A gap next to the same tokens but outside this list — such as the gap behind a switch arm's `=>`, behind a base list's `:` (FMT-BREAK-042 joins it), in front of the first modifier, behind the `(` of a `for` header, in front of a cast's `)`, behind the `=>` of a lambda with a block body, behind `with`, or between `return` or `throw` and the `;` of a statement without an expression (`return⏎;`, `throw⏎;`, which FMT-BREAK-051 joins) — is not joined by this requirement and keeps its line breaks unless another requirement joins it. A line that starts behind such a gap is a continuation line (FMT-INDENT-034). A comment, a directive, or disabled text behind a switch arm's `=>` is refused (FMT-UNSUP-021); a line break alone there is kept. The `new` of an anonymous object creation is not in the list: the opening brace behind it starts its own line (FMT-BREAK-021). The `(` behind the `new` of an implicit object creation (`new()`) is joined by FMT-BREAK-039.
 
 The pattern behind `is` or `not` is not joined where FMT-BREAK-022 starts its first token on a line of its own, and only there; FMT-BREAK-022 alone decides it, by its own conditions, behind `not` as behind `is`. That token is the opening parenthesis of a parenthesized pattern and the opening brace of a property pattern without a type, each when it spans several lines, unless a `case` label introduces that pattern (FMT-BREAK-022); it keeps its own line below the `is` or the `not`. A `case` label introduces a pattern behind its `not` (FMT-BREAK-022), so there the brace or the parenthesis is a first token like any other and joins the `not`: `case not⏎{` becomes `case not {` and `case not⏎(` becomes `case not (`, while `o is not⏎{` and `o is not⏎(` keep the brace and the parenthesis below the `not`.
 
@@ -1190,18 +1378,18 @@ The address-of `&` and the indirection `*` of an unsafe context join their opera
 
 ### FMT-BREAK-051 — A statement's `;` joins the line of the code in front of it
 
-The formatter MUST remove the line breaks, and the blank lines with them, between the `;` that ends a statement and the token in front of it, so that the `;` stands at the end of the statement's last line. This holds for every statement whose syntax ends in a `;` of its own: an expression statement, a local declaration, a `using` declaration included, a `return`, `throw`, `break`, `continue`, `goto`, `yield return`, or `yield break` statement, a `do` statement, and a local function with an expression body.
+The formatter MUST remove the line breaks, and the blank lines with them, between the `;` that ends a statement and the token in front of it, so that the `;` stands at the end of the statement's last line. This holds for every statement whose syntax ends in a `;` of its own: an expression statement, a local declaration, a `using` declaration included, a `return`, `throw`, `break`, `continue`, `goto`, `yield return`, or `yield break` statement, a `do` statement, and a local function with an expression body or without a body (`static extern void X()⏎;`).
 
 The conditions, each with both sides:
 
-- **A statement's own `;`.** An empty statement is not joined: its `;` is the whole statement, no token of the statement stands in front of it, and it keeps its line — also as the embedded statement of `while (x)⏎;`, `if (b)⏎;`, `for (;;)⏎;`, `foreach (…)⏎;`, `lock (o)⏎;`, or a label (`L:⏎;`), while the `;` that ends a `do` statement (`do { } while (x)⏎;`) is that statement's own and joins. The two `;` of a `for` header separate its parts and end no statement; FMT-BREAK-041 joins the gaps behind them. The `;` of a member declaration ends no statement: FMT-BREAK-009 decides the declarations it names.
+- **A statement's own `;`.** An empty statement is not joined: its `;` is the whole statement, no token of the statement stands in front of it, and it keeps its line — also as the embedded statement of `while (x)⏎;`, `if (b)⏎;`, `for (;;)⏎;`, `foreach (…)⏎;`, `lock (o)⏎;`, or a label (`L:⏎;`), while the `;` that ends a `do` statement (`do { } while (x)⏎;`) is that statement's own and joins. The two `;` of a `for` header separate its parts and end no statement; FMT-BREAK-041 joins the gaps behind them. The `;` of a member declaration or a directive ends no statement: FMT-BREAK-009 joins it.
 - **Whatever stands in front of it.** The token in front of the `;` may close a construct written over several lines — the `}` of a lambda's block or of an initializer (`() =>⏎{⏎}⏎;`, `new C⏎{⏎}⏎;`) — and the `;` joins that token's line alike.
 - **Wherever the statement stands.** A statement inside a block, a switch section, a lambda, a local function, or at the top level of a file joins alike.
 - **A comment against a directive.** A comment in the gap is refused (FMT-UNSUP-004, FMT-UNSUP-017), so the join never meets one. A preprocessor directive or disabled text in the gap is supported — a conditional group or a `#pragma` pair that ends a statement has to close in front of the `;` both builds share —, and the join is refused across it (FMT-BREAK-001): the `;` keeps its line below the directive, where FMT-INDENT-034 places it.
 
 The join writes the minimal separator (FMT-BREAK-031).
 
-Why: A `;` alone on a line reads as an empty statement wherever it stands, which is why the formatter already keeps a declaration's `;` on its line (FMT-BREAK-009); the cause is the same for every statement, so the maintainer chose the join for all of them rather than for `return⏎;` and `throw⏎;` alone. A conditional tail of a statement, such as a call of a fluent chain that only one build makes, is written with its group closing in front of the `;`, because the `;` must stand outside the group for both builds to compile; it is the one way to write that tail without repeating the statement, so the maintainer kept it supported, with the `;` below the group as before, and refused only a comment in front of the `;`.
+Why: A `;` alone on a line reads as an empty statement wherever it stands, which is why the formatter already keeps a declaration's `;` on its line (FMT-BREAK-009); the cause is the same for every statement, so the maintainer chose the join for all of them rather than for `return⏎;` and `throw⏎;` alone. A local function without a body ends in a `;` of its own like one with an expression body; the maintainer chose the join for it with every declaration's `;` (FMT-BREAK-009). A conditional tail of a statement, such as a call of a fluent chain that only one build makes, is written with its group closing in front of the `;`, because the `;` must stand outside the group for both builds to compile; it is the one way to write that tail without repeating the statement, so the maintainer kept it supported, with the `;` below the group as before, and refused only a comment in front of the `;`.
 
 Example:
 
@@ -1272,6 +1460,29 @@ class C
         M(1);
 
         yield break;
+    }
+}
+```
+
+Example — a local function without a body is a statement, and its `;` joins like the `;` of one with an expression body:
+
+```csharp
+class C
+{
+    void M()
+    {
+        static extern int X()
+            ;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M()
+    {
+        static extern int X();
     }
 }
 ```
@@ -2626,6 +2837,401 @@ class C
                 when x != null:
                 break;
         }
+    }
+}
+```
+
+### FMT-BREAK-070 — The keywords of a `yield`, a `goto`, or a directive's head join each other and what follows them
+
+The formatter MUST remove the line breaks, and the blank lines with them, from each of these gaps, so that the token behind the gap stands on the line of the token in front of it:
+
+- between the `yield` of a `yield return` or a `yield break` statement and its `return` or `break`;
+- between the `goto` of a `goto case` or a `goto default` statement and its `case` or `default`, between the `goto` of a `goto` statement with a label and the label, and between the `case` of a `goto case` statement and the first token of its value;
+- between the `extern` and the `alias` of an extern alias directive, and between the `alias` and the alias's name;
+- between the `global` of a using directive and its `using`, between the `using` and the `static` or the `unsafe` behind it, and between the last keyword of a using directive's head — its `using`, `static`, or `unsafe` — and the first token of the name behind it: the name of a using alias, or the first token of the name the directive imports.
+
+This requirement specifies the outcome only for the gaps it names.
+
+The conditions, each with both sides:
+
+- **The head and what it works on.** Each gap lies between two keywords that open the same statement or directive, or between the last keyword of such a head and the first token of what the head works on: the label or the value of a `goto`, the alias of an extern alias directive, the name a using directive imports or the name of its alias. The two keywords together are the statement's or the directive's keyword, and the statement or directive is not complete without what follows it. The gaps further on are not this requirement's: behind the `return` of a `yield return` statement, FMT-BREAK-041 joins the expression; behind a using alias's name, FMT-BREAK-016 joins the `=`; inside a name, FMT-BREAK-052 joins its `.` and `::`; and in front of the `;`, FMT-BREAK-051 and FMT-BREAK-009 join it. A `goto default` and a `yield break` have nothing behind their keywords but the `;`. An `if` behind an `else` is a statement of its own, not a keyword of the `else`, so `else⏎if` keeps its line break.
+- **Wherever the statement stands.** A `yield` or a `goto` statement joins alike in a block, a switch section, and a local function; a directive joins alike at the top of a file and inside a namespace.
+- **No comment and no directive in the gap.** A comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one.
+
+The join writes the minimal separator (FMT-BREAK-031), and the spaces of the joined gap are FMT-SPACE's.
+
+Why: Each pair is one keyword of its statement or directive: `yield return` is not a `yield` followed by a `return` statement, and `using static` is not a `using` followed by something else. A keyword alone at the start of a line reads as the start of a statement or a directive of its own, the shape the phase removes in every other joined gap, so the maintainer chose the join for every such pair, and for a using alias's name behind its `using`. `using unsafe` is joined on the reason of that answer, a keyword pair of the directive's head, which gives exactly the join. The maintainer chose the join behind the head as well — in front of a `goto`'s label or value, an extern alias's name, and the name a using directive imports — because a `using`, a `goto`, or an `alias` alone at the end of a line is the same shape, and `using⏎X = …` was joined already. With a switch section's `goto case` on one line, the section is no longer multi-line, and the switch-case brace phase gives it no braces. The maintainer declared a comment or a directive between these keywords unsupported with the join, as in every other joined keyword gap: a comment there never decides whether a head is laid out.
+
+Example:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    IEnumerable<int> M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                goto
+                    case 2;
+            case 2:
+                goto
+
+                    default;
+            default:
+                break;
+        }
+
+        yield
+            return 1;
+        yield
+            break;
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    IEnumerable<int> M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                goto case 2;
+            case 2:
+                goto default;
+            default:
+                break;
+        }
+
+        yield return 1;
+        yield break;
+    }
+}
+```
+
+Example — the label and the value behind a `goto`:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                goto case
+                    2;
+            case 2:
+                goto
+                    L;
+            default:
+                break;
+        }
+
+    L:
+        return;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                goto case 2;
+            case 2:
+                goto L;
+            default:
+                break;
+        }
+
+        L:
+        return;
+    }
+}
+```
+
+Example — the keywords of a directive's head, and the name behind them:
+
+```csharp
+extern
+    alias Foo;
+global
+    using System;
+using
+    static System.Math;
+using
+    X = System.Text;
+using static
+    System.Console;
+using
+    System.Text;
+
+class C
+{
+    double _a = Abs(Math.PI);
+
+    X.StringBuilder _b = new X.StringBuilder();
+}
+```
+
+```csharp
+extern alias Foo;
+global using System;
+
+using System.Text;
+
+using static System.Console;
+using static System.Math;
+
+using X = System.Text;
+
+class C
+{
+    double _a = Abs(Math.PI);
+    X.StringBuilder _b = new X.StringBuilder();
+}
+```
+
+Example — the other side: the `if` behind an `else` is a statement of its own, and its line break stays:
+
+```csharp
+class C
+{
+    int M(bool b)
+    {
+        if (b)
+        {
+            return 1;
+        }
+        else
+            if (!b)
+        {
+            return 2;
+        }
+
+        return 3;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(bool b)
+    {
+        if (b)
+        {
+            return 1;
+        }
+        else
+        if (!b)
+        {
+            return 2;
+        }
+
+        return 3;
+    }
+}
+```
+
+### FMT-BREAK-071 — A range's `..` joins its operands
+
+The formatter MUST remove the line breaks, and the blank lines with them, from the gap between the last token of a range expression's left operand and its `..`, and from the gap between the `..` and the first token of its right operand, so that the range's `..` stands on the line of both operands' tokens next to it. A range without a left operand (`..2`) has only the gap behind the `..`, and one without a right operand (`1..`) only the gap in front of it.
+
+The conditions, each with both sides:
+
+- **The two gaps next to the `..`.** A line break inside an operand, behind its first token or in front of its last token, is not this requirement's: in `(a⏎+ b)..c` the line break inside the parentheses is laid out as any binary operator wrap. The `..` of a spread element and of a slice pattern is no range operator; FMT-BREAK-072 joins the gap behind it.
+- **Wherever the range stands.** The gaps are joined behind an `=`, inside parentheses, in an argument, in an element access, and in any other place a range stands. Inside a list element, FMT-BREAK-015 leaves them to this requirement, the one owner of the gaps, also behind a postfix `++`, `--`, or `!` that ends the left operand (`xs[i++⏎..j]`, `i!⏎..j`).
+- **No comment and no directive in the gap.** A comment, a directive, or disabled text on either side of the `..` refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one.
+
+The join writes the minimal separator (FMT-BREAK-031): none, or one space where a neighbour touches the `..` with a dot. The spacing phase then writes the range tight (FMT-SPACE-040).
+
+Why: The range operator joins its two bounds into one value and is written without spaces, `1..2`, so it reads as one operand, not as an operator chain to wrap; a `..` alone on a line hides that the line before it continues. The maintainer chose the join on both sides in every wrapped position, as inside an argument list or an element access, where it already held, and declared a comment or a directive next to the `..` unsupported with it, as for the other joined operator gaps.
+
+Example:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int[] xs, int i, int j)
+    {
+        var r = 1
+            ..
+            2;
+        var a = 1
+            ..2;
+        var b = 1..
+            2;
+        var c = ..
+            2;
+        var d = 1
+            ..;
+        var e = (1
+            ..
+            2);
+        var f = xs[i++
+            ..j];
+        Range g = i!
+            ..j;
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(int[] xs, int i, int j)
+    {
+        var r = 1..2;
+        var a = 1..2;
+        var b = 1..2;
+        var c = ..2;
+        var d = 1..;
+        var e = (1..2);
+        var f = xs[i++..j];
+        Range g = i!..j;
+    }
+}
+```
+
+### FMT-BREAK-072 — A spread element's or a slice pattern's `..` joins what follows
+
+The formatter MUST remove the line breaks, and the blank lines with them, from the gap between the `..` of a spread element in a collection expression and the first token of its expression, and from the gap between the `..` of a slice pattern in a list pattern and the first token of its pattern, so that the element or the pattern starts on the line of its `..`. A slice pattern without a pattern (`[1, ..]`) has no such gap.
+
+The conditions, each with both sides:
+
+- **The gap behind the `..`.** The gap in front of the `..` lies between two elements of the list, and the list's layout decides it (FMT-BREAK-022); the list keeps that layout, one element per line where it was written over several lines.
+- **Whatever pattern follows.** The slice's pattern joins whatever its first token is, also the opening brace of a property pattern without a type and the opening parenthesis of a parenthesized pattern that span several lines, which FMT-BREAK-022 starts on a line of their own elsewhere: behind a slice's `..` they join it (FMT-BREAK-022), and FMT-BREAK-022 lays out the pattern's content below them as for any wrapped pattern. Such a brace or parenthesis is the first token of the slice's pattern also when it opens the left operand of an `and` or an `or` pattern that is the slice's pattern, or the left operand of such a left operand, and so on (`.. {⏎Length: 2⏎} or null`): FMT-BREAK-022 then leaves it on the `..`'s line as well. A brace or a parenthesis behind a `not`, in the right operand of an `and` or an `or`, or inside a parenthesized pattern or a subpattern is not the first token of the slice's pattern: FMT-BREAK-022 starts it on its own line, and only the slice's first token joins the `..` (`.. not⏎{`). Behind `is` and `not`, the same brace and parenthesis keep their own line (FMT-BREAK-041).
+- **No comment and no directive in the gap.** A comment, a directive, or disabled text behind the `..` refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one.
+
+The join writes the minimal separator (FMT-BREAK-031): none, so `..⏎xs` becomes `..xs`, or one space where the expression starts with a dot (`..⏎..5` becomes `.. ..5`). FMT-SPACE-040 does not decide the gap behind a spread's or a slice's `..`, so it keeps that separator (FMT-SPACE-002).
+
+Why: The `..` and what follows it are one element of the list, and a `..` alone on its line is the shape the phase removes elsewhere. The maintainer chose the join and kept the list's own layout, and declared a comment or a directive behind the `..` unsupported with it. The maintainer chose the join for a slice's wrapped property pattern and parenthesized pattern too, rather than leaving their opening delimiter on a line of its own below the `..`, where it stood left of the list's elements.
+
+Example:
+
+```csharp
+class C
+{
+    void M(int[] xs, int[] o)
+    {
+        int[] g = [1, ..
+            xs];
+        var h = o is [1, ..
+            var rest];
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int[] xs, int[] o)
+    {
+        int[] g = [
+                      1,
+                      ..xs
+                  ];
+        var h = o is [
+                         1,
+                         ..var rest
+                     ];
+    }
+}
+```
+
+Example — a slice's pattern that is a property pattern or a parenthesized pattern spanning several lines joins the `..` with its opening delimiter:
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var d = o is [1, ..
+            {
+                Length: 2
+            }];
+        var e = o is [1, ..
+            (
+                not null)];
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var d = o is [
+                         1,
+                         .. {
+                                Length: 2
+                            }
+                     ];
+        var e = o is [
+                         1,
+                         ..(
+                               not null
+                           )
+                     ];
+    }
+}
+```
+
+Example — the brace of a property pattern that is the left operand of the slice's `or` pattern is the first token of the slice's pattern, so it joins the `..`; the brace behind `not` is not, so it keeps its own line below the `not`:
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var a = o is [1, ..
+            {
+                Length: 2
+            } or null];
+        var b = o is [1, .. not
+            {
+                Length: 2
+            }];
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var a = o is [
+                         1,
+                         .. {
+                                Length: 2
+                            }
+                            or null
+                     ];
+        var b = o is [
+                         1,
+                         .. not
+                            {
+                                Length: 2
+                            }
+                     ];
     }
 }
 ```

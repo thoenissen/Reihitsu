@@ -136,8 +136,8 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: comments above a member, inside an expression, behind an expression or
-    /// its semicolon, and inside a lambda's expression body do not refuse the input, and the input is formatted
+    /// Verifies the specification example of the other side: comments above a member, inside an expression, behind a
+    /// semicolon, and inside a lambda's expression body do not refuse the input, and the input is formatted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-012")]
@@ -152,8 +152,6 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
                                  int A => 1;
 
                                  int C2 => (/* c2 */ 1);
-
-                                 int D => 1 /* c3 */;
 
                                  int E => 1; // c4
 
@@ -354,7 +352,6 @@ public class UnsupportedExpressionBodyArrowCommentTests : FormatterTestsBase
     [DataRow("    ref int M() => ref /* c */ _v;", DisplayName = "Behind a ref")]
     [DataRow("    int M() => (/* c */ 1);", DisplayName = "Inside parentheses")]
     [DataRow("    int M() => N(/* c */ 1);\n\n    int N(int i) => i;", DisplayName = "Inside an argument list")]
-    [DataRow("    int P => 1 /* c */;", DisplayName = "In front of the semicolon of a property")]
     [DataRow("    int M() => 1; // c", DisplayName = "Behind the semicolon")]
     public void CommentOutsideTheGapIsSupported(string members)
     {

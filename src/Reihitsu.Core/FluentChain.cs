@@ -85,12 +85,6 @@ public sealed class FluentChain
     public bool IsCallLess => FirstInvokedLinkIndex < 0;
 
     /// <summary>
-    /// Whether links precede the first invoked link. Such a prefix allows the first invoked link to stay wrapped
-    /// (<c>x.Items</c> ⏎ <c>.Where()</c>)
-    /// </summary>
-    public bool HasPrefix => FirstInvokedLinkIndex > 0;
-
-    /// <summary>
     /// The chain's first link, or <see langword="null"/> for a chain without links
     /// </summary>
     public FluentChainLink FirstLink => Links.Count > 0 ? Links[0] : null;

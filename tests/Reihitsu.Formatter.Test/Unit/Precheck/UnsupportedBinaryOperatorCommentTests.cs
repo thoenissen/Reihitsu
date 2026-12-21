@@ -402,7 +402,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the excepted places and the tokens that are no binary operator do not refuse the input: a comment in front of
-    /// the operator, inside the right operand behind its first token, behind the right operand, and behind a range
+    /// the operator, inside the right operand behind its first token, and behind the right operand
     /// </summary>
     /// <param name="statement">The statement</param>
     [TestMethod]
@@ -415,10 +415,21 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        var r = a && (/* c */ b);", DisplayName = "Inside parentheses of the right operand")]
     [DataRow("        var r = i + F(/* c */ 1);", DisplayName = "Inside the right operand behind its first token")]
     [DataRow("        F(i + j /* c */);", DisplayName = "Behind the right operand")]
-    [DataRow("        var r = xs[1.. /* c */ 2];", DisplayName = "Behind a range operator")]
     public void CommentOutsideTheShapeIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>..</c> of a range is no binary operator: a comment behind one is not this shape, and the input is
+    /// refused with the reason of the gap the line-break phase joins
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-011")]
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBehindARangeOperatorGivesTheReasonOfTheJoinedGap()
+    {
+        AssertUnsupportedFor(RangeOperatorCommentReason, WrapInMethod("        var r = xs[1.. /* c */ 2];"), "/* c */");
     }
 
     /// <summary>

@@ -164,34 +164,6 @@ public static class LineEndingUtilities
     }
 
     /// <summary>
-    /// Counts the line terminators in a text, a carriage return followed by a line feed counting once
-    /// </summary>
-    /// <param name="text">The text to inspect</param>
-    /// <returns>The number of line terminators</returns>
-    public static int CountLineTerminators(string text)
-    {
-        var count = 0;
-        var index = 0;
-
-        while (index < text.Length)
-        {
-            var length = GetLineTerminatorLength(text, index);
-
-            if (length == 0)
-            {
-                index++;
-
-                continue;
-            }
-
-            count++;
-            index += length;
-        }
-
-        return count;
-    }
-
-    /// <summary>
     /// Splits a text into its lines at every line terminator (<see cref="GetLineTerminatorLength"/>); the terminators are
     /// not part of the lines, and a text that ends with a terminator ends with an empty line
     /// </summary>

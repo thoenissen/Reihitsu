@@ -9,7 +9,7 @@ namespace Reihitsu.Formatter.Test.Regression.UsingDirectives;
 /// <summary>
 /// Full-pipeline tests for using blocks whose trivia holds a line that starts with <c>#</c>: a line of a delimited comment is
 /// comment text and does not prevent reordering, while a preprocessor directive anywhere in the trivia of the block's
-/// directives, also between their tokens, does
+/// directives, also between their tokens, does; a comment in front of a directive's name is refused
 /// </summary>
 [TestClass]
 public class UsingDirectiveCommentTextTests : FormatterTestsBase
@@ -167,12 +167,12 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line that starts with <c>#</c> inside a comment between the tokens of a directive does not prevent
-    /// reordering
+    /// Verifies that a comment with a line that starts with <c>#</c> between a using directive's <c>using</c> and its name is a
+    /// shape the formatter refuses, so the block is left unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("SHARED-USING-009")]
-    public void HashLineInCommentBetweenTokensOfDirectiveDoesNotPreventReordering()
+    [Requirement("FMT-UNSUP-017")]
+    public void HashLineInCommentInFrontOfADirectivesNameIsUnsupported()
     {
         // Arrange
         const string input = """
@@ -186,20 +186,15 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
                                  int x;
                              }
                              """;
-        const string expected = """
-                                using /*
-                                # Note
-                                */ System;
-                                using System.Linq;
-
-                                class C
-                                {
-                                    int x;
-                                }
-                                """;
 
         // Act & Assert
-        AssertReordered(input, expected);
+        AssertUnsupportedFor(DirectiveNameCommentReason,
+                             input,
+                             """
+                             /*
+                             # Note
+                             */
+                             """);
     }
 
     /// <summary>

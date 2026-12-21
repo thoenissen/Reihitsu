@@ -485,15 +485,12 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the second condition's other side: a comment next to a token pair that is no link operator does not refuse the
-    /// input under this requirement — in front of a plain <c>.</c>, next to the <c>..</c> of a range, and next to the
-    /// <c>-&gt;</c> of a pointer member access
+    /// input under this requirement — in front of a plain <c>.</c> and next to the <c>-&gt;</c> of a pointer member access
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-015")]
     [DataRow("        Use(c /* c */ .Name);", DisplayName = "In front of a plain dot")]
-    [DataRow("        Use(1 /* c */ ..2);", DisplayName = "In front of a range")]
-    [DataRow("        Use(1.. /* c */ 2);", DisplayName = "Behind a range")]
     [DataRow("        Use(p /* c */ ->X);", DisplayName = "In front of a pointer member access")]
     [DataRow("        Use(p-> /* c */ X);", DisplayName = "Behind a pointer member access")]
     public void CommentNextToATokenThatIsNoLinkOperatorIsSupported(string statement)
@@ -503,8 +500,8 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the second condition's other side for the tokens whose gaps FMT-UNSUP-017 refuses: a comment behind the <c>!</c>
-    /// of a logical negation and behind the <c>::</c> of an alias-qualified name is not this requirement's shape, and the input is
-    /// refused under FMT-UNSUP-017's reason for the gap instead
+    /// of a logical negation, behind the <c>::</c> of an alias-qualified name, and next to the <c>..</c> of a range is not this
+    /// requirement's shape, and the input is refused under FMT-UNSUP-017's reason for the gap instead
     /// </summary>
     /// <param name="reason">The reason FMT-UNSUP-017 gives for the gap</param>
     /// <param name="statement">The statement that holds the comment</param>
@@ -513,6 +510,8 @@ public class UnsupportedLinkOperatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     [DataRow(PrefixOperatorCommentReason, "        Use(! /* c */ b);", DisplayName = "Behind a logical negation")]
     [DataRow(NameSeparatorCommentReason, "        Use(global:: /* c */ System.String.Empty);", DisplayName = "Behind an alias qualifier")]
+    [DataRow(RangeOperatorCommentReason, "        Use(1 /* c */ ..2);", DisplayName = "In front of a range")]
+    [DataRow(RangeOperatorCommentReason, "        Use(1.. /* c */ 2);", DisplayName = "Behind a range")]
     public void CommentNextToATokenWhoseGapIsJoinedGivesThatGapsReason(string reason, string statement)
     {
         AssertUnsupportedFor(reason, WrapInMethod(statement), "/* c */");

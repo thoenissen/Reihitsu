@@ -161,6 +161,46 @@ public abstract class FormatterTestsBase
     protected const string ExpressionBodySemicolonCommentReason = "a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator";
 
     /// <summary>
+    /// The reason the formatter gives for a comment in front of the <c>;</c> of a declaration or a directive (FMT-UNSUP-017)
+    /// </summary>
+    protected const string DeclarationSemicolonCommentReason = "a comment in front of the ; of a declaration or a directive";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive between the keywords of a <c>yield</c> or a <c>goto</c> statement
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string StatementHeadKeywordCommentReason = "a comment or directive between the keywords of yield return, yield break, goto case, or goto default";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the label or the value of a <c>goto</c> statement
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string GotoTargetCommentReason = "a comment or directive in front of the label or the value of a goto statement";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive between the keywords of a directive's head, or in front of the
+    /// name of a using alias (FMT-UNSUP-017)
+    /// </summary>
+    protected const string DirectiveHeadKeywordCommentReason = "a comment or directive between the keywords of extern alias, global using, using static, or using unsafe, or in front of the name of a using alias";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the name of an extern alias or a using directive
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string DirectiveNameCommentReason = "a comment or directive in front of the name of an extern alias or a using directive";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive next to the <c>..</c> of a range (FMT-UNSUP-017)
+    /// </summary>
+    protected const string RangeOperatorCommentReason = "a comment or directive next to the .. of a range";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive behind the <c>..</c> of a spread element or a slice pattern
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string SpreadOrSliceCommentReason = "a comment or directive behind the .. of a spread element or a slice pattern";
+
+    /// <summary>
     /// The reason the formatter gives for a comment or directive next to the <c>.</c> or <c>::</c> of a name (FMT-UNSUP-017)
     /// </summary>
     protected const string NameSeparatorCommentReason = "a comment or directive next to the . or :: of a name";

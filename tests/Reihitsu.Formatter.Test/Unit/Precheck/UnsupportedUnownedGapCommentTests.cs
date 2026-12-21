@@ -517,52 +517,44 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: a comment in front of the <c>;</c> of a property's, an indexer's, or
-    /// an accessor's expression body is kept, and a conditional group that closes in front of the <c>;</c> of a method's
-    /// expression body travels into the created statement
+    /// Verifies the specification example of the other side: a conditional group that closes in front of the <c>;</c> of a
+    /// method's expression body travels into the created statement, the <c>;</c> of a method without a body and of a property's
+    /// expression body keeps its line below the group, and a comment behind a declaration's <c>;</c> does not refuse the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-017")]
     [Requirement("FMT-STRUCT-007")]
-    public void SpecExampleKeptBodiesAndADirectiveInFrontOfTheSemicolonAreSupported()
+    [Requirement("FMT-BREAK-009")]
+    public void SpecExampleADirectiveInFrontOfTheSemicolonIsSupported()
     {
         const string input = """
-                             class C
+                             abstract class C
                              {
-                                 private int _v;
-
-                                 int P => 1 /* c */;
-
-                                 int this[int i] => i /* c */;
-
-                                 int Q
-                                 {
-                                     get => _v /* c */;
-                                     set => _v = value /* c */;
-                                 }
-
                                  int Get() => 42
                              #if DEBUG
                                      + 1
                              #endif
                                      ;
+
+                                 public abstract void M()
+                             #if DEBUG
+                                     ;
+                             #else
+                                     ;
+                             #endif
+
+                                 int P => 42
+                             #if DEBUG
+                                     + 1
+                             #endif
+                                     ;
+
+                                 public abstract void N(); // c
                              }
                              """;
         const string expected = """
-                                class C
+                                abstract class C
                                 {
-                                    private int _v;
-
-                                    int P => 1 /* c */;
-
-                                    int this[int i] => i /* c */;
-
-                                    int Q
-                                    {
-                                        get => _v /* c */;
-                                        set => _v = value /* c */;
-                                    }
-
                                     int Get()
                                     {
                                         return 42
@@ -571,6 +563,21 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
                                 #endif
                                             ;
                                     }
+
+                                    public abstract void M()
+                                #if DEBUG
+                                        ;
+                                #else
+                                        ;
+                                #endif
+
+                                    int P => 42
+                                #if DEBUG
+                                        + 1
+                                #endif
+                                        ;
+
+                                    public abstract void N(); // c
                                 }
                                 """;
 

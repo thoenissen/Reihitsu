@@ -1,9 +1,11 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
+using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.Test.Formatter.Formatting;
 
@@ -13,6 +15,15 @@ namespace Reihitsu.Analyzer.Test.Formatter.Formatting;
 [TestClass]
 public class RH5408SimpleAutoPropertiesShouldBeSingleLinedFormatterTests : FormatterTestsBase<RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer>
 {
+    #region Properties
+
+    /// <summary>
+    /// Test context
+    /// </summary>
+    public TestContext TestContext { get; set; }
+
+    #endregion // Properties
+
     #region Tests
 
     /// <summary>
@@ -314,13 +325,14 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedFormatterTests : Forma
     }
 
     /// <summary>
-    /// Verifies that the formatter collapses an auto-property carrying a comment between the initializer value and a
-    /// semicolon on the same line, so the shape RH5408 newly reports is also corrected by the CLI, and that a second
-    /// pass over the result changes nothing under both line endings
+    /// Verifies that an auto-property carrying a comment between the initializer value and a semicolon on the same line is
+    /// reported, and that the formatter refuses the input and returns it unchanged, because a comment in front of the
+    /// <c>;</c> of a declaration is unsupported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFormatterFixesAutoPropertyWithTrailingInitializerComment()
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyAutoPropertyWithTrailingInitializerCommentIsReportedAndRefusedByTheFormatter()
     {
         const string input = """
                              internal class Example
@@ -332,16 +344,24 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedFormatterTests : Forma
                                  } = 1 /* note */;|}
                              }
                              """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     internal int Value { get; set; } = 1 /* note */;
-                                 }
-                                 """;
+        const string source = """
+                              internal class Example
+                              {
+                                  internal int Value
+                                  {
+                                      get;
+                                      set;
+                                  } = 1 /* note */;
+                              }
+                              """;
 
-        await VerifyFormatter(input,
-                              fixedData,
-                              Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(input, Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+
+        var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+
+        Assert.IsNotNull(result.Unsupported, "The formatter must refuse a comment in front of the semicolon of a declaration.");
+        Assert.AreEqual("a comment in front of the ; of a declaration or a directive", result.Unsupported.Reason);
+        Assert.AreEqual(source, result.Output.ToString());
     }
 
     #endregion // Tests
