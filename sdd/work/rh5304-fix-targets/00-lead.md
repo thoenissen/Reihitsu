@@ -24,6 +24,8 @@ None.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | Lane | tests, without a spec author | behavior holds, no new requirement | only tests change | this commit |
+| 2 | Skeptic | Goal "assert that the fix output equals the formatter's output" | Replaced by exact expected text with unformatted surroundings | A whole-document comparison needs formatted surroundings, so it passes even when the fix formats more than the assignment | only what a test asserts changes; the outputs are today's and RH5304-004 demands them | test implementer's commit |
+| 3 | Skeptic | Two tests or four; further containers | The two inputs of `01-skeptic.md`, *Inputs to cover*, under LF and CRLF; no formatter-comparison tests and no further containers | the fix has no branch for the container | tests only | test implementer's commit |
 
 ## Follow-up candidates
 
@@ -31,4 +33,4 @@ None.
 
 ## State
 
-Next: skeptic.
+Done: skeptic (proceed narrower). Next: test implementer.
