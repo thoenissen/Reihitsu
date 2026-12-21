@@ -30,11 +30,13 @@ _None._
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | The issue proposes a spec change `main` already holds | No spec change unless a role shows a gap; tests lane | FMT-BLANK-019 already names the case | The output stays as it is | – |
+| 2 | Skeptic | The issue's wording "kept only where a comment or element stands behind the opening bracket" | Dropped | It is wrong for a comment glued to the closing bracket (FMT-BLANK-018) | No spec or output changes | – |
+| 3 | Skeptic | New focused test, or extend the spec example's test | New focused test tagged FMT-BLANK-019 | The existing test mirrors the spec example | Test structure only | – |
 
 ## Follow-up candidates
 
-_None._
+- `register` (rare shape, damages no user code, no corpus hit; Scruffy not available): FMT-BLANK-019 and FMT-BLANK-008 disagree on the blank line between an opening bracket and a property pattern (`01-skeptic.md`).
 
 ## Next step
 
-Skeptic (`01-skeptic.md`).
+Skeptic done (proceed narrower). Next: test implementer (`02-test-implementer.md`).
