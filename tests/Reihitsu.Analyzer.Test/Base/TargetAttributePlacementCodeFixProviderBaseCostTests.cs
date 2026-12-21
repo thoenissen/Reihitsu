@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -39,22 +38,13 @@ public class TargetAttributePlacementCodeFixProviderBaseCostTests
     #region Constants
 
     /// <summary>
-    /// The factor between the depth of the deep input and the depth of the base input
-    /// </summary>
-    private const int GrowthFactor = 8;
-
-    /// <summary>
     /// The largest accepted ratio between the cost of the deep input and the cost of the base input
     /// </summary>
     private const double MaximumCostRatio = 16;
 
     /// <summary>
-    /// The number of rounds that always run; a round takes one sample of each depth
-    /// </summary>
-    private const int MinimumRounds = 3;
-
-    /// <summary>
-    /// The largest number of rounds; after <see cref="MinimumRounds"/>, the rounds stop once the time is within the bound
+    /// The largest number of rounds; after <see cref="LinearCostVerifier.MinimumRounds"/>, the rounds stop once the time
+    /// is within the bound
     /// </summary>
     private const int MaximumRounds = 9;
 
@@ -65,20 +55,12 @@ public class TargetAttributePlacementCodeFixProviderBaseCostTests
 
     /// <summary>
     /// The number of registrations of the deep input in one sample; a sample of the base input registers
-    /// <see cref="GrowthFactor"/> times as many, so both samples cover about the same number of visited scopes
+    /// <see cref="LinearCostVerifier.GrowthFactor"/> times as many, so both samples cover about the same number of visited
+    /// scopes
     /// </summary>
     private const int DeepRepetitions = 50;
 
     #endregion // Constants
-
-    #region Fields
-
-    /// <summary>
-    /// The line endings each input is measured with
-    /// </summary>
-    private static readonly string[] _lineEndings = ["\n", "\r\n"];
-
-    #endregion // Fields
 
     #region Properties
 
@@ -99,53 +81,28 @@ public class TargetAttributePlacementCodeFixProviderBaseCostTests
     [TestMethod]
     public async Task RegisteringTheFixGrowsLinearlyWithTheNestingDepth()
     {
-        foreach (var endOfLine in _lineEndings)
+        foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
-            var endingName = endOfLine == "\n" ? "LF" : "CRLF";
+            var endingName = LinearCostVerifier.GetLineEndingName(endOfLine);
 
             using (var workspace = new AdhocWorkspace())
             {
                 var baseInput = await CreateInputAsync(workspace, BaseDepth, endOfLine).ConfigureAwait(false);
-                var deepInput = await CreateInputAsync(workspace, BaseDepth * GrowthFactor, endOfLine).ConfigureAwait(false);
+                var deepInput = await CreateInputAsync(workspace, BaseDepth * LinearCostVerifier.GrowthFactor, endOfLine).ConfigureAwait(false);
 
                 await AssertFixIndentsAtDepthAsync(baseInput, BaseDepth, endOfLine).ConfigureAwait(false);
-                await AssertFixIndentsAtDepthAsync(deepInput, BaseDepth * GrowthFactor, endOfLine).ConfigureAwait(false);
-                await MeasureAsync(baseInput, DeepRepetitions * GrowthFactor).ConfigureAwait(false);
+                await AssertFixIndentsAtDepthAsync(deepInput, BaseDepth * LinearCostVerifier.GrowthFactor, endOfLine).ConfigureAwait(false);
 
-                var baseProcessorTime = TimeSpan.MaxValue;
-                var deepProcessorTime = TimeSpan.MaxValue;
-                var baseElapsed = TimeSpan.MaxValue;
-                var deepElapsed = TimeSpan.MaxValue;
-                var processorTimeRatio = double.MaxValue;
-                var elapsedRatio = double.MaxValue;
-
-                for (var round = 1; round <= MaximumRounds; round++)
-                {
-                    var baseCost = await MeasureAsync(baseInput, DeepRepetitions * GrowthFactor).ConfigureAwait(false);
-                    var deepCost = await MeasureAsync(deepInput, DeepRepetitions).ConfigureAwait(false);
-
-                    baseProcessorTime = Min(baseProcessorTime, baseCost.ProcessorTime);
-                    deepProcessorTime = Min(deepProcessorTime, deepCost.ProcessorTime);
-                    baseElapsed = Min(baseElapsed, baseCost.Elapsed);
-                    deepElapsed = Min(deepElapsed, deepCost.Elapsed);
-
-                    // A sample of the base input registers GrowthFactor times as often as a sample of the deep input, so the
-                    // ratio of the cost of one registration is the ratio of the samples times GrowthFactor
-                    processorTimeRatio = (double)deepProcessorTime.Ticks * GrowthFactor / Math.Max(1, baseProcessorTime.Ticks);
-                    elapsedRatio = (double)deepElapsed.Ticks * GrowthFactor / Math.Max(1, baseElapsed.Ticks);
-
-                    if (round >= MinimumRounds
-                        && Math.Min(processorTimeRatio, elapsedRatio) <= MaximumCostRatio)
-                    {
-                        break;
-                    }
-                }
-
-                var times = $"processor time {baseProcessorTime.TotalMilliseconds:F1} ms and {deepProcessorTime.TotalMilliseconds:F1} ms (ratio per registration {processorTimeRatio:F1}), wall-clock time {baseElapsed.TotalMilliseconds:F1} ms and {deepElapsed.TotalMilliseconds:F1} ms (ratio per registration {elapsedRatio:F1})";
-
-                TestContext.WriteLine($"{endingName}: {times}");
-
-                Assert.IsLessThanOrEqualTo(MaximumCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"Registering the fix for a list in {BaseDepth} and {BaseDepth * GrowthFactor} nested blocks under {endingName} line endings must take time in proportion to the depth: {times}.");
+                await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
+                                                                  endingName,
+                                                                  $"Registering the fix for a list in {BaseDepth} and {BaseDepth * LinearCostVerifier.GrowthFactor} nested blocks under {endingName} line endings must take time in proportion to the depth",
+                                                                  "registration",
+                                                                  MaximumCostRatio,
+                                                                  MaximumRounds,
+                                                                  DeepRepetitions,
+                                                                  true,
+                                                                  async () => Assert.HasCount(1, await RegisterAsync(baseInput).ConfigureAwait(false)),
+                                                                  async () => Assert.HasCount(1, await RegisterAsync(deepInput).ConfigureAwait(false))).ConfigureAwait(false);
             }
         }
     }
@@ -299,40 +256,6 @@ public class TargetAttributePlacementCodeFixProviderBaseCostTests
         var text = await changedDocument.GetTextAsync(CancellationToken.None).ConfigureAwait(false);
 
         Assert.AreEqual(CreateSource(depth, endOfLine, true), text.ToString());
-    }
-
-    /// <summary>
-    /// Registers the fix for the input the given number of times and measures the processor time and the wall-clock time
-    /// </summary>
-    /// <param name="input">The document and the diagnostic</param>
-    /// <param name="repetitions">The number of registrations</param>
-    /// <returns>The processor time and the wall-clock time of all registrations</returns>
-    private static async Task<(TimeSpan ProcessorTime, TimeSpan Elapsed)> MeasureAsync((Document Document, Diagnostic Diagnostic) input, int repetitions)
-    {
-        var processorTimeBefore = Environment.CpuUsage.TotalTime;
-        var stopwatch = Stopwatch.StartNew();
-
-        for (var repetition = 0; repetition < repetitions; repetition++)
-        {
-            var actions = await RegisterAsync(input).ConfigureAwait(false);
-
-            Assert.HasCount(1, actions);
-        }
-
-        stopwatch.Stop();
-
-        return (Environment.CpuUsage.TotalTime - processorTimeBefore, stopwatch.Elapsed);
-    }
-
-    /// <summary>
-    /// Returns the shorter of two durations
-    /// </summary>
-    /// <param name="first">First duration</param>
-    /// <param name="second">Second duration</param>
-    /// <returns>The shorter duration</returns>
-    private static TimeSpan Min(TimeSpan first, TimeSpan second)
-    {
-        return first < second ? first : second;
     }
 
     #endregion // Methods
