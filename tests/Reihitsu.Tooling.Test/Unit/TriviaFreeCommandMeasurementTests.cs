@@ -136,7 +136,8 @@ public sealed class TriviaFreeCommandMeasurementTests
     /// <summary>
     /// Verifies that comments are removed before both outputs are formatted, so a file that differs from its trivia-free form
     /// only by comments passes: a comment on its own line, at the end of a line, and between two tokens on one line, where its
-    /// removal leaves one space so the tokens stay apart
+    /// removal leaves one space so the tokens stay apart; each of the four comment kinds, the single-line and the multi-line
+    /// documentation comment included
     /// </summary>
     /// <param name="source">The written file</param>
     /// <returns>A task representing the asynchronous test operation</returns>
@@ -145,6 +146,7 @@ public sealed class TriviaFreeCommandMeasurementTests
     [DataRow("using System; // Note\nusing System.IO;\n")]
     [DataRow("using System;\n/* Note */\nusing System.IO;\n")]
     [DataRow("using System;\n/// <summary>\n/// Note\n/// </summary>\nusing System.IO;\n")]
+    [DataRow("using System;\n/** <summary>Note</summary> */\nusing System.IO;\n")]
     [DataRow("class C\n{\n    int/* c */x;\n}\n")]
     public async Task ExecuteAsyncRemovesCommentsBeforeFormatting(string source)
     {
