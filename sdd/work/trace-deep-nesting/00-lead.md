@@ -25,14 +25,15 @@ Result: the goal does not hold yet; the run goes on.
 |---|---|---|---|---|---|---|
 | 1 | Implementer | Give the 64 MB thread-stack setting a shared owner instead of a third copy? | Accept: `scripts/ThreadStack.props` owns it; trace, apply-fix, and compile-fixture import it | Adjacent cleanup (`findings.md`, *Scope*) the issue itself offers; removes a rule stated in three places; sibling tests pass unchanged | Tooling only; no visible surface | 40b2c2e |
 | 2 | Spec checker | `scripts/trivia-free` (named "not checked" in the issue) as a follow-up? | No candidate | No find: nothing was observed failing; it runs on corpus files, and no corpus file is known to be nested deeply enough | Tooling only | — |
-| 3 | Spec checker | Repair round 1: `ThreadStack.props` comment over-claims its importers | Route to implementer (continued once, small correction in its own area) | Comment-only finding | Comment only | (pending) |
+| 3 | Spec checker | Repair round 1: `ThreadStack.props` comment over-claims its importers | Route to implementer (continued once, small correction in its own area) | Comment-only finding | Comment only | ef88c34 |
+| 4 | Auditor | Auditor's hint: `scripts/proof/verify-text-only.cs` also parses on the main thread without `ThreadStack.props` | No candidate, as decision 2 | Nothing observed failing; no deeply nested input known | Tooling only | — |
 
 ## Follow-up candidates
 
-(none)
+- `06-auditor.md`: the three deep-nesting test classes in `tests/Reihitsu.Tooling.Test/Unit/` (apply-fix, compile-fixture, trace) each carry their own copies of `CreateNestedSource`, the `ulimit -s` launcher in `RunScriptAsync`, and `SplitLines`; this run adds the third copy. → `issue` (a cleanup of the tooling is a follow-up, `findings.md`, *Architecture findings*; tooling follow-ups are not filtered).
 
 ## State
 
-- Audited SHA: —
-- Last step: spec checker (findings, 1 comment); repair round 1 at implementer.
-- Next step: cleaner, spec checker, then auditor.
+- Audited SHA: d2175402406abc253833b6803c50f6c6a540f336 (full audit, pass; handover 4a310bb)
+- Last step: auditor pass.
+- Next step: validator, then issue manager, note, publish.
