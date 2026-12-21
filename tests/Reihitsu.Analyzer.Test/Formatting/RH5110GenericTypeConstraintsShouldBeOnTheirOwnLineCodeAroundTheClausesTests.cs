@@ -1807,6 +1807,115 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
+    /// Verifies the RH5110-003 example of a tab on the line of the first token of the code in front of the clause or of a body that
+    /// spans lines: a tab between a member and the declaration that shares its line (<c>B</c>), and a tab inside a comment in front
+    /// of the opening brace of a method body (<c>D</c>) and of a type body (<c>E</c>) each withhold the fix, while the diagnostics
+    /// stay
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifySpecificationExampleOfATabOnTheFirstLineOfAHeaderOrABodyThatSpansLinesWithholdsTheFix(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int x;→int B<T>(int a,
+                                                   int b) {|RH5110:where|} T : class => a;
+
+                                    void D<T>() {|RH5110:where|} T : class
+                                    /*→*/ {
+                                        Foo();
+                                    }
+
+                                    void Foo() { }
+                                }
+
+                                class E<T> {|RH5110:where|} T : class
+                                /*→*/ {
+                                    int x;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH5110-003 tab rule for the code in front of the clause when the declaration starts behind another member on
+    /// its line: the tab between <c>int x;</c> and the header that spans lines withholds the fix, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyNoFixIsOfferedForATabInFrontOfAHeaderThatSpansLinesBehindAMemberOnItsLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int x;→int B<T>(int a,
+                                                   int b) {|RH5110:where|} T : class => a;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH5110-003 tab rule for a method body: a tab inside a comment in front of the body's opening brace, on the line
+    /// of the body's first token, withholds the fix, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyNoFixIsOfferedForATabInsideACommentInFrontOfTheOpeningBraceOfAMethodBody(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void D<T>() {|RH5110:where|} T : class
+                                    /*→*/ {
+                                        Foo();
+                                    }
+
+                                    void Foo() { }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH5110-003 tab rule for a type body: a tab inside a comment in front of the body's opening brace, on the line of
+    /// the body's first token, withholds the fix, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    public async Task VerifyNoFixIsOfferedForATabInsideACommentInFrontOfTheOpeningBraceOfATypeBody(string endOfLine)
+    {
+        const string testCode = """
+                                class E<T> {|RH5110:where|} T : class
+                                /*→*/ {
+                                    int x;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+    }
+
+    /// <summary>
     /// Verifies the other side of the RH5110-003 tab rule from its example: an expression on one line keeps the fix offered, also
     /// with a tab in front of the <c>=&gt;</c> (<c>P</c>) or in front of the expression's first token (<c>Q</c>), and the tab is laid
     /// out with the arrow's gaps
