@@ -14,11 +14,6 @@ internal sealed class BracePlacer
     #region Fields
 
     /// <summary>
-    /// The gap normalizer used to adjust line breaks before brace tokens
-    /// </summary>
-    private readonly TokenGapNormalizer _gapNormalizer;
-
-    /// <summary>
     /// The end-of-line sequence to emit when inserting line breaks
     /// </summary>
     private readonly string _endOfLine;
@@ -35,7 +30,7 @@ internal sealed class BracePlacer
     public BracePlacer(TokenGapNormalizer gapNormalizer,
                        string endOfLine)
     {
-        _gapNormalizer = gapNormalizer;
+        GapNormalizer = gapNormalizer;
         _endOfLine = endOfLine;
     }
 
@@ -46,7 +41,7 @@ internal sealed class BracePlacer
     /// <summary>
     /// The gap normalizer this placer adjusts line breaks with, which the rewriters that place a body's other tokens share
     /// </summary>
-    public TokenGapNormalizer GapNormalizer => _gapNormalizer;
+    public TokenGapNormalizer GapNormalizer { get; }
 
     #endregion // Properties
 
@@ -80,14 +75,14 @@ internal sealed class BracePlacer
 
         if (openBrace.IsMissing == false)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, openBrace, withOpenBrace);
+            node = GapNormalizer.NormalizeGapBeforeOwnedToken(node, openBrace, withOpenBrace);
         }
 
         var closeBrace = getCloseBrace(node);
 
         if (closeBrace.IsMissing == false)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, closeBrace, withCloseBrace);
+            node = GapNormalizer.NormalizeGapBeforeOwnedToken(node, closeBrace, withCloseBrace);
         }
 
         return node;
@@ -175,11 +170,11 @@ internal sealed class BracePlacer
                                              Func<TNode, SyntaxToken> getCloseBrace)
         where TNode : SyntaxNode
     {
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node,
-                                                           getOpenBrace(node),
-                                                           (owner, openBrace) => owner.ReplaceToken(getOpenBrace(owner), openBrace));
+        node = GapNormalizer.NormalizeGapBeforeOwnedToken(node,
+                                                          getOpenBrace(node),
+                                                          (owner, openBrace) => owner.ReplaceToken(getOpenBrace(owner), openBrace));
         node = EnsureFirstContentOnNewLine(node, getOpenBrace(node));
-        node = _gapNormalizer.NormalizeGapBeforeToken(node, getCloseBrace(node));
+        node = GapNormalizer.NormalizeGapBeforeToken(node, getCloseBrace(node));
 
         return node;
     }
@@ -209,7 +204,7 @@ internal sealed class BracePlacer
 
             if (TokenGapUtilities.HasLineBreakBetween(previousToken, currentToken) == false)
             {
-                node = _gapNormalizer.NormalizeGapBeforeToken(node, currentToken);
+                node = GapNormalizer.NormalizeGapBeforeToken(node, currentToken);
             }
         }
 
@@ -234,13 +229,13 @@ internal sealed class BracePlacer
         node = node.ReplaceNode(block, block.WithAdditionalAnnotations(blockAnnotation));
 
         block = TokenLocator.GetAnnotatedNode<BlockSyntax>(node, blockAnnotation);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, block.OpenBraceToken, (owner, token) => owner.ReplaceToken(TokenLocator.GetAnnotatedNode<BlockSyntax>(owner, blockAnnotation).OpenBraceToken, token));
+        node = GapNormalizer.NormalizeGapBeforeOwnedToken(node, block.OpenBraceToken, (owner, token) => owner.ReplaceToken(TokenLocator.GetAnnotatedNode<BlockSyntax>(owner, blockAnnotation).OpenBraceToken, token));
 
         block = TokenLocator.GetAnnotatedNode<BlockSyntax>(node, blockAnnotation);
         node = EnsureFirstContentOnNewLine(node, block.OpenBraceToken);
 
         block = TokenLocator.GetAnnotatedNode<BlockSyntax>(node, blockAnnotation);
-        node = _gapNormalizer.NormalizeGapBeforeToken(node, block.CloseBraceToken);
+        node = GapNormalizer.NormalizeGapBeforeToken(node, block.CloseBraceToken);
 
         block = TokenLocator.GetAnnotatedNode<BlockSyntax>(node, blockAnnotation);
 
