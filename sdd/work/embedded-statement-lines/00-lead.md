@@ -50,11 +50,17 @@ Batch 2:
 | 10 | Implementer | Disputed RH5403 label tests: idempotency check trips over FMT-BLANK-001's blank line before `goto L;`; single-fix loop runs out of diagnostics because one fix lays out the whole `if`/`else` chain (as on `main`) | Test mechanics wrong, not the asserted fix output; routed to the test implementer | Fix output matches the spec; `apply-fix.sh` gives the expected text | Asserted visible output unchanged | — |
 | 11 | Implementer | RH3208 output for a label whose local function stands behind a multi-line comment that starts after the colon | Follows FMT-PIPE-041 (the statement is not on its colon's line, so the label is no anchor); a rare class (comment in the label gap); test implementer pins it | One owner per decision 4 | Rare class, spec-decided | — |
 | 12 | Implementer | `sdd/formatter-architecture.md` LineBreakPhase row omits FMT-BREAK-070/071 | Adjacent fix (docs of the changed component), routed to the spec author | Small, same component | Internal doc | — |
+| 13 | Audit 1, finding 1 | RH3208 fix behind a multi-line comment that starts behind a label's colon (`L: /* a` ⏎ `b */ int F() => 1;`) now writes col 16, breaking SHARED-FIX-007 (on `main`: col 8) | Refuse the class by its cause: the RH3208 fix is withheld when a comment that spans lines stands between a label's colon and the local function; decision 11 is reversed; RH3208-003, the change doc's "output does not change" sentence, and the test follow. Declaring the shape unsupported is an option → escalation 10, asked before publishing (recommendation: do not declare; it would delete only this guard) | `findings.md`: a rare input class in a code fix is refused, never more reasoning; restoring `main`'s column would need a second owner of the label rule | Withholding a fix for a rare class is not in question (`maintainer.md`) | — |
+| 14 | Audit 1, finding 2 | `else /** d */ if (b) { c++; }` RH5403 output changed (col 0/3 on `main`, broken → 8/12, correct per FMT-PIPE-036) without a test | Keep; test implementer adds a test tagged FMT-PIPE-036 | Brings code to an unchanged requirement | Bug fix toward an unchanged requirement | — |
+| 15 | Audit 1, finding 3 | `BracePlacer.GapNormalizer` exposed only for one test's constructor | Implementer passes the normalizer to the `LineBreakContainedBlockRewriter` constructor like its siblings; test implementer adapts the test's constructor call | PR-introduced structure | Internal | — |
+| 16 | Audit 1, hints | Stale test comment at RH3208 tests:1905; `GetFirstLabelOnLine` summary/name | Test implementer fixes the comment; implementer makes the name/summary state it returns the labeled statement only if cheap — otherwise keep | PR-introduced wording | Internal | — |
 | 1 | Intake / spec author | Do the issue comments count as maintainer clarifications despite the agent footer? | Revised after 01-spec-author: no — `sdd/policy.md`, *Issue intake*, makes a footered comment agent text. The spec author drafts on them, and the first batch asks the maintainer to confirm them (question 4) | Policy text is explicit | The confirmation is itself asked | — |
 
 ## Follow-up candidates
 
 - F5 — New analyzer rule: an embedded statement that shares its owner's header line (`while (a) if (c > 0) { … }`) is reported, its fix moving it onto its own line one level deeper (the formatter's FMT-BREAK-070 layout). Source: maintainer's Q12' answer C. Filter: maintainer asked → `issue`.
+- F6 — Cleanup: two private lists of embedded-statement owners (`SyntaxIndentationUtilities.GetEmbeddedStatement` in Core, `LineBreakContainedBlockRewriter.GetEmbeddedStatement`). 11-auditor. Cleanup → `register`.
+- F7 — RH5403 fix behind a multi-line comment that starts behind a label's colon puts braces under `if` (on `main` too), which formatting moves back (SHARED-FIX-007). 11-auditor. Pre-existing, no damage, no corpus hit → `register`.
 - F2 — FMT-PIPE-036 anchors an `else if` at line start behind a `case` label, an enclosing `{`, or a lambda; RH5204 reports the RH5403 fix's output in the first two. 03-skeptic. No code damage, no corpus hit → `register`.
 - F3 (dropped, decision 7) — RH3208-003 text says "line start", code uses the label column. 03-skeptic. Spec-text cleanup → `register` (may be folded by decision 4).
 - F4 — documentation-comment phase moves a `/** */` in front of a statement although FMT-DOC-001 says it doesn't decide that. 03-skeptic. No damage, no corpus hit → `register`.
@@ -63,7 +69,7 @@ Batch 2:
 
 ## Audited SHA
 
-(none yet)
+- Audit 1: c8698b6 (base origin/main 9d2887a) — findings.
 
 ## Worklist / next step
 
@@ -79,7 +85,9 @@ Batch 2:
 - 07-test-implementer: decisions 9-11 done (00d84d7). 08-spec-author: decision 12 done (f8ba01b). Both report a Release build error IDE0032 in `BracePlacer.cs` (new `GapNormalizer` property) → cleaner.
 - 09-cleaner: clean (6908464); Release build green.
 - 10-spec-checker: consistent (e03ccf5). Merged origin/main 9d2887a (clean); Release build green. No output question open. Audit depth: full (production change).
-- Next: auditor (full).
+- 11-auditor: findings (b63965f): #1 high (RH3208 regression, rare class), #2 medium (untested FMT-PIPE-036 change), #3 low (GapNormalizer). Audited SHA c8698b6.
+- Repair round 1: spec author (decision 13 texts) + test implementer (decisions 13, 14, 15 test side, 16) in parallel; then implementer (13, 15, 16); cleaner; spec checker; auditor (repair only); validator.
+- Open escalation 10 (decision 13): ask before publishing.
 - (done) fresh spec author: revise the draft on Q10A, Q11', Q12'C, Q13 (drop RH5204-007), the skeptic's corrections (decision 3), decision 4; add Q10 as a visible output change; set `Status: Accepted` (lead accepts it once revised). Then test implementer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
 
