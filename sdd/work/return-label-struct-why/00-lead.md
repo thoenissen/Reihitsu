@@ -40,4 +40,4 @@ Tests lane: spec author (FMT-STRUCT-003 `Why:` text for #1538; nothing for #1659
 
 ## Next step
 
-Cleaner clean (05-cleaner.md, fedbaf4). Next: spec checker, then validator.
+Spec checker consistent (06-spec-checker.md, 4401763). Next: validator on the final tree, then publish.
