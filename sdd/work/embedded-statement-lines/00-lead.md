@@ -33,6 +33,7 @@ Batch 2:
 - Q5 (statement behind a label): **C** — the label stays on the statement's line; braces, and the `while` of a `do`, stand under the label; the body is one level deeper than the label; an unbraced embedded statement moves one level deeper than the label (`W: while (a)` / `    a = false;`); `end: ;` stays. The RH5403 fix writes the same layout (braces under the label, not under the `if`). This replaces #2232 point 1 (braces under `if`); #2232's purpose is then met by point 2 and the agreement of fix and formatter. A was rejected as losing the label's connection to its statement.
 - Q6 (examples of #2250's rule, incl. nested `using`/`fixed` indented, `do`/`while` split, comment behind `)` stays, `while (a)` / `    ;`): **yes** — confirms #2250's recorded answer as shown.
 - New ask: the maintainer wants to check whether the formatter could add braces to all these bodies (`while`, `for`, `foreach`, `using`, `lock`, `fixed`, `do`). Asked as Q7 (this run vs. own issue).
+- Q7: **C** — this run delivers 5C and 6; braces for `while`/`for`/`foreach`/`using`/`lock`/`fixed`/`do` bodies become their own issue, where the nested-`using` neighbour and RH5405's scope are decided. The maintainer notes that the layout of 6 must work regardless, since there will be bodies that cannot be braced.
 
 ## Decisions taken
 
@@ -42,7 +43,7 @@ Batch 2:
 
 ## Follow-up candidates
 
-(none yet)
+- F1 — Formatter braces the unbraced bodies of `while`, `for`, `foreach`, `using`, `lock`, `fixed`, `do` (like FMT-STRUCT-001 for `if`/`else`); open there: a `using`/`lock`/`fixed` directly nested in one of the same kind (brace or keep indented), RH5405's scope, refusals for comments/directives. Source: maintainer's Q7 answer (00-lead). Filter: the maintainer asked for it → `issue`.
 
 ## Audited SHA
 
@@ -50,5 +51,6 @@ Batch 2:
 
 ## Worklist / next step
 
-- 01-spec-author: `shape question` (c8597b1). First batch asked: questions 1 (label statements other than `if`), 2 (RH5204 columns), 3 (empty embedded statement), 4 (confirm the recorded decisions). Answered 2A, 3A; Batch 2 answered 5C, 6 yes; Q7 (braces for loop/using/lock/fixed bodies: this run or own issue) asked. Waiting for the maintainer.
+- 01-spec-author: `shape question` (c8597b1). First batch asked: questions 1 (label statements other than `if`), 2 (RH5204 columns), 3 (empty embedded statement), 4 (confirm the recorded decisions). Answered 2A, 3A; Batch 2 answered 5C, 6 yes; Q7 answered C (F1 follow-up).
+- Next: fresh spec author for the full draft on the answers (Q2A, Q3A, Q5C, Q6 yes, Q7C); the first spec author's context is large and cold.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
