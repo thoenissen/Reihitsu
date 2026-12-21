@@ -36,6 +36,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (a): triage asked — 6 issues. Question 1 (placements), 1A apply / 1B change rows, recommended 1A: #2381 → 1.9.0 own run (SonarCloud.yml Test step) · #2371 → 1.9.0 after #2381 (same step) · #2380 → 1.9.0 own run (TriviaFreeMinifier) · #2379 → 1.9.0 own run (.editorconfig, registry file) · #2372 → 1.9.0 own run (compile-fixture, scripts/README.md) · #2370 → 1.9.0 own run, docs sweep of rule pages + specs, runs beside no analyzer run.
 Status 2026-12-20 (i): round 3 question 2 answered 2A, applied.
 Status 2026-12-20 (h): round 3 answered 1A 3A, applied. Question 2 (#2358) pending: answered the maintainer's why (spread/slice are list elements, range is an operator; Microsoft Learn code samples: `[.. vowels, .. consonants]`, `[.. var s]`, `numbers[..^1]`; repo src 16 spaced vs 2 tight), recommendation still 2A.
 Status 2026-12-20 (g): batch answered with the start-now set above. Round 3 asked (inventory/batch-1.9.0.md, section Round 3, verbatim): 1 #2357 no space before `(`/`[` of declarations, types, attributes: A tight (recommended) / B keep as written; 2 #2358 one space behind `..` of spread and slice pattern with a pattern: A one space (recommended) / B keep; 3 close #2271 as completed by #2350: A close (recommended) / B keep open.
@@ -50,4 +51,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (start-now set of Status g in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the triage answer (Status 2026-12-21 a). Then On merges `/coordinator batch` (start-now set of Status g in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
