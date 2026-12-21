@@ -69,8 +69,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer : Diagnosti
 
     /// <summary>
     /// Create the expression replacing the parentheses. The outer trivia of the parentheses moves onto the expression,
-    /// and a single space is added on a side whose gap carries no trivia when the neighboring tokens would otherwise be
-    /// read as one token, as in <c>throw(value)</c> or <c>await (task)is string</c>. The code fix writes this
+    /// and a single space is added on a side whose gap carries no trivia when the neighboring tokens would otherwise not
+    /// read back as themselves, as in <c>throw(value)</c> or <c>await (task)is string</c> (read as one token), or <c>.. (..5)</c>
+    /// (two touching dot tokens that the parser rejects). The code fix writes this
     /// replacement, and the analyzer re-parses it before reporting the parentheses.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression of the original tree, which decides the neighboring tokens</param>

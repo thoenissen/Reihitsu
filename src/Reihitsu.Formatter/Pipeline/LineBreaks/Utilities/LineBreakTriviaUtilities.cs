@@ -206,8 +206,9 @@ internal static class LineBreakTriviaUtilities
     /// <summary>
     /// Creates the separator a join writes between two tokens it places on one line (FMT-BREAK-031): no whitespace,
     /// unless the two tokens written without whitespace would not read back as the same two tokens — one token, another
-    /// pair of tokens, or the start of a comment, as <see cref="TokenSeparationUtilities.WouldMergeIntoOneToken(SyntaxToken, SyntaxToken)"/>
-    /// decides — where it is one space. Every other space of a gap on one line is the horizontal-spacing phase's
+    /// pair of tokens, the start of a comment, or dots the parser would compose across the gap, as
+    /// <see cref="TokenSeparationUtilities.WouldMergeIntoOneToken(SyntaxToken, SyntaxToken)"/> decides — where it is one
+    /// space. Every other space of a gap on one line is the horizontal-spacing phase's
     /// </summary>
     /// <param name="previousToken">The token in front of the joined gap</param>
     /// <param name="token">The token behind the joined gap</param>
