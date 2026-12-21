@@ -103,7 +103,7 @@ _None._
 
 ### Premise
 
-Real; the CLI and whole-document formatting reach it. Observed kept in: a field, property, event, base list, method's return type, conversion operator, local, `ref` local, `foreach`, `for`, `using`, `catch`, cast, `default`, `stackalloc`, array creation, object creation, `as`, type test, declaration and recursive pattern, `case` label, switch arm, lambda return type, using alias, `using static`, method group, invocation, conditional access, and interpolation hole. Already joined inside a list element and a constraint. No corpus hit.
+Real; the CLI and whole-document formatting reach it. Observed kept in: a field, property, event, base list, method's return type, conversion operator, local, `ref` local, `foreach`, `for`, `using`, `catch`, cast, `default`, `stackalloc`, array creation, object creation, `as`, type test, declaration and recursive pattern, `case` label, switch arm, lambda return type, using alias, `using static`, method group, invocation, conditional access, and interpolation hole. Already joined inside a list element and a constraint. No hit in `src/`; `thoenissen/Scruffy` was not searched.
 
 Joining by hand gives the expected result of each: the hand-joined file is laid out as the change doc shows and a second pass changes nothing. The spacing phase adds no space in front of the three tokens. No join can change the parse, since the parser does not look at the line break.
 
@@ -183,7 +183,7 @@ _None._ The gap `<`, `?` in a constraint and in a list element has a second and 
 
 ### Follow-up candidates
 
-- RH3103 (use shorthand for nullable types) writes `typeof(int /* b */?)` from `typeof(Nullable<int /* b */>)`, as RH3103-002 demands. After this change the formatter refuses the file the fix produced; for a declared type it does so on `main` already. Question: keep the fix (recommended) or withhold it where a comment stands behind the type argument. Damages no code; no corpus hit. The refusal itself follows answer 9, so it is no output question of this run.
+- RH3103 (use shorthand for nullable types) writes `typeof(int /* b */?)` from `typeof(Nullable<int /* b */>)`, as RH3103-004 demands. After this change the formatter refuses the file the fix produced; for a declared type it does so on `main` already. Question: keep the fix (recommended) or withhold it where a comment stands behind the type argument. Damages no code; no corpus hit named (`src/` searched, `thoenissen/Scruffy` not). The refusal itself follows answer 9, so it is no output question of this run.
 
 ## Whole run
 
