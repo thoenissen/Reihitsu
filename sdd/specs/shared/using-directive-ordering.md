@@ -617,7 +617,7 @@ class C
 }
 ```
 
-and so does a directive between the tokens of the first directive, here in the leading trivia of `System`, which is not the directive's first token:
+Example — a directive between the `using` and the name of the first directive, here in the leading trivia of `System`, which is not the directive's first token, makes the block unsafe as well, so it is reported, and no code fix is offered; the formatter leaves it unchanged, because it refuses the input as a whole, with the directive in front of the name of a using directive (FMT-UNSUP-017):
 
 ```csharp
 using

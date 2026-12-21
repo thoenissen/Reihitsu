@@ -816,12 +816,11 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
                              class C
                              {
-                                 int P => 1 /** x */;
-                                 int Q => 1 /** y */ ;
-
                                  [Obsolete /** why */ ]
                                  int M(bool c, int b)
                                  {
+                                     var g = Math.Max(b /** x */, b);
+                                     var h = Math.Max(b /** y */ , b);
                                      var d = b /** sum */+b;
                                      var e = b /** sum */   + b;
                                      var f = b  /** sum */+ b;
@@ -835,13 +834,11 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    int P => 1 /** x */;
-
-                                    int Q => 1 /** y */;
-
                                     [Obsolete /** why */]
                                     int M(bool c, int b)
                                     {
+                                        var g = Math.Max(b /** x */, b);
+                                        var h = Math.Max(b /** y */, b);
                                         var d = b /** sum */ + b;
                                         var e = b /** sum */ + b;
                                         var f = b  /** sum */ + b;

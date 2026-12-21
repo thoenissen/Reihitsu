@@ -1507,23 +1507,24 @@ public class ListElementInteriorJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side of the range join: the gap behind a postfix operator is the postfix expression's operator wrap, so a
-    /// range whose start ends in a postfix <c>++</c>, <c>--</c>, or null-forgiving <c>!</c> keeps its line break in front of the
-    /// range operator
+    /// Verifies that a range whose start ends in a postfix <c>++</c>, <c>--</c>, or null-forgiving <c>!</c> is joined across the
+    /// line break in front of the range operator: the gap behind the postfix operator is not this rule's, and FMT-BREAK-071, the
+    /// one owner of the gaps next to a range's <c>..</c> inside a list element, joins it
     /// </summary>
     /// <param name="element">The bracketed argument, with the line break behind the postfix operator</param>
-    /// <param name="front">The text at the end of the line in front of the line break</param>
-    /// <param name="behind">The text at the start of the line behind the line break</param>
+    /// <param name="joined">The bracketed argument as formatted</param>
     [TestMethod]
     [Requirement("FMT-BREAK-015")]
-    [DataRow("values[start++\n        ..end]", "values[start++", "..end];", DisplayName = "Postfix increment in front of a range operator")]
-    [DataRow("values[start--\n        ..]", "values[start--", "..];", DisplayName = "Postfix decrement in front of an open range")]
-    [DataRow("values[index!\n        ..end]", "values[index!", "..end];", DisplayName = "Null-forgiving operator in front of a range operator")]
-    public void RangeWrappedBehindAPostfixOperatorKeepsItsLineBreak(string element, string front, string behind)
+    [Requirement("FMT-BREAK-071")]
+    [DataRow("values[start++\n        ..end]", "values[start++..end]", DisplayName = "Postfix increment in front of a range operator")]
+    [DataRow("values[start--\n        ..]", "values[start--..]", DisplayName = "Postfix decrement in front of an open range")]
+    [DataRow("values[index!\n        ..end]", "values[index!..end]", DisplayName = "Null-forgiving operator in front of a range operator")]
+    public void RangeWrappedBehindAPostfixOperatorIsJoined(string element, string joined)
     {
         var input = $"namespace Demo;\n\ninternal class Example\n{{\n    internal void M(int[] values, int start, int end, System.Index? index)\n    {{\n        var slice = {element};\n    }}\n}}";
+        var expected = $"namespace Demo;\n\ninternal class Example\n{{\n    internal void M(int[] values, int start, int end, System.Index? index)\n    {{\n        var slice = {joined};\n    }}\n}}";
 
-        AssertLineBreakIsKept(input, front, behind);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

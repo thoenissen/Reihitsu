@@ -139,8 +139,8 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: comments above a member, inside a parameter list, behind an expression
-    /// or its semicolon, inside an expression, behind a lambda's statement, and behind a switch-expression arm do not refuse the
+    /// Verifies the specification example of the other side: comments above a member, inside a parameter list, behind a
+    /// semicolon, inside an expression, behind a lambda's statement, and behind a switch-expression arm do not refuse the
     /// input, and the input is formatted
     /// </summary>
     [TestMethod]
@@ -157,8 +157,6 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
                                  int A => 1;
 
                                  int B(/* c2 */ int a) => a;
-
-                                 int D => 1 /* c3 */;
 
                                  int E => 1; // c4
 
@@ -443,7 +441,6 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
     [DataRow("    int F(int a /* c */) => a;", DisplayName = "Comment in front of the closing parenthesis of the parameter list")]
     [DataRow("    int this[int i /* c */] => i;", DisplayName = "Comment in front of the closing bracket of an indexer")]
     [DataRow("    T M<T>() where T : /* c */ new() => new T();", DisplayName = "Comment inside a constraint clause")]
-    [DataRow("    int A => 1 /* c */;", DisplayName = "Comment in front of the semicolon")]
     [DataRow("    int A => 1; // c", DisplayName = "Comment behind the semicolon")]
     [DataRow("    Func<int> F => () => 1; // c", DisplayName = "Comment behind a lambda that is the expression")]
     [DataRow("    int P\n    {\n        // c\n        get => _v;\n    }", DisplayName = "Comment in front of the get keyword")]

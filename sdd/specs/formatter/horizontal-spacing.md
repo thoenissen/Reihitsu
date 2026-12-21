@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `LabelColonSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `ArgumentListSpacingRule`, `KeywordParenthesisSpacingRule`, `AliasQualifierSpacingRule`, `InitializerBraceSpacingRule`, `ModifierTupleTypeSpacingRule`, `SwitchExpressionKeywordSpacingRule`, `RangeOperatorSpacingRule`, `WhenConditionSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `LabelColonSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-070, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-009, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -40,8 +40,14 @@ class C
 is left unchanged, and so is the gap broken by a `///` comment written behind code:
 
 ```csharp
-delegate void D()    /// stray
-    ;
+class C
+{
+    string M(object o)
+    {
+        return o    /// stray
+               .ToString();
+    }
+}
 ```
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
@@ -730,7 +736,7 @@ class C
 
 When the right token carries a comment in its own leading trivia on the same line (a delimited documentation comment `/** */` written between two tokens), the formatter MUST NOT change the whitespace in front of that comment, also when the left token carries a comment of its own in the gap (FMT-SPACE-013); the gap behind a label's colon is the exception, where FMT-SPACE-042 makes it one space. When a spacing rule decides the token pair, the formatter MUST apply that decision to the whitespace between the comment and the right token: it MUST remove that whitespace when the rule allows no space, and it MUST make it exactly the number of spaces the rule demands otherwise, inserting the space where the author wrote none.
 
-Why: The rules see only the token pair, not the comment. Applying a "no space before `;`" decision to the whitespace in front of the comment would glue the comment to the left token (`1/** x */;`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep one the analyzer rules for semicolons, commas, and attribute brackets report, and leaving it out would keep the pair tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
+Why: The rules see only the token pair, not the comment. Applying a "no space before `,`" decision to the whitespace in front of the comment would glue the comment to the left token (`b/** x */,`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep one the analyzer rules for semicolons, commas, and attribute brackets report, and leaving it out would keep the pair tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
 
 Example:
 
@@ -739,12 +745,11 @@ using System;
 
 class C
 {
-    int P => 1 /** x */;
-    int Q => 1 /** y */ ;
-
     [Obsolete /** why */ ]
     int M(bool c, int b)
     {
+        var g = Math.Max(b /** x */, b);
+        var h = Math.Max(b /** y */ , b);
         var d = b /** sum */+b;
         var e = b /** sum */   + b;
         var f = b  /** sum */+ b;
@@ -759,13 +764,11 @@ using System;
 
 class C
 {
-    int P => 1 /** x */;
-
-    int Q => 1 /** y */;
-
     [Obsolete /** why */]
     int M(bool c, int b)
     {
+        var g = Math.Max(b /** x */, b);
+        var h = Math.Max(b /** y */, b);
         var d = b /** sum */ + b;
         var e = b /** sum */ + b;
         var f = b  /** sum */ + b;
@@ -775,7 +778,7 @@ class C
 }
 ```
 
-The two spaces in front of the comment in `f` stay; the operator rule (FMT-SPACE-010) and the conditional-operator rule (FMT-SPACE-018) decide the gap behind each comment.
+The two spaces in front of the comment in `f` stay; the rule for commas and brackets (FMT-SPACE-004), the operator rule (FMT-SPACE-010), and the conditional-operator rule (FMT-SPACE-018) decide the gap behind each comment. The comment in front of each comma stands on the argument's line, which FMT-UNSUP-009 does not refuse.
 
 ### FMT-SPACE-015 — Indentation after a single-line documentation comment is kept
 
@@ -2288,8 +2291,8 @@ The formatter MUST put exactly one space between the `case` keyword of a `case` 
 
 - **The `case` keyword of a label or a `goto case` statement.** The rule decides the `case` keyword token of a `case` label, a constant label (`case 1:`) as a pattern label (`case > 9:`), and of a `goto case` statement (`goto case -2;`). The gap in front of `case` is not this rule's. The `default` of a `default` label and of a `goto default` statement is no `case` keyword and is not decided by this rule.
 - **Whatever follows.** The space is written in front of a token that can follow `case` without whitespace — a string or character literal of any form (`"x"`, `@"y"`, `'c'`, `$"z"`, `"""r"""`), a parenthesis, a prefix operator such as `-` or `~`, a relational pattern's operator, or the `[` of a list pattern — as in front of a word. A word behind `case`, such as `null` or `int` in `case int n:`, needs whitespace anyway, which this rule makes one space as FMT-SPACE-002 did. Where another rule of FMT-SPACE-002's order also decides the pair, that rule puts one space here too, so which of the two decides changes nothing: the brace of a property pattern, `case { }` (FMT-SPACE-009), and an identifier written with `@`, `case @N.K.V` (FMT-SPACE-031). The relational pattern rule decides only the gap behind its operator (FMT-SPACE-023), so `case>9:` gets the space in front of `>` from this rule and the one behind it from FMT-SPACE-023.
-- **Written on one line.** The rule decides a gap that stays on one line. A line break between `case` and the token behind it is kept, and the gap is not this phase's (FMT-SPACE-001): the line-break phase joins no such gap, so `case⏎"z":` keeps its line break.
-- **A comment in the gap.** A comment between `case` and the token behind it keeps its place, and the space is written between the comment and the token, as for every rule (FMT-SPACE-013, FMT-SPACE-014): `case/*a*/"x":` becomes `case/*a*/ "x":`, and `case /*b*/"y":` becomes `case /*b*/ "y":`.
+- **Written on one line.** The rule decides a gap that stays on one line. A line break between a label's `case` and the token behind it is kept, and the gap is not this phase's (FMT-SPACE-001): the line-break phase joins no such gap of a label, so `case⏎"z":` keeps its line break. The gap behind the `case` of a `goto case` statement is joined by the line-break phase (FMT-BREAK-070), so it is always on one line when this rule decides it: `goto case⏎"x";` becomes `goto case "x";`.
+- **A comment in the gap.** A comment between a label's `case` and the token behind it keeps its place, and the space is written between the comment and the token, as for every rule (FMT-SPACE-013, FMT-SPACE-014): `case/*a*/"x":` becomes `case/*a*/ "x":`, and `case /*b*/"y":` becomes `case /*b*/ "y":`. A comment or directive between the `case` of a `goto case` statement and its value is not supported: the formatter refuses the input (FMT-UNSUP-017), so this rule never decides such a gap.
 
 Why: The `case` keyword introduces the label's constant or pattern, as `is` introduces the pattern behind it, and `is` already gets one space in front of any operand: `o is"z"` becomes `o is "z"` and `i is(1)` becomes `i is (1)` (FMT-SPACE-010), as `not"x"` becomes `not "x"` (FMT-SPACE-024). Without the space, `case"x":` and `case'c':` glue the keyword to the literal, `case(1):` reads like a call of a method named `case`, and `case>9:` became `case> 9:`, a relational pattern spaced on one side only. A word behind `case` needs the space to stay two tokens, a literal, a parenthesis, or an operator does not, so the gap kept what the author wrote. The maintainer chose to space every `case` keyword whatever follows, in a label and in `goto case`, rather than only in front of a string or character literal.
 
@@ -2387,7 +2390,7 @@ class C
 }
 ```
 
-Example — a comment in the gap keeps its place, the space is written behind it, and a gap with a line break is kept:
+Example — a comment in a label's gap keeps its place, the space is written behind it, and a label's gap with a line break is kept:
 
 ```csharp
 class D
@@ -2402,7 +2405,7 @@ class D
                 return 2;
             case
                 "z":
-                goto case/*d*/"x";
+                return 3;
         }
 
         return 0;
@@ -2423,7 +2426,7 @@ class D
                 return 2;
             case
                 "z":
-                goto case/*d*/ "x";
+                return 3;
         }
 
         return 0;

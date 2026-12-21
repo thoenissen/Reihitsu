@@ -490,17 +490,29 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second condition's other side: a comment behind the <c>-&gt;</c> of a pointer member access and behind the
-    /// <c>..</c> of a range, which are no operator token of a member access or a member binding, does not refuse the input
+    /// Verifies the second condition's other side: a comment behind the <c>-&gt;</c> of a pointer member access, which is no
+    /// operator token of a member access or a member binding, does not refuse the input
     /// </summary>
     /// <param name="statement">The statement that holds the comment</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-016")]
     [DataRow("        Use(p-> /* c */ X);", DisplayName = "Behind a pointer member access")]
-    [DataRow("        Use(1.. /* c */ 2);", DisplayName = "Behind a range")]
     public void CommentBehindADotThatIsNoLinkIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies the second condition's other side for the <c>..</c> of a range, which is no operator token of a member access or
+    /// a member binding: a comment behind it is not this requirement's shape, and the input is refused under FMT-UNSUP-017's
+    /// reason instead
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-016")]
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBehindARangeGivesTheRangesReason()
+    {
+        AssertUnsupportedFor(RangeOperatorCommentReason, WrapInMethod("        Use(1.. /* c */ 2);"), "/* c */");
     }
 
     /// <summary>

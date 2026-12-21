@@ -289,6 +289,69 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
+    /// Verifies that the fix joins a spread element's <c>..</c> and its expression, as the formatter joins them, under LF and
+    /// CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-BREAK-072")]
+    public async Task VerifyFixJoinsTheOperatorOfASpreadElementAndItsExpression(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        int[] g = {|RH5305:[1, ..
+                                            xs]|};
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         int[] g = [
+                                                       1,
+                                                       ..xs
+                                                   ];
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a collection expression whose spread element holds a comment behind its
+    /// <c>..</c>, because the formatter refuses the shape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5305-004")]
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyNoFixIsOfferedForACommentBehindTheOperatorOfASpreadElement()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        int[] g = {|RH5305:[1, .. /* c */ xs,
+                                                   2]|};
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
+    /// <summary>
     /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the
     /// closing bracket in the column of the opening bracket, and that a comment behind an element stays behind it
     /// </summary>

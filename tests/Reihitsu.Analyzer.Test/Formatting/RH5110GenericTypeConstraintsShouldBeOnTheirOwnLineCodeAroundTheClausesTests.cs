@@ -485,8 +485,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies that a semicolon behind a comment on the last clause's line stays behind the clause and moves with it to the
-    /// clause's line
+    /// Verifies that no fix is offered for a declaration whose semicolon stands behind a comment on the last clause's line,
+    /// because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -494,7 +494,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5110-003")]
-    public async Task VerifyFixKeepsASemicolonBehindACommentOnTheClausesLine(string endOfLine)
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyNoFixIsOfferedForASemicolonBehindACommentOnTheClausesLine(string endOfLine)
     {
         const string testCode = """
                                 namespace N
@@ -502,15 +503,45 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
                                     delegate void D<T>(T x) {|RH5110:where|} T : class /* c */;
                                 }
                                 """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a declaration's semicolon on a line of its own behind the last clause joins the
+    /// clause's line, as the formatter joins it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5110-003")]
+    [Requirement("FMT-BREAK-009")]
+    public async Task VerifySpecificationExampleOfASemicolonOnALineOfItsOwnBehindTheLastClause(string endOfLine)
+    {
+        const string testCode = """
+                                abstract class C
+                                {
+                                    public abstract void M<T>() {|RH5110:where|} T : class
+                                        ;
+                                }
+
+                                class D<T> {|RH5110:where|} T : class
+                                    ;
+                                """;
         const string fixedCode = """
-                                 namespace N
+                                 abstract class C
                                  {
-                                     delegate void D<T>(T x)
-                                         where T : class /* c */;
+                                     public abstract void M<T>()
+                                         where T : class;
                                  }
+
+                                 class D<T>
+                                     where T : class;
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
