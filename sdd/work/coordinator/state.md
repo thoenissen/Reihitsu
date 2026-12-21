@@ -40,6 +40,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (j): triage asked — 3 issues. Question 1, 1A apply / 1B change rows, recommended 1A: #2399 → 1.9.0 own run (SelfHosting.Test RepositoryRoot) · #2398 → 1.9.0 own run (Tooling.Test deep-nesting helpers) · #2397 → Backlog (architecture test for dead Core members; open points, may remove FluentChain.AttachedParts and touch specs).
 Status 2026-12-21 (i): answered 1A — five Backlog issues moved to 1.9.0.
 Status 2026-12-21 (h): Backlog check done; proposed 5 Backlog runs. Asked: 1 milestone of the five when started — A move to 1.9.0 (recommended) / B stay in Backlog.
 Status 2026-12-21 (g): maintainer has spare capacity, asks what else can run in parallel, possibly from Backlog; planning agent writes inventory/backlog-parallel.md (Backlog issues disjoint from #2382 #2383 #2371 #2389).
@@ -63,4 +64,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (in progress or to start: #2382 #2383 #2389 #2220 #2206 #2203 #2187 #1330). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the triage answer (Status 2026-12-21 j). Then On merges `/coordinator batch` (in progress or to start: #2382 #2383 #2389 #2220 #2206 #2203 #2187 #1330). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
