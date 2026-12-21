@@ -15,6 +15,7 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Lane | Test implementer for a workflow change | Skipped | Tooling lane runs it only when the tool has tests; the diff changes only a workflow and a dotnet-coverage settings file | CI configuration only | – |
+| 3 | Audit | Comment finding #1 of 03-auditor.md in `.github/dotnet-coverage.settings.xml` | Route to a fresh cleaner; the text-only proof does not cover XML, so it runs as repair round 1 (cleaner, spec checker, auditor on the repair, validator) | lead.md section 7 | Comment in a CI settings file | – |
 | 2 | Implementer | Cleaner | Skipped | Diff changes no C# file and no file the build reads (lanes.md) | CI configuration only | – |
 
 ## Follow-up candidates
@@ -23,5 +24,5 @@ None yet.
 
 ## State
 
-- Last step: implementer (01-implementer.md, tests pass; lane check confirmed tooling).
-- Next: spec checker, then auditor, then validator.
+- Last step: auditor pass with one comment finding (03-auditor.md); audited SHA c392dbc, base a3b5b25.
+- Next: repair round 1 — cleaner fixes the comment, then spec checker, auditor on the repair, validator.
