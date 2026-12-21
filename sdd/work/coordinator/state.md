@@ -9,6 +9,8 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-21 · standing rule: every issue from another milestone that is given as a run moves to the active milestone when it is given (no question).
+- 2026-12-21 · 1A #2015 keep today's texts, one owner; 2C #2209 unchanged, spec states quadratic cost; 3A #1460 #1477 #1562 #1819 #1615 #1394 #2015 #2209 → 1.9.0. Comments on #2015 #2209.
 - 2026-12-21 · triage 1A: #2399 #2398 → 1.9.0 own runs; #2397 → Backlog.
 - 2026-12-21 · Backlog runs #2220 #2206 #2203 #2187 #1330 moved to 1.9.0 (1A) and given as start-now runs.
 - 2026-12-21 · triage 1A: #2389 → 1.9.0, own run, no predecessor.
@@ -22,7 +24,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 16 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 23 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
@@ -34,7 +36,7 @@ Start-now set (given 2026-12-21 (l), origin/main 68909056; now in progress as #2
 
 Still in Backlog with a predecessor merged: #2015 (OQ error text; #2187 merged), #2209 (OQ options; #2206 merged).
 
-Further parallel runs proposed 2026-12-21 (n) (inventory/more-parallel.md), no decision needed, mutually disjoint and disjoint from #2383 #2400–#2402: #1460 (1.11.0) · #1477 (1.12.0) · #1562 (1.10.0) · #1819 (1.10.0, maybe close) · #1615 (1.11.0) · #1394 (1.12.0). Later: #1641 after #2383; #2164 after #2398, not beside #2015; #1564 #2130 after R9; #2397 after #2383, not beside #2015/#2209.
+Further parallel runs given 2026-12-21 (n)+(o), moved to 1.9.0 (inventory/more-parallel.md), mutually disjoint and disjoint from #2383 #2400–#2402: #1460 (1.11.0) · #1477 (1.12.0) · #1562 (1.10.0) · #1819 (1.10.0, maybe close) · #1615 (1.11.0) · #1394 (1.12.0). #2209 start now (decided 2C). #2015 after #2401 (#2398) merges, not beside #2164/#2397. Later (move to 1.9.0 when given): #1641 after #2383; #2164 after #2398, not beside #2015; #1564 #2130 after R9; #2397 after #2383, not beside #2015/#2209.
 
 After-merge list:
 - R15 → `#2357 #2358` (RS; `horizontal-spacing.md`; outputs decided in round 3)
@@ -44,6 +46,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (o): answered 1A 2C 3A, applied (2 comments, 8 milestones); standing rule recorded.
 Status 2026-12-21 (n): six more runs proposed. Asked (inventory/more-parallel.md, Task A verbatim): 1 #2015 `--lang-version` message: A keep texts, one owner (recommended) / B capital I everywhere / C lower-case i everywhere; 2 #2209 RH3002 cost: A size bound / B combined Fix All check / C unchanged + spec states quadratic cost (recommended); 3 the six runs and #2015 #2209 move to 1.9.0 when started: A yes (recommended) / B stay in their milestones.
 Status 2026-12-21 (m): maintainer wants more Backlog runs; none startable without a decision or running alone. Planning agent writes inventory/more-parallel.md: questions for #2015 #2209, and decision-free disjoint runs from 1.10.0–1.12.0 and Backlog.
 Status 2026-12-21 (l): batch — 7 merges; start-now R9, #2399, #2398; R15 in progress.
@@ -72,4 +75,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the answer to Status 2026-12-21 (n): decision comments on #2015 #2209; milestones per question 3; #2015 starts after #2401 merges; #2209 right after the answer. Then on merges `/coordinator batch`. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (in progress or to start: #2383 #2400 #2401 #2402, #1460 #1477 #1562 #1819 #1615 #1394 #2209; #2015 after #2401). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
