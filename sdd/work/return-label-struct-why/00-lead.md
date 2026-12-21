@@ -40,4 +40,4 @@ Tests lane: spec author (FMT-STRUCT-003 `Why:` text for #1538; nothing for #1659
 
 ## Next step
 
-Test implementer done (04-test-implementer.md, 168892a). Next: cleaner, then spec checker, validator.
+Cleaner clean (05-cleaner.md, fedbaf4). Next: spec checker, then validator.
