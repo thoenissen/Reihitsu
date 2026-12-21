@@ -388,5 +388,246 @@ public class CodeFixWarningWaveCheckTests
         await VerifyAsync(test);
     }
 
+    /// <summary>
+    /// Verifies that a code-fix test fails when the fix writes CS8848 into a source that does not hold it, also right
+    /// after a verification of another source in the same file that holds CS8848 once and passed: the check compares the
+    /// fixed state with its own source state, never with the source state of an earlier verification
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixThatIntroducesAWarningWaveDiagnosticFailsAfterAPassingVerificationOfAnotherSource()
+    {
+        const string sourceThatHoldsTheDiagnostic = $$"""
+                                                      using System;
+
+                                                      {{QueryableException}}
+
+                                                      internal class Test
+                                                      {
+                                                          private readonly QueryableException _exception = new QueryableException();
+
+                                                          public int Y => {|RH3002:(1)|};
+
+                                                          public int X => throw from exception in _exception select exception;
+                                                      }
+                                                      """;
+        const string fixedSourceThatHoldsTheDiagnostic = $$"""
+                                                           using System;
+
+                                                           {{QueryableException}}
+
+                                                           internal class Test
+                                                           {
+                                                               private readonly QueryableException _exception = new QueryableException();
+
+                                                               public int Y => 1;
+
+                                                               public int X => throw from exception in _exception select exception;
+                                                           }
+                                                           """;
+        const string sourceWithoutTheDiagnostic = $$"""
+                                                    using System;
+
+                                                    {{QueryableException}}
+
+                                                    internal class Test
+                                                    {
+                                                        private readonly QueryableException _exception = new QueryableException();
+
+                                                        public int X => throw {|RH3002:(from exception in _exception select exception)|};
+                                                    }
+                                                    """;
+        const string fixedSourceWithTheDiagnostic = $$"""
+                                                      using System;
+
+                                                      {{QueryableException}}
+
+                                                      internal class Test
+                                                      {
+                                                          private readonly QueryableException _exception = new QueryableException();
+
+                                                          public int X => throw from exception in _exception select exception;
+                                                      }
+                                                      """;
+
+        await VerifyAsync(CreateTest(sourceThatHoldsTheDiagnostic, fixedSourceThatHoldsTheDiagnostic));
+
+        var exception = await Assert.ThrowsAsync<Exception>(() => VerifyAsync(CreateTest(sourceWithoutTheDiagnostic, fixedSourceWithTheDiagnostic)));
+
+        Assert.Contains("CS8848", exception.Message);
+    }
+
+    /// <summary>
+    /// Verifies that a code-fix test fails when only its Fix All fixed state writes CS8848, also right after a
+    /// verification of the same source that checked only the one-step fixed state and passed: a passing verification of a
+    /// source does not let a later verification of that source skip the check of its own fixed states
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixAllThatIntroducesAWarningWaveDiagnosticFailsAfterAPassingOneStepVerificationOfTheSameSource()
+    {
+        const string source = $$"""
+                                using System;
+
+                                {{QueryableException}}
+
+                                internal class Test
+                                {
+                                    private readonly QueryableException _exception = new QueryableException();
+
+                                    public int Y => {|RH3002:(1)|};
+
+                                    public int X => throw {|RH3002:(from exception in _exception select exception)|};
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     using System;
+
+                                     {{QueryableException}}
+
+                                     internal class Test
+                                     {
+                                         private readonly QueryableException _exception = new QueryableException();
+
+                                         public int Y => 1;
+
+                                         public int X => throw {|RH3002:(from exception in _exception select exception)|};
+                                     }
+                                     """;
+        const string batchFixedSource = $$"""
+                                          using System;
+
+                                          {{QueryableException}}
+
+                                          internal class Test
+                                          {
+                                              private readonly QueryableException _exception = new QueryableException();
+
+                                              public int Y => 1;
+
+                                              public int X => throw from exception in _exception select exception;
+                                          }
+                                          """;
+
+        var oneStepTest = CreateTest(source, fixedSource);
+
+        oneStepTest.CodeFixTestBehaviors = CodeFixTestBehaviors.FixOne | CodeFixTestBehaviors.SkipFixAllCheck;
+        oneStepTest.FixedState.MarkupHandling = MarkupMode.Allow;
+
+        await VerifyAsync(oneStepTest);
+
+        var fixAllTest = CreateTest(source, fixedSource);
+
+        fixAllTest.BatchFixedCode = batchFixedSource;
+        fixAllTest.CodeFixTestBehaviors = CodeFixTestBehaviors.FixOne;
+        fixAllTest.FixedState.MarkupHandling = MarkupMode.Allow;
+
+        var exception = await Assert.ThrowsAsync<Exception>(() => VerifyAsync(fixAllTest));
+
+        Assert.Contains("CS8848", exception.Message);
+        Assert.Contains("Fix All", exception.Message);
+    }
+
+    /// <summary>
+    /// Verifies that a code-fix test fails when the fix writes CS8848 into a source that does not hold it, also right
+    /// after a verification of the same source text that passed under another preprocessor symbol, where the source
+    /// state held CS8848 once: the check compares the fixed state with the source state compiled as the test configures
+    /// it, not with an earlier source state of the same text
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task FixThatIntroducesAWarningWaveDiagnosticFailsAfterAPassingVerificationOfTheSameTextUnderAnotherPreprocessorSymbol()
+    {
+        const string sourceWithSymbol = $$"""
+                                          using System;
+
+                                          {{QueryableException}}
+
+                                          internal class Test
+                                          {
+                                              private readonly QueryableException _exception = new QueryableException();
+
+                                              public int Y => {|RH3002:(1)|};
+
+                                          #if PROBE
+                                              public int X => throw from exception in _exception select exception;
+                                          #else
+                                              public int X => throw (from exception in _exception select exception);
+                                          #endif
+                                          }
+                                          """;
+        const string fixedSourceWithSymbol = $$"""
+                                               using System;
+
+                                               {{QueryableException}}
+
+                                               internal class Test
+                                               {
+                                                   private readonly QueryableException _exception = new QueryableException();
+
+                                                   public int Y => 1;
+
+                                               #if PROBE
+                                                   public int X => throw from exception in _exception select exception;
+                                               #else
+                                                   public int X => throw (from exception in _exception select exception);
+                                               #endif
+                                               }
+                                               """;
+        const string sourceWithoutSymbol = $$"""
+                                             using System;
+
+                                             {{QueryableException}}
+
+                                             internal class Test
+                                             {
+                                                 private readonly QueryableException _exception = new QueryableException();
+
+                                                 public int Y => {|RH3002:(1)|};
+
+                                             #if PROBE
+                                                 public int X => throw from exception in _exception select exception;
+                                             #else
+                                                 public int X => throw {|RH3002:(from exception in _exception select exception)|};
+                                             #endif
+                                             }
+                                             """;
+        const string fixedSourceWithoutSymbol = $$"""
+                                                  using System;
+
+                                                  {{QueryableException}}
+
+                                                  internal class Test
+                                                  {
+                                                      private readonly QueryableException _exception = new QueryableException();
+
+                                                      public int Y => 1;
+
+                                                  #if PROBE
+                                                      public int X => throw from exception in _exception select exception;
+                                                  #else
+                                                      public int X => throw from exception in _exception select exception;
+                                                  #endif
+                                                  }
+                                                  """;
+
+        var testWithSymbol = CreateTest(sourceWithSymbol, fixedSourceWithSymbol);
+
+        testWithSymbol.SolutionTransforms.Add((solution, projectId) =>
+                                              {
+                                                  var parseOptions = (CSharpParseOptions)solution.GetProject(projectId)?.ParseOptions;
+
+                                                  return parseOptions == null
+                                                             ? solution
+                                                             : solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols("PROBE"));
+                                              });
+
+        await VerifyAsync(testWithSymbol);
+
+        var exception = await Assert.ThrowsAsync<Exception>(() => VerifyAsync(CreateTest(sourceWithoutSymbol, fixedSourceWithoutSymbol)));
+
+        Assert.Contains("CS8848", exception.Message);
+    }
+
     #endregion // Tests
 }
