@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-009, FMT-BREAK-015, FMT-BREAK-022, FMT-BREAK-024, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-DOC-003, FMT-SPACE-001, FMT-INDENT-034, RH5110-003, RH5401-003, RH5401-004, RH5419-003, RH5419-004, RH5113-001, SHARED-GETONLY-003 |
+| Affected requirements | FMT-BREAK-009, FMT-BREAK-015, FMT-BREAK-022, FMT-BREAK-024, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-DOC-003, FMT-SPACE-001, FMT-SPACE-014, FMT-STRUCT-015, FMT-INDENT-034, RH5110-003, RH5401-003, RH5401-004, RH5419-003, RH5419-004, RH5113-001, RH5408-005, SHARED-GETONLY-003 |
 
 ## What
 
@@ -614,7 +614,24 @@ After: the input unchanged, and the file is refused:
 error: <path>(3,17): unsupported syntax: a comment in front of the ; of a declaration or a directive. The file was left unchanged.
 ```
 
-Every code fix that formats the property holding the comment is no longer offered on that code (SHARED-FIX-010).
+Every code fix that formats the property holding the comment is no longer offered on that code (SHARED-FIX-010). Among them is RH5408, on a simple auto-property spread over lines whose initializer ends in a comment in front of its `;`:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    public Dictionary<int, string> Value
+    {
+        get;
+        set;
+    } = new Dictionary<int, string>() /* note */;
+}
+```
+
+Before: RH5408 is reported, and its fix gave `public Dictionary<int, string> Value { get; set; } = new Dictionary<int, string>() /* note */;`.
+
+After: RH5408 is reported, and no code fix is offered (RH5408-005); the formatter refuses the file with the reason above.
 
 ### A slice's wrapped property or parenthesized pattern joins the `..` (question 12)
 
@@ -784,7 +801,7 @@ The maintainer answered question 7 with A, every row: using directives, extern a
 
 ### A comment in front of such a `;` is declared unsupported; a directive is not
 
-The maintainer answered question 8 with A: a comment in front of the `;` of a declaration or a directive is refused, on any line, also for a delegate; a directive or a conditional group there stays supported, the join stops at it, and the `;` keeps its line below it — the rule the maintainer chose for a statement's `;`. The maintainer answered question 11 with A: a comment in front of a property initializer's `;` or a bodyless accessor's `;` is refused with the same reason. The maintainer answered question 15 with A: a comment in front of the `;` of a property's, an indexer's, or an accessor's kept expression body is refused, and RH3209, RH3210, and RH5401 no longer offer their fix on such code.
+The maintainer answered question 8 with A: a comment in front of the `;` of a declaration or a directive is refused, on any line, also for a delegate; a directive or a conditional group there stays supported, the join stops at it, and the `;` keeps its line below it — the rule the maintainer chose for a statement's `;`. The maintainer answered question 11 with A: a comment in front of a property initializer's `;` or a bodyless accessor's `;` is refused with the same reason. Every code fix that formats such a property is then no longer offered on it, as the question showed, RH5408's on a property whose initializer ends in such a comment included; the fix already asks the formatter before it is offered (SHARED-FIX-010), so RH5408-005 only states it. The maintainer answered question 15 with A: a comment in front of the `;` of a property's, an indexer's, or an accessor's kept expression body is refused, and RH3209, RH3210, and RH5401 no longer offer their fix on such code.
 
 ### RH5113's rule page
 

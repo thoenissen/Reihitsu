@@ -736,7 +736,7 @@ class C
 
 When the right token carries a comment in its own leading trivia on the same line (a delimited documentation comment `/** */` written between two tokens), the formatter MUST NOT change the whitespace in front of that comment, also when the left token carries a comment of its own in the gap (FMT-SPACE-013); the gap behind a label's colon is the exception, where FMT-SPACE-042 makes it one space. When a spacing rule decides the token pair, the formatter MUST apply that decision to the whitespace between the comment and the right token: it MUST remove that whitespace when the rule allows no space, and it MUST make it exactly the number of spaces the rule demands otherwise, inserting the space where the author wrote none.
 
-Why: The rules see only the token pair, not the comment. Applying a "no space before `;`" decision to the whitespace in front of the comment would glue the comment to the left token (`1/** x */;`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep one the analyzer rules for semicolons, commas, and attribute brackets report, and leaving it out would keep the pair tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
+Why: The rules see only the token pair, not the comment. Applying a "no space before `,`" decision to the whitespace in front of the comment would glue the comment to the left token (`b/** x */,`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep one the analyzer rules for semicolons, commas, and attribute brackets report, and leaving it out would keep the pair tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
 
 Example:
 
@@ -745,12 +745,11 @@ using System;
 
 class C
 {
-    int P => 1 /** x */;
-    int Q => 1 /** y */ ;
-
     [Obsolete /** why */ ]
     int M(bool c, int b)
     {
+        var g = Math.Max(b /** x */, b);
+        var h = Math.Max(b /** y */ , b);
         var d = b /** sum */+b;
         var e = b /** sum */   + b;
         var f = b  /** sum */+ b;
@@ -765,13 +764,11 @@ using System;
 
 class C
 {
-    int P => 1 /** x */;
-
-    int Q => 1 /** y */;
-
     [Obsolete /** why */]
     int M(bool c, int b)
     {
+        var g = Math.Max(b /** x */, b);
+        var h = Math.Max(b /** y */, b);
         var d = b /** sum */ + b;
         var e = b /** sum */ + b;
         var f = b  /** sum */ + b;
@@ -781,7 +778,7 @@ class C
 }
 ```
 
-The two spaces in front of the comment in `f` stay; the operator rule (FMT-SPACE-010) and the conditional-operator rule (FMT-SPACE-018) decide the gap behind each comment.
+The two spaces in front of the comment in `f` stay; the rule for commas and brackets (FMT-SPACE-004), the operator rule (FMT-SPACE-010), and the conditional-operator rule (FMT-SPACE-018) decide the gap behind each comment. The comment in front of each comma stands on the argument's line, which FMT-UNSUP-009 does not refuse.
 
 ### FMT-SPACE-015 — Indentation after a single-line documentation comment is kept
 
