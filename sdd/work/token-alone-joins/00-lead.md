@@ -63,6 +63,9 @@ Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
 | 7 | skeptic | A comment next to a range's `..` inside an element access (`xs[1 /* c */ ..2]`) | Refused, following answer 6A's pattern | 6A refuses a comment or directive next to a range's `..` on any line; an element access holds a range like any other place | Answered pattern (listed in the PR) | — |
 | 8 | skeptic | Issue "Done when" names `line-breaks.md`; the requirements live in `line-breaks-joins.md` | Adjusted: the requirements go where the spec keeps the joins | Stale path in an `agent-filed` goal | File placement of a requirement is internal | — |
 | 9 | skeptic | Question 5's *Why* claimed tight `..xs` is today's output also for input with a space | No new question: a join writes the minimal separator and FMT-SPACE-002 keeps an existing space; `..xs` for tight input is unchanged behavior. Name thoenissen/Reihitsu#2358 (open, proposes `.. xs`) in the PR | Spacing is decided by an unchanged requirement | An unchanged requirement decides it | — |
+| 10 | test implementer | RH5408's fix is withheld on a property whose initializer `;` has a comment in front (`= new Dictionary<int, string>() /* note */;`); the change doc does not list it | Covered by answer 11A (code fixes that format the property holding such a comment are no longer offered); the spec author adds it to the change doc and RH5408-005 | 11A's statement names exactly this outcome | Answered pattern of 11A | — |
+| 11 | test implementer | Spec findings: FMT-SPACE-014's example is a now-refused shape; FMT-STRUCT-015 keeps a dead clause for a comment before the getter's `;`; RH5408 missing from the change doc | Routed to a spec author (07) in parallel with the implementer (08); after 07, the test implementer updates `HorizontalSpacingRequirementTests.CommentOfTheRightTokenKeepsItsPlace` to the new example | Spec gaps belong to the spec author; they change no output the answers decided | The example's new input is a supported shape whose output an unchanged requirement decides | — |
+| 12 | test implementer | `union` declared with `;` left out of the test matrix (needs C# 15 parse options the shared wrappers do not set) | Accepted | The join is decided by the declaration's `;` alike for every type kind; the other type kinds cover the class | Coverage choice is internal | — |
 
 ## Follow-up candidates
 
@@ -82,5 +85,7 @@ Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
 - Second batch answered (all as recommended).
 - Spec author 04 (commit ea8e9a6): amendment written, change doc `Status: Accepted` (the lead accepts it). Lane check confirmed.
 - Third batch asked in chat: 16 (reason texts of the gaps 9A declared, 04-spec-author.md) and 17 (12B showed `.. (` for a slice's wrapped parenthesized pattern; the spec's real output is `..(`, tight by FMT-SPACE-002 — the shown answer differs, so asked).
-- Third batch answered (16A, 17A). Next: test implementer (05), and in parallel a spec author follow-up (06) recording 16A/17A in the change doc's Decisions.
+- Spec author 06 recorded 16A/17A (334c041). Test implementer 05 (81703b0): tests written, failing as expected; lane check confirmed.
+- Next: implementer (08) and spec author (07, decision 11) in parallel; then the test implementer for the FMT-SPACE-014 test; then cleaner.
+- Was: test implementer (05), and in parallel a spec author follow-up (06) recording 16A/17A in the change doc's Decisions.
 - Was: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
