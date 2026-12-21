@@ -39,6 +39,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (g): maintainer has spare capacity, asks what else can run in parallel, possibly from Backlog; planning agent writes inventory/backlog-parallel.md (Backlog issues disjoint from #2382 #2383 #2371 #2389).
 Status 2026-12-21 (f): batch — 5 merges, R8/R15 in progress; start-now #2371 #2389; #2370 now also after R8.
 Status 2026-12-21 (e): triage answered 1A, applied.
 Status 2026-12-21 (d): triage asked — 1 issue. Question 1: #2389 → 1.9.0 own run, no predecessor (scripts/trace/, scripts/README.md); 1A apply / 1B change, recommended 1A.
