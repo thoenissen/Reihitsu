@@ -1,8 +1,8 @@
 <Project>
    <!--
-      Gives every thread the runtime starts a fixed stack of 64 MB, for the file-based script apps under scripts/ that
-      parse, format, fix, or compile a caller's C# file: apply-fix, compile-fixture, and trace. Each imports this file
-      from its own Directory.Build.props.
+      Gives every thread the runtime starts a fixed stack of 64 MB. The file-based script apps apply-fix,
+      compile-fixture, and trace under scripts/ import this file from their own Directory.Build.props; trivia-free,
+      which also parses and formats C# files, does not.
 
       Without it a thread pool thread gets the process's stack limit (ulimit -s), so a deeply nested file that one
       environment handled overflowed the stack in another, which ends the process without a report, or ran short of

@@ -41,3 +41,7 @@ _None._
 
 ## Follow-up candidates
 _None._
+
+## Repair round 1
+
+Finding 1 of `04-spec-checker.md` (comment on `scripts/ThreadStack.props`): the header's first sentence no longer claims that the importers are all the apps that parse or format C#. It now lists apply-fix, compile-fixture, and trace as the importers and names trivia-free as an app that parses and formats C# without importing the file. This changes a comment only, so no test was run. Whether trivia-free should import the file is still the open question the issue left unchecked, and it is the lead's to decide.
