@@ -2225,11 +2225,11 @@ class C
 
 ### SHARED-FIX-008 — A fix keeps the document's line ending
 
-A code fix MUST write the line ending FMT-PIPE-007 detects for the document: every line break the fix creates or keeps in the code it changes MUST be that line ending. The code it changes is the span the fix replaces, rewrites, or moves, its trailing trivia included; a line break the fix keeps in that span, such as one inside code it moves (SHARED-FIX-007), keeps its position and gets that line ending. A line break outside that span, such as the one that ends the line of a change that ends within the line, is not in the scope of the fix and is not covered by this requirement. In a document whose line breaks are CRLF, as in one whose line breaks are LF, the detected line ending is the one the document already uses. A lone `\r` counts as `\n` in that detection, so in a document whose line breaks are all a lone `\r`, every line break the fix creates or keeps in the code it changes MUST be `\n`. A line break inside a literal or inside the text of a comment other than a documentation comment is content under SHARED-FIX-003; it stays as it is and does not count when deciding which line ending the document uses, as FMT-PIPE-007 does not count it.
+A code fix MUST write the line ending FMT-PIPE-007 detects for the document: every line break the fix creates or keeps in the code it changes MUST be that line ending. The code it changes is the span the fix replaces, rewrites, or moves, its trailing trivia included; a line break the fix keeps in that span, such as one inside code it moves (SHARED-FIX-007), keeps its position and gets that line ending. A line break outside that span, such as the one that ends the line of a change that ends within the line, is not in the scope of the fix and is not covered by this requirement. In a document whose line breaks are CRLF, as in one whose line breaks are LF, the detected line ending is the one the document already uses. A lone `\r` counts as `\n` in that detection, so in a document whose line breaks are all a lone `\r`, every line break the fix creates or keeps in the code it changes MUST be `\n`. A line break inside a literal, inside the text of a comment other than a documentation comment, or inside disabled text — the code that an `#if`, `#elif`, or `#else` branch excludes — is content under SHARED-FIX-003; it stays as it is, also in the code the fix changes, and does not count when deciding which line ending the document uses, as FMT-PIPE-007 does not count it. The line break that ends a line of disabled text is inside it, that of its last line included. The line break that ends a directive's line is not, also between two pieces of disabled text: it is a line break of the code, so it counts and gets the detected line ending like any other.
 
-A fix that moves code as SHARED-FIX-007 (*Moved code*) states without laying it out through the formatter — a member or an accessor move of the ordering rules (SHARED-ORDER-009), the RH7004 fix, the block-body path of the RH3004 fix, the brace fixes of SHARED-BRACE-002, and the RH7309 fix, which moves region blocks (RH7309-007) — MUST write every line break it creates, such as the line breaks around the braces of a new block, as the detected line ending, never as the line break of a nearby line. It MUST NOT be offered when the code it moves or rewrites holds any line break other than the detected line ending, also one inside a literal or inside the text of a comment. The diagnostic is still reported. In a document whose line breaks are all a lone `\r`, the detected line ending is `\n`, so such a fix is withheld wherever the code it moves or rewrites holds a line break; a swap of accessors within one line (SHARED-ORDER-009) moves no line break and is still offered. A document whose line breaks are all LF, or all CRLF, keeps these fixes.
+A fix that moves code as SHARED-FIX-007 (*Moved code*) states without laying it out through the formatter — a member or an accessor move of the ordering rules (SHARED-ORDER-009), the RH7004 fix, the block-body path of the RH3004 fix, the brace fixes of SHARED-BRACE-002, and the RH7309 fix, which moves region blocks (RH7309-007) — MUST write every line break it creates, such as the line breaks around the braces of a new block, as the detected line ending, never as the line break of a nearby line. It MUST NOT be offered when the code it moves or rewrites holds any line break other than the detected line ending, also one inside a literal, inside the text of a comment, or inside disabled text. The diagnostic is still reported. In a document whose line breaks are all a lone `\r`, the detected line ending is `\n`, so such a fix is withheld wherever the code it moves or rewrites holds a line break; a swap of accessors within one line (SHARED-ORDER-009) moves no line break and is still offered. A document whose line breaks are all LF, or all CRLF, keeps these fixes.
 
-Why: A fix that introduces the other line ending leaves the file with mixed line endings, which the formatter then rewrites. Detecting the line ending as the formatter does makes a fix and the formatter write the same line ending into the same document, `\n` in a document whose line breaks are all a lone `\r`. A line break the fix keeps in the code it changes is part of the lines it rewrites, so it gets the same line ending as the ones it creates; one rule for both leaves no line of the changed code with a line ending the fix would not write. A fix that moves lines without the formatter keeps them as written, so rewriting a foreign line break inside them would be the one change of layout such a move makes; a document with mixed line endings, or with lone `\r` line breaks, is rare, and the formatter normalizes it (FMT-PIPE-007), so such a move is withheld for it with a cheap check of the line breaks in the span it moves or rewrites, its trailing trivia included. The check counts every line break of the span, also one inside a literal or a comment: telling those apart from the line breaks of the code would need more than a cheap check of the span's text, and such a line break in a mixed document is rarer still.
+Why: A fix that introduces the other line ending leaves the file with mixed line endings, which the formatter then rewrites. Detecting the line ending as the formatter does makes a fix and the formatter write the same line ending into the same document, `\n` in a document whose line breaks are all a lone `\r`. A line break the fix keeps in the code it changes is part of the lines it rewrites, so it gets the same line ending as the ones it creates; one rule for both leaves no line of the changed code with a line ending the fix would not write. A fix that moves lines without the formatter keeps them as written, so rewriting a foreign line break inside them would be the one change of layout such a move makes; a document with mixed line endings, or with lone `\r` line breaks, is rare, and the formatter normalizes it (FMT-PIPE-007), so such a move is withheld for it with a cheap check of the line breaks in the span it moves or rewrites, its trailing trivia included. Disabled text is code of another build that the fix does not read: a line break in it can lie inside a string literal there, so rewriting it could change what that build does, and the formatter leaves it alone as well (FMT-PIPE-007). The check counts every line break of the span, also one inside a literal, a comment, or disabled text: telling those apart from the line breaks of the code would need more than a cheap check of the span's text, and such a line break in a mixed document is rarer still.
 
 Example — the RH5405 fix in a document whose line breaks are all CRLF:
 
@@ -2257,6 +2257,85 @@ class C
 ```
 
 Every line break of the result is CRLF, including the three the fix creates. In a document whose line breaks are all LF, the same fix creates LF line breaks. In a document whose line breaks are all a lone `\r`, the fix is not offered, because the code it moves holds the lone `\r` behind the body (SHARED-BRACE-003).
+
+Example — disabled text inside the code the fix changes, for RH5403, in a build that does not define `NEVER` (`␍` marks a `\r`: every line without it ends in LF). The document's line breaks are CRLF, except those behind `M(a, a);`, `M(b, b);`, `#endif`, and `M(a, b);`:
+
+```csharp
+class C␍
+{␍
+    void M(bool a, bool b)␍
+    {␍
+        if (a) {|RH5403:{|} M(b, a); }␍
+        else␍
+        {␍
+#if NEVER␍
+            M(a, a);
+            M(b, b);
+#endif
+            M(a, b);
+        }␍
+    }␍
+}␍
+```
+
+```csharp
+class C␍
+{␍
+    void M(bool a, bool b)␍
+    {␍
+        if (a)␍
+        {␍
+            M(b, a);␍
+        }␍
+        else␍
+        {␍
+#if NEVER␍
+            M(a, a);
+            M(b, b);
+#endif␍
+            M(a, b);␍
+        }␍
+    }␍
+}␍
+```
+
+The fix changes the whole `if` statement. The two line breaks inside the disabled text stay LF; the one behind `#endif` and the one behind `M(a, b);` are line breaks of the code and become CRLF. The same holds with the two line endings exchanged. The RH4106 fix leaves an LF line break behind `return 0;` in the `#if NEVER` example of SHARED-FIX-003 as it is too, in a document whose other line breaks are CRLF.
+
+Example — disabled text inside code a fix moves without laying it out, for RH5406, in a build that does not define `NEVER`. In a document whose line breaks are CRLF, except the one behind `a &&`, which is LF,
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+            {|RH5406:M(a,
+#if NEVER
+              a &&
+#endif
+              b);|}
+    }
+}
+```
+
+is reported, and no code fix is offered. With every line break CRLF, the fix is offered:
+
+```csharp
+class C
+{
+    void M(bool a, bool b)
+    {
+        if (a)
+        {
+            M(a,
+#if NEVER
+              a &&
+#endif
+              b);
+        }
+    }
+}
+```
 
 Example — a moved field holds a line break other than the detected one, for RH7109. In a document whose line breaks are CRLF, except the line break behind `=`, which is LF,
 
