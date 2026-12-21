@@ -36,6 +36,10 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | `orderby y⏎, /* c */ -y` | Joined, `orderby y, /* c */ -y` | Answers 4 and 6 | answered pattern; list under the PR's Review notes | 4b6f0ca |
+| 2 | Spec author | An ordering with a multi-line literal, a multi-line comment, or a nested conditional | One ordering per line | Answer 5: the ordering spans several lines | answered pattern; list in the PR | 4b6f0ca |
+| 3 | Spec author | `y, /* d */ z` in a clause wrapped for another reason | Break behind the comment, `y, /* d */⏎z` | Answers 5 and 6, "as an argument list" | answered pattern; list in the PR | 4b6f0ca |
+| 4 | Spec author | Internal choices of `01` and `02` (one change doc, two join requirements, own column requirement, FMT-UNSUP-024 keeps its reason) | Accepted as recommended | Each has its own reason and boundary; question 6 showed the present reasons as kept | spec ownership only | 4b6f0ca |
 
 ## Follow-up candidates
 
@@ -44,4 +48,4 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 
 ## State
 
-Last step: second batch answered. Next: spec author, full draft (`02-spec-author.md`), then skeptic.
+Last step: change doc and spec diff written (`02-spec-author.md`), status Draft. Next: skeptic (`03-skeptic.md`), then accept the change doc.
