@@ -32,7 +32,7 @@ Tests lane: spec author (FMT-STRUCT-003 `Why:` text for #1538; nothing for #1659
 | 3 | Spec author | FMT-SWITCH-010 `Why:` repeats the stale 'rebuilds trivia from its comments only' sentence (same `BlockWrapTriviaUtilities` carry) | Adjacent fix in this run, by the spec author | Same stale statement as #1538, text only, a few lines, cheaper here than as its own run | Spec text only; no output changes | d2b7c77 |
 | 4 | Skeptic | #1659: three existing tests already pin a `return`-only section under a multi-line label | Narrow #1659's tests to the unpinned `throw`-only section: one test on the issue's shape (spec author's fixture, `return` and `throw` sections) | coverage-first; the `throw` case is unpinned | Pins main's output, changes none | — |
 | 5 | Skeptic | #1659 goals: the A/B question and the issue's stale 'today' output | Dropped; the PR states the issue's example was not today's output | Unchanged FMT-SWITCH-004/006 decide the output | No output changes | — |
-| 6 | Skeptic | FMT-SWITCH-010 `Why:` (d2b7c77) misstates the switch carry (`keepBlankLinesAboveFirstComment: true`); FMT-STRUCT-003 `Why:` should say only leading trivia is dropped | Route both corrections, and the optional wholly-inside-group sentence, to a fresh spec author | Spec text must match the code; the spec author is editing that clause anyway | Spec text only | pending |
+| 6 | Skeptic | FMT-SWITCH-010 `Why:` (d2b7c77) misstates the switch carry (`keepBlankLinesAboveFirstComment: true`); FMT-STRUCT-003 `Why:` should say only leading trivia is dropped | Route both corrections, and the optional wholly-inside-group sentence, to a fresh spec author | Spec text must match the code; the spec author is editing that clause anyway | Spec text only | 73ea67d |
 
 ## Follow-up candidates
 
@@ -40,4 +40,4 @@ Tests lane: spec author (FMT-STRUCT-003 `Why:` text for #1538; nothing for #1659
 
 ## Next step
 
-Fresh spec author for decision 6, then test implementer (#1659 throw-only test).
+Spec author amendment done (03-spec-author.md, 73ea67d). Next: test implementer (#1659 throw-only test, decision 4).
