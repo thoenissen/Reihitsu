@@ -35,4 +35,4 @@ None.
 
 ## State
 
-- Spec author done (3914b6f, no open questions). Skeptic done (b836c27, proceed). Spec amended (82683a1). Tests written (07b5efd). Cleaner done (43c52e7, clean). Next step: spec checker, then validator, then publish.
+- Spec author done (3914b6f, no open questions). Skeptic done (b836c27, proceed). Spec amended (82683a1). Tests written (07b5efd). Cleaner done (43c52e7, clean). Spec checker done (2c6e2f1, consistent). Next step: validator, then publish.
