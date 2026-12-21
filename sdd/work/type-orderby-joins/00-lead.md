@@ -53,4 +53,4 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 
 ## State
 
-Last step: amendment written, change doc accepted (`04-spec-author.md`, 26783c3). Next: test implementer (`05-test-implementer.md`), then implementer (`06`).
+Last step: tests written (`05-test-implementer.md`, 545a4ef; 257 rows fail as intended). Next: implementer (`06-implementer.md`), then cleaner (`07`), spec checker, auditor, validator.
