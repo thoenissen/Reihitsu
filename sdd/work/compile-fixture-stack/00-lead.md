@@ -18,7 +18,8 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Claim | Who writes the `scripts/README.md` sentence in a lane without a spec author | The implementer, with the tooling change | The tooling lane runs no spec author; the sentence documents the tool the implementer changes | `scripts/README.md` is repository tooling documentation, not a visible surface | — |
+| 1 | Claim | Who writes the `scripts/README.md` sentence in a lane without a spec author | The implementer, with the tooling change | The tooling lane runs no spec author; the sentence documents the tool the implementer changes | `scripts/README.md` is repository tooling documentation, not a visible surface | 4ed4729 |
+| 2 | Implementer | The 64 MB stack setting now stands in both shims' `Directory.Build.props` | Keep one setting per shim; no architecture finding, no follow-up | Each shim is a standalone file-based app whose runtime config is its own; a shared props would couple their builds for one line | Tooling only | 4ed4729 |
 
 ## Follow-up candidates
 
@@ -27,4 +28,5 @@ None yet.
 ## Worklist
 
 - Test implementer (01): reproduced at 91cc759 — `Stack overflow.` under `ulimit -s 1024` (and at 8 MB for 6400 levels). Lane check: confirmed.
-- Next: implementer.
+- Implementer (02): tests pass at 4ed4729. Note: it used `git stash` in the shared tree to see the tests fail; no other role was running, nothing was lost. Lane check: confirmed.
+- Next: cleaner.
