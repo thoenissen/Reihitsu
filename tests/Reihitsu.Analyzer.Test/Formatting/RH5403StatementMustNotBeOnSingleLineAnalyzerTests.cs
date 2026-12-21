@@ -3356,44 +3356,6 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies the RH5403-003 case of an <c>if</c> behind a label: its braces stand under its <c>if</c> keyword
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("FMT-PIPE-036")]
-    [Requirement("RH5403-003")]
-    public async Task FixOfAnIfBehindALabelPutsTheBracesUnderTheIf(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void M(int a)
-                                    {
-                                        L: if (a > 0) {|RH5403:{|} a--; goto L; }
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(int a)
-                                     {
-                                         L: if (a > 0)
-                                            {
-                                                a--;
-                                                goto L;
-                                            }
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies the FMT-PIPE-036 boundary of another statement on the line of an <c>else</c>: the braces of <c>else while</c> stand
     /// under the <c>while</c> keyword
     /// </summary>

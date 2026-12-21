@@ -273,7 +273,8 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         D: 1.ToString();
                                         E: "a".ToString();
                                         F: $"{x}".ToString();
-                                        G: lock (o) M(x, o, y);
+                                        G: lock (o)
+                                            M(x, o, y);
                                         H: M(x, o, y);
                                         I: M(x, o, y);
                                         J: M(x, o, y);

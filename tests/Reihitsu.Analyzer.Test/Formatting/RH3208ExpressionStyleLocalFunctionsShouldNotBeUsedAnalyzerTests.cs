@@ -1485,6 +1485,64 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the RH3208-003 case of a local function behind a label that does not start its line: behind a <c>case</c> label
+    /// and behind another statement, the block is laid out from the first label on the line, in columns 20 and 13, not from the
+    /// start of the line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    [Requirement("FMT-PIPE-041")]
+    public async Task FixLaysOutTheBlockFromTheFirstLabelBehindACaseLabelOrAnotherStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int c)
+                                    {
+                                        switch (c)
+                                        {
+                                            case 1: L: int F() {|RH3208:=> 1|};
+                                                return F();
+                                        }
+
+                                        c++; K: int G() {|RH3208:=> 1|};
+                                        return G();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int c)
+                                     {
+                                         switch (c)
+                                         {
+                                             case 1: L: int F()
+                                                     {
+                                                         return 1;
+                                                     }
+
+                                                 return F();
+                                         }
+
+                                         c++; K: int G()
+                                              {
+                                                  return 1;
+                                              }
+
+                                         return G();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the blank line after the new block goes above a comment and behind a directive that lead the next
     /// statement
     /// </summary>
