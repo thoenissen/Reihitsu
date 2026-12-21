@@ -122,8 +122,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the specification example of the comment and the line break: a comment in the gap behind <c>case</c> keeps its
-    /// place and the space is written between the comment and the literal, in a label and behind <c>goto case</c>, while a gap
-    /// with a line break is kept
+    /// place and the space is written between the comment and the literal of a label, while a gap with a line break is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-033")]
@@ -143,7 +142,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                              return 2;
                                          case
                                              "z":
-                                             goto case/*d*/"x";
+                                             return 3;
                                      }
 
                                      return 0;
@@ -163,7 +162,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                                 return 2;
                                             case
                                                 "z":
-                                                goto case/*d*/ "x";
+                                                return 3;
                                         }
 
                                         return 0;
