@@ -32,6 +32,8 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 8. Question 5, A: the type arguments of a generic method call are joined too.
 9. Question 6, A (escalation 10): a comment or directive in front of a nullable type's `?`, a pointer type's `*`, or a type argument list's `<` is declared unsupported, in this run, with the three reason texts of the question, complete.
 
+Open, third batch: question 7, finding 1 of `13-auditor.md` (RH5403/RH5102 fix on a wrapped `orderby` whose one-line lambda only the formatter would split). A: joined, recommended. B: the break stays.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -57,6 +59,11 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 - Line break in front of a type parameter list on types and delegates (`01-spec-author.md`): `register`, a sighting in `line-break-before-type-parameter-list.md`.
 - RH3103's fix writes `typeof(int /* b */?)`, which the formatter refuses after this change (`03-skeptic.md`): `register`. No damage; no hit in `src/`, `thoenissen/Scruffy` not searched.
 
+- Formatting nested assignments in arguments, `F(a =⏎F(a =⏎…))`, takes about twice as long per level, on `main` too (`13-auditor.md`): `register`. No damage, no corpus file named.
+- Correct the *Component* row of `squad/deferred/line-break-phase-batch-replacetokens-cost.md`: `JoinGaps` is fixed by this run (lead, with the note).
+
 ## State
 
-Last step: repair round 1 written (`11`, 8b7ad3b). Running: spec checker on the repair (`12`), full audit (`13`). Next: validator (`14`), publish.
+Audited: b868647, findings (1 medium, 2 low). Open worklist, repair round 2: finding 1 (after the answer), finding 2 (remarks of `VisitOrderByClause`, implementer), finding 3 (backticks in `sdd/formatter-architecture.md`, spec author).
+
+Last step: third batch asked, question 7. Next: record the answer, repair round 2, cleaner, spec checker, audit of the repair, validator.
