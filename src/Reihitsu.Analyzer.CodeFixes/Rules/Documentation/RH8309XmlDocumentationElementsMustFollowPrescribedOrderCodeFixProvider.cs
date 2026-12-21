@@ -108,9 +108,9 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     /// <returns>The text changes</returns>
     private static List<TextChange> CreateReorderChanges(DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText)
     {
-        // Only canonical elements participate in the reordering. Unknown or custom elements (such as
-        // <inheritdoc>, <seealso> or <include>) are tolerated by the analyzer and must keep their original
-        // positions, so they are pinned in place while the canonical elements are sorted around them
+        // Only the elements that CanonicalElementOrder lists participate in the reordering. Every other element,
+        // such as a custom one, is tolerated by the analyzer and must keep its original position, so it is pinned
+        // in place while the canonical elements are sorted around it
         var canonicalElements = documentationComment.Content
                                                     .Where(IsCanonicalElement)
                                                     .ToList();
