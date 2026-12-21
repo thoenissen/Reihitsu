@@ -25,20 +25,21 @@ Claim PRs #2307 #2308 #2309 #2310 all merged 2026-12-20; the after-merge list is
 
 Added by triage 2026-12-20 (no predecessors; file overlap checked at the next batch): #2360 (Core `TokenSeparationUtilities`; check against the `#2103 #2104 #2108` run) · #2356 (test csprojs / `scripts/test.sh`) · #2355 (`tests/Reihitsu.Analyzer.Test/Verifiers/`) · `#2357 #2358` (OQ: needs a decision round 3 before it starts; `horizontal-spacing.md`, HorizontalSpacing rules).
 
-Start-now set (given 2026-12-20 (g); file sets in inventory/batch-1.9.0.md, origin/main 4826d711): #2300 · #2288 · #2287 · `#2293 #2315` · #2356 · #2355 · #2360 · `#1559 #1550` · #2098 · #950 · #1095
+Merged since Status g (all eleven start-now runs): #2365 (#2300) #2366 (#2288) #2367 (#2287) #2368 (`#2293 #2315`) #2369 (#2356) #2373 (#2355) #2374 (#2360) #2375 (`#1559 #1550`) #2376 (#2098) #2377 (#950) #2378 (#1095). No PR open.
+
+Start-now set (given 2026-12-21 (c); file sets in inventory/batch-1.9.0.md, origin/main a3b5b255): `#2103 #2104 #2108` (R8) · `#1659 #1538` (R12) · `#2250 #2232` (R15) · #2381 · #2380 · #2379 · #2372
 
 After-merge list:
-- #2098 → `#2103 #2104 #2108` (R8; FMT-BREAK-031 join list in `line-breaks.md`) and → `#1659 #1538` (R12; `structural-transforms.md`)
-- R8 → `#2097 #2105 #2106` (R9)
-- `#1559 #1550` → `#2250 #2232` (R15; `horizontal-spacing.md`)
-- R15 and #2360 → `#2357 #2358` (round 3 decided) (cleanup of `RangeOperatorSpacingRule`'s dot check after #2360)
-- R8, R9, #2098 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
-- #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-20: latest 11.0.101 ships 5.12.0); else to 1.10.0 at finish
-
-Added by triage 2026-12-21 (file overlap checked at the next batch): #2381 (`SonarCloud.yml` Test step; also #2340 edits its `env:`) → #2371 · #2380 (`TriviaFreeMinifier`) · #2379 (`.editorconfig`, registry) · #2372 (`scripts/compile-fixture/`, `scripts/README.md`) · #2370 (rule pages + analyzer specs; beside no analyzer run).
+- R8 → `#2097 #2105 #2106` (R9; join code, `line-breaks.md` FMT-BREAK-031 list)
+- R15 → `#2357 #2358` (RS; `horizontal-spacing.md`; outputs decided in round 3)
+- R15 → #2370 (R15 changes RH5204's spec; #2370 runs beside no run that changes a rule page or analyzer spec)
+- #2381 → #2371 (`SonarCloud.yml` Test step)
+- R8, R9 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
+- #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-21: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-21 (c): batch — all eleven runs of Status g merged; start-now set given (7 runs), after-merge list rebuilt.
 Status 2026-12-21 (b): triage answered 1A, applied (6 milestones, 2 comments).
 Status 2026-12-21 (a): triage asked — 6 issues. Question 1 (placements), 1A apply / 1B change rows, recommended 1A: #2381 → 1.9.0 own run (SonarCloud.yml Test step) · #2371 → 1.9.0 after #2381 (same step) · #2380 → 1.9.0 own run (TriviaFreeMinifier) · #2379 → 1.9.0 own run (.editorconfig, registry file) · #2372 → 1.9.0 own run (compile-fixture, scripts/README.md) · #2370 → 1.9.0 own run, docs sweep of rule pages + specs, runs beside no analyzer run.
 Status 2026-12-20 (i): round 3 question 2 answered 2A, applied.
@@ -55,4 +56,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-`/coordinator batch` now: #2373–#2378, #2365–#2369 merged since Status g. Then On merges `/coordinator batch` (start-now set of Status g in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (start-now set of Status 2026-12-21 c in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
