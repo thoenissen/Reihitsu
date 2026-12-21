@@ -40,18 +40,22 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 | 12 | Auditor (round 1) | r2 `=>⏎<tab>1+2;` now offered with a correct result (withheld on main) | Keep offered; change doc lists it, a test pins it | Single-line part, output is correct; no reason to refuse | The output follows answer 6 and RH5110-003 | (round 1) |
 | 13 | Auditor (round 1) | #2 FMT-PIPE-014 drops indexer `]`; #3 LineBreakPhase summary | Repair: spec author (#2), cleaner (#3) | Text only | Text | (round 1) |
 | 14 | Spec author (round 1) | Refusal wider than decision 11's wording: also a tab between tokens on the first token's line (`=>→Foo(1,⏎2);`, `int R<T>()→where ...`), and a tab inside a comment/literal before the token | Accept | Refuse by the cause, not the cells (`findings.md`); both get a tab-dependent column on head; plain text scan stays a cheap check | Withholding a fix for a rare class is not an output question; PR names the class | 187aa30 |
+| 15 | Auditor (round 2) | #4 the tab guard also withholds for header and body parts (`c`, `d`, `e`), offered on main | Keep: refusal by cause over every kept part that spans lines (decision 11 says "a kept part"); change doc lists the header and body cases; tests pin `c` and `d`/`e` | Refuse by cause, not by cells; rare input class (tab, RH5601) | Withholding a fix for a rare class is not an output question; PR names the class | (round 2) |
+| 16 | Auditor (round 2) | #5 dead "later line that moves" loop; spec clause "or none of its later lines moves"; *Why* says the formatter replaces the tab with four spaces (not true for a tab in a comment/literal) | Repair: implementer simplifies the guard to "spans lines"; spec author drops the unreachable clause and corrects the *Why* wording | Dead code and an inaccurate statement | No output changes | (round 2) |
 | 2 | Spec author (shape) | Continue or fresh spec author for the full draft | Fresh | Context growth 74k with cold cache (>50k) | Process only | — |
 
 ## Follow-up candidates
 
 - Other layout-only code fixes may miscount a tab in front of a part that starts mid-line (`KeptParts.Mark` counts a tab as one column, tab replacement as four) (10-auditor.md). No code damage, no corpus hit → `register`.
+- `int x; /*→*/ int G<T>(…) where …` gets no RH5110 diagnostic on main or head, not traced (16-auditor.md). No code damage, rare shape, no corpus hit → `register`.
 - Cleanup: `PropertyLayoutLineBreakRewriter` name no longer matches its scope (every member arrow) (06-implementer.md) → `register` (cleanup).
 - New-rule candidate (P11): no analyzer reports a wrapped arrow on a kept method/local function/constructor/finalizer/operator (03-skeptic.md). No code damage, no corpus hit → `register`.
 
 ## Audited SHA
 
+- Audit 2 (repair 1): head e0156976 — findings #4 (medium), #5 (low), 16-auditor.md.
 - Audit 1: head 99517201, base 82ad10a — findings (1 high, 2 low), 10-auditor.md.
 
 ## Next step
 
-Repair round 1 (of 3): spec author 11 (187aa30), test implementer 12 (c94ebf8), implementer 13 (d038e00), cleaner 14 (d3fbf9d, #3 fixed), spec checker 15 (5c40e30, consistent) done. Next: auditor on the repair only → validator → publish.
+Repair round 2 (of 3): spec author (change doc lists header/body tab cases; drop unreachable clause; fix *Why* wording) → test implementer (tests `c`, `d`/`e`) → implementer (#5 simplify guard) → cleaner → spec checker → auditor on repair 2 only → validator → publish.
