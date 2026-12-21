@@ -44,5 +44,5 @@ None yet.
 
 ## State
 
-- Last step: skeptic (01-skeptic.md, proceed narrower).
-- Next: test implementer.
+- Last step: test implementer (02, tests written, 398c809).
+- Next: cleaner.
