@@ -75,7 +75,6 @@ public class FluentChainTests
         var chain = CreateChain("x.Items.Where(o => o).Count");
 
         Assert.AreEqual(1, chain.FirstInvokedLinkIndex);
-        Assert.IsTrue(chain.HasPrefix);
         Assert.IsTrue(chain.IsPrefixLink(0));
         Assert.IsFalse(chain.IsPrefixLink(1));
         Assert.IsFalse(chain.IsPrefixLink(2));
@@ -90,28 +89,29 @@ public class FluentChainTests
         var chain = CreateChain("order.Customer.Address");
 
         Assert.IsTrue(chain.IsCallLess);
-        Assert.IsFalse(chain.HasPrefix);
+        Assert.AreEqual(-1, chain.FirstInvokedLinkIndex);
         Assert.IsTrue(chain.IsPrefixLink(1));
     }
 
     /// <summary>
-    /// Verifies the prefix exemption on both sides of its boundary
+    /// Verifies the prefix exemption on both sides of its boundary: links in front of the first invoked link form a prefix
+    /// (an index above zero), and a chain whose first link is invoked has none (index zero)
     /// </summary>
     /// <param name="source">The chain source</param>
-    /// <param name="expected">Whether the chain has a prefix</param>
+    /// <param name="expectedIndex">The expected index of the first invoked link</param>
     [TestMethod]
-    [DataRow("x.Items.Where()", true)]
-    [DataRow("x.Items[0].ToString()", true)]
-    [DataRow("a.P?[0].B()", true)]
-    [DataRow("a?.B.C()", true)]
-    [DataRow("a.B!.C()", true)]
-    [DataRow("x.Where()", false)]
-    [DataRow("x[0].ToString()", false)]
-    [DataRow("Get()?.Bar()", false)]
-    [DataRow("x.Items().Where()", false)]
-    public void HasPrefixMatchesTheExemption(string source, bool expected)
+    [DataRow("x.Items.Where()", 1)]
+    [DataRow("x.Items[0].ToString()", 1)]
+    [DataRow("a.P?[0].B()", 1)]
+    [DataRow("a?.B.C()", 1)]
+    [DataRow("a.B!.C()", 1)]
+    [DataRow("x.Where()", 0)]
+    [DataRow("x[0].ToString()", 0)]
+    [DataRow("Get()?.Bar()", 0)]
+    [DataRow("x.Items().Where()", 0)]
+    public void FirstInvokedLinkIndexMatchesThePrefixExemption(string source, int expectedIndex)
     {
-        Assert.AreEqual(expected, CreateChain(source).HasPrefix);
+        Assert.AreEqual(expectedIndex, CreateChain(source).FirstInvokedLinkIndex);
     }
 
     /// <summary>
