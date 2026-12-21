@@ -23,7 +23,9 @@ None.
 
 ## Follow-up candidates
 
-None yet.
+| # | Candidate | From | Decision |
+|---|---|---|---|
+| 1 | `scripts/trace.sh` overflows its stack on a deeply nested fixture (6400 levels: `Stack overflow.` under `ulimit -s 1024`, `Insufficient stack` failure under 8 MB); `scripts/trace/trace.cs` runs its command on the main thread and `scripts/trace/Directory.Build.props` sets no `DefaultStackSize`. A third copy of the setting suggests a shared props under `scripts/` for the fixture tools | `05-auditor.md` | `issue` — a script/tooling follow-up, not filtered (`sdd/policy.md`, *Follow-up filter*); another tool than the run's, so not an adjacent fix |
 
 ## Worklist
 
@@ -31,4 +33,5 @@ None yet.
 - Implementer (02): tests pass at 4ed4729. Note: it used `git stash` in the shared tree to see the tests fail; no other role was running, nothing was lost. Lane check: confirmed.
 - Cleaner (03): clean at 7fed83d; Release build 0 warnings.
 - Spec checker (04): consistent, no findings.
-- Next: auditor (full audit).
+- Auditor (05): full audit passed, no findings, audited SHA 1b1aa63c2ce6021ace429cb825ebac2dab59d36e (handover commit 1bb840a).
+- Next: validator, then issue manager (candidate 1), note, publish.
