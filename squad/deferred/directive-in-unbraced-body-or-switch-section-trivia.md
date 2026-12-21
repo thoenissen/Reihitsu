@@ -26,6 +26,8 @@ class C
 
 The switch-section counterpart: `case 1:` followed by the same `#pragma` pair around `A();`, then `break;`.
 
+A further variant of the switch side: a balanced `#if` group that lies wholly between two middle statements of a section (`case 1:` `A();` `#if X` `A();` `#endif` `A();` `break;`). FMT-SWITCH-010 leaves that section unbraced as well, while FMT-STRUCT-003 braces an `if` body whose group lies wholly inside it. No corpus hit in `src`.
+
 The proposal is to narrow both guards to the directives that would end up on the wrong side of a brace (an unbalanced `#if`, disabled text across the brace position) and to brace the body when the directives lie wholly inside the carried trivia (`#pragma`, `#region`, `#nullable`, a balanced `#if`), for example:
 
 ```csharp
@@ -48,3 +50,4 @@ Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs` (on
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-11-01 | issue #1537 | #1535 |
+| 2026-12-21 | issues #1659, #1538 (balanced group between middle statements) | #2384 |
