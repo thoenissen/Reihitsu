@@ -27,9 +27,9 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | skeptic | Add a test for the live `SyntaxTriviaUtilities.EndsWithLineBreak` when the `HasCommentDirectlyAbove` tests go? | Yes: the test implementer adds one small data-driven `EndsWithLineBreak` test covering the cases only those tests exercised (`///` ended by lone `\r` / `\n`, unterminated `///` at EOF, `/** */`), and removes the now-dead helper `GetTokenAt` | Keeps the live helper's only coverage (01-skeptic) | Core is internal; test-only | pending |
+| 1 | skeptic | Add a test for the live `SyntaxTriviaUtilities.EndsWithLineBreak` when the `HasCommentDirectlyAbove` tests go? | Yes: the test implementer adds one small data-driven `EndsWithLineBreak` test covering the cases only those tests exercised (`///` ended by lone `\r` / `\n`, unterminated `///` at EOF, `/** */`), and removes the now-dead helper `GetTokenAt` | Keeps the live helper's only coverage (01-skeptic) | Core is internal; test-only | d2fbdb9 (tests) |
 | 2 | skeptic | Add the optional architecture test? | No, not in this run; follow-up candidate | Name-based check unreliable, IL-based check gives false positives (const fields, overrides) and would fail on existing dead members (01-skeptic) | Test tooling only | — |
-| 3 | skeptic | Pull in `FluentChain.HasPrefix` (dead, used only by `FluentChainTests`)? | Yes, as an adjacent fix within the issue's purpose (its list is a stated lower bound). Its test rows are rewritten to assert what they pin through a live member, or dropped where another test already pins it | One-line removal in Core, same class as the issue | Core is internal | pending |
+| 3 | skeptic | Pull in `FluentChain.HasPrefix` (dead, used only by `FluentChainTests`)? | Yes, as an adjacent fix within the issue's purpose (its list is a stated lower bound). Its test rows are rewritten to assert what they pin through a live member, or dropped where another test already pins it | One-line removal in Core, same class as the issue | Core is internal | d2fbdb9 (tests) |
 | 4 | skeptic | Remove `FluentChain.AttachedParts` and its types? | No; follow-up candidate | Requires editing live code (`FluentChain.Collect`), larger than an adjacent fix | — | — |
 | 5 | skeptic | Issue's "a search for each name finds nothing" | Read as a whole-word search over `src/` and `tests/`; `SpanContainsCommentOrDirective` stays and contains the substring | Plain substring search can never pass | — | — |
 
@@ -40,5 +40,5 @@ None.
 
 ## State
 
-- Last step: skeptic (proceed).
-- Next: test implementer.
+- Last step: test implementer (tests written, d2fbdb9).
+- Next: implementer.
