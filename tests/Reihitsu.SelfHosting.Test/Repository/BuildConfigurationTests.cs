@@ -18,8 +18,8 @@ namespace Reihitsu.SelfHosting.Test.Repository;
 /// them to every other project; the files that make an unused <c>using</c> directive (IDE0005) an error: one owner
 /// of each setting, and guards against the common build settings that switch IDE0005 off; and the code-style option
 /// for the body of a local function, which must prefer the block body that the formatter writes. These checks read
-/// files and build nothing, so they cannot show that a build reports IDE0005; MSBuild and Roslyn compute that, and a
-/// build setting the checks do not list can still switch it off
+/// files and build nothing, so they cannot show that a build reports IDE0005 or does not report IDE0061; MSBuild and
+/// Roslyn compute both, and a build setting the checks do not list can still change either result
 /// </summary>
 [TestClass]
 public sealed class BuildConfigurationTests
@@ -347,31 +347,40 @@ public sealed class BuildConfigurationTests
     }
 
     /// <summary>
-    /// Verifies that no <c>.editorconfig</c> below the repository root sets the IDE0005 severity or stops the lookup
-    /// with <c>root = true</c>; other <c>.editorconfig</c> keys that change which files IDE0005 reports, such as
-    /// <c>generated_code</c>, are not checked
+    /// Verifies that no <c>.editorconfig</c> below the repository root sets the IDE0005 severity; other
+    /// <c>.editorconfig</c> keys that change which files IDE0005 reports, such as <c>generated_code</c>, are not
+    /// checked, and <see cref="NoEditorConfigBelowTheRootStopsTheLookupAtItsDirectory"/> checks that no nested file
+    /// cuts the root severity off
     /// </summary>
     [TestMethod]
     public void NoEditorConfigBelowTheRootOverridesTheUnusedUsingDirectiveSeverity()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var rootEditorConfigPath = Path.GetFullPath(Path.Combine(repositoryRoot, ".editorconfig"));
-        var nestedEditorConfigs = Directory.EnumerateFiles(repositoryRoot, ".editorconfig", SearchOption.AllDirectories)
-                                           .Select(Path.GetFullPath)
-                                           .Where(path => string.Equals(path, rootEditorConfigPath, StringComparison.Ordinal) == false)
-                                           .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
-                                           .Where(path => path.Contains($"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}", StringComparison.Ordinal) == false)
-                                           .ToList();
 
         // Act
-        var violations = nestedEditorConfigs.SelectMany(path => ReadEditorConfigEntries(path).Where(entry => string.Equals(entry.Key, UnusedUsingDirectiveSeverityKey, StringComparison.OrdinalIgnoreCase)
-                                                                                                             || (entry.Section.Length == 0 && string.Equals(entry.Key, "root", StringComparison.OrdinalIgnoreCase)))
-                                                                                             .Select(entry => $"{Path.GetRelativePath(repositoryRoot, path)}: {entry.Key} = {entry.Value}"))
-                                            .ToList();
+        var violations = FindNestedEditorConfigEntries(repositoryRoot, entry => string.Equals(entry.Key, UnusedUsingDirectiveSeverityKey, StringComparison.OrdinalIgnoreCase));
 
         // Assert
-        Assert.IsEmpty(violations, $"Nested .editorconfig entries that override or cut off the root IDE0005 severity: {string.Join(", ", violations)}");
+        Assert.IsEmpty(violations, $"Nested .editorconfig entries that override the root IDE0005 severity: {string.Join(", ", violations)}");
+    }
+
+    /// <summary>
+    /// Verifies that no <c>.editorconfig</c> below the repository root stops the lookup with <c>root = true</c>, which
+    /// would cut off every root setting, the IDE0005 severity and the local function body style among them, for the
+    /// files below it
+    /// </summary>
+    [TestMethod]
+    public void NoEditorConfigBelowTheRootStopsTheLookupAtItsDirectory()
+    {
+        // Arrange
+        var repositoryRoot = RepositoryRoot.Find();
+
+        // Act
+        var violations = FindNestedEditorConfigEntries(repositoryRoot, entry => entry.Section.Length == 0 && string.Equals(entry.Key, "root", StringComparison.OrdinalIgnoreCase));
+
+        // Assert
+        Assert.IsEmpty(violations, $"Nested .editorconfig entries that cut off the root settings: {string.Join(", ", violations)}");
     }
 
     /// <summary>
@@ -397,30 +406,22 @@ public sealed class BuildConfigurationTests
 
     /// <summary>
     /// Verifies that no <c>.editorconfig</c> below the repository root sets the local function body style to anything
-    /// but the block body, or stops the lookup with <c>root = true</c>
+    /// but the block body; <see cref="NoEditorConfigBelowTheRootStopsTheLookupAtItsDirectory"/> checks that no nested
+    /// file cuts the root setting off
     /// </summary>
     [TestMethod]
     public void NoEditorConfigBelowTheRootPrefersExpressionBodiedLocalFunctions()
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var rootEditorConfigPath = Path.GetFullPath(Path.Combine(repositoryRoot, ".editorconfig"));
-        var nestedEditorConfigs = Directory.EnumerateFiles(repositoryRoot, ".editorconfig", SearchOption.AllDirectories)
-                                           .Select(Path.GetFullPath)
-                                           .Where(path => string.Equals(path, rootEditorConfigPath, StringComparison.Ordinal) == false)
-                                           .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
-                                           .Where(path => path.Contains($"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}", StringComparison.Ordinal) == false)
-                                           .ToList();
 
         // Act
-        var violations = nestedEditorConfigs.SelectMany(path => ReadEditorConfigEntries(path).Where(entry => (string.Equals(entry.Key, LocalFunctionBodyStyleKey, StringComparison.OrdinalIgnoreCase)
-                                                                                                              && string.Equals(GetOptionValue(entry.Value), BlockBodyPreference, StringComparison.OrdinalIgnoreCase) == false)
-                                                                                                             || (entry.Section.Length == 0 && string.Equals(entry.Key, "root", StringComparison.OrdinalIgnoreCase)))
-                                                                                             .Select(entry => $"{Path.GetRelativePath(repositoryRoot, path)}: {entry.Key} = {entry.Value}"))
-                                            .ToList();
+        var violations = FindNestedEditorConfigEntries(repositoryRoot,
+                                                       entry => string.Equals(entry.Key, LocalFunctionBodyStyleKey, StringComparison.OrdinalIgnoreCase)
+                                                                && string.Equals(GetOptionValue(entry.Value), BlockBodyPreference, StringComparison.OrdinalIgnoreCase) == false);
 
         // Assert
-        Assert.IsEmpty(violations, $"Nested .editorconfig entries that prefer expression-bodied local functions or cut off the root setting: {string.Join(", ", violations)}");
+        Assert.IsEmpty(violations, $"Nested .editorconfig entries that prefer expression-bodied local functions: {string.Join(", ", violations)}");
     }
 
     /// <summary>
@@ -771,6 +772,27 @@ public sealed class BuildConfigurationTests
                    .Where(name => name.Length > 0)
                    .Distinct(StringComparer.Ordinal)
                    .ToList();
+    }
+
+    /// <summary>
+    /// Finds the entries of every <c>.editorconfig</c> below the repository root, outside the build output and
+    /// <c>.git</c>, that match a predicate
+    /// </summary>
+    /// <param name="repositoryRoot">Repository root</param>
+    /// <param name="predicate">Predicate an entry must match</param>
+    /// <returns>Each matching entry, as the file's path relative to the root with the entry's key and value</returns>
+    private static List<string> FindNestedEditorConfigEntries(string repositoryRoot, Func<(string Section, string Key, string Value), bool> predicate)
+    {
+        var rootEditorConfigPath = Path.GetFullPath(Path.Combine(repositoryRoot, ".editorconfig"));
+
+        return Directory.EnumerateFiles(repositoryRoot, ".editorconfig", SearchOption.AllDirectories)
+                        .Select(Path.GetFullPath)
+                        .Where(path => string.Equals(path, rootEditorConfigPath, StringComparison.Ordinal) == false)
+                        .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
+                        .Where(path => path.Contains($"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}", StringComparison.Ordinal) == false)
+                        .SelectMany(path => ReadEditorConfigEntries(path).Where(predicate)
+                                                                         .Select(entry => $"{Path.GetRelativePath(repositoryRoot, path)}: {entry.Key} = {entry.Value}"))
+                        .ToList();
     }
 
     /// <summary>
