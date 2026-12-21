@@ -49,6 +49,7 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 | 10 | Implementer | RH5403's fix and a wrapped `orderby` in the header | The test is wrong; `-y` keeps its written column | RH5403-003, SHARED-FIX-013: the header keeps its code apart from joined breaks | unchanged requirement | 007929e, 00b8846 |
 | 11 | Implementer | RH5419 test applies one fix to three diagnostics | The test uses the wrong helper | the specified example holds | test only | 007929e |
 | 12 | Implementer | `LineBreakTriviaUtilities.JoinGaps`, a shared helper, rewrites in one walk | Accepted in scope | the cost bound needs it; same result, three lines | internal | c821fe7 |
+| 13 | Repair 1 | Order of the spec checker's second read and the audit | Both run at once on the same commit | the repair is three sentences of text; both roles only read | process only | - |
 
 ## Follow-up candidates
 
@@ -58,4 +59,4 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 
 ## State
 
-Last step: spec checker, one minor finding on FMT-UNSUP-017 wording (`10`). Repair round 1 (spec text only): spec author (`11-spec-author.md`), then spec checker on the repair (`12`), auditor (`13`), validator (`14`). The cleaner is skipped in this round: no C# or build file changes.
+Last step: repair round 1 written (`11`, 8b7ad3b). Running: spec checker on the repair (`12`), full audit (`13`). Next: validator (`14`), publish.
