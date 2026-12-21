@@ -34,6 +34,7 @@ No repository script runs this issue's input: its goal is a code-structure chang
 
 - C1 (02-skeptic): `RepositoryRoot.IsInBuildOutputPath` in `Reihitsu.SelfHosting.Test` matches `/bin/` or `/obj/` anywhere in the full path, so a checkout below such a directory empties project discovery and the self-hosting scans pass without checking. Test-infrastructure/tooling defect, not user code → `issue` (tooling follow-ups are not filtered).
 - C2 (02-skeptic): test-side copies of the build-output/generated-file check — `BuildOutputDirectories` (architecture tests), `CodeFixMaximumLineLengthTests.IsBuildOutput`, `LayoutContributorOwnershipTests.IsBuildOutput`, `RepositoryRoot.IsInBuildOutputPath`/`IsGeneratedSourceFile`, `FormatterSelfHostingTests` inline check, `SelfReferentialTrackerReferenceTests._generatedFileSuffixes` → `register` (cleanup: one rule for repository scans stated in several test projects).
+- C3 (09-auditor hint): the recursive `*.cs` listing of CLI-006 is written in both `FormatCommandHandler.CollectFiles` (via `IFileSystem.EnumerateFiles`) and `TriviaFreeCommand.SelectFiles`; same call today → `register` (cleanup: rule stated twice).
 
 ## Worklist / next step
 
@@ -45,4 +46,5 @@ No repository script runs this issue's input: its goal is a code-structure chang
 - Spec author code-owner pass done (06, 21b8428; architecture 331/331).
 - Cleaner done (07, clean, 6dee893).
 - Spec checker done (08, consistent, 1b89c03).
-- Next: section 6 (merge main if behind, build), then full auditor.
+- Section 6: main not ahead; build green. Full audit passed (09, 245fc01). Audited SHA: 99c41a2 (base main 9d2887a).
+- Next: validator; then publish (section 8).
