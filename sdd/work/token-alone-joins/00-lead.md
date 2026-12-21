@@ -68,6 +68,7 @@ Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
 | 12 | test implementer | `union` declared with `;` left out of the test matrix (needs C# 15 parse options the shared wrappers do not set) | Accepted | The join is decided by the declaration's `;` alike for every type kind; the other type kinds cover the class | Coverage choice is internal | — |
 | 13 | implementer | 19 existing tests (08-implementer.md, *Needs your routing*) assert shapes the answers now refuse or join, among them `[..⏎..n]` → `.. ..n` and comments between two range operators | Each is decided by an answer or an unchanged requirement (3A/9A/10A/16A for directive comments, 4A/6A and the existing two-range-operator spacing for ranges, 8A/11A/15A and decision 10 for declaration `;` comments); routed to a fresh test implementer (09) with the FMT-SPACE-014 test, which updates each to what the spec states, or reports the ones the spec does not decide | Tests follow the spec; no answer is extended beyond its statement | Every changed output follows a recorded answer or an unchanged requirement; any test the spec does not decide comes back as a question | — |
 | 14 | implementer | `sdd/formatter-architecture.md` precheck row still says `AccessorListLayout` joins the accessor's `;` through `GetGap`; `horizontal-spacing.md` mentions FMT-UNSUP-009 without a `Uses` row (architecture test fails) | Routed to a spec author (10) in parallel with 09 | Spec text | Spec text is internal | — |
+| 15 | test implementer | Spec findings of 09: FMT-SPACE-033's example and conditions still treat `goto case` as an unjoined, comment-supported gap (now joined by 9A, refused by 16A); SHARED-USING-009's second example implies the wrong refusal reason | Spec author (11) fixes both, in parallel with the cleaner (12, Release warnings S3358 and RH2009 in `JoinedGapUtilities.cs`); then a test implementer updates `CaseKeywordSpacingTests.SpecExampleCommentInTheGapKeepsItsPlaceAndALineBreakIsKept` to the new example | Spec gaps follow answers 9A/16A; the warnings are the cleaner's | Outputs follow answers 9A and 16A | — |
 
 ## Follow-up candidates
 
@@ -90,6 +91,7 @@ Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
 - Spec author 06 recorded 16A/17A (334c041). Test implementer 05 (81703b0): tests written, failing as expected; lane check confirmed.
 - Spec author 07 done (9e9cdc6): FMT-SPACE-014 example, FMT-STRUCT-015, SHARED-GETONLY-003, RH5408-005, change doc. Implementer 08 running.
 - Implementer 08 (e3f62e1, 5782a03): production code in, decision 3 carried out (~110 added / 61 removed lines, no new type); verdict test disputed (decision 13).
-- Next: test implementer 09 and spec author 10 in parallel; then cleaner.
+- Spec author 10 (cfbde23) and test implementer 09 (9845890) done; one test left failing on purpose (decision 15).
+- Next: spec author 11 and cleaner 12 in parallel; then test implementer 13 for the FMT-SPACE-033 test; then spec checker.
 - Was: test implementer (05), and in parallel a spec author follow-up (06) recording 16A/17A in the change doc's Decisions.
 - Was: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
