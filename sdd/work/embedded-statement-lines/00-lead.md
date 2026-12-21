@@ -39,9 +39,16 @@ Batch 2:
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 2 | Skeptic | Change-doc items 1-5 and 7 in question? | Resolved: items 1-3 by Q6 (incl. `do x = false; /* d */ while (x);` as an answered pattern of Q6's comment example: the break goes in front of the moved token, the comment stays behind the body); item 4 and the label case of item 5 by Q5C; item 7 pending Q8/Q9; item 6 (lambda blocks in RH3004/RH5205/RH5111 results) is Q6's rule applied by whole-document layout inside the formatted node — answered pattern | Q5/Q6 answers give exactly one output | Covered by answers | — |
+| 3 | Skeptic | FMT-PIPE-041 anchor: line start or label column; false sentence about RH3208; FMT-BREAK-070 `/** */` qualifier; RH5204-007 nested-offset subsets | Spec corrections routed to the spec author; the anchor itself is asked as Q11 (two-label / `case` shapes are not decided by 5C) | Spec accuracy | Anchor asked; rest internal | — |
+| 4 | Skeptic | Architecture finding: RH3208 and FMT-PIPE-041 both decide "a statement behind a label is laid out from the label" | Change the structure in this run: one owner of that decision serves RH3208 and the RH5403 path (the narrow fix would add a second statement of the rule); escalation 9 if it exceeds ~100 production lines or a new type | `findings.md`, *Architecture findings* | RH3208's output only changes where it disagrees with Q11's answer | — |
 | 1 | Intake / spec author | Do the issue comments count as maintainer clarifications despite the agent footer? | Revised after 01-spec-author: no — `sdd/policy.md`, *Issue intake*, makes a footered comment agent text. The spec author drafts on them, and the first batch asks the maintainer to confirm them (question 4) | Policy text is explicit | The confirmation is itself asked | — |
 
 ## Follow-up candidates
+
+- F2 — FMT-PIPE-036 anchors an `else if` at line start behind a `case` label, an enclosing `{`, or a lambda; RH5204 reports the RH5403 fix's output in the first two. 03-skeptic. No code damage, no corpus hit → `register`.
+- F3 — RH3208-003 text says "line start", code uses the label column. 03-skeptic. Spec-text cleanup → `register` (may be folded by decision 4).
+- F4 — documentation-comment phase moves a `/** */` in front of a statement although FMT-DOC-001 says it doesn't decide that. 03-skeptic. No damage, no corpus hit → `register`.
 
 - F1 — Formatter braces the unbraced bodies of `while`, `for`, `foreach`, `using`, `lock`, `fixed`, `do` (like FMT-STRUCT-001 for `if`/`else`); open there: a `using`/`lock`/`fixed` directly nested in one of the same kind (brace or keep indented), RH5405's scope, refusals for comments/directives. Source: maintainer's Q7 answer (00-lead). Filter: the maintainer asked for it → `issue`.
 
@@ -53,7 +60,9 @@ Batch 2:
 
 - 01-spec-author: `shape question` (c8597b1). First batch asked: questions 1 (label statements other than `if`), 2 (RH5204 columns), 3 (empty embedded statement), 4 (confirm the recorded decisions). Answered 2A, 3A; Batch 2 answered 5C, 6 yes; Q7 answered C (F1 follow-up).
 - 02-spec-author: `spec written` (f98b44f); change doc `sdd/changes/2026-12/embedded-statement-lines.md` (Draft); new FMT-BREAK-070/071, FMT-PIPE-041, RH5204-007; output question Q8 (RH5204 mixed columns). Lane check after it: confirmed behavior-change.
-- Next: skeptic; then the batch before the test implementer (change doc's visible output changes not yet decided + Q8 + skeptic's questions).
+- 03-skeptic: output questions Q9, Q10; spec corrections; architecture finding (decision 4).
+- Batch 4 asked: Q8 (RH5204 mixed columns), Q9 (RH5204 keyword column of `else if` / behind a label), Q10 (switch bracing after split), Q11 (label anchor: `case 1: L:`, `A: B:`), Q12 (RH5403 fix on `while (a) if (…)`). Waiting.
+- Next: spec author (fresh) with the answers + decisions 3/4 corrections; then accept the change doc; then test implementer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
 
 ## Appendix — questions 5 and 6 as asked (the answers are under *Maintainer answers*)
