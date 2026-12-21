@@ -44,10 +44,11 @@ First batch (questions 1–8 of `01-spec-author.md`, asked in chat 2026-12-21), 
 
 ## Follow-up candidates
 
-(none yet)
+- `case⏎1:` and `default⏎:` stay split today (02-spec-author.md). Outside the run's issues, damages no code, no corpus hit → `register` (passes no condition of the follow-up filter).
 
 ## State
 
 - Last step: spec author 01 handed over `shape question` (questions 1–8; 3, 6, 8 hold escalation-10 options).
-- First batch answered (all A).
-- Next: fresh spec author (02) for the full draft on the answers.
+- First batch answered (all A). Spec author 02: change doc `sdd/changes/2026-12/token-alone-joins.md` (Draft) and spec diff, commit 2316ee0. Lane check confirmed behavior-change.
+- Open for the batch before the test implementer: questions 9 (join behind a directive's / goto's head keyword), 10 (three CLI reason texts), 11 (comment in front of a property initializer's or bodyless accessor's `;`) from 02-spec-author.md; and the three cases 02 treated as covered by an answer (`using⏎unsafe` by 2A; `xs[i++⏎..j]`, `i!⏎..j` by 4A; a bodyless accessor's `;` in a multi-line accessor list by 7A) — the lead decides whether each follows an answered pattern.
+- Next: skeptic (03).
