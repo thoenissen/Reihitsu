@@ -42,6 +42,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (m): maintainer wants more Backlog runs; none startable without a decision or running alone. Planning agent writes inventory/more-parallel.md: questions for #2015 #2209, and decision-free disjoint runs from 1.10.0–1.12.0 and Backlog.
 Status 2026-12-21 (l): batch — 7 merges; start-now R9, #2399, #2398; R15 in progress.
 Status 2026-12-21 (k): triage answered 1A, applied.
 Status 2026-12-21 (j): triage asked — 3 issues. Question 1, 1A apply / 1B change rows, recommended 1A: #2399 → 1.9.0 own run (SelfHosting.Test RepositoryRoot) · #2398 → 1.9.0 own run (Tooling.Test deep-nesting helpers) · #2397 → Backlog (architecture test for dead Core members; open points, may remove FluentChain.AttachedParts and touch specs).
