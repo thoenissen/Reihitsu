@@ -57,7 +57,7 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Gets the embedded statement of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>, <c>fixed</c>, or
-    /// <c>do</c> statement, the owners FMT-BREAK-070 names
+    /// <c>do</c> statement, the owners FMT-BREAK-073 names
     /// </summary>
     /// <param name="node">The node to inspect</param>
     /// <returns>The embedded statement, or <see langword="null"/> when the node is none of these statements</returns>
@@ -157,7 +157,7 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Moves the embedded statement of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>, <c>fixed</c>, or
     /// <c>do</c> statement that is not a block onto its own line when no line break, outside a comment or inside one, lies
-    /// between it and the token that ends its owner's header (FMT-BREAK-070). The line break goes in front of the
+    /// between it and the token that ends its owner's header (FMT-BREAK-073). The line break goes in front of the
     /// statement's first token, so a comment behind the header stays there
     /// </summary>
     /// <typeparam name="TNode">The owning statement type</typeparam>
@@ -173,9 +173,9 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Normalizes a <c>do</c> statement's block braces and ensures the trailing <c>while</c> keyword
     /// starts its own line after the block. When the body is not a block, the body starts its own line behind the
-    /// <c>do</c> (FMT-BREAK-070), and the <c>while</c> keyword starts its own line when no line break, outside a comment
+    /// <c>do</c> (FMT-BREAK-073), and the <c>while</c> keyword starts its own line when no line break, outside a comment
     /// or inside one, lies between it and the body's last token, so a comment behind the body stays on its line
-    /// (FMT-BREAK-071)
+    /// (FMT-BREAK-074)
     /// </summary>
     /// <param name="node">The do statement</param>
     /// <returns>The updated do statement</returns>
