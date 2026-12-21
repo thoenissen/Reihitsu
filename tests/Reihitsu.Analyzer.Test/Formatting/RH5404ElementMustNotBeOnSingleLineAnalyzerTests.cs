@@ -3569,7 +3569,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     #region Methods
 
     /// <summary>
-    /// Verifies the change example: the fix lays out the type it formats, so the parts of the types of its members are joined
+    /// Verifies the change example: the fix joins the parts of the types of the members it puts on their own lines
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

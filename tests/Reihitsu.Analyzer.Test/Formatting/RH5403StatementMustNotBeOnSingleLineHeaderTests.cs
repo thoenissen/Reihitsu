@@ -554,8 +554,8 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies the change example: the fix lays out the header of the statement it formats, so an <c>orderby</c> clause in it is
-    /// joined onto one line
+    /// Verifies the change example: the fix joins the orderings of an <c>orderby</c> clause in the header of its statement onto one
+    /// line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -596,17 +596,17 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the fix aligns the later orderings of an <c>orderby</c> clause in the header of its statement under the first where
-    /// a line comment keeps a line break behind a comma
+    /// Verifies that the fix keeps the header of its statement as written where a line comment keeps a line break behind a comma of an
+    /// <c>orderby</c> clause: the second ordering keeps its column, and the third one stays on its line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-INDENT-041")]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixAlignsTheOrderingsOfAWrappedOrderByClauseInTheHeader(string endOfLine)
+    public async Task VerifyFixKeepsAnOrderByClauseThatACommentWrapsInTheHeader(string endOfLine)
     {
         const string testCode = """
                                 using System.Linq;
@@ -616,7 +616,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
                                     void M(int[] xs)
                                     {
                                         foreach (var x in from y in xs orderby y, // c
-                                            -y select y) {|RH5403:{|} M(xs); }
+                                            -y, y + 2 select y) {|RH5403:{|} M(xs); }
                                     }
                                 }
                                 """;
@@ -628,7 +628,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
                                      void M(int[] xs)
                                      {
                                          foreach (var x in from y in xs orderby y, // c
-                                                                                -y select y)
+                                             -y, y + 2 select y)
                                          {
                                              M(xs);
                                          }

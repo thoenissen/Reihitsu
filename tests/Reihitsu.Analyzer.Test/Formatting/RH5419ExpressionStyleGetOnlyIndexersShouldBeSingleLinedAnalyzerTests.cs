@@ -2834,7 +2834,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

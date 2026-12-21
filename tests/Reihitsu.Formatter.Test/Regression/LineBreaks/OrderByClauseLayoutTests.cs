@@ -442,12 +442,14 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that an ordering that spans several lines as the phase leaves it wraps the clause, wherever it stands in the list,
-    /// whether its line breaks were written or are written by the phase
+    /// whether its line breaks were written or are written by the phase. A line a comment keeps inside the first ordering continues
+    /// the line that starts with the <c>orderby</c>, because the ordering starts on that line
     /// </summary>
     /// <param name="orderings">The orderings of the clause as written</param>
     /// <param name="expected">The orderings as laid out</param>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-INDENT-034")]
     [Requirement("FMT-INDENT-041")]
     [DataRow($"y{InputBreak}+ 1, -y, y + 2", $"y{AlignedBreak}+ 1,{AlignedBreak}-y,{AlignedBreak}y + 2", DisplayName = "Binary operator wrap in the first ordering")]
     [DataRow($"y, -y{InputBreak}+ 1, y + 2", $"y,{AlignedBreak}-y{AlignedBreak}+ 1,{AlignedBreak}y + 2", DisplayName = "Binary operator wrap in the middle ordering")]
@@ -457,7 +459,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow($"y, \"\"\"{InputBreak}   a{InputBreak}   \"\"\".Length", $"y,{AlignedBreak}\"\"\"{AlignedBreak}a{AlignedBreak}\"\"\".Length", DisplayName = "Multi-line raw string in the last ordering")]
     [DataRow($"\"\"\"{InputBreak}   a{InputBreak}   \"\"\".Length, y", $"\"\"\"{AlignedBreak}a{AlignedBreak}\"\"\".Length,{AlignedBreak}y", DisplayName = "Multi-line raw string in the first ordering")]
     [DataRow("(y /* a\n                 b */), -y", $"(y /* a\n                 b */),{AlignedBreak}-y", DisplayName = "Multi-line comment between two tokens of an ordering")]
-    [DataRow($"( // c{InputBreak}y), -y", $"( // c{AlignedBreak}    y),{AlignedBreak}-y", DisplayName = "Line kept behind a line comment inside an ordering")]
+    [DataRow($"( // c{InputBreak}y), -y", $"( // c{InputBreak}    y),{AlignedBreak}-y", DisplayName = "Line kept behind a line comment inside an ordering")]
     [DataRow("y, xs.Count(z => { return z > y; }), -y", $"y,{AlignedBreak}xs.Count(z =>{AlignedBreak}         {{{AlignedBreak}             return z > y;{AlignedBreak}         }}),{AlignedBreak}-y", DisplayName = "Block of a lambda in the middle ordering")]
     [DataRow("new C { A = y }.A, -y", $"new C{AlignedBreak}{{{AlignedBreak}    A = y{AlignedBreak}}}.A,{AlignedBreak}-y", DisplayName = "Object initializer")]
     [DataRow("y switch { 1 => 2, _ => 3 }, -y", $"y switch{AlignedBreak}{{{AlignedBreak}    1 => 2,{AlignedBreak}    _ => 3{AlignedBreak}}},{AlignedBreak}-y", DisplayName = "Switch expression")]

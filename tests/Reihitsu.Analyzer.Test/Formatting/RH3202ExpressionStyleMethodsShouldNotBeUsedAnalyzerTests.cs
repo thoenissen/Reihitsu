@@ -3761,17 +3761,18 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies the change example: the fix lays out the method it formats, so an <c>orderby</c> clause in its expression and the
-    /// <c>?</c> of its return type are joined
+    /// Verifies that the fix lays out the body it writes, so an <c>orderby</c> clause and the <c>?</c> of a type in the expression are
+    /// joined, while the signature keeps the line break in front of the <c>?</c> of its return type
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-BODY-003")]
     [Requirement("FMT-BREAK-073")]
     [Requirement("FMT-BREAK-074")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixJoinsAnOrderByClauseAndAPartOfTheReturnType(string endOfLine)
+    public async Task VerifyFixJoinsAnOrderByClauseAndAPartOfATypeInTheBodyOnly(string endOfLine)
     {
         const string testCode = """
                                 using System.Linq;
@@ -3782,7 +3783,8 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                                           -y select y).ToArray()|};
 
                                     int
-                                        ? N() {|RH3202:=> 1|};
+                                        ? N() {|RH3202:=> (int
+                                            ?)1|};
                                 }
                                 """;
         const string fixedCode = """
@@ -3795,14 +3797,15 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                          return (from y in xs orderby y, -y select y).ToArray();
                                      }
 
-                                     int? N()
+                                     int
+                                         ? N()
                                      {
-                                         return 1;
+                                         return (int?)1;
                                      }
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
