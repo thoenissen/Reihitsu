@@ -75,4 +75,6 @@ Second batch (asked in chat 2026-12-21), answered 9A, 10A, 11A, 12B, 13A, 14A, 1
 - Skeptic 03 done (commit 993c20f): #2103 proceed, #2104/#2108 output questions; architecture finding decided (decision 3).
 - Second batch asked in chat: questions 9, 10, 11 (02-spec-author.md), 12 = skeptic's 1 (slice brace), 13 = skeptic's 2 (attributed accessor), 14 = skeptic's 3 (RH5113 page), 15 = comment in front of a kept expression body's `;` (8A header covers it, but it reverses FMT-UNSUP-017's recorded exemption and withholds the RH3209/RH3210 fix, so asked to confirm).
 - Second batch answered (all as recommended).
-- Next: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
+- Spec author 04 (commit ea8e9a6): amendment written, change doc `Status: Accepted` (the lead accepts it). Lane check confirmed.
+- Third batch asked in chat: 16 (reason texts of the gaps 9A declared, 04-spec-author.md) and 17 (12B showed `.. (` for a slice's wrapped parenthesized pattern; the spec's real output is `..(`, tight by FMT-SPACE-002 — the shown answer differs, so asked).
+- Was: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
