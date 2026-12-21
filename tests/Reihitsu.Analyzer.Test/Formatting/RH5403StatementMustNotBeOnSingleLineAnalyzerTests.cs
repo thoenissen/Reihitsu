@@ -3022,6 +3022,50 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
+    /// Verifies FMT-PIPE-036 with a documentation comment between <c>else</c> and <c>if</c>, which leads the <c>if</c> on the line
+    /// of the <c>else</c>: they stay on one line, and the braces and the body are laid out from the <c>else</c> that starts the
+    /// line, not from the column of the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-036")]
+    public async Task FixOfAnElseIfWithADocumentationCommentBetweenElseAndIfPutsTheBracesUnderTheElse(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, bool b, int c)
+                                    {
+                                        if (a)
+                                        {
+                                        }
+                                        else /** d */ if (b) {|RH5403:{|} c++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, bool b, int c)
+                                     {
+                                         if (a)
+                                         {
+                                         }
+                                         else /** d */ if (b)
+                                         {
+                                             c++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the header of an <c>else if</c> whose condition spans lines keeps its lines: the header is a part that moves
     /// with its first token, which keeps its column, so the wrapped line stays in its column, and the braces and the body are laid
     /// out from the <c>else</c>
