@@ -5,7 +5,7 @@
 | ID prefix | FMT-BLANK |
 | Status | Active |
 | Code owners | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `BraceBlankLinePolicy` |
-| Uses | FMT-PIPE-002, FMT-BREAK-019, FMT-BREAK-022, FMT-INDENT-025, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-UNSUP-020, FMT-UNSUP-023, SHARED-USING-011, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-COMMENT-012, FMT-DOC-001, FMT-DOC-003, FMT-BREAK-006, FMT-PIPE-001, FMT-PIPE-025, RH5011-002, FMT-BREAK-007, FMT-BREAK-064, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030 |
+| Uses | FMT-PIPE-002, FMT-BREAK-019, FMT-BREAK-022, FMT-INDENT-025, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-UNSUP-020, FMT-UNSUP-023, SHARED-USING-011, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-BLANK-009, SHARED-COMMENT-012, FMT-DOC-001, FMT-DOC-003, FMT-BREAK-006, FMT-PIPE-001, FMT-PIPE-025, RH5011-002, FMT-BREAK-007, FMT-BREAK-064, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030 |
 
 This spec covers `BlankLinePhase`: where the formatter inserts a blank line (before statements and comments, after closing braces and `break`, around region directives, between members, behind the using block and the head of a file-scoped namespace), where it removes one (next to braces, closing brackets, chained keywords, and documentation comments, between a comment and the brace or bracket behind it, and between two fields of one group), and how it collapses runs of blank lines. The phase runs after the line-break and switch-brace phases (FMT-PIPE-001), so it decides every blank line on the lines the output keeps. What counts as a blank line, the closing-brace and terminal-`break` rules, and the region-directive rules are shared with the analyzer and specified in SHARED-BLANK.
 
@@ -65,7 +65,7 @@ The blank line before the second `a++` is SHARED-BLANK-003.
 
 ### FMT-BLANK-002 — Local declarations are separated from other statements
 
-The formatter MUST insert a blank line before a local declaration whose preceding statement is not a local declaration, and before an expression statement whose preceding statement is a local declaration, unless that expression statement is an assignment.
+The formatter MUST insert a blank line before a local declaration whose preceding statement is not a local declaration, and before an expression statement that is not a local declaration whose preceding statement is a local declaration, unless that expression statement is an assignment. Which statements are local declarations is SHARED-BLANK-009.
 
 Why: A run of declarations reads as one unit — the setup of the code that follows. The assignment exception lets a declaration be followed directly by the statement that completes its initialization. The formatter mirrors RH5029 and RH5021.
 
@@ -106,6 +106,47 @@ class C
         var e = 5;
 
         M(e);
+    }
+}
+```
+
+Example — deconstruction declarations are local declarations, and a deconstructing assignment without a declaration is an assignment (SHARED-BLANK-009):
+
+```csharp
+class C
+{
+    void M(int a, int f, (int, int) t)
+    {
+        a++;
+        var (b, c) = t;
+        var d = b + c;
+        M(d, f, t);
+        var g = a;
+        (a, f) = t;
+        (var h, f) = t;
+        M(h, f, t);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, int f, (int, int) t)
+    {
+        a++;
+
+        var (b, c) = t;
+        var d = b + c;
+
+        M(d, f, t);
+
+        var g = a;
+        (a, f) = t;
+
+        (var h, f) = t;
+
+        M(h, f, t);
     }
 }
 ```

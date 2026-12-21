@@ -1658,6 +1658,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                     static ref int M(bool b, ref int x, ref int y)
                                     {
                                         var (u, w) = s_t;
+
                                         N(ref (int, int) () => ref s_t, static (int, int) () => (1, 2));
 
                                         delegate*<ref (int, int), void> f = null;

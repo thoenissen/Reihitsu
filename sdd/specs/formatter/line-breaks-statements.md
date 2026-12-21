@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakBlockRewriter`, `LineBreakContainedBlockRewriter`, `SwitchCaseWhenLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-DOC-001, FMT-INDENT-003, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-017, FMT-SWITCH-003, SHARED-BLANK-008, SHARED-COMMENT-012, SHARED-STMT-001 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-DOC-001, FMT-INDENT-003, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-017, FMT-SWITCH-003, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-COMMENT-012, SHARED-STMT-001 |
 
 This spec covers the line breaks of blocks, statements, and switch statements: brace placement, chained keywords, one statement per line, switch braces, the lines that switch sections, their labels, and their first statements start, comments behind a block statement's head, and `case … when` guards. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -429,6 +429,45 @@ class C
                 */ B();
                 break;
         }
+    }
+}
+```
+
+Example — a deconstruction declaration is a local declaration for FMT-BLANK-002 (SHARED-BLANK-009), so the empty-statement clause and the first exception apply to it as to a local declaration statement: `var (b, c) = t;` is split from the empty statement in front of it, `var (d, e) = t;` starts its own line below a comment that starts behind `a++;`, and so does `M(…);` below a comment that starts behind `var (f, g) = t;`. `var (f, g) = t;` follows a local declaration, so nothing separates the two:
+
+```csharp
+class C
+{
+    void M(int a, (int, int) t)
+    {
+        a++;
+        ; var (b, c) = t;
+        a++; /* x
+        */ var (d, e) = t;
+        var (f, g) = t; /* y
+        */ M(a + b + c + d + e + f + g, t);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a, (int, int) t)
+    {
+        a++;
+        ;
+
+        var (b, c) = t;
+
+        a++; /* x
+        */
+
+        var (d, e) = t;
+        var (f, g) = t; /* y
+        */
+
+        M(a + b + c + d + e + f + g, t);
     }
 }
 ```

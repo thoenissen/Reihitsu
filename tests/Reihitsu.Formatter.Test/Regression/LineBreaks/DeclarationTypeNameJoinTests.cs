@@ -123,7 +123,6 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                                         }
 
                                         var (a, b) = t;
-
                                         var q = from int w in xs
                                                 select w;
                                         int Local()
@@ -834,6 +833,7 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                                     void M((int, int) t)
                                     {
                                         N(out int x);
+
                                         (int c, int d) = t;
                                     }
 

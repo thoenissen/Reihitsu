@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -5,7 +7,8 @@ namespace Reihitsu.Core;
 
 /// <summary>
 /// Shared policy for the blank lines between statements: the statement shapes that are exempt from a blank-line rule,
-/// and the rules that require a blank line behind a closing brace and between statements, depending on the kinds of the statements
+/// which statements count as local declarations, and the rules that require a blank line behind a closing brace and between
+/// statements, depending on the kinds of the statements
 /// </summary>
 public static class BlankLineSpacingPolicy
 {
@@ -68,20 +71,49 @@ public static class BlankLineSpacingPolicy
     }
 
     /// <summary>
-    /// Determines whether a statement needs a blank line in front of it because of its own kind and the kind of the statement
-    /// before it in the same list (FMT-BLANK-001 to FMT-BLANK-004)
+    /// Determines whether a statement counts as a local declaration for the blank-line rules (SHARED-BLANK-009): a local
+    /// declaration statement, a <see langword="const"/> or <see langword="using"/> declaration included, or a deconstruction
+    /// declaration, which is an expression statement whose expression is a simple assignment whose left side is a declaration
+    /// expression, or a tuple expression that holds one as an element, directly or inside a nested tuple expression. What the
+    /// declaration expression designates does not matter, so a left side of discards in a declaration form counts. A labeled
+    /// statement is not a local declaration, whatever statement it holds
     /// </summary>
-    /// <param name="statement">The statement</param>
-    /// <param name="previousKind">The kind of the preceding statement</param>
-    /// <param name="isTerminalDirectSwitchSectionBreak">Whether the statement is the terminal <see langword="break"/> directly inside its switch section</param>
-    /// <returns><see langword="true"/> if a blank line is required in front of the statement</returns>
-    public static bool RequiresBlankLineForStatementKind(StatementSyntax statement, SyntaxKind previousKind, bool isTerminalDirectSwitchSectionBreak)
+    /// <param name="statement">Statement to inspect</param>
+    /// <returns><see langword="true"/> if the statement is a local declaration</returns>
+    public static bool IsLocalDeclaration(StatementSyntax statement)
     {
         switch (statement)
         {
             case LocalDeclarationStatementSyntax:
-                return previousKind != SyntaxKind.LocalDeclarationStatement;
+                return true;
 
+            case ExpressionStatementSyntax { Expression: AssignmentExpressionSyntax assignment }:
+                return assignment.Kind() == SyntaxKind.SimpleAssignmentExpression
+                       && HoldsDeclarationExpression(assignment.Left);
+
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>
+    /// Determines whether a statement needs a blank line in front of it because of its own kind and the statement before it in
+    /// the same list (FMT-BLANK-001 to FMT-BLANK-004). Which statements are local declarations is
+    /// <see cref="IsLocalDeclaration"/>'s decision, for both statements alike (SHARED-BLANK-009)
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    /// <param name="previousStatement">The preceding statement</param>
+    /// <param name="isTerminalDirectSwitchSectionBreak">Whether the statement is the terminal <see langword="break"/> directly inside its switch section</param>
+    /// <returns><see langword="true"/> if a blank line is required in front of the statement</returns>
+    public static bool RequiresBlankLineForStatementKind(StatementSyntax statement, StatementSyntax previousStatement, bool isTerminalDirectSwitchSectionBreak)
+    {
+        if (IsLocalDeclaration(statement))
+        {
+            return IsLocalDeclaration(previousStatement) == false;
+        }
+
+        switch (statement)
+        {
             case TryStatementSyntax:
             case IfStatementSyntax:
             case WhileStatementSyntax:
@@ -103,10 +135,10 @@ public static class BlankLineSpacingPolicy
                 return isTerminalDirectSwitchSectionBreak == false;
 
             case YieldStatementSyntax:
-                return previousKind is not (SyntaxKind.YieldReturnStatement or SyntaxKind.YieldBreakStatement);
+                return previousStatement is not YieldStatementSyntax;
 
             case ExpressionStatementSyntax expressionStatement:
-                return previousKind == SyntaxKind.LocalDeclarationStatement
+                return IsLocalDeclaration(previousStatement)
                        && expressionStatement.Expression is AssignmentExpressionSyntax == false;
 
             default:
@@ -127,7 +159,7 @@ public static class BlankLineSpacingPolicy
         var isTerminalDirectSwitchSectionBreak = IsTerminalDirectSwitchSectionBreak(statement);
 
         return RequiresBlankLineBehindClosingBrace(previousStatement.GetLastToken().Kind(), isTerminalDirectSwitchSectionBreak)
-               || RequiresBlankLineForStatementKind(statement, previousStatement.Kind(), isTerminalDirectSwitchSectionBreak);
+               || RequiresBlankLineForStatementKind(statement, previousStatement, isTerminalDirectSwitchSectionBreak);
     }
 
     /// <summary>
@@ -160,6 +192,48 @@ public static class BlankLineSpacingPolicy
 
         // Pairs on the same line (e.g. inline blocks like if (x) { } Consume();) are left alone
         return lastLine < nextLine;
+    }
+
+    /// <summary>
+    /// Determines whether the left side of a simple assignment is a declaration expression or a tuple expression that holds one
+    /// as an element, directly or inside a nested tuple expression. The nested tuples are walked with an explicit stack, so a
+    /// deeply nested left side costs no call depth
+    /// </summary>
+    /// <param name="left">Left side of the assignment</param>
+    /// <returns><see langword="true"/> if the left side declares</returns>
+    private static bool HoldsDeclarationExpression(ExpressionSyntax left)
+    {
+        if (left is DeclarationExpressionSyntax)
+        {
+            return true;
+        }
+
+        if (left is not TupleExpressionSyntax tuple)
+        {
+            return false;
+        }
+
+        var pendingTuples = new Stack<TupleExpressionSyntax>();
+
+        pendingTuples.Push(tuple);
+
+        while (pendingTuples.Count > 0)
+        {
+            foreach (var argument in pendingTuples.Pop().Arguments)
+            {
+                switch (argument.Expression)
+                {
+                    case DeclarationExpressionSyntax:
+                        return true;
+
+                    case TupleExpressionSyntax nestedTuple:
+                        pendingTuples.Push(nestedTuple);
+                        break;
+                }
+            }
+        }
+
+        return false;
     }
 
     #endregion // Methods
