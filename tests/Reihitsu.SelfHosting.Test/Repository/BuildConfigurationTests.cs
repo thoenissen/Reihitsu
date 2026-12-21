@@ -15,10 +15,11 @@ namespace Reihitsu.SelfHosting.Test.Repository;
 /// Verifies how the repository's own build configures the Reihitsu analyzers it runs on its code: the limits of its
 /// root <c>reihitsu.json</c>, which the build and the self-hosting scan pass to every project, and the MSBuild
 /// properties that tell the analyzers a test project from a production project, as the package's build files tell
-/// them to every other project; and the files that make an unused <c>using</c> directive (IDE0005) an error: one owner
-/// of each setting, and guards against the common build settings that switch IDE0005 off. These checks read files and
-/// build nothing, so they cannot show that a build reports IDE0005; MSBuild and Roslyn compute that, and a build
-/// setting the checks do not list can still switch it off
+/// them to every other project; the files that make an unused <c>using</c> directive (IDE0005) an error: one owner
+/// of each setting, and guards against the common build settings that switch IDE0005 off; and the code-style option
+/// for the body of a local function, which must prefer the block body that the formatter writes. These checks read
+/// files and build nothing, so they cannot show that a build reports IDE0005; MSBuild and Roslyn compute that, and a
+/// build setting the checks do not list can still switch it off
 /// </summary>
 [TestClass]
 public sealed class BuildConfigurationTests
@@ -75,6 +76,17 @@ public sealed class BuildConfigurationTests
     /// Directory of the file-based script apps, relative to the repository root
     /// </summary>
     private const string ScriptsDirectoryName = "scripts";
+
+    /// <summary>
+    /// <c>.editorconfig</c> key of the code-style option that chooses between an expression body and a block body for a
+    /// local function (IDE0061)
+    /// </summary>
+    private const string LocalFunctionBodyStyleKey = "csharp_style_expression_bodied_local_functions";
+
+    /// <summary>
+    /// Value of <see cref="LocalFunctionBodyStyleKey"/> that prefers a block body
+    /// </summary>
+    private const string BlockBodyPreference = "false";
 
     #endregion // Constants
 
@@ -360,6 +372,55 @@ public sealed class BuildConfigurationTests
 
         // Assert
         Assert.IsEmpty(violations, $"Nested .editorconfig entries that override or cut off the root IDE0005 severity: {string.Join(", ", violations)}");
+    }
+
+    /// <summary>
+    /// Verifies that the root <c>.editorconfig</c> sets the local function body style once, in a section that matches
+    /// every C# file, to the block body: the formatter rewrites an expression-bodied local function into a block body,
+    /// so a build that prefers the expression body would reject the formatter's own output with IDE0061
+    /// </summary>
+    [TestMethod]
+    public void RootEditorConfigPrefersBlockBodiedLocalFunctionsInEveryCSharpFile()
+    {
+        // Arrange
+        var repositoryRoot = RepositoryRoot.Find();
+
+        // Act
+        var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key, LocalFunctionBodyStyleKey, StringComparison.OrdinalIgnoreCase))
+                                                                                            .ToList();
+
+        // Assert
+        Assert.HasCount(1, entries, $"The root .editorconfig must set {LocalFunctionBodyStyleKey} once, in sections: {string.Join(", ", entries.Select(entry => $"[{entry.Section}]"))}");
+        Assert.AreEqual(BlockBodyPreference, GetOptionValue(entries[0].Value), true, $"{LocalFunctionBodyStyleKey} = {entries[0].Value}");
+        Assert.IsTrue(MatchesEveryCSharpFile(entries[0].Section), $"The section [{entries[0].Section}] that sets {LocalFunctionBodyStyleKey} does not match every C# file.");
+    }
+
+    /// <summary>
+    /// Verifies that no <c>.editorconfig</c> below the repository root sets the local function body style to anything
+    /// but the block body, or stops the lookup with <c>root = true</c>
+    /// </summary>
+    [TestMethod]
+    public void NoEditorConfigBelowTheRootPrefersExpressionBodiedLocalFunctions()
+    {
+        // Arrange
+        var repositoryRoot = RepositoryRoot.Find();
+        var rootEditorConfigPath = Path.GetFullPath(Path.Combine(repositoryRoot, ".editorconfig"));
+        var nestedEditorConfigs = Directory.EnumerateFiles(repositoryRoot, ".editorconfig", SearchOption.AllDirectories)
+                                           .Select(Path.GetFullPath)
+                                           .Where(path => string.Equals(path, rootEditorConfigPath, StringComparison.Ordinal) == false)
+                                           .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
+                                           .Where(path => path.Contains($"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}", StringComparison.Ordinal) == false)
+                                           .ToList();
+
+        // Act
+        var violations = nestedEditorConfigs.SelectMany(path => ReadEditorConfigEntries(path).Where(entry => (string.Equals(entry.Key, LocalFunctionBodyStyleKey, StringComparison.OrdinalIgnoreCase)
+                                                                                                              && string.Equals(GetOptionValue(entry.Value), BlockBodyPreference, StringComparison.OrdinalIgnoreCase) == false)
+                                                                                                             || (entry.Section.Length == 0 && string.Equals(entry.Key, "root", StringComparison.OrdinalIgnoreCase)))
+                                                                                             .Select(entry => $"{Path.GetRelativePath(repositoryRoot, path)}: {entry.Key} = {entry.Value}"))
+                                            .ToList();
+
+        // Assert
+        Assert.IsEmpty(violations, $"Nested .editorconfig entries that prefer expression-bodied local functions or cut off the root setting: {string.Join(", ", violations)}");
     }
 
     /// <summary>
@@ -747,6 +808,18 @@ public sealed class BuildConfigurationTests
         }
 
         return entries;
+    }
+
+    /// <summary>
+    /// Gets the option value of a code-style <c>.editorconfig</c> entry, without the severity suffix that follows a colon
+    /// </summary>
+    /// <param name="value">Value of the entry, such as <c>false:silent</c></param>
+    /// <returns>The option value, such as <c>false</c></returns>
+    private static string GetOptionValue(string value)
+    {
+        var separator = value.IndexOf(':', StringComparison.Ordinal);
+
+        return (separator >= 0 ? value[..separator] : value).Trim();
     }
 
     /// <summary>
