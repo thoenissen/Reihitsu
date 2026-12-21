@@ -36,9 +36,9 @@ None.
 ## Follow-up candidates
 
 - Architecture test that fails for a public `Reihitsu.Core` member without a production caller (01-skeptic) — `issue` (test tooling: not filtered).
-- Remove the unread `FluentChain.AttachedParts`, `FluentChainAttachedPart`, `FluentChainAttachedPartKind` (01-skeptic) — `issue` (dead Core API, same kind as thoenissen/Reihitsu#2220).
+- Remove the unread `FluentChain.AttachedParts`, `FluentChainAttachedPart`, `FluentChainAttachedPartKind` (01-skeptic) — `issue` (dead Core API, same kind as thoenissen/Reihitsu#2220). Note from 05-spec-checker: `FluentChainAttachedPart` is a code owner in `sdd/specs/shared/fluent-chain-layout.md` and `sdd/specs/README.md`, and SHARED-CHAIN-001 describes attached parts, so the removal touches specs.
 
 ## State
 
-- Last step: cleaner (clean, f981cd4).
-- Next: spec checker.
+- Last step: spec checker (consistent, 6b46852).
+- Next: before the auditor (merge main, build), full audit.
