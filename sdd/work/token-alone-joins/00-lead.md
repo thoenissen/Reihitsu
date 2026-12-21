@@ -24,7 +24,16 @@ Each issue has a comment (maintainer's account, agent footer) recording a "maint
 
 ## Maintainer answers
 
-(none yet)
+First batch (questions 1–8 of `01-spec-author.md`, asked in chat 2026-12-21), the maintainer answered every question with A, as recommended:
+
+- 1A — `yield⏎return 1;` / `yield⏎break;` are joined to `yield return 1;` / `yield break;` (a blank line between them too).
+- 2A — `goto⏎case`, `goto⏎default`, `extern⏎alias`, `global⏎using`, `using⏎static`, `using⏎X =` are all joined (complete list).
+- 3A — a comment or directive between those keywords is declared unsupported in this work (refused on any line), with the reason naming the pairs.
+- 4A — a range's `..` outside a list is joined tight on both sides in every wrapped position (`1..2`, `..2`, `1..`, `(1..2)`).
+- 5A — the `..` of a spread element and of a slice pattern joins what follows (`..xs`, `..var rest`); the list's own layout is unchanged.
+- 6A — a comment or directive next to a range's `..` is declared unsupported in this work, on any line (also `1 /* c */ ..2`).
+- 7A — every row a–h is joined: using directives, extern alias, file-scoped namespace, method without a body, constructor/finalizer/operator/conversion without a body, type declared with `;`, the `;` behind a kept expression body (RH5401 and RH5419 then offer their fix there), extern local function.
+- 8A — a comment in front of such a `;` is declared unsupported (also on one line, also for a delegate); a directive or conditional group in front of it stays supported, the join stops there and the `;` keeps its line below it.
 
 ## Decisions taken
 
@@ -40,4 +49,5 @@ Each issue has a comment (maintainer's account, agent footer) recording a "maint
 ## State
 
 - Last step: spec author 01 handed over `shape question` (questions 1–8; 3, 6, 8 hold escalation-10 options).
-- Next: first batch (questions 1–8 of 01-spec-author.md) asked in chat; on the answers, continue or re-spawn the spec author for the full draft.
+- First batch answered (all A).
+- Next: fresh spec author (02) for the full draft on the answers.
