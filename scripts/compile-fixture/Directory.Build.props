@@ -5,9 +5,17 @@
       The fixture compile shim is a standalone file-based app: it is not part of Reihitsu.sln,
       is never packed, and must not inherit the solution's versioning, rule severities, or
       self-hosting analyzer references. It takes code-style enforcement from the shared
-      CodeStyle.props under scripts/, and a fixed thread stack from ThreadStack.props under
-      scripts/, so a deeply nested input gets the same result whatever stack limit the process starts with.
+      CodeStyle.props under scripts/.
    -->
    <Import Project="$(MSBuildThisFileDirectory)../CodeStyle.props" />
-   <Import Project="$(MSBuildThisFileDirectory)../ThreadStack.props" />
+
+   <!--
+      Gives every thread the runtime starts a fixed stack of 64 MB. Without it a thread pool thread gets the process's
+      stack limit (ulimit -s), so a deeply nested fixture that compiled in one environment overflowed the stack in
+      another, and a stack overflow ends the process without a report. The shim runs the command on a thread pool
+      thread, so the main thread's stack, which this option does not reach, decides nothing.
+   -->
+   <ItemGroup>
+      <RuntimeHostConfigurationOption Include="System.Threading.DefaultStackSize" Value="67108864" />
+   </ItemGroup>
 </Project>

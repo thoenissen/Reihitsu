@@ -6,7 +6,7 @@
 
 using Reihitsu.Tooling;
 
-// The command runs on a thread pool thread, whose stack size ThreadStack.props fixes, never on the main thread, whose
+// The command runs on a thread pool thread, whose stack size Directory.Build.props fixes, never on the main thread, whose
 // stack is the process's stack limit: a fixture then compiles to the same report whatever limit the process started with.
 var exitCode = await Task.Run(() => CompileFixtureCommand.ExecuteAsync(args, Console.Out, Console.Error));
 
