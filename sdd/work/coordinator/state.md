@@ -20,25 +20,26 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 25 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 18 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
-Merged since Status g (all eleven start-now runs): #2365 (#2300) #2366 (#2288) #2367 (#2287) #2368 (`#2293 #2315`) #2369 (#2356) #2373 (#2355) #2374 (#2360) #2375 (`#1559 #1550`) #2376 (#2098) #2377 (#950) #2378 (#1095). No PR open.
+Merged since Status 2026-12-21 c: #2384 (`#1659 #1538`) #2385 (#2380) #2386 (#2381) #2387 (#2379) #2388 (#2372).
 
-Start-now set (given 2026-12-21 (c); file sets in inventory/batch-1.9.0.md, origin/main a3b5b255): `#2103 #2104 #2108` (R8) · `#1659 #1538` (R12) · `#2250 #2232` (R15) · #2381 · #2380 · #2379 · #2372
+Runs in progress: #2382 (R8 `#2103 #2104 #2108`), #2383 (R15 `#2250 #2232`).
+
+Start-now set (given 2026-12-21 (f), origin/main 9d2887a4): #2371 · #2389
 
 After-merge list:
 - R8 → `#2097 #2105 #2106` (R9; join code, `line-breaks.md` FMT-BREAK-031 list)
 - R15 → `#2357 #2358` (RS; `horizontal-spacing.md`; outputs decided in round 3)
-- R15 → #2370 (R15 changes RH5204's spec; #2370 runs beside no run that changes a rule page or analyzer spec)
-- #2389 (own run, no predecessor; `scripts/trace/`, `scripts/README.md`)
-- #2381 → #2371 (`SonarCloud.yml` Test step)
+- R8 and R15 → #2370 (both change analyzer specs; R8 also `documentation/rules/RH5113.md`; #2370 runs beside no run that changes a rule page or analyzer spec)
 - R8, R9 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-21: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-21 (f): batch — 5 merges, R8/R15 in progress; start-now #2371 #2389; #2370 now also after R8.
 Status 2026-12-21 (e): triage answered 1A, applied.
 Status 2026-12-21 (d): triage asked — 1 issue. Question 1: #2389 → 1.9.0 own run, no predecessor (scripts/trace/, scripts/README.md); 1A apply / 1B change, recommended 1A.
 Status 2026-12-21 (c): batch — all eleven runs of Status g merged; start-now set given (7 runs), after-merge list rebuilt.
@@ -58,4 +59,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-`/coordinator batch` now (#2384–#2388 merged; #2382 #2383 in progress). Then On merges `/coordinator batch` (start-now set of Status 2026-12-21 c in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (R8 #2382, R15 #2383, #2371, #2389 in progress or to start). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
