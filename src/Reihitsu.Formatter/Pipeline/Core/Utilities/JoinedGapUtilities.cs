@@ -23,8 +23,9 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// <c>ref</c> or <c>scoped</c> type as the inside of a declaration's type (FMT-UNSUP-024), and of the gap in front of the
 /// designation of a recursive or list pattern (FMT-BREAK-067), which the precheck refuses as well, and of the gap in front of
 /// the <c>;</c> that ends a declaration or a directive (FMT-BREAK-009), the gaps of a <c>yield</c>'s, a <c>goto</c>'s, or a
-/// directive's head (FMT-BREAK-070), the gaps next to a range's <c>..</c> (FMT-BREAK-071), and the gap behind a spread's or a
-/// slice's <c>..</c> (FMT-BREAK-072), which the precheck refuses as well. Each gap lies between two neighbouring tokens and is
+/// directive's head (FMT-BREAK-070), the gaps next to a range's <c>..</c> (FMT-BREAK-071), the gap behind a spread's or a
+/// slice's <c>..</c> (FMT-BREAK-072), and the gaps in front of a nullable type's <c>?</c>, a pointer type's <c>*</c>, and a
+/// type argument list's <c>&lt;</c> (FMT-BREAK-074), which the precheck refuses as well. Each gap lies between two neighbouring tokens and is
 /// decided by the syntax tree alone, from the roles of those two tokens
 /// </summary>
 internal static class JoinedGapUtilities
@@ -297,8 +298,10 @@ internal static class JoinedGapUtilities
 
     /// <summary>
     /// Determines the joined gap in front of a token, decided by the role of the token behind the gap; among them the gap in
-    /// front of the designation of a recursive or list pattern (FMT-BREAK-067), whose one token is the token behind the gap, and
-    /// the gap in front of a range's <c>..</c> behind its left operand (FMT-BREAK-071)
+    /// front of the designation of a recursive or list pattern (FMT-BREAK-067), whose one token is the token behind the gap,
+    /// the gap in front of a range's <c>..</c> behind its left operand (FMT-BREAK-071), and the gaps in front of the <c>?</c>
+    /// of a nullable type, the <c>*</c> of a pointer type, and the <c>&lt;</c> of a type argument list, each decided by the node
+    /// that owns the token (FMT-BREAK-074)
     /// </summary>
     /// <param name="token">The token behind the gap</param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -330,6 +333,7 @@ internal static class JoinedGapUtilities
                    SyntaxKind.DotDotToken => parent is RangeExpressionSyntax { LeftOperand: not null }
                                                  ? JoinedGap.RangeOperator
                                                  : JoinedGap.None,
+                   SyntaxKind.QuestionToken or SyntaxKind.AsteriskToken or SyntaxKind.LessThanToken => GetTypePartGap(parent),
                    SyntaxKind.IdentifierToken or SyntaxKind.UnderscoreToken => GetPatternDesignationGap(token),
                    _ => JoinedGap.None
                };
@@ -376,6 +380,22 @@ internal static class JoinedGapUtilities
                {
                    ArrayRankSpecifierSyntax => JoinedGap.ArrayRankSpecifier,
                    BracketedParameterListSyntax { Parent: IndexerDeclarationSyntax } => JoinedGap.IndexerParameterList,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of a <c>?</c>, a <c>*</c>, or a <c>&lt;</c> (FMT-BREAK-074)
+    /// </summary>
+    /// <param name="parent">The parent of the token</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/> when the token belongs to no nullable type, pointer type, or type argument list</returns>
+    private static JoinedGap GetTypePartGap(SyntaxNode parent)
+    {
+        return parent switch
+               {
+                   NullableTypeSyntax => JoinedGap.NullableType,
+                   PointerTypeSyntax => JoinedGap.PointerType,
+                   TypeArgumentListSyntax => JoinedGap.TypeArgumentList,
                    _ => JoinedGap.None
                };
     }

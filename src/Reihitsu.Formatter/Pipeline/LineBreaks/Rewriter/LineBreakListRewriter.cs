@@ -14,7 +14,8 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies line-break rules for argument and parameter lists, and for the base list of a type
+/// Applies line-break rules for argument and parameter lists, for the base list of a type, and for the orderings of an
+/// <c>orderby</c> clause
 /// </summary>
 internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
 {
@@ -678,6 +679,52 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         node = CollapseFirstElementToSameLine(node, node.Types.Count > 0 ? node.Types[0].GetFirstToken() : default);
 
         return LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static baseList => baseList.Types, _context.EndOfLine);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The orderings stand on one line or on one line each (FMT-BREAK-073). The clause is wrapped when an ordering spans lines
+    /// as this pass leaves it, or when a comment, a directive, or disabled text keeps a line break behind a comma
+    /// (FMT-BREAK-001). A wrapped clause gets a line break behind every comma that has none and keeps the blank lines of the
+    /// others; every other clause loses the line breaks behind its commas. The gap in front of a comma holds only whitespace and
+    /// line breaks, because the precheck refuses a comment, a directive, or disabled text there (FMT-UNSUP-009), and is joined
+    /// in both cases
+    /// </remarks>
+    public override SyntaxNode VisitOrderByClause(OrderByClauseSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (OrderByClauseSyntax)base.VisitOrderByClause(node);
+
+        if (node == null)
+        {
+            return null;
+        }
+
+        var orderings = node.Orderings;
+        var gaps = orderings.GetSeparators()
+                            .Select((comma, index) => (PreviousToken: orderings[index].GetLastToken(), Comma: comma, NextToken: orderings[index + 1].GetFirstToken()))
+                            .ToList();
+        var isWrapped = gaps.Any(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken)
+                                               && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.Comma, gap.NextToken))
+                        || (gaps.Count > 0 && orderings.Any(SpansLinesAfterThisPass));
+        var joinedGaps = gaps.Select(static gap => (gap.PreviousToken, Token: gap.Comma));
+        Dictionary<SyntaxToken, SyntaxToken> lineBreaks = null;
+
+        if (isWrapped)
+        {
+            lineBreaks = gaps.Where(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken) == false)
+                             .ToDictionary(static gap => gap.Comma,
+                                           gap => gap.Comma.WithTrailingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(gap.Comma.TrailingTrivia, _context.EndOfLine)));
+        }
+        else
+        {
+            joinedGaps = joinedGaps.Concat(gaps.Select(static gap => (gap.Comma, gap.NextToken)));
+        }
+
+        return LineBreakTriviaUtilities.JoinGaps(node,
+                                                 joinedGaps.Where(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.PreviousToken, gap.Token)),
+                                                 lineBreaks);
     }
 
     /// <inheritdoc/>

@@ -229,6 +229,22 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     internal const string ArrayRankSpecifierCommentReason = "a comment or directive in front of the [ of an array rank specifier";
 
     /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>?</c> of a nullable type (FMT-UNSUP-017)
+    /// </summary>
+    internal const string NullableTypeCommentReason = "a comment or directive in front of the ? of a nullable type";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>*</c> of a pointer type (FMT-UNSUP-017)
+    /// </summary>
+    internal const string PointerTypeCommentReason = "a comment or directive in front of the * of a pointer type";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>&lt;</c> of a type argument list
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string TypeArgumentListCommentReason = "a comment or directive in front of the < of a type argument list";
+
+    /// <summary>
     /// The reason given for a comment, a directive, or disabled text between a declaration's type and its name (FMT-UNSUP-017)
     /// </summary>
     internal const string DeclarationTypeNameCommentReason = "a comment or directive between a declaration's type and its name";
@@ -431,7 +447,7 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
         // member name that they refuse as well. FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022,
         // FMT-UNSUP-024, FMT-UNSUP-025, and FMT-UNSUP-023 are listed after every other shape, in this order, so FMT-UNSUP-004,
         // FMT-UNSUP-009, and FMT-UNSUP-010 keep their reason for a comment or directive they refuse as well, every other shape keeps
-        // its reason for one inside a declaration's type, and a region directive gives the reason of every other shape it stands in
+        // its reason for one inside a declaration's type, except in the gaps for which GetJoinedGapReason gives that type's, and a region directive gives the reason of every other shape it stands in
         var candidates = CreateDeclarationCandidates(isDeclaratorComma, firstComment, firstSeparatorTrivia, firstFieldDirective);
 
         candidates.AddRange([
@@ -778,13 +794,15 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     /// (FMT-UNSUP-021), the gap behind the <c>=</c> of an attribute argument or a using alias (FMT-UNSUP-022), the inside of a
     /// declaration's type or a <c>ref</c> or <c>scoped</c> type (FMT-UNSUP-024), the gap in front of the <c>{</c> of an accessor list (FMT-UNSUP-025), and a region
     /// directive inside a member (FMT-UNSUP-023), which is listed after every other shape, so a region directive in front of
-    /// the <c>{</c> of an accessor list FMT-UNSUP-025 refuses gives that shape's reason
+    /// the <c>{</c> of an accessor list FMT-UNSUP-025 refuses gives that shape's reason. In front of a nullable type's
+    /// <c>?</c>, a pointer type's <c>*</c>, or a type argument list's <c>&lt;</c>, a trivia that is also one inside a
+    /// declaration's type gives FMT-UNSUP-024's reason instead of FMT-UNSUP-017's
     /// </summary>
     /// <param name="node">The node the precheck decides on</param>
     /// <param name="candidates">The candidates in their order of precedence</param>
     private static void AddLastCandidates(SyntaxNode node, List<(SyntaxTrivia? Trivia, string Reason)> candidates)
     {
-        var (firstJoinedGapTrivia, joinedGapReason) = FindTriviaInJoinedGap(node);
+        var (firstJoinedGapTrivia, joinedGap) = FindTriviaInJoinedGap(node);
 
         SyntaxTrivia? firstOmittedTypeArgumentTrivia = null;
         SyntaxTrivia? firstAssignmentTrivia = null;
@@ -844,7 +862,7 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
         }
 
         candidates.AddRange([
-                                (firstJoinedGapTrivia, joinedGapReason),
+                                (firstJoinedGapTrivia, GetJoinedGapReason(joinedGap, firstJoinedGapTrivia == firstDeclarationTypeTrivia)),
                                 (firstOmittedTypeArgumentTrivia, OmittedTypeArgumentCommentReason),
                                 (firstAssignmentTrivia, AssignmentCommentReason),
                                 (firstSwitchArmTrivia, SwitchArmExpressionCommentReason),

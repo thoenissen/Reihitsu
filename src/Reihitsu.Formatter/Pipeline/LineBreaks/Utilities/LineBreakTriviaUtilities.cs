@@ -286,7 +286,9 @@ internal static class LineBreakTriviaUtilities
             return node;
         }
 
-        return node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]);
+        // One walk with a lookup per token, as in CollapseSeparatorsToPreviousElementLine, so the cost of the rewrite grows in
+        // proportion to the node, however many gaps it joins
+        return (TNode)TokenRewriter.RewriteTokens(node, token => replacements.TryGetValue(token, out var replacement) ? replacement : token);
     }
 
     /// <summary>
