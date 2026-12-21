@@ -76,7 +76,8 @@ Batch 2:
 - 04-spec-author: spec written (3e907df), change doc Accepted; RH5204-007 removed; FMT-PIPE-041 anchors on the first label of the line; lane check confirmed. No output question open → no stop before the test implementer.
 - 05-test-implementer: tests written (ed0572e); 33 formatter + 17 analyzer runs fail on the specified difference; architecture tests pass.
 - 06-implementer: test disputed (0f5f579); production in place (8 files, +147/−65), 4 disputed tests (decisions 9, 10).
-- Next: test implementer (fresh) for decisions 9-11, spec author (fresh) for decision 12, in parallel; then cleaner.
+- 07-test-implementer: decisions 9-11 done (00d84d7). 08-spec-author: decision 12 done (f8ba01b). Both report a Release build error IDE0032 in `BracePlacer.cs` (new `GapNormalizer` property) → cleaner.
+- Next: cleaner.
 - (done) fresh spec author: revise the draft on Q10A, Q11', Q12'C, Q13 (drop RH5204-007), the skeptic's corrections (decision 3), decision 4; add Q10 as a visible output change; set `Status: Accepted` (lead accepts it once revised). Then test implementer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
 
