@@ -37,7 +37,7 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                 {
                                     void M(int a)
                                     {
-                                        L: if (a > 0) {|RH5403:{|} a--; goto L; }
+                                        L: if (a > 0) {|RH5403:{|} a--; M(a); }
                                     }
                                 }
                                 """;
@@ -49,7 +49,7 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                          L: if (a > 0)
                                          {
                                              a--;
-                                             goto L;
+                                             M(a);
                                          }
                                      }
                                  }
@@ -63,7 +63,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
     /// <summary>
     /// Verifies the RH5403-003 and FMT-PIPE-041 label example: the braces and the <c>else</c> of an <c>if</c>, the braces and the
     /// <c>while</c> of a <c>do</c>, and the braces of an <c>if</c> behind two labels stand under the first label on the line, and
-    /// one Fix All application lays out every reported block
+    /// one Fix All application lays out every reported block. The source marks four diagnostics in three targets: the fix of the
+    /// <c>if</c> lays out its <c>else</c> as well, so three single fixes correct them all
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -111,7 +112,7 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyFixAllAndSingleFixesWithEndOfLine(testData, fixedData, endOfLine, 3);
     }
 
     /// <summary>
@@ -309,8 +310,9 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that the fixes of an <c>if</c> and its <c>else if</c> behind another statement and a label put every brace and the
-    /// <c>else</c> under the label
+    /// Verifies that the fix of an <c>if</c> with an <c>else if</c> behind another statement and a label puts every brace and the
+    /// <c>else</c> under the label: the one fix of the <c>if</c> lays out the whole chain, so it also corrects the diagnostic of
+    /// the <c>else if</c>
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -346,10 +348,42 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source, that one Fix All application and the single fixes applied one after
+    /// another both give the expected text, and that applying the given number of single fixes to the raw text, each time to
+    /// the result of the previous fix, gives exactly the expected text, line endings included. Used where one fix corrects
+    /// several marked diagnostics, so there are fewer single fixes than diagnostics
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="numberOfSingleFixes">Number of single fixes that correct every diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixAllAndSingleFixesWithEndOfLine(string source, string fixedSource, string endOfLine, int numberOfSingleFixes)
+    {
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+
+        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, test => test.NumberOfFixAllIterations = 1);
+
+        var currentSource = RemoveMarkup(sourceWithEndOfLine);
+
+        for (var fixIndex = 0; fixIndex < numberOfSingleFixes; fixIndex++)
+        {
+            currentSource = await ApplyCodeFixAsync(currentSource).ConfigureAwait(false);
+        }
+
+        Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

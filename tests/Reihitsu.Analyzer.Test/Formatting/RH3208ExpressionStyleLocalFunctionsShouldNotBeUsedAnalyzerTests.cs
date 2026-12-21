@@ -1543,6 +1543,95 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the RH3208-003 case of a comment on one line between the label's colon and the local function: the local function
+    /// stands on the line of the colon, so the block is laid out from the label
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    [Requirement("FMT-PIPE-041")]
+    public async Task FixLaysOutTheBlockFromTheLabelBehindACommentOnTheLineOfTheColon(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M()
+                                    {
+                                        goto L;
+                                        L: /* a */ int F() {|RH3208:=> 1|};
+                                        return F();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M()
+                                     {
+                                         goto L;
+                                         L: /* a */ int F()
+                                         {
+                                             return 1;
+                                         }
+
+                                         return F();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the colon-line condition of RH3208-003 and FMT-PIPE-041: a local function behind the last line
+    /// of a multi-line comment that begins behind the label's colon does not stand on the colon's line, so the block is laid out
+    /// from the local function's first token, not from the label
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    [Requirement("FMT-PIPE-041")]
+    public async Task FixLaysOutTheBlockFromTheLocalFunctionBehindAMultiLineCommentThatBeginsBehindTheColon(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M()
+                                    {
+                                        goto L;
+                                        L: /* a
+                                           b */ int F() {|RH3208:=> 1|};
+                                        return F();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M()
+                                     {
+                                         goto L;
+                                         L: /* a
+                                            b */ int F()
+                                                 {
+                                                     return 1;
+                                                 }
+
+                                         return F();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the blank line after the new block goes above a comment and behind a directive that lead the next
     /// statement
     /// </summary>
