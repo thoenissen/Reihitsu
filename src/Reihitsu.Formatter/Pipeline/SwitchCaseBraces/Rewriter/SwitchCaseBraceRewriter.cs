@@ -12,7 +12,7 @@ using Reihitsu.Formatter.Pipeline.Core.Utilities;
 namespace Reihitsu.Formatter.Pipeline.SwitchCaseBraces.Rewriter;
 
 /// <summary>
-/// Rewrites switch statements to add or remove braces from case sections
+/// Rewrites switch statements to add braces to their case sections when any section is multi-line
 /// </summary>
 internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
 {
@@ -467,73 +467,6 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     }
 
     /// <summary>
-    /// Removes braces from a switch section, extracting the block's statements.
-    /// If the section does not have braces, it is returned as-is.
-    /// When the braces carry comment trivia that cannot be re-attached without loss, the
-    /// braces are kept so the comments are not silently deleted
-    /// </summary>
-    /// <param name="section">The switch section</param>
-    /// <returns>The section with braces removed</returns>
-    private static SwitchSectionSyntax RemoveBraces(SwitchSectionSyntax section)
-    {
-        var statements = section.Statements;
-
-        if (statements.Count == 0 || (statements[0] is BlockSyntax) == false)
-        {
-            return section;
-        }
-
-        var block = (BlockSyntax)statements[0];
-
-        // Removing the braces discards the brace tokens, so any comments or directives attached to them
-        // would be lost. Keep the braces in that case rather than deleting them.
-        if (BraceTokensCarryCommentsOrDirectives(block))
-        {
-            return section;
-        }
-
-        var extractedStatements = new List<StatementSyntax>();
-
-        foreach (var statement in block.Statements)
-        {
-            extractedStatements.Add(statement);
-        }
-
-        // Add remaining statements after the block (e.g., break after braces)
-        for (var statementIndex = 1; statementIndex < statements.Count; statementIndex++)
-        {
-            extractedStatements.Add(statements[statementIndex]);
-        }
-
-        return section.WithStatements(SyntaxFactory.List(extractedStatements));
-    }
-
-    /// <summary>
-    /// Determines whether the open or close brace tokens of a block carry comment trivia,
-    /// a preprocessor directive, or disabled text
-    /// </summary>
-    /// <param name="block">The block to inspect</param>
-    /// <returns><see langword="true"/> if any brace token carries a comment or directive; otherwise, <see langword="false"/></returns>
-    private static bool BraceTokensCarryCommentsOrDirectives(BlockSyntax block)
-    {
-        return BraceTriviaCarriesCommentOrDirective(block.OpenBraceToken.LeadingTrivia)
-               || BraceTriviaCarriesCommentOrDirective(block.OpenBraceToken.TrailingTrivia)
-               || BraceTriviaCarriesCommentOrDirective(block.CloseBraceToken.LeadingTrivia)
-               || BraceTriviaCarriesCommentOrDirective(block.CloseBraceToken.TrailingTrivia);
-    }
-
-    /// <summary>
-    /// Determines whether a trivia list carries comment trivia, a preprocessor directive, or disabled text
-    /// </summary>
-    /// <param name="triviaList">The trivia list to inspect</param>
-    /// <returns><see langword="true"/> if the list carries a comment or directive; otherwise, <see langword="false"/></returns>
-    private static bool BraceTriviaCarriesCommentOrDirective(SyntaxTriviaList triviaList)
-    {
-        return triviaList.Any(static trivia => SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-                                               || SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia(trivia));
-    }
-
-    /// <summary>
     /// Determines whether a switch section carries a preprocessor directive or disabled text in the
     /// section-level trivia of its labels or statements — the trivia that brace insertion carries across
     /// the new braces. What the carry keeps and drops is owned by <c>BlockWrapTriviaUtilities</c>; a directive
@@ -725,39 +658,35 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     }
 
     /// <summary>
-    /// Builds the rewritten sections for a switch statement, adding or removing braces as appropriate
+    /// Builds the rewritten sections for a switch statement that has a multi-line section, adding braces
+    /// to every section that has a body
     /// </summary>
     /// <param name="sections">The original switch sections</param>
-    /// <param name="anyMultiLine">Whether any section with a body, other than a <c>break</c>-only section, is multi-line</param>
     /// <returns>The rewritten sections</returns>
-    private List<SwitchSectionSyntax> BuildSections(SyntaxList<SwitchSectionSyntax> sections, bool anyMultiLine)
+    private List<SwitchSectionSyntax> BuildSections(SyntaxList<SwitchSectionSyntax> sections)
     {
         var newSections = new List<SwitchSectionSyntax>(sections.Count);
 
         foreach (var section in sections)
         {
-            newSections.Add(BuildSection(section, anyMultiLine));
+            newSections.Add(BuildSection(section));
         }
 
         return newSections;
     }
 
     /// <summary>
-    /// Builds the rewritten form of a single switch section
+    /// Builds the rewritten form of a single switch section of a switch that has a multi-line section:
+    /// a fall-through or <c>break</c>-only section stays as written, every other section is braced by <c>AddBraces</c>,
+    /// which keeps an existing block and a directive-bearing section as written
     /// </summary>
     /// <param name="section">The original switch section</param>
-    /// <param name="anyMultiLine">Whether any section with a body, other than a <c>break</c>-only section, is multi-line</param>
     /// <returns>The rewritten section</returns>
-    private SwitchSectionSyntax BuildSection(SwitchSectionSyntax section, bool anyMultiLine)
+    private SwitchSectionSyntax BuildSection(SwitchSectionSyntax section)
     {
         if (IsFallThroughSection(section))
         {
             return section;
-        }
-
-        if (anyMultiLine == false)
-        {
-            return RemoveBraces(section);
         }
 
         return IsEmptySection(section) ? section : AddBraces(section);
@@ -793,18 +722,21 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             return node;
         }
 
-        var anyMultiLine = HasAnyMultiLineSection(sections);
-
-        // A goto into another section, or a local shared between sections, ties the sections
-        // together: braces would hide the target or the local, so the whole switch stays as written
-        if (anyMultiLine
-            && (HasCrossSectionGotoTarget(node)
-                || HasCrossSectionLocalUse(node)))
+        // Without a multi-line section the switch needs no braces, and existing braces are not removed
+        if (HasAnyMultiLineSection(sections) == false)
         {
             return node;
         }
 
-        var newSections = BuildSections(sections, anyMultiLine);
+        // A goto into another section, or a local shared between sections, ties the sections
+        // together: braces would hide the target or the local, so the whole switch stays as written
+        if (HasCrossSectionGotoTarget(node)
+            || HasCrossSectionLocalUse(node))
+        {
+            return node;
+        }
+
+        var newSections = BuildSections(sections);
 
         return node.WithSections(SyntaxFactory.List(newSections));
     }

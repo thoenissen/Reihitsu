@@ -15,7 +15,7 @@ This spec covers when the formatter wraps the statements of the sections of a `s
 - Moving a `break` that is already inside an existing block out of it. RH7501 reports that shape and its code fix moves the `break`; the formatter keeps an existing block as written (FMT-SWITCH-009).
 - Blank lines between sections and around and inside the new blocks (FMT-BLANK, SHARED-BLANK-004), which the blank-line phase decides after this phase (FMT-SWITCH-016), and the indentation of the braces (FMT-INDENT). Where the braces the phase inserts start their lines is FMT-BREAK-008's placement, which they get as well (FMT-SWITCH-015).
 - The lines that a section, each of its labels, and its first statement start on (FMT-BREAK-033 to FMT-BREAK-035). The phase keeps the labels where it finds them (FMT-SWITCH-006).
-- Removing braces from a section. The phase contains a removal path for switches without a multi-line section, but an existing block always reaches this phase spanning several lines (FMT-SWITCH-008), so no shipped behavior removes braces.
+- Removing braces from a section. A switch without a multi-line section is left unbraced as written (FMT-SWITCH-001), and an existing block never reaches this phase on one line: the line-break phase, which runs first, puts its braces on their own lines (FMT-BREAK-008), so the block makes its section multi-line and the switch braced (FMT-SWITCH-008).
 
 ## Requirements
 

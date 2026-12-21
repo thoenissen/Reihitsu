@@ -1044,12 +1044,12 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that switch expression arms remain aligned with the switch expression block style
+    /// Verifies that the braces and arms of a switch expression remain aligned with the first token of its governing expression
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-027")]
     [Requirement("FMT-INDENT-019")]
-    public void SwitchExpressionArmsRemainAlignedWithSwitchKeyword()
+    public void SwitchExpressionArmsRemainAlignedWithGoverningExpression()
     {
         // Arrange
         const string input = """
