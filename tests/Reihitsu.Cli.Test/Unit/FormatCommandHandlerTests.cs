@@ -447,6 +447,73 @@ public sealed class FormatCommandHandlerTests
         await fileSystem.Received(1).ReadFileAsync(filePath, Arg.Any<CancellationToken>());
     }
 
+    /// <summary>
+    /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> selects the files below a directory target that itself
+    /// lies inside a bin or obj directory, because only directories below the target are exclusions
+    /// </summary>
+    /// <param name="directoryPath">The directory target below a build-output directory</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("/test/bin/dir")]
+    [DataRow("/test/obj/dir")]
+    [DataRow("/bin/obj/dir")]
+    [Requirement("CLI-006")]
+    public async Task ExecuteAsyncSelectsFilesOfDirectoryTargetBelowBuildOutputDirectory(string directoryPath)
+    {
+        var fileSystem = Substitute.For<IFileSystem>();
+        var console = new CapturedConsoleOutput();
+        var formatter = Substitute.For<ISourceFormatter>();
+        var diffGenerator = Substitute.For<IDiffGenerator>();
+        var directFile = $"{directoryPath}/file.cs";
+        var nestedFile = $"{directoryPath}/src/other.cs";
+
+        SetupDirectory(fileSystem, directoryPath, [directFile, nestedFile]);
+        SetupFileContent(fileSystem, directFile, ValidCsContent);
+        SetupFileContent(fileSystem, nestedFile, ValidCsContent);
+        SetupFormatter(formatter, FormattedCsContent);
+
+        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+
+        await handler.ExecuteAsync(CancellationToken.None);
+
+        await fileSystem.Received(1).ReadFileAsync(directFile, Arg.Any<CancellationToken>());
+        await fileSystem.Received(1).ReadFileAsync(nestedFile, Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> selects files below directories whose names only
+    /// contain, start with, or end with bin or obj, because only a directory named exactly bin or obj is an exclusion
+    /// </summary>
+    /// <param name="directoryName">The ordinary directory name below the directory target</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("cabin")]
+    [DataRow("_obj")]
+    [DataRow("bin.old")]
+    [DataRow("objects")]
+    [Requirement("CLI-006")]
+    public async Task ExecuteAsyncSelectsFilesBelowDirectoriesThatOnlyResembleBuildOutputNames(string directoryName)
+    {
+        var fileSystem = Substitute.For<IFileSystem>();
+        var console = new CapturedConsoleOutput();
+        var formatter = Substitute.For<ISourceFormatter>();
+        var diffGenerator = Substitute.For<IDiffGenerator>();
+        var directoryPath = "/test/dir";
+        var file = $"/test/dir/{directoryName}/Debug/file.cs";
+        var excludedFile = "/test/dir/bin/Debug/file.cs";
+
+        SetupDirectory(fileSystem, directoryPath, [file, excludedFile]);
+        SetupFileContent(fileSystem, file, ValidCsContent);
+        SetupFormatter(formatter, FormattedCsContent);
+
+        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+
+        await handler.ExecuteAsync(CancellationToken.None);
+
+        await fileSystem.Received(1).ReadFileAsync(file, Arg.Any<CancellationToken>());
+        await fileSystem.DidNotReceive().ReadFileAsync(excludedFile, Arg.Any<CancellationToken>());
+    }
+
     #endregion // File Collection
 
     #region Generated File Detection
@@ -571,6 +638,76 @@ public sealed class FormatCommandHandlerTests
         await handler.ExecuteAsync(CancellationToken.None);
 
         Assert.Contains(line => line.Contains("Skipped (generated)"), console.StandardOutput);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> skips generated-file names in any casing, because the
+    /// generated-name endings are compared case-insensitively
+    /// </summary>
+    /// <param name="fileName">The generated-file name in another casing</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("Resources.designer.cs")]
+    [DataRow("Resources.DESIGNER.cs")]
+    [DataRow("file.G.cs")]
+    [DataRow("file.G.I.cs")]
+    [DataRow("file.g.I.cs")]
+    [Requirement("CLI-007")]
+    public async Task ExecuteAsyncSkipsGeneratedFileNamesInOtherCasing(string fileName)
+    {
+        var fileSystem = Substitute.For<IFileSystem>();
+        var console = new CapturedConsoleOutput();
+        var formatter = Substitute.For<ISourceFormatter>();
+        var diffGenerator = Substitute.For<IDiffGenerator>();
+        var directoryPath = "/test/dir";
+        var generatedFile = $"/test/dir/{fileName}";
+        var normalFile = "/test/dir/file.cs";
+
+        SetupDirectory(fileSystem, directoryPath, [generatedFile, normalFile]);
+        SetupFileContent(fileSystem, normalFile, ValidCsContent);
+        SetupFormatter(formatter, FormattedCsContent);
+
+        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+
+        await handler.ExecuteAsync(CancellationToken.None);
+
+        await fileSystem.DidNotReceive().ReadFileAsync(generatedFile, Arg.Any<CancellationToken>());
+        await fileSystem.Received(1).ReadFileAsync(normalFile, Arg.Any<CancellationToken>());
+        Assert.Contains(line => line.Contains("Skipped 1 generated file(s)."), console.StandardOutput);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> formats files whose names end like a generated-file name
+    /// without its leading dot, because only the endings <c>.Designer.cs</c>, <c>.g.cs</c>, and <c>.g.i.cs</c> mark a file
+    /// as generated
+    /// </summary>
+    /// <param name="fileName">The ordinary file name</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("Designer.cs")]
+    [DataRow("FormDesigner.cs")]
+    [DataRow("Log.cs")]
+    [DataRow("Big.i.cs")]
+    [Requirement("CLI-007")]
+    public async Task ExecuteAsyncFormatsFileNamesThatOnlyResembleGeneratedNames(string fileName)
+    {
+        var fileSystem = Substitute.For<IFileSystem>();
+        var console = new CapturedConsoleOutput();
+        var formatter = Substitute.For<ISourceFormatter>();
+        var diffGenerator = Substitute.For<IDiffGenerator>();
+        var directoryPath = "/test/dir";
+        var file = $"/test/dir/{fileName}";
+
+        SetupDirectory(fileSystem, directoryPath, [file]);
+        SetupFileContent(fileSystem, file, ValidCsContent);
+        SetupFormatter(formatter, FormattedCsContent);
+
+        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+
+        await handler.ExecuteAsync(CancellationToken.None);
+
+        await fileSystem.Received(1).ReadFileAsync(file, Arg.Any<CancellationToken>());
+        Assert.DoesNotContain(line => line.Contains("generated file(s)"), console.StandardOutput);
     }
 
     #endregion // Generated File Detection

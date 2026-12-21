@@ -250,6 +250,147 @@ public sealed class TriviaFreeCommandMeasurementTests
     }
 
     /// <summary>
+    /// Verifies that a corpus that is itself a <c>bin</c> or <c>obj</c> directory, or lies below one, is measured, as the CLI
+    /// formats a directory argument below or named like a build-output directory: only directories below the corpus root
+    /// leave files out
+    /// </summary>
+    /// <param name="corpus">Path of the corpus relative to the temporary directory</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("bin")]
+    [DataRow("obj")]
+    [DataRow("bin/Corpus")]
+    [DataRow("obj/Debug/Corpus")]
+    public async Task ExecuteAsyncMeasuresACorpusInsideABuildOutputDirectory(string corpus)
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile(Path.Combine(corpus, "A.cs"), PassingSource);
+            fixture.CreateFile(Path.Combine(corpus, "Sub", "B.cs"), PassingSource);
+            fixture.CreateFile(Path.Combine(corpus, "obj", "C.cs"), DifferingSource);
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([Path.Combine(fixture.Path, corpus)]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("files: 2", output);
+            Assert.Contains("measured: 2", output);
+            Assert.Contains("TRIVIA-FREE: 2 / 2 passed (100.0 %)", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that files below directories whose names only contain, start with, or end with <c>bin</c> or <c>obj</c> are
+    /// measured, as the CLI formats them: only a directory named exactly <c>bin</c> or <c>obj</c> leaves its files out
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncMeasuresFilesBelowDirectoriesThatOnlyResembleBuildOutputNames()
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("binary/A.cs", PassingSource);
+            fixture.CreateFile("cabin/B.cs", PassingSource);
+            fixture.CreateFile("_obj/C.cs", PassingSource);
+            fixture.CreateFile("objects/D.cs", PassingSource);
+            fixture.CreateFile("bin.old/E.cs", PassingSource);
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("files: 5", output);
+            Assert.Contains("measured: 5", output);
+            Assert.Contains("TRIVIA-FREE: 5 / 5 passed (100.0 %)", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that <c>bin</c> and <c>obj</c> directories in another casing are compared with the platform's path case
+    /// sensitivity, as the CLI compares them: their files are left out on Windows and measured elsewhere
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncComparesBuildOutputDirectoriesWithThePlatformCasing()
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("A.cs", PassingSource);
+            fixture.CreateFile("BIN/B.cs", PassingSource);
+            fixture.CreateFile("Sub/Obj/C.cs", PassingSource);
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            var expectedCount = OperatingSystem.IsWindows() ? 1 : 3;
+
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains($"files: {expectedCount}", output);
+            Assert.Contains($"measured: {expectedCount}", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that generated-file names in another casing are left out, as the CLI compares the generated-name endings
+    /// case-insensitively
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncLeavesOutGeneratedFileNamesInOtherCasing()
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("A.cs", PassingSource);
+            fixture.CreateFile("B.designer.cs", DifferingSource);
+            fixture.CreateFile("C.G.cs", DifferingSource);
+            fixture.CreateFile("D.G.I.cs", DifferingSource);
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("files: 1", output);
+            Assert.Contains("measured: 1", output);
+            Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %)", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that files whose names end like a generated-file name without its leading dot are measured, as the CLI
+    /// formats them: only the endings <c>.Designer.cs</c>, <c>.g.cs</c>, and <c>.g.i.cs</c> mark a file as generated
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncMeasuresFileNamesThatOnlyResembleGeneratedNames()
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("Designer.cs", PassingSource);
+            fixture.CreateFile("FormDesigner.cs", PassingSource);
+            fixture.CreateFile("Log.cs", PassingSource);
+            fixture.CreateFile("Big.i.cs", PassingSource);
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("files: 4", output);
+            Assert.Contains("measured: 4", output);
+            Assert.Contains("TRIVIA-FREE: 4 / 4 passed (100.0 %)", output);
+        }
+    }
+
+    /// <summary>
     /// Verifies that a file the formatter skips as generated by its content is counted as skipped and not measured
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
