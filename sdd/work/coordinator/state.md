@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-21 · triage 1A: #2399 #2398 → 1.9.0 own runs; #2397 → Backlog.
 - 2026-12-21 · Backlog runs #2220 #2206 #2203 #2187 #1330 moved to 1.9.0 (1A) and given as start-now runs.
 - 2026-12-21 · triage 1A: #2389 → 1.9.0, own run, no predecessor.
 - 2026-12-21 · triage 1A: #2381 #2380 #2379 #2372 #2370 → 1.9.0 own runs; #2371 → 1.9.0 after #2381 (SonarCloud.yml Test step). Comments on #2371 #2370.
@@ -40,6 +41,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (k): triage answered 1A, applied.
 Status 2026-12-21 (j): triage asked — 3 issues. Question 1, 1A apply / 1B change rows, recommended 1A: #2399 → 1.9.0 own run (SelfHosting.Test RepositoryRoot) · #2398 → 1.9.0 own run (Tooling.Test deep-nesting helpers) · #2397 → Backlog (architecture test for dead Core members; open points, may remove FluentChain.AttachedParts and touch specs).
 Status 2026-12-21 (i): answered 1A — five Backlog issues moved to 1.9.0.
 Status 2026-12-21 (h): Backlog check done; proposed 5 Backlog runs. Asked: 1 milestone of the five when started — A move to 1.9.0 (recommended) / B stay in Backlog.
@@ -64,4 +66,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the triage answer (Status 2026-12-21 j). Then On merges `/coordinator batch` (in progress or to start: #2382 #2383 #2389 #2220 #2206 #2203 #2187 #1330). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+`/coordinator batch` now (#2382 #2391–#2396 merged; #2383 in progress; new #2399 #2398). Then On merges `/coordinator batch` (in progress or to start: #2382 #2383 #2389 #2220 #2206 #2203 #2187 #1330). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
