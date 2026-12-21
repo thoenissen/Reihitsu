@@ -23,5 +23,5 @@ None.
 
 ## State
 
-- Last step finished: claim, lane, `00-lead.md`.
-- Next: test implementer.
+- Last step finished: spec checker (b429ae8, consistent).
+- Next: build, then full auditor.
