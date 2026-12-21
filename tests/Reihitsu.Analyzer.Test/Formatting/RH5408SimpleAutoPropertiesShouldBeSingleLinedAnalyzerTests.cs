@@ -1355,38 +1355,30 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that a single-line generic initializer value with a trailing comment is collapsed
+    /// Verifying that a single-line generic initializer value with a comment in front of the semicolon is reported, and that
+    /// no fix is offered, because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
     [Requirement("RH5408-005")]
-    public async Task VerifyGenericInitializerWithTrailingCommentIsDetectedAndFixed()
+    [Requirement("FMT-UNSUP-017")]
+    public async Task VerifyGenericInitializerWithACommentInFrontOfTheSemicolonIsReportedWithoutAFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
 
                                 internal class RH5408
                                 {
-                                    {|#0:public Dictionary<int, string> Value
+                                    {|RH5408:public Dictionary<int, string> Value
                                     {
                                         get;
                                         set;
                                     } = new Dictionary<int, string>() /* note */;|}
                                 }
                                 """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
 
-                                 internal class RH5408
-                                 {
-                                     public Dictionary<int, string> Value { get; set; } = new Dictionary<int, string>() /* note */;
-                                 }
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>

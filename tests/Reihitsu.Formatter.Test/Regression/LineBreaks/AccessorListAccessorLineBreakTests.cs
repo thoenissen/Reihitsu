@@ -608,7 +608,7 @@ public class AccessorListAccessorLineBreakTests : FormatterTestsBase
                              {
                                  private int _x;
 
-                                 public int X { get => _x; set => _x = value /* c */; }
+                                 public int X { get => _x; set => _x = Clamp(value, /* c */ 0); }
                              }
                              """;
         const string expected = """
@@ -619,7 +619,7 @@ public class AccessorListAccessorLineBreakTests : FormatterTestsBase
                                     public int X
                                     {
                                         get => _x;
-                                        set => _x = value /* c */;
+                                        set => _x = Clamp(value, /* c */ 0);
                                     }
                                 }
                                 """;

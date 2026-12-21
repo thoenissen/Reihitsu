@@ -367,13 +367,13 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an over-indented terminator of an expression-bodied property on the line behind a documentation comment
-    /// written behind the expression takes the continuation column of its member; a comment in front of a statement's
-    /// terminator makes the input unsupported
+    /// Verifies that an over-indented terminator of an expression-bodied property behind a documentation comment written behind
+    /// the expression is refused, because a comment in front of the <c>;</c> of a declaration is unsupported, and that the
+    /// input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void MemberTerminatorBehindStrayDocumentationCommentTakesContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void MemberTerminatorBehindStrayDocumentationCommentIsRefused()
     {
         // Arrange
         const string input = """
@@ -383,16 +383,9 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                          ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M => 1 /// x
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// x");
     }
 
     /// <summary>
@@ -1061,12 +1054,13 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an own-line comment and a member terminator behind a documentation comment written behind code both
-    /// take the continuation column of their member
+    /// Verifies that an own-line comment and a member terminator behind a documentation comment written behind code are
+    /// refused, because a comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned
+    /// unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void OwnLineCommentAndMemberTerminatorBehindStrayDocumentationCommentTakeContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void OwnLineCommentAndMemberTerminatorBehindStrayDocumentationCommentAreRefused()
     {
         // Arrange
         const string input = """
@@ -1077,17 +1071,9 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                          ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M => 1 /// x
-                                        // own
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// x");
     }
 
     /// <summary>

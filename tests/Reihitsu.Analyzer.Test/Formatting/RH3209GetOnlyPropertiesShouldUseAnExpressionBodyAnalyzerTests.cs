@@ -460,13 +460,14 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifying that a delimited comment that trails the getter's expression on its line stays behind the expression,
-    /// as the formatter keeps it there
+    /// Verifying that a delimited comment that trails the getter's expression on its line, in front of the semicolon of the
+    /// getter's expression body, is reported, and no fix is offered, as the formatter refuses the shape
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-GETONLY-005")]
-    public async Task DelimitedCommentTrailingTheExpressionStaysBehindIt()
+    [Requirement("SHARED-GETONLY-003")]
+    [Requirement("SHARED-GETONLY-006")]
+    public async Task DelimitedCommentInFrontOfTheGettersSemicolonOnTheExpressionsLineWithholdsFix()
     {
         const string source = """
                               class C
@@ -477,16 +478,7 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _value;
-
-                                       public int A => _value /* c */;
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

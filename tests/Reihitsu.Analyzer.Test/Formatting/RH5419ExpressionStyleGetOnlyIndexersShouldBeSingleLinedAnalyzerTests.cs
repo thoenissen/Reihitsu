@@ -1603,11 +1603,42 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     }
 
     /// <summary>
+    /// Verifies the specification example: a <c>;</c> on a line of its own joins the line of the expression, as the formatter
+    /// joins it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5419-003")]
+    [Requirement("FMT-BREAK-009")]
+    public async Task VerifySpecificationExampleSemicolonOnALineOfItsOwnJoinsTheExpressionsLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5419:int this[int i]
+                                        => i
+                                        ;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int this[int i] => i;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the specification example: the fix is withheld, while the diagnostic stays, when the expression stays
     /// wrapped, when a comment or a directive stands inside a parameter list on several lines, when a literal spans lines
     /// inside the parameter list, when a comment or a directive stands in front of the <c>[</c>, also a block comment between
-    /// <c>this</c> and the <c>[</c> on one line, when a comment stands in front of or behind the arrow or behind a modifier, and
-    /// in the attribute-list cases of a property
+    /// <c>this</c> and the <c>[</c> on one line, when a comment stands in front of or behind the arrow, behind a modifier, or in
+    /// front of the semicolon, and in the attribute-list cases of a property
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1664,6 +1695,9 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                   {|RH5419:int this // note
                                       [double d]
                                       => 1;|}
+
+                                  {|RH5419:int this[decimal d]
+                                      => 1 /* note */;|}
 
                                   {|RH5419:int // note
                                       this[decimal a,

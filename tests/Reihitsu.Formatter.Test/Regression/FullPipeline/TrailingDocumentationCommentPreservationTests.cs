@@ -370,13 +370,12 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block comment written before a member's semicolon keeps the space in front of it. The
-    /// spacing rules decide from the token pair alone, so without the comment-gap exemption they would collapse
-    /// the gap between the expression and the semicolon and delete that space. An expression-bodied property carries the
-    /// comment, because a comment in front of a variable declaration's semicolon makes the input unsupported
+    /// Verifies that a block comment written before a member's semicolon is refused, because a comment in front of the
+    /// <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    public void PreservesBlockCommentBeforeMemberSemicolon()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentBeforeMemberSemicolonIsRefused()
     {
         const string input = """
                              internal class TestClass
@@ -385,7 +384,7 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/* Comment */");
     }
 
     /// <summary>

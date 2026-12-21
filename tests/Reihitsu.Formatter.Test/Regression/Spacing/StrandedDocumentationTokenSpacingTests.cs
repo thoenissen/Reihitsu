@@ -43,13 +43,12 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a member terminator below a stray documentation comment that the author indented deeper than its
-    /// continuation column takes that column, as it does below a single-line comment. An expression-bodied property carries
-    /// the comment, because a comment in front of a statement's semicolon makes the input unsupported
+    /// Verifies that a stray documentation comment in front of an over-indented member terminator is refused, because a comment
+    /// in front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void OverIndentedMemberTerminatorBelowStrayDocumentationCommentTakesContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void StrayDocumentationCommentInFrontOfAnOverIndentedMemberTerminatorIsRefused()
     {
         const string input = """
                              public class C
@@ -58,25 +57,17 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                                          ;
                              }
                              """;
-        const string expected = """
-                                public class C
-                                {
-                                    public int M => 1 /// stray
-                                        ;
-                                }
-                                """;
 
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// stray");
     }
 
     /// <summary>
-    /// Verifies that a member terminator below a stray documentation comment keeps its indentation. An expression-bodied
-    /// property carries the comment, because a comment in front of a variable declaration's or a statement's semicolon makes
-    /// the input unsupported
+    /// Verifies that a stray documentation comment in front of a member terminator is refused, because a comment in front of
+    /// the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    public void KeepsMemberTerminatorIndentationBelowStrayDocumentationComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void StrayDocumentationCommentInFrontOfAMemberTerminatorIsRefused()
     {
         const string input = """
                              public class C
@@ -86,7 +77,7 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// stray");
     }
 
     /// <summary>
@@ -154,11 +145,12 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a member terminator below a stray documentation comment that follows a two-line block comment keeps
-    /// its indentation
+    /// Verifies that a two-line block comment and a stray documentation comment in front of a member terminator are refused,
+    /// because a comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    public void KeepsMemberTerminatorIndentationBelowStrayDocumentationCommentBehindTwoLineBlockComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockAndStrayDocumentationCommentInFrontOfAMemberTerminatorAreRefused()
     {
         const string input = """
                              public class C
@@ -169,15 +161,16 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/* a\n    b */");
     }
 
     /// <summary>
-    /// Verifies that a member terminator below a two-line stray documentation comment keeps its indentation
+    /// Verifies that a two-line stray documentation comment in front of a member terminator is refused, because a comment in
+    /// front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    public void KeepsMemberTerminatorIndentationBelowTwoLineStrayDocumentationComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void TwoLineStrayDocumentationCommentInFrontOfAMemberTerminatorIsRefused()
     {
         const string input = """
                              public class C
@@ -188,50 +181,51 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// a");
     }
 
     /// <summary>
     /// Verifies the specification example: the whitespace in front of a stray documentation comment and the whitespace
-    /// behind it, which is the indentation of the terminator on the next line, are both kept
+    /// behind it, which is the indentation of the chain link on the next line, are both kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
     public void KeepsWhitespaceInFrontOfAndBehindStrayDocumentationComment()
     {
         const string input = """
-                             delegate void D()    /// stray
-                                 ;
+                             class C
+                             {
+                                 string M(object o)
+                                 {
+                                     return o    /// stray
+                                            .ToString();
+                                 }
+                             }
                              """;
 
         AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a tab-indented member terminator below a stray documentation comment keeps its indentation, with the
-    /// tabs expanded to spaces as everywhere else
+    /// Verifies that a stray documentation comment in front of a tab-indented member terminator is refused, because a comment
+    /// in front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    public void KeepsTabIndentedMemberTerminatorBelowStrayDocumentationCommentAsSpaces()
+    [Requirement("FMT-UNSUP-017")]
+    public void StrayDocumentationCommentInFrontOfATabIndentedMemberTerminatorIsRefused()
     {
         const string input = "public class C\n{\n    public int M => 1 /// stray\n\t\t;\n}";
-        const string expected = """
-                                public class C
-                                {
-                                    public int M => 1 /// stray
-                                        ;
-                                }
-                                """;
 
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// stray");
     }
 
     /// <summary>
-    /// Verifies that a member terminator separated from a stray documentation comment by a blank line keeps its
-    /// indentation once the blank line is removed
+    /// Verifies that a stray documentation comment and a blank line in front of a member terminator are refused, because a
+    /// comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    public void KeepsMemberTerminatorIndentationWhenBlankLineFollowsStrayDocumentationComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void StrayDocumentationCommentAndABlankLineInFrontOfAMemberTerminatorAreRefused()
     {
         const string input = """
                              public class C
@@ -241,23 +235,17 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                                      ;
                              }
                              """;
-        const string expected = """
-                                public class C
-                                {
-                                    public int M => 1 /// stray
-                                        ;
-                                }
-                                """;
 
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// stray");
     }
 
     /// <summary>
-    /// Verifies that a member terminator keeps its indentation when a conditional directive sits between a stray
-    /// documentation comment and the terminator
+    /// Verifies that a stray documentation comment and a conditional directive in front of a member terminator are refused,
+    /// because a comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    public void KeepsMemberTerminatorIndentationWhenDirectiveFollowsStrayDocumentationComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void StrayDocumentationCommentAndADirectiveInFrontOfAMemberTerminatorAreRefused()
     {
         const string input = """
                              public class C
@@ -269,15 +257,16 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// stray");
     }
 
     /// <summary>
-    /// Verifies that a member terminator keeps its indentation when disabled text sits between a stray documentation
-    /// comment and the terminator
+    /// Verifies that a stray documentation comment and disabled text in front of a member terminator are refused, because a
+    /// comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    public void KeepsMemberTerminatorIndentationWhenDisabledTextFollowsStrayDocumentationComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void StrayDocumentationCommentAndDisabledTextInFrontOfAMemberTerminatorAreRefused()
     {
         const string input = """
                              public class C
@@ -290,17 +279,16 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// stray");
     }
 
     /// <summary>
-    /// Verifies that the gap between a block comment and a terminator on the line below a stray documentation comment is
-    /// kept, because the gap between the property's expression and the terminator holds the line break that ends the
-    /// documentation comment, as it is kept below a single-line comment
+    /// Verifies that a stray documentation comment and a block comment in front of a member terminator are refused, because a
+    /// comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    public void KeepsGapBetweenBlockCommentAndMemberTerminatorBelowStrayDocumentationComment()
+    [Requirement("FMT-UNSUP-017")]
+    public void StrayDocumentationCommentAndABlockCommentInFrontOfAMemberTerminatorAreRefused()
     {
         const string input = """
                              public class C
@@ -310,16 +298,16 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// stray");
     }
 
     /// <summary>
-    /// Verifies that the gap between a delimited documentation comment and a member terminator on the same line is still
-    /// removed
+    /// Verifies that a delimited documentation comment in front of a member terminator on its line is refused, because a
+    /// comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-014")]
-    public void RemovesGapBetweenDelimitedDocumentationCommentAndMemberTerminatorOnSameLine()
+    [Requirement("FMT-UNSUP-017")]
+    public void DelimitedDocumentationCommentInFrontOfAMemberTerminatorIsRefused()
     {
         const string input = """
                              public class C
@@ -327,14 +315,8 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                                  public int M => 1 /** a */ ;
                              }
                              """;
-        const string expected = """
-                                public class C
-                                {
-                                    public int M => 1 /** a */;
-                                }
-                                """;
 
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/** a */");
     }
 
     #endregion // Methods

@@ -246,13 +246,13 @@ public class LineBreakRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment in front of a declaration semicolon keeps the semicolon on its own
-    /// line, because the join would cross the comment
+    /// Verifies that a comment in front of a declaration semicolon is refused, so the join never
+    /// meets it, and the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-001")]
     [Requirement("FMT-BREAK-009")]
-    public void DeclarationSemicolonAfterCommentIsNotJoined()
+    [Requirement("FMT-UNSUP-017")]
+    public void DeclarationSemicolonAfterCommentIsRefused()
     {
         // Arrange
         const string input = """
@@ -264,7 +264,7 @@ public class LineBreakRequirementTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "// c");
     }
 
     /// <summary>

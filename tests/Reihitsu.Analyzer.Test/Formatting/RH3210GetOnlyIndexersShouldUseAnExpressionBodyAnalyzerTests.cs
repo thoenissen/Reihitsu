@@ -655,6 +655,26 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifying that a delimited comment that trails the getter's expression on its line, in front of the semicolon of the
+    /// getter's expression body, is reported, and no fix is offered, as the formatter refuses the shape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-GETONLY-003")]
+    [Requirement("SHARED-GETONLY-006")]
+    public async Task DelimitedCommentInFrontOfTheGettersSemicolonOnTheExpressionsLineWithholdsFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int this[int index] {|RH3210:{ get => index /* c */; }|}
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
     /// Verifying that a delimited comment behind the returned expression of an indexer's getter block, on the expression's
     /// line in front of the <c>return</c> statement's semicolon, is reported, and no fix is offered
     /// </summary>
