@@ -46,6 +46,10 @@ Batch 2:
 | 6 | Spec author 04 | Change doc accepted | Accepted after the skeptic and the answers' revision; no visible output change left open | Every item resolved by Q5C, Q6, Q10A, Q11', Q12'C, Q13 or decision 2/5 | — | 3e907df |
 | 7 | Spec author 04 | F3 (RH3208-003 text) | Dropped: fixed by the revision (decision 4) | — | Internal | 3e907df |
 | 8 | Test implementer | `K: /** k */ if (a) { c++; }` as RH5403 target: braces under `K` (col 8), today col 11 | Answered pattern of Q11' (first label of the line) | One column follows | Follows Q11' | ed0572e |
+| 9 | Implementer | Disputed test `LabelColonSpacingTests.SemicolonThatDoesNotFollowALabelsColonGetsNoSpace` expects `while (x > 0);` | Test wrong: FMT-BREAK-070 and Q3A require `;` on its own line; routed to the test implementer | Q3A | Decided by Q3A | — |
+| 10 | Implementer | Disputed RH5403 label tests: idempotency check trips over FMT-BLANK-001's blank line before `goto L;`; single-fix loop runs out of diagnostics because one fix lays out the whole `if`/`else` chain (as on `main`) | Test mechanics wrong, not the asserted fix output; routed to the test implementer | Fix output matches the spec; `apply-fix.sh` gives the expected text | Asserted visible output unchanged | — |
+| 11 | Implementer | RH3208 output for a label whose local function stands behind a multi-line comment that starts after the colon | Follows FMT-PIPE-041 (the statement is not on its colon's line, so the label is no anchor); a rare class (comment in the label gap); test implementer pins it | One owner per decision 4 | Rare class, spec-decided | — |
+| 12 | Implementer | `sdd/formatter-architecture.md` LineBreakPhase row omits FMT-BREAK-070/071 | Adjacent fix (docs of the changed component), routed to the spec author | Small, same component | Internal doc | — |
 | 1 | Intake / spec author | Do the issue comments count as maintainer clarifications despite the agent footer? | Revised after 01-spec-author: no — `sdd/policy.md`, *Issue intake*, makes a footered comment agent text. The spec author drafts on them, and the first batch asks the maintainer to confirm them (question 4) | Policy text is explicit | The confirmation is itself asked | — |
 
 ## Follow-up candidates
@@ -71,7 +75,8 @@ Batch 2:
 - Batch 4 asked (original): Q8 (RH5204 mixed columns), Q9 (RH5204 keyword column of `else if` / behind a label), Q10 (switch bracing after split), Q11 (label anchor: `case 1: L:`, `A: B:`), Q12 (RH5403 fix on `while (a) if (…)`). Waiting.
 - 04-spec-author: spec written (3e907df), change doc Accepted; RH5204-007 removed; FMT-PIPE-041 anchors on the first label of the line; lane check confirmed. No output question open → no stop before the test implementer.
 - 05-test-implementer: tests written (ed0572e); 33 formatter + 17 analyzer runs fail on the specified difference; architecture tests pass.
-- Next: implementer.
+- 06-implementer: test disputed (0f5f579); production in place (8 files, +147/−65), 4 disputed tests (decisions 9, 10).
+- Next: test implementer (fresh) for decisions 9-11, spec author (fresh) for decision 12, in parallel; then cleaner.
 - (done) fresh spec author: revise the draft on Q10A, Q11', Q12'C, Q13 (drop RH5204-007), the skeptic's corrections (decision 3), decision 4; add Q10 as a visible output change; set `Status: Accepted` (lead accepts it once revised). Then test implementer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
 
