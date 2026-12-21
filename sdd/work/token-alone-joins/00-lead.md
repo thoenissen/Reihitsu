@@ -30,6 +30,8 @@ Each issue has a comment (maintainer's account, agent footer) recording a "maint
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | One change doc or three | One change doc for the three issues | They share one cause: a line break that leaves a token alone on its line, joined by the line-break phase (`several-issues.md`, *Change docs*) | Change-doc structure is internal | — |
+| 2 | spec author | Is `else⏎if` a neighbour of question 1 | No | The `if` is a statement of its own, not a keyword of the `else` | Leaves today's output unchanged; no output of the run changes it | — |
 
 ## Follow-up candidates
 
@@ -37,5 +39,5 @@ Each issue has a comment (maintainer's account, agent footer) recording a "maint
 
 ## State
 
-- Last step: claim, intake check, lane claimed.
-- Next: spec author (01).
+- Last step: spec author 01 handed over `shape question` (questions 1–8; 3, 6, 8 hold escalation-10 options).
+- Next: first batch (questions 1–8 of 01-spec-author.md) asked in chat; on the answers, continue or re-spawn the spec author for the full draft.
