@@ -42,4 +42,5 @@ No repository script runs this issue's input: its goal is a code-structure chang
 - Test implementer done (04, tests written, b39f82d; all pass on main behavior by design).
 - Implementer done (05, tests pass, 4b611d7; owner `FileSelection` in Reihitsu.Cli). Open: SpecConsistencyTests code-owner cells (decision 4).
 - Spec author code-owner pass done (06, 21b8428; architecture 331/331).
-- Next: cleaner.
+- Cleaner done (07, clean, 6dee893).
+- Next: spec checker.
