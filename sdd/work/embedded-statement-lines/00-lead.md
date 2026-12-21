@@ -64,6 +64,7 @@ Batch 2:
 - F5 — New analyzer rule: an embedded statement that shares its owner's header line (`while (a) if (c > 0) { … }`) is reported, its fix moving it onto its own line one level deeper (the formatter's FMT-BREAK-070 layout). Source: maintainer's Q12' answer C. Filter: maintainer asked → `issue`.
 - F6 — Cleanup: two private lists of embedded-statement owners (`SyntaxIndentationUtilities.GetEmbeddedStatement` in Core, `LineBreakContainedBlockRewriter.GetEmbeddedStatement`). 11-auditor. Cleanup → `register`.
 - F7 (dropped, covered by decision 18) — RH5403 fix behind a multi-line comment that starts behind a label's colon puts braces under `if` (on `main` too), which formatting moves back (SHARED-FIX-007). 11-auditor. Pre-existing, no damage, no corpus hit → `register`.
+- F8 — RH5403 fix on `else /* a` ⏎ `b */ if (b) { c++; }` writes braces at 16, formatting moves to 8 (SHARED-FIX-007) — FMT-PIPE-036 `else if` path, outside decisions 18/19. 15-test-implementer. Not checked on `main`; the `else if` anchor is not this run's change (FMT-PIPE-036 unchanged in meaning) → pre-existing class, rare, no damage, no corpus hit → `register` (sighting next to F2).
 - F2 — FMT-PIPE-036 anchors an `else if` at line start behind a `case` label, an enclosing `{`, or a lambda; RH5204 reports the RH5403 fix's output in the first two. 03-skeptic. No code damage, no corpus hit → `register`.
 - F3 (dropped, decision 7) — RH3208-003 text says "line start", code uses the label column. 03-skeptic. Spec-text cleanup → `register` (may be folded by decision 4).
 - F4 — documentation-comment phase moves a `/** */` in front of a statement although FMT-DOC-001 says it doesn't decide that. 03-skeptic. No damage, no corpus hit → `register`.
@@ -90,7 +91,7 @@ Batch 2:
 - 10-spec-checker: consistent (e03ccf5). Merged origin/main 9d2887a (clean); Release build green. No output question open. Audit depth: full (production change).
 - 11-auditor: findings (b63965f): #1 high (RH3208 regression, rare class), #2 medium (untested FMT-PIPE-036 change), #3 low (GapNormalizer). Audited SHA c8698b6.
 - Repair round 1: spec author (decision 13 texts) + test implementer (decisions 13, 14, 15 test side, 16) in parallel; then implementer (13, 15, 16); cleaner; spec checker; auditor (repair only); validator.
-- Repair 1 progress: 12-spec-author (e0efbd2), 13-test-implementer (455c731; decision 18 raised). Next: fresh spec author + fresh test implementer for decision 18 in parallel; then implementer (13, 15, 16, 18).
+- Repair 1 progress: 12-spec-author (e0efbd2), 13-test-implementer (455c731; decision 18 raised). 14-spec-author (1ee4bae), 15-test-implementer (65deba0) done. Next: implementer (13, 15, 16, 18/19).
 - Open escalation 10 (decisions 13/18): ask before publishing.
 - (done) fresh spec author: revise the draft on Q10A, Q11', Q12'C, Q13 (drop RH5204-007), the skeptic's corrections (decision 3), decision 4; add Q10 as a visible output change; set `Status: Accepted` (lead accepts it once revised). Then test implementer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
