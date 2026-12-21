@@ -242,11 +242,7 @@ internal static class JoinedGapUtilities
             return JoinedGap.None;
         }
 
-        var lastHeadKeyword = usingDirective.UnsafeKeyword.IsKind(SyntaxKind.None) == false
-                                  ? usingDirective.UnsafeKeyword
-                                  : usingDirective.StaticKeyword.IsKind(SyntaxKind.None) == false
-                                      ? usingDirective.StaticKeyword
-                                      : usingDirective.UsingKeyword;
+        var lastHeadKeyword = GetLastHeadKeyword(usingDirective);
 
         return token != lastHeadKeyword || usingDirective.Alias != null
                    ? JoinedGap.DirectiveHeadKeyword
@@ -313,18 +309,8 @@ internal static class JoinedGapUtilities
 
         return token.Kind() switch
                {
-                   SyntaxKind.WhenKeyword => parent switch
-                                             {
-                                                 WhenClauseSyntax { Parent: SwitchExpressionArmSyntax } => JoinedGap.SwitchArmWhen,
-                                                 CatchFilterClauseSyntax => JoinedGap.CatchFilter,
-                                                 _ => JoinedGap.None
-                                             },
-                   SyntaxKind.EqualsGreaterThanToken => parent switch
-                                                        {
-                                                            SwitchExpressionArmSyntax => JoinedGap.SwitchArmArrow,
-                                                            LambdaExpressionSyntax => JoinedGap.LambdaParameterList,
-                                                            _ => JoinedGap.None
-                                                        },
+                   SyntaxKind.WhenKeyword => GetWhenGap(parent),
+                   SyntaxKind.EqualsGreaterThanToken => GetArrowGap(parent),
                    SyntaxKind.ColonToken => parent is BaseListSyntax
                                                 ? JoinedGap.BaseList
                                                 : JoinedGap.None,
@@ -340,12 +326,7 @@ internal static class JoinedGapUtilities
                    SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken => parent is PostfixUnaryExpressionSyntax
                                                                                  ? JoinedGap.PostfixOperator
                                                                                  : JoinedGap.None,
-                   SyntaxKind.OpenBracketToken => parent switch
-                                                  {
-                                                      ArrayRankSpecifierSyntax => JoinedGap.ArrayRankSpecifier,
-                                                      BracketedParameterListSyntax { Parent: IndexerDeclarationSyntax } => JoinedGap.IndexerParameterList,
-                                                      _ => JoinedGap.None
-                                                  },
+                   SyntaxKind.OpenBracketToken => GetOpenBracketGap(parent),
                    SyntaxKind.OpenParenToken => GetParameterListOpenParenGap(token),
                    SyntaxKind.DotDotToken => parent is RangeExpressionSyntax { LeftOperand: not null }
                                                  ? JoinedGap.RangeOperator
@@ -353,6 +334,68 @@ internal static class JoinedGapUtilities
                    SyntaxKind.IdentifierToken or SyntaxKind.UnderscoreToken => GetPatternDesignationGap(token),
                    _ => JoinedGap.None
                };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of a <c>when</c> keyword
+    /// </summary>
+    /// <param name="parent">The parent of the keyword</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
+    private static JoinedGap GetWhenGap(SyntaxNode parent)
+    {
+        return parent switch
+               {
+                   WhenClauseSyntax { Parent: SwitchExpressionArmSyntax } => JoinedGap.SwitchArmWhen,
+                   CatchFilterClauseSyntax => JoinedGap.CatchFilter,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of a <c>=&gt;</c>
+    /// </summary>
+    /// <param name="parent">The parent of the token</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
+    private static JoinedGap GetArrowGap(SyntaxNode parent)
+    {
+        return parent switch
+               {
+                   SwitchExpressionArmSyntax => JoinedGap.SwitchArmArrow,
+                   LambdaExpressionSyntax => JoinedGap.LambdaParameterList,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of a <c>[</c>
+    /// </summary>
+    /// <param name="parent">The parent of the token</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
+    private static JoinedGap GetOpenBracketGap(SyntaxNode parent)
+    {
+        return parent switch
+               {
+                   ArrayRankSpecifierSyntax => JoinedGap.ArrayRankSpecifier,
+                   BracketedParameterListSyntax { Parent: IndexerDeclarationSyntax } => JoinedGap.IndexerParameterList,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines the keyword of a using directive head that is the last one
+    /// </summary>
+    /// <param name="usingDirective">The using directive</param>
+    /// <returns>The last keyword of the head</returns>
+    private static SyntaxToken GetLastHeadKeyword(UsingDirectiveSyntax usingDirective)
+    {
+        if (usingDirective.UnsafeKeyword.IsKind(SyntaxKind.None) == false)
+        {
+            return usingDirective.UnsafeKeyword;
+        }
+
+        return usingDirective.StaticKeyword.IsKind(SyntaxKind.None) == false
+                   ? usingDirective.StaticKeyword
+                   : usingDirective.UsingKeyword;
     }
 
     /// <summary>
