@@ -2,18 +2,18 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-009, FMT-BREAK-015, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-DOC-003, FMT-SPACE-001, FMT-INDENT-034, RH5110-003, RH5401-003, RH5401-004, RH5419-003, RH5419-004, SHARED-GETONLY-003 |
+| Affected requirements | FMT-BREAK-009, FMT-BREAK-015, FMT-BREAK-022, FMT-BREAK-024, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-DOC-003, FMT-SPACE-001, FMT-INDENT-034, RH5110-003, RH5401-003, RH5401-004, RH5419-003, RH5419-004, RH5113-001, SHARED-GETONLY-003 |
 
 ## What
 
 The line-break phase joins three more kinds of line break that leave a token alone on its line. Each join removes the line breaks, and the blank lines with them, and writes the minimal separator (FMT-BREAK-031); the spacing phase then decides the gap's spaces as on any line.
 
-- **The keywords of a statement's or a directive's head (FMT-BREAK-070).** The second keyword of `yield return`, `yield break`, `goto case`, `goto default`, `extern alias`, `global using`, `using static`, and `using unsafe` joins the first, and the name of a using alias joins the token in front of it (`using⏎X = …`). A comment, a directive, or disabled text between them is refused (FMT-UNSUP-017), on any line.
+- **The keywords of a statement's or a directive's head (FMT-BREAK-070).** The second keyword of `yield return`, `yield break`, `goto case`, `goto default`, `extern alias`, `global using`, `using static`, and `using unsafe` joins the first, and what the head works on joins its last keyword: the label or the value of a `goto` (`goto L;`, `goto case 2;`), the alias of an extern alias directive, and the name a using directive imports or the name of its alias (`using⏎System.Text;`, `using⏎X = …`). A comment, a directive, or disabled text in these gaps is refused (FMT-UNSUP-017), on any line.
 - **A range's `..` (FMT-BREAK-071).** The `..` of a range expression joins the last token of its left operand and the first token of its right operand, wherever the range stands — behind `=`, in parentheses, in an argument, in an element access, also behind a postfix `++`, `--`, or `!`. Behind the join, the spacing phase writes the range tight (FMT-SPACE-040). A comment, a directive, or disabled text on either side of the `..` is refused, on any line.
-- **A spread element's or a slice pattern's `..` (FMT-BREAK-072).** The element or the pattern behind the `..` joins it: `..⏎xs` becomes `..xs`, `..⏎var rest` becomes `..var rest`. The list itself keeps its layout. A comment, a directive, or disabled text behind the `..` is refused, on any line.
-- **A declaration's or a directive's `;` (FMT-BREAK-009, FMT-BREAK-051).** Besides the `;` of a field, an event field, a delegate, and a property with an initializer, the `;` that ends a using directive, an extern alias directive, a file-scoped namespace, a method, a constructor, a finalizer, an operator, or a conversion operator without a body, a type declared with a `;`, an accessor without a body, and the expression body of a property, an indexer, or an accessor joins the line of the token in front of it. A local function without a body is a statement, so FMT-BREAK-051 joins its `;`. A comment in front of such a `;` is refused (FMT-UNSUP-017), on any line; a directive or disabled text there stays supported, the join is refused across it (FMT-BREAK-001), and the `;` keeps its line below it, as in front of a statement's `;`.
+- **A spread element's or a slice pattern's `..` (FMT-BREAK-072).** The element or the pattern behind the `..` joins it: `..⏎xs` becomes `..xs`, `..⏎var rest` becomes `..var rest`, and the opening brace of a property pattern or the opening parenthesis of a parenthesized pattern spanning several lines joins it as well (`.. {`, `..(`), which FMT-BREAK-022 starts on a line of its own behind `is` and `not`. The list itself keeps its layout. A comment, a directive, or disabled text behind the `..` is refused, on any line.
+- **A declaration's or a directive's `;` (FMT-BREAK-009, FMT-BREAK-051).** Besides the `;` of a field, an event field, a delegate, and a property with an initializer, the `;` that ends a using directive, an extern alias directive, a file-scoped namespace, a method, a constructor, a finalizer, an operator, or a conversion operator without a body, a type declared with a `;`, an accessor without a body, and the expression body of a property, an indexer, or an accessor joins the line of the token in front of it. A local function without a body is a statement, so FMT-BREAK-051 joins its `;`. The line break joined in front of an accessor's `;` does not decide the accessor list's layout (FMT-BREAK-024), so `int S { [Obsolete] get⏎; set; }` stays on one line. A comment in front of such a `;` is refused (FMT-UNSUP-017), on any line, also in front of a property's initializer's `;`, an accessor's `;`, and the `;` behind a property's, an indexer's, or an accessor's expression body; a directive or disabled text there stays supported, the join is refused across it (FMT-BREAK-001), and the `;` keeps its line below it, as in front of a statement's `;`.
 
 The `;` behind the closing brace of a type, an enum, or a namespace is not joined: the formatter removes it (FMT-STRUCT-031). An empty statement's `;` keeps its line (FMT-BREAK-051). `else⏎if` is not a pair of keywords: the `if` is a statement of its own, and its line break stays.
 
@@ -25,7 +25,7 @@ No analyzer rule reports a split `yield return`, a range's `..` on its own line,
 
 ## Visible output changes
 
-The formatter's output changes, and with it the output of the CLI and the Playground; their options and exit codes do not change, and the CLI reports the newly refused files with the reasons below. The results of the code fixes that format a node holding one of these gaps change as listed under each item. No rule page changes.
+The formatter's output changes, and with it the output of the CLI and the Playground; their options and exit codes do not change, and the CLI reports the newly refused files with the reasons below. The results of the code fixes that format a node holding one of these gaps change as listed under each item. RH5113's rule page drops the clause that says the semicolon of an expression-bodied property is left where it is (question 14).
 
 ### `yield`, `goto`, and a directive's head keywords on two lines are joined (questions 1 and 2)
 
@@ -316,7 +316,7 @@ After: the input unchanged, and the file is refused:
 error: <path>(5,19): unsupported syntax: a comment or directive next to the .. of a range. The file was left unchanged.
 ```
 
-A comment behind the `..` of a spread element or a slice pattern (`[.. /* c */ xs]`) is refused with its own reason (question 10). Every code fix whose formatted node holds such a comment — such as RH5305 on the collection expression that holds it — is no longer offered on that code (SHARED-FIX-010).
+A comment next to a range's `..` inside an element access (`xs[i /* c */ ..j]`), which the formatter kept before, is refused alike (the answered pattern of question 6: a range in an element access is a range like any other). A comment behind the `..` of a spread element or a slice pattern (`[.. /* c */ xs]`) is refused with its own reason (question 10). Every code fix whose formatted node holds such a comment — such as RH5305 on the collection expression that holds it — is no longer offered on that code (SHARED-FIX-010).
 
 ### A declaration's or a directive's `;` on its own line is joined (question 7)
 
@@ -535,7 +535,7 @@ Code fixes, each no longer offered on such code (SHARED-FIX-010):
 
 RH5113's fix removes the gap in front of a field's, an event field's, a delegate's, or a property's `;` without formatting (RH5113-003), and a `;` whose gap holds a comment is not reported (SHARED-JOIN-001); its output does not change.
 
-### Open: the operand behind a directive's or a `goto`'s head (question 9)
+### The operand behind a directive's or a `goto`'s head is joined (question 9)
 
 ```csharp
 extern alias
@@ -571,19 +571,31 @@ class C
 
 Before: unchanged, except that `Foo;` moves to column 0, blank lines separate the using groups, the `case 1:` and `case 2:` sections get braces, and the label moves to the statements' column.
 
-After, if joined (recommended): `extern alias Foo;`, `using System.Text;`, `using static System.Math;`, `using unsafe P = int*;`, `goto case 2;`, `goto L;`, and the sections stay without braces.
+After: `extern alias Foo;`, `using System.Text;`, `using static System.Math;`, `using unsafe P = int*;`, `goto case 2;`, `goto L;`, and the sections stay without braces; the label moves as before.
 
-After, if kept: as before.
+A comment or a directive in these gaps is refused, on any line:
 
-### Open: the reasons of the newly refused gaps that questions 3, 6, and 8 did not show (question 10)
+```text
+error: <path>(<line>,<column>): unsupported syntax: a comment or directive in front of the name of an extern alias or a using directive. The file was left unchanged.
+```
 
-| Gap | Reason (recommended) |
+for `extern alias /* c */ Foo;`, `using // c⏎System.Text;`, and `using static /* c */ System.Math;`, and
+
+```text
+error: <path>(<line>,<column>): unsupported syntax: a comment or directive in front of the label or the value of a goto statement. The file was left unchanged.
+```
+
+for `goto /* c */ L;` and `goto case /* c */ 2;`. In front of the name of a using alias (`using unsafe /* c */ P = int*;`), the reason is the one of question 10, row 1. Every code fix whose formatted node holds such a comment is no longer offered on that code (SHARED-FIX-010). The two reason texts were not shown with question 9; each names the gap the user sees, as the answered reasons of question 10 do.
+
+### The reasons of the newly refused gaps (question 10)
+
+| Gap | Reason |
 |---|---|
 | between the keywords of a using directive or an extern alias directive, or in front of a using alias's name | `a comment or directive between the keywords of extern alias, global using, using static, or using unsafe, or in front of the name of a using alias` |
 | behind the `..` of a spread element or a slice pattern | `a comment or directive behind the .. of a spread element or a slice pattern` |
 | in front of the `;` of a local function without a body | `a comment in front of the ; of a statement` (the reason a local function with an expression body gives today) |
 
-### Open: a comment in front of the `;` of a property's initializer or of an accessor without a body (question 11)
+### A comment in front of the `;` of a property's initializer or of an accessor without a body is refused (question 11)
 
 ```csharp
 class C
@@ -596,43 +608,191 @@ class C
 
 Before: `P`'s accessor list is spread over lines, each accessor on its own; `Q` unchanged.
 
-After, if refused (recommended): the input unchanged, and the file is refused with `a comment in front of the ; of a declaration or a directive`.
+After: the input unchanged, and the file is refused:
 
-After, if kept: as before.
+```text
+error: <path>(3,17): unsupported syntax: a comment in front of the ; of a declaration or a directive. The file was left unchanged.
+```
+
+Every code fix that formats the property holding the comment is no longer offered on that code (SHARED-FIX-010).
+
+### A slice's wrapped property or parenthesized pattern joins the `..` (question 12)
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var d = o is [1, ..
+            {
+                Length: 2
+            }];
+        var e = o is [1, ..
+            (
+                not null)];
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var d = o is [
+                         1,
+                         ..
+                {
+                    Length: 2
+                }
+                     ];
+        var e = o is [
+                         1,
+                         ..
+                (
+                    not null
+                )
+                     ];
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var d = o is [
+                         1,
+                         .. {
+                                Length: 2
+                            }
+                     ];
+        var e = o is [
+                         1,
+                         ..(
+                               not null
+                           )
+                     ];
+    }
+}
+```
+
+The space between `..` and `{` and the tight `..(` are today's spacing of the same patterns written on one line (`.. { Length: 2 }`, `..(not null)`), which no requirement of this change touches. Behind `is` and `not`, the brace and the parenthesis keep their own line, as before.
+
+### An attributed accessor's `;` on its own line keeps the list on one line (question 13)
+
+```csharp
+using System;
+
+class C
+{
+    int S { [Obsolete] get
+        ; set; }
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    int S
+    {
+        [Obsolete]
+        get
+            ;
+        set;
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    int S { [Obsolete] get; set; }
+}
+```
+
+### RH5113's rule page no longer says the semicolon of an expression-bodied property is left in place (question 14)
+
+`documentation/rules/RH5113.md`, *Description*:
+
+Before:
+
+```text
+An expression-bodied property is not covered. Its semicolon terminates the expression body rather than the declaration, and that body is allowed to wrap onto its own line, so the semicolon is left where you put it.
+```
+
+After:
+
+```text
+An expression-bodied property is not covered. Its semicolon terminates the expression body rather than the declaration.
+```
+
+What RH5113 reports and fixes does not change.
+
+### A comment in front of the `;` of a kept expression body is refused (question 15)
+
+A comment in front of the `;` of a property's, an indexer's, or an accessor's expression body (`int P => 1 /* c */;`, `get => _v /* c */;`), which the formatter kept supported before, is refused as shown under question 8. RH3209, RH3210, RH5401, and RH5419 no longer offer their fix on such a member, as listed there.
 
 ## Decisions
 
+The maintainer answered the first batch (questions 1–8) with A each, and the second batch (questions 9–15) with 9A, 10A, 11A, 12B, 13A, 14A, and 15A. Four cases follow an answered pattern; the lead decided each and lists it in the pull request's review notes.
+
 ### `yield`, `goto`, and directive heads are joined
 
-The maintainer answered question 1 with A and question 2 with A: `yield⏎return`, `yield⏎break`, `goto⏎case`, `goto⏎default`, `extern⏎alias`, `global⏎using`, `using⏎static`, and `using⏎X =` are joined, also across a blank line. `using⏎unsafe` follows the answered pattern of question 2: its reason, a keyword pair of the directive's head, gives exactly the join.
+The maintainer answered question 1 with A and question 2 with A: `yield⏎return`, `yield⏎break`, `goto⏎case`, `goto⏎default`, `extern⏎alias`, `global⏎using`, `using⏎static`, and `using⏎X =` are joined, also across a blank line. `using⏎unsafe` follows the answered pattern of question 2 (lead's decision 4): its reason, a keyword pair of the directive's head, gives exactly the join.
+
+### What a directive's or a `goto`'s head works on is joined
+
+The maintainer answered question 9 with A: the gap behind a directive's or a `goto`'s head is joined — `extern alias Foo;`, `using System.Text;`, `using static System.Math;`, `using unsafe P = int*;`, `goto case 2;`, `goto L;` — and the list is complete. A comment or a directive there is refused, in this work.
 
 ### A comment between those keywords is declared unsupported
 
-The maintainer answered question 3 with A: a comment, a directive, or disabled text between the keywords that question 1 and question 2 join is refused, on any line, in this work.
+The maintainer answered question 3 with A: a comment, a directive, or disabled text between the keywords that question 1 and question 2 join is refused, on any line, in this work. With question 9's gaps, two more reasons name the gap: `a comment or directive in front of the name of an extern alias or a using directive` and `a comment or directive in front of the label or the value of a goto statement`; neither text was shown with question 9 (see the run's handover).
+
+### The reasons of the newly refused gaps
+
+The maintainer answered question 10 with A: the directive keyword pairs, the spread's and the slice's `..`, and a bodyless local function's `;` each give the reason shown in the table above.
 
 ### A range's `..` is joined tight in every wrapped position
 
-The maintainer answered question 4 with A: both sides of a range's `..` are joined, behind `=`, in parentheses, and wherever else the range stands; the spacing phase writes the range tight (FMT-SPACE-040). A range whose left operand ends in a postfix `++`, `--`, or `!` inside an element access follows the answered pattern ("every wrapped position").
+The maintainer answered question 4 with A: both sides of a range's `..` are joined, behind `=`, in parentheses, and wherever else the range stands; the spacing phase writes the range tight (FMT-SPACE-040). A range whose left operand ends in a postfix `++`, `--`, or `!` inside an element access (`xs[i++⏎..j]`, `i!⏎..j`) follows the answered pattern "every wrapped position" (lead's decision 5): the range reads as one operand there too.
 
 ### A spread element's and a slice pattern's `..` joins what follows
 
-The maintainer answered question 5 with A: the gap behind the `..` is joined; the list's own layout does not change.
+The maintainer answered question 5 with A: the gap behind the `..` is joined; the list's own layout does not change. The maintainer answered question 12 with B: a slice's property pattern or parenthesized pattern spanning several lines joins the `..` with its opening delimiter, an exception to FMT-BREAK-022's rule that the delimiter starts its own line; behind `is` and `not` it keeps its own line. The space between the `..` and the joined pattern is decided by the unchanged spacing requirements, as for a pattern written on one line: `..xs`, `.. {`, `..(` (FMT-SPACE-002; thoenissen/Reihitsu#2358 proposes a space behind every spread's and slice's `..` and is not part of this change).
 
 ### A comment next to a range's or a spread's `..` is declared unsupported
 
-The maintainer answered question 6 with A: a comment, a directive, or disabled text next to a range's `..`, and behind the `..` of a spread element or a slice pattern (the gaps question 5 joins), is refused, on any line, in this work.
+The maintainer answered question 6 with A: a comment, a directive, or disabled text next to a range's `..`, and behind the `..` of a spread element or a slice pattern (the gaps question 5 joins), is refused, on any line, in this work. A comment next to a range's `..` inside an element access (`xs[1 /* c */ ..2]`) follows the answered pattern (lead's decision 7): an element access holds a range like any other place.
 
 ### Every declaration's and directive's `;` is joined
 
-The maintainer answered question 7 with A, every row: using directives, extern alias directives, a file-scoped namespace, a method, a constructor, a finalizer, an operator, and a conversion operator without a body, a type declared with a `;`, the `;` behind an expression body the formatter keeps, and an extern local function. RH5401 and RH5419 then offer their fix on such a property or indexer. The `;` of an accessor without a body in an accessor list over several lines follows the answered pattern: the answer's reason, a `;` alone on a line reads as an empty statement wherever it ends a declaration, gives exactly the join.
+The maintainer answered question 7 with A, every row: using directives, extern alias directives, a file-scoped namespace, a method, a constructor, a finalizer, an operator, and a conversion operator without a body, a type declared with a `;`, the `;` behind an expression body the formatter keeps, and an extern local function. RH5401 and RH5419 then offer their fix on such a property or indexer. The `;` of an accessor without a body in an accessor list over several lines follows the answered pattern (lead's decision 6): the answer's reason, a `;` alone on a line reads as an empty statement wherever it ends a declaration, gives exactly the join. The maintainer answered question 13 with A: the line break joined in front of an attributed accessor's `;` does not decide the list's layout, so a list written on one line stays on one line (`int S { [Obsolete] get; set; }`).
 
 ### A comment in front of such a `;` is declared unsupported; a directive is not
 
-The maintainer answered question 8 with A: a comment in front of the `;` of a declaration or a directive is refused, on any line, also for a delegate; a directive or a conditional group there stays supported, the join stops at it, and the `;` keeps its line below it — the rule the maintainer chose for a statement's `;`.
+The maintainer answered question 8 with A: a comment in front of the `;` of a declaration or a directive is refused, on any line, also for a delegate; a directive or a conditional group there stays supported, the join stops at it, and the `;` keeps its line below it — the rule the maintainer chose for a statement's `;`. The maintainer answered question 11 with A: a comment in front of a property initializer's `;` or a bodyless accessor's `;` is refused with the same reason. The maintainer answered question 15 with A: a comment in front of the `;` of a property's, an indexer's, or an accessor's kept expression body is refused, and RH3209, RH3210, and RH5401 no longer offer their fix on such code.
+
+### RH5113's rule page
+
+The maintainer answered question 14 with A: the page's sentence on an expression-bodied property ends at "rather than the declaration", since the formatter now joins that `;`; RH5113-001's *Why* drops the same clause. RH5113's scope does not change.
 
 ### One requirement per join
 
-Each join is one requirement with its own reason: FMT-BREAK-070 for a head's keywords, FMT-BREAK-071 for a range's `..`, FMT-BREAK-072 for a spread's or a slice's `..`. FMT-BREAK-009 is widened to every declaration's and directive's `;`, and FMT-BREAK-051 to a local function without a body, which is a statement. The refused gaps are rows of FMT-UNSUP-017, which already states every gap the line-break phase joins.
+Each join is one requirement with its own reason: FMT-BREAK-070 for a head's keywords and what they work on, FMT-BREAK-071 for a range's `..`, FMT-BREAK-072 for a spread's or a slice's `..`. FMT-BREAK-009 is widened to every declaration's and directive's `;`, and FMT-BREAK-051 to a local function without a body, which is a statement. FMT-BREAK-009 is the one owner of the gap in front of an accessor's `;`; FMT-BREAK-024 lays out the list around it. The refused gaps are rows of FMT-UNSUP-017, which already states every gap the line-break phase joins.
 
 ## Special cases
 
@@ -646,6 +806,7 @@ None. No phase holds a guard for these gaps today, because none of them was join
 - FMT-UNSUP-004's refusal of a comment in front of a field's or an event field's `;`: it is a declaration's comment as well, and keeps its own reason.
 - The empty-type conversion's refusal to move a comment in front of the `;` it creates (FMT-STRUCT-017): `class D // c⏎{⏎}` keeps its braces, so no phase writes the newly refused shape (FMT-UNSUP-005).
 - The removal of the `;` behind a type's, an enum's, or a namespace's closing brace (FMT-STRUCT-031): that `;` is removed, not joined.
+- FMT-BREAK-022's exception for a pattern a `case` label introduces: a slice's pattern is a second exception beside it, decided by the slice's `..` in front of the pattern, not a widening of the `case` rule.
 
 ## Alternatives considered
 
@@ -656,4 +817,11 @@ None. No phase holds a guard for these gaps today, because none of them was join
 - **Keep a comment next to a `..` supported and refuse the join there (question 6, B)** — rejected by the maintainer, as for the other joined operator gaps.
 - **Join only some of the `;` rows, or keep the `;` behind a kept expression body on its own line (question 7, B and C)** — rejected by the maintainer: a `;` alone on a line reads as an empty statement wherever it ends a declaration.
 - **Keep a comment in front of such a `;` supported, or refuse a directive there as well (question 8, B and C)** — rejected by the maintainer: a conditional group that closes in front of the `;` is the one way to write a member's conditional tail, as for a statement's `;`.
+- **Keep the operand behind a directive's or a `goto`'s head as written (question 9, B)** — rejected by the maintainer: `using⏎X = …` was joined, and `using`, `goto`, or `alias` alone at the end of a line is the same shape.
+- **One reason for the keyword pairs of statements and directives, and the range's reason for a spread's or a slice's `..` (question 10, B)** — rejected by the maintainer: each reason names the construct the user sees.
+- **Keep a comment in front of a property initializer's or a bodyless accessor's `;` supported (question 11, B)** — rejected by the maintainer: one rule for every declaration's `;` needs no list of exceptions.
+- **Keep the opening delimiter of a slice's wrapped pattern on its own line, as behind `is` (question 12, A)** — rejected by the maintainer: it leaves the `..` alone on its line, the shape the change removes.
+- **Let the joined line break in front of an attributed accessor's `;` lay the list out over several lines (question 13, B)** — rejected by the maintainer: a line break the phase joins no longer shows and does not decide the layout (FMT-BREAK-024).
+- **Keep RH5113's page as it is (question 14, B)** — rejected by the maintainer: it would tell the user the semicolon stays where it was written.
+- **Keep a comment in front of a kept expression body's `;` supported (question 15, B)** — rejected by the maintainer, with the fixes it withholds.
 - **Three change docs, one per issue** — rejected: the three joins share one cause and one phase.
