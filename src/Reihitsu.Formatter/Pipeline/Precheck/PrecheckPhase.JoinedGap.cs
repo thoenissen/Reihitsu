@@ -14,11 +14,12 @@ internal sealed partial class PrecheckPhase
 
     /// <summary>
     /// Finds the first comment, directive, or disabled text in a gap the line-break phase joins (FMT-UNSUP-017,
-    /// <see cref="JoinedGapUtilities.GetGap"/>): in the trailing trivia of the token in front of the gap or in the leading trivia
-    /// of the token behind it. In the gaps in front of a statement's <c>;</c> and of the <c>;</c> of a converted expression body
-    /// only a comment counts: a directive or disabled text there is supported. The gap behind the <c>is</c> of a type test is
-    /// FMT-UNSUP-011's and is not looked at here. The gap lies between two tokens, so a gap whose token in front lies outside the
-    /// node is not looked at (FMT-UNSUP-003). The node's tokens are walked once in text order
+    /// <see cref="JoinedGapUtilities.GetGap"/>): in the trailing trivia of the token in front of the gap or in the leading
+    /// trivia of the token behind it. In the gaps in front of a statement's <c>;</c>, of the <c>;</c> of an expression body, and of the
+    /// <c>;</c> that ends a declaration or a directive only a comment counts: a directive or disabled text there is supported.
+    /// The gap behind the <c>is</c> of a type test is FMT-UNSUP-011's and is not looked at here. The gap lies between two
+    /// tokens, so a gap whose token in front lies outside the node is not looked at (FMT-UNSUP-003). The node's tokens are
+    /// walked once in text order
     /// </summary>
     /// <param name="node">The node the precheck decides on</param>
     /// <returns>The first such trivia and the reason of its gap, or <see langword="null"/></returns>
@@ -58,7 +59,7 @@ internal sealed partial class PrecheckPhase
     /// <summary>
     /// Finds the first trivia that refuses a joined gap (FMT-UNSUP-017): in the trailing trivia of the token in front of the gap,
     /// or in the leading trivia of the token behind it, a comment, a directive, or disabled text, and in front of a statement's
-    /// <c>;</c> or of the <c>;</c> of a converted expression body a comment only
+    /// <c>;</c>, of the <c>;</c> of an expression body, or of the <c>;</c> that ends a declaration or a directive a comment only
     /// </summary>
     /// <param name="gap">The gap</param>
     /// <param name="previousToken">The token in front of the gap</param>
@@ -66,7 +67,7 @@ internal sealed partial class PrecheckPhase
     /// <returns>The first such trivia, or <see langword="null"/></returns>
     private static SyntaxTrivia? FindTriviaInJoinedGap(JoinedGap gap, SyntaxToken previousToken, SyntaxToken token)
     {
-        return gap is JoinedGap.StatementSemicolon or JoinedGap.ExpressionBodySemicolon
+        return gap is JoinedGap.StatementSemicolon or JoinedGap.ExpressionBodySemicolon or JoinedGap.DeclarationSemicolon
                    ? FindFirstComment(previousToken.TrailingTrivia) ?? FindFirstComment(token.LeadingTrivia)
                    : FindFirstUnsupportedOperatorTrivia(previousToken.TrailingTrivia) ?? FindFirstUnsupportedOperatorTrivia(token.LeadingTrivia);
     }
@@ -105,6 +106,13 @@ internal sealed partial class PrecheckPhase
                    JoinedGap.PostfixOperator => PostfixOperatorCommentReason,
                    JoinedGap.StatementSemicolon => StatementSemicolonCommentReason,
                    JoinedGap.ExpressionBodySemicolon => ExpressionBodySemicolonCommentReason,
+                   JoinedGap.DeclarationSemicolon => DeclarationSemicolonCommentReason,
+                   JoinedGap.StatementHeadKeyword => StatementHeadKeywordCommentReason,
+                   JoinedGap.GotoTarget => GotoTargetCommentReason,
+                   JoinedGap.DirectiveHeadKeyword => DirectiveHeadKeywordCommentReason,
+                   JoinedGap.DirectiveName => DirectiveNameCommentReason,
+                   JoinedGap.RangeOperator => RangeOperatorCommentReason,
+                   JoinedGap.SpreadOrSlice => SpreadOrSliceCommentReason,
                    JoinedGap.NameSeparator => NameSeparatorCommentReason,
                    JoinedGap.ArrayRankSpecifier => ArrayRankSpecifierCommentReason,
                    JoinedGap.DeclarationTypeName => DeclarationTypeNameCommentReason,

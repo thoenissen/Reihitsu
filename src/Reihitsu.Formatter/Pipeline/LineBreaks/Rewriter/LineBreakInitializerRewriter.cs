@@ -454,9 +454,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        // A pattern a case label introduces keeps its open brace on the line it is written on (FMT-BREAK-022). This is
-        // determined before the rewrite because the parent is unreachable once the node is rebuilt
-        var keepOpenBraceInline = PatternLineStartUtilities.IsIntroducedByCaseLabel(node, _context.RootConstruct);
+        // A pattern a case label introduces, and the pattern of a slice pattern, keep their open brace on the line it is
+        // written on (FMT-BREAK-022, FMT-BREAK-072). This is determined before the rewrite because the parent is unreachable
+        // once the node is rebuilt
+        var keepOpenBraceInline = PatternLineStartUtilities.KeepsOpeningDelimiterOnItsLine(node, _context.RootConstruct);
 
         node = (RecursivePatternSyntax)base.VisitRecursivePattern(node);
 
@@ -497,9 +498,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     {
         _cancellationToken.ThrowIfCancellationRequested();
 
-        // A pattern a case label introduces keeps its open parenthesis on the line it is written on (FMT-BREAK-022). This is
-        // determined before the rewrite because the parent is unreachable once the node is rebuilt
-        var keepOpenParenInline = PatternLineStartUtilities.IsIntroducedByCaseLabel(node, _context.RootConstruct);
+        // A pattern a case label introduces, and the pattern of a slice pattern, keep their open parenthesis on the line it is
+        // written on (FMT-BREAK-022, FMT-BREAK-072). This is determined before the rewrite because the parent is unreachable
+        // once the node is rebuilt
+        var keepOpenParenInline = PatternLineStartUtilities.KeepsOpeningDelimiterOnItsLine(node, _context.RootConstruct);
 
         node = (ParenthesizedPatternSyntax)base.VisitParenthesizedPattern(node);
 
