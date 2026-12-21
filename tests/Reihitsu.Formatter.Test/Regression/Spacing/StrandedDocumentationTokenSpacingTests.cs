@@ -166,7 +166,8 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a two-line stray documentation comment in front of a member terminator is refused, because a comment in
-    /// front of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
+    /// front of the <c>;</c> of a declaration is unsupported, that the input is returned unchanged, and that the location spans
+    /// both lines of the comment, which the parser reads as one documentation comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-017")]
@@ -181,7 +182,7 @@ public class StrandedDocumentationTokenSpacingTests : FormatterTestsBase
                              }
                              """;
 
-        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// a");
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// a\n    /// b");
     }
 
     /// <summary>

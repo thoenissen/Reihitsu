@@ -708,12 +708,13 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment written before a member's semicolon stays in place. An
-    /// expression-bodied property carries the comment, because a comment in front of a variable declaration's semicolon
-    /// makes the input unsupported
+    /// Verifies that a delimited documentation comment written before the semicolon of an expression-bodied property is
+    /// refused, because a comment in front of the <c>;</c> of a declaration is unsupported, and that the input is returned
+    /// unchanged
     /// </summary>
     [TestMethod]
-    public void PreservesDelimitedDocumentationBeforeMemberSemicolon()
+    [Requirement("FMT-UNSUP-017")]
+    public void DelimitedDocumentationBeforeMemberSemicolonIsRefused()
     {
         const string input = """
                              internal class TestClass
@@ -722,7 +723,7 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
                              }
                              """;
 
-        AssertRuleResult(input);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/** note */");
     }
 
     /// <summary>

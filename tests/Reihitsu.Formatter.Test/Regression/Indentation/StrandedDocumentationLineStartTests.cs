@@ -989,11 +989,12 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a member terminator separated from a documentation comment written behind code by a conditional
-    /// directive takes the continuation column of its member
+    /// directive is refused, because the comment stands in front of the <c>;</c> of a declaration, and that the input is
+    /// returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void MemberTerminatorBehindStrayDocumentationCommentAndDirectiveTakesContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void MemberTerminatorBehindStrayDocumentationCommentAndDirectiveIsRefused()
     {
         // Arrange
         const string input = """
@@ -1005,27 +1006,18 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                      ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M => 1 /// x
-                                #if DEBUG
-                                #endif
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// x");
     }
 
     /// <summary>
-    /// Verifies that a member terminator separated from a documentation comment written behind code by disabled text takes
-    /// the continuation column of its member
+    /// Verifies that a member terminator separated from a documentation comment written behind code by disabled text is
+    /// refused, because the comment stands in front of the <c>;</c> of a declaration, and that the input is returned unchanged
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-002")]
-    public void MemberTerminatorBehindStrayDocumentationCommentAndDisabledTextTakesContinuationColumn()
+    [Requirement("FMT-UNSUP-017")]
+    public void MemberTerminatorBehindStrayDocumentationCommentAndDisabledTextIsRefused()
     {
         // Arrange
         const string input = """
@@ -1038,19 +1030,9 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
                                      ;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int M => 1 /// x
-                                #if NEVER
-                                    + 2
-                                #endif
-                                        ;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, input, "/// x");
     }
 
     /// <summary>

@@ -7,7 +7,7 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 /// <summary>
 /// Full-pipeline tests for a wrap behind the <c>..</c> of a range inside a list element, which the line-break phase joins: two
 /// <c>..</c> joined onto one line keep one space between them, because the parser composes the touching dots of <c>....</c> and rejects them,
-/// while a comment or a directive in the gap keeps the line break
+/// while a comment or a directive in the gap is a shape the formatter refuses
 /// </summary>
 [TestClass]
 public class RangeOperatorJoinTests : FormatterTestsBase
@@ -79,30 +79,33 @@ public class RangeOperatorJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block comment behind the first <c>..</c> keeps the line break between the two <c>..</c>
+    /// Verifies that a block comment behind the first <c>..</c>, in front of the second, is a shape the formatter refuses
     /// </summary>
     [TestMethod]
-    public void BlockCommentBetweenTwoRangeOperatorsKeepsTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void BlockCommentBetweenTwoRangeOperatorsIsUnsupported()
     {
-        AssertRuleResult(WrapInMethod("        var p = a[1 .. /* c */\n            ..2];"), WrapInMethod("        var p = a[1.. /* c */\n                  ..2];"));
+        AssertUnsupportedFor(RangeOperatorCommentReason, WrapInMethod("        var p = a[1 .. /* c */\n            ..2];"), "/* c */");
     }
 
     /// <summary>
-    /// Verifies that an end-of-line comment behind the first <c>..</c> keeps the line break between the two <c>..</c>
+    /// Verifies that an end-of-line comment behind the first <c>..</c>, in front of the second, is a shape the formatter refuses
     /// </summary>
     [TestMethod]
-    public void EndOfLineCommentBetweenTwoRangeOperatorsKeepsTheLineBreak()
+    [Requirement("FMT-UNSUP-017")]
+    public void EndOfLineCommentBetweenTwoRangeOperatorsIsUnsupported()
     {
-        AssertRuleResult(WrapInMethod("        var q = a[1 .. // c\n            ..2];"), WrapInMethod("        var q = a[1.. // c\n                  ..2];"));
+        AssertUnsupportedFor(RangeOperatorCommentReason, WrapInMethod("        var q = a[1 .. // c\n            ..2];"), "// c");
     }
 
     /// <summary>
-    /// Verifies that a directive between the two <c>..</c> keeps the line breaks around it
+    /// Verifies that a directive between the two <c>..</c> is a shape the formatter refuses
     /// </summary>
     [TestMethod]
-    public void DirectiveBetweenTwoRangeOperatorsKeepsTheLineBreaks()
+    [Requirement("FMT-UNSUP-017")]
+    public void DirectiveBetweenTwoRangeOperatorsIsUnsupported()
     {
-        AssertRuleResult(WrapInMethod("        var r = a[1 ..\n#if DEBUG\n#endif\n            ..2];"), WrapInMethod("        var r = a[1..\n#if DEBUG\n#endif\n                  ..2];"));
+        AssertUnsupportedFor(RangeOperatorCommentReason, WrapInMethod("        var r = a[1 ..\n#if DEBUG\n#endif\n            ..2];"), "#if DEBUG");
     }
 
     /// <summary>

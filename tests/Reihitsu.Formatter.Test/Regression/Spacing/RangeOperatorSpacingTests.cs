@@ -95,16 +95,20 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the left operand or the <c>..</c> carries keeps its place and the token behind it follows without a
-    /// space
+    /// Verifies that a comment or a directive next to a range's <c>..</c> — in front of it, behind it, and between it and a
+    /// neighbouring dot — is a shape the formatter refuses
     /// </summary>
+    /// <param name="statement">The statement that holds the comment or the directive</param>
+    /// <param name="shapeText">The text of the reported comment or directive</param>
     [TestMethod]
-    [Requirement("FMT-SPACE-040")]
-    [Requirement("FMT-SPACE-013")]
-    public void CommentNextToTheRangeOperatorKeepsItsPlace()
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        var a = arr[1 /* c */ .. 2];", "/* c */", DisplayName = "Comment the left operand carries")]
+    [DataRow("        var b = arr[1.. /* d */ 2];", "/* d */", DisplayName = "Comment the .. carries")]
+    [DataRow("        var c = arr[i .. /* c */ .5];", "/* c */", DisplayName = "Comment between the .. and a literal that starts with a dot")]
+    [DataRow("        var d = arr[i ..\n#if DEBUG\n#endif\n            .5];", "#if DEBUG", DisplayName = "Directive between the .. and a literal that starts with a dot")]
+    public void CommentOrDirectiveNextToTheRangeOperatorIsUnsupported(string statement, string shapeText)
     {
-        AssertRuleResult(WrapInMethod("        var a = arr[1 /* c */ .. 2];\n        var b = arr[1.. /* d */ 2];"),
-                         WrapInMethod("        var a = arr[1 /* c */..2];\n        var b = arr[1.. /* d */2];"));
+        AssertUnsupportedFor(RangeOperatorCommentReason, WrapInMethod(statement), shapeText);
     }
 
     /// <summary>
@@ -194,28 +198,30 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between a spread's <c>..</c> and a range's <c>..</c> keeps its place and the spread's gap stays as
-    /// written on both sides of it
+    /// Verifies that a comment or a directive between a spread's <c>..</c> and a range's <c>..</c> is a shape the formatter refuses
     /// </summary>
+    /// <param name="statement">The statement that holds the comment or the directive</param>
+    /// <param name="shapeText">The text of the reported comment or directive</param>
     [TestMethod]
-    [Requirement("FMT-SPACE-040")]
-    [Requirement("FMT-SPACE-013")]
-    public void CommentBetweenASpreadAndARangeKeepsItsGap()
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("        List<int> a = [.. /* c */ ..n];", "/* c */", DisplayName = "Comment")]
+    [DataRow("        List<int> d = [..\n#if DEBUG\n#endif\n                       ..n];", "#if DEBUG", DisplayName = "Directive")]
+    public void CommentOrDirectiveBetweenASpreadAndARangeIsUnsupported(string statement, string shapeText)
     {
-        AssertRuleResult(WrapInSpreadMethod("        List<int> a = [.. /* c */ ..n];"));
+        AssertUnsupportedFor(SpreadOrSliceCommentReason, WrapInSpreadMethod(statement), shapeText);
     }
 
     /// <summary>
-    /// Verifies that a line break, and a directive, between a spread's <c>..</c> and a range's <c>..</c> is kept and no gap is
-    /// joined between the two <c>..</c> tokens
+    /// Verifies that a line break between a spread's <c>..</c> and a range's <c>..</c> is joined with one space between the two
+    /// <c>..</c> tokens, while the list keeps its element on a line of its own
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    public void LineBreakBetweenASpreadAndARangeIsKept()
+    [Requirement("FMT-BREAK-072")]
+    public void LineBreakBetweenASpreadAndARangeIsJoinedWithASpace()
     {
         // Arrange
-        const string input = "        List<int> a = [..\n..n];\n        List<int> d = [..\n#if DEBUG\n#endif\n                       ..n];";
-        const string expected = "        List<int> a = [\n                          ..\n                              ..n\n                      ];\n        List<int> d = [\n                          ..\n#if DEBUG\n#endif\n                              ..n\n                      ];";
+        const string input = "        List<int> a = [..\n..n];";
+        const string expected = "        List<int> a = [\n                          .. ..n\n                      ];";
 
         // Act & Assert
         AssertRuleResult(WrapInSpreadMethod(input), WrapInSpreadMethod(expected));
@@ -304,22 +310,8 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment between a range's <c>..</c> and a literal that starts with a dot keeps its place, and the gaps on
-    /// both sides of the comment stay as written
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-SPACE-040")]
-    [Requirement("FMT-SPACE-013")]
-    public void CommentBetweenARangeAndADotKeepsItsPlace()
-    {
-        AssertRuleResult(WrapInMethod("        var a = arr[i .. /* c */ .5];"),
-                         WrapInMethod("        var a = arr[i.. /* c */ .5];"));
-    }
-
-    /// <summary>
     /// Verifies a line break between a range's <c>..</c> and a literal that starts with a dot: a plain line break that the
-    /// line-break phase joins keeps the separator the join wrote, so the two dots are not glued, and a line break that holds a
-    /// directive is kept
+    /// line-break phase joins keeps the separator the join wrote, so the two dots are not glued
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-040")]
@@ -327,8 +319,8 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     public void LineBreakBetweenARangeAndADotDoesNotGlueTheDots()
     {
         // Arrange
-        const string input = "        var a = arr[i ..\n            .5];\n        var b = arr[i ..\n#if DEBUG\n#endif\n            .5];";
-        const string expected = "        var a = arr[i.. .5];\n        var b = arr[i..\n#if DEBUG\n#endif\n                    .5];";
+        const string input = "        var a = arr[i ..\n            .5];";
+        const string expected = "        var a = arr[i.. .5];";
 
         // Act & Assert
         AssertRuleResult(WrapInMethod(input), WrapInMethod(expected));

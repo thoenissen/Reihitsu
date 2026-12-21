@@ -643,17 +643,27 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a declaration without braces keeps its semicolon, which has no closing brace in front of it, when a
-    /// comment, a directive, or disabled text stands in front of that semicolon
+    /// directive or disabled text stands in front of that semicolon
     /// </summary>
     /// <param name="input">The formatted declaration without braces</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
-    [DataRow("class C<T>\n    where T : class\n\n    // c\n    ;", DisplayName = "comment")]
     [DataRow("record R<T>(T A)\n    where T : class\n#if X\n#endif\n    ;", DisplayName = "directive")]
     [DataRow("class C<T>\n    where T : class\n#if X\nclass G { }\n#endif\n    ;", DisplayName = "disabled text")]
-    public void SemicolonOfDeclarationWithoutBodyStaysBehindACommentOrDirective(string input)
+    public void SemicolonOfDeclarationWithoutBodyStaysBehindADirective(string input)
     {
         AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the semicolon of a declaration without braces is refused, because a comment in front
+    /// of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentInFrontOfTheSemicolonOfADeclarationWithoutBodyIsRefused()
+    {
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, "class C<T>\n    where T : class\n\n    // c\n    ;", "// c");
     }
 
     /// <summary>
