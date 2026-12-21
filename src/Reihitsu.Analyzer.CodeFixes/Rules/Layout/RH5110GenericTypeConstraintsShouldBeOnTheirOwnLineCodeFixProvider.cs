@@ -72,8 +72,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
 
     /// <summary>
     /// Gets the parts of the declaration (RH5110-003): the code in front of its first constraint clause, and the code behind
-    /// its last one — a body, an expression body, or the declaration's semicolon, a semicolon behind its closing brace
-    /// included. The construct's own tokens are only the tokens of its constraint clauses
+    /// its last one — a body, the expression of an expression body, or the declaration's semicolon, a semicolon behind its
+    /// closing brace included. The construct's own tokens are the tokens of its constraint clauses and the <c>=&gt;</c> of
+    /// an expression body, so the formatter lays out the arrow and the gaps on both sides of it (FMT-BREAK-026)
     /// </summary>
     /// <param name="declaration">The construct</param>
     /// <returns>The spans of the parts</returns>
@@ -86,8 +87,16 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
             return [];
         }
 
+        var expressionBody = declaration switch
+                             {
+                                 MethodDeclarationSyntax method => method.ExpressionBody,
+                                 LocalFunctionStatementSyntax localFunction => localFunction.ExpressionBody,
+                                 _ => null
+                             };
+        var lastOwnToken = expressionBody?.ArrowToken ?? clauses[clauses.Count - 1].GetLastToken();
+
         return ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, default, clauses[0].WhereKeyword)
-                                             .Concat(ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, clauses[clauses.Count - 1].GetLastToken(), default));
+                                             .Concat(ConstructPartsCodeFixUtilities.GetTokenRunPart(declaration, lastOwnToken, default));
     }
 
     /// <summary>
@@ -137,6 +146,37 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
                && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(lastClauseToken, openBrace) == false;
     }
 
+    /// <summary>
+    /// Determines whether a part that spans lines holds a tab on the line of its first token, in front of that token, where
+    /// the fix is withheld (RH5110-003): the later lines keep their offset to the first token, and a tab in front of it on
+    /// its line, whatever starts that line and also inside a comment or a literal, makes that offset depend on how many
+    /// columns the tab counts. A part on one line has no later line, so no tab withholds its fix. A tab in front of a later
+    /// line is decided by <see cref="ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart"/>
+    /// </summary>
+    /// <param name="text">Text of the document</param>
+    /// <param name="declaration">The declaration</param>
+    /// <returns><see langword="true"/> if such a part has a tab in front of its first token on that token's line</returns>
+    private static bool HoldsTabOnFirstLineOfAPartThatSpansLines(SourceText text, SyntaxNode declaration)
+    {
+        foreach (var part in GetParts(declaration))
+        {
+            if (part.IsEmpty)
+            {
+                continue;
+            }
+
+            var firstLine = text.Lines.GetLineFromPosition(part.Start);
+
+            if (text.Lines.GetLineFromPosition(part.End).LineNumber > firstLine.LineNumber
+                && text.ToString(TextSpan.FromBounds(firstLine.Start, part.Start)).IndexOf('\t') >= 0)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     #endregion // Methods
 
     #region CodeFixProvider
@@ -174,6 +214,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
             if (FindDeclaration(root, diagnostic.Location.SourceSpan) is { } declaration
                 && (HasOpeningBraceOnLastClauseLine(declaration)
                     || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, declaration, GetParts, keepsLinesAboveParts: false)
+                    || HoldsTabOnFirstLineOfAPartThatSpansLines(text, declaration)
                     || ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null))
             {
                 continue;
