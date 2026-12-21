@@ -24,6 +24,8 @@ Result: the goal does not hold yet; the run goes on.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Implementer | Give the 64 MB thread-stack setting a shared owner instead of a third copy? | Accept: `scripts/ThreadStack.props` owns it; trace, apply-fix, and compile-fixture import it | Adjacent cleanup (`findings.md`, *Scope*) the issue itself offers; removes a rule stated in three places; sibling tests pass unchanged | Tooling only; no visible surface | 40b2c2e |
+| 2 | Spec checker | `scripts/trivia-free` (named "not checked" in the issue) as a follow-up? | No candidate | No find: nothing was observed failing; it runs on corpus files, and no corpus file is known to be nested deeply enough | Tooling only | — |
+| 3 | Spec checker | Repair round 1: `ThreadStack.props` comment over-claims its importers | Route to implementer (continued once, small correction in its own area) | Comment-only finding | Comment only | (pending) |
 
 ## Follow-up candidates
 
@@ -32,5 +34,5 @@ Result: the goal does not hold yet; the run goes on.
 ## State
 
 - Audited SHA: —
-- Last step: implementer (40b2c2e), tests green.
-- Next step: cleaner.
+- Last step: spec checker (findings, 1 comment); repair round 1 at implementer.
+- Next step: cleaner, spec checker, then auditor.
