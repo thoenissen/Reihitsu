@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -206,8 +207,11 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies the FMT-PIPE-041 condition of the colon's line on the side of an <c>if</c> behind the last line of a multi-line
-    /// comment that began behind the colon: its braces stand under its <c>if</c> keyword
+    /// Verifies the FMT-PIPE-041 and RH5403-003 case of a comment that begins behind the label's colon and ends on the line of the
+    /// <c>if</c>, in front of it: the line of the <c>if</c> begins inside that comment, so the fix is withheld, while the
+    /// diagnostic stays. A comment that ends on the colon's line is fixed
+    /// (<see cref="FixOfAnIfBehindALabelAndACommentPutsTheBracesUnderTheLabel"/>), and so is a comment that ends on a line of its
+    /// own (<see cref="FixOfAnIfBelowAMultiLineCommentThatEndsOnALineOfItsOwnBehindALabelPutsTheBracesUnderTheIf"/>)
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -215,7 +219,164 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("FMT-PIPE-041")]
-    public async Task FixOfAnIfBehindAMultiLineCommentBehindALabelPutsTheBracesUnderTheIf(string endOfLine)
+    [Requirement("RH5403-003")]
+    public async Task NoFixIsOfferedForAnIfBehindAMultiLineCommentThatBeginsBehindTheLabelsColon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int c)
+                                  {
+                                      L: /* a
+                                         b */ if (a) {|RH5403:{|} c++; }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 and RH5403-003 case of a further label between the end of a comment that spans lines from the
+    /// first label's colon and the <c>if</c>: the fix is withheld, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("RH5403-003")]
+    public async Task NoFixIsOfferedForAnIfBehindAFurtherLabelBehindAMultiLineCommentThatBeginsBehindTheColon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int c)
+                                  {
+                                      A: /* x
+                                         y */ B: if (a) {|RH5403:{|} c++; }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 and RH5403-003 case of a comment that spans lines and ends on the label's line, in front of the
+    /// label: the line of the label and the <c>if</c> begins inside that comment, so the fix is withheld, while the diagnostic
+    /// stays. A comment that ends on a line of its own in front of the label is fixed
+    /// (<see cref="FixOfAnIfBehindALabelBelowAMultiLineCommentThatEndsOnALineOfItsOwnPutsTheBracesUnderTheLabel"/>)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("RH5403-003")]
+    public async Task NoFixIsOfferedForAnIfBehindALabelBehindAMultiLineCommentThatEndsOnTheLabelsLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int c)
+                                  {
+                                      /* a
+                                         b */ L: if (a) {|RH5403:{|} c++; }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 and RH5403-003 case for a comment of every kind in front of the label: a <c>/** */</c> comment
+    /// that spans lines and ends on the label's line withholds the fix too, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("RH5403-003")]
+    public async Task NoFixIsOfferedForAnIfBehindALabelBehindAMultiLineDocumentationCommentThatEndsOnTheLabelsLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int c)
+                                  {
+                                      /** a
+                                          b */ L: if (a) {|RH5403:{|} c++; }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the FMT-PIPE-041 and RH5403-003 cause in front of the label: a comment that spans lines and
+    /// ends on a line of its own leaves the label at the start of the next line, so the fix is offered and puts the braces under
+    /// the label
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnIfBehindALabelBelowAMultiLineCommentThatEndsOnALineOfItsOwnPutsTheBracesUnderTheLabel(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        /* a
+                                           b */
+                                        L: if (a) {|RH5403:{|} c++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         /* a
+                                            b */
+                                         L: if (a)
+                                         {
+                                             c++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the FMT-PIPE-041 and RH5403-003 cause behind the label's colon: a comment that spans lines
+    /// from the colon and ends on a line of its own leaves the <c>if</c> at the start of the next line, so the fix is offered and
+    /// puts the braces under the <c>if</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnIfBelowAMultiLineCommentThatEndsOnALineOfItsOwnBehindALabelPutsTheBracesUnderTheIf(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -223,7 +384,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                     void M(bool a, int c)
                                     {
                                         L: /* a
-                                           b */ if (a) {|RH5403:{|} c++; }
+                                           b */
+                                        if (a) {|RH5403:{|} c++; }
                                     }
                                 }
                                 """;
@@ -233,15 +395,181 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                      void M(bool a, int c)
                                      {
                                          L: /* a
-                                            b */ if (a)
-                                                 {
-                                                     c++;
-                                                 }
+                                            b */
+                                         if (a)
+                                         {
+                                             c++;
+                                         }
                                      }
                                  }
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH5403-003 example of a comment on one line in front of the label: the label stands behind the comment, so
+    /// the fix is withheld, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("RH5403-003")]
+    public async Task NoFixIsOfferedForAnIfBehindALabelBehindACommentOnTheLabelsLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(bool a, int c)
+                                  {
+                                      goto L;
+                                      /* a */ L: if (a) {|RH5403:{|} c++; }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH5403-003 example of a comment behind the first label on the line, between two labels: the fix is offered
+    /// and puts the braces under the first label, and formatting the result changes nothing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnIfBehindACommentBetweenTwoLabelsPutsTheBracesUnderTheFirstLabel(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        goto B;
+                                        A: /* x */ B: if (a) {|RH5403:{|} c++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         goto B;
+                                         A: /* x */ B: if (a)
+                                         {
+                                             c++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the RH5403-003 cause below a label on a line of its own: a comment that begins below the label
+    /// and ends in front of the <c>if</c> stands in front of no label on its line, so the fix is offered, and formatting the
+    /// result changes nothing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnIfBehindACommentBelowALabelOnALineOfItsOwnIsOffered(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        goto L;
+                                        L:
+                                        /* a */ if (a) {|RH5403:{|} c++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         goto L;
+                                         L:
+                                         /* a */ if (a)
+                                         {
+                                             c++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All leaves the statement whose fix FMT-PIPE-041 and RH5403-003 withhold, a <c>while</c> behind a label
+    /// behind a comment that spans lines and ends on the label's line, and fixes the <c>if</c> behind a label next to it: the
+    /// withheld diagnostic stays reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-041")]
+    [Requirement("RH5403-003")]
+    public async Task FixAllLeavesTheStatementBehindAMultiLineCommentThatEndsOnTheLabelsLineAndFixesItsNeighbour(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        /* a
+                                           b */ W: while (a) {|RH5403:{|} a = false; }
+                                        K: if (a) {|RH5403:{|} c++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         /* a
+                                            b */ W: while (a) {|RH5403:{|} a = false; }
+                                         K: if (a)
+                                         {
+                                             c++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     /// <summary>
