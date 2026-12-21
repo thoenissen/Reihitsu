@@ -40,8 +40,14 @@ class C
 is left unchanged, and so is the gap broken by a `///` comment written behind code:
 
 ```csharp
-delegate void D()    /// stray
-    ;
+class C
+{
+    string M(object o)
+    {
+        return o    /// stray
+               .ToString();
+    }
+}
 ```
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
