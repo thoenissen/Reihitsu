@@ -54,4 +54,4 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Next step
 
-Repair round 1 (of 3): spec author done (11-spec-author.md, 187aa30); test implementer done (12-test-implementer.md, c94ebf8); implementer done (13-implementer.md, d038e00, RH5110 tests pass). Next: cleaner (incl. audit finding #3, LineBreakPhase class summary) → spec checker → auditor on the repair only → validator → publish.
+Repair round 1 (of 3): spec author 11 (187aa30), test implementer 12 (c94ebf8), implementer 13 (d038e00), cleaner 14 (d3fbf9d, #3 fixed) done. Next: spec checker → auditor on the repair only → validator → publish.
