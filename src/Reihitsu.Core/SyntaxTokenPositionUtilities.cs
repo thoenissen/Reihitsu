@@ -1,5 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Reihitsu.Core;
 
@@ -31,6 +32,30 @@ public static class SyntaxTokenPositionUtilities
     public static int GetColumn(SyntaxToken token)
     {
         return token.GetLocation().GetLineSpan().StartLinePosition.Character;
+    }
+
+    /// <summary>
+    /// Gets the first label on the line on which a statement's first token stands (FMT-PIPE-041). The labeled statements
+    /// around the statement are walked outward while the colon of each stands on the line of the first token of the
+    /// statement it labels, a comment between the two included; the label of the outermost one counted is the first label on
+    /// the line. A label on an earlier line, also one whose statement stands behind the closing line of a multi-line
+    /// comment that started behind its colon, is not on that line. What stands in front of the first label, such as a
+    /// <c>case</c> label or another statement, does not count
+    /// </summary>
+    /// <param name="statement">The statement. Must belong to a syntax tree</param>
+    /// <returns>The labeled statement of the first label on the line, or <see langword="null"/> when the statement does not stand on the line of its label's colon or has no label</returns>
+    public static LabeledStatementSyntax GetFirstLabelOnLine(StatementSyntax statement)
+    {
+        LabeledStatementSyntax firstLabel = null;
+
+        while (statement.Parent is LabeledStatementSyntax labeledStatement
+               && GetLine(labeledStatement.ColonToken) == GetLine(statement.GetFirstToken()))
+        {
+            firstLabel = labeledStatement;
+            statement = labeledStatement;
+        }
+
+        return firstLabel;
     }
 
     /// <summary>

@@ -564,7 +564,8 @@ public static partial class ReihitsuFormatter
         // The target's leading trivia is written back as it stands in the document, so every character in front of its first
         // token is kept, and the indentation phase lays out the target so that the token keeps its column there; no line is
         // moved after the last phase (FMT-PIPE-017, FMT-PIPE-018). For the if of an else if on its else's line, the lines the
-        // phase places by the depth are laid out from the start of that line instead (FMT-PIPE-036)
+        // phase places by the depth are laid out from the start of that line instead (FMT-PIPE-036), and for a statement on
+        // its label's line from the first label on that line (FMT-PIPE-041)
         int? rootFirstTokenColumn = targetNode == root
                                         ? null
                                         : ReihitsuFormatterHelpers.ComputeDocumentColumn(originalFirstToken);
@@ -583,7 +584,7 @@ public static partial class ReihitsuFormatter
                                             rootConstruct: ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
                                             formatsRegionDirectives: false,
                                             rootLineStartColumn: rootLineStartColumn,
-                                            rootElseIfLine: ReihitsuFormatterHelpers.ComputeElseIfLine(targetNode),
+                                            rootDepthAnchorColumn: ReihitsuFormatterHelpers.ComputeDepthAnchorColumn(targetNode),
                                             isRootFollowedByDisabledText: ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode),
                                             maximumLineLength: maximumLineLength);
         var lastTokenAnnotation = new SyntaxAnnotation();

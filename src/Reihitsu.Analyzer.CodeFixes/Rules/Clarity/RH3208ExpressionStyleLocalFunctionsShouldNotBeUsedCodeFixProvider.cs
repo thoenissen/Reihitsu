@@ -69,29 +69,21 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     }
 
     /// <summary>
-    /// Gets the label that starts the local function's line. Labels are walked outward only while the current node does
-    /// not start its own line, so an outer label written on an earlier line never becomes the anchor
+    /// Gets the labeled statement of the first label on the local function's line, from which the block is laid out
+    /// (RH3208-003, FMT-PIPE-041). An outer label written on an earlier line never becomes the anchor
     /// </summary>
-    /// <param name="localFunction">Local function that shares its line with at least one preceding label</param>
-    /// <returns>The outermost label on the local function's line</returns>
-    private static StatementSyntax GetLineStartingLabel(LocalFunctionStatementSyntax localFunction)
+    /// <param name="localFunction">Local function</param>
+    /// <returns>The labeled statement of the first label on the local function's line, or the local function itself when no label stands in front of it on that line</returns>
+    private static StatementSyntax GetFirstLabelOnLineOrSelf(LocalFunctionStatementSyntax localFunction)
     {
-        StatementSyntax node = localFunction;
-
-        while (node.Parent is LabeledStatementSyntax labeledStatement
-               && SyntaxTokenPositionUtilities.IsFirstOnLine(node.GetFirstToken()) == false)
-        {
-            node = labeledStatement;
-        }
-
-        return node;
+        return (StatementSyntax)SyntaxTokenPositionUtilities.GetFirstLabelOnLine(localFunction) ?? localFunction;
     }
 
     /// <summary>
     /// Converts the local function's expression body to the block body the formatter produces for it; the rest of the
     /// local function stays as written (SHARED-BODY-003). A local function that shares its line with a preceding label
-    /// starts in the middle of that line, so it is formatted in the context of the label that starts the line, which
-    /// anchors the new body at that line's column. A local function that starts its own line keeps its own column, labeled
+    /// starts in the middle of that line, so it is formatted in the context of the first label on the line, which
+    /// anchors the new body at that label's column. A local function that starts its own line keeps its own column, labeled
     /// or not
     /// </summary>
     /// <param name="document">Document</param>
@@ -104,7 +96,7 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     }
 
     /// <summary>
-    /// Formats the local function, in the context of the label that starts its line when it does not start the line itself
+    /// Formats the local function, in the context of the first label on its line when one stands in front of it there
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="node">Local function</param>
@@ -113,7 +105,7 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     private static async Task<Document> FormatLocalFunctionAsync(Document document, SyntaxNode node, CancellationToken cancellationToken)
     {
         var localFunction = (LocalFunctionStatementSyntax)node;
-        var contextNode = GetLineStartingLabel(localFunction);
+        var contextNode = GetFirstLabelOnLineOrSelf(localFunction);
 
         if (contextNode == localFunction)
         {
@@ -157,7 +149,7 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     /// <inheritdoc/>
     protected override SyntaxNode GetFormattingInput(LocalFunctionStatementSyntax node)
     {
-        return GetLineStartingLabel(node);
+        return GetFirstLabelOnLineOrSelf(node);
     }
 
     /// <inheritdoc/>

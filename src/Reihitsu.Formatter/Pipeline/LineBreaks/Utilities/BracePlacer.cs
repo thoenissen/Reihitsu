@@ -41,6 +41,15 @@ internal sealed class BracePlacer
 
     #endregion // Constructor
 
+    #region Properties
+
+    /// <summary>
+    /// The gap normalizer this placer adjusts line breaks with, which the rewriters that place a body's other tokens share
+    /// </summary>
+    public TokenGapNormalizer GapNormalizer => _gapNormalizer;
+
+    #endregion // Properties
+
     #region Methods
 
     /// <summary>
