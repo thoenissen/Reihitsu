@@ -44,5 +44,5 @@ None yet.
 
 ## State
 
-- Last step: cleaner (03, clean, 2fc5428).
-- Next: spec checker.
+- Last step: spec checker (04, consistent, 639741a).
+- Next: validator (no auditor in tests lane).
