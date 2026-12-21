@@ -19,10 +19,9 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 35 on milestone 17 (2026-12-20, v1.8.0 tagged). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 25 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
-Claim PRs #2307 #2308 #2309 #2310 all merged 2026-12-20; the after-merge list is re-derived at the next batch.
-
+Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
 Merged since Status g (all eleven start-now runs): #2365 (#2300) #2366 (#2288) #2367 (#2287) #2368 (`#2293 #2315`) #2369 (#2356) #2373 (#2355) #2374 (#2360) #2375 (`#1559 #1550`) #2376 (#2098) #2377 (#950) #2378 (#1095). No PR open.
 
