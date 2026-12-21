@@ -37,4 +37,4 @@ _None._
 
 ## Next step
 
-Test implementer (skeptic: proceed). At publishing: correct `Output today` in the register entry `repository-scan-build-output-checks-in-test-projects.md` and add a sighting. `WorkingDocumentsDirectoryContainsNoFiles` fails until `sdd/work/` is deleted; that is expected.
+Test implementer done (857d3fb, lane check confirmed `tests`); cleaner, spec checker, validator follow. At publishing: correct `Output today` in the register entry `repository-scan-build-output-checks-in-test-projects.md` and add a sighting. `WorkingDocumentsDirectoryContainsNoFiles` fails until `sdd/work/` is deleted; that is expected.
