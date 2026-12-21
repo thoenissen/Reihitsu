@@ -269,8 +269,8 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
     /// level deeper, and its glued <c>while</c> keyword on a line of its own in the column of the <c>do</c>
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void UnbracedDoWhileBodyAndWhileStartTheirOwnLines()
     {
         // Arrange

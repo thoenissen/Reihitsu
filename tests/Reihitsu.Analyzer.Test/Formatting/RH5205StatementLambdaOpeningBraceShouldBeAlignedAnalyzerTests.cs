@@ -801,7 +801,7 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public async Task VerifyFixMovesTheEmbeddedStatementOfALoopInTheLambdaBlockOntoItsOwnLine(string endOfLine)
     {
         const string testCode = """

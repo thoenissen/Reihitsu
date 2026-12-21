@@ -26,12 +26,12 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies the first FMT-BREAK-070 example: the embedded statement of each loop, <c>lock</c>, <c>using</c>, and <c>fixed</c>
+    /// Verifies the first FMT-BREAK-073 example: the embedded statement of each loop, <c>lock</c>, <c>using</c>, and <c>fixed</c>
     /// starts its own line one level deeper, also without a space behind the header, and a nested <c>using</c> or <c>fixed</c>
     /// is indented, not stacked
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void EmbeddedStatementOfEachOwnerStartsItsOwnLineOneLevelDeeper()
     {
         // Arrange
@@ -88,11 +88,11 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second FMT-BREAK-070 example: an embedded <c>if</c> with its <c>else if</c>, a nested loop, an empty
+    /// Verifies the second FMT-BREAK-073 example: an embedded <c>if</c> with its <c>else if</c>, a nested loop, an empty
     /// statement, and a comment behind the header, which stays there
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void EmbeddedIfLoopEmptyStatementAndCommentedStatementStartTheirOwnLines()
     {
         // Arrange
@@ -140,11 +140,11 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-070 switch example: the line break makes the section multi-line, so every section of the switch
+    /// Verifies the FMT-BREAK-073 switch example: the line break makes the section multi-line, so every section of the switch
     /// is braced
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     [Requirement("FMT-SWITCH-003")]
     public void EmbeddedStatementSplitInASwitchSectionBracesTheSwitch()
     {
@@ -191,11 +191,11 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-070 label example: behind a label, the statement keeps the label's line and its embedded statement
+    /// Verifies the FMT-BREAK-073 label example: behind a label, the statement keeps the label's line and its embedded statement
     /// stands one level deeper than the label, while an empty statement behind a label is the label's statement and stays
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void EmbeddedStatementBehindALabelStandsOneLevelDeeperThanTheLabel()
     {
         // Arrange
@@ -226,12 +226,12 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-070 example of the other side: a header that spans lines ends on its closing parenthesis, an
+    /// Verifies the FMT-BREAK-073 example of the other side: a header that spans lines ends on its closing parenthesis, an
     /// embedded statement below its header keeps its line, a statement behind the closing line of a multi-line comment stays
     /// behind it, and a block body is FMT-BREAK-002's
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void EmbeddedStatementOnlyMovesWhenItSharesTheLineOnWhichTheHeaderEnds()
     {
         // Arrange
@@ -278,13 +278,13 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the first FMT-BREAK-071 example: the <c>while</c> of a <c>do</c> whose body is not a block starts its own line in
+    /// Verifies the first FMT-BREAK-074 example: the <c>while</c> of a <c>do</c> whose body is not a block starts its own line in
     /// the column of its <c>do</c>, a comment behind the body stays on the body's line, and behind a label the <c>while</c>
     /// stands in the label's column
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void WhileOfADoWithAnUnbracedBodyStartsItsOwnLine()
     {
         // Arrange
@@ -323,13 +323,13 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-071 example of the other side: a <c>while</c> that already starts its line, and a <c>while</c>
+    /// Verifies the FMT-BREAK-074 example of the other side: a <c>while</c> that already starts its line, and a <c>while</c>
     /// behind the closing line of a multi-line comment, keep their lines, while the embedded statement still moves off the
     /// <c>do</c>'s line
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void WhileOfADoThatDoesNotShareTheBodysLastLineKeepsItsLine()
     {
         // Arrange
@@ -426,8 +426,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// owners nested in an owner of the same kind
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void EmbeddedStatementOfEveryOwnerKindAndOfNestedOwnersStartsItsOwnLine()
     {
         // Arrange
@@ -509,8 +509,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// body of a loop start their own lines, with their braces under their keyword
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void EmbeddedStatementThatTakesABlockStartsItsOwnLine()
     {
         // Arrange
@@ -595,8 +595,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// <c>while</c> of the <c>do</c> follows on a line of its own
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void EmptyStatementAsTheBodyOfAForAndADoStartsItsOwnLine()
     {
         // Arrange
@@ -634,8 +634,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// first argument, and that the <c>while</c> of a <c>do</c> breaks behind the statement's last line
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void EmbeddedStatementThatSpansLinesStartsItsOwnLine()
     {
         // Arrange
@@ -679,7 +679,7 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// statement stands one level deeper than the first label
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void EmbeddedStatementBehindSeveralLabelsAndANestedUsingBehindALabelStandOneLevelDeeper()
     {
         // Arrange
@@ -721,7 +721,7 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// statements
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void EmbeddedStatementInALambdaAndAnAnonymousMethodBlockStartsItsOwnLine()
     {
         // Arrange
@@ -769,8 +769,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// Verifies that the embedded statements of top-level statements start their own lines, one level deeper
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void EmbeddedStatementOfATopLevelStatementStartsItsOwnLine()
     {
         // Arrange
@@ -795,7 +795,7 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// loop in it too
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void EmbeddedStatementInALambdaBlockInsideAnInterpolationStartsItsOwnLineFromCSharp11()
     {
         // Arrange
@@ -843,12 +843,12 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-070 sentence on a documentation comment in the gap, with documentation comments parsed: the
+    /// Verifies the FMT-BREAK-073 sentence on a documentation comment in the gap, with documentation comments parsed: the
     /// documentation-comment phase has already moved the <c>/** */</c> comment onto a line of its own in front of the embedded
     /// statement, so the gap holds a line break and the requirement adds none
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void DocumentationCommentInTheGapIsMovedByTheDocumentationPhaseWhenParsed()
     {
         // Arrange
@@ -878,11 +878,11 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-070 sentence on a documentation comment in the gap, with documentation comments not parsed: the
+    /// Verifies the FMT-BREAK-073 sentence on a documentation comment in the gap, with documentation comments not parsed: the
     /// <c>/** */</c> comment is a comment like any other and stays behind the header
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void DocumentationCommentInTheGapStaysBehindTheHeaderWhenNotParsed()
     {
         // Arrange
@@ -915,7 +915,7 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// documentation comments parsed and not parsed
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-074")]
     public void DocumentationCommentInFrontOfTheWhileOfADoStaysBehindTheBody()
     {
         // Arrange
@@ -950,7 +950,7 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// <c>#if</c> group with disabled text in front of the embedded statement keep their lines
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void EmbeddedStatementBehindALineCommentOrADirectiveKeepsItsLine()
     {
         // Arrange
@@ -1005,8 +1005,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     /// the <c>while</c> already starts its line and keeps it, while the body moves off the <c>do</c>'s line
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-070")]
-    [Requirement("FMT-BREAK-071")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
     public void WhileOfADoBehindALineCommentOrADirectiveKeepsItsLine()
     {
         // Arrange

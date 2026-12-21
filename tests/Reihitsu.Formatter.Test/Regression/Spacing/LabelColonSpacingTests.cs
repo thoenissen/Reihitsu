@@ -814,7 +814,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-004")]
-    [Requirement("FMT-BREAK-070")]
+    [Requirement("FMT-BREAK-073")]
     public void SemicolonThatDoesNotFollowALabelsColonGetsNoSpace()
     {
         // Arrange
