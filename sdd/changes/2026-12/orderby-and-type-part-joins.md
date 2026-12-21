@@ -620,9 +620,14 @@ In a declaration's type such a comment is refused on `main` already, and the rea
 
 ### Code fixes
 
-Every code fix that formats its node through the formatter writes these layouts for each `orderby` clause and each type inside that node. The cases below were run with `scripts/apply-fix.sh` for their *before*.
+A code fix writes these layouts only in the code it hands to the formatter, and how far depends on what its rule's spec keeps:
 
-RH5403 (statement must not be on a single line) formats the statement that holds the reported block, its header included:
+- A fix that formats a whole node, such as the block body RH3202 writes or the property RH5401 reports, writes these layouts for each `orderby` clause and each of the three gaps inside that node. Code outside the node stays as written.
+- A fix that lays out a construct around its parts (SHARED-FIX-013), such as RH5403, RH5404, and RH5102, removes inside a part only the line breaks the formatter joins there. An `orderby` clause that becomes one line is joined, and so are the three gaps. A wrapped clause inside a part gets no new line break and moves only with its part, except in a part that FMT-PIPE-035 does not let keep its code: that part is formatted as in the document.
+
+The cases below were run with `scripts/apply-fix.sh`, on `main` for their *before* and with the change for their *after*.
+
+RH5403 (statement must not be on a single line) lays out the statement that holds the reported block. Its header is a part, in which the line break behind the comma is joined:
 
 ```csharp
 using System.Linq;
@@ -637,7 +642,7 @@ class C
 }
 ```
 
-Before: the header stays as written.
+Before: the header keeps its line break.
 
 ```csharp
 using System.Linq;
@@ -672,7 +677,9 @@ class C
 }
 ```
 
-RH3202 (expression-style methods should not be used) formats the method:
+The same header with a comment behind the comma, `orderby y, // c⏎-y`, keeps its line break and the written column of `-y`, before and after the change (RH5403-003).
+
+RH3202 (expression-style methods should not be used) formats only the block body it writes. Everything in front of the `=>` stays as written (SHARED-BODY-003), so the line break in the return type of `N` stays:
 
 ```csharp
 using System.Linq;
@@ -720,14 +727,15 @@ class C
         return (from y in xs orderby y, -y select y).ToArray();
     }
 
-    int? N()
+    int
+        ? N()
     {
         return 1;
     }
 }
 ```
 
-RH5404 (element must not be on a single line) formats the type:
+RH5404 (element must not be on a single line) lays out the type. Its members are parts, in which the line breaks in front of the `?` and the `<` are joined:
 
 ```csharp
 using System.Collections.Generic;
@@ -764,7 +772,7 @@ class C
 }
 ```
 
-RH5102 (arguments should be on a single line or on separate lines) formats the argument list, so `N(1, from y in xs orderby y,⏎-y select y)` becomes `N(1, from y in xs orderby y, -y select y)`; on `main` it becomes one argument per line with the `-y` on a line of its own below `from`.
+RH5102 (arguments should be on a single line or on separate lines) lays out the argument list, whose arguments are parts, so `N(1, from y in xs orderby y,⏎-y select y)` becomes `N(1, from y in xs orderby y, -y select y)`; on `main` it becomes one argument per line with the `-y` on a line of its own below `from`.
 
 RH5401 (expression-style get-only properties should be single lined) and RH5419 (expression-style get-only indexers should be single lined) offer their fix only where the formatter puts the member on one line. A member whose type is split at one of the three gaps now gets it:
 
