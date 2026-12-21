@@ -290,48 +290,6 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
-    /// Determines whether a comment sits on its own line directly above the token's line — that is, exactly
-    /// one line break separates the comment from the token, with only whitespace between them. A comment
-    /// beside the token on its own line does not count, and a blank line between the comment and the token
-    /// breaks the adjacency. The check walks <see cref="SyntaxToken.LeadingTrivia"/> only; it never inspects
-    /// source text, so a directive, disabled text, or an unrelated line elsewhere in the file can never be
-    /// mistaken for a comment
-    /// </summary>
-    /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if a comment is directly above the token; otherwise, <see langword="false"/></returns>
-    public static bool HasCommentDirectlyAbove(SyntaxToken token)
-    {
-        var leadingTrivia = token.LeadingTrivia;
-        var lineBreaksSeen = 0;
-
-        for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
-        {
-            var trivia = leadingTrivia[triviaIndex];
-
-            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
-            {
-                lineBreaksSeen++;
-
-                continue;
-            }
-
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                continue;
-            }
-
-            if (IsCommentTrivia(trivia) == false)
-            {
-                return false;
-            }
-
-            return EndsWithLineBreak(trivia) ? lineBreaksSeen == 0 : lineBreaksSeen == 1;
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Determines whether the last non-whitespace, non-end-of-line trivia in the specified sequence is a
     /// preprocessor directive
     /// </summary>
@@ -610,43 +568,6 @@ public static class SyntaxTriviaUtilities
         }
 
         return insertIndex;
-    }
-
-    /// <summary>
-    /// Extracts the indentation trivia that follows the last end-of-line in a trivia list
-    /// </summary>
-    /// <param name="leadingTrivia">Leading trivia from which indentation should be extracted</param>
-    /// <returns>Indentation trivia for the current line</returns>
-    public static SyntaxTriviaList GetLineIndentationTrivia(SyntaxTriviaList leadingTrivia)
-    {
-        var lastEndOfLineIndex = -1;
-
-        for (var index = 0; index < leadingTrivia.Count; index++)
-        {
-            if (leadingTrivia[index].IsKind(SyntaxKind.EndOfLineTrivia))
-            {
-                lastEndOfLineIndex = index;
-            }
-        }
-
-        var indentation = new List<SyntaxTrivia>();
-        var startIndex = lastEndOfLineIndex >= 0 ? lastEndOfLineIndex + 1 : 0;
-
-        for (var index = startIndex; index < leadingTrivia.Count; index++)
-        {
-            var trivia = leadingTrivia[index];
-
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                indentation.Add(trivia);
-
-                continue;
-            }
-
-            break;
-        }
-
-        return SyntaxFactory.TriviaList(indentation);
     }
 
     /// <summary>

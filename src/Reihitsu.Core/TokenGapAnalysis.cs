@@ -88,17 +88,6 @@ public readonly struct TokenGapAnalysis
     }
 
     /// <summary>
-    /// Analyses the leading-trivia prefix of a token when no previous token is available
-    /// </summary>
-    /// <param name="token">The token whose leading trivia should be analysed</param>
-    /// <param name="endExclusive">Exclusive upper bound in the leading-trivia list</param>
-    /// <returns>Analysis result for the leading-trivia range</returns>
-    public static TokenGapAnalysis OfLeadingTrivia(SyntaxToken token, int endExclusive)
-    {
-        return OfTriviaRange(token.LeadingTrivia, 0, endExclusive);
-    }
-
-    /// <summary>
     /// Analyses an arbitrary subrange of a trivia list
     /// </summary>
     /// <param name="trivia">The trivia list to analyse</param>
