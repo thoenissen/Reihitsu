@@ -23,6 +23,7 @@ Result: the goal does not hold yet; the run goes on.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Implementer | Give the 64 MB thread-stack setting a shared owner instead of a third copy? | Accept: `scripts/ThreadStack.props` owns it; trace, apply-fix, and compile-fixture import it | Adjacent cleanup (`findings.md`, *Scope*) the issue itself offers; removes a rule stated in three places; sibling tests pass unchanged | Tooling only; no visible surface | 40b2c2e |
 
 ## Follow-up candidates
 
@@ -31,5 +32,5 @@ Result: the goal does not hold yet; the run goes on.
 ## State
 
 - Audited SHA: —
-- Last step: intake check, lane claimed.
-- Next step: test implementer.
+- Last step: implementer (40b2c2e), tests green.
+- Next step: cleaner.
