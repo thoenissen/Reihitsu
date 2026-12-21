@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Spacing;
 
@@ -46,8 +47,10 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerB
         var root = context.Tree.GetRoot(context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
 
+        // The space between a label's colon and an empty statement behind it is the formatter's (RH6003-005)
         foreach (var tokenSpanStart in root.DescendantTokens()
-                                           .Where(currentToken => currentToken.IsKind(SyntaxKind.SemicolonToken))
+                                           .Where(currentToken => currentToken.IsKind(SyntaxKind.SemicolonToken)
+                                                                  && LabelColonSpacingUtilities.IsEmptyStatementBehindLabelColon(currentToken) == false)
                                            .Select(token => token.SpanStart))
         {
             if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, tokenSpanStart) is { } whitespaceSpan)

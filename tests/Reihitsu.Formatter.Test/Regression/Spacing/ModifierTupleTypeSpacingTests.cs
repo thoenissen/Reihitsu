@@ -7,7 +7,8 @@ namespace Reihitsu.Formatter.Test.Regression.Spacing;
 /// <summary>
 /// Full-pipeline tests for the space between a modifier of a member or a local function and the <c>(</c> of a tuple type that
 /// starts the declaration's type: one space, whatever the tuple type is built into and whether the author wrote the gap on one
-/// line or the line-break phase joined it, while a tuple type further inside the type and the <c>ref</c> of a type keep their gap
+/// line or the line-break phase joined it, while a tuple type further inside the type keeps its gap and the <c>ref</c> of a type is
+/// not this rule's
 /// </summary>
 [TestClass]
 public class ModifierTupleTypeSpacingTests : FormatterTestsBase
@@ -201,11 +202,13 @@ public class ModifierTupleTypeSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side of the rule: a modifier in front of a word keeps its one space while the tuple type inside the
-    /// type stays tight behind <c>&lt;</c>, the <c>ref</c> and <c>ref readonly</c> of a type keep their gap also behind a
-    /// modifier, and a delegate declaration's <c>delegate</c> keyword, which is no modifier, keeps its gap
+    /// type stays tight behind <c>&lt;</c>, the modifier in front of a <c>ref</c> or <c>ref readonly</c> type stands in front of a
+    /// word while the <c>ref</c> and the <c>readonly</c> get their space from FMT-SPACE-024, and a delegate declaration's
+    /// <c>delegate</c> keyword, which is no modifier, keeps its gap
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-038")]
+    [Requirement("FMT-SPACE-024")]
     public void TupleTypeThatDoesNotStandBehindAModifierKeepsItsGap()
     {
         // Arrange
@@ -231,9 +234,31 @@ public class ModifierTupleTypeSpacingTests : FormatterTestsBase
                                  public delegate(int, int) D();
                              }
                              """;
+        const string expected = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    static (int, int) s_t;
+
+                                    public List<(int, int)> L;
+
+                                    public ref (int, int) M()
+                                    {
+                                        return ref s_t;
+                                    }
+
+                                    public ref readonly (int, int) N()
+                                    {
+                                        return ref s_t;
+                                    }
+
+                                    public delegate(int, int) D();
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

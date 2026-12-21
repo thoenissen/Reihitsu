@@ -4,8 +4,8 @@
 |---|---|
 | ID prefix | FMT-SPACE |
 | Status | Active |
-| Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `ArgumentListSpacingRule`, `KeywordParenthesisSpacingRule`, `AliasQualifierSpacingRule`, `InitializerBraceSpacingRule`, `ModifierTupleTypeSpacingRule`, `SwitchExpressionKeywordSpacingRule`, `RangeOperatorSpacingRule`, `WhenConditionSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `LabelColonSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `ArgumentListSpacingRule`, `KeywordParenthesisSpacingRule`, `AliasQualifierSpacingRule`, `InitializerBraceSpacingRule`, `ModifierTupleTypeSpacingRule`, `SwitchExpressionKeywordSpacingRule`, `RangeOperatorSpacingRule`, `WhenConditionSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `LabelColonSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
+| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -14,7 +14,7 @@ This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent t
 - Whitespace in a gap that contains a line break: indentation and continuation columns belong to [indentation.md](indentation.md) (FMT-INDENT), and whether a line break exists at all to [line-breaks.md](line-breaks.md) (FMT-BREAK).
 - Whitespace at the end of a line and the final newline — [cleanup.md](cleanup.md) (FMT-CLEAN); tabs in whitespace, which are replaced before this phase runs — [tab-replacement.md](tab-replacement.md) (FMT-TAB).
 - The text of literals, interpolated-string text, comments, and disabled text, which the phase never edits (FMT-PIPE-002).
-- Token pairs no rule covers, such as the `case` colon. The phase only collapses their whitespace (FMT-SPACE-002).
+- Token pairs no rule covers, such as a cast's closing parenthesis and the operand behind it. The phase only collapses their whitespace (FMT-SPACE-002).
 
 ## Requirements
 
@@ -46,7 +46,7 @@ delegate void D()    /// stray
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -108,7 +108,7 @@ class C
 
 ### FMT-SPACE-004 — No space inside parentheses and brackets, before commas and semicolons
 
-The formatter MUST remove the whitespace after `(` and `[`, and before `)`, `]`, `,`, and `;`.
+The formatter MUST remove the whitespace after `(` and `[`, and before `)`, `]`, `,`, and `;`. The `;` of an empty statement behind a label's colon is the exception: it gets one space from FMT-SPACE-042, which decides that pair before this rule.
 
 Why: These delimiters belong to the token next to them. This rule takes precedence over the comma, operator, for-loop, and keyword rules, so `for (;;)` keeps its semicolons together and `return;` and `x++;` stay closed.
 
@@ -692,7 +692,7 @@ class C<T>
 
 ### FMT-SPACE-013 — A comment the left token carries keeps its place
 
-When the gap contains a comment in the left token's trailing trivia, the formatter MUST apply the rule's decision to the whitespace between the last such comment and the right token. Whitespace in front of the comment MUST only be collapsed to a single space; the phase MUST NOT insert or remove it.
+When the gap contains a comment in the left token's trailing trivia, the formatter MUST apply the rule's decision to the whitespace between the last such comment and the right token. Whitespace in front of the comment MUST only be collapsed to a single space; the phase MUST NOT insert or remove it. The gap behind a label's colon is the exception: FMT-SPACE-042 makes every run of whitespace in it one space, in front of a comment as well.
 
 Why: The rule answers for the distance to the next token, and the comment must survive (FMT-PIPE-002). Removing the space in front of a comment would glue it to code the author separated it from; inserting one would change a placement the rule says nothing about.
 
@@ -728,7 +728,7 @@ class C
 
 ### FMT-SPACE-014 — A comment the right token carries is not moved
 
-When the right token carries a comment in its own leading trivia on the same line (a delimited documentation comment `/** */` written between two tokens), the formatter MUST NOT change the whitespace in front of that comment, also when the left token carries a comment of its own in the gap (FMT-SPACE-013). When a spacing rule decides the token pair, the formatter MUST apply that decision to the whitespace between the comment and the right token: it MUST remove that whitespace when the rule allows no space, and it MUST make it exactly the number of spaces the rule demands otherwise, inserting the space where the author wrote none.
+When the right token carries a comment in its own leading trivia on the same line (a delimited documentation comment `/** */` written between two tokens), the formatter MUST NOT change the whitespace in front of that comment, also when the left token carries a comment of its own in the gap (FMT-SPACE-013); the gap behind a label's colon is the exception, where FMT-SPACE-042 makes it one space. When a spacing rule decides the token pair, the formatter MUST apply that decision to the whitespace between the comment and the right token: it MUST remove that whitespace when the rule allows no space, and it MUST make it exactly the number of spaces the rule demands otherwise, inserting the space where the author wrote none.
 
 Why: The rules see only the token pair, not the comment. Applying a "no space before `;`" decision to the whitespace in front of the comment would glue the comment to the left token (`1/** x */;`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep one the analyzer rules for semicolons, commas, and attribute brackets report, and leaving it out would keep the pair tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
 
@@ -1356,6 +1356,7 @@ The formatter MUST put exactly one space between each of these keywords and the 
 
 - a lambda modifier: `static`, `async`;
 - a modifier of an argument, a parameter, or an expression: `ref`, `out`, `in`, `readonly`, `scoped`, `this`, `params`;
+- the `ref` and the `readonly` of a `ref` type;
 - `await` and `stackalloc`;
 - `var` in front of a parenthesized designation (`var (x, y)`);
 - the `not` of a pattern;
@@ -1367,14 +1368,13 @@ Each of these positions is decided as follows, wherever the token behind the key
 
 - A lambda modifier gets the space also in front of the lambda's return type: `static (int, int) () => (1, 2)`.
 - A parameter modifier is also one of a function pointer's parameter: `delegate*<ref (int, int), void>`.
-- The `ref` and the `readonly` of a lambda's return type get the space: `ref (int, int) () => ref t`.
+- The `ref` and the `readonly` of a `ref` type get the space wherever the type stands: as a lambda's return type (`ref (int, int) () => ref t`) and as a declaration's type, such as a local's, a `foreach` variable's, a field's, a property's, an indexer's, and the return type of a method, a local function, or a delegate, an interface member and an explicit interface implementation included (`ref (int, int) r = ref t;`, `ref readonly (int, int) M()`, `ref (int, int) F;`). The token behind the keyword is the `(` of a tuple type that starts the type the `ref` type holds; what the tuple type is built into does not matter (`ref (int, int)[] A;`). The `ref` of a ref type in front of a word, as in `ref int r` or `ref readonly int M()`, needs whitespace to stay two tokens, which FMT-SPACE-002 already makes one space. A keyword in front of the `ref` type is not this bullet's: in `scoped ref (int, int) q` and `public ref (int, int) M()`, `scoped` and `public` stand in front of `ref`, a word. The gap is decided alike whether the author wrote it on one line or the line-break phase joined it (FMT-BREAK-066): `ref⏎(int, int) w = ref t;` becomes `ref (int, int) w = ref t;`.
 - The `ref` of a ref expression gets the space wherever the expression stands, in an argument as in a statement: `ref (b ? ref x : ref y)`, `return ref (x);`, `return ref *p;`.
 - `var` in front of the designation of a deconstruction gets the space as in a pattern: `var (u, w) = t;`.
-- The `ref` and the `readonly` of any other type — a local's, a `foreach` variable's, a field's, a return type's — are outside this rule and keep the author's spacing: `ref(int, int) r = ref t;`, `ref readonly(int, int) M()`, and `ref(int, int) F;` keep their gap.
 - The modifiers of a local function are modifiers of a declaration, like a member's, and are not this rule's: FMT-SPACE-038 gives `static(int, int) K()` and a member's `readonly` in `public readonly(int, int) M()` the space.
 - The `this` and `base` of a constructor initializer and the `this` of an indexer declaration are not modifiers and are not decided by this rule: in `: this(a)` and `: base(a)`, FMT-SPACE-034 decides the gap in front of the `(`, and `int this[int i]` keeps its gap.
 
-Why: Each of these keywords modifies or introduces the operand behind it and is not called with it: `await(t)` and `async(x) => x` read like calls to methods named `await` and `async`, and `not"x"` or `out*p` glue the keyword to an operand of another kind. A keyword followed by an identifier or another keyword needs the space anyway; one followed by `(`, `[`, `*`, `@`, a literal, or an operator does not, so a join leaves that gap empty (FMT-BREAK-031) and only this rule keeps the space a joined pair had before.
+Why: Each of these keywords modifies or introduces the operand behind it and is not called with it: `await(t)` and `async(x) => x` read like calls to methods named `await` and `async`, and `not"x"` or `out*p` glue the keyword to an operand of another kind. A keyword followed by an identifier or another keyword needs the space anyway; one followed by `(`, `[`, `*`, `@`, a literal, or an operator does not, so a join leaves that gap empty (FMT-BREAK-031) and only this rule keeps the space a joined pair had before. The `ref` of a `ref` type belongs to the type in the syntax, but it reads as a modifier of the type behind it, as a parameter's `ref` does; the maintainer chose the space behind the `ref` and the `readonly` of a declaration's `ref` type as for a parameter, so `ref (int, int)` reads alike as a parameter's type, a lambda's return type, and a declaration's type.
 
 Example:
 
@@ -1450,7 +1450,7 @@ static class C
 
 `typeof(C)`, `default(int)`, and `nameof(a)` stay tight: FMT-SPACE-035 and FMT-SPACE-034 decide their gaps, not this rule.
 
-Example — a lambda's return type, a function pointer's parameter, ref expressions, and a deconstruction get the space; a local's `ref` type keeps its gap, and a local function's modifier gets the space from FMT-SPACE-038:
+Example — a lambda's return type, a function pointer's parameter, ref expressions, a deconstruction, and a local's `ref` type get the space, and a local function's modifier gets the space from FMT-SPACE-038:
 
 ```csharp
 unsafe class C
@@ -1499,7 +1499,7 @@ unsafe class C
 
     static void L()
     {
-        ref(int, int) r = ref s_t;
+        ref (int, int) r = ref s_t;
 
         static (int, int) K()
         {
@@ -1507,6 +1507,85 @@ unsafe class C
         }
     }
 }
+```
+
+Example — the `ref` and the `readonly` of a declaration's `ref` type get the space in front of a tuple type, in a field, a property, an indexer, a method, a local, a `scoped` local, a `foreach` variable, a local function, and a delegate, also where the tuple type is built into an array type and where the line-break phase joins a line break behind `ref` (FMT-BREAK-066):
+
+```csharp
+using System;
+
+ref struct S
+{
+    static (int, int) s_t;
+    static (int, int)[] s_a = new (int, int)[1];
+
+    ref(int, int) _f;
+    ref readonly(int, int) _g;
+    ref(int, int)[] _h;
+
+    ref(int, int) P => ref s_t;
+
+    ref readonly(int, int) this[int i] => ref s_t;
+
+    ref readonly(int, int) M()
+    {
+        ref(int, int) r = ref s_t;
+        scoped ref(int, int) q = ref r;
+        ref
+            (int, int) w = ref s_t;
+
+        foreach (ref(int, int) e in new Span<(int, int)>(s_a))
+        {
+        }
+
+        static ref(int, int) L()
+        {
+            return ref s_t;
+        }
+
+        return ref r;
+    }
+}
+
+delegate ref(int, int) D();
+```
+
+```csharp
+using System;
+
+ref struct S
+{
+    static (int, int) s_t;
+    static (int, int)[] s_a = new (int, int)[1];
+
+    ref (int, int) _f;
+    ref readonly (int, int) _g;
+    ref (int, int)[] _h;
+
+    ref (int, int) P => ref s_t;
+
+    ref readonly (int, int) this[int i] => ref s_t;
+
+    ref readonly (int, int) M()
+    {
+        ref (int, int) r = ref s_t;
+        scoped ref (int, int) q = ref r;
+        ref (int, int) w = ref s_t;
+
+        foreach (ref (int, int) e in new Span<(int, int)>(s_a))
+        {
+        }
+
+        static ref (int, int) L()
+        {
+            return ref s_t;
+        }
+
+        return ref r;
+    }
+}
+
+delegate ref (int, int) D();
 ```
 
 ### FMT-SPACE-025 — One space on each side of `with`
@@ -2618,7 +2697,7 @@ class C
 
 The formatter MUST put exactly one space between a modifier of a member declaration or of a local function and the `(` directly behind it when that `(` opens a tuple type and is the first token of the declaration's type — the type of a field, a property, or an indexer, or the return type of a method, an operator, or a local function. The conditions, each with both sides:
 
-- **A modifier of the declaration.** The left token is one of the declaration's modifiers, such as `public`, `static`, `readonly`, or `unsafe`, of a member or of a local function. The modifier of a lambda and of a parameter are FMT-SPACE-024's, which gives them the same space (`static (int, int) () => (1, 2)`, `this (int, int) t`). The `ref` or `ref readonly` of a type is no modifier of the declaration: `ref(int, int) F;` and `ref readonly(int, int) M()` keep their gap (FMT-SPACE-024), and in `public ref(int, int) M()` the modifier `public` stands in front of `ref`, a word.
+- **A modifier of the declaration.** The left token is one of the declaration's modifiers, such as `public`, `static`, `readonly`, or `unsafe`, of a member or of a local function. The modifier of a lambda and of a parameter are FMT-SPACE-024's, which gives them the same space (`static (int, int) () => (1, 2)`, `this (int, int) t`). The `ref` or `ref readonly` of a type is no modifier of the declaration: FMT-SPACE-024 gives the space behind it (`ref (int, int) F;`, `ref readonly (int, int) M()`), and in `public ref (int, int) M()` the modifier `public` stands in front of `ref`, a word.
 - **A type that starts with a tuple type behind it.** The right token is the `(` that opens a tuple type, and that `(` is the first token of the declaration's type: the type is the tuple type itself (`public(int, int) G;`), or an array, a nullable, or a pointer type built on it (`public(int, int)[] A;`, `public(int, int)? O;`, `static(int, int)[] K()`, `unsafe(int, int)* P;`). What the tuple type is built into does not matter, only that the type's first token is its `(`. A tuple type further inside the type does not stand behind the modifier: in `public List<(int, int)> L;` the modifier stands in front of `List`, a word, and the `(` behind `<` is FMT-SPACE-005's. A modifier in front of a word needs whitespace to stay two tokens, which FMT-SPACE-002 already makes one space, the member modifier `new` gets the space from FMT-SPACE-012, and a modifier in front of an identifier written with `@` gets it from FMT-SPACE-031.
 - **Written on one line or joined.** The line-break phase joins a line break behind a modifier with the minimal separator (FMT-BREAK-041, FMT-BREAK-031), which in front of a `(` is none; this rule writes the space in a joined gap as in one the author wrote on one line.
 
@@ -3060,3 +3139,83 @@ class W
     }
 }
 ```
+
+### FMT-SPACE-042 — One space behind a label's colon in front of the statement on its line
+
+The formatter MUST put exactly one space between the colon of a label and the first token of a statement that stands behind it on the same line. The conditions, each with both sides:
+
+- **The colon of a label.** The rule decides the colon that ends a switch label — a `case` label, a pattern `case` label with or without `when`, and a `default` label — and the colon that ends the label of a labeled statement (`L:`, the target of `goto L;`). A colon that ends no label is not this rule's: a named argument's colon is a name colon (FMT-SPACE-019), and the colon of a conditional expression is FMT-SPACE-018's.
+- **A statement behind it.** The rule decides the gap when the token behind the colon is the first token of a statement: the statement a labeled statement labels, whatever its kind — an expression statement, an empty statement, a declaration, an `if` statement, another labeled statement (`F:E:;` becomes `F: E: ;`) — and the first statement of a switch section behind the section's last label. It decides the `;` of an empty statement before the no-space rule does (FMT-SPACE-004), so `case 1:;` and `L:;` become `case 1: ;` and `L: ;`. The token behind a switch label that is not the section's last label is the next label's keyword, not a statement, and that gap is not this rule's; the line-break phase gives the next label its own line (FMT-BREAK-034). Behind a switch label, the line-break phase gives the section's first statement its own line, except an empty statement, which stays where it was written (FMT-BREAK-035); so in formatted code the rule writes the space behind a switch label only in front of an empty statement. That empty statement stays on the label's line only while its section has no block: once one section of the switch is multi-line, every section gets one (FMT-SWITCH-001), and `case 2:; break;` becomes `case 2:` with the `;` in a block on its own line, where no gap on one line is left behind the colon.
+- **Written on one line.** The rule decides a gap that stays on one line. A line break between the colon and the statement is kept, and the gap is not this phase's (FMT-SPACE-001): `H:⏎M(x);` keeps the statement on its own line, and the line-break phase joins no such gap. A block behind a labeled statement's colon does not stay on the label's line: its `{` gets a line of its own, so `G:{ }` has no gap on one line for this rule.
+- **A comment in the gap.** When comments stand between the colon and the statement on one line — carried by the colon (FMT-SPACE-013) or by the statement's first token, as a `/** */` comment is (FMT-SPACE-014) — the formatter MUST make every run of whitespace in the gap exactly one space, inserting it where the author wrote none: in front of the first comment, between two comments, and behind the last one. This is the exception to FMT-SPACE-013 and FMT-SPACE-014, which leave the whitespace in front of a comment as written: `case 1:/* c */; break;` becomes `case 1: /* c */ ; break;`, `case 2:/** d */; break;` becomes `case 2: /** d */ ; break;`, `G:/* c */M(x);` and `F:  /* c */  M(x);` become `G: /* c */ M(x);` and `F: /* c */ M(x);`, and `D: /* c */ M(x);` stays. A gap that holds a line break is not on one line, so it is kept as written, the whitespace in front of the comment included (FMT-SPACE-001): a `//` comment ends its line, so `H:// c⏎M(x);` and `H: // c⏎M(x);` stay, and so does a gap in which another phase puts the comment on a line of its own. A line break inside the text of a multi-line `/* */` comment is not a line break of the gap (FMT-SPACE-001).
+
+Why: A label names the statement behind it, as the name of a named argument labels its value, and the form `name: value` already gets one space behind the colon (FMT-SPACE-019). Behind a labeled statement's colon, the gap kept what the author wrote, so `J:M(x);` and `K: M(x);` stood side by side; behind every label's colon, the no-space rule for `;` glued an empty statement to the label (`case 1:;`), the only statement behind a switch label that lost the space. The maintainer chose one space behind every label's colon in front of an empty statement, switch label and labeled statement alike, and one space behind a labeled statement's colon in front of any statement on its line, while a statement on the next line stays there. With a comment in the gap, the maintainer chose one space on each side of the comment, so the comment stands apart from the label and from the statement alike.
+
+Example:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:; break;
+            case int n when n > 9:  ; break;
+            case 3:/* c */; break;
+            default:  /* c */  /* d */; break;
+        }
+
+        goto L;
+        L:;
+        K:  M(x);
+        J:M(x);
+        I:if (x > 0) M(x);
+        H:
+        M(x);
+        G:/* c */M(x);
+        F: /* c */ M(x);
+        E:// c
+        M(x);
+        D:C:;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1: ; break;
+
+            case int n when n > 9: ; break;
+
+            case 3: /* c */ ; break;
+
+            default: /* c */ /* d */ ; break;
+        }
+
+        goto L;
+        L: ;
+        K: M(x);
+        J: M(x);
+        I: if (x > 0)
+        {
+            M(x);
+        }
+
+        H:
+        M(x);
+        G: /* c */ M(x);
+        F: /* c */ M(x);
+        E:// c
+        M(x);
+        D: C: ;
+    }
+}
+```
+
+The `//` comment behind `E:` ends its line, so that gap holds a line break and is kept, and `M(x)` stays on the next line, as behind `H:`. The blank lines between the sections are FMT-BLANK-004's, and the braces of the `if` statement are FMT-STRUCT-001's; neither is this rule's.

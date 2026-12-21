@@ -1173,7 +1173,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                         switch (x)
                                         {
                                             case 2:
-                                            case 3:; break;
+                                            case 3: ; break;
                                         }
                                     }
                                 }

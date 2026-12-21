@@ -54,3 +54,4 @@ Why A: formatted code then raises no RH6003, as RH6003's own spec states.
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-12 | issue #2273 | #2262 |
+| 2026-12-20 | issues #1559, #1550 — a `/** d */  ;` at the start of a statement line keeps its double space; RH6003 reports it without a fix | #2375 |

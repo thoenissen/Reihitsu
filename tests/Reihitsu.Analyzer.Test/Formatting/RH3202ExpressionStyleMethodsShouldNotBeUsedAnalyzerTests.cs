@@ -3657,6 +3657,110 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the code-fix example of the <c>ref</c> type spacing: the fix keeps the method's signature, its <c>ref</c> return
+    /// type in front of a tuple type included, as written, and lays out the block body it writes, so the <c>ref</c> of a tuple
+    /// type local in a lambda of that body gets one space, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-SPACE-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsTheRefReturnTypeGapAsWrittenAndWritesTheSpaceBehindTheRefOfATupleTypeInTheBuiltBody(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    static (int, int) s_t;
+
+                                    ref(int, int) M() {|#0:=> ref Get(() => { ref(int, int) r = ref s_t; })|};
+
+                                    ref (int, int) Get(Action a)
+                                    {
+                                        return ref s_t;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     static (int, int) s_t;
+
+                                     ref(int, int) M()
+                                     {
+                                         return ref Get(() =>
+                                                        {
+                                                            ref (int, int) r = ref s_t;
+                                                        });
+                                     }
+
+                                     ref (int, int) Get(Action a)
+                                     {
+                                         return ref s_t;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the code-fix example of the label-colon spacing for code a fix builds: the fix lays out the block body it writes,
+    /// so a labeled statement's colon in a lambda's block of that body gets one space in front of the statement on its line,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-SPACE-042")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesTheSpaceBehindALabelsColonInTheBuiltBody(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M() {|#0:=> Run(() => { goto L; L:M(); })|};
+
+                                    void Run(Action a)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Run(() =>
+                                             {
+                                                 goto L;
+                                                 L: M();
+                                             });
+                                     }
+
+                                     void Run(Action a)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

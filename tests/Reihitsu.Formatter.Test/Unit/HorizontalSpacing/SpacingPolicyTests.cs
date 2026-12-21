@@ -154,6 +154,100 @@ public class SpacingPolicyTests
     }
 
     /// <summary>
+    /// Verifies that the label-colon rule decides the gap between a labeled statement's colon and the <c>;</c> of the empty
+    /// statement it labels before the no-space rule does, so the policy returns one space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-002")]
+    public void LabeledStatementColonInFrontOfEmptyStatementRequiresSingleSpace()
+    {
+        AssertDesiredSpaces("class C{void M(){goto L;L:;}}", SyntaxKind.ColonToken, 1);
+    }
+
+    /// <summary>
+    /// Verifies that the label-colon rule decides the gap between a <c>case</c> label's colon and the <c>;</c> of the empty
+    /// statement behind it before the no-space rule does, so the policy returns one space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-002")]
+    public void CaseLabelColonInFrontOfEmptyStatementRequiresSingleSpace()
+    {
+        AssertDesiredSpaces("class C{void M(int x){switch(x){case 1:;break;}}}", SyntaxKind.ColonToken, 1);
+    }
+
+    /// <summary>
+    /// Verifies that the label-colon rule decides the gap between the colon of a pattern <c>case</c> label with <c>when</c>
+    /// and the <c>;</c> of the empty statement behind it before the no-space rule does, so the policy returns one space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-002")]
+    public void PatternCaseLabelColonInFrontOfEmptyStatementRequiresSingleSpace()
+    {
+        AssertDesiredSpaces("class C{void M(int x){switch(x){case int n when n>9:;break;}}}", SyntaxKind.ColonToken, 1);
+    }
+
+    /// <summary>
+    /// Verifies that the label-colon rule decides the gap between a <c>default</c> label's colon and the <c>;</c> of the empty
+    /// statement behind it before the no-space rule does, so the policy returns one space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-002")]
+    public void DefaultLabelColonInFrontOfEmptyStatementRequiresSingleSpace()
+    {
+        AssertDesiredSpaces("class C{void M(int x){switch(x){default:;break;}}}", SyntaxKind.ColonToken, 1);
+    }
+
+    /// <summary>
+    /// Verifies that the label-colon rule decides the gap between a labeled statement's colon and the first token of a
+    /// non-empty statement behind it, so the policy returns one space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    public void LabeledStatementColonInFrontOfExpressionStatementRequiresSingleSpace()
+    {
+        AssertDesiredSpaces("class C{void M(){goto J;J:M();}}", SyntaxKind.ColonToken, 1);
+    }
+
+    /// <summary>
+    /// Verifies that the label-colon rule decides the gap between the colon of an outer label and the first token of the
+    /// labeled statement it labels, so the policy returns one space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    public void LabeledStatementColonInFrontOfLabeledStatementRequiresSingleSpace()
+    {
+        AssertDesiredSpaces("class C{void M(){goto D;D:C:;}}", SyntaxKind.ColonToken, 1);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>;</c> of an empty statement that stands behind no label's colon is still decided by the no-space
+    /// rule, so the policy returns no space behind the closing parenthesis of a <c>while</c> condition
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-004")]
+    [Requirement("FMT-SPACE-002")]
+    public void EmptyStatementBehindNoLabelColonRequiresNoSpace()
+    {
+        AssertDesiredSpaces("class C{void M(bool b){while(b);}}", SyntaxKind.CloseParenToken, 0, secondOccurrence: true);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>;</c> of an empty statement behind the <c>;</c> of another statement is still decided by the
+    /// no-space rule, so the policy returns no space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-004")]
+    [Requirement("FMT-SPACE-002")]
+    public void EmptyStatementBehindAnotherStatementRequiresNoSpace()
+    {
+        AssertDesiredSpaces("class C{void M(){M();;}}", SyntaxKind.SemicolonToken, 0);
+    }
+
+    /// <summary>
     /// Asserts that the spacing policy returns the expected desired space count after the first
     /// (or second) token of the given kind
     /// </summary>
