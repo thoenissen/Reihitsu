@@ -1,0 +1,16 @@
+<Project>
+   <!--
+      Gives every thread the runtime starts a fixed stack of 64 MB, for the file-based script apps under scripts/ that
+      parse, format, fix, or compile a caller's C# file: apply-fix, compile-fixture, and trace. Each imports this file
+      from its own Directory.Build.props.
+
+      Without it a thread pool thread gets the process's stack limit (ulimit -s), so a deeply nested file that one
+      environment handled overflowed the stack in another, which ends the process without a report, or ran short of
+      stack inside Roslyn's parser, which Roslyn reports as a syntax error, or inside a formatter phase, which fails
+      that phase. Each app runs its command on a thread pool thread, so the main thread's stack, which this option
+      does not reach, decides nothing.
+   -->
+   <ItemGroup>
+      <RuntimeHostConfigurationOption Include="System.Threading.DefaultStackSize" Value="67108864" />
+   </ItemGroup>
+</Project>

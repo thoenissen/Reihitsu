@@ -5,7 +5,9 @@
       The trace runner is a standalone file-based app: it is not part of Reihitsu.sln,
       is never packed, and must not inherit the solution's versioning, rule severities, or
       self-hosting analyzer references. It takes code-style enforcement from the shared
-      CodeStyle.props under scripts/.
+      CodeStyle.props under scripts/, and a fixed thread stack from ThreadStack.props under
+      scripts/, so a deeply nested input gets the same result whatever stack limit the process starts with.
    -->
    <Import Project="$(MSBuildThisFileDirectory)../CodeStyle.props" />
+   <Import Project="$(MSBuildThisFileDirectory)../ThreadStack.props" />
 </Project>
