@@ -4030,7 +4030,7 @@ In both cases the line breaks in front of a comma MUST be removed, so that the c
 The conditions, each with both sides:
 
 - **An ordering spans several lines.** An ordering, its `ascending` or `descending` included, spans several lines when its last token ends on a later line of the text than the one its first token starts on, judged as this phase leaves the ordering, as for an element of an argument list (FMT-BREAK-013). A line break that a join of this phase removes inside it does not count (FMT-BREAK-063): `orderby -⏎y,⏎y + 2` becomes `orderby -y, y + 2`. One the phase keeps counts (`y⏎+ 1`), and so does one the phase writes, also in a clause written on one line, such as the block of a lambda or the branches of a nested conditional expression. A line break inside a multi-line literal or a multi-line comment between two tokens of the ordering counts as well.
-- **A comment, a directive, or disabled text keeps a line break behind a comma.** Both have to stand in the same gap. A comment behind a comma on the line of the ordering behind it keeps nothing: `orderby y, /* c */ -y` stays on one line, `orderby y⏎, /* c */ -y` becomes that line, and in `orderby y, /* a⏎ b */ -y` the line break is part of the comment's text. A line break with none of them in its gap is removed. In front of a comma on a later line, none of them can stand: the formatter refuses the input (FMT-UNSUP-009).
+- **A comment, a directive, or disabled text keeps a line break behind a comma.** Both have to stand in the same gap. A comment behind a comma on the line of the ordering behind it keeps nothing: `orderby y, /* c */ -y` stays on one line, `orderby y⏎, /* c */ -y` becomes that line, and in `orderby y, /* a⏎ b */ -y` the line break is part of the comment's text. A documentation comment (`/** */`) there is the exception in the documentation modes `Parse` and `Diagnose`: the documentation-comment phase, which runs first, starts a new line in front of it (FMT-PIPE-001; FMT-DOC-001 does not yet decide this position), so its gap holds a line break and a comment and the clause is wrapped, as an argument list is (FMT-BREAK-012). In the mode `None` it is an ordinary comment. A line break with none of them in its gap is removed. In front of a comma on a later line, none of them can stand: the formatter refuses the input (FMT-UNSUP-009).
 - **The clause's own orderings.** In a query nested inside an ordering, an `orderby` clause is decided on its own; whether it is wrapped reaches the outer clause only through the lines the ordering that holds it spans.
 
 The first ordering stands on the line of the `orderby` (FMT-BREAK-048), and the later orderings of a wrapped clause align under it (FMT-INDENT-041). A join writes the minimal separator (FMT-BREAK-031), and FMT-SPACE spaces the comma.
@@ -4190,6 +4190,39 @@ class C
 #endif
                         -y,
                         y + 3
+                select y;
+    }
+}
+```
+
+Example — a documentation comment behind a comma on one line is moved onto a new line first, with the blank line of FMT-BLANK-012, and so wraps the clause:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var q = from y in xs
+                orderby y, /** c */ -y, y + 2
+                select y;
+    }
+}
+```
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var q = from y in xs
+                orderby y,
+
+                        /** c */ -y,
+                        y + 2
                 select y;
     }
 }

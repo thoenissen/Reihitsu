@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-073, FMT-BREAK-074, FMT-INDENT-041, FMT-UNSUP-017 (three rows), FMT-UNSUP-024 (keeps its reason where both refuse), FMT-UNSUP-018 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-041 (clarified), FMT-BREAK-048 (clarified), FMT-BREAK-054 (clarified), FMT-BREAK-056 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-INDENT-035 (clarified), RH5419-004 (clarified), RH6011-001 (reason only), RH6015-001 (reason only) |
 | Depends on | [unowned-gap-joins.md](unowned-gap-joins.md), [unsupported-declaration-head-trivia.md](unsupported-declaration-head-trivia.md) |
@@ -26,7 +26,7 @@ Every *before* is the output of `main` (6890905), produced with `scripts/format.
 
 ### An `orderby` clause whose orderings each fit on one line
 
-The clause `d` is the other side: a comment on one line with both orderings changes nothing.
+The clause `d` is the other side: an ordinary comment on one line with both orderings changes nothing.
 
 ```csharp
 using System.Linq;
@@ -333,6 +333,59 @@ class C
                         /* d */ y + 2,
                         ( // e
                             y + 3)
+                select y;
+    }
+}
+```
+
+A documentation comment behind a comma on one line is moved onto a new line already today, and so keeps a line break:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var q = from y in xs
+                orderby y, /** c */ -y, y + 2
+                select y;
+    }
+}
+```
+
+Before:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var q = from y in xs
+                orderby y,
+
+                    /** c */ -y, y + 2
+                select y;
+    }
+}
+```
+
+After:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        var q = from y in xs
+                orderby y,
+
+                        /** c */ -y,
+                        y + 2
                 select y;
     }
 }
@@ -803,7 +856,7 @@ The clause then gets one ordering per line, under the first one, as an argument 
 
 ### A comment or a directive that keeps a line break wraps the clause (maintainer)
 
-The layout is the same, one ordering per line under the first one. A comment on one line with the ordering behind it (`orderby y, /* c */ -y`) changes nothing.
+The layout is the same, one ordering per line under the first one. A comment on one line with the ordering behind it (`orderby y, /* c */ -y`) changes nothing. A documentation comment there (`orderby y, /** c */ -y`) already goes onto a new line before the line breaks are decided, so it keeps a line break and wraps the clause.
 
 ### The length of the joined line does not matter (maintainer)
 
