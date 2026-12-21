@@ -46,6 +46,7 @@ Batch 2:
 
 ## Follow-up candidates
 
+- F5 — New analyzer rule: an embedded statement that shares its owner's header line (`while (a) if (c > 0) { … }`) is reported, its fix moving it onto its own line one level deeper (the formatter's FMT-BREAK-070 layout). Source: maintainer's Q12' answer C. Filter: maintainer asked → `issue`.
 - F2 — FMT-PIPE-036 anchors an `else if` at line start behind a `case` label, an enclosing `{`, or a lambda; RH5204 reports the RH5403 fix's output in the first two. 03-skeptic. No code damage, no corpus hit → `register`.
 - F3 — RH3208-003 text says "line start", code uses the label column. 03-skeptic. Spec-text cleanup → `register` (may be folded by decision 4).
 - F4 — documentation-comment phase moves a `/** */` in front of a statement although FMT-DOC-001 says it doesn't decide that. 03-skeptic. No damage, no corpus hit → `register`.
@@ -62,8 +63,9 @@ Batch 2:
 - 02-spec-author: `spec written` (f98b44f); change doc `sdd/changes/2026-12/embedded-statement-lines.md` (Draft); new FMT-BREAK-070/071, FMT-PIPE-041, RH5204-007; output question Q8 (RH5204 mixed columns). Lane check after it: confirmed behavior-change.
 - 03-skeptic: output questions Q9, Q10; spec corrections; architecture finding (decision 4).
 - Batch 4 answers: Q10 **A**. Q8/Q9: the maintainer wants RH5204 to check the column the formatter would write ("if that is too much, it can be done later") — a new rule, confirmed as Q13. Q11: "two labels next to each other are fine; a label should be the first element of a line" — confirmed as Q11' (whole-document formatting already starts `L:` on its own line behind `case 1:`, observed). Q12: the maintainer expects two diagnostics on `while (a) if (c > 0) { c--; }` and B after both fixes; observed: only RH5403 reports on the input (RH5103, RH5003, RH5002, RH5204, RH5405-7, RH5036 do not); after the RH5403 fix only RH5204 reports (braces at col 19, lines 6 and 8). Asked back as Q12'.
+- Batch 5 answers: **Q13 yes** — RH5204 checks the column the formatter writes, which is its behavior on `main`; RH5204 is not changed in this run, answer 2A is withdrawn, the drafted RH5204-007 goes. Confirmed table: `L: if` braces under `L` not reported; braces under the keyword reported for `K: if`, `else if`, `c++; if` (RH5403 fix output), `else while`, `while (a) if` (RH5403 fix output, moved one level deeper than `while`); mixed columns: every brace outside the depth column reported. **Q11' yes** — a label starts its line (whole-document formatting already does it); the RH5403 fix puts the braces under the first label of the line (`A: B: if` → under `A`; input `case 1: L: if` → under `L`, whole-document formatting then moves `L:` to its own line). **Q12' C** — the RH5403 fix keeps `main`'s output for `while (a) if (c > 0) { c--; }`; a new diagnostic for an embedded statement that shares its owner's line becomes its own issue (F5).
 - Batch 4 asked (original): Q8 (RH5204 mixed columns), Q9 (RH5204 keyword column of `else if` / behind a label), Q10 (switch bracing after split), Q11 (label anchor: `case 1: L:`, `A: B:`), Q12 (RH5403 fix on `while (a) if (…)`). Waiting.
-- Next: spec author (fresh) with the answers + decisions 3/4 corrections; then accept the change doc; then test implementer.
+- Next: fresh spec author: revise the draft on Q10A, Q11', Q12'C, Q13 (drop RH5204-007), the skeptic's corrections (decision 3), decision 4; add Q10 as a visible output change; set `Status: Accepted` (lead accepts it once revised). Then test implementer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
 
 ## Appendix — questions 5 and 6 as asked (the answers are under *Maintainer answers*)
