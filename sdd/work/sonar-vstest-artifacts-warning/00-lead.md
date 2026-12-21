@@ -17,7 +17,7 @@ Result: the reported warning does not show on GitHub-hosted runners. The issue's
 
 ## Maintainer answers
 
-(none yet)
+- Escalation 4 (close without a run?): close the issue without a run. The issue leaves the run; it was the only issue, so the draft PR is closed and the run ends. The maintainer closes the issue.
 
 ## Decisions taken
 
@@ -30,4 +30,4 @@ Result: the reported warning does not show on GitHub-hosted runners. The issue's
 
 ## Next step
 
-Wait for the answer to escalation 4.
+None: run ended after escalation 4; draft PR thoenissen/Reihitsu#2390 closed, branch kept.
