@@ -3116,7 +3116,7 @@ The formatter MUST remove the line breaks, and the blank lines with them, from t
 The conditions, each with both sides:
 
 - **The gap behind the `..`.** The gap in front of the `..` lies between two elements of the list, and the list's layout decides it (FMT-BREAK-022); the list keeps that layout, one element per line where it was written over several lines.
-- **Whatever pattern follows.** The slice's pattern joins whatever its first token is, also the opening brace of a property pattern without a type and the opening parenthesis of a parenthesized pattern that span several lines, which FMT-BREAK-022 starts on a line of their own elsewhere: behind a slice's `..` they join it (FMT-BREAK-022), and FMT-BREAK-022 lays out the pattern's content below them as for any wrapped pattern. Behind `is` and `not`, the same brace and parenthesis keep their own line (FMT-BREAK-041).
+- **Whatever pattern follows.** The slice's pattern joins whatever its first token is, also the opening brace of a property pattern without a type and the opening parenthesis of a parenthesized pattern that span several lines, which FMT-BREAK-022 starts on a line of their own elsewhere: behind a slice's `..` they join it (FMT-BREAK-022), and FMT-BREAK-022 lays out the pattern's content below them as for any wrapped pattern. Such a brace or parenthesis is the first token of the slice's pattern also when it opens the left operand of an `and` or an `or` pattern that is the slice's pattern, or the left operand of such a left operand, and so on (`.. {⏎Length: 2⏎} or null`): FMT-BREAK-022 then leaves it on the `..`'s line as well. A brace or a parenthesis behind a `not`, in the right operand of an `and` or an `or`, or inside a parenthesized pattern or a subpattern is not the first token of the slice's pattern: FMT-BREAK-022 starts it on its own line, and only the slice's first token joins the `..` (`.. not⏎{`). Behind `is` and `not`, the same brace and parenthesis keep their own line (FMT-BREAK-041).
 - **No comment and no directive in the gap.** A comment, a directive, or disabled text behind the `..` refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one.
 
 The join writes the minimal separator (FMT-BREAK-031): none, so `..⏎xs` becomes `..xs`, or one space where the expression starts with a dot (`..⏎..5` becomes `.. ..5`). FMT-SPACE-040 does not decide the gap behind a spread's or a slice's `..`, so it keeps that separator (FMT-SPACE-002).
@@ -3189,6 +3189,48 @@ class C
                          ..(
                                not null
                            )
+                     ];
+    }
+}
+```
+
+Example — the brace of a property pattern that is the left operand of the slice's `or` pattern is the first token of the slice's pattern, so it joins the `..`; the brace behind `not` is not, so it keeps its own line below the `not`:
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var a = o is [1, ..
+            {
+                Length: 2
+            } or null];
+        var b = o is [1, .. not
+            {
+                Length: 2
+            }];
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int[] o)
+    {
+        var a = o is [
+                         1,
+                         .. {
+                                Length: 2
+                            }
+                            or null
+                     ];
+        var b = o is [
+                         1,
+                         .. not
+                            {
+                                Length: 2
+                            }
                      ];
     }
 }

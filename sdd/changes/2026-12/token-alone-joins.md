@@ -765,7 +765,7 @@ A comment in front of the `;` of a property's, an indexer's, or an accessor's ex
 
 ## Decisions
 
-The maintainer answered the first batch (questions 1–8) with A each, the second batch (questions 9–15) with 9A, 10A, 11A, 12B, 13A, 14A, and 15A, and the third batch (questions 16 and 17) with 16A and 17A. Four cases follow an answered pattern; the lead decided each and lists it in the pull request's review notes.
+The maintainer answered the first batch (questions 1–8) with A each, the second batch (questions 9–15) with 9A, 10A, 11A, 12B, 13A, 14A, and 15A, and the third batch (questions 16 and 17) with 16A and 17A. Five cases follow an answered pattern; the lead decided each and lists it in the pull request's review notes.
 
 ### `yield`, `goto`, and directive heads are joined
 
@@ -789,7 +789,7 @@ The maintainer answered question 4 with A: both sides of a range's `..` are join
 
 ### A spread element's and a slice pattern's `..` joins what follows
 
-The maintainer answered question 5 with A: the gap behind the `..` is joined; the list's own layout does not change. The maintainer answered question 12 with B: a slice's property pattern or parenthesized pattern spanning several lines joins the `..` with its opening delimiter, an exception to FMT-BREAK-022's rule that the delimiter starts its own line; behind `is` and `not` it keeps its own line. The space between the `..` and the joined pattern is decided by the unchanged spacing requirements, as for a pattern written on one line: `..xs`, `.. {`, `..(`. Question 12 showed `.. (` for a parenthesized pattern; the maintainer answered question 17 with A: it joins tight, `..(`, and the `{` keeps today's `.. {` (FMT-SPACE-002; thoenissen/Reihitsu#2358 proposes a space behind every spread's and slice's `..` and is not part of this change).
+The maintainer answered question 5 with A: the gap behind the `..` is joined; the list's own layout does not change. The maintainer answered question 12 with B: a slice's property pattern or parenthesized pattern spanning several lines joins the `..` with its opening delimiter, an exception to FMT-BREAK-022's rule that the delimiter starts its own line; behind `is` and `not` it keeps its own line. The space between the `..` and the joined pattern is decided by the unchanged spacing requirements, as for a pattern written on one line: `..xs`, `.. {`, `..(`. Question 12 showed `.. (` for a parenthesized pattern; the maintainer answered question 17 with A: it joins tight, `..(`, and the `{` keeps today's `.. {` (FMT-SPACE-002; thoenissen/Reihitsu#2358 proposes a space behind every spread's and slice's `..` and is not part of this change). The exception reaches the opening delimiter that is the first token of the slice's pattern, reached from it through the left operands of `and` and `or` patterns, and not through `not`: `.. {⏎Length: 2⏎} or null` and `.. {⏎Length: 2⏎} and not null` keep `.. {` with the combinator below the closing brace, while in `.. not⏎{` the brace keeps its own line below the `not`, and the brace of an `or`'s right operand starts its own line. These cells follow the answered pattern of question 12 (lead's decision 16): the answer's reason, the `..` and its pattern are one element and a `..` alone on its line is the shape the change removes, gives exactly this output, and a `not` keeps the brace behind it on its own line as behind `is`.
 
 ### A comment next to a range's or a spread's `..` is declared unsupported
 
@@ -823,7 +823,7 @@ None. No phase holds a guard for these gaps today, because none of them was join
 - FMT-UNSUP-004's refusal of a comment in front of a field's or an event field's `;`: it is a declaration's comment as well, and keeps its own reason.
 - The empty-type conversion's refusal to move a comment in front of the `;` it creates (FMT-STRUCT-017): `class D // c⏎{⏎}` keeps its braces, so no phase writes the newly refused shape (FMT-UNSUP-005).
 - The removal of the `;` behind a type's, an enum's, or a namespace's closing brace (FMT-STRUCT-031): that `;` is removed, not joined.
-- FMT-BREAK-022's exception for a pattern a `case` label introduces: a slice's pattern is a second exception beside it, decided by the slice's `..` in front of the pattern, not a widening of the `case` rule.
+- FMT-BREAK-022's exception for a pattern a `case` label introduces: a slice's pattern is a second exception beside it, decided by whether the delimiter is the first token of the slice's pattern behind the `..`, not a widening of the `case` rule; it reaches through the left operands of `and` and `or`, not through `not`, where the `case` rule reaches through all three.
 
 ## Alternatives considered
 
