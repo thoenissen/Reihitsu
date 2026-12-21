@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-026, RH5110-003 |
+| Affected requirements | FMT-BREAK-026, FMT-PIPE-014, FMT-PIPE-035, RH5110-003 |
 
 ## What
 
@@ -28,7 +28,7 @@ No analyzer rule reports a wrapped arrow of a method, a local function, a constr
 
 ## Visible output changes
 
-The formatter's output changes, and with it the output of the CLI and the Playground; their options, messages, and exit codes do not change. The result of the RH5110 code fix changes where the declaration it lays out has an expression body whose `=>` stands on the line of its last constraint clause, or whose expression starts on a later line than its `=>` (last item). No rule page changes.
+The formatter's output changes, and with it the output of the CLI and the Playground; their options, messages, and exit codes do not change. The result of the RH5110 code fix changes where the declaration it lays out has an expression body whose `=>` stands on the line of its last constraint clause, or whose expression starts on a later line than its `=>` (last item); and whether that fix is offered changes for a tab in front of the expression body (the item after it). No rule page changes.
 
 ### An `async` method or local function whose return type is an alias (question 1)
 
@@ -447,6 +447,76 @@ class D
 }
 ```
 
+### When the RH5110 code fix is offered: a tab around an expression body (decisions 11 and 12)
+
+Because the code the fix keeps now starts behind the `=>`, two availability changes follow, both for a tab in front of the expression body, which RH5601 reports (`→` is one tab in the inputs below).
+
+An expression on one line behind a `=>` written alone on its line, with a tab in front of the expression, was withheld and is now offered. The expression keeps no later line, so no tab count decides its result:
+
+```csharp
+class D
+{
+    int M<T>() where T : class =>
+	1+2;
+}
+```
+
+Before: no code fix is offered; the diagnostic stays.
+
+After (fix result):
+
+```csharp
+class D
+{
+    int M<T>()
+        where T : class
+        => 1+2;
+}
+```
+
+An expression that spans lines, with a tab on the line of its first token in front of that token, is no longer offered a fix wherever that tab stands: in front of a `where` keyword that starts the line (`N`), between the `=>` and the expression (`O`), or between two tokens of the declaration in front of the expression (`R`). With a tab in front of a `=>` that starts the line (`M`) the fix was already withheld on `main`, and stays withheld. The later lines keep their offset to the expression's first token, and with a tab in front of that token the offset depends on how many columns the tab counts, so the fix is withheld (RH5110-003):
+
+```csharp
+class C
+{
+    int M<T>() where T : class
+	=> Foo(1,
+               2);
+
+    int N<T>()
+	where T : class => Foo(1,
+                              2);
+
+    int O<T>() where T : class
+        =>	Foo(1,
+               2);
+
+    int R<T>()	where T : class => Foo(1,
+                                  2);
+
+    int Foo(int a, int b) => a;
+}
+```
+
+Before (fix result for `N`, `O`, and `R`; `M` had none; `O` keeps its tab):
+
+```csharp
+    int N<T>()
+        where T : class => Foo(1,
+                                     2);
+
+    int O<T>()
+        where T : class
+        =>	Foo(1,
+               2);
+
+    int R<T>()
+        where T : class => Foo(1,
+                           2);
+```
+
+After: no code fix is offered for any of them; the diagnostics stay.
+
 ## Decisions
 
 ### A wrap at the arrow of an `async` method kept for its task type is joined
@@ -468,6 +538,10 @@ The fix keeps the code behind the last clause (RH5110-003, FMT-PIPE-038). For an
 ### A later line of the expression keeps its offset to the expression's first token
 
 The maintainer answered question 7 with A: where the `=>` moves below the last clause and the expression behind it spans lines, a later line of the expression keeps its offset to the expression's first token, not to the `=>`. This holds also where the `=>` was written alone on its line with the expression below it: `int M<T>() where T : class⏎        =>⏎        Foo(1,⏎            2);` gives `        => Foo(1,⏎               2);`, with `2);` under `1` in column 15. An expression whose later line would then start left of the declaration's line is laid out as formatting the declaration lays it out, a block body (RH5110-003, *Code that cannot keep its lines*).
+
+### A tab in front of the kept expression withholds the fix only where the expression spans lines
+
+The lead decided (decisions 11 and 12 of the run) that the RH5110 fix is withheld for a rare input class rather than modelling how many columns a tab counts: a tab on the line of the first token of kept code that spans lines, in front of that token, withholds the fix, whatever starts that line. An expression on one line keeps no offset, so a tab in front of it withholds nothing, and the fix that `main` withheld there is offered.
 
 ### Neither shape is declared unsupported
 
