@@ -949,7 +949,7 @@ class C
 
 The formatter MUST NOT brace a section when a preprocessor directive or disabled text sits in the leading or trailing trivia of one of its labels or directly owned statements. The other sections of the switch MUST still be braced when the switch is multi-line.
 
-Why: Brace insertion rebuilds that section-level trivia from its comments only, so a directive there would be dropped (FMT-PIPE-002), and a `#if` region cannot simply be moved into a block without changing which statements it covers. Leaving one section unbraced is the safe outcome; the rest of the switch still gets the uniform shape. A directive nested inside a statement, such as in the body of an `if`, moves with that statement and does not block the section.
+Why: Brace insertion carries that section-level trivia across the new braces only from its first comment on (FMT-PIPE-013), so a directive there would be dropped (FMT-PIPE-002), and a `#if` region cannot simply be moved into a block without changing which statements it covers. Leaving one section unbraced is the safe outcome; the rest of the switch still gets the uniform shape. A directive nested inside a statement, such as in the body of an `if`, moves with that statement and does not block the section.
 
 Example — with `DEBUG` undefined, `A();` is disabled text in section 1:
 

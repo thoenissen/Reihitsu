@@ -128,3 +128,11 @@ _None_ beyond the FMT-SWITCH-010 text above, if the lead does not take it into t
 ## Whole run
 - `scripts/test.sh --project architecture`: passed, 331 of 331.
 - Ignored nothing from the prompt: it carried no intended fix or hoped-for verdict.
+
+## Adjacent fix
+
+Lead decision #3: FMT-SWITCH-010 — A section with a directive is left unbraced — clarified (`Why:` text only), `sdd/specs/formatter/switch-case-braces.md`. Its first clause now reads "Brace insertion carries that section-level trivia across the new braces only from its first comment on (FMT-PIPE-013), so a directive there would be dropped (FMT-PIPE-002)"; the rest of the `Why:`, the statement, and the examples are unchanged. FMT-PIPE-013 is already under the spec's `Uses`.
+
+- `scripts/verify-text-only.sh --head worktree`: `TEXT-ONLY PROOF: PASS — base=a3b5b25 head=worktree — 4 changed file(s) (4 non-compiled, 0 C# comment/layout-only); xml-doc impact: none`
+- `scripts/lane-check.sh tests --head worktree`: `LANE CHECK: confirmed — claimed tests, diff needs only docs`
+- `scripts/test.sh --project architecture`: passed, 331 of 331.
