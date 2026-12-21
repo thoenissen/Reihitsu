@@ -39,14 +39,16 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name="bracePlacer">The brace placer, whose gap normalizer places the embedded statements and their <c>while</c> keywords</param>
+    /// <param name="gapNormalizer">The token gap normalizer, which places the embedded statements and their <c>while</c> keywords</param>
+    /// <param name="bracePlacer">The brace placer</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    public LineBreakContainedBlockRewriter(BracePlacer bracePlacer,
+    public LineBreakContainedBlockRewriter(TokenGapNormalizer gapNormalizer,
+                                           BracePlacer bracePlacer,
                                            CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
+        _gapNormalizer = gapNormalizer;
         _bracePlacer = bracePlacer;
-        _gapNormalizer = bracePlacer.GapNormalizer;
     }
 
     #endregion // Constructor

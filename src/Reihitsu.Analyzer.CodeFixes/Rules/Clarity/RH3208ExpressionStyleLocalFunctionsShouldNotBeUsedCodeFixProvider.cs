@@ -139,11 +139,13 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     /// The fix puts a blank line between the new closing brace and the next statement, and moves that statement below a
     /// comment that holds every line break of the gap (SHARED-AFTERBRACE-002), indented as SHARED-STMT-007 states, which
     /// gives every statement of a list a column. It is withheld for a local function inside an interpolation that cannot
-    /// hold a line break, where the block body's lines cannot be written (RH3208-004)
+    /// hold a line break, where the block body's lines cannot be written (RH3208-004), and for a local function behind a
+    /// label with a comment in front of the anchor the block would be laid out from (RH3208-003)
     /// </remarks>
     protected override bool CanRegisterCodeFix(SyntaxNode root, LocalFunctionStatementSyntax node)
     {
-        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(node) == false;
+        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(node) == false
+               && SyntaxTokenPositionUtilities.HasCommentInFrontOfLabelAnchor(node) == false;
     }
 
     /// <inheritdoc/>

@@ -41,7 +41,7 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new LineBreakBlockRewriter(gapNormalizer, bracePlacer, cancellationToken),
                    new TernaryLineBreakRewriter(context, true, cancellationToken),
                    new LineBreakInitializerRewriter(context, gapNormalizer, bracePlacer, cancellationToken),
-                   new LineBreakContainedBlockRewriter(bracePlacer, cancellationToken),
+                   new LineBreakContainedBlockRewriter(gapNormalizer, bracePlacer, cancellationToken),
                    new LineBreakAssignmentRewriter(cancellationToken),
                    new DeclarationSemicolonLineBreakRewriter(cancellationToken),
                    new AttachedPartLineStartRewriter(cancellationToken),
