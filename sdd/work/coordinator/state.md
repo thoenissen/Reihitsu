@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-21 · triage 1A: #2389 → 1.9.0, own run, no predecessor.
 - 2026-12-21 · triage 1A: #2381 #2380 #2379 #2372 #2370 → 1.9.0 own runs; #2371 → 1.9.0 after #2381 (SonarCloud.yml Test step). Comments on #2371 #2370.
 - 2026-12-20 · round 3: 1A #2357 tight `(`/`[` for declarations, types, attributes (comment on #2357); 3A #2271 closed (completed by #2350). 2A #2358 one space behind `..` of spread and slice pattern with a pattern (comment on #2358). All outputs of 1.9.0 decided again.
 - 2026-12-20 · triage 1A: #2360 #2356 #2355 → 1.9.0 own runs; #2357 #2358 → 1.9.0 one run (OQ, decision round before it starts); #2359 → 1.12.0 after `#2357 #2358`; #2363 → 1.10.0; #2362 → vNext. Comments on #2357 #2358 #2359.
@@ -31,12 +32,14 @@ After-merge list:
 - R8 → `#2097 #2105 #2106` (R9; join code, `line-breaks.md` FMT-BREAK-031 list)
 - R15 → `#2357 #2358` (RS; `horizontal-spacing.md`; outputs decided in round 3)
 - R15 → #2370 (R15 changes RH5204's spec; #2370 runs beside no run that changes a rule page or analyzer spec)
+- #2389 (own run, no predecessor; `scripts/trace/`, `scripts/README.md`)
 - #2381 → #2371 (`SonarCloud.yml` Test step)
 - R8, R9 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-21: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-21 (e): triage answered 1A, applied.
 Status 2026-12-21 (d): triage asked — 1 issue. Question 1: #2389 → 1.9.0 own run, no predecessor (scripts/trace/, scripts/README.md); 1A apply / 1B change, recommended 1A.
 Status 2026-12-21 (c): batch — all eleven runs of Status g merged; start-now set given (7 runs), after-merge list rebuilt.
 Status 2026-12-21 (b): triage answered 1A, applied (6 milestones, 2 comments).
@@ -55,4 +58,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the triage answer (Status 2026-12-21 d). Then On merges `/coordinator batch` (start-now set of Status 2026-12-21 c in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+`/coordinator batch` now (#2384–#2388 merged; #2382 #2383 in progress). Then On merges `/coordinator batch` (start-now set of Status 2026-12-21 c in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
