@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakBlockRewriter`, `LineBreakContainedBlockRewriter`, `SwitchCaseWhenLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-DOC-001, FMT-INDENT-003, FMT-INDENT-004, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-001, FMT-STRUCT-017, FMT-SWITCH-003, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-COMMENT-012, SHARED-STMT-001 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-DOC-001, FMT-INDENT-003, FMT-INDENT-004, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-001, FMT-STRUCT-017, FMT-SWITCH-001, FMT-SWITCH-003, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-COMMENT-012, SHARED-STMT-001 |
 
 This spec covers the line breaks of blocks, statements, and switch statements: brace placement, chained keywords, one statement per line, switch braces, the lines that switch sections, their labels, and their first statements start, comments behind a block statement's head, and `case … when` guards. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -1085,7 +1085,7 @@ class C
 
 ### FMT-BREAK-070 — The unbraced embedded statement of a loop, `using`, `lock`, or `fixed` starts its own line
 
-The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement MUST start its own line when it is not a block and stands on the line on which its owner's header ends: the line of the closing parenthesis of the header, or of the `do` keyword. The line break MUST go in front of the embedded statement's first token, so a comment between the header and the embedded statement stays behind the header, on its line (FMT-BREAK-001). FMT-INDENT-004 places the embedded statement one level deeper than its owner, and a label in front of the owner does not change that: the embedded statement stands one level deeper than the label.
+The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement MUST start its own line when it is not a block and stands on the line on which its owner's header ends: the line of the closing parenthesis of the header, or of the `do` keyword. The line break MUST go in front of the embedded statement's first token, so a comment between the header and the embedded statement stays behind the header, on its line (FMT-BREAK-001). The gap is judged as the phases before the line-break phase leave it: when documentation comments are parsed, a `/** */` comment in it is a documentation comment, which the documentation-comment phase has already moved onto a line of its own in front of the embedded statement, so the gap holds a line break and this requirement adds none; when they are not parsed, it is a comment like any other and stays behind the header. FMT-INDENT-004 places the embedded statement one level deeper than its owner, and a label in front of the owner does not change that: the embedded statement stands one level deeper than the label. The line break is one that FMT-SWITCH-003 counts: a switch section that holds such a statement is multi-line once it is added, and FMT-SWITCH-001 braces every section of that switch.
 
 The conditions, each with both sides:
 
@@ -1093,7 +1093,7 @@ The conditions, each with both sides:
 - **The owners named.** The requirement decides the embedded statement of the seven statements it names, an `await foreach` and an `await using` statement included. The other constructs that hold an embedded statement are an `if` statement, its `else` clause, and a labeled statement, and the requirement does not decide them: FMT-STRUCT-001 braces the body of an `if` and an `else`, and a body it leaves without braces keeps the author's line breaks, an `else if` included. A statement behind a label stays on the label's line. Both are non-goals of this spec.
 - **On the line on which the header ends.** The gap between the token that ends the header and the embedded statement's first token holds no line break, outside a comment or inside one. A header that spans several lines ends on the line of its closing parenthesis, so `while (a > 0` ⏎ `&& b) a--;` puts `a--;` on a line of its own. An embedded statement that already starts a line below the header keeps that line, and only its column is decided (FMT-INDENT-004). An embedded statement behind the closing `*/` of a delimited comment that starts on the header's line and spans several lines does not stand on that line (SHARED-COMMENT-012): it stays behind the `*/`, as a statement behind such a comment does in a block (FMT-BREAK-006).
 
-Why: Without braces, only the line and the indentation show what a loop or a resource statement controls. On the header's line, the embedded statement reads as part of the header, `while (x)x = false;` even without a space. Input written without trivia, such as generated code, kept that shape, since no requirement gave the gap a line break or a space. An empty statement on a line of its own shows that the loop's body is empty, instead of looking like the loop's terminator. A nested `using`, `lock`, or `fixed` is an embedded statement like any other, and indenting it keeps the indentation a true picture of the nesting, as the repository's own sources write it. The maintainer decided each of these: the line break for every embedded statement of the seven statements, the empty statement included; the indented, not stacked, nested resource statements; the comment that stays behind the header; and the label, behind which the statement keeps its line and its body moves one level deeper than the label. A statement behind a multi-line comment's closing line stays there for the reason FMT-BREAK-006 gives. No analyzer rule reports an embedded statement on its owner's line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: Without braces, only the line and the indentation show what a loop or a resource statement controls. On the header's line, the embedded statement reads as part of the header, `while (x)x = false;` even without a space. Input written without trivia, such as generated code, kept that shape, since no requirement gave the gap a line break or a space. An empty statement on a line of its own shows that the loop's body is empty, instead of looking like the loop's terminator. A nested `using`, `lock`, or `fixed` is an embedded statement like any other, and indenting it keeps the indentation a true picture of the nesting, as the repository's own sources write it. The maintainer decided each of these: the line break for every embedded statement of the seven statements, the empty statement included; the indented, not stacked, nested resource statements; the comment that stays behind the header; the label, behind which the statement keeps its line and its body moves one level deeper than the label; and the switch section, which the split statement makes multi-line like any other statement that spans lines, so its switch is braced. A statement behind a multi-line comment's closing line stays there for the reason FMT-BREAK-006 gives. No analyzer rule reports an embedded statement on its owner's line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example:
 
@@ -1184,6 +1184,46 @@ class C
 
         foreach (var c in s) /* c */
             x = false;
+    }
+}
+```
+
+Example — in a switch section, the line break makes the section multi-line, so every section of the switch is braced:
+
+```csharp
+class C
+{
+    void M(bool a, int c)
+    {
+        switch (c)
+        {
+            case 1: while (a) a = false; break;
+            case 2: a = true; break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a, int c)
+    {
+        switch (c)
+        {
+            case 1:
+                {
+                    while (a)
+                        a = false;
+                }
+                break;
+
+            case 2:
+                {
+                    a = true;
+                }
+                break;
+        }
     }
 }
 ```
