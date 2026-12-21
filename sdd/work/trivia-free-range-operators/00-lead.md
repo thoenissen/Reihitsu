@@ -12,7 +12,7 @@ Ran `scripts/trivia-free.sh /tmp/squad/intake/corpus` on `main` (a3b5b25) with t
 
 ## Maintainer answers
 
-- Escalation 4 (not reproduced) asked after 01-test-implementer: awaiting answer.
+- Escalation 4 (not reproduced) asked after 01-test-implementer. Answer: option B (accept today's behavior, finish with spec checker and validator, publish the characterization test), but link the issue with `Closes #2380` instead of `Refs`.
 
 ## Decisions taken
 
@@ -27,4 +27,5 @@ Ran `scripts/trivia-free.sh /tmp/squad/intake/corpus` on `main` (a3b5b25) with t
 
 - Done: test implementer reproduction-only pass (01-test-implementer.md, commit 831c3e8): **not reproduced**. 8 rows (`[.. ..5]`, `[.. ..]`, `[[.. ..5]]`, `[.. /* c */ ..5]`, each LF and CRLF) all report `invalid output: 0`, also on `1c33c26^`. Test kept as characterization test `TriviaFreeCommandRangeOperatorTests.ExecuteAsyncMeasuresASpreadOfARangeAsValidOutput`.
 - Per lead.md section 4 *Not reproduced*: PR link changed to `Refs #2380`; remaining roles skipped except spec checker and validator.
-- Next: wait for the maintainer's answer to escalation 4 (A evidence from author / B close / C continue anyway); then spec checker and validator (or, for C, the lane from the implementer on).
+- Maintainer answered B with `Closes #2380`; PR link changed back to `Closes #2380`.
+- Next: spec checker (02) and validator (03), then publish.
