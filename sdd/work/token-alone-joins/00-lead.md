@@ -35,6 +35,16 @@ First batch (questions 1–8 of `01-spec-author.md`, asked in chat 2026-12-21), 
 - 7A — every row a–h is joined: using directives, extern alias, file-scoped namespace, method without a body, constructor/finalizer/operator/conversion without a body, type declared with `;`, the `;` behind a kept expression body (RH5401 and RH5419 then offer their fix there), extern local function.
 - 8A — a comment in front of such a `;` is declared unsupported (also on one line, also for a delegate); a directive or conditional group in front of it stays supported, the join stops there and the `;` keeps its line below it.
 
+Second batch (asked in chat 2026-12-21), answered 9A, 10A, 11A, 12B, 13A, 14A, 15A, all as recommended:
+
+- 9A — the gap behind a directive's or `goto`'s head keyword is joined (`extern alias Foo;`, `using System.Text;`, `using static System.Math;`, `using unsafe P = int*;`, `goto case 2;`, `goto L;`; complete list); a comment or directive there is declared unsupported in this work.
+- 10A — refusal reasons: directive keyword pairs → `a comment or directive between the keywords of extern alias, global using, using static, or using unsafe, or in front of the name of a using alias`; spread/slice → `a comment or directive behind the .. of a spread element or a slice pattern`; bodyless local function → `a comment in front of the ; of a statement`.
+- 11A — a comment in front of a property initializer's `;` or a bodyless accessor's `;` is declared unsupported (reason: `a comment in front of the ; of a declaration or a directive`).
+- 12B — a slice's wrapped property or parenthesized pattern joins the `..` (`.. {`, `.. (`); behind `is`/`not` the brace keeps its own line.
+- 13A — an attributed accessor's `;` joined in a list written on one line: the list stays on one line (`int S { [Obsolete] get; set; }`).
+- 14A — RH5113 rule page sentence shortened to "An expression-bodied property is not covered. Its semicolon terminates the expression body rather than the declaration."
+- 15A — a comment in front of a kept expression body's `;` (property, indexer, accessor) is refused; RH3209, RH3210, and RH5401 no longer offer their fix on such code.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -55,7 +65,7 @@ First batch (questions 1–8 of `01-spec-author.md`, asked in chat 2026-12-21), 
 - A keyword split from its `(` or operand: `if⏎(`, `while⏎(`, `typeof⏎(`, `default⏎(`, `ref⏎x` (03-skeptic.md). No damage, no corpus hit → `register`.
 - `else⏎if` keeps `if` at the `else`'s column (03-skeptic.md). No damage, no corpus hit → `register`.
 - RH5113's scope against the newly joined member `;`s (03-skeptic.md). No damage, no corpus hit → `register`.
-- The column-16 brace behind a slice's `..` — only if question 12 is answered A (03-skeptic.md). Pending.
+- The column-16 brace behind a slice's `..` (03-skeptic.md) — dropped: answer 12B removes the shape.
 
 ## State
 
@@ -64,4 +74,5 @@ First batch (questions 1–8 of `01-spec-author.md`, asked in chat 2026-12-21), 
 - Open for the batch before the test implementer: questions 9 (join behind a directive's / goto's head keyword), 10 (three CLI reason texts), 11 (comment in front of a property initializer's or bodyless accessor's `;`) from 02-spec-author.md; and the three cases 02 treated as covered by an answer (`using⏎unsafe` by 2A; `xs[i++⏎..j]`, `i!⏎..j` by 4A; a bodyless accessor's `;` in a multi-line accessor list by 7A) — the lead decides whether each follows an answered pattern.
 - Skeptic 03 done (commit 993c20f): #2103 proceed, #2104/#2108 output questions; architecture finding decided (decision 3).
 - Second batch asked in chat: questions 9, 10, 11 (02-spec-author.md), 12 = skeptic's 1 (slice brace), 13 = skeptic's 2 (attributed accessor), 14 = skeptic's 3 (RH5113 page), 15 = comment in front of a kept expression body's `;` (8A header covers it, but it reverses FMT-UNSUP-017's recorded exemption and withholds the RH3209/RH3210 fix, so asked to confirm).
-- Next: on the answers, spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
+- Second batch answered (all as recommended).
+- Next: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
