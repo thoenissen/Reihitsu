@@ -74,6 +74,64 @@ public class FormattingTextAnalysisUtilitiesTests
     }
 
     /// <summary>
+    /// Verifies that every line of a multi-line verbatim UTF-8 string literal is non-formattable, including content
+    /// lines that start with <c>///</c>, hold only whitespace, or are empty, while the lines around it are not
+    /// </summary>
+    /// <param name="endOfLine">Line ending used in the source</param>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public void GetNonFormattableLineIndicesReturnsAllLinesOfMultiLineVerbatimUtf8Literal(string endOfLine)
+    {
+        var source = string.Join(endOfLine,
+                                 "internal class Sample",
+                                 "{",
+                                 "    private static void Test()",
+                                 "    {",
+                                 "        System.ReadOnlySpan<byte> value = @\"first",
+                                 "///no space",
+                                 "    ",
+                                 string.Empty,
+                                 "last\"u8;",
+                                 "        System.Console.WriteLine(value.Length);",
+                                 "    }",
+                                 "}");
+
+        AssertNonFormattableLineIndices(source, SyntaxKind.Utf8StringLiteralToken, 4, 5, 6, 7, 8);
+    }
+
+    /// <summary>
+    /// Verifies that every line of a multi-line raw UTF-8 string literal is non-formattable, including content
+    /// lines that start with <c>///</c>, hold only whitespace, or are empty, while the lines around it are not
+    /// </summary>
+    /// <param name="endOfLine">Line ending used in the source</param>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public void GetNonFormattableLineIndicesReturnsAllLinesOfMultiLineRawUtf8Literal(string endOfLine)
+    {
+        var source = string.Join(endOfLine,
+                                 "internal class Sample",
+                                 "{",
+                                 "    private static void Test()",
+                                 "    {",
+                                 "        System.ReadOnlySpan<byte> value = \"\"\"",
+                                 "            first",
+                                 "            ///no space",
+                                 "                ",
+                                 string.Empty,
+                                 "            last",
+                                 "            \"\"\"u8;",
+                                 "        System.Console.WriteLine(value.Length);",
+                                 "    }",
+                                 "}");
+
+        AssertNonFormattableLineIndices(source, SyntaxKind.Utf8MultiLineRawStringLiteralToken, 4, 5, 6, 7, 8, 9, 10);
+    }
+
+    /// <summary>
     /// Verifies that the start of a trailing whitespace run is found and stops at the lower bound
     /// </summary>
     [TestMethod]
@@ -177,6 +235,33 @@ public class FormattingTextAnalysisUtilitiesTests
         var endLineIndex = sourceText.Lines.GetLineFromPosition(endPosition).LineNumber;
 
         return Enumerable.Range(startLineIndex, endLineIndex - startLineIndex + 1);
+    }
+
+    /// <summary>
+    /// Asserts that the source holds exactly one UTF-8 string literal with the expected token kind and that the
+    /// non-formattable line indices are exactly the expected ones
+    /// </summary>
+    /// <param name="source">Source code</param>
+    /// <param name="expectedTokenKind">Expected kind of the literal's token</param>
+    /// <param name="expectedLineIndices">Expected non-formattable line indices</param>
+    private void AssertNonFormattableLineIndices(string source, SyntaxKind expectedTokenKind, params int[] expectedLineIndices)
+    {
+        var syntaxTree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken);
+        var root = syntaxTree.GetRoot(TestContext.CancellationToken);
+        var sourceText = syntaxTree.GetText(TestContext.CancellationToken);
+
+        Assert.IsEmpty(syntaxTree.GetDiagnostics(TestContext.CancellationToken));
+
+        var literal = root.DescendantNodes()
+                          .OfType<LiteralExpressionSyntax>()
+                          .Single();
+
+        Assert.AreEqual(SyntaxKind.Utf8StringLiteralExpression, literal.Kind());
+        Assert.AreEqual(expectedTokenKind, literal.Token.Kind());
+
+        var actualLineIndices = FormattingTextAnalysisUtilities.GetNonFormattableLineIndices(root, sourceText);
+
+        Assert.AreSequenceEqual(expectedLineIndices, actualLineIndices.ToArray(), SequenceOrder.InAnyOrder);
     }
 
     #endregion // Methods
