@@ -29,7 +29,7 @@ Both issue comments are maintainer decisions from the 1.9.0 question round 2 (th
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Intake | Do the issue comments count as maintainer clarifications despite the agent footer? | Yes, as recorded maintainer answers to the issues' own output questions | Each states "Maintainer decision (1.9.0 question round 2)" with a chosen option; the triage pairing matches the prompt | They decide visible output only as the maintainer's answers; any case they do not cover is still asked | — |
+| 1 | Intake / spec author | Do the issue comments count as maintainer clarifications despite the agent footer? | Revised after 01-spec-author: no — `sdd/policy.md`, *Issue intake*, makes a footered comment agent text. The spec author drafts on them, and the first batch asks the maintainer to confirm them (question 4) | Policy text is explicit | The confirmation is itself asked | — |
 
 ## Follow-up candidates
 
@@ -41,4 +41,5 @@ Both issue comments are maintainer decisions from the 1.9.0 question round 2 (th
 
 ## Worklist / next step
 
-- Next: spawn spec author.
+- 01-spec-author: `shape question` (c8597b1). First batch asked: questions 1 (label statements other than `if`), 2 (RH5204 columns), 3 (empty embedded statement), 4 (confirm the recorded decisions). Waiting for the maintainer.
+- Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
