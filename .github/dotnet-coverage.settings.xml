@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Settings for dotnet-coverage in the SonarCloud workflow (.github/workflows/SonarCloud.yml).
+
+  dotnet-coverage instruments every process the test run starts, not only the test host. Some tests run the
+  file-based apps under scripts/ through `dotnet run`, which builds each app in Debug together with the Reihitsu
+  projects it references. The app loads copies of those projects from its own output directory outside the
+  repository. Those Debug copies are second modules for the same source files: they carry sequence points on nearly
+  every brace, where the Release build has only a few, and the tests execute almost none of their code, so
+  SonarCloud, which joins all modules of a source file line by line, counted the brace lines as uncovered. Only the
+  modules of the Release build the workflow made are measured.
+
+  The match is case-insensitive.
+-->
+<Configuration>
+  <CodeCoverage>
+    <ModulePaths>
+      <Include>
+        <ModulePath>.*[\\/]bin[\\/]Release[\\/].*</ModulePath>
+      </Include>
+    </ModulePaths>
+  </CodeCoverage>
+</Configuration>
