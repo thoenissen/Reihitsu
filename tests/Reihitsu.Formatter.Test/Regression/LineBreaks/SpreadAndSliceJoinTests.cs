@@ -204,6 +204,430 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the specification example: the brace of a property pattern that is the left operand of the slice's <c>or</c>
+    /// pattern is the first token of the slice's pattern, so it joins the <c>..</c>, and no phase run alone changes the output;
+    /// the brace behind <c>not</c> is not the first token, so it keeps its own line below the <c>not</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    [Requirement("FMT-PIPE-027")]
+    public void SpecExampleBraceOfTheLeftOperandOfASlicesOrPatternJoinsAndTheBraceBehindNotKeepsItsLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] o)
+                                 {
+                                     var a = o is [1, ..
+                                         {
+                                             Length: 2
+                                         } or null];
+                                     var b = o is [1, .. not
+                                         {
+                                             Length: 2
+                                         }];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] o)
+                                    {
+                                        var a = o is [
+                                                         1,
+                                                         .. {
+                                                                Length: 2
+                                                            }
+                                                            or null
+                                                     ];
+                                        var b = o is [
+                                                         1,
+                                                         .. not
+                                                            {
+                                                                Length: 2
+                                                            }
+                                                     ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the brace of a property pattern that is the left operand of the slice's <c>and</c> pattern joins the
+    /// <c>..</c>, and no phase run alone changes the output
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    [Requirement("FMT-PIPE-027")]
+    public void BraceOfTheLeftOperandOfASlicesAndPatternJoinsTheRangeOperator()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] o)
+                                 {
+                                     var a = o is [1, ..
+                                         {
+                                             Length: 2
+                                         } and not null];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] o)
+                                    {
+                                        var a = o is [
+                                                         1,
+                                                         .. {
+                                                                Length: 2
+                                                            }
+                                                            and not null
+                                                     ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the brace of a property pattern that is the left operand of the left operand of the slice's pattern, reached
+    /// through two <c>or</c> patterns, joins the <c>..</c>, and no phase run alone changes the output
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    [Requirement("FMT-PIPE-027")]
+    public void BraceOfTheLeftOperandOfANestedLeftOperandJoinsTheRangeOperator()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] o)
+                                 {
+                                     var n = o is [1, ..
+                                         {
+                                             Length: 2
+                                         } or null or []];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] o)
+                                    {
+                                        var n = o is [
+                                                         1,
+                                                         .. {
+                                                                Length: 2
+                                                            }
+                                                            or null
+                                                            or []
+                                                     ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies both operands of a slice's <c>or</c> pattern of two property patterns: the left operand's brace joins the
+    /// <c>..</c>, and the right operand's brace, which is not the first token of the slice's pattern, starts its own line below
+    /// the <c>or</c>; no phase run alone changes the output
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    [Requirement("FMT-PIPE-027")]
+    public void BraceOfTheRightOperandOfASlicesOrPatternStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] o)
+                                 {
+                                     var c = o is [1, ..
+                                         {
+                                             Length: 2
+                                         } or
+                                         {
+                                             Length: 3
+                                         }];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] o)
+                                    {
+                                        var c = o is [
+                                                         1,
+                                                         .. {
+                                                                Length: 2
+                                                            }
+                                                            or
+                                                            {
+                                                                Length: 3
+                                                            }
+                                                     ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the right operand alone: behind a slice's <c>null or</c>, the brace of the right operand is not the first token of
+    /// the slice's pattern and starts its own line, while the slice's first token joins the <c>..</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    public void BraceOfTheRightOperandBehindNullOrStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] o)
+                                 {
+                                     var q = o is [1, .. null or
+                                         {
+                                             Length: 2
+                                         }];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] o)
+                                    {
+                                        var q = o is [
+                                                         1,
+                                                         .. null
+                                                            or
+                                                            {
+                                                                Length: 2
+                                                            }
+                                                     ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the brace of the left operand of a slice's <c>or</c> pattern joins the <c>..</c> also in a <c>case</c> label's
+    /// list pattern, and no phase run alone changes the output
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    [Requirement("FMT-PIPE-027")]
+    public void BraceOfTheLeftOperandOfASlicesOrPatternJoinsInACaseLabel()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] o)
+                                 {
+                                     switch (o)
+                                     {
+                                         case [1, ..
+                                             {
+                                                 Length: 2
+                                             } or null]:
+                                             break;
+                                     }
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] o)
+                                    {
+                                        switch (o)
+                                        {
+                                            case [
+                                                     1,
+                                                     .. {
+                                                            Length: 2
+                                                        }
+                                                        or null
+                                                 ]:
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the brace of the left operand of a slice's <c>or</c> pattern joins the <c>..</c> also in a switch expression
+    /// arm's list pattern, and no phase run alone changes the output
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    [Requirement("FMT-PIPE-027")]
+    public void BraceOfTheLeftOperandOfASlicesOrPatternJoinsInASwitchExpressionArm()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 int M(int[] o)
+                                 {
+                                     return o switch
+                                     {
+                                         [1, ..
+                                             {
+                                                 Length: 2
+                                             } or null] => 1,
+                                         _ => 0
+                                     };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int M(int[] o)
+                                    {
+                                        return o switch
+                                               {
+                                                   [
+                                                       1,
+                                                       .. {
+                                                              Length: 2
+                                                          }
+                                                          or null
+                                                   ] => 1,
+                                                   _ => 0
+                                               };
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the parenthesis of a parenthesized pattern that is the left operand of the slice's <c>and</c> pattern joins
+    /// the <c>..</c> tight, and no phase run alone changes the output
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    public void ParenthesisOfTheLeftOperandOfASlicesAndPatternJoinsTheRangeOperator()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] o)
+                                 {
+                                     var b = o is [1, ..
+                                         (
+                                             not null) and not []];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] o)
+                                    {
+                                        var b = o is [
+                                                         1,
+                                                         ..(
+                                                               not null
+                                                           )
+                                                           and not []
+                                                     ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the walk to the slice's first token stops at a parenthesized pattern: the brace of the left operand of an
+    /// <c>or</c> pattern inside the slice's parentheses is not the first token of the slice's pattern and starts its own line
+    /// below the <c>(</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-BREAK-022")]
+    public void BraceInsideASlicesParenthesizedPatternStartsItsOwnLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int[] o)
+                                 {
+                                     var p = o is [1, ..
+                                         (
+                                             {
+                                                 Length: 2
+                                             } or null)];
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int[] o)
+                                    {
+                                        var p = o is [
+                                                         1,
+                                                         ..(
+                                                               {
+                                                                   Length: 2
+                                                               }
+                                                               or null
+                                                           )
+                                                     ];
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies the other side: a spread and a slice written on one line keep the author's space behind the <c>..</c>, a slice
     /// without a pattern has no gap, and the lists stay on one line
     /// </summary>

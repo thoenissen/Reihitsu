@@ -420,5 +420,194 @@ public class DeclarationSemicolonJoinTests : FormatterTestsBase
         AssertRuleResult(EveryPlaceInput, EveryPlaceExpected);
     }
 
+    /// <summary>
+    /// Verifies that the <c>;</c> behind the expression body of an <c>async</c> method of an unknown task type, which the formatter
+    /// keeps (FMT-STRUCT-025), joins the line of the code in front of it: behind an alias of a task type and of a task type with a
+    /// result, across a blank line, behind an expression over several lines, behind a custom task-like type, and behind an arrow
+    /// that starts its line below a constraint clause
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-009")]
+    [Requirement("FMT-STRUCT-025")]
+    public void SemicolonBehindTheKeptExpressionBodyOfAnAsyncMethodOfAnUnknownTaskTypeJoins()
+    {
+        // Arrange
+        const string input = """
+                             using T = System.Threading.Tasks.Task;
+                             using V = System.Threading.Tasks.ValueTask<int>;
+
+                             class C
+                             {
+                                 async T RunAsync() => await T.Delay(1)
+                                     ;
+
+                                 async V GetAsync() => await Compute()
+
+                                     ;
+
+                                 async MyTask StartAsync() => await Prepare(1,
+                                                                            2)
+                                     ;
+
+                                 async T GoAsync<U>()
+                                     where U : class
+                                     => await T.Delay(1)
+                                     ;
+                             }
+                             """;
+        const string expected = """
+                                using T = System.Threading.Tasks.Task;
+                                using V = System.Threading.Tasks.ValueTask<int>;
+
+                                class C
+                                {
+                                    async T RunAsync() => await T.Delay(1);
+
+                                    async V GetAsync() => await Compute();
+
+                                    async MyTask StartAsync() => await Prepare(1,
+                                                                               2);
+
+                                    async T GoAsync<U>()
+                                        where U : class
+                                        => await T.Delay(1);
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>;</c> behind the expression body of a method, a constructor, a finalizer, an operator, and a conversion
+    /// operator that the formatter keeps because a conditional directive in the span from the arrow to the <c>;</c> has its partner
+    /// outside that span (FMT-STRUCT-007) joins the line of the code in front of it where no directive stands in the gap
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-009")]
+    [Requirement("FMT-STRUCT-007")]
+    public void SemicolonBehindAnExpressionBodyKeptForAConditionalGroupJoins()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 int _x;
+
+                                 int M() => 1
+                             #if DEBUG
+                                     ;
+                             #else
+                                            + 2
+                                     ;
+                             #endif
+
+                                 C() => _x = 1
+                             #if DEBUG
+                                     ;
+                             #else
+                                             + 2
+                                     ;
+                             #endif
+
+                                 ~C() => _x = 1
+                             #if DEBUG
+                                     ;
+                             #else
+                                              + 2
+                                     ;
+                             #endif
+
+                                 public static int operator +(C a, C b) => 1
+                             #if DEBUG
+                                     ;
+                             #else
+                                                                           + 2
+                                     ;
+                             #endif
+
+                                 public static explicit operator int(C c) => 1
+                             #if DEBUG
+                                     ;
+                             #else
+                                                                             + 2
+                                     ;
+                             #endif
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int _x;
+
+                                    int M() => 1
+                                #if DEBUG
+                                        ;
+                                #else
+                                               + 2;
+                                #endif
+
+                                    C() => _x = 1
+                                #if DEBUG
+                                        ;
+                                #else
+                                                + 2;
+                                #endif
+
+                                    ~C() => _x = 1
+                                #if DEBUG
+                                        ;
+                                #else
+                                                 + 2;
+                                #endif
+
+                                    public static int operator +(C a, C b) => 1
+                                #if DEBUG
+                                        ;
+                                #else
+                                                                              + 2;
+                                #endif
+
+                                    public static explicit operator int(C c) => 1
+                                #if DEBUG
+                                        ;
+                                #else
+                                                                                + 2;
+                                #endif
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side for a kept expression body: a conditional group that closes in front of the <c>;</c> of an
+    /// <c>async</c> method of an unknown task type is supported, the join is refused across it, and the <c>;</c> keeps its line
+    /// below the directive
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-009")]
+    [Requirement("FMT-BREAK-001")]
+    public void DirectiveInFrontOfTheSemicolonOfAKeptExpressionBodyKeepsItBelow()
+    {
+        // Arrange
+        const string input = """
+                             using T = System.Threading.Tasks.Task;
+
+                             class C
+                             {
+                                 async T WaitAsync() => await T.Delay(1)
+                             #if DEBUG
+                                     .ConfigureAwait(false)
+                             #endif
+                                     ;
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
     #endregion // Methods
 }
