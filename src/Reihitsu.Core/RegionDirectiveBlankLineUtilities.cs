@@ -52,20 +52,6 @@ public static class RegionDirectiveBlankLineUtilities
     }
 
     /// <summary>
-    /// Determines whether the directive on the specified line sits next to a line that the blank-line formatting never
-    /// rewrites, such as disabled code, multi-line comments, or string literals
-    /// </summary>
-    /// <param name="directiveLineIndex">Zero-based line index of the directive</param>
-    /// <param name="lineCount">Total number of lines in the document</param>
-    /// <param name="nonFormattableLineIndices">Line indices that the blank-line formatting never rewrites</param>
-    /// <returns><see langword="true"/> when the directive should be left untouched</returns>
-    public static bool IsAdjacentToNonFormattableLine(int directiveLineIndex, int lineCount, ISet<int> nonFormattableLineIndices)
-    {
-        return (directiveLineIndex > 0 && nonFormattableLineIndices.Contains(directiveLineIndex - 1))
-               || (directiveLineIndex < lineCount - 1 && nonFormattableLineIndices.Contains(directiveLineIndex + 1));
-    }
-
-    /// <summary>
     /// Determines whether a region or end region directive is missing the blank line that must precede it. This is the one
     /// statement of the rule: the line directly above the directive has to be blank, unless the directive stands on the
     /// first line or the line above ends with an opening brace. Nothing else on the line above, such as a conditional
