@@ -54,3 +54,46 @@ Batch 2:
 - 01-spec-author: `shape question` (c8597b1). First batch asked: questions 1 (label statements other than `if`), 2 (RH5204 columns), 3 (empty embedded statement), 4 (confirm the recorded decisions). Answered 2A, 3A; Batch 2 answered 5C, 6 yes; Q7 answered C (F1 follow-up).
 - Next: fresh spec author for the full draft on the answers (Q2A, Q3A, Q5C, Q6 yes, Q7C); the first spec author's context is large and cold.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
+
+## Appendix — questions 5 and 6 as asked (the answers are under *Maintainer answers*)
+
+Q1–Q4 are in `01-spec-author.md` (Q1 unanswered, superseded by Q5; Q4 superseded by Q6).
+
+**Q5 · Formatter · a statement behind a label** — input:
+
+```csharp
+class C
+{
+    void M(bool a)
+    {
+    outer: for (int i = 0; i < 3; i++) { for (int j = 0; j < 3; j++) { if (j == 1) continue outer; } }
+    L: if (a) { a = false; }
+    W: while (a) a = false;
+    end: ;
+    }
+}
+```
+
+Before (`main`): `outer: for (…)` with braces at the label column (8); `L: if (a)` braces at 8; `W: while (a) a = false;` on one line; `end: ;` as written.
+
+Chosen option C: "the label stays on the statement's line. Braces, and the `while` of a `do`, stand under the label, and the body is one level deeper than the label. Braced statements look as they do today. An unbraced body moves one level deeper than the label":
+
+```csharp
+        outer: for (int i = 0; i < 3; i++)
+        {
+            ...
+        }
+
+        L: if (a)
+        {
+            a = false;
+        }
+
+        W: while (a)
+            a = false;
+        end: ;
+```
+
+Also stated with the question: "The RH5403 fix (braces for `if`) writes whichever layout you pick." Rejected: A (label on its own line, statement below at the same column), B (A, but `end: ;` stays).
+
+**Q6 · #2250's rule, confirmed with "yes"** — the rule: an unbraced embedded statement of `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` that shares its owner's line starts its own line, one level deeper; the `while` of a `do` with an unbraced body starts its own line too; nested `using`, `lock`, `fixed` are indented, not stacked; an `if`/`else` body the formatter leaves unbraced is not affected. Examples shown (input → output): `while (x)x = false;` → `while (x)` / `    x = false;`; same for `for (;;)`, `foreach`, `lock`; `do x = false; while (x);` → `do` / `    x = false;` / `while (x);`; `using (s) using (t) { }` → `using (s)` / `    using (t)` / `    {` / `    }`; same for `fixed`; `while (b) if (x) { } else if (y) { M(); }` → `while (b)` / `    if (x)` / `    {` / `    }` / `    else if (y)` / `    {` / `        M();` / `    }`; `while (a) while (b) x = false;` → three lines, each one level deeper; `while (a) ;` → `while (a)` / `    ;`; `foreach (var c in s) /* c */ x = false;` → `foreach (var c in s) /* c */` / `    x = false;`. Unchanged: braced `while`, braced `do … while`, `if`/`else if` with braces.
