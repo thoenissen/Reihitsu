@@ -147,18 +147,16 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
     }
 
     /// <summary>
-    /// Determines whether a part that spans lines and has a later line that moves holds a tab on the line of its first token,
-    /// in front of that token, where the fix is withheld (RH5110-003): the later lines keep their offset to the first token,
-    /// and a tab in front of it on its line, whatever starts that line and also inside a comment or a literal, makes that
-    /// offset depend on how many columns the tab counts. A blank line and a later line that keeps its column
-    /// (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>) do not move. A tab in front of a later line
-    /// is decided by <see cref="ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart"/>
+    /// Determines whether a part that spans lines holds a tab on the line of its first token, in front of that token, where
+    /// the fix is withheld (RH5110-003): the later lines keep their offset to the first token, and a tab in front of it on
+    /// its line, whatever starts that line and also inside a comment or a literal, makes that offset depend on how many
+    /// columns the tab counts. A part on one line has no later line, so no tab withholds its fix. A tab in front of a later
+    /// line is decided by <see cref="ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart"/>
     /// </summary>
-    /// <param name="root">Root of the document</param>
     /// <param name="text">Text of the document</param>
-    /// <param name="declaration">The declaration, in <paramref name="root"/></param>
+    /// <param name="declaration">The declaration</param>
     /// <returns><see langword="true"/> if such a part has a tab in front of its first token on that token's line</returns>
-    private static bool HoldsTabOnFirstLineOfAPartThatSpansLines(SyntaxNode root, SourceText text, SyntaxNode declaration)
+    private static bool HoldsTabOnFirstLineOfAPartThatSpansLines(SourceText text, SyntaxNode declaration)
     {
         foreach (var part in GetParts(declaration))
         {
@@ -169,17 +167,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
 
             var firstLine = text.Lines.GetLineFromPosition(part.Start);
 
-            if (text.ToString(TextSpan.FromBounds(firstLine.Start, part.Start)).IndexOf('\t') < 0)
+            if (text.Lines.GetLineFromPosition(part.End).LineNumber > firstLine.LineNumber
+                && text.ToString(TextSpan.FromBounds(firstLine.Start, part.Start)).IndexOf('\t') >= 0)
             {
-                continue;
-            }
-
-            for (var lineNumber = firstLine.LineNumber + 1; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < part.End; lineNumber++)
-            {
-                if (SyntaxIndentationUtilities.KeepsItsColumn(root, text, text.Lines[lineNumber], part.End) == false)
-                {
-                    return true;
-                }
+                return true;
             }
         }
 
@@ -223,7 +214,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
             if (FindDeclaration(root, diagnostic.Location.SourceSpan) is { } declaration
                 && (HasOpeningBraceOnLastClauseLine(declaration)
                     || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, declaration, GetParts, keepsLinesAboveParts: false)
-                    || HoldsTabOnFirstLineOfAPartThatSpansLines(root, text, declaration)
+                    || HoldsTabOnFirstLineOfAPartThatSpansLines(text, declaration)
                     || ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null))
             {
                 continue;
