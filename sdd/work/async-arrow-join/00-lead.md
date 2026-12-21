@@ -54,4 +54,4 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Next step
 
-Repair round 1 (of 3): spec author 11 (187aa30), test implementer 12 (c94ebf8), implementer 13 (d038e00), cleaner 14 (d3fbf9d, #3 fixed) done. Next: spec checker → auditor on the repair only → validator → publish.
+Repair round 1 (of 3): spec author 11 (187aa30), test implementer 12 (c94ebf8), implementer 13 (d038e00), cleaner 14 (d3fbf9d, #3 fixed), spec checker 15 (5c40e30, consistent) done. Next: auditor on the repair only → validator → publish.
