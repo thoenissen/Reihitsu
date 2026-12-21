@@ -616,7 +616,7 @@ class C
 
 After: refused at `(8,22)`, `a comment or directive in front of the ? of a nullable type`. Each other comment alone, and the conditional group in every build, refuses the file as well, with the reason of its place.
 
-In a declaration's type such a comment is refused on `main` already, and the reason stays: `int /* c */ ? Get()` gives `a comment or directive inside a declaration's type`, and `int /* c */ ? n = null;` gives `a comment between a variable declaration's own tokens`. A comment behind the `<`, such as `new List</* c */ int>()`, stays supported.
+In a declaration's type such a comment is refused on `main` already, and the reason stays: `int /* c */ ? Get()` gives `a comment or directive inside a declaration's type`, and `int /* c */ ? n = null;` gives `a comment between a variable declaration's own tokens`. The change declares nothing behind the `<`: a comment there stays supported in `new List</* c */ int>()`, and stays refused in a declaration's type (`List</* c */ int> P { get; set; }`, FMT-UNSUP-024) and in a list of omitted type arguments (FMT-UNSUP-018).
 
 ### Code fixes
 
@@ -837,7 +837,7 @@ No code that exists on `main` serves only these gaps, so none is deleted; the ma
 
 - `ListElementInteriorJoinRewriter`'s refusal to join across a comment: it serves every other wrap inside a list element.
 - `GenericConstraintLineBreakRewriter`'s refusal: it serves the type parameter, the colon, `new()`, `class?`, and `allows ref struct` of a constraint clause, where a comment stays supported.
-- The alignment of a wrapped type argument list under its first argument (FMT-INDENT-015): a comment inside the list, behind its `<`, stays supported.
+- The alignment of a wrapped type argument list under its first argument (FMT-INDENT-015): a comment inside the list, behind its `<`, stays supported outside a declaration's type, as in `new List</* c */ int>()`.
 - FMT-UNSUP-024, FMT-UNSUP-004, and FMT-UNSUP-010: they refuse a comment or a directive anywhere in a declaration's type or a variable declaration, a shape larger than the three gaps, and keep their reasons where both meet.
 - The spacing of the `?` and the `<` (FMT-SPACE-005) and the place of a comment in a gap on one line (FMT-SPACE-013): they serve the gaps without a comment, the `<` of a type parameter list, and every other token pair.
 - The check for a comment, a directive, or disabled text behind the comma of an `orderby` clause (FMT-BREAK-073): such a comment stays supported, and the check decides the clause's layout.
