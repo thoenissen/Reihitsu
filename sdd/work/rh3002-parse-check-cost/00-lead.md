@@ -25,4 +25,4 @@
 
 ## Next step
 
-Spec checker, then validator, then publish.
+Repair round 1 (finding 1 of 02) is written; spec checker on the repair and validator, then publish.
