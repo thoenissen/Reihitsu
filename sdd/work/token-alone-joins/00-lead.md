@@ -72,6 +72,7 @@ Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
 | 16 | auditor | Audit 1 finding #1 (high, PR-introduced; architecture finding): a slice whose pattern is an `and`/`or` pattern with a multi-line property pattern as left operand — `LineBreakInitializerRewriter` puts the `{` on its own line and `ContinuationJoinRewriter` joins it back without reading the same predicate (FMT-PIPE-027 broken) | Change the structure in this run: one predicate decides whether a slice's pattern's opening delimiter keeps the `..` line, by the first token of the slice's pattern reached through `and`/`or` left operands (not through `not`), and both rewriters read it; the spec author states that reach in FMT-BREAK-022/FMT-BREAK-072. Output `.. {` for these cells follows answer 12B's pattern (the slice's pattern is one element with its `..`). Repair round 1 | Two rewriters deciding one brace is the architecture finding's class; the narrow fix would keep two deciders; the shape is ordinary pattern code, not a rare class | Answered pattern of 12B (listed in the PR) | — |
 | 17 | auditor | Audit 1 finding #2 (medium): the join of the `;` behind a kept method expression body (FMT-BREAK-009) has no test | Repair round 1: test implementer adds tests (FMT-STRUCT-025 async unknown-task-type method, other kept bodies, a directive in front of the `;`) | Same requirement, untested | Tests only | — |
 | 18 | auditor | Audit 1 findings #3, #4 (low, comments in `JoinedGapUtilities`) | Repair round 1: cleaner | Comment-only | Comment-only | — |
+| 19 | implementer | `StartsSlicePattern` ignores `RootConstruct`: a formatting root that is itself a pattern inside a slice | Dropped | No caller of the repository formats a pattern node inside a slice (code fixes format members, statements, and expressions; the CLI formats documents) (`sdd/policy.md`, *Supported inputs*) | No caller reaches it | — |
 
 ## Follow-up candidates
 
@@ -99,6 +100,7 @@ Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
 - Test implementer 13 (286a7a9): test passes; architecture 331/331.
 - Spec checker 14 (82ab893): consistent. Merged origin/main (9d2887a) cleanly; Release build green.
 - Auditor 15 (388453a, audited cffd441, main 9d2887a): findings #1 high, #2 medium, #3/#4 low.
-- Repair round 1 (of max 3): spec author 16 → test implementer 17 → implementer 18 → cleaner 19 → spec checker 20 → auditor 21 (repair only) → validator.
+- Repair round 1: spec author 16 (1a31dd9), test implementer 17 (62e156d), implementer 18 (4a01b89) done. Next: cleaner 19 (with findings #3, #4).
+- Repair round 1 plan (of max 3): spec author 16 → test implementer 17 → implementer 18 → cleaner 19 → spec checker 20 → auditor 21 (repair only) → validator.
 - Was: test implementer (05), and in parallel a spec author follow-up (06) recording 16A/17A in the change doc's Decisions.
 - Was: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
