@@ -41,11 +41,16 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 | 3 | Spec author | `y, /* d */ z` in a clause wrapped for another reason | Break behind the comment, `y, /* d */⏎z` | Answers 5 and 6, "as an argument list" | answered pattern; list in the PR | 4b6f0ca |
 | 4 | Spec author | Internal choices of `01` and `02` (one change doc, two join requirements, own column requirement, FMT-UNSUP-024 keeps its reason) | Accepted as recommended | Each has its own reason and boundary; question 6 showed the present reasons as kept | spec ownership only | 4b6f0ca |
 
+| 5 | Skeptic | `orderby y, /** c */ -y` against FMT-BREAK-073's "a comment on one line changes nothing" | One sentence in FMT-BREAK-073 for a documentation comment, and a test: the clause is wrapped | The documentation-comment phase already moves the comment to its own line, so the kept break wraps the clause | phase order (unchanged requirement) and answer 6 give this one output | see 04 |
+| 6 | Skeptic | FMT-BREAK-074 excludes documentation comments only for the type argument list | State the exclusion for the whole requirement | A `cref` can hold all three | wording; today's output is kept | see 04 |
+| 7 | Lead | Accept the change doc | Accepted with the amendment | Skeptic: proceed for both issues | every listed change is answered | see 04 |
+
 ## Follow-up candidates
 
 - Function pointer head line breaks kept (`01-spec-author.md`): `register` (no damage, no corpus hit).
 - Line break in front of a type parameter list on types and delegates (`01-spec-author.md`): `register`, a sighting in `line-break-before-type-parameter-list.md`.
+- RH3103's fix writes `typeof(int /* b */?)`, which the formatter refuses after this change (`03-skeptic.md`): `register`. No damage; no hit in `src/`, `thoenissen/Scruffy` not searched.
 
 ## State
 
-Last step: change doc and spec diff written (`02-spec-author.md`), status Draft. Next: skeptic (`03-skeptic.md`), then accept the change doc.
+Last step: skeptic, proceed for both. Next: spec author amendment (`04-spec-author.md`, decisions 5 to 7), then test implementer (`05`).
