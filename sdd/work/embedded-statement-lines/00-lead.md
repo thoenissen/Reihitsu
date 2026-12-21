@@ -78,6 +78,7 @@ Batch 2:
 ## Audited SHA
 
 - Audit 1: c8698b6 (base origin/main 9d2887a) — findings.
+- Audit 2 (repair 1 + merge): d09c1ae (base origin/main 6890905) — pass, text cleanup (finding 4: FMT-PIPE-041 sentence, RH3208/RH5403 intros, change doc *What* restate the refusal without "directly").
 
 ## Worklist / next step
 
@@ -97,6 +98,7 @@ Batch 2:
 - Repair round 1: spec author (decision 13 texts) + test implementer (decisions 13, 14, 15 test side, 16) in parallel; then implementer (13, 15, 16); cleaner; spec checker; auditor (repair only); validator.
 - Repair 1 progress: 12-spec-author (e0efbd2), 13-test-implementer (455c731; decision 18 raised). 14-spec-author (1ee4bae), 15-test-implementer (65deba0) done. 16-implementer: tests pass (45b4c15). 17-cleaner clean (96edbe9); 18-spec-checker finding 1 (18bb8a7) → decision 21 done: 19-spec-author (d3d8efb), 20-test-implementer (8b59ced). 21-spec-checker consistent (695c901). Merged origin/main 47a8afc (clean), Release build green. Then main moved to 6890905 with an ID collision → decision 23 (spec author → test implementer → cleaner), then auditor (repair + merge), validator.
 - Decision 23 done: 22-spec-author (merge 29404cc, 4045a59), 23-test-implementer (2993ff6), 24-cleaner (6402e3b). 25-spec-checker consistent (e46338f). Next: auditor (repair + merge since c8698b6), validator.
+- 26-auditor: pass, text cleanup (797ecf7). Next: spec author (finding 4, text only, proven with verify-text-only base d09c1ae), validator, escalation 10, issue manager, publish.
 - Open escalation 10 (decisions 13/18): ask before publishing.
 - (done) fresh spec author: revise the draft on Q10A, Q11', Q12'C, Q13 (drop RH5204-007), the skeptic's corrections (decision 3), decision 4; add Q10 as a visible output change; set `Status: Accepted` (lead accepts it once revised). Then test implementer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
