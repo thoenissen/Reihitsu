@@ -479,6 +479,45 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
     }
 
     /// <summary>
+    /// Verifies the RH5403-003 case of a comment that ends on the label's line with a statement between it and the label: the
+    /// comment does not stand in the gap directly in front of the label, so the fix is offered and puts the braces under the label
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5403-003")]
+    public async Task FixOfAnIfBehindALabelBehindACommentAndAStatementPutsTheBracesUnderTheLabel(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        goto L;
+                                        /* x */ c++; L: if (a) {|RH5403:{|} c++; }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         goto L;
+                                         /* x */ c++; L: if (a)
+                                                      {
+                                                          c++;
+                                                      }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the other side of the RH5403-003 cause below a label on a line of its own: a comment that begins below the label
     /// and ends in front of the <c>if</c> stands in front of no label on its line, so the fix is offered, and formatting the
     /// result changes nothing

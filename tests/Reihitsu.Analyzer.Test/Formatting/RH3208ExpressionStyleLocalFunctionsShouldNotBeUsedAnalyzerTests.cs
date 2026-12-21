@@ -1924,6 +1924,49 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the RH3208-003 case of a comment that ends on the label's line with a statement between it and the label: the
+    /// comment does not stand in the gap directly in front of the label, so the fix is offered and lays out the block from the
+    /// label
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task FixLaysOutTheBlockFromTheLabelBehindACommentAndAStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int c)
+                                    {
+                                        goto L;
+                                        /* x */ c++; L: int F() {|RH3208:=> 1|};
+                                        return F();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int c)
+                                     {
+                                         goto L;
+                                         /* x */ c++; L: int F()
+                                                      {
+                                                          return 1;
+                                                      }
+
+                                         return F();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the blank line after the new block goes above a comment and behind a directive that lead the next
     /// statement
     /// </summary>
