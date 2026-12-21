@@ -14,7 +14,8 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Lane | Test implementer for a workflow change | Skipped unless the change touches code with tests | Tooling lane runs it only when the tool has tests; a GitHub workflow has none | CI configuration only | – |
+| 1 | Lane | Test implementer for a workflow change | Skipped | Tooling lane runs it only when the tool has tests; the diff changes only a workflow and a dotnet-coverage settings file | CI configuration only | – |
+| 2 | Implementer | Cleaner | Skipped | Diff changes no C# file and no file the build reads (lanes.md) | CI configuration only | – |
 
 ## Follow-up candidates
 
@@ -22,5 +23,5 @@ None yet.
 
 ## State
 
-- Last step: claim, lane claimed.
-- Next: implementer.
+- Last step: implementer (01-implementer.md, tests pass; lane check confirmed tooling).
+- Next: spec checker, then auditor, then validator.
