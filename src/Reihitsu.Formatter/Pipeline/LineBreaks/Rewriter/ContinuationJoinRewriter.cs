@@ -37,8 +37,9 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// member and of a <c>let</c> clause are the assignment rewriter's (FMT-BREAK-016), and the gaps behind the modifiers of a
 /// parameter are the list-element join's (FMT-BREAK-015). The gap in front of the <c>;</c> of an expression body and of a
 /// declaration or a directive is joined by <see cref="DeclarationSemicolonLineBreakRewriter"/> (FMT-BREAK-009). The pattern
-/// behind <c>is</c> or <c>not</c> keeps its own line where FMT-BREAK-022 starts its first token on a line of its own
-/// (<see cref="PatternLineStartUtilities.StartsOwnLine"/>).
+/// behind <c>is</c> or <c>not</c>, and the pattern behind a slice's <c>..</c>, keeps its own line where FMT-BREAK-022 starts
+/// its first token on a line of its own (<see cref="PatternLineStartUtilities.StartsOwnLine"/>); the initializer rewriter reads
+/// the same predicate, so a brace or parenthesis it keeps on the <c>..</c> line is the one joined here (FMT-BREAK-072).
 /// </para>
 /// <para>
 /// It runs after the initializer rewriter, so a collection expression, a list, property, positional, or parenthesized
@@ -113,9 +114,11 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     /// Determines whether a gap is one this rewriter joins (FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056,
     /// FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070 to FMT-BREAK-072). The token behind the gap belongs to the
     /// node this rewriter visits, whose parents are intact, so FMT-BREAK-022's case-label condition is read from them and, at
-    /// the formatting root, from the root's facts. The gap in front of a statement's <c>;</c> is not joined across a directive
-    /// or disabled text, which the precheck leaves supported there (FMT-BREAK-051). The gaps in front of a parameter list's
-    /// opening delimiter are joined by the parameter-list layout (FMT-BREAK-011, FMT-BREAK-045), not here
+    /// the formatting root, from the root's facts; the same predicate decides whether the first token of a slice's pattern
+    /// joins the slice's <c>..</c>, which it does wherever FMT-BREAK-022 reaches it (FMT-BREAK-072). The gap in front of a
+    /// statement's <c>;</c> is not joined across a directive or disabled text, which the precheck leaves supported there
+    /// (FMT-BREAK-051). The gaps in front of a parameter list's opening delimiter are joined by the parameter-list layout
+    /// (FMT-BREAK-011, FMT-BREAK-045), not here
     /// </summary>
     /// <param name="gap">The gap</param>
     /// <param name="previousToken">The token in front of the gap</param>
@@ -160,8 +163,8 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
                    or JoinedGap.GotoTarget
                    or JoinedGap.DirectiveHeadKeyword
                    or JoinedGap.DirectiveName
-                   or JoinedGap.RangeOperator
-                   or JoinedGap.SpreadOrSlice => true,
+                   or JoinedGap.RangeOperator => true,
+                   JoinedGap.SpreadOrSlice => PatternLineStartUtilities.StartsOwnLine(token, _context.RootConstruct) == false,
                    JoinedGap.StatementSemicolon => LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token) == false,
                    _ => false
                };

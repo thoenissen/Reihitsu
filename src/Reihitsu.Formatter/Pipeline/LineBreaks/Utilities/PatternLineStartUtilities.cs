@@ -11,7 +11,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 /// The one statement of FMT-BREAK-022's case-label condition and of the pattern tokens FMT-BREAK-022 starts on a line of their
 /// own, which no join behind <c>is</c>, <c>not</c>, or a pattern combinator undoes (FMT-BREAK-017, FMT-BREAK-041): the opening
 /// brace of a property pattern without a type and the opening parenthesis of a parenthesized pattern, each spanning several
-/// lines, not introduced by a <c>case</c> label, and not the pattern of a slice pattern
+/// lines, not introduced by a <c>case</c> label, and not the first token of a slice pattern's pattern
 /// </summary>
 internal static class PatternLineStartUtilities
 {
@@ -39,16 +39,38 @@ internal static class PatternLineStartUtilities
     }
 
     /// <summary>
+    /// Determines whether a pattern's first token is the first token of a slice pattern's pattern, which joins the slice's
+    /// <c>..</c> (FMT-BREAK-022, FMT-BREAK-072): the slice's pattern itself, or a pattern reached from it through the left
+    /// operands of <c>and</c> and <c>or</c> only. A <c>not</c>, the right operand of <c>and</c> or <c>or</c>, a parenthesized
+    /// pattern, or a subpattern between the pattern and the slice puts its first token out of reach
+    /// </summary>
+    /// <param name="node">The pattern</param>
+    /// <returns><see langword="true"/> if the pattern starts the slice's pattern; otherwise, <see langword="false"/></returns>
+    public static bool StartsSlicePattern(SyntaxNode node)
+    {
+        var current = node;
+
+        while (current.Parent is BinaryPatternSyntax binaryPattern
+               && binaryPattern.Left == current)
+        {
+            current = binaryPattern;
+        }
+
+        return current.Parent is SlicePatternSyntax;
+    }
+
+    /// <summary>
     /// Determines whether a pattern keeps the opening brace or parenthesis it would start on a line of its own on the line it
-    /// is written on (FMT-BREAK-022): a pattern a <c>case</c> label introduces (<see cref="IsIntroducedByCaseLabel"/>), and the
-    /// pattern of a slice pattern, whose first token joins the slice's <c>..</c> (FMT-BREAK-072)
+    /// is written on (FMT-BREAK-022): a pattern a <c>case</c> label introduces (<see cref="IsIntroducedByCaseLabel"/>), and a
+    /// pattern whose first token is the first token of a slice's pattern, which joins the slice's <c>..</c>
+    /// (<see cref="StartsSlicePattern"/>, FMT-BREAK-072)
     /// </summary>
     /// <param name="node">The pattern</param>
     /// <param name="rootConstruct">The facts about the construct the node without a parent stands in</param>
     /// <returns><see langword="true"/> if the pattern keeps its opening delimiter on its line; otherwise, <see langword="false"/></returns>
     public static bool KeepsOpeningDelimiterOnItsLine(SyntaxNode node, RootConstruct rootConstruct)
     {
-        return node.Parent is SlicePatternSyntax
+        return StartsSlicePattern(node)
                || IsIntroducedByCaseLabel(node, rootConstruct);
     }
 
