@@ -26,6 +26,8 @@ None.
 | 1 | Spec | Main example RH5403 or the issue's RH4106 | RH5403, with RH4106 as a sentence | The rename leaves the disabled text outside the code it changes | Spec wording | 3914b6f |
 | 2 | Spec | Clarify the paragraph on moves without the formatter too | Yes | Both paragraphs then list the same kinds of content | "Any line break" already covered it | 3914b6f |
 | 3 | Spec | Name disabled text in SHARED-BRACE-003, RH7004, RH7309 | No | They refer to SHARED-FIX-008 and already say "a line break other than" | Spec wording | – |
+| 4 | Skeptic | `Why:` says the fix "does not read" disabled text | Reword to what SHARED-FIX-009 allows | Contradicts SHARED-FIX-003 and SHARED-FIX-009 | A `Why:` text | spec amendment |
+| 5 | Skeptic | Directive line breaks: "gets the detected line ending like any other" lacks the scope | Limit it to the code the fix changes; it counts in the detection everywhere | Breaks on directive lines outside that code stay, as the paragraph's scope sentence says | States today's output | spec amendment |
 
 ## Follow-up candidates
 
@@ -33,4 +35,4 @@ None.
 
 ## State
 
-- Spec author done (3914b6f, no open questions). Next step: skeptic.
+- Spec author done (3914b6f, no open questions). Skeptic done (b836c27, proceed). Next step: spec amendment (decisions 4 and 5), then test implementer.
