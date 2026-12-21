@@ -35,6 +35,8 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Narrow the issue's goals (agent-filed)? | Take the skeptic's narrowing: one focused Core test of `GetNonFormattableLineIndices` for the two untested shapes (multi-line verbatim UTF-8 `@"..."u8` and multi-line raw UTF-8 `"""..."""u8`), LF and CRLF, literal expected line-index sets; drop the helper-level `///`/whitespace-content goal and the rule-level test | The helper selects lines by node kind, never by content; rule-level content skipping is already pinned by RH5023/RH8301/RH8302/RH6004 tests (coverage first) | Tests only; no output changes | — |
+| 2 | Skeptic | Refuse option (close with `Refs`) vs. narrow test | Narrow test, keep `Closes #1330` | One small test closes the last real coverage gap at no production cost | Tests only | — |
 
 ## Follow-up candidates
 
@@ -42,5 +44,5 @@ None yet.
 
 ## State
 
-- Last step: claim and intake check done.
-- Next: skeptic.
+- Last step: skeptic (01-skeptic.md, proceed narrower).
+- Next: test implementer.
