@@ -23,7 +23,11 @@ Both issue comments are maintainer decisions from the 1.9.0 question round 2 (th
 
 ## Maintainer answers
 
-(none yet in this run)
+Batch 1 (questions 1-4 as drafted in 01-spec-author.md, plus 4 = confirm the issue comments):
+- Q1 (statements other than `if` behind a label): not answered; the maintainer wonders whether a label should stand on its own line, and notes that labels now also name loops (labeled `break`/`continue`, which compiles under C# 15 on the repo's SDK). Re-asked as Q5.
+- Q2 (RH5204, braces of a statement that does not start its line): **A** — RH5204 accepts both columns, the depth column and the column under the statement's first token.
+- Q3 (empty statement as loop body): **A** — `while (a) ;` becomes `while (a)` / `    ;` one level deeper.
+- Q4: #2250's recorded answer (embedded statement on its own line, one level deeper; nested `using`/`lock`/`fixed` indented) "sounds good", but the maintainer asked to see examples — re-asked as Q6 with examples. #2232's recorded label answer (braces under `if`) is withdrawn: the maintainer leans to braces under `L:`, once the label-line question (Q5) is decided.
 
 ## Decisions taken
 
@@ -41,5 +45,5 @@ Both issue comments are maintainer decisions from the 1.9.0 question round 2 (th
 
 ## Worklist / next step
 
-- 01-spec-author: `shape question` (c8597b1). First batch asked: questions 1 (label statements other than `if`), 2 (RH5204 columns), 3 (empty embedded statement), 4 (confirm the recorded decisions). Waiting for the maintainer.
+- 01-spec-author: `shape question` (c8597b1). First batch asked: questions 1 (label statements other than `if`), 2 (RH5204 columns), 3 (empty embedded statement), 4 (confirm the recorded decisions). Answered 2A, 3A; Q5 (label on its own line) and Q6 (examples for #2250's rule) asked in batch 2. Waiting for the maintainer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
