@@ -45,6 +45,7 @@ Batch 2:
 | 5 | Spec author 04 | `c++; J: if (a) { … }` RH5403 fix: braces under `J` (col 13); `case 1: K: if` under `K` | Answered pattern of Q11' ("braces under the first label of the line"; its `case 1: L:` example) | The answer's reason gives one column | Follows Q11' | 3e907df |
 | 6 | Spec author 04 | Change doc accepted | Accepted after the skeptic and the answers' revision; no visible output change left open | Every item resolved by Q5C, Q6, Q10A, Q11', Q12'C, Q13 or decision 2/5 | — | 3e907df |
 | 7 | Spec author 04 | F3 (RH3208-003 text) | Dropped: fixed by the revision (decision 4) | — | Internal | 3e907df |
+| 8 | Test implementer | `K: /** k */ if (a) { c++; }` as RH5403 target: braces under `K` (col 8), today col 11 | Answered pattern of Q11' (first label of the line) | One column follows | Follows Q11' | ed0572e |
 | 1 | Intake / spec author | Do the issue comments count as maintainer clarifications despite the agent footer? | Revised after 01-spec-author: no — `sdd/policy.md`, *Issue intake*, makes a footered comment agent text. The spec author drafts on them, and the first batch asks the maintainer to confirm them (question 4) | Policy text is explicit | The confirmation is itself asked | — |
 
 ## Follow-up candidates
@@ -69,7 +70,8 @@ Batch 2:
 - Batch 5 answers: **Q13 yes** — RH5204 checks the column the formatter writes, which is its behavior on `main`; RH5204 is not changed in this run, answer 2A is withdrawn, the drafted RH5204-007 goes. Confirmed table: `L: if` braces under `L` not reported; braces under the keyword reported for `K: if`, `else if`, `c++; if` (RH5403 fix output), `else while`, `while (a) if` (RH5403 fix output, moved one level deeper than `while`); mixed columns: every brace outside the depth column reported. **Q11' yes** — a label starts its line (whole-document formatting already does it); the RH5403 fix puts the braces under the first label of the line (`A: B: if` → under `A`; input `case 1: L: if` → under `L`, whole-document formatting then moves `L:` to its own line). **Q12' C** — the RH5403 fix keeps `main`'s output for `while (a) if (c > 0) { c--; }`; a new diagnostic for an embedded statement that shares its owner's line becomes its own issue (F5).
 - Batch 4 asked (original): Q8 (RH5204 mixed columns), Q9 (RH5204 keyword column of `else if` / behind a label), Q10 (switch bracing after split), Q11 (label anchor: `case 1: L:`, `A: B:`), Q12 (RH5403 fix on `while (a) if (…)`). Waiting.
 - 04-spec-author: spec written (3e907df), change doc Accepted; RH5204-007 removed; FMT-PIPE-041 anchors on the first label of the line; lane check confirmed. No output question open → no stop before the test implementer.
-- Next: test implementer.
+- 05-test-implementer: tests written (ed0572e); 33 formatter + 17 analyzer runs fail on the specified difference; architecture tests pass.
+- Next: implementer.
 - (done) fresh spec author: revise the draft on Q10A, Q11', Q12'C, Q13 (drop RH5204-007), the skeptic's corrections (decision 3), decision 4; add Q10 as a visible output change; set `Status: Accepted` (lead accepts it once revised). Then test implementer.
 - Next: route the answers to the spec author (continue a9e1737be51c28fc2 if small/warm, else fresh) for the full draft.
 
