@@ -28,7 +28,9 @@ Merged since Status 2026-12-21 c: #2384 (`#1659 #1538`) #2385 (#2380) #2386 (#23
 
 Runs in progress: #2382 (R8 `#2103 #2104 #2108`), #2383 (R15 `#2250 #2232`).
 
-Start-now set (given 2026-12-21 (f), origin/main 9d2887a4): #2371 · #2389
+Start-now set (given 2026-12-21 (f), origin/main 9d2887a4): #2371 (closed 2026-12-21 20:25) · #2389
+
+Backlog runs proposed beside them (2026-12-21 (h), inventory/backlog-parallel.md): #2220 · #2206 · #2203 · #2187 · #1330 — mutually disjoint and disjoint from #2382 #2383 #2389; no output decision. Excluded: #2015 (OQ error text; after #2187 or with it), #2209 (OQ; after #2206), #2254 (runs alone), #2216 (OQ AOT trade-off), #2074 #1864 (SHARED-COMMENT-012 decisions with #1572; after #2382 #2383).
 
 After-merge list:
 - R8 → `#2097 #2105 #2106` (R9; join code, `line-breaks.md` FMT-BREAK-031 list)
@@ -39,6 +41,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (h): Backlog check done; proposed 5 Backlog runs. Asked: 1 milestone of the five when started — A move to 1.9.0 (recommended) / B stay in Backlog.
 Status 2026-12-21 (g): maintainer has spare capacity, asks what else can run in parallel, possibly from Backlog; planning agent writes inventory/backlog-parallel.md (Backlog issues disjoint from #2382 #2383 #2371 #2389).
 Status 2026-12-21 (f): batch — 5 merges, R8/R15 in progress; start-now #2371 #2389; #2370 now also after R8.
 Status 2026-12-21 (e): triage answered 1A, applied.
