@@ -16,6 +16,7 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Audit (2559b4c) | Auditor finding #1 (low): the nested-.editorconfig test copies the selection of nested files and the `root = true` check from the IDE0005 test | Repair round 1, routed to the test implementer, together with the auditor's hint on the class summary's limit sentence | PR-introduced duplicate in the run's own test; cheap to remove now | Test code only; no visible surface | (repair) |
 
 ## Follow-up candidates
 
@@ -23,5 +24,7 @@ None.
 
 ## State
 
-- Last step finished: spec checker (b429ae8, consistent).
-- Next: build, then full auditor.
+- Audited SHA: 1d599ce (base a3b5b25), verdict findings (1 low).
+- Last step finished: auditor (2559b4c).
+- Open worklist: repair round 1 — auditor finding #1 and hint → test implementer.
+- Next: test implementer (repair), cleaner, spec checker, auditor on the repair, validator.
