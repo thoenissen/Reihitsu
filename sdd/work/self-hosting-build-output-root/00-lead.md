@@ -25,6 +25,11 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Goal "excludes nothing" | Adjusted: directories above the repository root exclude nothing; `bin` and `obj` below the root, directly below it included, stay excluded | Taken literally the goal would stop excluding real build output | Test code only | – |
+| 2 | Skeptic | Where the decision lives | It stays in `RepositoryRoot`; no owner shared across test projects | A shared owner needs project references or touches 13 files of another project | Test code only | – |
+| 3 | Skeptic | Signature | The helper takes the root and the file, for all seven callers | A path-only helper lets the next full-path caller bring the defect back | Test code only | – |
+| 4 | Skeptic | Inline `.git` test in `FindNestedEditorConfigEntries` | Adjacent fix, with a test | Same mechanism, same method, one line | Test code only | – |
+| 5 | Skeptic | Other copies the register entry names | Not taken in; the entry stays and its text is corrected | They fail *Scope*: another component, or not touched | Test code only | – |
 
 ## Follow-up candidates
 
@@ -32,4 +37,4 @@ _None._
 
 ## Next step
 
-Skeptic.
+Test implementer (skeptic: proceed). At publishing: correct `Output today` in the register entry `repository-scan-build-output-checks-in-test-projects.md` and add a sighting. `WorkingDocumentsDirectoryContainsNoFiles` fails until `sdd/work/` is deleted; that is expected.
