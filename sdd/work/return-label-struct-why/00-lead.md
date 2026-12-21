@@ -29,6 +29,7 @@ Tests lane: spec author (FMT-STRUCT-003 `Why:` text for #1538; nothing for #1659
 |---|---|---|---|---|---|---|
 | 1 | Start | The two issues' own lanes differ (#1659 tests, #1538 docs); split (escalation 8)? | One run in the tests lane, no split asked | The maintainer named both in one prompt, and the issue comment on #1659 plans exactly this combined run; docs widens to tests along the lane order, and both are tiny, so no issue waits on an expensive one | Lane choice is internal; #1538 changes spec text only | claim |
 | 2 | Intake | Is #1659's output still in question, given its answer is recorded only in agent text? | No: treated as decided | Unchanged FMT-SWITCH-004/006 demand the braced output; the run pins main's output and changes none | No output changes | — |
+| 3 | Spec author | FMT-SWITCH-010 `Why:` repeats the stale 'rebuilds trivia from its comments only' sentence (same `BlockWrapTriviaUtilities` carry) | Adjacent fix in this run, by the spec author | Same stale statement as #1538, text only, a few lines, cheaper here than as its own run | Spec text only; no output changes | pending |
 
 ## Follow-up candidates
 
@@ -36,4 +37,4 @@ Tests lane: spec author (FMT-STRUCT-003 `Why:` text for #1538; nothing for #1659
 
 ## Next step
 
-Spawn the spec author (#1538 text; #1659 nothing unless needed).
+Spec author handover 01 done (4ced8ad). Continue it for the FMT-SWITCH-010 adjacent fix, then skeptic.
