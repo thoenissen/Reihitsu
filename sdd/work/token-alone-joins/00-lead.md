@@ -45,6 +45,11 @@ Second batch (asked in chat 2026-12-21), answered 9A, 10A, 11A, 12B, 13A, 14A, 1
 - 14A — RH5113 rule page sentence shortened to "An expression-bodied property is not covered. Its semicolon terminates the expression body rather than the declaration."
 - 15A — a comment in front of a kept expression body's `;` (property, indexer, accessor) is refused; RH3209, RH3210, and RH5401 no longer offer their fix on such code.
 
+Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
+
+- 16A — reasons: `a comment or directive in front of the name of an extern alias or a using directive` (extern alias, using, global using, using static name); `a comment or directive in front of the label or the value of a goto statement` (`goto L`, `goto case 2`). A comment in front of a using alias's name keeps 10A's reason.
+- 17A — a slice's wrapped parenthesized pattern joins tight: `..(`; the `{` case stays `.. {` (today's spacing).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -77,4 +82,5 @@ Second batch (asked in chat 2026-12-21), answered 9A, 10A, 11A, 12B, 13A, 14A, 1
 - Second batch answered (all as recommended).
 - Spec author 04 (commit ea8e9a6): amendment written, change doc `Status: Accepted` (the lead accepts it). Lane check confirmed.
 - Third batch asked in chat: 16 (reason texts of the gaps 9A declared, 04-spec-author.md) and 17 (12B showed `.. (` for a slice's wrapped parenthesized pattern; the spec's real output is `..(`, tight by FMT-SPACE-002 — the shown answer differs, so asked).
+- Third batch answered (16A, 17A). Next: test implementer (05), and in parallel a spec author follow-up (06) recording 16A/17A in the change doc's Decisions.
 - Was: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
