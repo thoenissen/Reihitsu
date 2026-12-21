@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-21 · Backlog runs #2220 #2206 #2203 #2187 #1330 moved to 1.9.0 (1A) and given as start-now runs.
 - 2026-12-21 · triage 1A: #2389 → 1.9.0, own run, no predecessor.
 - 2026-12-21 · triage 1A: #2381 #2380 #2379 #2372 #2370 → 1.9.0 own runs; #2371 → 1.9.0 after #2381 (SonarCloud.yml Test step). Comments on #2371 #2370.
 - 2026-12-20 · round 3: 1A #2357 tight `(`/`[` for declarations, types, attributes (comment on #2357); 3A #2271 closed (completed by #2350). 2A #2358 one space behind `..` of spread and slice pattern with a pattern (comment on #2358). All outputs of 1.9.0 decided again.
@@ -20,7 +21,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 18 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 22 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
@@ -28,9 +29,7 @@ Merged since Status 2026-12-21 c: #2384 (`#1659 #1538`) #2385 (#2380) #2386 (#23
 
 Runs in progress: #2382 (R8 `#2103 #2104 #2108`), #2383 (R15 `#2250 #2232`).
 
-Start-now set (given 2026-12-21 (f), origin/main 9d2887a4): #2371 (closed 2026-12-21 20:25) · #2389
-
-Backlog runs proposed beside them (2026-12-21 (h), inventory/backlog-parallel.md): #2220 · #2206 · #2203 · #2187 · #1330 — mutually disjoint and disjoint from #2382 #2383 #2389; no output decision. Excluded: #2015 (OQ error text; after #2187 or with it), #2209 (OQ; after #2206), #2254 (runs alone), #2216 (OQ AOT trade-off), #2074 #1864 (SHARED-COMMENT-012 decisions with #1572; after #2382 #2383).
+Start-now set (2026-12-21 (f)+(h), origin/main 9d2887a4; #2371 closed 20:25): #2389 · #2220 · #2206 · #2203 · #2187 · #1330 (the last five from Backlog, inventory/backlog-parallel.md) — mutually disjoint and disjoint from #2382 #2383 #2389; no output decision. Still in Backlog: #2015 (OQ error text; after #2187), #2209 (OQ; after #2206), #2254 (runs alone), #2216 (OQ AOT trade-off), #2074 #1864 (SHARED-COMMENT-012 decisions with #1572; after #2382 #2383).
 
 After-merge list:
 - R8 → `#2097 #2105 #2106` (R9; join code, `line-breaks.md` FMT-BREAK-031 list)
@@ -41,6 +40,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (i): answered 1A — five Backlog issues moved to 1.9.0.
 Status 2026-12-21 (h): Backlog check done; proposed 5 Backlog runs. Asked: 1 milestone of the five when started — A move to 1.9.0 (recommended) / B stay in Backlog.
 Status 2026-12-21 (g): maintainer has spare capacity, asks what else can run in parallel, possibly from Backlog; planning agent writes inventory/backlog-parallel.md (Backlog issues disjoint from #2382 #2383 #2371 #2389).
 Status 2026-12-21 (f): batch — 5 merges, R8/R15 in progress; start-now #2371 #2389; #2370 now also after R8.
@@ -63,4 +63,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (R8 #2382, R15 #2383, #2371, #2389 in progress or to start). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (in progress or to start: #2382 #2383 #2389 #2220 #2206 #2203 #2187 #1330). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
