@@ -30,11 +30,14 @@ Tests lane: spec author (FMT-STRUCT-003 `Why:` text for #1538; nothing for #1659
 | 1 | Start | The two issues' own lanes differ (#1659 tests, #1538 docs); split (escalation 8)? | One run in the tests lane, no split asked | The maintainer named both in one prompt, and the issue comment on #1659 plans exactly this combined run; docs widens to tests along the lane order, and both are tiny, so no issue waits on an expensive one | Lane choice is internal; #1538 changes spec text only | claim |
 | 2 | Intake | Is #1659's output still in question, given its answer is recorded only in agent text? | No: treated as decided | Unchanged FMT-SWITCH-004/006 demand the braced output; the run pins main's output and changes none | No output changes | — |
 | 3 | Spec author | FMT-SWITCH-010 `Why:` repeats the stale 'rebuilds trivia from its comments only' sentence (same `BlockWrapTriviaUtilities` carry) | Adjacent fix in this run, by the spec author | Same stale statement as #1538, text only, a few lines, cheaper here than as its own run | Spec text only; no output changes | d2b7c77 |
+| 4 | Skeptic | #1659: three existing tests already pin a `return`-only section under a multi-line label | Narrow #1659's tests to the unpinned `throw`-only section: one test on the issue's shape (spec author's fixture, `return` and `throw` sections) | coverage-first; the `throw` case is unpinned | Pins main's output, changes none | — |
+| 5 | Skeptic | #1659 goals: the A/B question and the issue's stale 'today' output | Dropped; the PR states the issue's example was not today's output | Unchanged FMT-SWITCH-004/006 decide the output | No output changes | — |
+| 6 | Skeptic | FMT-SWITCH-010 `Why:` (d2b7c77) misstates the switch carry (`keepBlankLinesAboveFirstComment: true`); FMT-STRUCT-003 `Why:` should say only leading trivia is dropped | Route both corrections, and the optional wholly-inside-group sentence, to a fresh spec author | Spec text must match the code; the spec author is editing that clause anyway | Spec text only | pending |
 
 ## Follow-up candidates
 
-(none yet)
+- FMT-SWITCH-010 refuses a `#if` group lying wholly inside a section, while FMT-STRUCT-003 braces the matching `if` body (02-skeptic.md). Open question outside the run's issues; no user-code damage, no corpus hit → `register`.
 
 ## Next step
 
-Spec author done (4ced8ad, d2b7c77). Next: skeptic (fresh).
+Fresh spec author for decision 6, then test implementer (#1659 throw-only test).
