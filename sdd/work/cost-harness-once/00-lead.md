@@ -23,11 +23,16 @@ No repository script runs this issue's input: its goal is the structure of test 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Which classes move onto the shared harness? | All ten `*CostTests` classes in `tests/Reihitsu.Analyzer.Test`, not only the six the issue names | All ten carry the same copy on `main`; the issue's purpose is one statement of the measuring policy | Test code only | — |
+| 2 | Skeptic | Unify the drifted limits (16/9 vs 20/7)? | No: bound and round limit stay per class; only growth factor 8, minimum 3 rounds, LF/CRLF, sampling, round loop and assertion are shared | Issue asks to keep each class's limits; loosening 16 is FC-017 | Test code only | — |
+| 3 | Skeptic | Base class or helper? | Helper (static or instance) in `Reihitsu.Analyzer.Test`; `[TestClass]`, `[TestCategory]` and serial attributes stay on each class, names unchanged | `CostTestCategoryTests` names the ten classes and checks attributes; a helper keeps that untouched | Test code only | — |
+| 4 | Skeptic | Keep per-class differences in what is timed (RH3002 no warm-up, TargetAttribute assert inside loop, RH3002 cancellation token, label)? | Keep them as they are; the helper parameterizes them | "Unchanged in behavior" | Test code only | — |
+| 5 | Skeptic | Issue goal adjustments | "Six" becomes ten; "three places/classes" dropped; "base or helper" read as a proposal; "unchanged in behavior" means all 33 cost tests pass and each per-class value is unchanged in the diff | `agent-filed` goals are proposals | Test code only | — |
 
 ## Follow-up candidates
 
-(none)
+- `LongExpressionCostTests` (Formatter.Test) holds two round loops of the same shape — cleanup, from 01-skeptic; `register` (a rule stated in more than one place, across test projects; `findings.md`, cleanups go to the deferred register).
 
 ## Worklist / next step
 
-- Next: skeptic.
+- Skeptic done (01-skeptic.md, verdict proceed narrower). Next: test implementer.
