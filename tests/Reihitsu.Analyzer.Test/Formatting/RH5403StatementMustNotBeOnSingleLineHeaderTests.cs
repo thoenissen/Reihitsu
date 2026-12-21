@@ -553,6 +553,122 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the change example: the fix lays out the header of the statement it formats, so an <c>orderby</c> clause in it is
+    /// joined onto one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-073")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeader(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby y,
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby y, -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix aligns the later orderings of an <c>orderby</c> clause in the header of its statement under the first where
+    /// a line comment keeps a line break behind a comma
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-INDENT-041")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAlignsTheOrderingsOfAWrappedOrderByClauseInTheHeader(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby y, // c
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby y, // c
+                                                                                -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change example: a comment in front of the <c>&lt;</c> of a type argument list withholds the fix, because the
+    /// formatter refuses the statement it would format, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfATypeArgumentList(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  int[] M(bool b)
+                                  {
+                                      if (b) {|RH5403:{|} return Array.Empty /* c */ <int>(); }
+
+                                      return null;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

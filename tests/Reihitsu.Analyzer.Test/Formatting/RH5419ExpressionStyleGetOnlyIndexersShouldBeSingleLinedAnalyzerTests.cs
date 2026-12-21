@@ -2780,6 +2780,63 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a line break in front of the <c>?</c> or the <c>&lt;</c> of the indexer's type and in front
+    /// of the <c>&lt;</c> of its explicit interface specifier, which the formatter joins, does not withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5419-004")]
+    [Requirement("FMT-BREAK-074")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifySpecificationExampleLineBreakInFrontOfAPartOfATypeDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                interface I<T>
+                                {
+                                    T this[int a, int b] { get; }
+                                }
+
+                                class C : I<int>
+                                {
+                                    {|RH5419:int
+                                        ? this[byte a]
+                                        => a;|}
+
+                                    {|RH5419:List
+                                        <int> this[int a,
+                                                   int b] => null;|}
+
+                                    {|RH5419:int I
+                                        <int>.this[int a,
+                                                   int b] => 1;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 interface I<T>
+                                 {
+                                     T this[int a, int b] { get; }
+                                 }
+
+                                 class C : I<int>
+                                 {
+                                     int? this[byte a] => a;
+
+                                     List<int> this[int a, int b] => null;
+
+                                     int I<int>.this[int a, int b] => 1;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

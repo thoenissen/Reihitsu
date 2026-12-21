@@ -3569,6 +3569,37 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     #region Methods
 
     /// <summary>
+    /// Verifies the change example: the fix lays out the type it formats, so the parts of the types of its members are joined
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-074")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsThePartsOfTheTypesOfTheMembers(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class {|RH5404:C|} { int
+                                        ? P { get; set; } List
+                                        <int> _a; }
+                                """;
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     int? P { get; set; }
+                                     List<int> _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Gets the location of the name of the type declared with the given name
     /// </summary>
     /// <param name="root">Syntax root</param>

@@ -3761,6 +3761,51 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the change example: the fix lays out the method it formats, so an <c>orderby</c> clause in its expression and the
+    /// <c>?</c> of its return type are joined
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnOrderByClauseAndAPartOfTheReturnType(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] M(int[] xs) {|RH3202:=> (from y in xs orderby y,
+                                                          -y select y).ToArray()|};
+
+                                    int
+                                        ? N() {|RH3202:=> 1|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] M(int[] xs)
+                                     {
+                                         return (from y in xs orderby y, -y select y).ToArray();
+                                     }
+
+                                     int? N()
+                                     {
+                                         return 1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>
