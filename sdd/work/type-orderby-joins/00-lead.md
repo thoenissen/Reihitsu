@@ -23,6 +23,15 @@ An earlier recorded answer (`sdd/changes/2026-12/unowned-gap-joins.md`, *Decisio
 2. thoenissen/Reihitsu#2105: option A. An ordering behind a comma on the next line is joined, `orderby y, -y`, as any other short list.
 3. thoenissen/Reihitsu#2106: option A. A nullable `?`, a pointer `*`, and a type argument list are joined onto the token in front of them; it is one type, so the break tells the reader nothing. The list of the three gaps is complete.
 
+Second batch (the questions of `01-spec-author.md`, each answered with the recommended option A):
+
+4. Question 1, A: a comma that starts the next line, alone or with its ordering, is joined like the break behind it; this replaces the earlier answer 11A for `orderby n⏎, -n`.
+5. Question 2, A: when an ordering itself spans several lines, the clause gets one ordering per line, under the first one, as an argument list. A break the formatter removes anyway does not count.
+6. Question 3, A: a comment or directive that keeps a line break behind a comma gives the same layout, one ordering per line under the first one. A comment on one line (`orderby y, /* c */ -y`) changes nothing.
+7. Question 4, A: joined whatever the line's length.
+8. Question 5, A: the type arguments of a generic method call are joined too.
+9. Question 6, A (escalation 10): a comment or directive in front of a nullable type's `?`, a pointer type's `*`, or a type argument list's `<` is declared unsupported, in this run, with the three reason texts of the question, complete.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -35,4 +44,4 @@ An earlier recorded answer (`sdd/changes/2026-12/unowned-gap-joins.md`, *Decisio
 
 ## State
 
-Last step: second batch asked, questions 1 to 6 of `01-spec-author.md` (shape questions). Next: record the answers and continue the spec author (or a fresh one).
+Last step: second batch answered. Next: spec author, full draft (`02-spec-author.md`), then skeptic.
