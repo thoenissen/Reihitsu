@@ -94,6 +94,7 @@ Third batch (asked in chat 2026-12-21), answered 16A, 17A, as recommended:
 - Spec author 10 (cfbde23) and test implementer 09 (9845890) done; one test left failing on purpose (decision 15).
 - Spec author 11 (25830b3) and cleaner 12 (2901432, Release build clean) done.
 - Test implementer 13 (286a7a9): test passes; architecture 331/331.
-- Next: spec checker 14.
+- Spec checker 14 (82ab893): consistent. Merged origin/main (9d2887a) cleanly; Release build green.
+- Next: full auditor 15.
 - Was: test implementer (05), and in parallel a spec author follow-up (06) recording 16A/17A in the change doc's Decisions.
 - Was: spec author amendment (answers + decision 3 + decisions 4–8 recorded in the change doc), then accept the change doc, then test implementer.
