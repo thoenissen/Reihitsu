@@ -40,5 +40,5 @@ None.
 
 ## State
 
-- Last step: implementer (tests pass, f8c72d5).
-- Next: cleaner.
+- Last step: cleaner (clean, f981cd4).
+- Next: spec checker.
