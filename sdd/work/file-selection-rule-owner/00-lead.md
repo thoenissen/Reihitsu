@@ -22,6 +22,10 @@ No repository script runs this issue's input: its goal is a code-structure chang
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Where does the one owner of the file-selection rule live? | In `Reihitsu.Cli`, with `InternalsVisibleTo` for `Reihitsu.Tooling` and `Reihitsu.ArchitectureTests` and a Tooling→Cli project reference; not `Reihitsu.Core` | Core targets netstandard2.0 (no `Path.GetRelativePath`, no `OperatingSystem.IsWindows`) and ships in the analyzer package; the CLI already owns CLI-006/CLI-007 | Internal structure only; CLI-006/CLI-007 unchanged, their tests must pass unchanged | 648ae7c |
+| 2 | spec author | One owner type for both checks, or two? | One type, using `PathComparison.Comparer`, answering: name is bin/obj; file lies in build output below a root; file name is generated | One rule, one owner | Internal structure | 648ae7c |
+| 3 | spec author | Architecture tests compare bin/obj case-insensitively today; adopt the CLI's platform case sensitivity? | Yes; the `BuildOutputDirectoriesTests` rows that pin other-casing behavior change or move | The repository has no Bin/Obj/BIN/OBJ directory, so no scan changes what it reads; the CLI's behavior is the rule | Architecture tests are not a visible surface | 648ae7c |
+| 4 | spec author | Code-owner cell in `sdd/specs/cli/reihitsu-format.md` and `sdd/specs/README.md` when the owner type is renamed/added | Spec author writes the two-cell edit in a follow-up after the implementer, before the cleaner, since `SpecConsistencyTests` fails on an owner that does not exist yet | Specs are the spec author's | Spec metadata only | |
 
 ## Follow-up candidates
 
@@ -29,4 +33,5 @@ No repository script runs this issue's input: its goal is a code-structure chang
 
 ## Worklist / next step
 
-- Next: spawn spec author.
+- Spec author done (01, change doc Draft, no visible output change, no output question). Change doc accepted by lead after skeptic.
+- Next: skeptic.
