@@ -38,4 +38,5 @@ No repository script runs this issue's input: its goal is a code-structure chang
 
 - Spec author done (01, change doc Draft, no visible output change, no output question). Change doc accepted by lead after skeptic.
 - Skeptic done (02: proceed narrower); decision 5 taken.
-- Next: fresh spec author to amend the change doc per decision 5; then lead accepts it; then test implementer.
+- Spec author amendment done (03, change doc Accepted, a526bae). No output questions: no stop before the test implementer.
+- Next: test implementer.
