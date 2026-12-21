@@ -23,6 +23,9 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Where are SHARED-NESTED-002's per-part reports named? | In a paragraph of their own, not in the second paragraph's list as the issue proposes | The list is of text a part writes; a nested part is reported as a declaration | Spec wording only | 18c68fa |
+| 2 | Spec author | Where is RH8306 named? | In the last paragraph, pointing to RH8306-001 | The accepted change doc keeps it out of the per-part paragraph | Spec wording only | 18c68fa |
+| 3 | Spec author | Change SHARED-NESTED-002 too? | No | It already states the per-part report | Spec wording only | – |
 
 ## Follow-up candidates
 
@@ -30,4 +33,4 @@ _None._
 
 ## Next step
 
-Spec author, then the lane check, then the spec checker.
+Spec author done (18c68fa), lane check confirmed docs. Spec checker next, then publish; the validator is skipped.
