@@ -45,8 +45,8 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 | 6 | Skeptic | FMT-BREAK-074 excludes documentation comments only for the type argument list | State the exclusion for the whole requirement | A `cref` can hold all three | wording; today's output is kept | 26783c3 |
 | 7 | Lead | Accept the change doc | Accepted with the amendment | Skeptic: proceed for both issues | every listed change is answered | 26783c3 |
 | 8 | Implementer | `orderby ( // c⏎y), -y`: column of `y` | The test is wrong; `y` stays four columns right of the line that starts with `orderby` | FMT-INDENT-034 measures from the start of the construct's line | unchanged requirement decides it | 007929e |
-| 9 | Implementer | RH3202's fix and a wrapped return type | The test and the change doc are wrong; the fix keeps `int⏎? N()` as written | SHARED-BODY-003: everything in front of `=>` stays as written | unchanged requirement; the maintainer was never shown the wrong output | 007929e, 08 |
-| 10 | Implementer | RH5403's fix and a wrapped `orderby` in the header | The test is wrong; `-y` keeps its written column | RH5403-003, SHARED-FIX-013: the header keeps its code apart from joined breaks | unchanged requirement | 007929e, 08 |
+| 9 | Implementer | RH3202's fix and a wrapped return type | The test and the change doc are wrong; the fix keeps `int⏎? N()` as written | SHARED-BODY-003: everything in front of `=>` stays as written | unchanged requirement; the maintainer was never shown the wrong output | 007929e, 00b8846 |
+| 10 | Implementer | RH5403's fix and a wrapped `orderby` in the header | The test is wrong; `-y` keeps its written column | RH5403-003, SHARED-FIX-013: the header keeps its code apart from joined breaks | unchanged requirement | 007929e, 00b8846 |
 | 11 | Implementer | RH5419 test applies one fix to three diagnostics | The test uses the wrong helper | the specified example holds | test only | 007929e |
 | 12 | Implementer | `LineBreakTriviaUtilities.JoinGaps`, a shared helper, rewrites in one walk | Accepted in scope | the cost bound needs it; same result, three lines | internal | c821fe7 |
 
@@ -58,4 +58,4 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 
 ## State
 
-Last step: tests corrected (`07`, 007929e). Running: spec author change-doc correction (`08`), cleaner (`09`). Next: spec checker (`10`), auditor (`11`), validator.
+Last step: change doc corrected (`08`, 00b8846), cleaner clean (`09`). Next: spec checker (`10-spec-checker.md`), auditor (`11-auditor.md`), validator (`12`).
