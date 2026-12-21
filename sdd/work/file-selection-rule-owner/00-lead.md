@@ -26,12 +26,16 @@ No repository script runs this issue's input: its goal is a code-structure chang
 | 2 | spec author | One owner type for both checks, or two? | One type, using `PathComparison.Comparer`, answering: name is bin/obj; file lies in build output below a root; file name is generated | One rule, one owner | Internal structure | 648ae7c |
 | 3 | spec author | Architecture tests compare bin/obj case-insensitively today; adopt the CLI's platform case sensitivity? | Yes; the `BuildOutputDirectoriesTests` rows that pin other-casing behavior change or move | The repository has no Bin/Obj/BIN/OBJ directory, so no scan changes what it reads; the CLI's behavior is the rule | Architecture tests are not a visible surface | 648ae7c |
 | 4 | spec author | Code-owner cell in `sdd/specs/cli/reihitsu-format.md` and `sdd/specs/README.md` when the owner type is renamed/added | Spec author writes the two-cell edit in a follow-up after the implementer, before the cleaner, since `SpecConsistencyTests` fails on an owner that does not exist yet | Specs are the spec author's | Spec metadata only | |
+| 5 | skeptic | Keep the issue's goal that the architecture tests call the shared owner? | Drop it (agent-filed goal). The owner is shared by `Reihitsu.Cli` and `Reihitsu.Tooling` only; `BuildOutputDirectories` and the other test copies stay. Decision 3 becomes moot; the change doc drops "the architecture tests take the CLI's case sensitivity" and "the owner decides a single directory name too", and no `InternalsVisibleTo("Reihitsu.ArchitectureTests")` is added | The architecture tests' helper decides which repository files convention scans read, a different decision from CLI-006/007; coupling them makes a later visible CLI change silently change the scans, and the full goal would also need four more test copies in projects that do not reference the CLI. Tooling's copy is the one bound to the CLI by contract (`scripts/README.md`) | No visible surface changes; architecture tests are internal | |
+| 6 | skeptic | PR link | `Closes #2187`; the PR states the departure (architecture tests keep their own helper) | The issue's purpose — one owner for the CLI's rule and the copy that must match it — is met | Internal | |
 
 ## Follow-up candidates
 
-(none yet)
+- C1 (02-skeptic): `RepositoryRoot.IsInBuildOutputPath` in `Reihitsu.SelfHosting.Test` matches `/bin/` or `/obj/` anywhere in the full path, so a checkout below such a directory empties project discovery and the self-hosting scans pass without checking. Test-infrastructure/tooling defect, not user code → `issue` (tooling follow-ups are not filtered).
+- C2 (02-skeptic): test-side copies of the build-output/generated-file check — `BuildOutputDirectories` (architecture tests), `CodeFixMaximumLineLengthTests.IsBuildOutput`, `LayoutContributorOwnershipTests.IsBuildOutput`, `RepositoryRoot.IsInBuildOutputPath`/`IsGeneratedSourceFile`, `FormatterSelfHostingTests` inline check, `SelfReferentialTrackerReferenceTests._generatedFileSuffixes` → `register` (cleanup: one rule for repository scans stated in several test projects).
 
 ## Worklist / next step
 
 - Spec author done (01, change doc Draft, no visible output change, no output question). Change doc accepted by lead after skeptic.
-- Next: skeptic.
+- Skeptic done (02: proceed narrower); decision 5 taken.
+- Next: fresh spec author to amend the change doc per decision 5; then lead accepts it; then test implementer.
