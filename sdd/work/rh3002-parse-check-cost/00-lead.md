@@ -16,11 +16,13 @@
 |---|---|---|---|---|---|---|
 | 1 | Claim | The issue comment that records the answer carries the agent footer, which makes it a proposal by itself. Is the answer the maintainer's? | Yes; not asked again | The coordinator's decision log records the maintainer's answer 2C to the question as it was posed, and the maintainer started this run after it | The answer keeps every report as it is on `main` | – |
 | 2 | Claim | The issue's "Done when" asks for a cost test per shape that fails on the unfixed code | Dropped | The quadratic cost is accepted, so there is no fixed code for such a test to pass on | Tests only | – |
+| 3 | Spec author | Is the accepted cost a requirement or a non-goal? | Non-goal, no change doc | It states a deliberate exclusion; no behavior changes | Reports are unchanged | 110f93eb |
+| 4 | Spec author | Should the spec also name pairs spread over many short lists of one member? | No | The maintainer's answer names the pairs of one list; the doc comment covers the member | Internal wording | 110f93eb |
 
 ## Follow-up candidates
 
-_None yet._
+- `register` (passes no filter condition: damages no code, a depth of hundreds is no real-code shape): nested reported receivers `((a)[0])[0]...` grow faster than the square of the depth (01-spec-author.md).
 
 ## Next step
 
-Spec author.
+Spec checker, then validator, then publish.
