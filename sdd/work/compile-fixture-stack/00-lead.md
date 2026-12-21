@@ -29,4 +29,5 @@ None yet.
 
 - Test implementer (01): reproduced at 91cc759 — `Stack overflow.` under `ulimit -s 1024` (and at 8 MB for 6400 levels). Lane check: confirmed.
 - Implementer (02): tests pass at 4ed4729. Note: it used `git stash` in the shared tree to see the tests fail; no other role was running, nothing was lost. Lane check: confirmed.
-- Next: cleaner.
+- Cleaner (03): clean at 7fed83d; Release build 0 warnings.
+- Next: spec checker.
