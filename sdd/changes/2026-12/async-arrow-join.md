@@ -465,6 +465,10 @@ The maintainer answered question 3 with A (the arrow follows the head's last lin
 
 The fix keeps the code behind the last clause (RH5110-003, FMT-PIPE-038). For an expression body that code is the expression, not the `=>`: the arrow and the gaps on both sides of it are the formatter's, so the answer's layout holds whatever line the arrow was written on, and the expression's later lines keep their offset to its first token, as every kept part keeps its lines.
 
+### A later line of the expression keeps its offset to the expression's first token
+
+The maintainer answered question 7 with A: where the `=>` moves below the last clause and the expression behind it spans lines, a later line of the expression keeps its offset to the expression's first token, not to the `=>`. This holds also where the `=>` was written alone on its line with the expression below it: `int M<T>() where T : class⏎        =>⏎        Foo(1,⏎            2);` gives `        => Foo(1,⏎               2);`, with `2);` under `1` in column 15. An expression whose later line would then start left of the declaration's line is laid out as formatting the declaration lays it out, a block body (RH5110-003, *Code that cannot keep its lines*).
+
 ### Neither shape is declared unsupported
 
 The maintainer answered question 5 with A: neither an `async` method or local function whose return type is not written as a task type, nor a conditional group that crosses an expression body, is declared unsupported. Both are formatted with the layout above.
@@ -480,5 +484,6 @@ FMT-BREAK-026 is widened to every member that can hold an expression body, inste
 - **The arrow joins the last token of the head in every case (question 3, the draft's reading of 3A)** — rejected by the maintainer in questions 4 and 6: it put the `=>` on the line of a constraint clause or a constructor initializer, behind code that is not the member's signature.
 - **The arrow starts a line behind every head that spans lines, a wrapped parameter list included (question 6)** — rejected by the maintainer: behind a parameter list the `=>` follows the `)`, as on a head on one line.
 - **In the RH5110 fix, join the arrow behind the clause and let the expression hang below it, or keep an arrow alone on its line as written (skeptic's options A and C)** — rejected by the maintainer's rule: the arrow stands below the clause with its expression on its line.
+- **In the RH5110 fix, a later line of an expression behind a `=>` that moves below the clause keeps its offset to the `=>` (question 7, B)** — rejected by the maintainer: the expression moves as one piece with its first token, so `2);` stays under `1` (column 15) rather than moving with the arrow to column 12, as every kept part keeps its lines.
 - **Declare an `async` member with an alias or custom task type, or a conditional group across an expression body, unsupported (question 5, B)** — rejected by the maintainer: both are code people write, and the formatter lays them out.
 - **A separate requirement keyed on FMT-STRUCT-025 and FMT-STRUCT-007** — rejected: it would list the reasons instead of stating the layout of the arrow once, and it would leave out a body kept by a code fix's kept part.
