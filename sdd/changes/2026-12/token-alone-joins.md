@@ -585,7 +585,7 @@ for `extern alias /* c */ Foo;`, `using // c⏎System.Text;`, and `using static 
 error: <path>(<line>,<column>): unsupported syntax: a comment or directive in front of the label or the value of a goto statement. The file was left unchanged.
 ```
 
-for `goto /* c */ L;` and `goto case /* c */ 2;`. In front of the name of a using alias (`using unsafe /* c */ P = int*;`), the reason is the one of question 10, row 1. Every code fix whose formatted node holds such a comment is no longer offered on that code (SHARED-FIX-010). The two reason texts were not shown with question 9; each names the gap the user sees, as the answered reasons of question 10 do.
+for `goto /* c */ L;` and `goto case /* c */ 2;`. In front of the name of a using alias (`using unsafe /* c */ P = int*;`), the reason is the one of question 10, row 1. Every code fix whose formatted node holds such a comment is no longer offered on that code (SHARED-FIX-010). The two reason texts were not shown with question 9; the maintainer chose them with question 16, A: each names the gap the user sees, as the answered reasons of question 10 do.
 
 ### The reasons of the newly refused gaps (question 10)
 
@@ -682,7 +682,7 @@ class C
 }
 ```
 
-The space between `..` and `{` and the tight `..(` are today's spacing of the same patterns written on one line (`.. { Length: 2 }`, `..(not null)`), which no requirement of this change touches. Behind `is` and `not`, the brace and the parenthesis keep their own line, as before.
+The space between `..` and `{` and the tight `..(` are today's spacing of the same patterns written on one line (`.. { Length: 2 }`, `..(not null)`), which no requirement of this change touches; question 12 showed `.. (`, and the maintainer confirmed the tight `..(` with question 17, A. Behind `is` and `not`, the brace and the parenthesis keep their own line, as before.
 
 ### An attributed accessor's `;` on its own line keeps the list on one line (question 13)
 
@@ -748,7 +748,7 @@ A comment in front of the `;` of a property's, an indexer's, or an accessor's ex
 
 ## Decisions
 
-The maintainer answered the first batch (questions 1–8) with A each, and the second batch (questions 9–15) with 9A, 10A, 11A, 12B, 13A, 14A, and 15A. Four cases follow an answered pattern; the lead decided each and lists it in the pull request's review notes.
+The maintainer answered the first batch (questions 1–8) with A each, the second batch (questions 9–15) with 9A, 10A, 11A, 12B, 13A, 14A, and 15A, and the third batch (questions 16 and 17) with 16A and 17A. Four cases follow an answered pattern; the lead decided each and lists it in the pull request's review notes.
 
 ### `yield`, `goto`, and directive heads are joined
 
@@ -760,7 +760,7 @@ The maintainer answered question 9 with A: the gap behind a directive's or a `go
 
 ### A comment between those keywords is declared unsupported
 
-The maintainer answered question 3 with A: a comment, a directive, or disabled text between the keywords that question 1 and question 2 join is refused, on any line, in this work. With question 9's gaps, two more reasons name the gap: `a comment or directive in front of the name of an extern alias or a using directive` and `a comment or directive in front of the label or the value of a goto statement`; neither text was shown with question 9 (see the run's handover).
+The maintainer answered question 3 with A: a comment, a directive, or disabled text between the keywords that question 1 and question 2 join is refused, on any line, in this work. With question 9's gaps, two more reasons name the gap. Neither text was shown with question 9; the maintainer answered question 16 with A: `a comment or directive in front of the name of an extern alias or a using directive` for the name behind an extern alias's or a using directive's head, and `a comment or directive in front of the label or the value of a goto statement` for a `goto`'s label or value. A comment in front of a using alias's name keeps the reason of question 10, row 1.
 
 ### The reasons of the newly refused gaps
 
@@ -772,7 +772,7 @@ The maintainer answered question 4 with A: both sides of a range's `..` are join
 
 ### A spread element's and a slice pattern's `..` joins what follows
 
-The maintainer answered question 5 with A: the gap behind the `..` is joined; the list's own layout does not change. The maintainer answered question 12 with B: a slice's property pattern or parenthesized pattern spanning several lines joins the `..` with its opening delimiter, an exception to FMT-BREAK-022's rule that the delimiter starts its own line; behind `is` and `not` it keeps its own line. The space between the `..` and the joined pattern is decided by the unchanged spacing requirements, as for a pattern written on one line: `..xs`, `.. {`, `..(` (FMT-SPACE-002; thoenissen/Reihitsu#2358 proposes a space behind every spread's and slice's `..` and is not part of this change).
+The maintainer answered question 5 with A: the gap behind the `..` is joined; the list's own layout does not change. The maintainer answered question 12 with B: a slice's property pattern or parenthesized pattern spanning several lines joins the `..` with its opening delimiter, an exception to FMT-BREAK-022's rule that the delimiter starts its own line; behind `is` and `not` it keeps its own line. The space between the `..` and the joined pattern is decided by the unchanged spacing requirements, as for a pattern written on one line: `..xs`, `.. {`, `..(`. Question 12 showed `.. (` for a parenthesized pattern; the maintainer answered question 17 with A: it joins tight, `..(`, and the `{` keeps today's `.. {` (FMT-SPACE-002; thoenissen/Reihitsu#2358 proposes a space behind every spread's and slice's `..` and is not part of this change).
 
 ### A comment next to a range's or a spread's `..` is declared unsupported
 
@@ -821,6 +821,8 @@ None. No phase holds a guard for these gaps today, because none of them was join
 - **One reason for the keyword pairs of statements and directives, and the range's reason for a spread's or a slice's `..` (question 10, B)** — rejected by the maintainer: each reason names the construct the user sees.
 - **Keep a comment in front of a property initializer's or a bodyless accessor's `;` supported (question 11, B)** — rejected by the maintainer: one rule for every declaration's `;` needs no list of exceptions.
 - **Keep the opening delimiter of a slice's wrapped pattern on its own line, as behind `is` (question 12, A)** — rejected by the maintainer: it leaves the `..` alone on its line, the shape the change removes.
+- **Give the gaps behind a directive's or a `goto`'s head the reasons of question 10, row 1, and of question 3 (question 16, B)** — rejected by the maintainer: those reasons name keywords the shape does not have between them.
+- **Write a space between a slice's `..` and a joined `(`, `.. (` (question 17, B)** — rejected by the maintainer: it would change the spacing of a slice's `..`, which this change does not touch.
 - **Let the joined line break in front of an attributed accessor's `;` lay the list out over several lines (question 13, B)** — rejected by the maintainer: a line break the phase joins no longer shows and does not decide the layout (FMT-BREAK-024).
 - **Keep RH5113's page as it is (question 14, B)** — rejected by the maintainer: it would tell the user the semicolon stays where it was written.
 - **Keep a comment in front of a kept expression body's `;` supported (question 15, B)** — rejected by the maintainer, with the fixes it withholds.
