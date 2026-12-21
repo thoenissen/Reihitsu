@@ -39,4 +39,4 @@ _None._
 
 ## Next step
 
-Skeptic done (proceed narrower). Next: test implementer (`02-test-implementer.md`).
+Test implementer done (`02-test-implementer.md`). Next: cleaner (`03-cleaner.md`), spec checker, validator.
