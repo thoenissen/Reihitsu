@@ -58,4 +58,4 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Next step
 
-Repair round 2 (of 3): spec author done (17-spec-author.md, 6a063b0; example B/D/E added) → test implementer done (18-test-implementer.md, 26ed152) → implementer (#5 simplify guard) → cleaner → spec checker → auditor on repair 2 only → validator → publish.
+Repair round 2 (of 3): spec author done (17-spec-author.md, 6a063b0; example B/D/E added) → test implementer done (18-test-implementer.md, 26ed152) → implementer done (19-implementer.md, c357d5d) → cleaner → spec checker → auditor on repair 2 only → validator → publish.
