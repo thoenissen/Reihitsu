@@ -37,6 +37,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-21 (d): triage asked — 1 issue. Question 1: #2389 → 1.9.0 own run, no predecessor (scripts/trace/, scripts/README.md); 1A apply / 1B change, recommended 1A.
 Status 2026-12-21 (c): batch — all eleven runs of Status g merged; start-now set given (7 runs), after-merge list rebuilt.
 Status 2026-12-21 (b): triage answered 1A, applied (6 milestones, 2 comments).
 Status 2026-12-21 (a): triage asked — 6 issues. Question 1 (placements), 1A apply / 1B change rows, recommended 1A: #2381 → 1.9.0 own run (SonarCloud.yml Test step) · #2371 → 1.9.0 after #2381 (same step) · #2380 → 1.9.0 own run (TriviaFreeMinifier) · #2379 → 1.9.0 own run (.editorconfig, registry file) · #2372 → 1.9.0 own run (compile-fixture, scripts/README.md) · #2370 → 1.9.0 own run, docs sweep of rule pages + specs, runs beside no analyzer run.
@@ -54,4 +55,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (start-now set of Status 2026-12-21 c in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the triage answer (Status 2026-12-21 d). Then On merges `/coordinator batch` (start-now set of Status 2026-12-21 c in progress). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
