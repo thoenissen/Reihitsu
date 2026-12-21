@@ -23,6 +23,9 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec | Main example RH5403 or the issue's RH4106 | RH5403, with RH4106 as a sentence | The rename leaves the disabled text outside the code it changes | Spec wording | 3914b6f |
+| 2 | Spec | Clarify the paragraph on moves without the formatter too | Yes | Both paragraphs then list the same kinds of content | "Any line break" already covered it | 3914b6f |
+| 3 | Spec | Name disabled text in SHARED-BRACE-003, RH7004, RH7309 | No | They refer to SHARED-FIX-008 and already say "a line break other than" | Spec wording | – |
 
 ## Follow-up candidates
 
@@ -30,4 +33,4 @@ None.
 
 ## State
 
-- Next step: spec author.
+- Spec author done (3914b6f, no open questions). Next step: skeptic.
