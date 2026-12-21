@@ -53,9 +53,10 @@ The issue's only comment, under the maintainer's account, records "answer A (joi
 
 ## Audited SHA
 
+- Audit 3 (repair 2): head ceb7f5c47b2894306613c81dfdaf58e4708d9d68 — PASS, no findings (22-auditor.md). **Audited SHA: ceb7f5c47b2894306613c81dfdaf58e4708d9d68.**
 - Audit 2 (repair 1): head e0156976 — findings #4 (medium), #5 (low), 16-auditor.md.
 - Audit 1: head 99517201, base 82ad10a — findings (1 high, 2 low), 10-auditor.md.
 
 ## Next step
 
-Repair round 2 (of 3): spec author done (17-spec-author.md, 6a063b0; example B/D/E added) → test implementer done (18-test-implementer.md, 26ed152) → implementer done (19-implementer.md, c357d5d) → cleaner done (20-cleaner.md, 489201f) → spec checker done (21-spec-checker.md, 07f6f4d) → auditor on repair 2 only → validator → publish.
+Repair round 2 done; audit 3 passed at ceb7f5c4. Next: validator (full default test run) → lane check → issue manager (only if candidates marked `issue`: none) → note + register + delete sdd/work → trigger commit → PR → ready → watch CI.
