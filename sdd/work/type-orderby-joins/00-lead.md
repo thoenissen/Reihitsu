@@ -58,4 +58,4 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 
 ## State
 
-Last step: change doc corrected (`08`, 00b8846), cleaner clean (`09`). Next: spec checker (`10-spec-checker.md`), auditor (`11-auditor.md`), validator (`12`).
+Last step: spec checker, one minor finding on FMT-UNSUP-017 wording (`10`). Repair round 1 (spec text only): spec author (`11-spec-author.md`), then spec checker on the repair (`12`), auditor (`13`), validator (`14`). The cleaner is skipped in this round: no C# or build file changes.
