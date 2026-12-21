@@ -24,5 +24,5 @@ None yet.
 
 ## State
 
-- Last step: auditor pass with one comment finding (03-auditor.md); audited SHA c392dbc, base a3b5b25.
-- Next: repair round 1 — cleaner fixes the comment, then spec checker, auditor on the repair, validator.
+- Last step: repair round 1 done (04-cleaner, 05-spec-checker, 06-auditor pass). Audited SHA 98dc35c, base a3b5b25.
+- Next: validator, then publish.
