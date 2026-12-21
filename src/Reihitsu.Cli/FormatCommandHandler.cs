@@ -220,32 +220,6 @@ internal sealed class FormatCommandHandler
     }
 
     /// <summary>
-    /// Determines whether a recursively discovered file is within a build output directory below the explicit
-    /// directory target
-    /// </summary>
-    /// <param name="filePath">The file path to check</param>
-    /// <param name="selectionRoot">The explicitly selected directory path</param>
-    /// <param name="pathComparer">The platform-specific path comparer</param>
-    /// <returns><see langword="true"/> if the file is in a build output directory; otherwise, <see langword="false"/></returns>
-    private static bool IsInBuildOutputDirectory(string filePath, string selectionRoot, StringComparer pathComparer)
-    {
-        var relativePath = Path.GetRelativePath(selectionRoot, filePath);
-        var segments = relativePath.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries);
-
-        // The final segment is the file name. Only recursively discovered directory segments are exclusions; the
-        // explicitly selected root is absent from the relative path and therefore always remains eligible.
-        for (var index = 0; index < segments.Length - 1; index++)
-        {
-            if (pathComparer.Equals(segments[index], "bin") || pathComparer.Equals(segments[index], "obj"))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Determines whether an encoding represents UTF-8 with a byte order mark
     /// </summary>
     /// <param name="encoding">The encoding to inspect</param>
@@ -460,7 +434,7 @@ internal sealed class FormatCommandHandler
     /// <returns>The processing counters for the file</returns>
     private async Task<FileProcessResult> ProcessSelectedFileAsync(string filePath, int? maximumLineLength, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
     {
-        if (GeneratedFileUtilities.IsGeneratedFile(filePath))
+        if (FileSelection.IsGeneratedFile(filePath))
         {
             if (_verbose)
             {
@@ -733,7 +707,7 @@ internal sealed class FormatCommandHandler
             return null;
         }
 
-        var candidateFiles = files.Where(filePath => GeneratedFileUtilities.IsGeneratedFile(filePath) == false).ToArray();
+        var candidateFiles = files.Where(filePath => FileSelection.IsGeneratedFile(filePath) == false).ToArray();
 
         if (candidateFiles.Length <= LargeRunConfirmationThreshold)
         {
@@ -809,7 +783,7 @@ internal sealed class FormatCommandHandler
                 {
                     var fullPath = _fileSystem.GetFullPath(directoryFile);
 
-                    if (IsInBuildOutputDirectory(fullPath, selectionRoot, comparer) == false)
+                    if (FileSelection.IsInBuildOutputDirectory(fullPath, selectionRoot) == false)
                     {
                         AddFile(fullPath, files, seen);
                     }

@@ -117,7 +117,7 @@ internal static class PipelineTraceCommand
             return ExitCodes.Error;
         }
 
-        if (GeneratedFileUtilities.IsGeneratedFile(fullPath))
+        if (FileSelection.IsGeneratedFile(fullPath))
         {
             await output.WriteLineAsync($"Skipped (generated): {fullPath}", cancellationToken).ConfigureAwait(false);
 
