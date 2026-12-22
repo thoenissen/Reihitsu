@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-073, FMT-BREAK-074, FMT-INDENT-041, FMT-UNSUP-017 (three rows), FMT-UNSUP-024 (keeps its reason where both refuse), FMT-UNSUP-018 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-041 (clarified), FMT-BREAK-048 (clarified), FMT-BREAK-054 (clarified), FMT-BREAK-056 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-INDENT-035 (clarified), FMT-PIPE-035 (clarified), RH5403-003 (clarified), RH5419-004 (clarified), RH6011-001 (reason only), RH6015-001 (reason only) |
+| Affected requirements | FMT-BREAK-073, FMT-BREAK-074, FMT-INDENT-041, FMT-UNSUP-017 (three rows), FMT-UNSUP-024 (keeps its reason where both refuse), FMT-UNSUP-018 (clarified), FMT-BREAK-014 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-041 (clarified), FMT-BREAK-048 (clarified), FMT-BREAK-054 (clarified), FMT-BREAK-056 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-INDENT-035 (clarified), FMT-PIPE-035 (clarified), RH3005-009 (clarified), RH5101-003 (clarified), RH5102-003 (clarified), RH5107-003 (clarified), RH5108-003 (clarified), RH5109-003 (clarified), RH5303-005 (clarified), RH5304-004 (clarified), RH5305-004 (clarified), RH5306-004 (clarified), RH5308-004 (clarified), RH5403-003 (clarified), RH5404-003 (clarified), RH5417-003 (clarified), RH5419-004 (clarified), RH6011-001 (reason only), RH6015-001 (reason only) |
 | Depends on | [unowned-gap-joins.md](unowned-gap-joins.md), [unsupported-declaration-head-trivia.md](unsupported-declaration-head-trivia.md) |
 
 ## What
@@ -623,7 +623,7 @@ In a declaration's type such a comment is refused on `main` already, and the rea
 A code fix writes these layouts only in the code it hands to the formatter, and how far depends on what its rule's spec keeps:
 
 - A fix that formats a whole node, such as the block body RH3202 writes or the property RH5401 reports, writes these layouts for each `orderby` clause and each of the three gaps inside that node. Code outside the node stays as written.
-- A fix that lays out a construct around its parts (SHARED-FIX-013), such as RH5403, RH5404, and RH5102, writes no line break into a part and removes only the ones a join removes there. The three gaps are joined. An `orderby` clause inside a part is joined when each of its orderings stands on one line as the fix leaves it, also where formatting the document would write a line break into one of them and so wrap the clause; an index list in a part is judged alike, before and after the change. Any other clause inside a part gets no new line break, keeps the ones behind its commas, and moves only with its part, except in a part that FMT-PIPE-035 does not let keep its code: that part is formatted as in the document.
+- A fix that lays out a construct around its parts (SHARED-FIX-013), such as RH5403, RH5404, and RH5102, writes no line break into a part and removes only the ones a join removes there. The three gaps are joined. An `orderby` clause inside a part is joined when each of its orderings stands on one line as the fix leaves it, also where formatting the document would write a line break into one of them and so wrap the clause, apart from the exception FMT-PIPE-035 (*Joins inside a part*) states; an index list in a part is judged alike, before and after the change. Any other clause inside a part gets no new line break, keeps the ones behind its commas, and moves only with its part, except in a part that FMT-PIPE-035 does not let keep its code: that part is formatted as in the document.
 
 The cases below were run with `scripts/apply-fix.sh`, on `main` for their *before* and with the change for their *after*.
 
@@ -748,7 +748,7 @@ class C
 }
 ```
 
-The same holds for every ordering that is written on one line and that only the formatter would split, such as one with an anonymous method, a nested conditional expression, a switch expression, an initializer, or a `with` expression. A blank line behind the comma is removed with the line break. Formatting the document afterwards writes one ordering per line, without that blank line.
+Apart from the exception FMT-PIPE-035 (*Joins inside a part*) states, the same holds for every ordering that is written on one line and that only the formatter would split, such as one with an anonymous method, a nested conditional expression, a switch expression, an initializer, or a `with` expression. A blank line behind the comma is removed with the line break. Formatting the document afterwards writes one ordering per line, without that blank line.
 
 The same header with a comment behind the comma, `orderby y, // c⏎-y`, keeps its line break and the written column of `-y`, before and after the change (RH5403-003).
 
@@ -942,6 +942,10 @@ The layout is the same, one ordering per line under the first one. A comment on 
 ### A fix that keeps an ordering on one line joins its clause (maintainer)
 
 A fix that keeps the parts of its construct judges each ordering as it leaves it. It joins an `orderby` clause whose orderings each stand on one line, also when the formatter would split one of them later, as it does for an index list; a blank line behind the comma is lost. An ordering written over several lines keeps the line break.
+
+### An attributed local function in an ordering keeps the clause wrapped
+
+The decision above does not reach a clause with an ordering on one line that holds a local function with an attribute list. A fix that keeps the parts treats it like a clause with an ordering written over several lines, so the line break behind a comma stays, and it does not join an index list with such an element either; FMT-PIPE-035 (*Joins inside a part*) states the cause. Such code is rare, and joining it would need the line-break phase to predict which of its own line breaks the part gives back.
 
 ### The length of the joined line does not matter (maintainer)
 
