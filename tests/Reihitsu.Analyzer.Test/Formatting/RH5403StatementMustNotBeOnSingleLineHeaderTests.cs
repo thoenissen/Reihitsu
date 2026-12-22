@@ -910,6 +910,58 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies that an element on one line keeps the line break of its index list in the header as written when the element holds a local
+    /// function with an attribute list, which formatting would put on a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnIndexListInTheHeaderWithAnAttributedLocalFunctionInAnElement(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] this[int a, int b] => null;
+
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in this[xs.Count(z => { [Obsolete] bool F() => true; return F(); }),
+                                            2]) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] this[int a, int b] => null;
+
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in this[xs.Count(z => { [Obsolete] bool F() => true; return F(); }),
+                                             2])
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the other side: an element written over several lines keeps the line break behind the comma of the index list in the header
     /// as written
     /// </summary>
