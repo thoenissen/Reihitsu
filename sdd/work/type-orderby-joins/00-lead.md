@@ -73,4 +73,4 @@ Audited: b868647 (findings, repaired), 0ab0ddb (findings #4 and #5 of `19-audito
 
 Open worklist, repair round 3: spec author (`20`): decision 14 in the texts, the change doc's *Affected requirements* row, FMT-BREAK-014's pointer. Test implementer (`21`): one test for decision 14, both sides of the index list (#5).
 
-Last step: round 3 written (`20` e2120fb, `21` 097389a). The exception reads "judged as one that spans several lines", which is more exact than decision 14 and is accepted. Next: cleaner (`22`), spec checker (`23`), audit of the repair (`24`), validator (`25`). A block after this round is resolved by narrowing.
+Last step: cleaner clean (`22`). Running at once (decision 13): spec checker (`23`), audit of repair round 3 (`24`). Next: validator (`25`), publish. A block after this round is resolved by narrowing.
