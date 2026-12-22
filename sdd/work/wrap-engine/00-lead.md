@@ -41,4 +41,4 @@ _None yet._
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: all questions of the first batch answered. Next: full draft (fresh spec author, handover 02).
+- Last step finished: full draft (02-spec-author.md), four open output questions in it. Next: skeptic (handover 03), then the second batch of output questions before the test implementer. Open for the lead: the repository's own files over 150 characters, which the self-hosting test compares with their formatted form.
