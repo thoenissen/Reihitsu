@@ -111,6 +111,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 | 8 | Lead | A second skeptic for the rules the answers added after the first one? | No | The spec authors ran every example and the corpus through a prototype, twice stable; the auditor reads the final tree unanchored | Every output is decided by an answer | – |
 | 9 | Test implementer | FMT-BREAK-100 says the later names behind a `var` stand "under the first one" and also cites FMT-INDENT-034, which gives another column | FMT-INDENT-034 decides, as today; the sentence is corrected by a spec author before the spec checker | Only reachable with a comment between the names; an unchanged requirement gives the column | The unchanged requirement demands today's output | – |
 | 10 | Test implementer | FMT-BREAK-095 does not name an array row the author wrote over two lines when the array around it breaks | The row keeps its break: the wrap never removes a line break (FMT-BREAK-077), and FMT-BREAK-046 keeps rows that fit; one sentence is added with decision 9 | Follows from the requirements | Unchanged requirements decide it | – |
+| 11 | Implementer | Eleven disputed test cases (disputes 1 to 6 of `08-implementer.md`) | The tests are corrected, the code stays | Two lines have exactly 40 characters and fit; the other expectations contradict FMT-BREAK-031, 077, 078, or 096, or need a construct that never wraps | Unchanged requirements and the answered rules decide every output; no output changes | – |
 
 ## Follow-up candidates
 
@@ -126,4 +127,6 @@ _None yet._
 - Spec author 06 (9362e23): change doc `Status: Accepted`. No output question is open.
 - Order from here: test implementer (07), implementer (08), then the rewrite of the repository's own files (decision 1) as a step of its own with the splits it needs, one full default test run after it, cleaner, spec checker, merge of `main` when behind, auditor, validator, issue manager when needed, publish.
 - Test implementer 07 (f2df5d6): tests written, failing as expected; `FormatterSelfHostingTests` stays red until the rewrite.
-- Next: implementer (08-implementer.md); after it the rewrite (09), and a spec author for decisions 9 and 10 together with what the implementer finds.
+- Implementer 08 (46c3725): implemented; eleven disputed test cases (decision 11); one missing test for `KeptParts`.
+- `origin/main` (1787428) merged after 08, before the rewrite.
+- Next, side by side: test implementer (09-test-implementer.md: decision 11 and the missing test) and spec author (10-spec-author.md: decisions 9 and 10). Then the rewrite (11) with its splits, one full default test run, cleaner, spec checker, merge, auditor, validator.
