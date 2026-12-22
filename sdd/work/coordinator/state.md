@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · triage 1A: #2430 → 1.9.0 own run; #2429 → 1.9.0 after `#2229 #2230`, alone, last run. Comment on #2429.
 - 2026-12-22 · parallelism: D, keep as is (no 1.10.0 runs before the v1.9.0 tag, no docs-only overlaps, no sweep). `#2229 #2230` run together after #2228 (comments on both).
 - 2026-12-22 · triage 1A: #2422 → 1.9.0 own run; #2370 after it. Comment on #2422.
 - 2026-12-22 · triage 1A: #2421 → 1.9.0 after #2418 and #2417. Comment on #2421.
@@ -41,6 +42,8 @@ Start-now set (given 2026-12-22 (k), origin/main 3eba3a46): #2370 (rule pages an
 
 After-merge list:
 - #2228 → `#2229 #2230` (one run, same wrap engine) → close umbrella #2176
+- `#2229 #2230` and every other open run → #2429 (runs alone; repo-wide rewrite at the default max line length; last run of 1.9.0)
+- #2430 (create-rule-doc.md) — own run, no predecessor
 - #2228 → #1564 → #2130 (`line-breaks.md`; #2130 also structural-transforms.md; move to 1.9.0 when given)
 - #2228 → #2397 (Backlog; fluent-chain-layout.md, FluentChain.cs, spec index; move when given)
 - #2228 → #2421 → #2164 (scripts/README.md; #2164 move to 1.9.0 when given)
@@ -48,6 +51,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (p): triage answered 1A, applied. #2423 (#2228) and #2428 (#2370) merged.
 Status 2026-12-22 (o): triage asked — #2430 → 1.9.0 own run, start now (create-rule-doc.md) · #2429 → 1.9.0 after `#2229 #2230`, runs alone (repo-wide rewrite at default max line length; also the 'default limit tried on own code' agreement); 1A apply / 1B change, recommended 1A.
 Status 2026-12-22 (n): answered D and yes to combining; `#2229 #2230` planned as one run.
 Status 2026-12-22 (m): maintainer asks whether runs can be combined. Answered: combining shortens serial chains, does not add parallelism; proposed `#2229 #2230` as one run after #2228 (same wrap engine, lane, decided outputs); #1564+#2130 only if both docs lane; #2421+#2164 no shared mechanism. Pending: ok for `#2229 #2230`, and the A–D choice of Status l.
