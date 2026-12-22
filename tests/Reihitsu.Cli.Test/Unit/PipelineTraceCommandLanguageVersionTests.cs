@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System.Globalization;
+using System.IO;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -32,11 +33,6 @@ public sealed class PipelineTraceCommandLanguageVersionTests
     /// A type named <c>union</c> used as a method's return type, which C# 15 reads as a union declaration and C# 14 parses
     /// </summary>
     private const string TypeNamedUnionSource = "class union { }\nclass C { union M(int a) { return null; } }";
-
-    /// <summary>
-    /// The warning for a value newer than the newest supported version
-    /// </summary>
-    private const string PreviewWarning = "trace: Warning: C# language version 'preview' is newer than the newest supported version 15.0; formatting for 15.0.";
 
     /// <summary>
     /// The first line of the usage text
@@ -156,9 +152,12 @@ public sealed class PipelineTraceCommandLanguageVersionTests
     /// Verifies that a value newer than the newest supported version is lowered to it with one warning on standard error, and
     /// that the trace is the same as without the option
     /// </summary>
+    /// <param name="value">The language version value, which the warning quotes as written</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task ExecuteAsyncPreviewWarnsAndTracesAsWithoutTheOption()
+    [DataRow("preview")]
+    [DataRow("PREVIEW")]
+    public async Task ExecuteAsyncPreviewWarnsAndTracesAsWithoutTheOption(string value)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -167,12 +166,12 @@ public sealed class PipelineTraceCommandLanguageVersionTests
             var (defaultExitCode, defaultOutput, _, _) = await RunAsync([filePath]);
 
             // Act
-            var (exitCode, output, error, newLine) = await RunAsync([filePath, "--lang-version", "preview"]);
+            var (exitCode, output, error, newLine) = await RunAsync([filePath, "--lang-version", value]);
 
             // Assert
             Assert.AreEqual(defaultExitCode, exitCode);
             Assert.AreEqual(defaultOutput, output);
-            Assert.AreEqual(PreviewWarning + newLine, error);
+            Assert.AreEqual($"trace: Warning: C# language version '{value}' is newer than the newest supported version 15.0; formatting for 15.0.{newLine}", error);
         }
     }
 
@@ -242,7 +241,8 @@ public sealed class PipelineTraceCommandLanguageVersionTests
     /// <summary>
     /// Verifies the argument errors of the option: each fails before the file is read, with its message and the usage text on
     /// standard error and the error exit code. The value is always the argument behind the option, also when it starts with
-    /// <c>-</c>, and an empty value is not a language version
+    /// <c>-</c>, and an empty value is not a language version.
+    /// A repeated option is reported before its missing or invalid value
     /// </summary>
     /// <param name="first">The first argument behind the file</param>
     /// <param name="second">The second argument behind the file, or <see langword="null"/> for none</param>
@@ -253,9 +253,12 @@ public sealed class PipelineTraceCommandLanguageVersionTests
     [TestMethod]
     [DataRow("--lang-version", "99", null, null, "trace: invalid value for --lang-version: '99'. " + ExpectedVersionHint)]
     [DataRow("--lang-version", "", null, null, "trace: invalid value for --lang-version: ''. " + ExpectedVersionHint)]
+    [DataRow("--lang-version", "{0}", null, null, "trace: invalid value for --lang-version: '{0}'. " + ExpectedVersionHint)]
     [DataRow("--lang-version", "--passes", "1", null, "trace: invalid value for --lang-version: '--passes'. " + ExpectedVersionHint)]
     [DataRow("--lang-version", null, null, null, "trace: missing value for --lang-version.")]
     [DataRow("--lang-version", "10", "--lang-version", "10", "trace: --lang-version may only be specified once.")]
+    [DataRow("--lang-version", "10", "--lang-version", "99", "trace: --lang-version may only be specified once.")]
+    [DataRow("--lang-version", "10", "--lang-version", null, "trace: --lang-version may only be specified once.")]
     public async Task ExecuteAsyncInvalidLangVersionArgumentsReturnError(string first, string second, string third, string fourth, string expectedMessage)
     {
         // Arrange
@@ -273,6 +276,37 @@ public sealed class PipelineTraceCommandLanguageVersionTests
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.AreEqual(expectedError, error);
             Assert.AreEqual(string.Empty, output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the argument error of an invalid value does not depend on the current culture: Turkish pairs <c>I</c> with
+    /// a dotless small letter
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncInvalidLangVersionIsReportedAlikeUnderTurkishCulture()
+    {
+        // Arrange
+        var culture = CultureInfo.CurrentCulture;
+
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+
+            Assert.AreEqual('\u0131', char.ToLower('I', CultureInfo.CurrentCulture), "The runtime must provide the Turkish casing rules.");
+
+            // Act
+            var (exitCode, output, error, newLine) = await RunAsync(["Missing.cs", "--lang-version", "99"]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Error, exitCode);
+            Assert.AreEqual($"trace: invalid value for --lang-version: '99'. {ExpectedVersionHint}{newLine}{UsageLine}{newLine}{HelpLine}{newLine}", error);
+            Assert.AreEqual(string.Empty, output);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
         }
     }
 

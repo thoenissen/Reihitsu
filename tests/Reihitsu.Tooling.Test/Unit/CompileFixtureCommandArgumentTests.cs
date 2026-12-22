@@ -34,11 +34,6 @@ public sealed class CompileFixtureCommandArgumentTests
     private const string MultiLineHoleErrorId = "error CS8967: ";
 
     /// <summary>
-    /// The warning for a value newer than the newest supported version
-    /// </summary>
-    private const string PreviewWarning = "compile-fixture: Warning: C# language version 'preview' is newer than the newest supported version 15.0; compiling for 15.0.";
-
-    /// <summary>
     /// The first line of the usage text
     /// </summary>
     private const string UsageLine = "usage: compile-fixture <fixture-file-or-directory> [--lang-version <version>]";
@@ -149,9 +144,12 @@ public sealed class CompileFixtureCommandArgumentTests
     /// Verifies that a value newer than the newest supported version is lowered to that version with a warning on standard
     /// error, and the fixture still compiles
     /// </summary>
+    /// <param name="value">The language version value, which the warning quotes as written</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task ExecuteAsyncLowersPreviewToTheNewestVersionWithAWarning()
+    [DataRow("preview")]
+    [DataRow("PREVIEW")]
+    public async Task ExecuteAsyncLowersPreviewToTheNewestVersionWithAWarning(string value)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -159,12 +157,12 @@ public sealed class CompileFixtureCommandArgumentTests
             var path = fixture.CreateFile("D.cs", MultiLineHoleSource);
 
             // Act
-            var (exitCode, output, error) = await RunAsync([path, "--lang-version", "preview"]);
+            var (exitCode, output, error) = await RunAsync([path, "--lang-version", value]);
 
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.Contains("== D.cs == compiles", output);
-            Assert.AreEqual(PreviewWarning, error.TrimEnd());
+            Assert.AreEqual($"compile-fixture: Warning: C# language version '{value}' is newer than the newest supported version 15.0; compiling for 15.0.{Environment.NewLine}", error);
         }
     }
 
@@ -185,8 +183,7 @@ public sealed class CompileFixtureCommandArgumentTests
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.Contains($"compile-fixture: invalid value for --lang-version: 'banana'. {ExpectedVersionHint}", error);
-            Assert.Contains(UsageLine, error);
+            Assert.AreEqual(ArgumentError($"compile-fixture: invalid value for --lang-version: 'banana'. {ExpectedVersionHint}"), error);
             Assert.AreEqual(string.Empty, output);
         }
     }
@@ -208,7 +205,7 @@ public sealed class CompileFixtureCommandArgumentTests
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.Contains("compile-fixture: missing value for --lang-version.", error);
+            Assert.AreEqual(ArgumentError("compile-fixture: missing value for --lang-version."), error);
             Assert.AreEqual(string.Empty, output);
         }
     }
@@ -230,7 +227,7 @@ public sealed class CompileFixtureCommandArgumentTests
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.Contains("compile-fixture: --lang-version may only be specified once.", error);
+            Assert.AreEqual(ArgumentError("compile-fixture: --lang-version may only be specified once."), error);
             Assert.AreEqual(string.Empty, output);
         }
     }
@@ -328,6 +325,16 @@ public sealed class CompileFixtureCommandArgumentTests
         Assert.AreEqual(ExitCodes.Error, exitCode);
         Assert.Contains("compile-fixture: fixture not found: --help", error);
         Assert.DoesNotContain(UsageLine, output);
+    }
+
+    /// <summary>
+    /// Builds the standard error of an argument error: the message, followed by the usage text
+    /// </summary>
+    /// <param name="message">The message</param>
+    /// <returns>The expected standard error</returns>
+    private static string ArgumentError(string message)
+    {
+        return $"{message}{Environment.NewLine}{UsageLine}{Environment.NewLine}{HelpLine}{Environment.NewLine}";
     }
 
     /// <summary>
