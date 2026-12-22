@@ -1,5 +1,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 
+using Reihitsu.Cli;
+using Reihitsu.Cli.Diagnostics;
 using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Tooling;
@@ -235,16 +237,9 @@ public static class CompileFixtureCommand
             return true;
         }
 
-        if (state.PositionalOnly == false && argument == "--lang-version")
+        if (state.PositionalOnly == false && argument == LanguageVersionValue.OptionName)
         {
-            if (CodeFixRunCommand.TryParseLanguageVersion(args, ref argumentIndex, ref state.LanguageVersionSpecified, out var languageVersion, out var exceedingLanguageVersion, out error) == false)
-            {
-                return false;
-            }
-
-            options = (languageVersion, exceedingLanguageVersion);
-
-            return true;
+            return ToolLanguageVersionOption.TryParse(args, ref argumentIndex, ref state.LanguageVersionSpecified, out options, out error);
         }
 
         if (state.PositionalOnly == false && argument.StartsWith('-'))

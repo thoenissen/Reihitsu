@@ -235,6 +235,50 @@ class C
 }
 ```
 
+Example — a nested `using` is an embedded statement like any other and stands one level deeper than its owner, with its block; the `while` of a `do` stays at the level of its `do`, and behind a label the owner's level is the label's, so the embedded statement stands one level deeper than the label:
+
+```csharp
+using System.IO;
+
+class C
+{
+    void M(bool a)
+    {
+        using (var m = new MemoryStream())
+        using (var n = new MemoryStream())
+        {
+        }
+
+        do
+        a = false;
+        while (a);
+    W: while (a)
+    a = false;
+    }
+}
+```
+
+```csharp
+using System.IO;
+
+class C
+{
+    void M(bool a)
+    {
+        using (var m = new MemoryStream())
+            using (var n = new MemoryStream())
+            {
+            }
+
+        do
+            a = false;
+        while (a);
+        W: while (a)
+            a = false;
+    }
+}
+```
+
 ### FMT-INDENT-005 — Only the start of a line moves
 
 The formatter MUST change only the whitespace in front of the first token or trivia of a line. The rest of the line, including a trailing comment, MUST keep its spacing and move with the line's first token.
