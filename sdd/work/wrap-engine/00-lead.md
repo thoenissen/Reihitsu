@@ -24,6 +24,10 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Where the wrap runs, given FMT-PIPE-001 and FMT-PIPE-025 | State it as behavior: the length is that of the finished line, the wrapped text is laid out by the phases again; one named exception in each requirement. The skeptic challenges it. | The alternative predicts later phases, which both requirements reject | Same output; only the requirement wording | (full draft) |
+| 2 | Spec author | Code-fix entry points without a limit rule | Extend SHARED-FIX-014 to every entry point a code fix calls | The recorded rule: no new line breaks through a code fix | That rule decides it; no output changes | (full draft) |
+| 3 | Spec author | Documentation of the setting for package users | Short section in the package README, no rule page | The issue asks for either place | Not one of the visible surfaces | (full draft) |
+| 4 | Spec author | Root `reihitsu.json` | No `formatting` section in this run | The shipped analyzer reports the section as invalid until the binaries are rebuilt | Repository configuration only | - |
 
 ## Follow-up candidates
 
@@ -31,4 +35,4 @@ _None yet._
 
 ## State
 
-- Last step finished: claim, intake check. Next: spec author.
+- Last step finished: spec author, shape questions (01-spec-author.md). First batch of seven output questions posted to the maintainer; labels as in the handover. Next: record the answers, then the full draft.
