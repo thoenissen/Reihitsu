@@ -3816,3 +3816,44 @@ class C
 ```
 
 The other side — a clause on one line has no such ordering: `orderby y,⏎-y` becomes `orderby y, -y` (FMT-BREAK-075) where that line is not longer than the maximum line length.
+
+### FMT-INDENT-042 — The parts of a `for` header align under its first token
+
+In a `for` header that FMT-BREAK-099 lays out with one part per line, the formatter MUST begin the line of the condition and the line of the incrementors at the column of the first token behind the header's opening parenthesis. A comment on a line of its own above a part starts in that column too (FMT-INDENT-006). A line that starts at another token of a part is placed by the requirements of the part's own construct, or continues the line of that construct (FMT-INDENT-034); so does a `;` or a closing parenthesis that a comment or a directive keeps on a line of its own, and the first part when a comment behind the opening parenthesis does.
+
+Why: The parts are one list, and aligned under the first one they read from top to bottom, as the arguments of a call do (FMT-INDENT-012). The maintainer chose this column.
+
+Example — the block of the lambda gives every part a line of its own:
+
+```csharp
+using System;
+
+class C
+{
+    void M(Func<Func<int>, int> create)
+    {
+        for (var index = create(() => { return 1; }); index < 9; index++)
+        {
+        }
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(Func<Func<int>, int> create)
+    {
+        for (var index = create(() =>
+                                {
+                                    return 1;
+                                });
+             index < 9;
+             index++)
+        {
+        }
+    }
+}
+```
