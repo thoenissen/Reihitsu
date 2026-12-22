@@ -31,8 +31,9 @@ _None._
 
 ## Follow-up candidates
 
+- RH5111 is silent on a simple assignment that is the whole value of a declarator (`var a = b⏎= 5;`) — `03-spec-checker.md` — `register`, in one entry with the next one (same shape: a nested simple assignment).
 - RH5111-001 is narrower than what RH5111 reports (nested simple assignments) — `01-spec-author.md` — `register` (rare shape, no corpus file known, no damage).
 
 ## State
 
-Last step: spec author for SHARED-ATTR-005 (`02`, 7078cc2). Next: spec checker (`03`).
+Repair round 1: findings 1 to 5 of `03-spec-checker.md`, all `PR-introduced`, all routed to a fresh spec author (`04`). Then a fresh spec checker (`05`).
