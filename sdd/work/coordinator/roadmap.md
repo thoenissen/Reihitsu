@@ -24,6 +24,8 @@ Runs (predecessors):
 
 ## 1.10.0 — comments, blank lines, doc-comment formatting, directive and comment line ends (milestone 18)
 
+#2340 (moved from 1.9.0 on 2026-12-22): remove the `Microsoft.Net.Compilers.Toolset` reference and `DOTNET_ROLL_FORWARD=LatestMajor` once a stable .NET SDK ships Roslyn 5.13; own run, no predecessor; check at each 1.10.0 batch.
+
 Triage 2026-12-13: #2291 (tab gate, decided) → #2290 (comment gate, OQ scope), same code fixes.
 
 ## 1.11.0 — documentation-comment rules and regions (milestone 19)
