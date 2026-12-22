@@ -237,7 +237,8 @@ internal record FormattingContext
 
     /// <summary>
     /// The maximum line length the caller of the entry point passes, or <see cref="DefaultMaximumLineLength"/> when it passes
-    /// none. Every copy of the context carries it. No phase reads it yet: the output is the same for every value (FMT-PIPE-040)
+    /// none. Every copy of the context carries it. No phase reads it: the wrap by width does, between two runs of the phases, when
+    /// a whole document is formatted (FMT-PIPE-040, FMT-PIPE-042)
     /// </summary>
     public int MaximumLineLength { get; }
 

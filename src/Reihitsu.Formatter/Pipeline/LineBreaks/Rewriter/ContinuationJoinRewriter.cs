@@ -35,7 +35,8 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// FMT-BREAK-076 and is their one owner, also inside a list element, where <see cref="ListElementInteriorJoinRewriter"/> leaves
 /// them to it, and inside a constraint, where <see cref="GenericConstraintLineBreakRewriter"/> does. The gap behind a pattern
 /// combinator <c>and</c> or <c>or</c> is the pattern chain's (FMT-BREAK-017), the gaps around the <c>=</c> of an anonymous-object
-/// member and of a <c>let</c> clause are the assignment rewriter's (FMT-BREAK-016), and the gaps behind the modifiers of a
+/// member and of a <c>let</c> clause are the assignment rewriter's (FMT-BREAK-016), the gap in front of the base list of a type
+/// with a primary constructor is <see cref="PrimaryConstructorBaseListRewriter"/>'s (FMT-BREAK-087), and the gaps behind the modifiers of a
 /// parameter are the list-element join's (FMT-BREAK-015). The gap in front of the <c>;</c> of an expression body and of a
 /// declaration or a directive is joined by <see cref="DeclarationSemicolonLineBreakRewriter"/> (FMT-BREAK-009). The pattern
 /// behind <c>is</c> or <c>not</c>, and the pattern behind a slice's <c>..</c>, keeps its own line where FMT-BREAK-022 starts
@@ -118,7 +119,8 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
     /// the formatting root, from the root's facts; the same predicate decides whether the first token of a slice's pattern
     /// joins the slice's <c>..</c>, which it does wherever FMT-BREAK-022 reaches it (FMT-BREAK-072). The gap in front of a
     /// statement's <c>;</c> is not joined across a directive or disabled text, which the precheck leaves supported there
-    /// (FMT-BREAK-051). The gaps in front of a parameter list's opening delimiter are joined by the parameter-list layout
+    /// (FMT-BREAK-051). The gap in front of a base list behind a primary constructor is not joined here: it is
+    /// <see cref="PrimaryConstructorBaseListRewriter"/>'s (FMT-BREAK-087). The gaps in front of a parameter list's opening delimiter are joined by the parameter-list layout
     /// (FMT-BREAK-011, FMT-BREAK-045), not here
     /// </summary>
     /// <param name="gap">The gap</param>
@@ -132,11 +134,11 @@ internal sealed class ContinuationJoinRewriter : CSharpSyntaxRewriter
                    JoinedGap.IsPattern => PatternLineStartUtilities.StartsOwnLine(token, _context.RootConstruct) == false,
                    JoinedGap.PatternCombinator => previousToken.IsKind(SyntaxKind.NotKeyword)
                                                   && PatternLineStartUtilities.StartsOwnLine(token, _context.RootConstruct) == false,
+                   JoinedGap.BaseList => PrimaryConstructorBaseListRewriter.PlacesBaseListOf(token.Parent?.Parent) == false,
                    JoinedGap.KeywordOperand
                    or JoinedGap.TypeTest
                    or JoinedGap.SwitchArmWhen
                    or JoinedGap.SwitchArmArrow
-                   or JoinedGap.BaseList
                    or JoinedGap.Modifier
                    or JoinedGap.CatchFilter
                    or JoinedGap.ForHeader

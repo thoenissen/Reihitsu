@@ -38,7 +38,7 @@ public static partial class ReihitsuFormatter
     #region Methods
 
     /// <summary>
-    /// Formats an entire document by applying all formatting rules.
+    /// Formats an entire document by applying all formatting rules and wraps the lines over the maximum line length.
     /// Version-dependent rules follow the language version of the document's parse options, clamped to the newest supported version
     /// </summary>
     /// <param name="document">The Roslyn Document to format</param>
@@ -67,7 +67,7 @@ public static partial class ReihitsuFormatter
 
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
         var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options), maximumLineLength: maximumLineLength);
-        var result = FormattingPipeline.Execute(root, context, cancellationToken);
+        var result = FormattingPipeline.ExecuteDocument(root, context, phaseObserver: null, cancellationToken: cancellationToken);
 
         return result.Unsupported != null
                    ? new FormattingResult<Document>(document, result.Unsupported)
@@ -75,7 +75,7 @@ public static partial class ReihitsuFormatter
     }
 
     /// <summary>
-    /// Formats a syntax tree by applying all formatting rules.
+    /// Formats a syntax tree by applying all formatting rules and wraps the lines over the maximum line length.
     /// Use this overload when no Workspace/Document context is available.
     /// Version-dependent rules follow the language version of the tree's parse options, clamped to the newest supported version
     /// </summary>
@@ -98,7 +98,7 @@ public static partial class ReihitsuFormatter
 
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
         var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options), maximumLineLength: maximumLineLength);
-        var result = FormattingPipeline.Execute(root, context, cancellationToken);
+        var result = FormattingPipeline.ExecuteDocument(root, context, phaseObserver: null, cancellationToken: cancellationToken);
 
         return result.Unsupported != null
                    ? new FormattingResult<SyntaxTree>(syntaxTree, result.Unsupported)
