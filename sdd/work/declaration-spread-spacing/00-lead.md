@@ -26,6 +26,12 @@ The maintainer answered these in the 1.9.0 question round of 2026-12-20. The dec
    Unchanged: `stackalloc [] { 1, 2 }` keeps its space, `new (int, int)[2]` keeps the space behind `new`, `operator +` keeps the space between keyword and symbol.
 2. #2358, answer 2A: one space behind the `..` of a spread element in a collection expression and of a slice pattern with a pattern behind it: `[.. items, .. arr]`, `[1, .. var rest]`, `[1, .. [2, ..]]`. The list is complete. Unchanged: a slice pattern with nothing behind it (`[.., var last]`, the inner `..]`), a range operator, which stays tight (`arr[..1]`), and the spread of a range (`[.. ..5]`).
 
+Open, asked in the chat as batch 1 (blocks in `01-spec-author.md`; A recommended for each):
+
+- Q1 (#2357): a struct's primary constructor and a union's case list: A tight, B kept as written.
+- Q2 (#2357): the `[` of a fixed-size buffer and of `unmanaged [Cdecl]`: A tight, B kept as written.
+- Q3 (#2358): spread of a range with a left operand, `[..1..n]`: A `[.. 1..n]`, B kept as written.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -34,8 +40,8 @@ The maintainer answered these in the 1.9.0 question round of 2026-12-20. The dec
 
 ## Follow-up candidates
 
-_None._
+- `01-spec-author.md`: positional pattern `o is R (1)` keeps its space. No damage, no corpus hit: `register`.
 
 ## State
 
-Last step: claim. Next: spec author.
+Last step: spec author, shape question. Next: batch 1 is answered, then continue the spec author with the answers.
