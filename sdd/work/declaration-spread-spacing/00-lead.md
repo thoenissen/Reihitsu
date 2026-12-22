@@ -53,4 +53,4 @@ Batch 1 (blocks in `01-spec-author.md`), answered in the chat "as recommended": 
 
 ## State
 
-Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Next: implementer.
+Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Next: cleaner.
