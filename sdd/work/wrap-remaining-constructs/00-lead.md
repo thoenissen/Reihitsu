@@ -50,8 +50,49 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - Batch 3 (questions 1 to 4 of `04-spec-author.md`, asked as 5 to 8):
   - 5: A. The left side of a deconstruction stays on one line; a right side that is no tuple is laid out as in any other assignment.
   - 6: C. A tuple that cannot stand on one line gets one element per line.
-  - 7: a rule of the maintainer's own: when a part of a `for` header has to be multi-line, each part of the header starts a line of its own. Answered `7.1 A` (code between the braces wraps as anywhere else, also inside a tuple), and extended: **a `for` header that is too long is wrapped after all**, first its three parts, each on a line of its own, and only then what stands inside a part whose line is still too long; when any part is multi-line, all three parts start their own line. This replaces 2.1 A. The maintainer asked for more examples to see the whole picture; they are shown and confirmed as 9, with the one open case (a header the author wrapped that fits on one line, 2.2 B).
+  - 7: a rule of the maintainer's own: when a part of a `for` header has to be multi-line, each part of the header starts a line of its own. Answered `7.1 A` (code between the braces wraps as anywhere else, also inside a tuple), and extended: **a `for` header that is too long is wrapped after all**, first its three parts, each on a line of its own, and only then what stands inside a part whose line is still too long; when any part is multi-line, all three parts start their own line. This replaces 2.1 A. The maintainer asked for more examples to see the whole picture; they are batch 4 below.
   - 8: B. When something breaks anyway, the construct around it is stacked too: a too-long line between braces counts as a line of the operator chain, array, or base list around them. The maintainer worded it as a question back; the reply says it is taken as B unless they object.
+- Batch 4 (the whole rule for `for` headers; the maintainer answered `Examples fit, 6A`). This is the final rule; it replaces 2.1 A and keeps 2.2 B in the form of example 6. At 80 characters, statements at column 8:
+  - A header that fits on one line stands on one line. Example 1, unchanged: `for (var index = 0; index < module.Count && module.IsActive; index++)`.
+  - A header that is too long gets its three parts on a line each. Example 2:
+    ```csharp
+    for (var line = text.GetLine(module.Start, 0); line.IsActive; line = text.GetLine(line, 1))
+    ```
+    ```csharp
+    for (var line = text.GetLine(module.Start, 0);
+         line.IsActive;
+         line = text.GetLine(line, 1))
+    ```
+  - Only when the line of a part is still too long, what stands inside that part wraps, as anywhere else. Examples 3 and 4:
+    ```csharp
+    for (var position = text.Start; position < module.EndPosition && access.Permits(module.DisplayName, position); position++)
+    for (var line = access.Find(module.DisplayName, module.Owner.DisplayName, module.Id); line.IsActive; line = line.Next)
+    ```
+    ```csharp
+    for (var position = text.Start;
+         position < module.EndPosition
+         && access.Permits(module.DisplayName, position);
+         position++)
+    for (var line = access.Find(module.DisplayName,
+                                module.Owner.DisplayName,
+                                module.Id);
+         line.IsActive;
+         line = line.Next)
+    ```
+  - When a part has to be multi-line (a lambda with a block, an object initializer, a switch expression, a nested `? :`, a string over several lines, or a comment that forces a line break), all three parts start their own line, however short the lines are; the code between the braces wraps as anywhere else. Example 5:
+    ```csharp
+    for (var section = create(() => { return access.Find(1); }); section.IsActive; section = section.Next)
+    ```
+    ```csharp
+    for (var section = create(() =>
+                              {
+                                  return access.Find(1);
+                              });
+         section.IsActive;
+         section = section.Next)
+    ```
+  - Example 6, answer A: a header the author wrapped, between the parts or inside one, is joined onto one line when it fits there.
+  - `foreach`, `while`, and `if` headers wrap as before, and the tuple answers stay as they are.
 
 ## Decisions taken
 
@@ -74,5 +115,5 @@ _None yet._
 - Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1 and answered.
 - Spec author 02 (d1ccfe6): change doc written; one open output question (comparison as the whole condition of a `for` header) for batch 2.
 - Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. 1 and 3 answered; 2 and 4 answered with rules of the maintainer's own, asked back in two rounds and confirmed. Nothing is open with the maintainer.
-- Spec author 04 (20ccef8): amended; change doc still Draft. Batch 3 asked, numbered 5 to 8 (= questions 1 to 4 of 04): 5 right side of a deconstruction, 6 tuple that cannot stand on one line, 7 code inside a block or initializer in a tuple or `for` header, 8 a long line inside such a block in an operator chain or array. All answered; the extended rule for `for` headers is confirmed as 9. Waiting for the maintainer.
+- Spec author 04 (20ccef8): amended; change doc still Draft. Batch 3 asked, numbered 5 to 8 (= questions 1 to 4 of 04): 5 right side of a deconstruction, 6 tuple that cannot stand on one line, 7 code inside a block or initializer in a tuple or `for` header, 8 a long line inside such a block in an operator chain or array. All answered; the rule for `for` headers confirmed as batch 4. Nothing is open with the maintainer.
 - Next: record the answers, spec author writes them and sets `Status: Accepted` (05-spec-author.md), then the test implementer.
