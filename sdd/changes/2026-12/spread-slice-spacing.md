@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-072, FMT-SPACE-002, FMT-SPACE-040, FMT-SPACE-044 |
+| Affected requirements | FMT-BREAK-072, FMT-SPACE-002, FMT-SPACE-040, FMT-SPACE-044, FMT-UNSUP-017 |
 
 ## What
 
