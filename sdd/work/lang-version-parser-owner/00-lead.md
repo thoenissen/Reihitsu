@@ -6,7 +6,7 @@
 | Branch | `claude/nifty-fermi-ug8dbd` |
 | Pull request | #2413 (draft) |
 | Lane | behavior-change |
-| Next step | spec checker (clean: 06, 4df6390) |
+| Next step | auditor, full audit (spec check consistent: 07, d40da85) |
 
 ## Lane
 
@@ -43,4 +43,6 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+| # | Candidate | Source | Decided |
+|---|---|---|---|
+| 1 | Process: `sdd/README.md`, *When a change doc is required*, excludes a refactoring that keeps every output, while the lane check admits production next to tooling only with a change doc, so such a refactoring has to write a change doc the rulebook does not call for | 07-spec-checker.md | `issue` (process follow-ups are not filtered) |
