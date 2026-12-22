@@ -114,16 +114,16 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     private const string JoinedMemberAccessChainSource = "class C\n{\n    void M()\n    {\n        var a = b\n            .C()\n\n            .D();\n    }\n}\n";
 
     /// <summary>
-    /// Length of the first operand of <see cref="CreateOperatorWrapSource"/> and of the first argument of
+    /// Length of the first element type of <see cref="CreateTupleTypeWrapSource"/> and of the first argument of
     /// <see cref="CreateArgumentListWrapSource"/>
     /// </summary>
     private const int FirstElementLength = 63;
 
     /// <summary>
-    /// Length of the joined line of <see cref="CreateOperatorWrapSource"/> without its second operand:
-    /// <c>        var x = </c>, the first operand, <c> || </c>, and <c>;</c>
+    /// Length of the joined line of <see cref="CreateTupleTypeWrapSource"/> without its second element type:
+    /// <c>        (</c>, the first element type, <c> a, </c>, and <c> b) x = c;</c>
     /// </summary>
-    private const int OperatorLineLengthWithoutSecondOperand = 21 + FirstElementLength;
+    private const int TupleTypeLineLengthWithoutSecondElement = 23 + FirstElementLength;
 
     /// <summary>
     /// Length of the joined line of <see cref="CreateArgumentListWrapSource"/> without its second argument:
@@ -270,9 +270,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     /// <summary>
     /// Verifies that an authored wrap is accepted when the line of the trivia-free output that holds the joined gap fits the
     /// line limit of 150 characters, the limit itself included, and is a differing gap when that line is longer, under LF and
-    /// CRLF; the line's length counts its indentation and not its line ending. The wrap stands in front of a binary operator,
-    /// which the formatter does not wrap because of the line's length. Should it start to, the test needs another construct
-    /// that stays on a line over the limit
+    /// CRLF; the line's length counts its indentation and not its line ending. The wrap stands between two elements of a
+    /// tuple type, which the formatter does not wrap because of the line's length
     /// </summary>
     /// <param name="lineLength">Length of the line of the trivia-free output that holds the gap</param>
     /// <param name="lineEnding">Line ending of the written file</param>
@@ -290,7 +289,7 @@ public sealed class TriviaFreeCommandAcceptedGapTests
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile("C.cs", CreateOperatorWrapSource(lineLength - OperatorLineLengthWithoutSecondOperand).Replace("\n", lineEnding, StringComparison.Ordinal));
+            fixture.CreateFile("C.cs", CreateTupleTypeWrapSource(lineLength - TupleTypeLineLengthWithoutSecondElement).Replace("\n", lineEnding, StringComparison.Ordinal));
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
@@ -298,7 +297,7 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
 
-            var gapClassLine = "  break-missing in LogicalOrExpression: 1 occurrence(s) in 1 file(s)";
+            var gapClassLine = "  break-missing in TupleType: 1 occurrence(s) in 1 file(s)";
 
             if (isAccepted)
             {
@@ -493,15 +492,15 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     }
 
     /// <summary>
-    /// Creates a file whose single statement wraps a condition in front of its operator; on one line, the statement has
-    /// <see cref="OperatorLineLengthWithoutSecondOperand"/> characters plus the length of the second operand, and both lines
-    /// of the written file stay within the limit for every second operand the tests use
+    /// Creates a file whose single statement wraps a tuple type behind its first element; on one line, the statement has
+    /// <see cref="TupleTypeLineLengthWithoutSecondElement"/> characters plus the length of the second element type, and both
+    /// lines of the written file stay within the limit for every second element type the tests use
     /// </summary>
-    /// <param name="secondOperandLength">Length of the second operand</param>
+    /// <param name="secondElementTypeLength">Length of the type of the second element</param>
     /// <returns>The written file, with line feeds</returns>
-    private static string CreateOperatorWrapSource(int secondOperandLength)
+    private static string CreateTupleTypeWrapSource(int secondElementTypeLength)
     {
-        return $"class C\n{{\n    void M()\n    {{\n        var x = {new string('a', FirstElementLength)}\n                || {new string('b', secondOperandLength)};\n    }}\n}}\n";
+        return $"class C\n{{\n    void M()\n    {{\n        ({new string('a', FirstElementLength)} a,\n         {new string('b', secondElementTypeLength)} b) x = c;\n    }}\n}}\n";
     }
 
     /// <summary>

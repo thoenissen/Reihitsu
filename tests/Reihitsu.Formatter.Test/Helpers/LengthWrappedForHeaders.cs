@@ -1,9 +1,14 @@
 using System.Collections.Generic;
+using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
+
+using Reihitsu.Formatter.Pipeline;
+using Reihitsu.Formatter.Pipeline.HorizontalSpacing;
+using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Formatter.Test.Helpers;
 
@@ -35,6 +40,8 @@ internal static class LengthWrappedForHeaders
         }
 
         var restored = changedText;
+        var spacedText = new Lazy<string>(() => WriteSpaces(changedText, parseOptions));
+        var spacedTokens = new Lazy<List<SyntaxToken>>(() => GetTokens(spacedText.Value, parseOptions));
 
         for (var index = tokens.Count - 1; index > 0; index--)
         {
@@ -43,13 +50,28 @@ internal static class LengthWrappedForHeaders
 
             if (IsJoined(text, gap, changedText, changedGap)
                 && IsGapOfAHeader(tokens[index - 1], tokens[index])
-                && GetLineLength(changedText, changedTokens, index) > maximumLineLength)
+                && GetLineLength(spacedText.Value, spacedTokens.Value, index) > maximumLineLength)
             {
                 restored = $"{restored[..changedGap.Start]}{text.Substring(gap.Start, gap.Length)}{restored[changedGap.End..]}";
             }
         }
 
         return restored;
+    }
+
+    /// <summary>
+    /// Writes the spaces of a text. The line-break phase leaves a joined gap without them (FMT-BREAK-031), but the length of the joined
+    /// line includes them (FMT-BREAK-078)
+    /// </summary>
+    /// <param name="text">The text</param>
+    /// <param name="parseOptions">The parse options, or <see langword="null"/> for the defaults</param>
+    /// <returns>The text with the same tokens and the spaces of the spacing phase</returns>
+    private static string WriteSpaces(string text, CSharpParseOptions parseOptions)
+    {
+        var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(CSharpSyntaxTree.ParseText(text, parseOptions).GetRoot());
+        var (root, context) = SecondPassInput.Create(text, endOfLine, parseOptions);
+
+        return FormattingPipeline.ExecutePhases(root, context, [new HorizontalSpacingPhase()], null, CancellationToken.None).Output.ToFullString();
     }
 
     /// <summary>

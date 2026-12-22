@@ -633,7 +633,7 @@ public class ForHeaderLayoutTests : FormatterTestsBase
     [DataRow("for (var i = Get(aaaaaaaa, bbbbbbb); i < 3; i++)\n        {\n        }", "for (var i = Get(aaaaaaaa,\n                         bbbbbbb);\n             i < 3;\n             i++)\n        {\n        }", DisplayName = "Argument list in the initializer")]
     [DataRow("for (var i = aa.Bbb(cc).Dddd().Eeee(); i < 3; i++)\n        {\n        }", "for (var i = aa.Bbb(cc)\n                       .Dddd()\n                       .Eeee();\n             i < 3;\n             i++)\n        {\n        }", DisplayName = "Chain in the initializer")]
     [DataRow("for (var i = 0; aaaaaaaa ? bbbbbbb : cccccc; i++)\n        {\n        }", "for (var i = 0;\n             aaaaaaaa\n                 ? bbbbbbb\n                 : cccccc;\n             i++)\n        {\n        }", DisplayName = "Conditional expression in the condition")]
-    [DataRow("for (var i = 0; i is 11111111 or 222222222; i++)\n        {\n        }", "for (var i = 0;\n             i is 11111111\n               or 222222222;\n             i++)\n        {\n        }", DisplayName = "Pattern chain in the condition")]
+    [DataRow("for (var i = 0; i is 11111111 or 2222222222; i++)\n        {\n        }", "for (var i = 0;\n             i is 11111111\n               or 2222222222;\n             i++)\n        {\n        }", DisplayName = "Pattern chain in the condition")]
     [DataRow("for (var i = 0; i < 3; i = Get(aaaaaaaaa, bbbbbbbb))\n        {\n        }", "for (var i = 0;\n             i < 3;\n             i = Get(aaaaaaaaa,\n                     bbbbbbbb))\n        {\n        }", DisplayName = "Argument list in the incrementor")]
     public void PartOfAHeaderBreaksWhenItsLineIsStillTooLong(string input, string expected)
     {
@@ -708,7 +708,7 @@ public class ForHeaderLayoutTests : FormatterTestsBase
     /// <param name="expected">The expected text</param>
     [TestMethod]
     [Requirement("FMT-BREAK-099")]
-    [DataRow("for (var i = 0; i < 3 /* c */; i++)\n        {\n        }", "for (var i = 0; i < 3 /* c */; i++)\n        {\n        }", DisplayName = "In front of a semicolon")]
+    [DataRow("for (i = 0; i < 3 /* c */; i++)\n        {\n        }", "for (i = 0; i < 3 /* c */; i++)\n        {\n        }", DisplayName = "In front of a semicolon")]
     public void CommentWithoutALineBreakKeepsTheHeaderOnOneLine(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);

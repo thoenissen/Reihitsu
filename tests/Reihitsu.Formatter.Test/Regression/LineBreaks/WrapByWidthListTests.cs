@@ -482,6 +482,25 @@ public class WrapByWidthListTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a row the author wrote over several lines keeps the line breaks between its elements when the initializer around it
+    /// breaks and every line of the row fits, and gets one element per line when one of its lines is still too long
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-095")]
+    [Requirement("FMT-BREAK-077")]
+    [Requirement("FMT-BREAK-046")]
+    [DataRow("int[,] x = { { 1, 2, 3 }, { 4, 5, 6 }, { 7,\n            888888, 99999 } };", "int[,] x = {\n                       { 1, 2, 3 },\n                       { 4, 5, 6 },\n                       {\n                           7,\n                           888888, 99999\n                       }\n                   };", DisplayName = "Last row, its longest line has 40 characters")]
+    [DataRow("int[,] x = { { 1, 2, 3 }, { 4, 5, 6 }, { 7,\n            888888, 999999 } };", "int[,] x = {\n                       { 1, 2, 3 },\n                       { 4, 5, 6 },\n                       {\n                           7,\n                           888888,\n                           999999\n                       }\n                   };", DisplayName = "Last row, its longest line has 41 characters")]
+    [DataRow("int[,] x = { { 7,\n            8, 9 }, { 1, 2, 3 }, { 4, 5, 6 } };", "int[,] x = {\n                       {\n                           7,\n                           8, 9\n                       },\n                       { 1, 2, 3 },\n                       { 4, 5, 6 }\n                   };", DisplayName = "First row")]
+    [DataRow("int[,] x = { { 1, 2, 3 }, { 4, 5, 6 }, { 7,\n            8, 9 }, { 1, 2, 3 }, { 4, 5, 6 } };", "int[,] x = {\n                       { 1, 2, 3 },\n                       { 4, 5, 6 },\n                       {\n                           7,\n                           8, 9\n                       },\n                       { 1, 2, 3 },\n                       { 4, 5, 6 }\n                   };", DisplayName = "Row between other rows")]
+    public void ArrayRowOverSeveralLinesKeepsItsLineBreaksWhileItsLinesFit(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
     /// Verifies both sides of the limit and the declarations that hold a base list
     /// </summary>
     /// <param name="input">The source text</param>
@@ -493,7 +512,8 @@ public class WrapByWidthListTests : FormatterTestsBase
     [DataRow("struct Sssss : IAaaaaaa, IBbbbbbb, ICccccc;", "struct Sssss : IAaaaaaa,\n               IBbbbbbb,\n               ICccccc;", DisplayName = "Three base types of a struct")]
     [DataRow("record Rrrrr : Aaaaaaaa, IBbbbbbb, ICccccc;", "record Rrrrr : Aaaaaaaa,\n               IBbbbbbb,\n               ICccccc;", DisplayName = "Record without parameters")]
     [DataRow("interface IX : IAaaaaaaaaaaaaaaaaaaaaaaaaa;", "interface IX : IAaaaaaaaaaaaaaaaaaaaaaaaaa;", DisplayName = "One base type")]
-    [DataRow("class C<T> : IA, IB where T : IFirstOne, new();", "class C<T> : IA,\n             IB\n    where T : IFirstOne, new();", DisplayName = "Constraint behind the base list")]
+    [DataRow("class C<T> : IAaaaaaaaaa, IBbbbbbbbbbbbbb where T : IFirstOne, new();", "class C<T> : IAaaaaaaaaa,\n             IBbbbbbbbbbbbbb\n    where T : IFirstOne, new();", DisplayName = "Constraint behind the base list")]
+    [DataRow("class C<T> : IAaaaaaaaaa, IBbbbbbbbbbbbb where T : IFirstOne, new();", "class C<T> : IAaaaaaaaaa, IBbbbbbbbbbbbb\n    where T : IFirstOne, new();", DisplayName = "Constraint behind a base list that fits on its line")]
     public void BaseListBreaksBetweenItsBaseTypes(string input, string expected)
     {
         AssertRuleResult(AtTopLevel(input), AtTopLevel(expected), maximumLineLength: MaximumLineLength);
@@ -510,7 +530,7 @@ public class WrapByWidthListTests : FormatterTestsBase
     [Requirement("FMT-BREAK-081")]
     [Requirement("FMT-BREAK-087")]
     [DataRow("class C(int aaa, int bbb) : B(aaa), IA, IB;", "class C(int aaa,\n        int bbb)\n    : B(aaa), IA, IB;", DisplayName = "Base list that fits on its line")]
-    [DataRow("class C(int aaa, int bbb) : B(aaa), IAaaaaaaaaaa, IBbbbbbbbbb;", "class C(int aaa,\n        int bbb)\n    : B(aaa),\n      IAaaaaaaaaaa,\n      IBbbbbbbbbb;", DisplayName = "Base list that is still too long")]
+    [DataRow("class C(int aaa, int bbb) : B(aaa), IAaaaaaaaaaa, IBbbbbbbbbbb;", "class C(int aaa,\n        int bbb)\n    : B(aaa),\n      IAaaaaaaaaaa,\n      IBbbbbbbbbbb;", DisplayName = "Base list that is still too long")]
     [DataRow("class C(int aaaaaa) : B(aaaaaa), IA, IBbb;", "class C(int aaaaaa) : B(aaaaaa),\n                      IA,\n                      IBbb;", DisplayName = "One parameter")]
     [DataRow("record R(int Aaa, int Bbb) : B(Aaa), IA, IB;", "record R(int Aaa,\n         int Bbb)\n    : B(Aaa), IA, IB;", DisplayName = "Record with two parameters")]
     public void BaseListBehindAParameterListBreaksAfterIt(string input, string expected)
