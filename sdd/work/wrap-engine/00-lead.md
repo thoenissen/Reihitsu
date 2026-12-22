@@ -22,7 +22,8 @@ First batch (questions as numbered in 01-spec-author.md):
 
 - 1A, 3A, 4A, 5A, 7A as recommended.
 - 6B: attributes are never wrapped because of their length.
-- 2: the parameter list breaks first (A), but the shown break is wrong; something has to go on a new line. Lead's reading: the base list `: Service(...)` starts its own line. A rule of the maintainer's own, so it is asked back with concrete outputs before anything is built on it.
+- 2, confirmed as 2.1A and 2.2A: when the parameter list of a primary constructor spans several lines, the base list starts its own line with its colon, indented by one level (as a constructor initializer is), and the base types stay together on that line. It holds whether the width or the author wrapped the parameters, and whether the base list holds a base class, interfaces, or both. For a line over the limit the parameters break first, one per line, and the base list moves with them.
+- The maintainer limits this rule to primary constructors: ordinary inheritance, a type without a primary constructor, must get no such layout. A primary constructor whose parameter list stays on one line keeps its base list on that line (shown in the question).
 
 ## Decisions taken
 
@@ -40,4 +41,4 @@ _None yet._
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: first batch answered except question 2. Confirmation asked as 2.1 (A parameters one per line and base list on its own line; B base list moves first, parameters break only when still too long) and 2.2 (A also for an authored multi-line parameter list within the limit; B only when the width wraps, otherwise as written). Next: record the confirmation, then the full draft (spec author).
+- Last step finished: all questions of the first batch answered. Next: full draft (fresh spec author, handover 02).
