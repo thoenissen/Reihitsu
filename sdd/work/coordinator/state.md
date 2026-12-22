@@ -50,6 +50,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (h): triage asked — #2422 → 1.9.0 own run, can start now (#1053 merged as #2415); #2370 then after #2422 (rule pages); 1A apply / 1B change, recommended 1A.
 Status 2026-12-22 (g): batch — 6 merges; start-now RS, #2228, #1641; #2422 unplaced.
 Status 2026-12-22 (f): triage answered 1A, applied.
 Status 2026-12-22 (e): triage asked — #2421 → 1.9.0 after #2418 (#2419) and #2417 (shared scripts/lib/dotnet-env.sh, scripts/README.md); 1A apply / 1B change, recommended 1A.
@@ -86,4 +87,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-`/coordinator triage` for #2422; on merges `/coordinator batch` (in progress: #2415 #2419; to start: RS, #2228, #1641). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the triage answer (Status 2026-12-22 h). Then on merges `/coordinator batch` (in progress: #2415 #2419; to start: RS, #2228, #1641). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
