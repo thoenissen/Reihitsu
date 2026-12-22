@@ -4,8 +4,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using Reihitsu.Core.Enumerations;
-
 namespace Reihitsu.Core.Test;
 
 /// <summary>
@@ -17,7 +15,7 @@ public class FluentChainTests
     #region Tests
 
     /// <summary>
-    /// Verifies that every member access is a link, invoked or not, and that argument lists are attached parts
+    /// Verifies that every member access is a link, invoked or not, and that argument lists are none
     /// </summary>
     [TestMethod]
     public void CreateCollectsInvokedAndNonInvokedLinks()
@@ -26,7 +24,6 @@ public class FluentChainTests
 
         Assert.AreSequenceEqual(new[] { "Where", "First", "Name" }, chain.Links.Select(link => link.Name.Identifier.ValueText).ToArray());
         Assert.AreSequenceEqual(new[] { true, true, false }, chain.Links.Select(link => link.IsInvoked).ToArray());
-        Assert.AreEqual(2, chain.AttachedParts.Count(part => part.Kind == FluentChainAttachedPartKind.ArgumentList));
     }
 
     /// <summary>
@@ -50,20 +47,18 @@ public class FluentChainTests
         var chain = CreateChain("a.B!!?.C()");
 
         Assert.AreEqual("!?.", string.Concat(chain.Links[1].OperatorTokens.Select(token => token.Text)));
-        Assert.ContainsSingle(part => part.Kind == FluentChainAttachedPartKind.NullForgiving, chain.AttachedParts);
     }
 
     /// <summary>
-    /// Verifies that element accesses, conditional element accesses and trailing null-forgiving operators are attached
-    /// parts and not links
+    /// Verifies that element accesses, conditional element accesses and trailing null-forgiving operators are no
+    /// links
     /// </summary>
     [TestMethod]
-    public void CreateTreatsElementAccessAndTrailingNullForgivingAsAttachedParts()
+    public void CreateCollectsNoLinkForElementAccessAndTrailingNullForgiving()
     {
         var chain = CreateChain("a.B!?[0].C()[1]!");
 
         Assert.AreSequenceEqual(new[] { "B", "C" }, chain.Links.Select(link => link.Name.Identifier.ValueText).ToArray());
-        Assert.AreSequenceEqual(new[] { "!?[", "(", "[", "!" }, chain.AttachedParts.Select(part => string.Concat(part.Tokens.Select(token => token.Text))).ToArray());
     }
 
     /// <summary>
@@ -280,7 +275,6 @@ public class FluentChainTests
         var chain = CreateChain("a?.B = x.Y()");
 
         Assert.AreSequenceEqual(new[] { "B" }, chain.Links.Select(link => link.Name.Identifier.ValueText).ToArray());
-        Assert.IsEmpty(chain.AttachedParts);
     }
 
     #endregion // Tests
