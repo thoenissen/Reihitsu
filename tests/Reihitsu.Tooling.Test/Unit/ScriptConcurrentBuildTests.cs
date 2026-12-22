@@ -10,11 +10,12 @@ namespace Reihitsu.Tooling.Test.Unit;
 /// <summary>
 /// Tests for scripts that run at the same time in one checkout: their builds take turns, because they write the same files,
 /// and a script waits for nothing but a running build. The scripts run against a stand-in <c>dotnet</c>, so these tests build
-/// nothing
+/// nothing, and from a checkout of their own, so a build of the repository, which can take longer than
+/// <see cref="_patience"/>, does not make them wait
 /// </summary>
 [TestClass]
 [DoNotParallelize]
-public sealed class ScriptConcurrentBuildTests
+public sealed class ScriptConcurrentBuildTests : IDisposable
 {
     #region Constants
 
@@ -37,6 +38,11 @@ public sealed class ScriptConcurrentBuildTests
     /// </summary>
     private static readonly TimeSpan _patience = TimeSpan.FromSeconds(60);
 
+    /// <summary>
+    /// The checkout all scripts of a test run from, so they share its build lock
+    /// </summary>
+    private ScriptCheckoutFixture _checkout;
+
     #endregion // Fields
 
     #region Properties
@@ -49,6 +55,20 @@ public sealed class ScriptConcurrentBuildTests
     #endregion // Properties
 
     #region Methods
+
+    /// <summary>
+    /// Creates the checkout of the test
+    /// </summary>
+    /// <returns>A task representing the asynchronous operation</returns>
+    [TestInitialize]
+    public async Task CreateCheckout()
+    {
+        RepositoryScriptRunner.RequireBash();
+
+        _checkout = new ScriptCheckoutFixture();
+
+        await _checkout.CreateCommitAsync(TestContext.CancellationToken);
+    }
 
     /// <summary>
     /// Verifies that two runs of a script and, where both build projects under <c>src/</c>, a run of <c>trace.sh</c> that start
@@ -74,9 +94,9 @@ public sealed class ScriptConcurrentBuildTests
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
 
-        using (var plainFixture = new StandInDotnetFixture(isSdkInstalled: true))
+        using (var plainFixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
         {
-            using (var fixture = new StandInDotnetFixture(isSdkInstalled: true))
+            using (var fixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
             {
                 fixture.SetBuildDuration(BuildSeconds);
 
@@ -124,7 +144,7 @@ public sealed class ScriptConcurrentBuildTests
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
 
-        using (var runningFixture = new StandInDotnetFixture(isSdkInstalled: true))
+        using (var runningFixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
         {
             runningFixture.HoldApp();
 
@@ -162,7 +182,7 @@ public sealed class ScriptConcurrentBuildTests
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
 
-        using (var finishedFixture = new StandInDotnetFixture(isSdkInstalled: true))
+        using (var finishedFixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
         {
             finishedFixture.LeaveProcessRunningAfterBuild();
 
@@ -185,7 +205,7 @@ public sealed class ScriptConcurrentBuildTests
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
 
-        using (var killedFixture = new StandInDotnetFixture(isSdkInstalled: true))
+        using (var killedFixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
         {
             using (var kill = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken))
             {
@@ -218,9 +238,9 @@ public sealed class ScriptConcurrentBuildTests
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
 
-        using (var plainFixture = new StandInDotnetFixture(isSdkInstalled: true))
+        using (var plainFixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
         {
-            using (var fixture = new StandInDotnetFixture(isSdkInstalled: true))
+            using (var fixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
             {
                 fixture.HideExecutable("flock");
 
@@ -247,7 +267,7 @@ public sealed class ScriptConcurrentBuildTests
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
 
-        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true))
+        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
         {
             fixture.SetBuildResult(BuildError, 1);
 
@@ -297,6 +317,38 @@ public sealed class ScriptConcurrentBuildTests
     }
 
     /// <summary>
+    /// Verifies that an option of the test run alone, with the value it takes, reaches the test run of <c>test.sh</c> but not
+    /// the build, which would fail on it, and that the MSBuild property next to it still reaches both
+    /// </summary>
+    /// <param name="arguments">Arguments passed to the script, <c>-p:Sample=1</c> the only one the build takes</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow(new[] { "--settings", "a.runsettings", "--environment", "A=1", "--logger", "trx", "--diag", "a.log", "--collect", "coverage", "-p:Sample=1" })]
+    [DataRow(new[] { "-s", "a.runsettings", "-e", "A=1", "-l", "trx", "-d", "a.log", "-p:Sample=1" })]
+    [DataRow(new[] { "--results-directory", "results", "--test-adapter-path", "adapters", "-p:Sample=1" })]
+    [DataRow(new[] { "--blame-crash-dump-type", "mini", "--blame-hang-dump-type", "mini", "--blame-hang-timeout", "5min", "-p:Sample=1" })]
+    [DataRow(new[] { "--settings:a.runsettings", "--environment=A=1", "--logger:trx", "--diag=a.log", "--collect:coverage", "-p:Sample=1" })]
+    [DataRow(new[] { "-s:a.runsettings", "-e=A=1", "-l:trx", "-d=a.log", "-p:Sample=1" })]
+    [DataRow(new[] { "--results-directory:results", "--test-adapter-path=adapters", "--blame-hang-timeout:5min", "--filter=Name~A", "-p:Sample=1" })]
+    [DataRow(new[] { "--blame", "--blame-crash", "--blame-crash-collect-always", "--blame-hang", "-p:Sample=1" })]
+    [DataRow(new[] { "--list-tests", "json", "-t", "text", "-p:Sample=1" })]
+    [DataRow(new[] { "--list-tests:json", "-t=text", "-p:Sample=1" })]
+    [DataRow(new[] { "--list-tests", "-p:Sample=1", "-t" })]
+    [DataRow(new[] { "-p:Sample=1", "--", "RunConfiguration.MaxCpuCount=1", "-p:Other=1" })]
+    public async Task TestScriptKeepsTheOptionsOfTheTestRunFromTheBuild(string[] arguments)
+    {
+        // Act
+        var calls = await GetCallsOfTestScriptAsync(arguments);
+
+        // Assert
+        Assert.HasCount(2, calls);
+        Assert.StartsWith("build ", calls[0]);
+        Assert.EndsWith(" --verbosity minimal -p:Sample=1", calls[0]);
+        Assert.StartsWith("test ", calls[1]);
+        Assert.Contains($" {string.Join(' ', arguments)}", calls[1]);
+    }
+
+    /// <summary>
     /// Runs <c>trace.sh</c> with stand-ins of its own and verifies that it succeeds within the time of a script that waits for
     /// nothing
     /// </summary>
@@ -304,7 +356,7 @@ public sealed class ScriptConcurrentBuildTests
     /// <returns>A task representing the asynchronous operation</returns>
     private async Task AssertTraceSucceedsWithoutWaitingAsync(string bash)
     {
-        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true))
+        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
         {
             var (exitCode, output, error) = await RunWithinPatienceAsync(fixture, bash, "trace.sh", ["Traced.cs"]);
 
@@ -362,22 +414,42 @@ public sealed class ScriptConcurrentBuildTests
     /// <returns>The calls, their arguments separated by spaces</returns>
     private async Task<List<string>> GetBuildingCallsOfTestScriptAsync(params string[] arguments)
     {
+        var calls = await GetCallsOfTestScriptAsync(arguments);
+
+        return calls.Where(call => call.StartsWith("build ", StringComparison.Ordinal)
+                                   || (call.StartsWith("test ", StringComparison.Ordinal)
+                                       && call.Contains(" --no-build", StringComparison.Ordinal) == false))
+                    .ToList();
+    }
+
+    /// <summary>
+    /// Runs <c>test.sh</c> for one project and returns every <c>dotnet</c> call apart from the queries for its version
+    /// </summary>
+    /// <param name="arguments">Arguments passed to the script behind the project</param>
+    /// <returns>The calls in their order, their arguments separated by spaces</returns>
+    private async Task<string[]> GetCallsOfTestScriptAsync(string[] arguments)
+    {
         var bash = RepositoryScriptRunner.RequireBash();
 
-        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true))
+        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true, _checkout))
         {
             var (exitCode, output, error) = await RunWithinPatienceAsync(fixture, bash, "test.sh", ["--project", "core", .. arguments]);
 
             Assert.AreEqual(0, exitCode, $"{output}{error}");
 
-            return fixture.ReadCalls()
-                          .Split('\n', StringSplitOptions.RemoveEmptyEntries)
-                          .Where(call => call.StartsWith("build ", StringComparison.Ordinal)
-                                         || (call.StartsWith("test ", StringComparison.Ordinal)
-                                             && call.Contains(" --no-build", StringComparison.Ordinal) == false))
-                          .ToList();
+            return fixture.ReadCalls().Split('\n', StringSplitOptions.RemoveEmptyEntries);
         }
     }
 
     #endregion // Methods
+
+    #region IDisposable
+
+    /// <inheritdoc/>
+    public void Dispose()
+    {
+        _checkout?.Dispose();
+    }
+
+    #endregion // IDisposable
 }
