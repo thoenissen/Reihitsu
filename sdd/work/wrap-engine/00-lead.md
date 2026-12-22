@@ -25,6 +25,13 @@ First batch (questions as numbered in 01-spec-author.md):
 - 2, confirmed as 2.1A and 2.2A: when the parameter list of a primary constructor spans several lines, the base list starts its own line with its colon, indented by one level (as a constructor initializer is), and the base types stay together on that line. It holds whether the width or the author wrapped the parameters, and whether the base list holds a base class, interfaces, or both. For a line over the limit the parameters break first, one per line, and the base list moves with them.
 - The maintainer limits this rule to primary constructors: ordinary inheritance, a type without a primary constructor, must get no such layout. A primary constructor whose parameter list stays on one line keeps its base list on that line (shown in the question).
 
+Second batch (the maintainer took every recommendation):
+
+- 8A: a break point in front of a construct that is not wrapped by length yet, on the same line, stays; the line stays long until #2229 and #2230. Same complete list as 3A. The confirmed rule for a primary constructor in front of its base list holds. A construct in front of the break point (`values[index + 1] = registry.Load(...)`) holds nothing back.
+- 9A: a call in front of `is` (with a type or a pattern) or `as` is wrapped now; a pattern with `or`, `and`, or several properties follows 8A.
+- 10A: property reads behind a chain's only call stay behind it, also when the line stays too long.
+- 11B: the orderings of an `orderby` clause over the limit break first, one per line; an ordering is wrapped inside only when its line is still too long. A clause that fits is joined as today. A fourth break point of this run.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -46,4 +53,4 @@ First batch (questions as numbered in 01-spec-author.md):
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: skeptic (03). Second batch asked, numbered on from the first: 8 = question 1 of 03 (break point in front of a construct not wrapped yet), 9 = question 2 of 02 (`is` / `as`), 10 = question 1 of 02 (property reads behind a single call), 11 = question 3 of 02 (`orderby`). Option labels as in the handovers. Next: record the answers, then one spec author pass for the answers and decisions 5 to 8, then the test implementer.
+- Last step finished: second batch answered. Next: fresh spec author for the amendment (handover 04), which also sets the change doc to Accepted; then the test implementer.
