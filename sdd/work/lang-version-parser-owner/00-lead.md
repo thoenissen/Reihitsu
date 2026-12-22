@@ -6,7 +6,7 @@
 | Branch | `claude/nifty-fermi-ug8dbd` |
 | Pull request | #2413 (draft) |
 | Lane | behavior-change |
-| Next step | skeptic (spec author done: 01) |
+| Next step | spec author amends the change doc (decisions 4, 5), then test implementer |
 
 ## Lane
 
@@ -36,6 +36,9 @@ _None yet._
 | 1 | Intake | The issue wants one error text for all commands; the later comment keeps each command's text | Follow the comment: no output changes | The CLI spec already states the text of `reihitsu-format`, and one owner of the sentence meets the issue's purpose | Every output stays as it is on `main` | – |
 | 2 | Spec author | What the one parser decides | Validity, the resolved version, whether the value exceeds the newest version, and the error sentence; the missing-value message, the repeated option, and the too-new warning stay with each command | Those are out of the issue's scope | Every output stays as on `main` | 39bc618 |
 | 3 | Spec author | Where the parser lives | `Reihitsu.Cli`, not `Reihitsu.Core` | `Reihitsu.Core` cannot reach the formatter's version resolution and ships in the analyzer package; `Reihitsu.Tooling` already references `Reihitsu.Cli` | Structure only | 39bc618 |
+| 4 | Skeptic | Architecture finding: the option handling of `trace` and of `apply-fix`/`compile-fixture` (repeated option, missing value, their two messages) is a second identical pair of copies | Share it in this run: the tools use one owner of their option handling in `Reihitsu.Cli`; `reihitsu-format` uses only the value parser. It replaces the part of decision 2 that kept both checks with each tool; the too-new warning stays with each command | Same method, same files, small; leaving it would keep a copy the run rewrites anyway | Both messages stay as on `main` and existing tests pin them | – |
+| 5 | Skeptic | Goals of the issue: one text, exactly one method, `Reihitsu.Core`, a changed CLI requirement | Dropped; one owner of the rule, each command's text kept | Unifying needs none of them | Every output stays as on `main` | – |
+| 6 | Skeptic | Test gaps for the `reihitsu-format` message (02, finding 3) | Handed to the test implementer, as characterization tests | CLI-002 states the message verbatim and no test pins it whole | Tests of unchanged output | – |
 
 ## Follow-up candidates
 
