@@ -1190,7 +1190,7 @@ The length of a line is known only when its spaces and columns are, behind the l
 The document is laid out once, and once more after each repetition of the wrap. A repetition breaks at most one break point of each line, and a line that a break in front of it can move waits for a later repetition. What a document costs therefore depends on how many break points have to break one after the other, not on how many it has:
 
 - **One list, chain, or `orderby` clause** needs one repetition whatever its length, so its cost is linear in the length of the line.
-- **Several break points on one line** need one repetition for each that has to break, whether they are nested or side by side: 12 nested lists and 12 lists side by side both take 13 layouts.
+- **Several lists or chains on one line**, without an `orderby` clause, need at most one repetition for each that has to break, whether they are nested or side by side: 12 nested lists and 12 lists side by side both take 13 layouts.
 - **Several `orderby` clauses on one line** can need more, because a break in front of a clause that is already broken joins it again, so that it is measured on one line (FMT-BREAK-088). The number of layouts then grows with the square of the number of clauses: 4 clauses take 11 layouts, 12 take 79.
 
 The output of nested lists itself grows with the square of the depth, and real code needs few repetitions, so no code predicts the later breaks to save them.
