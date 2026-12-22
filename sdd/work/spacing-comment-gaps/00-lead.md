@@ -33,4 +33,9 @@ None yet.
 
 ## State
 
-Next: spec author.
+Spec author handed over `shape question` (01-spec-author.md, f22d54b). First batch asked in the chat, waiting for the answer:
+
+1. Which spacing rules stop reporting a gap that touches a comment: 1A all (recommended), 1B only the rules the issue and its comments name, 1C all, but only where the formatter leaves the gap as written.
+2. RH6016 and RH6021, comment on one side and wrong spacing on the other: 2A the fix is offered for the side without the comment (recommended), 2B the fix stays withheld.
+
+Next: record the answers, then continue the spec author with the full draft (its context is large, so by the lead playbook's table a fresh one when its cache is cold).
