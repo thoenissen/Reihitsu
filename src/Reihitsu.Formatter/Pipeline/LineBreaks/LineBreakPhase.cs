@@ -17,6 +17,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks;
 /// one arm per line of a switch expression, joining of the closing parenthesis of an argument list onto the line of its last argument,
 /// the braces of a multi-line array initializer, operator position, ternary placement, constructor initializer placement,
 /// the base list of a primary constructor on its own line behind a parameter list that spans several lines,
+/// the header of a for statement on one line or one part per line, a tuple on one line or one element per line,
 /// generic constraint placement, the layout of the arrow of every expression-bodied member, and accessor-list layout
 /// (one accessor per line, or a single-line auto-accessor list).
 /// Before C# 11, the phase leaves every interpolation of a non-verbatim interpolated string as written, because such an
@@ -40,6 +41,8 @@ internal sealed class LineBreakPhase : IFormattingPhase
         var accessorListLayout = new AccessorListLayout(bracePlacer);
 
         return [
+                   new JoinedConstructJoinRewriter(context, true, cancellationToken),
+                   new JoinedConstructJoinRewriter(context, false, cancellationToken),
                    new LineBreakBlockRewriter(gapNormalizer, bracePlacer, cancellationToken),
                    new TernaryLineBreakRewriter(context, true, cancellationToken),
                    new LineBreakInitializerRewriter(context, gapNormalizer, bracePlacer, cancellationToken),
@@ -61,7 +64,8 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new SwitchCaseWhenLineBreakRewriter(context, cancellationToken),
                    new ArrayInitializerBraceLineBreakRewriter(context, gapNormalizer, bracePlacer, cancellationToken),
                    new AttributeTargetFormattingRewriter(context, accessorListLayout, cancellationToken),
-                   new PrimaryConstructorBaseListRewriter(context, cancellationToken)
+                   new PrimaryConstructorBaseListRewriter(context, cancellationToken),
+                   new JoinedConstructLineBreakRewriter(context, cancellationToken)
                ];
     }
 
@@ -74,7 +78,11 @@ internal sealed class LineBreakPhase : IFormattingPhase
                               FormattingContext context,
                               CancellationToken cancellationToken)
     {
-        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root, context.LanguageVersion, CreateRewriters(context, cancellationToken), cancellationToken, context.KeptParts);
+        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root,
+                                                                                   context.LanguageVersion,
+                                                                                   CreateRewriters(context, cancellationToken),
+                                                                                   cancellationToken,
+                                                                                   context.KeptParts);
     }
 
     #endregion // IFormattingPhase

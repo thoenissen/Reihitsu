@@ -42,5 +42,11 @@ internal enum RootConstruct
     /// <summary>
     /// The root is a collection initializer on the right of an assignment
     /// </summary>
-    AssignedCollectionInitializer = 32
+    AssignedCollectionInitializer = 32,
+
+    /// <summary>
+    /// The root lies inside the header of a <c>for</c> statement or inside a tuple, with no braces between the root and it whose
+    /// code is laid out as anywhere else
+    /// </summary>
+    JoinedConstruct = 64
 }

@@ -134,7 +134,8 @@ internal static class ReihitsuFormatterHelpers
         return GetOutermostConditionalGroups(root).Any(group => root.DescendantTokens(group)
                                                                     .Any(token => IsHidingCarrier(token, group)
                                                                                   || token.LeadingTrivia.Any(trivia => IsHidingCarrier(trivia, group))
-                                                                                  || token.TrailingTrivia.Any(trivia => IsHidingCarrier(trivia, group))));
+                                                                                  || token.TrailingTrivia.Any(trivia => IsHidingCarrier(trivia,
+                                                                                                                                        group))));
     }
 
     /// <summary>
@@ -180,6 +181,11 @@ internal static class ReihitsuFormatterHelpers
             && LineBreakInitializerRewriter.IsAssignedCollectionInitializer(initializer, RootConstruct.None))
         {
             facts |= RootConstruct.AssignedCollectionInitializer;
+        }
+
+        if (JoinedConstructUtilities.LiesInJoinedConstruct(target))
+        {
+            facts |= RootConstruct.JoinedConstruct;
         }
 
         return facts;
