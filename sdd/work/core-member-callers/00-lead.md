@@ -33,4 +33,4 @@ _None._
 - Done: skeptic (01), test implementer (02, reproduced), spec author (03, names only), implementer (04, tests pass), cleaner (05, clean), spec checker (06, consistent), main merged.
 - Audited: 78457df3 (07, findings: 1 medium, 1 low; production clean).
 - Repair round 1, worklist: audit #1 and #2, both to the test implementer (08); then cleaner, spec checker, auditor on the repair, validator.
-- Repair round 1: tests repaired (08). Next step: cleaner (09), spec checker (10), auditor on the repair since 78457df3 (11), validator (12).
+- Repair round 1: tests repaired (08), cleaner (09, clean), spec checker (10, consistent). Next step: auditor on the repair since 78457df3 (11), validator (12), publish.
