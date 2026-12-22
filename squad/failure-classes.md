@@ -69,7 +69,7 @@ These classes reach a change that declares a shape unsupported, or changes the p
 |---|---|---|
 | FC-038 | A phase produces a declared shape — for example, a split, join, move, or relocation carries a comment into the span the shape covers — so the formatter refuses its own output on the next pass (FMT-UNSUP-005) | precheck |
 | FC-039 | The check stops descending at the outer match or excepted region, so a nested occurrence — a declaration inside an initializer value or a lambda body — is missed, or the outer node's exception leaks inward to it; the precheck's case of FC-027 | precheck |
-| FC-040 | The outcome depends on the documentation mode: the parser attaches `///` or `/** */` text to another token, or parses it as structured trivia, so the CLI and a code fix answer differently for the same text | precheck |
+| FC-040 | Retired: the outcome depends on whether the documentation mode parses `///` and `/** */` comments, so the CLI and a code fix answer differently for the same text. No known caller passes the formatter a tree in the mode `None` ([*Supported inputs*](../sdd/policy.md#supported-inputs)), so both get the same syntax tree | precheck |
 | FC-041 | The check is not local to its input: it reads text outside a node-level input, so a target that holds only part of the shape is refused, or the same node, as the precheck's input, gets a different answer as a target than as a detached node or a document root (FMT-UNSUP-003); the precheck's case of FC-028 | precheck |
 | FC-042 | A guard that only serves a declared shape survives in a phase, a code fix, or a spec clause, so the shape is handled twice and the guard drifts from the precheck; the precheck's case of FC-015 | precheck |
 | FC-043 | A code fix asks `FindUnsupportedSyntax` about another node than the formatter receives from it — the target instead of the context, or the replaced code instead of the node it builds — so it is offered and then changes nothing, or is withheld where the formatter would format (SHARED-FIX-010); the precheck's case of FC-009 | precheck |
@@ -133,13 +133,12 @@ Classes: FC-016, FC-027. Applies when a rule or a code fix handles a Roslyn node
 
 #### Documentation-comment ownership
 
-Classes: FC-004, FC-021, FC-040. Applies when a change moves, removes, splits, merges, or rewrites a declaration, its first token, its modifiers, or its attribute lists. The decision is which token owns the documentation comment, and so which member it documents. The components are the rewrite, `DocumentationCommentFormattingPhase`, and any helper that builds the declaration's leading trivia.
+Classes: FC-004, FC-021. Applies when a change moves, removes, splits, merges, or rewrites a declaration, its first token, its modifiers, or its attribute lists. The decision is which token owns the documentation comment, and so which member it documents. The components are the rewrite, `DocumentationCommentFormattingPhase`, and any helper that builds the declaration's leading trivia.
 
 | Axis | Members |
 |---|---|
 | Comment | a `///` comment; a `/** */` comment |
 | Position | in front of the declaration's first attribute list; between two attribute lists; between the attribute lists and the first modifier; between two modifiers; in front of a declaration without attributes and modifiers |
-| Documentation mode | parsed as structured trivia; not parsed (FC-040) |
 
 A cell holds when the comment documents the same member after the change as before it, or the change is refused for the input.
 
