@@ -28,6 +28,13 @@ Runs (predecessors):
 
 Triage 2026-12-13: #2291 (tab gate, decided) → #2290 (comment gate, OQ scope), same code fixes.
 
+Plan 2026-12-22 (inventory/plan-1.10.0.md, graph-1.10.0.md; base origin/main 709b14e0 plus the remaining 1.9.0 PRs). 22 runs, critical path 4.
+- Wave 1, at the v1.9.0 tag: `#962 #1533 #2111` (R1, start first: heads five runs) · #1078 · `#2040 #1556` · `#1097 #1098` · `#960 #1579` · #2107 · #1433 · #1280 · #1080
+- Wave 2: #2291 (after #1078, #1433, #1280) · #1160 (after #1078, `#2040 #1556`) · #1148 (after R1) · #961 (after R1) · #1082 (after `#960 #1579`) · #1563 (after R1) · #1661 (after `#1097 #1098`, #2107)
+- Wave 3: #2290 (after #2291, #1433, #1160) · #1077 (after R1, #1078, #1160) · #2363 (after R1, #1148) · #959 (after #961, #1082, #2107)
+- Wave 4: #1572 (after #1661, #2363, #1563, #959)
+- Blocked: #2340 (SDK)
+
 ## 1.11.0 — documentation-comment rules and regions (milestone 19)
 
 ## 1.12.0 — layout rules follow the formatter (P11 counterparts) and the rules' own gaps (milestone 21)

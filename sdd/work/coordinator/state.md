@@ -51,6 +51,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (w): 1.10.0 planned ahead (roadmap.md; inventory/plan-1.10.0.md, graph-1.10.0.md): 22 runs, wave 1 nine runs at the v1.9.0 tag.
 Status 2026-12-22 (v): given #2436 #2130 now beside #2431 #2433 #2434; #2429 as soon as #2431 merges, merged last.
 Status 2026-12-22 (u): batch — no merge since (t); nothing new to start; #2164 moved to 1.9.0 (in #2433).
 Status 2026-12-22 (t): triage answered 1A, applied.
