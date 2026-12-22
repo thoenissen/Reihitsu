@@ -24,6 +24,7 @@ internal static class SpacingPolicy
     /// the <c>checked</c> of an operator head → an argument list or an element access → a keyword's own parenthesis → the alias
     /// qualifier → the opening brace of an initializer or a property pattern → a declaration's modifier in front of a tuple
     /// type → the <c>switch</c> of a switch expression → a range operator → the token behind <c>when</c>
+    /// → the opening bracket of a type, a declaration, or an attribute → the <c>..</c> of a spread element or a slice pattern
     /// </summary>
     private static readonly ISpacingRule[] _rules = [
                                                         new AttributeListCloseBracketSpacingRule(),
@@ -57,7 +58,9 @@ internal static class SpacingPolicy
                                                         new ModifierTupleTypeSpacingRule(),
                                                         new SwitchExpressionKeywordSpacingRule(),
                                                         new RangeOperatorSpacingRule(),
-                                                        new WhenConditionSpacingRule()
+                                                        new WhenConditionSpacingRule(),
+                                                        new OpeningBracketSpacingRule(),
+                                                        new SpreadAndSliceSpacingRule()
                                                     ];
 
     #endregion // Fields
