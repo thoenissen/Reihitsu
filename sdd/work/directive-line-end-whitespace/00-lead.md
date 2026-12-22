@@ -21,7 +21,9 @@
 ## Maintainer answers
 
 - Output questions of 01-spec-author: question 1 (whitespace behind every directive, message text included) is resolved by maintainer answer 7 in `sdd/changes/2026-11/region-directive-separator.md` (trailing whitespace is always removed; other directives are the follow-up): option A. It is not asked, only stated in the batch.
-- First batch, asked, answer open: 2 (comment on a directive line; chat number 1) and 3 (directive lines inside a construct a code fix formats; chat number 2).
+- First batch, answered:
+  - 01-spec-author question 2 (whitespace behind a `//` comment on a directive line; chat number 1): option **A**, it is removed; a comment behind code keeps it.
+  - 01-spec-author question 3 (directive lines inside a construct a code fix formats; chat number 2): option **A**, they lose the whitespace; `#region` / `#endregion` lines and directive lines above the construct stay as written.
 
 ## Decisions taken
 
@@ -36,4 +38,4 @@
 
 ## State
 
-Last step: spec author handed over `shape question`; first batch asked in the chat. Next: continue or respawn the spec author with the answers for the full draft.
+Last step: first batch answered. Next: the spec author writes the full draft, then the skeptic.
