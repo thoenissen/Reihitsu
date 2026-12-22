@@ -6,8 +6,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-using Reihitsu.Core.Enumerations;
-
 namespace Reihitsu.Core;
 
 /// <summary>
@@ -36,12 +34,10 @@ public sealed class FluentChain
     /// </summary>
     /// <param name="node">The outermost node of the chain</param>
     /// <param name="links">The links in source order</param>
-    /// <param name="attachedParts">The attached parts in source order</param>
-    private FluentChain(ExpressionSyntax node, IReadOnlyList<FluentChainLink> links, IReadOnlyList<FluentChainAttachedPart> attachedParts)
+    private FluentChain(ExpressionSyntax node, IReadOnlyList<FluentChainLink> links)
     {
         Node = node;
         Links = links;
-        AttachedParts = attachedParts;
         FirstInvokedLinkIndex = -1;
 
         for (var linkIndex = 0; linkIndex < links.Count; linkIndex++)
@@ -68,11 +64,6 @@ public sealed class FluentChain
     /// The links in source order
     /// </summary>
     public IReadOnlyList<FluentChainLink> Links { get; }
-
-    /// <summary>
-    /// The attached parts in source order
-    /// </summary>
-    public IReadOnlyList<FluentChainAttachedPart> AttachedParts { get; }
 
     /// <summary>
     /// The index of the first invoked link, or <c>-1</c> when the chain has no invoked link
@@ -188,9 +179,8 @@ public sealed class FluentChain
         }
 
         var links = new List<FluentChainLink>();
-        var attachedParts = new List<FluentChainAttachedPart>();
 
-        Collect(expression, null, links, attachedParts);
+        Collect(expression, null, links);
 
         if (requireLink
             && links.Count == 0)
@@ -198,7 +188,7 @@ public sealed class FluentChain
             return null;
         }
 
-        return new FluentChain(expression, links, attachedParts);
+        return new FluentChain(expression, links);
     }
 
     /// <summary>
@@ -400,7 +390,7 @@ public sealed class FluentChain
     /// Builds the operator token list of a conditional binding
     /// </summary>
     /// <param name="conditionalAccess">The conditional access that owns the binding</param>
-    /// <param name="lastToken">The binding's dot or opening bracket</param>
+    /// <param name="lastToken">The binding's dot</param>
     /// <returns>The operator tokens in source order</returns>
     private static List<SyntaxToken> GetConditionalTokens(ConditionalAccessExpressionSyntax conditionalAccess, SyntaxToken lastToken)
     {
@@ -419,18 +409,16 @@ public sealed class FluentChain
     }
 
     /// <summary>
-    /// Collects the links and attached parts of a chain spine in source order. The walk recurses once per spine node, so
-    /// it checks the execution stack on every level: a spine too deep for the stack throws a catchable
+    /// Collects the links of a chain spine in source order; an attached part adds none. The walk recurses once per spine
+    /// node, so it checks the execution stack on every level: a spine too deep for the stack throws a catchable
     /// <see cref="System.InsufficientExecutionStackException"/> instead of terminating the process
     /// </summary>
     /// <param name="node">The spine node to walk</param>
     /// <param name="pendingConditional">The conditional access whose binding is the leftmost node of the walked spine, if any</param>
     /// <param name="links">The links collected so far</param>
-    /// <param name="attachedParts">The attached parts collected so far</param>
     private static void Collect(ExpressionSyntax node,
                                 ConditionalAccessExpressionSyntax pendingConditional,
-                                List<FluentChainLink> links,
-                                List<FluentChainAttachedPart> attachedParts)
+                                List<FluentChainLink> links)
     {
         RuntimeHelpers.EnsureSufficientExecutionStack();
 
@@ -438,87 +426,49 @@ public sealed class FluentChain
         {
             case InvocationExpressionSyntax invocation:
                 {
-                    Collect(invocation.Expression, pendingConditional, links, attachedParts);
-
-                    attachedParts.Add(new FluentChainAttachedPart(FluentChainAttachedPartKind.ArgumentList, [invocation.ArgumentList.OpenParenToken]));
+                    Collect(invocation.Expression, pendingConditional, links);
                 }
                 break;
 
             case MemberAccessExpressionSyntax memberAccess when memberAccess.IsKind(SyntaxKind.SimpleMemberAccessExpression):
                 {
-                    CollectMemberAccess(memberAccess, pendingConditional, links, attachedParts);
+                    Collect(memberAccess.Expression, pendingConditional, links);
+
+                    links.Add(new FluentChainLink(GetLinkOperatorTokens(memberAccess), memberAccess.Name, IsInvoked(memberAccess)));
                 }
                 break;
 
             case ElementAccessExpressionSyntax elementAccess:
                 {
-                    Collect(elementAccess.Expression, pendingConditional, links, attachedParts);
-
-                    attachedParts.Add(new FluentChainAttachedPart(FluentChainAttachedPartKind.ElementAccess, [elementAccess.ArgumentList.OpenBracketToken]));
+                    Collect(elementAccess.Expression, pendingConditional, links);
                 }
                 break;
 
             case PostfixUnaryExpressionSyntax postfixUnary when postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression):
                 {
-                    Collect(postfixUnary.Operand, pendingConditional, links, attachedParts);
-
-                    attachedParts.Add(new FluentChainAttachedPart(FluentChainAttachedPartKind.NullForgiving, [postfixUnary.OperatorToken]));
+                    Collect(postfixUnary.Operand, pendingConditional, links);
                 }
                 break;
 
             case ConditionalAccessExpressionSyntax conditionalAccess:
                 {
-                    var receiver = conditionalAccess.Expression is PostfixUnaryExpressionSyntax postfixUnary
-                                   && postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression)
-                                       ? postfixUnary.Operand
-                                       : conditionalAccess.Expression;
-
-                    Collect(receiver, pendingConditional, links, attachedParts);
-                    Collect(conditionalAccess.WhenNotNull, conditionalAccess, links, attachedParts);
+                    Collect(conditionalAccess.Expression, pendingConditional, links);
+                    Collect(conditionalAccess.WhenNotNull, conditionalAccess, links);
                 }
                 break;
 
             case MemberBindingExpressionSyntax memberBinding when pendingConditional != null:
                 {
-                    links.Add(new FluentChainLink(memberBinding, GetLinkOperatorTokens(memberBinding), memberBinding.Name, IsInvoked(memberBinding)));
+                    links.Add(new FluentChainLink(GetLinkOperatorTokens(memberBinding), memberBinding.Name, IsInvoked(memberBinding)));
                 }
                 break;
 
             case AssignmentExpressionSyntax assignment when pendingConditional != null:
                 {
-                    Collect(assignment.Left, pendingConditional, links, attachedParts);
-                }
-                break;
-
-            case ElementBindingExpressionSyntax elementBinding when pendingConditional != null:
-                {
-                    attachedParts.Add(new FluentChainAttachedPart(FluentChainAttachedPartKind.ConditionalElementAccess, GetConditionalTokens(pendingConditional, elementBinding.ArgumentList.OpenBracketToken)));
+                    Collect(assignment.Left, pendingConditional, links);
                 }
                 break;
         }
-    }
-
-    /// <summary>
-    /// Collects the links and attached parts of a simple member access in source order: those of its receiver, then
-    /// the link the member access forms, which also holds a null-forgiving operator directly in front of its dot
-    /// </summary>
-    /// <param name="memberAccess">The simple member access</param>
-    /// <param name="pendingConditional">The conditional access whose binding is the leftmost node of the walked spine, if any</param>
-    /// <param name="links">The links collected so far</param>
-    /// <param name="attachedParts">The attached parts collected so far</param>
-    private static void CollectMemberAccess(MemberAccessExpressionSyntax memberAccess,
-                                            ConditionalAccessExpressionSyntax pendingConditional,
-                                            List<FluentChainLink> links,
-                                            List<FluentChainAttachedPart> attachedParts)
-    {
-        var receiver = memberAccess.Expression is PostfixUnaryExpressionSyntax postfixUnary
-                       && postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression)
-                           ? postfixUnary.Operand
-                           : memberAccess.Expression;
-
-        Collect(receiver, pendingConditional, links, attachedParts);
-
-        links.Add(new FluentChainLink(memberAccess, GetLinkOperatorTokens(memberAccess), memberAccess.Name, IsInvoked(memberAccess)));
     }
 
     #endregion // Methods
