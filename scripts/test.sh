@@ -209,7 +209,7 @@ first_failure_status=0
 for test_project in "${projects[@]}"; do
     echo "==> $test_project"
 
-    test_command=(dotnet test "$repository_root/$test_project" -c "$configuration" --verbosity minimal "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}")
+    test_command=(dotnet test "$repository_root/$test_project" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}")
     project_name="$(basename "$test_project" .csproj)"
     status=0
 

@@ -19,6 +19,12 @@ REIHITSU_DOTNET_ROOT="${REIHITSU_DOTNET_ROOT:-$HOME/.dotnet}"
 # forward to the latest installed runtime. The workflows that call dotnet directly set the same variable.
 export DOTNET_ROLL_FORWARD="${DOTNET_ROLL_FORWARD:-LatestMajor}"
 
+# Every dotnet build, run, and test of a script that builds src/Reihitsu.Cli passes these arguments. No script needs
+# the NuGet package of that project, and two scripts that write it at the same time fail on the locked file. This is an
+# argument and not an exported variable, so the processes a script starts, such as the tests, do not inherit it.
+# shellcheck disable=SC2034 # used by the scripts that source this file
+REIHITSU_BUILD_PROPERTIES=(-p:GenerateCliPackageOnBuild=false)
+
 # Absolute path of the repository root, derived from this file's location.
 reihitsu_repo_root()
 {
