@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · triage 1A: #2418 #2416 → 1.9.0 own runs; #2417 → 1.9.0 after #2410; #2412 → vNext. Comment on #2417.
 - 2026-12-22 · maintainer: extra capacity only for maintenance tasks, no new thematic areas; questions an issue carries are asked by its squad run, not prepared by the coordinator.
 - 2026-12-21 · standing rule: every issue from another milestone that is given as a run moves to the active milestone when it is given (no question).
 - 2026-12-21 · 1A #2015 keep today's texts, one owner; 2C #2209 unchanged, spec states quadratic cost; 3A #1460 #1477 #1562 #1819 #1615 #1394 #2015 #2209 → 1.9.0. Comments on #2015 #2209.
@@ -25,7 +26,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 16 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 19 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
@@ -33,9 +34,10 @@ Merged since Status 2026-12-21 (o): #2400 (#2399) #2401 (#2398) #2404 (#1460) #2
 
 Runs in progress: #2383 (R15 `#2250 #2232`), #2402 (R9 `#2105 #2106`; #2097 closed as decided), #2411 (#2410, sonarcloud trace deep-nesting test; filed and claimed outside the coordinator, in 1.9.0).
 
-Start-now set (given 2026-12-22 (a)+(b), origin/main c4d9a26b): #2216 (Playground only; squad asks the AOT trade-off) · #1053 (rule pages RH8001–RH8018; squad asks) · #2015 (Program.cs, PipelineTraceCommand.cs, CodeFixRunCommand.cs, a shared owner, language-version tests; no file of #2383 #2402)
+Start-now set (given 2026-12-22 (a)+(b)+(d), origin/main c4d9a26b): #2418 (Reihitsu.Cli.csproj) · #2416 (sdd/README.md, squad/lanes.md, scripts/README.md lane-check section, LaneClassifier) · #2216 (Playground only; squad asks the AOT trade-off) · #1053 (rule pages RH8001–RH8018; squad asks) · #2015 (Program.cs, PipelineTraceCommand.cs, CodeFixRunCommand.cs, a shared owner, language-version tests; no file of #2383 #2402)
 
 After-merge list:
+- #2411 (#2410) → #2417 (script wrappers, dotnet-env.sh, scripts/README.md; check overlap with #2418 and #2416 at batch)
 - #2015 → #2164 (1.11.0; `CodeFixRunCommand.cs`; move to 1.9.0 when given)
 - R15 → `#2357 #2358` (RS; `horizontal-spacing.md`)
 - R15, R9 and #1053 → #2370 (rule pages and analyzer specs; beside no run that changes a rule page or analyzer spec — R9 also changes RH5419/RH6011/RH6015 specs, so also after R9)
@@ -47,6 +49,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (d): triage answered 1A, applied (4 milestones, 1 comment).
 Status 2026-12-22 (c): triage asked — 4 issues. Question 1, 1A apply / 1B change rows, recommended 1A: #2418 → 1.9.0 own run (Reihitsu.Cli.csproj package on build) · #2417 → 1.9.0 after #2410 (#2411; same build-output-on-stdout cause) · #2416 → 1.9.0 own run (squad asks which rule gives way) · #2412 (OQ) → vNext (new formatter feature, bracing loop bodies; maintainer wants no new thematic area now).
 Status 2026-12-22 (b): maintenance-only capacity — #2216 #1053 moved to 1.9.0 and given; remaining maintenance issues wait (#2164 #1641 #1564 #2130 #2397) or run alone (#2254); #1661 #1563 #1572 open the comment area (1.10.0), left.
 Status 2026-12-22 (a): batch — 8 merges; start-now #2015; R15 R9 #2411 in progress.
@@ -79,4 +82,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the triage answer (Status 2026-12-22 c). Then On merges `/coordinator batch` (in progress: #2383 #2402 #2411; to start: #2015 #2216 #1053). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (in progress: #2383 #2402 #2411; to start: #2015 #2216 #1053 #2418 #2416). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
