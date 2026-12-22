@@ -422,7 +422,7 @@ public sealed class LaneCheckCommandTests
 
         // Assert
         Assert.AreEqual(ExitCodes.Success, exitCode);
-        Assert.Contains("LANE CHECK: confirmed — claimed bug-fix, diff needs tooling", output);
+        Assert.Contains("LANE CHECK: confirmed — claimed bug-fix, diff needs only tooling", output);
     }
 
     /// <summary>
