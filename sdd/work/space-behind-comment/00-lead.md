@@ -46,7 +46,9 @@ Output questions of `01-spec-author.md`, both as recommended:
 |---|---|---|---|---|---|---|
 | 1 | spec | State the rule by its cause (only the token in front of the comment asks for no space) or as a list of brackets | By its cause | A list misses members | Wording; the places are question 2 | with the spec |
 | 2 | spec | Is declaring the shape unsupported an option | No | It deletes no special case, and such a shape is not declared | Nothing changes | none |
-| 3 | spec | The deferred entry `block-comment-behind-attribute-list-open-bracket.md` | Deleted in this run when question 2 is answered A | The answer decides its question | The output is question 2 | with the spec |
+| 3 | spec | The deferred entry `block-comment-behind-attribute-list-open-bracket.md` | Deleted in this run when question 2 is answered A | The answer decides its question | The output is question 2 | eafa014 |
+| 4 | spec | `b[/* c */ ..2]`: one space behind the comment, although FMT-SPACE-040 takes the space in front of a range's `..` | One space; listed in the PR as a case an answered pattern covers | Answer 2A names every `[`; the reason of 1A (the first argument reads like every later one) gives one output, because `F(a, /* c */ ..2)` has the space today | Covered by the answers to questions 1 and 2 | eafa014 |
+| 5 | spec | The alignment comma of an interpolation, `$"{a,/* d */ 3}"`, also loses the space; question 2 called `->` the only non-bracket with the loss | Stays as today; the correction is told to the maintainer | It is outside the answered list, FMT-SPACE-008 allows no space there | The output does not change | eafa014 |
 
 ## Follow-up candidates
 
@@ -54,6 +56,6 @@ None yet.
 
 ## State
 
-Answers received. Next: the spec author's full draft with the change doc, then the skeptic.
+Spec draft written (eafa014). Next: the skeptic, then accept the change doc, then the test implementer.
 
 Checked by the lead on `main` for the questions: no rule RH6001 to RH6024 reports the space behind a comment behind `(`, `[`, or `<` (`scripts/apply-fix.sh --diagnostics-only`); RH6002 reports the comma of `N2(1, /*name:*/a)`, whose output is `N2(1, /*name:*/ a)`, while `N(/*name:*/a)` stays tight today.
