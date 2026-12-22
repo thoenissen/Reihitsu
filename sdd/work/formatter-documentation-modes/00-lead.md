@@ -23,6 +23,9 @@ _None._
 | 6 | Spec author | Clauses of analyzer and shared specs on what a code fix does under `None`? | Kept, no follow-up | The issue keeps those specs; the case is one no known host reaches | No text or output changes | - |
 | 7 | Spec checker | Two kept `None` tests call their input a spec example that is gone | Left as they are | The issue keeps them as characterization tests; a rename would add test paths for no behavior | Test names only | - |
 | 8 | Audit | Reduced or full audit? | Full | The diff changes `squad/failure-classes.md`, which the audit works from | Internal | - |
+| 9 | Audit | Who fixes the two low text findings, and is a second audit due? | The implementer rewords FC-040, the cleaner corrects the six comments; a text-only proof against ff20f0f2 replaces a second audit | The implementer owns process text in this lane; the verdict was `pass, text cleanup` | Text and comments only | - |
+
+Audited commit: ff20f0f2f704cfd980e761119b6fbb218932dac0. Open worklist: findings 1 and 2 of `04-auditor.md`; next the validator (default set, since C# files change), then publish.
 
 ## Follow-up candidates
 
