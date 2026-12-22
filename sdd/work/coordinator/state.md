@@ -28,26 +28,26 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 11 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 7 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
-Merged since Status 2026-12-22 (g): #2415 (#1053) #2419 (#2418) #2424 (#1641).
+Merged since Status 2026-12-22 (j): #2425 (`#2357 #2358`) #2426 (#2422) #2427 (#2417).
 
-Runs in progress: #2423 (#2228, R7a), #2425 (`#2357 #2358`, RS).
+Runs in progress: #2423 (#2228; also scripts/README.md, package README.MD, Cli Program.cs, shared/code-fixes.md, Core FluentChain.cs, spec index).
 
-Start-now set (given 2026-12-22 (j), origin/main 1eda53ff): #2422 (not yet started; rule pages RH8020–RH8029, RH8035, RH8036) · #2417 (script wrappers, scripts/lib/dotnet-env.sh, scripts/README.md, Tooling.Test)
+Start-now set (given 2026-12-22 (k), origin/main 3eba3a46): #2370 (rule pages and analyzer specs; none in #2423)
 
 After-merge list:
 - #2228 → #2229 → #2230 → close umbrella #2176
 - #2228 → #1564 → #2130 (`line-breaks.md`; #2130 also structural-transforms.md; move to 1.9.0 when given)
-- #2228 → #2397 (Backlog; fluent-chain-layout.md, Core, spec index; move when given)
-- #2417 → #2421 → #2164 (shared scripts/README.md, dotnet-env.sh / apply-fix.sh; #2164 move to 1.9.0 when given)
-- #2422 → #2370 (rule pages and analyzer specs)
+- #2228 → #2397 (Backlog; fluent-chain-layout.md, FluentChain.cs, spec index; move when given)
+- #2228 → #2421 → #2164 (scripts/README.md; #2164 move to 1.9.0 when given)
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-22: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-22 (k): batch — 3 merges; start-now #2370; #2421 now after #2228 (scripts/README.md).
 Status 2026-12-22 (j): batch — 3 merges; start-now #2422 #2417; RS and #2228 in progress.
 Status 2026-12-22 (i): triage answered 1A, applied.
 Status 2026-12-22 (h): triage asked — #2422 → 1.9.0 own run, can start now (#1053 merged as #2415); #2370 then after #2422 (rule pages); 1A apply / 1B change, recommended 1A.
@@ -87,4 +87,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (in progress: #2423 #2425; to start: #2422 #2417). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (in progress: #2423; to start: #2370). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
