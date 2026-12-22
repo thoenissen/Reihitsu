@@ -375,7 +375,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <see cref="AttributeTargetFormattingRewriter"/> and <see cref="ChainLineBreakRewriter"/> run after this rewriter in
     /// the same pass, so the element is read once the attribute lists inside it are placed (FMT-BREAK-027, FMT-BREAK-062)
     /// and its member-access chains are laid out (<see cref="IsMultiLineAfterChainLayout"/>); a list decided on the
-    /// element as written would only settle on the next pass
+    /// element as written would only settle on the next pass. An interpolation that cannot hold a line break (FMT-BREAK-044)
+    /// is read as written: neither the lists nor the attribute lists inside it are laid out, so no line break the phase
+    /// withholds there counts
     /// </summary>
     /// <param name="element">The list element after its own lists were visited</param>
     /// <returns><see langword="true"/> if the element spans multiple lines after this pass; otherwise, <see langword="false"/></returns>
@@ -865,6 +867,19 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
                    : CollapseDelimitedListToSingleLine(node,
                                                        static functionPointerParameterList => functionPointerParameterList.Parameters,
                                                        static functionPointerParameterList => functionPointerParameterList.GreaterThanToken);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// An interpolation that cannot hold a line break stays as written (FMT-BREAK-044). Its lists are not laid out, so a line
+    /// break the phase withholds there does not count for a list around the interpolated string
+    /// (<see cref="SpansLinesAfterThisPass"/>)
+    /// </remarks>
+    public override SyntaxNode VisitInterpolation(InterpolationSyntax node)
+    {
+        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(node, _context.LanguageVersion)
+                   ? node
+                   : base.VisitInterpolation(node);
     }
 
     #endregion // CSharpSyntaxVisitor
