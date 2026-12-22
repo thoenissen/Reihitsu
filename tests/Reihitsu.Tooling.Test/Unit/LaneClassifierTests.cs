@@ -244,7 +244,8 @@ public sealed class LaneClassifierTests
 
     /// <summary>
     /// Verifies the narrowest lane each combination of categories needs under the ordered lane rules: production
-    /// decides first, tooling next, then wording with or without test paths, then change doc, test, and text
+    /// decides first, with or without tooling next to it, tooling next, then wording with or without test paths, then
+    /// change doc, test, and text
     /// </summary>
     /// <param name="categories">Categories of the changed paths</param>
     /// <param name="expected">Expected lane</param>
@@ -253,6 +254,11 @@ public sealed class LaneClassifierTests
     [DataRow(new[] { PathCategory.Text }, Lane.Docs)]
     [DataRow(new[] { PathCategory.Text, PathCategory.Test }, Lane.Tests)]
     [DataRow(new[] { PathCategory.Test, PathCategory.Production }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Production, PathCategory.Tooling }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Production, PathCategory.Tooling, PathCategory.Text }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Production, PathCategory.Tooling, PathCategory.Test }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Wording, PathCategory.Production, PathCategory.Tooling }, Lane.BugFix)]
+    [DataRow(new[] { PathCategory.Wording, PathCategory.Production, PathCategory.Tooling, PathCategory.Text, PathCategory.Test }, Lane.BugFix)]
     [DataRow(new[] { PathCategory.Production, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
     [DataRow(new[] { PathCategory.Production, PathCategory.Tooling, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
     [DataRow(new[] { PathCategory.Text, PathCategory.ChangeDoc }, Lane.BehaviorChange)]
@@ -304,21 +310,6 @@ public sealed class LaneClassifierTests
     }
 
     /// <summary>
-    /// Verifies that production next to wording and tooling without a change doc leaves no lane under the production
-    /// rule, which decides before the wording rule
-    /// </summary>
-    [TestMethod]
-    public void TryGetRequiredLaneFindsNoLaneForProductionWordingAndToolingWithoutChangeDoc()
-    {
-        // Act
-        var found = LaneClassifier.TryGetRequiredLane([PathCategory.Wording, PathCategory.Production, PathCategory.Tooling], out _, out var reason);
-
-        // Assert
-        Assert.IsFalse(found);
-        Assert.Contains("without a change doc", reason);
-    }
-
-    /// <summary>
     /// Verifies that an unclassified path next to a wording path leaves no lane, because the unknown-path rule decides
     /// first
     /// </summary>
@@ -348,18 +339,18 @@ public sealed class LaneClassifierTests
     }
 
     /// <summary>
-    /// Verifies that production and tooling paths without a change doc leave no lane, because the bug-fix lane does not
-    /// admit tooling and the behavior-change lane requires a change doc
+    /// Verifies that an unclassified path next to production and tooling paths leaves no lane, because the unknown-path
+    /// rule decides before the production rule
     /// </summary>
     [TestMethod]
-    public void TryGetRequiredLaneFindsNoLaneForProductionAndToolingWithoutChangeDoc()
+    public void TryGetRequiredLaneFindsNoLaneForAnUnknownPathNextToProductionAndTooling()
     {
         // Act
-        var found = LaneClassifier.TryGetRequiredLane([PathCategory.Production, PathCategory.Tooling], out _, out var reason);
+        var found = LaneClassifier.TryGetRequiredLane([PathCategory.Production, PathCategory.Tooling, PathCategory.Unknown], out _, out var reason);
 
         // Assert
         Assert.IsFalse(found);
-        Assert.Contains("without a change doc", reason);
+        Assert.Contains("no lane rule classifies", reason);
     }
 
     /// <summary>
