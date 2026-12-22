@@ -44,4 +44,4 @@
 
 ## State
 
-Last step: amendments written (03), change doc `Accepted`, no open output question. Next: test implementer (04), then implementer.
+Last step: tests written (04). Next: implementer (05), then cleaner.
