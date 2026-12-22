@@ -27,6 +27,8 @@
 - The recorded "1.9.0 question round" answers carried the agent footer, so 2 and 3 were asked again; both were confirmed as recorded. They shared the stop with question 1.
 - The intake check paid for itself: #2097 was implemented by an earlier run after the issue was written.
 - Repair rounds: three, and one final round after the third. Round 1: one sentence of FMT-UNSUP-017. Round 2: question 10 and two texts. Round 3: an exception in FMT-PIPE-035 for an attributed local function, and a missing test. Final round: before C# 11, a one-line `$"..."` interpolation takes back a line break the list judgment had counted. No validator failure caused a round.
+- After publishing, `main` took the requirement IDs FMT-BREAK-073 and FMT-BREAK-074 with #2383 and conflicted in four documents. A spec author renamed the branch's two IDs to FMT-BREAK-075 and FMT-BREAK-076 and merged; a spec checker confirmed the text. That cost two spawns and a second CI run, not counted in the usage and time below.
+- The first CI run failed in SonarCloud's test step, in the trace test for deeply nested files: build warnings stood in the trace report in a varying order. #2411 had corrected that on `main`, and the merge brought it in.
 - Findings 1, 4, and 6 of the audits share one mechanism: `LineBreakListRewriter.SpansLinesAfterThisPass` predicts line breaks that another component takes back. Each audit found the next component.
 - Four new tests were disputed by the implementer and corrected: three expected outputs contradicted unchanged requirements about what a fix may change (SHARED-BODY-003, SHARED-FIX-013), one used the wrong helper. The change doc carried the same mistake for RH3202.
 - Most expensive: the first audit, the full spec draft, the first test implementer, and the first implementer (each above 260k context growth).
@@ -97,10 +99,11 @@ From the timing log (builds and test runs of the validator included):
 
 ## Decisions taken
 
-17 decisions. Worth the maintainer's eye: 14 (a clause or index list whose one-line element holds an attributed local function keeps its line break under a fix that keeps parts, instead of being joined as in answer 10) and 16 (the C# 10 correction also covers argument and index lists, which `main` lays out against unchanged requirements). Decision 13 ran the spec checker and the auditor at once in the repair rounds, decision 17 skipped the cleaner after the last two tests.
+20 decisions, three of them (18 to 20) about the merge after publishing. Worth the maintainer's eye: 14 (a clause or index list whose one-line element holds an attributed local function keeps its line break under a fix that keeps parts, instead of being joined as in answer 10) and 16 (the C# 10 correction also covers argument and index lists, which `main` lays out against unchanged requirements). Decision 13 ran the spec checker and the auditor at once in the repair rounds, decision 17 skipped the cleaner after the last two tests.
 
 ## Suggestions
 
 - A spec diff that lets a layout depend on "spans several lines" could name, from the first draft, every component that takes a line break back (kept parts, one-line interpolations); two of the four audits found one each.
 - The change doc's *Code fixes* examples could be derived from what each fix leaves alone (SHARED-BODY-003, SHARED-FIX-013) before the code exists; the wrong RH3202 example cost a disputed test and a correction spawn.
+- Two runs at the same time take the same next free requirement ID. A fetch of `main` directly before the final check would have shown the collision before publishing.
 - Running the spec checker and the auditor at once on a text or test repair saved several minutes per round and caused no repeated work here.
