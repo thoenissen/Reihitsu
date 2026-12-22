@@ -21,13 +21,16 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only RH5104`; t
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (shape questions 1-3 of `01-spec-author.md`): asked, waiting.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | `dotnet-install.sh` is unreachable; stop or install otherwise? | SDK 11.0.101 unpacked into `~/.dotnet` from Microsoft's package feed, checksums and signature verified | Same vendor and version, on an allowed host | Environment only | – |
+| 2 | Spec author | Cover a `/** */` that documents nothing together with `///`? | Yes | SHARED-COMMENT-001 treats every kind alike; the maintainer's answer to thoenissen/Reihitsu#1117 Q2 decides the output | Answered in thoenissen/Reihitsu#1117 Q2 | – |
+| 3 | Spec author | How is the interpolated-string exemption stated? | By position: between the first and the last token of a multi-line interpolated string | The issue asks to replace the token-ownership wording; answer thoenissen/Reihitsu#1117 Q5 | Output decided by that answer | – |
+| 4 | Spec author | Issue goal Q6 and the shared string-line helper constraint | Dropped | Settled by RH5104-005; RH5104 does not use the helper | No output changes | – |
 
 ## Follow-up candidates
 
@@ -35,4 +38,4 @@ None yet.
 
 ## Next step
 
-Spec author.
+Wait for the answers to batch 1, record them, then continue the spec author with them for the full draft.
