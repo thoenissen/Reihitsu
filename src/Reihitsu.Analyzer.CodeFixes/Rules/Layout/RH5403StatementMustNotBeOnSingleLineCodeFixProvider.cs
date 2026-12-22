@@ -13,6 +13,7 @@ using Microsoft.CodeAnalysis.Text;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Core;
 using Reihitsu.Formatter;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -143,6 +144,7 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BlockSyntax>() is { } block
                     && (block.Parent?.FirstAncestorOrSelf<StatementSyntax>() is not { } statement
                         || (ReihitsuFormatter.FindUnsupportedSyntax(statement) == null
+                            && SyntaxTokenPositionUtilities.HasCommentInFrontOfLabelAnchor(statement) == false
                             && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, statement, GetParts, keepsLinesAboveParts: true) == false)))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5403Title,
