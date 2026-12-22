@@ -47,6 +47,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (s): triage asked — #2436 → 1.9.0 after `#2229 #2230` (#2431: line-breaks-lists-expressions.md, pipeline.md), then #2130 after #2436 (structural-transforms.md) and #2431 (line-breaks.md); 1A apply / 1B change, recommended 1A. Noted: #1564 closed not planned; #2431 and #2433 both touch scripts/README.md.
 Status 2026-12-22 (r): #2340 moved to 1.10.0.
 Status 2026-12-22 (q): batch — #2228 #2370 merged; start-now five runs; #1564 #2397 moved to 1.9.0.
 Status 2026-12-22 (p): triage answered 1A, applied. #2423 (#2228) and #2428 (#2370) merged.
@@ -94,4 +95,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (to start: `#2229 #2230`, #2430, #2421, #1564, #2397; #2429 last, alone). An issue from another milestone moves to 1.9.0 when its run is given.
+Apply the triage answer (Status 2026-12-22 s). Then On merges `/coordinator batch` (to start: `#2229 #2230`, #2430, #2421, #1564, #2397; #2429 last, alone). An issue from another milestone moves to 1.9.0 when its run is given.
