@@ -6,7 +6,7 @@
 | Branch | `claude/nifty-fermi-ug8dbd` |
 | Pull request | #2413 (draft) |
 | Lane | behavior-change |
-| Next step | spec author |
+| Next step | skeptic (spec author done: 01) |
 
 ## Lane
 
@@ -34,6 +34,8 @@ _None yet._
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | The issue wants one error text for all commands; the later comment keeps each command's text | Follow the comment: no output changes | The CLI spec already states the text of `reihitsu-format`, and one owner of the sentence meets the issue's purpose | Every output stays as it is on `main` | – |
+| 2 | Spec author | What the one parser decides | Validity, the resolved version, whether the value exceeds the newest version, and the error sentence; the missing-value message, the repeated option, and the too-new warning stay with each command | Those are out of the issue's scope | Every output stays as on `main` | 39bc618 |
+| 3 | Spec author | Where the parser lives | `Reihitsu.Cli`, not `Reihitsu.Core` | `Reihitsu.Core` cannot reach the formatter's version resolution and ships in the analyzer package; `Reihitsu.Tooling` already references `Reihitsu.Cli` | Structure only | 39bc618 |
 
 ## Follow-up candidates
 
