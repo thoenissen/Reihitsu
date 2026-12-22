@@ -6,7 +6,7 @@
 | Branch | `claude/nifty-fermi-ug8dbd` |
 | Pull request | #2413 (draft) |
 | Lane | behavior-change |
-| Next step | test implementer (change doc accepted, 4cd712f; no output question open) |
+| Next step | implementer (tests done: 04, b6d1cc4) |
 
 ## Lane
 
