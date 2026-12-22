@@ -18,7 +18,11 @@ From the comment on thoenissen/Reihitsu#2176 and the "Decided output" of thoenis
 
 ## Maintainer answers
 
-_None yet._
+First batch (questions as numbered in 01-spec-author.md):
+
+- 1A, 3A, 4A, 5A, 7A as recommended.
+- 6B: attributes are never wrapped because of their length.
+- 2: the parameter list breaks first (A), but the shown break is wrong; something has to go on a new line. Lead's reading: the base list `: Service(...)` starts its own line. A rule of the maintainer's own, so it is asked back with concrete outputs before anything is built on it.
 
 ## Decisions taken
 
@@ -35,4 +39,5 @@ _None yet._
 
 ## State
 
-- Last step finished: spec author, shape questions (01-spec-author.md). First batch of seven output questions posted to the maintainer; labels as in the handover. Next: record the answers, then the full draft.
+- Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
+- Last step finished: first batch answered except question 2. Confirmation asked as 2.1 (A parameters one per line and base list on its own line; B base list moves first, parameters break only when still too long) and 2.2 (A also for an authored multi-line parameter list within the limit; B only when the width wraps, otherwise as written). Next: record the confirmation, then the full draft (spec author).
