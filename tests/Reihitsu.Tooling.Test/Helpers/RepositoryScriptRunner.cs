@@ -43,6 +43,27 @@ internal static class RepositoryScriptRunner
     }
 
     /// <summary>
+    /// Locates the <c>dotnet</c> host: the host the test run names, otherwise the one on <c>PATH</c>
+    /// </summary>
+    /// <returns>The full path of <c>dotnet</c></returns>
+    internal static string FindDotnet()
+    {
+        var hostPath = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
+
+        if (string.IsNullOrEmpty(hostPath) == false
+            && File.Exists(hostPath))
+        {
+            return hostPath;
+        }
+
+        var dotnet = FindExecutable(OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+
+        Assert.IsNotNull(dotnet, "dotnet is neither named by DOTNET_HOST_PATH nor on PATH.");
+
+        return dotnet;
+    }
+
+    /// <summary>
     /// Returns the Bash executable, or ends the test as inconclusive where none is available
     /// </summary>
     /// <returns>The full path of Bash</returns>
