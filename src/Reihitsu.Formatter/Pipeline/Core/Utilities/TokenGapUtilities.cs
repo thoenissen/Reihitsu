@@ -12,9 +12,12 @@ internal static class TokenGapUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether a line break exists between two neighboring tokens. This is the one statement of whether a gap
-    /// holds a line break: a line break inside a comment that spans lines counts, so a token behind such a comment's
-    /// <c>*/</c> is not broken onto a new line by the line-break phase
+    /// Determines whether the gap between two neighboring tokens holds a line break anywhere in its text. A line break inside
+    /// the text of a multi-line comment counts, so <see langword="true"/> does not mean that the token starts its line: a
+    /// token behind such a comment's <c>*/</c> does not (SHARED-COMMENT-012), and a caller that breaks the line only when the
+    /// result is <see langword="false"/> leaves it there. Whether a line break separates the two tokens, where one inside the
+    /// text of a multi-line comment does not count, is decided by <see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>
+    /// (SHARED-BLANK-008)
     /// </summary>
     /// <param name="previousToken">The token that precedes the gap</param>
     /// <param name="token">The token that follows the gap</param>

@@ -45,7 +45,7 @@ done
 
 reihitsu_ensure_dotnet "${install_arguments[@]+"${install_arguments[@]}"}" --quiet
 
-build_command=(dotnet build "$(reihitsu_repo_root)/Reihitsu.sln" -c "$configuration" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}")
+build_command=(dotnet build "$(reihitsu_repo_root)/Reihitsu.sln" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}")
 
 if ! reihitsu_timing_enabled; then
     "${build_command[@]}"
