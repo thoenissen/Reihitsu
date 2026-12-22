@@ -96,6 +96,12 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int IndexNestingDepth = 200;
 
     /// <summary>
+    /// The nesting depth of queries in a clause, deep enough that a judgment whose cost grows with the square of the depth costs
+    /// many times as much as one in proportion to it
+    /// </summary>
+    private const int QueryNestingDepth = 200;
+
+    /// <summary>
     /// The largest accepted ratio between the memory allocated for an input and for its control input of the same size
     /// </summary>
     private const double MaximumControlAllocationRatio = 4;
@@ -382,6 +388,29 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that an <c>orderby</c> clause with one ordering per line, which the line-break phase joins onto one line, is formatted
+    /// at a cost in proportion to the number of its orderings
+    /// </summary>
+    [TestMethod]
+    public void OrderByClauseWithOneOrderingPerLineGrowsLinearly()
+    {
+        AssertCostGrowsLinearly("an orderby clause with one ordering per line", count => CreateMethodReturning($"from y in xs orderby {CreateNumbers(count, ",\n            ")} select y"), BaseListLength);
+    }
+
+    /// <summary>
+    /// Verifies that queries nested in the first ordering of an <c>orderby</c> clause, each clause wrapped behind its comma, cost at
+    /// most a few times as much as the same queries nested in a <c>where</c> clause wrapped behind its keyword, which the line-break
+    /// phase joins onto one line as well
+    /// </summary>
+    [TestMethod]
+    public void NestedOrderByClausesCostAboutAsMuchAsNestedWhereClauses()
+    {
+        AssertCostComparableToControl("queries nested in the first ordering of a wrapped orderby clause",
+                                      CreateNestedQueries(QueryNestingDepth, "orderby ", ",\n            y"),
+                                      CreateNestedQueries(QueryNestingDepth, "where\n            ", " > y"));
+    }
+
+    /// <summary>
     /// Verifies that the growth assertion rejects work whose time grows with the square of the length while it allocates nothing,
     /// so the time guard still catches a cost the memory guard cannot see
     /// </summary>
@@ -487,6 +516,18 @@ public class LongExpressionCostTests : FormatterTestsBase
         var closing = new string('>', depth);
 
         return CreateMethodBody($"{opening}int{closing} f = null;\n\n        return f == null ? 0 : 1;");
+    }
+
+    /// <summary>
+    /// Creates a method that returns queries nested in a clause of each other
+    /// </summary>
+    /// <param name="depth">The nesting depth</param>
+    /// <param name="front">The text of the clause in front of the nested query</param>
+    /// <param name="behind">The text of the clause behind the nested query</param>
+    /// <returns>The source text</returns>
+    private static string CreateNestedQueries(int depth, string front, string behind)
+    {
+        return CreateMethodReturning($"{string.Concat(Enumerable.Repeat($"(from y in xs {front}", depth))}y{string.Concat(Enumerable.Repeat($"{behind} select y).First()", depth))}");
     }
 
     /// <summary>

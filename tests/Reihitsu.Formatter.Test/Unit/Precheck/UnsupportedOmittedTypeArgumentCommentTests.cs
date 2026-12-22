@@ -96,15 +96,14 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side: a comment in a type argument list that holds a type, in front of the <c>&lt;</c>, and behind the
-    /// <c>&gt;</c> does not refuse the input under this shape
+    /// Verifies the other side: a comment in a type argument list that holds a type and one behind the <c>&gt;</c> do not refuse the
+    /// input
     /// </summary>
     /// <param name="expression">The expression</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-018")]
     [DataRow("typeof(List<int /* c */>)", DisplayName = "Comment in a list with a type")]
     [DataRow("typeof(Dictionary<int, // c\n            string>)", DisplayName = "Line comment behind the comma of a list with types")]
-    [DataRow("typeof(Dictionary /* c */ <,>)", DisplayName = "In front of the opening angle bracket")]
     [DataRow("typeof(Dictionary<,> /* c */)", DisplayName = "Behind the closing angle bracket")]
     public void CommentOutsideAListOfOmittedTypeArgumentsIsSupported(string expression)
     {
