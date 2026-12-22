@@ -681,16 +681,16 @@ class C
 
 ### FMT-BREAK-077 — A line over the maximum line length is wrapped at its break points
 
-When a line of the formatted document is longer than the maximum line length of the run (FMT-PIPE-040), its length counted as FMT-BREAK-078 states, and the line has a break point, the formatter MUST break the line there, and MUST check every resulting line again, until no line over the maximum has a break point left. The break points are the member-access chains FMT-BREAK-082 names, the argument and parameter lists FMT-BREAK-083 names, and the `orderby` clauses FMT-BREAK-088 names; FMT-BREAK-084, FMT-BREAK-085, and FMT-BREAK-086 state where one of them is not broken. A chain, a list, or a clause is a break point of a line when a gap that its multi-line form breaks stands on that line without a line break; one that already has its multi-line form has none left. A gap whose line break the phases remove is never a gap of a break point: every line break the wrap writes stays in every later run of the phases, apart from those of an `orderby` clause that fits on one line again, which FMT-BREAK-088 decides. Each break therefore uses up a gap for good, so the wrap ends. Which break point goes first is decided by FMT-BREAK-079, FMT-BREAK-080, and FMT-BREAK-081, and the layout of the wrapped document by FMT-PIPE-042.
+When a line of the formatted document is longer than the maximum line length of the run (FMT-PIPE-040), its length counted as FMT-BREAK-078 states, and the line has a break point, the formatter MUST break the line there, and MUST check every resulting line again, until no line over the maximum has a break point left. The break points are the member-access chains FMT-BREAK-082 names, the argument and parameter lists FMT-BREAK-083 names, and the `orderby` clauses FMT-BREAK-088 names; FMT-BREAK-084, FMT-BREAK-085, and FMT-BREAK-086 state where one of them is not broken. A chain, a list, or a clause is a break point of a line when a gap that its multi-line form breaks stands on that line without a line break; one that already has its multi-line form has none left. A gap whose line break the phases remove is never a gap of a break point: every line break the wrap writes stays in every later run of the phases, apart from those of an `orderby` clause that fits on one line again, which FMT-BREAK-088 decides and only a break in front of the clause causes. Each break therefore uses up a gap that only a break in front of it can give back, and a line waits only for lines in front of it (*A line that another break moves*), so every repetition breaks at least one line, and the wrap ends. Which break point goes first is decided by FMT-BREAK-079, FMT-BREAK-080, and FMT-BREAK-081, and the layout of the wrapped document by FMT-PIPE-042.
 
 - **A line within the maximum.** A line exactly as long as the maximum, or shorter, MUST NOT be wrapped because of its length. A wrap the author wrote MUST NOT be joined because the joined line would fit; the joins of this phase look at no length.
 - **A line without a break point.** The line MUST stay as long as it is, such as one that holds a long string literal.
-- **A line that another break moves.** A line break can move the lines below it that are aligned to the code it moves. Such a line MUST be measured in the columns it has behind that break, so a line that is within the maximum there MUST NOT be wrapped.
+- **A line that another break moves.** A line break can move the lines below it that are aligned to the code it moves, directly or through another line. A line MUST NOT be wrapped because of its length while a line in front of it that is longer than the maximum still has a break point to break whose line breaks can move it, also when the line in front breaks at another break point first, as FMT-BREAK-080 orders them. It MUST be measured in the columns it has once no such break is left, so a line that is within the maximum there MUST NOT be wrapped. A line in front that is within the maximum, or whose break points are all held back (FMT-BREAK-086), breaks nowhere and keeps no line waiting.
 - **A line that stays over the maximum.** A line MUST be broken at its break points also when a resulting line is still longer than the maximum.
 
 The wrap inserts line breaks only: it MUST NOT remove a line break or a blank line. A comment that stands in a gap the wrap breaks stays on the line in front of the break, as it does when this phase breaks the gap: `Register(a, /* c */ b)` becomes `Register(a, /* c */⏎b)`.
 
-Why: A line that runs past the limit is cut off or scrolled in an editor and a review, so its construct is laid out over several lines, in the form the formatter gives it when an author wraps it. The maintainer decided that only such lines are wrapped: a wrap that fits is the author's choice, and joining it would undo a layout chosen for reading. Breaking a line that no break makes short enough still leaves the shortest line its constructs allow. A wrap whose line breaks the phases remove would be written again in every repetition and never end. A line that is over the limit only until the line above it breaks is not over the limit in the finished document, so nothing in it has to be wrapped.
+Why: A line that runs past the limit is cut off or scrolled in an editor and a review, so its construct is laid out over several lines, in the form the formatter gives it when an author wraps it. The maintainer decided that only such lines are wrapped: a wrap that fits is the author's choice, and joining it would undo a layout chosen for reading. Breaking a line that no break makes short enough still leaves the shortest line its constructs allow. A wrap whose line breaks the phases remove would be written again in every repetition and never end. A line that is over the limit only until the line above it breaks is not over the limit in the finished document, so nothing in it has to be wrapped. A break written before the line above has made all of its own would stay, since a wrap that fits is kept, and formatting the output again could then give another layout (FMT-PIPE-004).
 
 Example — with the maximum line length 80; the first call's line has 80 characters and the second one's 81, the third call is wrapped within the limit, and the literal, whose line has 82 characters, holds no break point:
 
@@ -763,6 +763,43 @@ class C
 }
 ```
 
+Example — with the maximum line length 80; the first line breaks at the list of the first `Read` and, still 90 characters long, at the one of `FindModule` too; only this second break moves the line of `Read(section, 1)`, which waits for it and then has 76 characters:
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic repository, string section, int revision)
+    {
+        registry.FindModule(section, revision, true).Value = repository.Load(Read(section, revision),
+                                                                             Read(section, 1));
+    }
+
+    string Read(string section, int index)
+    {
+        return section;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic repository, string section, int revision)
+    {
+        registry.FindModule(section,
+                            revision,
+                            true).Value = repository.Load(Read(section,
+                                                               revision),
+                                                          Read(section, 1));
+    }
+
+    string Read(string section, int index)
+    {
+        return section;
+    }
+}
+```
+
 ### FMT-BREAK-078 — The length of a line ends with its code
 
 The length of a line is the number of UTF-16 code units, the unit of a .NET string's length, from its first column through the end of the last token on it, the indentation, the spacing, and every comment in front of that end included; of a token that spans lines, the characters it has on the line count. Comments and whitespace behind the last token MUST NOT count. A line without a token — a comment, a directive, or disabled text — has no length under this requirement and is not wrapped.
@@ -806,7 +843,7 @@ Of the break points of a line that is longer than the maximum line length (FMT-B
 
 Why: The outermost construct is the one the line is about, so breaking it first shows the structure of the statement, while an inner list broken on its own leaves the line's structure hidden behind it. A partly broken chain or list hides its later parts at the end of a line, as a partly wrapped one does (FMT-BREAK-012, SHARED-CHAIN-005). The maintainer decided this order.
 
-Example — with the maximum line length 80; in `a`, breaking the chain is enough, and the argument list of `Insert` stays on its line; in `b`, the line of `.Select(…)` is still too long, and the argument list inside it breaks as well:
+Example — with the maximum line length 80; in `a`, breaking the chain is enough, and the argument list of `Insert` stays on its line; in `b`, the line of `.Select(…)` still has 86 characters, and the argument list inside it breaks as well:
 
 ```csharp
 using System.Collections.Generic;
@@ -817,10 +854,10 @@ class C
     void M(List<string> names, string replacement, string separator)
     {
         var a = names.Where(x => x.Length > 3).Select(x => x.Insert(0, separator)).ToList();
-        var b = names.Where(x => x.Length > 3).Select(x => Join(x.Trim(), replacement, separator)).ToList();
+        var b = names.Where(x => x.Length > 3).Select(x => Join(x.Trim(), names.Count, replacement, separator)).ToList();
     }
 
-    string Join(string name, string replacement, string separator)
+    string Join(string name, int count, string replacement, string separator)
     {
         return name;
     }
@@ -840,12 +877,13 @@ class C
                      .ToList();
         var b = names.Where(x => x.Length > 3)
                      .Select(x => Join(x.Trim(),
+                                       names.Count,
                                        replacement,
                                        separator))
                      .ToList();
     }
 
-    string Join(string name, string replacement, string separator)
+    string Join(string name, int count, string replacement, string separator)
     {
         return name;
     }

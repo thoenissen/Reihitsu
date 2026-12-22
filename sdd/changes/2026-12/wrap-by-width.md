@@ -41,10 +41,10 @@ class C
     void M(List<string> names, string replacement, string separator)
     {
         var a = names.Where(x => x.Length > 3).Select(x => x.Insert(0, separator)).ToList();
-        var b = names.Where(x => x.Length > 3).Select(x => Join(x.Trim(), replacement, separator)).ToList();
+        var b = names.Where(x => x.Length > 3).Select(x => Join(x.Trim(), names.Count, replacement, separator)).ToList();
     }
 
-    string Join(string name, string replacement, string separator)
+    string Join(string name, int count, string replacement, string separator)
     {
         return name;
     }
@@ -66,12 +66,13 @@ class C
                      .ToList();
         var b = names.Where(x => x.Length > 3)
                      .Select(x => Join(x.Trim(),
+                                       names.Count,
                                        replacement,
                                        separator))
                      .ToList();
     }
 
-    string Join(string name, string replacement, string separator)
+    string Join(string name, int count, string replacement, string separator)
     {
         return name;
     }
