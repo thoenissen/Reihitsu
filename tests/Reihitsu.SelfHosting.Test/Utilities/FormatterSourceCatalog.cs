@@ -53,7 +53,7 @@ internal static class FormatterSourceCatalog
             {
                 var relativePath = Path.GetRelativePath(solutionRoot, file);
 
-                if (RepositoryRoot.IsInBuildOutputPath(relativePath)
+                if (RepositoryRoot.IsInBuildOutputPath(solutionRoot, file)
                     || RepositoryRoot.IsGeneratedSourceFile(relativePath))
                 {
                     continue;

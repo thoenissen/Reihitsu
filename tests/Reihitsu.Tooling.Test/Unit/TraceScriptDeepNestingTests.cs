@@ -1,4 +1,3 @@
-using System.Text;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -90,7 +89,7 @@ public sealed class TraceScriptDeepNestingTests
 
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile(FixtureName, CreateNestedSource(nesting));
+            fixture.CreateFile(FixtureName, DeeplyNestedFixture.CreateSource(nesting));
 
             var filePath = System.IO.Path.Combine(fixture.Path, FixtureName);
             var reports = new List<(int StackKilobytes, int ExitCode, string Report)>();
@@ -98,11 +97,11 @@ public sealed class TraceScriptDeepNestingTests
             foreach (var stackKilobytes in new[] { 1024, 2048, 8192 })
             {
                 // Act
-                var (exitCode, output, error) = await RunScriptAsync(bash, stackKilobytes, [filePath, "--passes", "1"]);
+                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash, stackKilobytes, Script, [filePath, "--passes", "1"], TestContext.CancellationToken);
 
                 // Assert
                 var context = $"Stack {stackKilobytes} KB, exit code {exitCode}.{Environment.NewLine}{Truncate(output)}{Truncate(error)}";
-                var lines = SplitLines(output).Where(line => line.Length > 0).ToList();
+                var lines = CapturedOutput.SplitLines(output).Where(line => line.Length > 0).ToList();
 
                 Assert.DoesNotContain("Stack overflow", error, context);
                 Assert.DoesNotContain("Insufficient stack", error, context);
@@ -126,30 +125,6 @@ public sealed class TraceScriptDeepNestingTests
     }
 
     /// <summary>
-    /// Builds the fixture: a method body that declares a <see langword="dynamic"/> local and nests that many parenthesized
-    /// additions, each invoked with one argument, around it
-    /// </summary>
-    /// <param name="nesting">Number of nested parenthesized invocations</param>
-    /// <returns>The fixture source</returns>
-    private static string CreateNestedSource(int nesting)
-    {
-        var builder = new StringBuilder();
-
-        builder.Append("class C\n{\n    void M()\n    {\n        dynamic a = 0;\n        var s = ");
-        builder.Append('(', nesting);
-        builder.Append('a');
-
-        for (var index = 0; index < nesting; index++)
-        {
-            builder.Append(" + 1)(0)");
-        }
-
-        builder.Append(";\n    }\n}\n");
-
-        return builder.ToString();
-    }
-
-    /// <summary>
     /// Shortens text for a failure message, since the report of a deeply nested file holds lines of many thousand characters
     /// </summary>
     /// <param name="text">Text to shorten</param>
@@ -157,35 +132,6 @@ public sealed class TraceScriptDeepNestingTests
     private static string Truncate(string text)
     {
         return text.Length <= MessageLength ? text : text[..MessageLength] + "...";
-    }
-
-    /// <summary>
-    /// Splits text into lines on either line ending
-    /// </summary>
-    /// <param name="text">Text to split</param>
-    /// <returns>The lines</returns>
-    private static List<string> SplitLines(string text)
-    {
-        return [.. text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')];
-    }
-
-    /// <summary>
-    /// Runs the script in a Bash process whose stack size is limited to the given size, with <c>--no-install</c>
-    /// </summary>
-    /// <param name="bash">Full path of the Bash executable</param>
-    /// <param name="stackKilobytes">Stack size in kilobytes</param>
-    /// <param name="arguments">Arguments passed to the script</param>
-    /// <returns>The exit code and the captured output and error text</returns>
-    private async Task<(int ExitCode, string Output, string Error)> RunScriptAsync(string bash, int stackKilobytes, IEnumerable<string> arguments)
-    {
-        var repositoryRoot = RepositoryPaths.FindRepositoryRoot();
-        var script = System.IO.Path.Combine(repositoryRoot, "scripts", Script);
-
-        return await RepositoryScriptRunner.RunProcessAsync(bash,
-                                                            ["-c", "ulimit -s \"$1\" && shift && exec bash \"$@\"", "trace-stack", stackKilobytes.ToString(System.Globalization.CultureInfo.InvariantCulture), script, .. arguments, "--no-install"],
-                                                            repositoryRoot,
-                                                            new Dictionary<string, string>(),
-                                                            TestContext.CancellationToken);
     }
 
     #endregion // Methods

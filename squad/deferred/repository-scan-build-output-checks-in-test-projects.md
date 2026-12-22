@@ -17,10 +17,11 @@ These decide which files of this repository a test scan reads. They are not the 
 
 ## Output today
 
-The copies do not agree, read from the code: `BuildOutputDirectories` compares with `OrdinalIgnoreCase` on every platform and ignores ancestors of the scan root; the two `IsBuildOutput` copies check only the first segment below a project, case-sensitively; `RepositoryRoot.IsInBuildOutputPath` matches `/bin/` or `/obj/` anywhere in the full path, ancestors of the repository included. The repository holds no `Bin`/`Obj` directory and CI's checkout path has no `bin` or `obj` segment, so no scan reads a different file set today.
+The copies do not agree, read from the code: `BuildOutputDirectories` compares with `OrdinalIgnoreCase` on every platform and ignores ancestors of the scan root; the two `IsBuildOutput` copies check only the first segment below a project, case-sensitively; `RepositoryRoot.IsInBuildOutputPath` compares every directory name below the repository root, in any casing, and ignores ancestors of the root, like `BuildOutputDirectories`; the inline check in `FormatterSelfHostingTests` works on root-relative paths. The repository holds no `Bin`/`Obj` directory, and every build-output directory lies directly below a project, so no scan reads a different file set today.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-21 | file-selection-rule-owner | #2392 |
+| 2026-12-21 | self-hosting-build-output-root | #2400 |

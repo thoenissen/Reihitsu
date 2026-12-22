@@ -601,7 +601,7 @@ public sealed class BuildConfigurationTests
         var workflows = Directory.Exists(workflowsDirectory) ? Directory.EnumerateFiles(workflowsDirectory, "*", SearchOption.AllDirectories) : [];
         var commandFiles = responseFiles.Concat(shellScripts)
                                         .Concat(workflows)
-                                        .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
+                                        .Where(path => RepositoryRoot.IsInBuildOutputPath(repositoryRoot, path) == false)
                                         .ToList();
         var switchTokens = new[] { UnusedUsingDirectiveDiagnosticId, EnforceCodeStyleProperty, GenerateDocumentationProperty, DocumentationFileProperty }.Concat(_analyzerSwitchProperties)
                                                                                                                                                          .ToList();
@@ -618,9 +618,75 @@ public sealed class BuildConfigurationTests
         Assert.IsEmpty(violations, $"Build commands that name a switch of the IDE0005 check: {string.Join(", ", violations)}");
     }
 
+    /// <summary>
+    /// Verifies that the scan for nested <c>.editorconfig</c> files reads a file outside build output and <c>.git</c>
+    /// when the repository itself lies below a directory of such a name
+    /// </summary>
+    /// <param name="directoryName">Name of the directory above the repository root</param>
+    [TestMethod]
+    [DataRow("bin")]
+    [DataRow("obj")]
+    [DataRow(".git")]
+    public void NestedEditorConfigIsReadWhenTheRootLiesBelowASkippedDirectoryName(string directoryName)
+    {
+        // Act
+        var entries = FindEntriesOfNestedEditorConfig(Path.Combine(directoryName, "Checkout"), Path.Combine("src", "Project"));
+
+        // Assert
+        Assert.HasCount(1, entries);
+    }
+
+    /// <summary>
+    /// Verifies that the scan for nested <c>.editorconfig</c> files skips build output and <c>.git</c> directly below
+    /// the repository root and deeper, also when the repository itself lies below a directory of such a name
+    /// </summary>
+    /// <param name="parentDirectoryName">Name of the directory above the repository root</param>
+    /// <param name="editorConfigDirectory">Directory of the file, relative to the repository root, with forward slashes</param>
+    [TestMethod]
+    [DataRow("plain", "bin/Probe")]
+    [DataRow("plain", "obj/Probe")]
+    [DataRow("plain", ".git/Probe")]
+    [DataRow("plain", "src/Project/bin")]
+    [DataRow("bin", "bin")]
+    [DataRow("bin", "src/Project/obj")]
+    [DataRow(".git", ".git")]
+    public void NestedEditorConfigInSkippedDirectoryIsNotRead(string parentDirectoryName, string editorConfigDirectory)
+    {
+        // Act
+        var entries = FindEntriesOfNestedEditorConfig(Path.Combine(parentDirectoryName, "Checkout"), editorConfigDirectory.Replace('/', Path.DirectorySeparatorChar));
+
+        // Assert
+        Assert.IsEmpty(entries);
+    }
+
     #endregion // Tests
 
     #region Methods
+
+    /// <summary>
+    /// Writes one <c>.editorconfig</c> into a temporary repository root and scans that root for nested files
+    /// </summary>
+    /// <param name="rootDirectory">Directory of the repository root, relative to the temporary directory</param>
+    /// <param name="editorConfigDirectory">Directory of the file, relative to the repository root</param>
+    /// <returns>The entries the scan finds; one when it reads the file, none when it skips it</returns>
+    private static List<string> FindEntriesOfNestedEditorConfig(string rootDirectory, string editorConfigDirectory)
+    {
+        var temporaryDirectory = Directory.CreateTempSubdirectory("ReihitsuSelfHostingTest").FullName;
+
+        try
+        {
+            var repositoryRoot = Path.Combine(temporaryDirectory, rootDirectory);
+            var directory = Directory.CreateDirectory(Path.Combine(repositoryRoot, editorConfigDirectory)).FullName;
+
+            File.WriteAllText(Path.Combine(directory, ".editorconfig"), "root = true\n");
+
+            return FindNestedEditorConfigEntries(repositoryRoot, _ => true);
+        }
+        finally
+        {
+            Directory.Delete(temporaryDirectory, recursive: true);
+        }
+    }
 
     /// <summary>
     /// Determines whether an MSBuild property is one the shared build files own: code-style enforcement or
@@ -657,7 +723,7 @@ public sealed class BuildConfigurationTests
         var nestedFiles = RepositoryRoot.GetProjectContainerDirectories(repositoryRoot)
                                         .Append(Path.Combine(repositoryRoot, ScriptsDirectoryName))
                                         .SelectMany(directory => Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories))
-                                        .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false);
+                                        .Where(path => RepositoryRoot.IsInBuildOutputPath(repositoryRoot, path) == false);
 
         return rootFiles.Concat(nestedFiles)
                         .Where(path => extensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
@@ -788,8 +854,8 @@ public sealed class BuildConfigurationTests
         return Directory.EnumerateFiles(repositoryRoot, ".editorconfig", SearchOption.AllDirectories)
                         .Select(Path.GetFullPath)
                         .Where(path => string.Equals(path, rootEditorConfigPath, StringComparison.Ordinal) == false)
-                        .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
-                        .Where(path => path.Contains($"{Path.DirectorySeparatorChar}.git{Path.DirectorySeparatorChar}", StringComparison.Ordinal) == false)
+                        .Where(path => RepositoryRoot.IsInBuildOutputPath(repositoryRoot, path) == false)
+                        .Where(path => RepositoryRoot.IsInGitDirectory(repositoryRoot, path) == false)
                         .SelectMany(path => ReadEditorConfigEntries(path).Where(predicate)
                                                                          .Select(entry => $"{Path.GetRelativePath(repositoryRoot, path)}: {entry.Key} = {entry.Value}"))
                         .ToList();

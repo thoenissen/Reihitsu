@@ -1,4 +1,3 @@
-using System.Text;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -59,25 +58,25 @@ public sealed class CompileFixtureScriptDeepNestingTests
 
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile(FixtureName, CreateNestedSource(nesting));
+            fixture.CreateFile(FixtureName, DeeplyNestedFixture.CreateSource(nesting));
 
             var reports = new List<(int StackKilobytes, int ExitCode, string Report)>();
 
             foreach (var stackKilobytes in new[] { 1024, 2048, 8192 })
             {
                 // Act
-                var (exitCode, output, error) = await RunScriptAsync(bash, stackKilobytes, [fixture.Path]);
+                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash, stackKilobytes, Script, [fixture.Path], TestContext.CancellationToken);
 
                 // Assert
                 var context = $"Stack {stackKilobytes} KB, exit code {exitCode}.{Environment.NewLine}{output}{error}";
-                var lines = SplitLines(output);
+                var lines = CapturedOutput.SplitLines(output);
 
                 Assert.DoesNotContain("Stack overflow", error, context);
                 Assert.Contains($"== {FixtureName} == compiles", lines, context);
                 Assert.Contains("COMPILE-FIXTURE: 1 fixture(s) — 1 compiled, 0 with errors", lines, context);
                 Assert.AreEqual(ExitCodes.Success, exitCode, context);
 
-                reports.Add((stackKilobytes, exitCode, ExtractReport(output)));
+                reports.Add((stackKilobytes, exitCode, CapturedOutput.FromFirstHeader(output)));
             }
 
             foreach (var report in reports.Skip(1))
@@ -86,69 +85,6 @@ public sealed class CompileFixtureScriptDeepNestingTests
                 Assert.AreEqual(reports[0].Report, report.Report, $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: reports differ.");
             }
         }
-    }
-
-    /// <summary>
-    /// Builds the fixture: a method body that declares a <see langword="dynamic"/> local and nests that many parenthesized
-    /// additions, each invoked with one argument, around it
-    /// </summary>
-    /// <param name="nesting">Number of nested parenthesized invocations</param>
-    /// <returns>The fixture source</returns>
-    private static string CreateNestedSource(int nesting)
-    {
-        var builder = new StringBuilder();
-
-        builder.Append("class C\n{\n    void M()\n    {\n        dynamic a = 0;\n        var s = ");
-        builder.Append('(', nesting);
-        builder.Append('a');
-
-        for (var index = 0; index < nesting; index++)
-        {
-            builder.Append(" + 1)(0)");
-        }
-
-        builder.Append(";\n    }\n}\n");
-
-        return builder.ToString();
-    }
-
-    /// <summary>
-    /// Returns the lines of a report from the first fixture header on, the summary line included
-    /// </summary>
-    /// <param name="output">Standard output of the run</param>
-    /// <returns>The report</returns>
-    private static string ExtractReport(string output)
-    {
-        return string.Join("\n", SplitLines(output).SkipWhile(line => line.StartsWith("== ", StringComparison.Ordinal) == false));
-    }
-
-    /// <summary>
-    /// Splits text into lines on either line ending
-    /// </summary>
-    /// <param name="text">Text to split</param>
-    /// <returns>The lines</returns>
-    private static List<string> SplitLines(string text)
-    {
-        return [.. text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')];
-    }
-
-    /// <summary>
-    /// Runs the script in a Bash process whose stack size is limited to the given size, with <c>--no-install</c>
-    /// </summary>
-    /// <param name="bash">Full path of the Bash executable</param>
-    /// <param name="stackKilobytes">Stack size in kilobytes</param>
-    /// <param name="arguments">Arguments passed to the script</param>
-    /// <returns>The exit code and the captured output and error text</returns>
-    private async Task<(int ExitCode, string Output, string Error)> RunScriptAsync(string bash, int stackKilobytes, IEnumerable<string> arguments)
-    {
-        var repositoryRoot = RepositoryPaths.FindRepositoryRoot();
-        var script = System.IO.Path.Combine(repositoryRoot, "scripts", Script);
-
-        return await RepositoryScriptRunner.RunProcessAsync(bash,
-                                                            ["-c", "ulimit -s \"$1\" && shift && exec bash \"$@\"", "compile-fixture-stack", stackKilobytes.ToString(System.Globalization.CultureInfo.InvariantCulture), script, .. arguments, "--no-install"],
-                                                            repositoryRoot,
-                                                            new Dictionary<string, string>(),
-                                                            TestContext.CancellationToken);
     }
 
     #endregion // Methods

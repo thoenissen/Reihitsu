@@ -1563,6 +1563,102 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
         await Verify(source, fixedSource);
     }
 
+    /// <summary>
+    /// Verifies that no code fix is offered when disabled text of the crossed accessor holds a line break that differs from
+    /// the line ending of the document
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="otherEndOfLine">Line break of the marked lines</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\r\n", "\n", DisplayName = "LF in a CRLF document")]
+    [DataRow("\n", "\r\n", DisplayName = "CRLF in an LF document")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task NoCodeFixWhenDisabledTextOfTheCrossedAccessorHoldsAnotherLineBreak(string endOfLine, string otherEndOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+
+                                    int P
+                                    {
+                                        set
+                                        {
+                                #if NEVER
+                                            _a = 1;¶
+                                #endif
+                                            _a = value;
+                                        }
+                                        {|RH7107:get|}
+                                        {
+                                            return _a;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(WriteMarkedEndOfLines(testCode, endOfLine, otherEndOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when the body of the crossed accessor holds disabled text and every line break of the
+    /// document is the same, and that the disabled text stays as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task FixMovesTheGetAccessorInFrontOfASetAccessorWithDisabledTextInItsBody(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+
+                                    int P
+                                    {
+                                        set
+                                        {
+                                #if NEVER
+                                            _a = 1;
+                                #endif
+                                            _a = value;
+                                        }
+                                        {|RH7107:get|}
+                                        {
+                                            return _a;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private int _a;
+
+                                     int P
+                                     {
+                                         get
+                                         {
+                                             return _a;
+                                         }
+                                         set
+                                         {
+                                 #if NEVER
+                                             _a = 1;
+                                 #endif
+                                             _a = value;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

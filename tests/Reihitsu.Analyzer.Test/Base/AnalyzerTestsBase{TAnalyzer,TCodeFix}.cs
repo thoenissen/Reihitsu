@@ -102,6 +102,25 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Writes the line break of every line that ends in the marker <c>¶</c> as <paramref name="markedEndOfLine"/>, without
+    /// the marker, and every other line break as <paramref name="endOfLine"/>, so a test can build a document with mixed
+    /// line endings
+    /// </summary>
+    /// <param name="text">Text to convert, with a marker at the end of at least one line</param>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines with a marker</param>
+    /// <returns>The text with both line breaks written</returns>
+    protected static string WriteMarkedEndOfLines(string text, string endOfLine, string markedEndOfLine)
+    {
+        Assert.Contains("¶", text, "The text must mark at least one line.");
+
+        return text.Replace("\r\n", "\n")
+                   .Replace("¶\n", "¶")
+                   .Replace("\n", endOfLine)
+                   .Replace("¶", markedEndOfLine);
+    }
+
+    /// <summary>
     /// Removes the diagnostic markup from the provided source text
     /// </summary>
     /// <param name="source">Source text with markup</param>
@@ -127,11 +146,23 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         var sourceWithEndOfLine = source.Replace("\r\n", "\n").Replace("\n", endOfLine);
         var fixedSourceWithEndOfLine = fixedSource.Replace("\r\n", "\n").Replace("\n", endOfLine);
 
-        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine);
+        await VerifyExactCodeFix(sourceWithEndOfLine, fixedSourceWithEndOfLine);
+    }
 
-        TestFileMarkupParser.GetSpans(sourceWithEndOfLine, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of the code fix with both texts as given, and asserts
+    /// that the fix applied to the source without markup returns exactly the expected text, line endings included
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyExactCodeFix(string source, string fixedSource)
+    {
+        await Verify(source, fixedSource);
 
-        Assert.AreEqual(fixedSourceWithEndOfLine, await ApplyCodeFixAsync(plainSource).ConfigureAwait(false));
+        TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
+
+        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(plainSource).ConfigureAwait(false));
     }
 
     /// <summary>
