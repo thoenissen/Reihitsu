@@ -22,6 +22,7 @@ _None._
 | 6 | Skeptic | Reachability to a fixed point or one step? | Fixed point | Finds dead chains; a short loop over data already read | Test code | |
 | 7 | Skeptic | Issue goal: every public member without a caller fails | Narrowed: constants and enum members are excluded, with the reason stated in the check; no exclusion by member name; none for overrides and interface implementations, which Core does not have | The compiler inlines them, so no reference exists in IL | Goal of an `agent-filed` issue about a test | |
 | 8 | Skeptic | Which members are removed? | `FluentChain.AttachedParts` with `FluentChainAttachedPart` and `FluentChainAttachedPartKind`; `FluentChainLink.Node`; `OrderingDeclarationUtilities.TryGetMemberDeclaration`; `OrderingDeclarationUtilities.ChangesInitializerExecutionOrder` | Dead by three independent methods (01-skeptic.md) | No production IL references them | |
+| 9 | Audit | Who repairs audit #2, a comment in a test helper? | The test implementer, with #1 | It owns the new file, and one worklist costs one spawn | Test code | |
 
 ## Follow-up candidates
 
@@ -30,4 +31,5 @@ _None._
 ## State
 
 - Done: skeptic (01), test implementer (02, reproduced), spec author (03, names only), implementer (04, tests pass), cleaner (05, clean), spec checker (06, consistent), main merged.
-- Next step: full audit (07), then validator (08).
+- Audited: 78457df3 (07, findings: 1 medium, 1 low; production clean).
+- Repair round 1, worklist: audit #1 and #2, both to the test implementer (08); then cleaner, spec checker, auditor on the repair, validator.
