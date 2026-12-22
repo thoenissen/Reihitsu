@@ -19,11 +19,17 @@
 | 1 | Spec author | Change doc needed? | No, a clarification | The text writes down today's output | Output unchanged | 28d27b7 |
 | 2 | Spec author | Own requirement for the documentation mode? | No; stated in FMT-BREAK-033, referenced by -034 and -035 | One statement of the rule | Spec structure only | 28d27b7 |
 | 3 | Spec author | Clarify FMT-BREAK-006 too? | Yes, adjacent | FMT-BREAK-035 delegates to it and its wording contradicted the output in `None` | Output unchanged | 28d27b7 |
+| 4 | Skeptic | Is the case reachable? | No: *Not reachable* applies; `Refs #1564`, spec part of 28d27b7 reverted, no tests; overrules rows 1 to 3 | CLI and Playground parse with `Parse`; `dotnet format` gave `Parse`/`Diagnose` when run; Roslyn's MSBuild loader and project system replace `None` | No caller formats with `None`, so no output an end user sees depends on it | revert commit |
+| 5 | Skeptic | Remaining roles | Test implementer and cleaner skipped; spec checker and validator run | `lead.md`, *Not reachable* | Process only | – |
 
 ## Follow-up candidates
 
-None yet.
+| # | Candidate | From | Mark |
+|---|---|---|---|
+| 1 | Formatter: a `/** */` comment between a `case` label and the block that forms the section's body stays on the label's line; FMT-BREAK-035 and FMT-BREAK-008 leave it undecided | 02-skeptic, candidate 1 | register — damages no code, no corpus hit named |
+| 2 | Sighting for `line-start-token-behind-multi-line-comment-tail.md`: the opening brace of a section's block | 02-skeptic, candidate 2 | register — damages no code, no corpus hit named |
+| 3 | Process: state once (for example in `sdd/policy.md`, *Supported inputs*) which documentation modes the formatter's callers pass (`Parse`, `Diagnose`; never `None`), and correct what assumes otherwise: FC-040 in `squad/failure-classes.md`, the `None` clauses of formatter specs, and the instruction to test every documentation mode in `squad/roles/test-implementer.md`. Analyzers do get `None` in builds, so their clauses stay | 02-skeptic, candidate 3 and *Premise* | issue — process, not filtered |
 
 ## State
 
-Audited SHA: not applicable. Worklist: empty. Spec author done (28d27b7). Next: skeptic.
+Audited SHA: not applicable. Skeptic: not reachable (205bfc3). Worklist: spec author reverts the spec part of 28d27b7. Then: spec checker, issue manager, validator, publish with `Refs #1564`.
