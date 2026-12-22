@@ -1485,6 +1485,488 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the RH3208-003 case of a local function behind a label that does not start its line: behind a <c>case</c> label
+    /// and behind another statement, the block is laid out from the first label on the line, in columns 20 and 13, not from the
+    /// start of the line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    [Requirement("FMT-PIPE-041")]
+    public async Task FixLaysOutTheBlockFromTheFirstLabelBehindACaseLabelOrAnotherStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int c)
+                                    {
+                                        switch (c)
+                                        {
+                                            case 1: L: int F() {|RH3208:=> 1|};
+                                                return F();
+                                        }
+
+                                        c++; K: int G() {|RH3208:=> 1|};
+                                        return G();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int c)
+                                     {
+                                         switch (c)
+                                         {
+                                             case 1: L: int F()
+                                                     {
+                                                         return 1;
+                                                     }
+
+                                                 return F();
+                                         }
+
+                                         c++; K: int G()
+                                              {
+                                                  return 1;
+                                              }
+
+                                         return G();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH3208-003 case of a comment on one line between the label's colon and the local function: the local function
+    /// stands on the line of the colon, so the block is laid out from the label
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    [Requirement("FMT-PIPE-041")]
+    public async Task FixLaysOutTheBlockFromTheLabelBehindACommentOnTheLineOfTheColon(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M()
+                                    {
+                                        goto L;
+                                        L: /* a */ int F() {|RH3208:=> 1|};
+                                        return F();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M()
+                                     {
+                                         goto L;
+                                         L: /* a */ int F()
+                                         {
+                                             return 1;
+                                         }
+
+                                         return F();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the RH3208-003 example of a comment that begins on the line of the label's colon and ends on the local function's
+    /// line, in front of it: the fix is withheld, while the diagnostic stays. A comment that ends on the colon's line is fixed
+    /// (<see cref="FixLaysOutTheBlockFromTheLabelBehindACommentOnTheLineOfTheColon"/>)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task NoFixIsOfferedForALocalFunctionBehindAMultiLineCommentThatBeginsBehindTheColon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      goto L;
+                                      L: /* a
+                                         b */ int F() {|RH3208:=> 1|};
+                                      return F();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH3208-003 example of a further label between the end of a comment that spans lines from the first label's
+    /// colon and the local function: the fix is withheld, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task NoFixIsOfferedForALocalFunctionBehindAFurtherLabelBehindAMultiLineCommentThatBeginsBehindTheColon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      goto A;
+                                      A: /* x
+                                         y */ B: int F() {|RH3208:=> 1|};
+                                      goto B;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies RH3208-003 with a further comment between the end of a comment that spans lines from the label's colon and the
+    /// local function: the fix is withheld, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task NoFixIsOfferedForALocalFunctionBehindAFurtherCommentBehindAMultiLineCommentThatBeginsBehindTheColon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      goto L;
+                                      L: /* a
+                                         b */ /* c */ int F() {|RH3208:=> 1|};
+                                      return F();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies RH3208-003 for a comment of every kind: a <c>/** */</c> comment that spans lines from the label's colon to the
+    /// local function's line withholds the fix too, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task NoFixIsOfferedForALocalFunctionBehindAMultiLineDocumentationCommentThatBeginsBehindTheColon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      goto L;
+                                      L: /** a
+                                         b */ int F() {|RH3208:=> 1|};
+                                      return F();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH3208-003 example of a comment that spans lines from the label's colon and ends on a line of its own: the
+    /// local function starts the next line, so the fix is offered and lays out the block from the local function
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task FixLaysOutTheBlockFromTheLocalFunctionBelowAMultiLineCommentThatEndsOnALineOfItsOwn(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M()
+                                    {
+                                        goto L;
+                                        L: /* a
+                                           b */
+                                        int F() {|RH3208:=> 1|};
+                                        return F();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M()
+                                     {
+                                         goto L;
+                                         L: /* a
+                                            b */
+                                         int F()
+                                         {
+                                             return 1;
+                                         }
+
+                                         return F();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies RH3208-003 for a comment that spans lines and ends on the label's line, in front of the label: the line of the
+    /// label and the local function begins inside that comment, so the fix is withheld, while the diagnostic stays. A comment
+    /// that ends on a line of its own in front of the label is fixed
+    /// (<see cref="FixLaysOutTheBlockFromTheLabelBelowAMultiLineCommentThatEndsOnALineOfItsOwn"/>)
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task NoFixIsOfferedForALocalFunctionBehindALabelBehindAMultiLineCommentThatEndsOnTheLabelsLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      goto L;
+                                      /* a
+                                         b */ L: int F() {|RH3208:=> 1|};
+                                      return F();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies RH3208-003 for a comment of every kind in front of the label: a <c>/** */</c> comment that spans lines and ends
+    /// on the label's line withholds the fix too, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task NoFixIsOfferedForALocalFunctionBehindALabelBehindAMultiLineDocumentationCommentThatEndsOnTheLabelsLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      goto L;
+                                      /** a
+                                          b */ L: int F() {|RH3208:=> 1|};
+                                      return F();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the RH3208-003 cause in front of the label: a comment that spans lines and ends on a line of
+    /// its own leaves the label at the start of the next line, so the fix is offered and lays out the block from the label
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task FixLaysOutTheBlockFromTheLabelBelowAMultiLineCommentThatEndsOnALineOfItsOwn(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M()
+                                    {
+                                        goto L;
+
+                                        /* a
+                                           b */
+                                        L: int F() {|RH3208:=> 1|};
+                                        return F();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M()
+                                     {
+                                         goto L;
+
+                                         /* a
+                                            b */
+                                         L: int F()
+                                         {
+                                             return 1;
+                                         }
+
+                                         return F();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH3208-003 example of a comment on one line in front of the label: the label stands behind the comment, so
+    /// the fix is withheld, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task NoFixIsOfferedForALocalFunctionBehindALabelBehindACommentOnTheLabelsLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      goto L;
+                                      /* a */ L: int F() {|RH3208:=> 1|};
+                                      return F();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH3208-003 example of a comment behind the first label on the line, between two labels: the fix is offered
+    /// and lays out the block from the first label, and formatting the result changes nothing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task FixLaysOutTheBlockFromTheFirstLabelBehindACommentBetweenTwoLabels(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M()
+                                    {
+                                        goto A;
+                                        A: /* x */ B: int F() {|RH3208:=> 1|};
+                                        goto B;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M()
+                                     {
+                                         goto A;
+                                         A: /* x */ B: int F()
+                                         {
+                                             return 1;
+                                         }
+
+                                         goto B;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+
+        AssertFormattingChangesNothing(ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the RH3208-003 case of a comment that ends on the label's line with a statement between it and the label: the
+    /// comment does not stand in the gap directly in front of the label, so the fix is offered and lays out the block from the
+    /// label
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH3208-003")]
+    public async Task FixLaysOutTheBlockFromTheLabelBehindACommentAndAStatement(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M(int c)
+                                    {
+                                        goto L;
+                                        /* x */ c++; L: int F() {|RH3208:=> 1|};
+                                        return F();
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int M(int c)
+                                     {
+                                         goto L;
+                                         /* x */ c++; L: int F()
+                                                      {
+                                                          return 1;
+                                                      }
+
+                                         return F();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the blank line after the new block goes above a comment and behind a directive that lead the next
     /// statement
     /// </summary>
@@ -1755,7 +2237,7 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
 
     /// <summary>
     /// Verifies that a refused comment inside a labeled local function withholds the fix: the fix formats the local
-    /// function in the context of the label that starts its line, which the formatter refuses
+    /// function in the context of the first label on its line, which the formatter refuses
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]

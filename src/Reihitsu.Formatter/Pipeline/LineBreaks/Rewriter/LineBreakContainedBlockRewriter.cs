@@ -9,7 +9,9 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// <summary>
 /// Applies line-break rules for contained statement bodies and chained
 /// continuation keywords (<c>else</c>, <c>catch</c>, <c>finally</c>, a <c>do</c> statement's <c>while</c>)
-/// that must start their own line after the block they chain from
+/// that must start their own line after the block they chain from, and the line starts of the embedded statement of a
+/// loop, a <c>using</c>, a <c>lock</c>, or a <c>fixed</c> statement that is not a block and of the <c>while</c> behind it
+/// in a <c>do</c> statement
 /// </summary>
 internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
 {
@@ -25,6 +27,11 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     /// </summary>
     private readonly BracePlacer _bracePlacer;
 
+    /// <summary>
+    /// The token gap normalizer
+    /// </summary>
+    private readonly TokenGapNormalizer _gapNormalizer;
+
     #endregion // Fields
 
     #region Constructor
@@ -32,18 +39,42 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Constructor
     /// </summary>
+    /// <param name="gapNormalizer">The token gap normalizer, which places the embedded statements and their <c>while</c> keywords</param>
     /// <param name="bracePlacer">The brace placer</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    public LineBreakContainedBlockRewriter(BracePlacer bracePlacer,
+    public LineBreakContainedBlockRewriter(TokenGapNormalizer gapNormalizer,
+                                           BracePlacer bracePlacer,
                                            CancellationToken cancellationToken)
     {
         _cancellationToken = cancellationToken;
+        _gapNormalizer = gapNormalizer;
         _bracePlacer = bracePlacer;
     }
 
     #endregion // Constructor
 
     #region Methods
+
+    /// <summary>
+    /// Gets the embedded statement of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>, <c>fixed</c>, or
+    /// <c>do</c> statement, the owners FMT-BREAK-073 names
+    /// </summary>
+    /// <param name="node">The node to inspect</param>
+    /// <returns>The embedded statement, or <see langword="null"/> when the node is none of these statements</returns>
+    private static StatementSyntax GetEmbeddedStatement(SyntaxNode node)
+    {
+        return node switch
+               {
+                   ForStatementSyntax forStatement => forStatement.Statement,
+                   CommonForEachStatementSyntax forEachStatement => forEachStatement.Statement,
+                   WhileStatementSyntax whileStatement => whileStatement.Statement,
+                   DoStatementSyntax doStatement => doStatement.Statement,
+                   UsingStatementSyntax usingStatement => usingStatement.Statement,
+                   LockStatementSyntax lockStatement => lockStatement.Statement,
+                   FixedStatementSyntax fixedStatement => fixedStatement.Statement,
+                   _ => null,
+               };
+    }
 
     /// <summary>
     /// Gets the block contained by a body-bearing statement, clause, accessor, or lambda
@@ -56,14 +87,7 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     {
         block = node switch
                 {
-                    ForStatementSyntax forStatement => forStatement.Statement as BlockSyntax,
-                    ForEachStatementSyntax forEachStatement => forEachStatement.Statement as BlockSyntax,
-                    ForEachVariableStatementSyntax forEachVariableStatement => forEachVariableStatement.Statement as BlockSyntax,
-                    WhileStatementSyntax whileStatement => whileStatement.Statement as BlockSyntax,
-                    DoStatementSyntax doStatement => doStatement.Statement as BlockSyntax,
-                    UsingStatementSyntax usingStatement => usingStatement.Statement as BlockSyntax,
-                    LockStatementSyntax lockStatement => lockStatement.Statement as BlockSyntax,
-                    FixedStatementSyntax fixedStatement => fixedStatement.Statement as BlockSyntax,
+                    ForStatementSyntax or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax or UsingStatementSyntax or LockStatementSyntax or FixedStatementSyntax => GetEmbeddedStatement(node) as BlockSyntax,
                     UnsafeStatementSyntax unsafeStatement => unsafeStatement.Block,
                     LabeledStatementSyntax labeledStatement => labeledStatement.Statement as BlockSyntax,
                     CheckedStatementSyntax checkedStatement => checkedStatement.Block,
@@ -131,9 +155,27 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Moves the embedded statement of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>, <c>fixed</c>, or
+    /// <c>do</c> statement that is not a block onto its own line when no line break, outside a comment or inside one, lies
+    /// between it and the token that ends its owner's header (FMT-BREAK-073). The line break goes in front of the
+    /// statement's first token, so a comment behind the header stays there
+    /// </summary>
+    /// <typeparam name="TNode">The owning statement type</typeparam>
+    /// <param name="node">The owning statement</param>
+    /// <param name="statement">The embedded statement, which is not a block</param>
+    /// <returns>The owning statement with its embedded statement starting its own line</returns>
+    private TNode EnsureEmbeddedStatementStartsLine<TNode>(TNode node, StatementSyntax statement)
+        where TNode : SyntaxNode
+    {
+        return _gapNormalizer.NormalizeGapBeforeToken(node, statement.GetFirstToken());
+    }
+
+    /// <summary>
     /// Normalizes a <c>do</c> statement's block braces and ensures the trailing <c>while</c> keyword
-    /// starts its own line after the block. A <c>do</c> statement whose body is not a block is left
-    /// untouched, matching the formatter's existing hands-off treatment of single-statement <c>do</c> bodies
+    /// starts its own line after the block. When the body is not a block, the body starts its own line behind the
+    /// <c>do</c> (FMT-BREAK-073), and the <c>while</c> keyword starts its own line when no line break, outside a comment
+    /// or inside one, lies between it and the body's last token, so a comment behind the body stays on its line
+    /// (FMT-BREAK-074)
     /// </summary>
     /// <param name="node">The do statement</param>
     /// <returns>The updated do statement</returns>
@@ -141,7 +183,9 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     {
         if (TryGetContainedBlock(node, out var block) == false)
         {
-            return node;
+            node = EnsureEmbeddedStatementStartsLine(node, node.Statement);
+
+            return _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.WhileKeyword, static (owner, token) => owner.WithWhileKeyword(token));
         }
 
         node = _bracePlacer.NormalizeContainedBlock(node, block);
@@ -188,6 +232,11 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
         if (TryGetContainedBlock(visited, out var block))
         {
             return _bracePlacer.NormalizeContainedBlock(visited, block);
+        }
+
+        if (GetEmbeddedStatement(visited) is { } embeddedStatement)
+        {
+            return EnsureEmbeddedStatementStartsLine(visited, embeddedStatement);
         }
 
         return visited;

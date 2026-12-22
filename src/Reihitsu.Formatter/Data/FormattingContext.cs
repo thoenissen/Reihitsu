@@ -67,9 +67,9 @@ internal record FormattingContext
     /// The column, in its document, of the first token or comment on the line on which the formatting root's first token
     /// stands, or <see langword="null"/> when the caller supplies none
     /// </param>
-    /// <param name="rootElseIfLine">
-    /// Whether the formatting root is the <c>if</c> statement of an <c>else</c> clause whose <c>else</c> keyword stands on the
-    /// line on which the root's first token stands (FMT-PIPE-036)
+    /// <param name="rootDepthAnchorColumn">
+    /// The column, in its document, from which the indentation phase lays out the lines it places by the depth instead of
+    /// from the root's first token (FMT-PIPE-036, FMT-PIPE-041), or <see langword="null"/> when the caller supplies none
     /// </param>
     /// <param name="isRootFollowedByDisabledText">
     /// Whether disabled text lies, in the document, in front of the token behind the formatting root's last token (FMT-STRUCT-018)
@@ -93,7 +93,7 @@ internal record FormattingContext
                              SyntaxAnnotation targetAnnotation = null,
                              int? targetFirstTokenColumn = null,
                              int? rootLineStartColumn = null,
-                             bool rootElseIfLine = false,
+                             int? rootDepthAnchorColumn = null,
                              bool isRootFollowedByDisabledText = false,
                              KeptParts keptParts = null,
                              int maximumLineLength = DefaultMaximumLineLength)
@@ -110,7 +110,7 @@ internal record FormattingContext
         TargetAnnotation = targetAnnotation;
         TargetFirstTokenColumn = targetFirstTokenColumn;
         RootLineStartColumn = rootLineStartColumn;
-        RootElseIfLine = rootElseIfLine;
+        RootDepthAnchorColumn = rootDepthAnchorColumn;
         IsRootFollowedByDisabledText = isRootFollowedByDisabledText;
         KeptParts = keptParts;
         MaximumLineLength = maximumLineLength;
@@ -209,13 +209,14 @@ internal record FormattingContext
     public int? RootLineStartColumn { get; }
 
     /// <summary>
-    /// The else-if-line fact (FMT-PIPE-024): whether the formatting root is the <c>if</c> statement of an <c>else</c> clause
-    /// whose <c>else</c> keyword stands on the line on which the root's first token stands. When it holds, the indentation
-    /// phase lays out the lines it places by the depth from <see cref="RootLineStartColumn"/> instead of from
-    /// <see cref="RootFirstTokenColumn"/> (FMT-PIPE-036). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/>
-    /// supplies it, for its target; every other entry point leaves it at <see langword="false"/>
+    /// The depth-anchor fact (FMT-PIPE-024): the column, in its document, from which the indentation phase lays out the lines
+    /// it places by the depth instead of from <see cref="RootFirstTokenColumn"/>. It is the line-start column when the
+    /// formatting root is the <c>if</c> statement of an <c>else</c> clause whose <c>else</c> keyword stands on the line on
+    /// which the root's first token stands (FMT-PIPE-036), and the column of the first label on that line when the root is
+    /// the statement of a labeled statement whose label's colon stands on that line (FMT-PIPE-041). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/>
+    /// supplies it, for its target; every other entry point leaves it at <see langword="null"/>
     /// </summary>
-    public bool RootElseIfLine { get; }
+    public int? RootDepthAnchorColumn { get; }
 
     /// <summary>
     /// Whether disabled text lies, in the document, in front of the token behind the formatting root's last token. The empty-type
@@ -264,7 +265,7 @@ internal record FormattingContext
                                      TargetAnnotation,
                                      TargetFirstTokenColumn,
                                      RootLineStartColumn,
-                                     RootElseIfLine,
+                                     RootDepthAnchorColumn,
                                      IsRootFollowedByDisabledText,
                                      keptParts,
                                      MaximumLineLength);

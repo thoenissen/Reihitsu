@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | rare shape |
-| Component | formatter line-break phase: `LineBreakTriviaUtilities.JoinGaps`, `LineBreakListRewriter` (the call over `tokensToReplace`), `BinaryOperatorLineBreakRewriter.NormalizePatternChain`, `GenericConstraintLineBreakRewriter.PlaceOneConstraintPerLine` |
+| Component | formatter line-break phase: `LineBreakListRewriter` (the call over `tokensToReplace`), `BinaryOperatorLineBreakRewriter.NormalizePatternChain`, `GenericConstraintLineBreakRewriter.PlaceOneConstraintPerLine` |
 
 ## Input
 
@@ -23,7 +23,7 @@ Each input is laid out one element per line. Wall time, start-up of about 0.2 s 
 | constraint clause (N = 2000) | 0.50 s | 0.72 s | 1.23 s |
 | pattern chain (N = 500) | 0.40 s | 0.78 s | 2.52 s |
 
-Net of start-up, the argument list and the constraint clause grow about linearly (about 2 times per doubling); the pattern chain takes about 4 times as long from 1000 to 2000 elements. Which phase the pattern chain's time is spent in was not traced. `JoinGaps` was not measured on its own. Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs`.
+Net of start-up, the argument list and the constraint clause grow about linearly (about 2 times per doubling); the pattern chain takes about 4 times as long from 1000 to 2000 elements. Which phase the pattern chain's time is spent in was not traced. Observed on `main` at `e2e198d0` with `scripts/format.sh --dry-run Input.cs`.
 
 ## Sightings
 

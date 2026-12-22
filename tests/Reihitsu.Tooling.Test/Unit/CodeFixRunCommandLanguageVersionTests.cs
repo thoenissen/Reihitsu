@@ -51,11 +51,6 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     private const string TypeNamedUnionSource = "class union { }\n\nclass C\n{\n    union M(int a) => null;\n}\n";
 
     /// <summary>
-    /// The warning for a value newer than the newest supported version
-    /// </summary>
-    private const string PreviewWarning = "apply-fix: Warning: C# language version 'preview' is newer than the newest supported version 15.0; formatting for 15.0.";
-
-    /// <summary>
     /// The first line of the usage text
     /// </summary>
     private const string UsageLine = "usage: apply-fix <diagnostic-id> <fixture-directory> [--max-iterations <positive-integer>] [--lang-version <version>]";
@@ -294,9 +289,12 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     /// Verifies that a value newer than the newest supported version is lowered to it with one warning on standard error, and
     /// that the run is the same as without the option
     /// </summary>
+    /// <param name="value">The language version value, which the warning quotes as written</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task ExecuteAsyncPreviewWarnsAndRunsAsWithoutTheOption()
+    [DataRow("preview")]
+    [DataRow("PREVIEW")]
+    public async Task ExecuteAsyncPreviewWarnsAndRunsAsWithoutTheOption(string value)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -306,19 +304,20 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             var (defaultExitCode, defaultOutput, _) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path]);
 
             // Act
-            var (exitCode, output, error) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path, "--lang-version", "preview"]);
+            var (exitCode, output, error) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path, "--lang-version", value]);
 
             // Assert
             Assert.AreEqual(defaultExitCode, exitCode);
             Assert.AreEqual(defaultOutput, output);
-            Assert.AreEqual(PreviewWarning + Environment.NewLine, error);
+            Assert.AreEqual($"apply-fix: Warning: C# language version '{value}' is newer than the newest supported version 15.0; formatting for 15.0.{Environment.NewLine}", error);
         }
     }
 
     /// <summary>
     /// Verifies the argument errors of the option: each fails before the fixture directory is read, with its message and the
     /// usage text on standard error and the error exit code. The value is always the argument behind the option, also when it
-    /// starts with <c>-</c>, and an empty value is not a language version
+    /// starts with <c>-</c>, and an empty value is not a language version.
+    /// A repeated option is reported before its missing or invalid value
     /// </summary>
     /// <param name="first">The first argument behind the fixture directory</param>
     /// <param name="second">The second argument behind the fixture directory, or <see langword="null"/> for none</param>
@@ -332,6 +331,8 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     [DataRow("--lang-version", "--max-iterations", "1", null, "apply-fix: invalid value for --lang-version: '--max-iterations'. " + ExpectedVersionHint)]
     [DataRow("--lang-version", null, null, null, "apply-fix: missing value for --lang-version.")]
     [DataRow("--lang-version", "10", "--lang-version", "10", "apply-fix: --lang-version may only be specified once.")]
+    [DataRow("--lang-version", "10", "--lang-version", "99", "apply-fix: --lang-version may only be specified once.")]
+    [DataRow("--lang-version", "10", "--lang-version", null, "apply-fix: --lang-version may only be specified once.")]
     public async Task ExecuteAsyncInvalidLangVersionArgumentsReturnError(string first, string second, string third, string fourth, string expectedMessage)
     {
         // Arrange

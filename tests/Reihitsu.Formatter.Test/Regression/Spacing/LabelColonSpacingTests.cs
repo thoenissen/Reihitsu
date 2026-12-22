@@ -1,4 +1,4 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -273,7 +273,8 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         D: 1.ToString();
                                         E: "a".ToString();
                                         F: $"{x}".ToString();
-                                        G: lock (o) M(x, o, y);
+                                        G: lock (o)
+                                            M(x, o, y);
                                         H: M(x, o, y);
                                         I: M(x, o, y);
                                         J: M(x, o, y);
@@ -808,10 +809,12 @@ public class LabelColonSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side of the empty-statement condition: the semicolon of a statement that is not empty behind a label,
-    /// and an empty statement behind a token that is no label's colon, get no space in front of the semicolon
+    /// and an empty statement behind a token that is no label's colon, get no space in front of the semicolon; the empty
+    /// statement that is the body of a loop starts its own line instead, one level deeper than the loop
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-004")]
+    [Requirement("FMT-BREAK-073")]
     public void SemicolonThatDoesNotFollowALabelsColonGetsNoSpace()
     {
         // Arrange
@@ -836,7 +839,8 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         K: M(x);
                                         M(x);;
 
-                                        while (x > 0);
+                                        while (x > 0)
+                                            ;
                                     }
                                 }
                                 """;
