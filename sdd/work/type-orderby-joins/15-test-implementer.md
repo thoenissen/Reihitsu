@@ -42,7 +42,7 @@ scripts/test.sh --project formatter --filter "FullyQualifiedName~OrderByClauseLa
 scripts/test.sh --project architecture
 ```
 
-Results: 456, 76, and 331 passed; none failed. The architecture run read the tree with the clarified specs of `640e91c`, before this handover existed.
+Results: 456, 76, and 331 passed; none failed. The architecture run was repeated on `977e668`, which holds the clarified specs of `640e91c`.
 
 ### Follow-up candidates
 
