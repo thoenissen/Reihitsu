@@ -288,9 +288,9 @@ The narrowest lane that admits every category is the lane the diff needs. It is 
 4. Wording, without production and tooling: with test paths, `behavior-change` when the diff has a change doc and `tests` when it has none; without test paths, `wording`, with or without a change doc.
 5. Otherwise: a change doc needs `behavior-change`, test paths `tests`, and text alone `docs`.
 
-The `wording` lane therefore admits the two resource files, text, and a change doc, and nothing else: a diff that also changes a test needs a wider lane, and these rules decide which. A change doc without a wording path still needs `behavior-change`.
+The `wording` lane therefore admits the two resource files, text, and a change doc, and nothing else: a diff that also changes a test needs a wider lane, and these rules decide which. A change doc without a wording or tooling path still needs `behavior-change`.
 
-The claim passes when it is that lane or a wider one along docs → wording → tests → bug fix → behavior change, or docs → tests → tooling → behavior change; `tooling` does not cover `wording`, and `wording` covers only `docs`. A `behavior-change` claim additionally needs a change doc the diff adds or deletes, since a modified one is text; a `wording` claim needs nothing beyond its paths.
+The claim passes when it is that lane or a wider one along docs → wording → tests → bug fix → behavior change, or docs → tests → tooling → bug fix → behavior change. So `bug-fix` covers `tooling`, also when the tooling diff carries a change doc; `tooling` covers neither `bug-fix` nor `wording`, and `wording` covers only `docs`. A `behavior-change` claim additionally needs a change doc the diff adds or deletes, since a modified one is text; a `wording` claim needs nothing beyond its paths.
 
 Exit codes are `0` when the claim covers the diff, `1` when it does not (the verdict names the lane the diff needs), `2` for a tool or setup error, and `3` when no lane admits the diff — an unknown path, or wording next to tooling without production and without a change doc. The single `LANE CHECK: …` line is the quotable evidence the run report records.
 

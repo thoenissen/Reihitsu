@@ -162,9 +162,9 @@ public static class LaneClassifier
     }
 
     /// <summary>
-    /// Determines whether a claimed lane runs every role the required lane runs. Lanes widen along two orders —
-    /// docs, wording, tests, bug fix, behavior change; and docs, tests, tooling, behavior change — so bug fix and
-    /// tooling do not cover each other, tooling does not cover wording, and wording covers only docs
+    /// Determines whether a claimed lane is the required lane or a wider one. Lanes widen along two orders —
+    /// docs, wording, tests, bug fix, behavior change; and docs, tests, tooling, bug fix, behavior change — so bug fix
+    /// covers tooling but not the reverse, tooling does not cover wording, and wording covers only docs
     /// </summary>
     /// <param name="claimed">Lane the lead claimed</param>
     /// <param name="required">Lane the diff needs</param>
@@ -175,6 +175,7 @@ public static class LaneClassifier
                || required == Lane.Docs
                || (required == Lane.Wording && claimed is (Lane.Tests or Lane.BugFix))
                || (required == Lane.Tests && claimed is not (Lane.Docs or Lane.Wording))
+               || (required == Lane.Tooling && claimed == Lane.BugFix)
                || claimed == Lane.BehaviorChange;
     }
 
