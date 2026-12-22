@@ -686,9 +686,10 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// The orderings stand on one line or on one line each (FMT-BREAK-073). The clause is wrapped when an ordering spans lines
     /// as this pass leaves it, or when a comment, a directive, or disabled text keeps a line break behind a comma
     /// (FMT-BREAK-001). A wrapped clause gets a line break behind every comma that has none and keeps the blank lines of the
-    /// others; every other clause loses the line breaks behind its commas. The gap in front of a comma holds only whitespace and
-    /// line breaks, because the precheck refuses a comment, a directive, or disabled text there (FMT-UNSUP-009), and is joined
-    /// in both cases
+    /// others; every other clause loses the line breaks behind its commas. The gap in front of a comma on a later line than its
+    /// ordering's end holds only whitespace and line breaks, because the precheck refuses a comment, a directive, or disabled
+    /// text there (FMT-UNSUP-009), and is joined in both cases. The gap in front of a comma on the ordering's line can hold a
+    /// comment, and this method leaves that gap as it is
     /// </remarks>
     public override SyntaxNode VisitOrderByClause(OrderByClauseSyntax node)
     {
