@@ -1,0 +1,40 @@
+# Run: lang-version-parser-owner
+
+| | |
+|---|---|
+| Issue | thoenissen/Reihitsu#2015 (`agent-filed`: its goals are proposals) |
+| Branch | `claude/nifty-fermi-ug8dbd` |
+| Pull request | #2413 (draft) |
+| Lane | behavior-change |
+| Next step | spec author |
+
+## Lane
+
+The change touches `src/Reihitsu.Cli/` (production) and `src/Reihitsu.Tooling/` (tooling). The lane check admits production next to tooling only with a change doc, which is the behavior-change lane. Every role of the lane runs; none is skipped.
+
+## Intake check
+
+Goal read on `main` (c4d9a26): it does not hold. The value is parsed and its error sentence is written in `src/Reihitsu.Cli/Program.cs` (`ApplyOptionValue`), `src/Reihitsu.Cli/Diagnostics/PipelineTraceCommand.cs` (`TryParseLanguageVersion`), and `src/Reihitsu.Tooling/CodeFixRunCommand.cs` (`TryParseLanguageVersion`, also called by `CompileFixtureCommand`). thoenissen/Reihitsu#2398, which the issue's comment names as a prerequisite, is merged.
+
+## Clarifications
+
+The issue has one comment, of 2026-12-21. It carries the agent footer, so by `sdd/policy.md`, *Issue intake*, it is a proposal, although it reports a maintainer decision. It says: every command keeps today's text for an invalid value, and the sentence is written in one place.
+
+- `reihitsu-format`: `Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.`
+- `trace`, `apply-fix`, `compile-fixture`: `<tool>: invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.`
+
+Usage text and exit code 2 stay unchanged. The missing-value message and the handling of a repeated option are out of scope.
+
+## Maintainer answers
+
+_None yet._
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Intake | The issue wants one error text for all commands; the later comment keeps each command's text | Follow the comment: no output changes | The CLI spec already states the text of `reihitsu-format`, and one owner of the sentence meets the issue's purpose | Every output stays as it is on `main` | – |
+
+## Follow-up candidates
+
+_None yet._
