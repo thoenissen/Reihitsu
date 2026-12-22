@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · maintainer wants 1.9.0 done today: start all open runs now and resolve overlaps at merge (exception to 'no shared file'). #2436 and #2130 given now (text-only overlaps with #2431 in spec files); #2429 stays after #2431 (it must rewrite with the finished wrap) and merges last with a fresh format run after rebase.
 - 2026-12-22 · triage 1A: #2436 → 1.9.0 after `#2229 #2230`; #2130 after #2436. Comment on #2436.
 - 2026-12-22 · #2340 → 1.10.0 (no stable SDK with Roslyn 5.13). Comment on #2340. The 1.9.0 notes keep the 1.8.0 toolset hint.
 - 2026-12-22 · triage 1A: #2430 → 1.9.0 own run; #2429 → 1.9.0 after `#2229 #2230`, alone, last run. Comment on #2429.
@@ -50,6 +51,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (v): given #2436 #2130 now beside #2431 #2433 #2434; #2429 as soon as #2431 merges, merged last.
 Status 2026-12-22 (u): batch — no merge since (t); nothing new to start; #2164 moved to 1.9.0 (in #2433).
 Status 2026-12-22 (t): triage answered 1A, applied.
 Status 2026-12-22 (s): triage asked — #2436 → 1.9.0 after `#2229 #2230` (#2431: line-breaks-lists-expressions.md, pipeline.md), then #2130 after #2436 (structural-transforms.md) and #2431 (line-breaks.md); 1A apply / 1B change, recommended 1A. Noted: #1564 closed not planned; #2431 and #2433 both touch scripts/README.md.
@@ -100,4 +102,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (in progress: #2431 #2433 #2434; then #2436 → #2130; #2429 last, alone). An issue from another milestone moves to 1.9.0 when its run is given.
+On merges `/coordinator batch`; when #2431 merges, give `/squad #2429` (merged last, re-format after rebase). When all 1.9.0 issues are closed: `/coordinator finish`. An issue from another milestone moves to 1.9.0 when its run is given.
