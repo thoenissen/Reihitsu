@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | waiting for the maintainer's answers to the shape questions 1 to 4 of `01-spec-author.md` (first batch, asked with the same labels); then continue or respawn the spec author for the full draft |
+| Next step | spec author: full draft from the answers, then skeptic |
 
 ## Lane
 
@@ -26,7 +26,14 @@ Read literally, the issue expects what `main` already does. Its reasons say the 
 
 ## Maintainer answers
 
-_None yet._
+First batch, the shape questions of `01-spec-author.md` with the same labels. The maintainer chose every recommended option: 1A, 2A, 3A, 4A.
+
+- **1A** — `//` and `/* */` count alike, both as the empty line and as the lines around it; an empty comment line between two such lines is not reported.
+- **2A** — a neighbouring comment that spans several lines counts too, unless it shares its last line with code.
+- **3A** — a `///` or `/** */` comment that documents nothing counts as an ordinary comment; one that documents a declaration does not.
+- **4A** — an empty `//` behind code or behind another comment is reported, also between two `//` lines, and the fix removes it.
+
+The boundary blocks shown with each question were part of what was answered. The question said for 1A that both kinds count alike; the author's handover lists consecutive empty lines of mixed kinds under *Internal choices*.
 
 ## Decisions taken
 
