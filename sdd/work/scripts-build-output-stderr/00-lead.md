@@ -15,6 +15,9 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Tests | Exit code of `verify-text-only.sh` when its own build fails | `2` instead of today's `1` | Its header documents `2` for a tool error and `1` for a completed, failed proof; the issue's "exit codes are unchanged" is about builds with warnings | Scripts are internal tooling, not a visible surface | the implementer's |
+| 2 | Tests | Exit code of `format.sh` when its build fails | `2` instead of today's `1`, and its header states it | `1` is the CLI's code for files that need formatting, so a failed build read as a result | Scripts are internal tooling, not a visible surface | the implementer's |
+| 3 | Tests | `lane-check.sh` drops the build warnings of the proof it runs | Kept | It prints only the proof's verdict line by design; nothing reaches standard output | Scripts are internal tooling, not a visible surface | none |
 
 ## Follow-up candidates
 
@@ -22,4 +25,4 @@ None.
 
 ## State
 
-- Next: test implementer.
+- Done: test implementer (01, reproduced; 30 red cases). Next: implementer.
