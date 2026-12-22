@@ -24,28 +24,29 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 23 on milestone 17 (2026-12-21). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 14 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
-Merged since Status 2026-12-21 (f): #2382 (R8) #2391 (#2389) #2392 (#2187) #2393 (#2220) #2394 (#2206) #2395 (#2203) #2396 (#1330); #2371 closed.
+Merged since Status 2026-12-21 (o): #2400 (#2399) #2401 (#2398) #2404 (#1460) #2405 (#1477) #2406 (#1615) #2407 (#1394) #2408 (#1819) #2409 (#2209); #1562 closed (claim #2403 closed, test already present).
 
-Runs in progress: #2383 (R15 `#2250 #2232`; files: line-breaks-statements.md, indentation.md, pipeline.md, switch-case-braces.md, formatter-architecture.md, RH3208/RH5403 specs and fixes, LineBreakPhase, LineBreakContainedBlockRewriter, LayoutComputer, Core SyntaxTokenPositionUtilities).
+Runs in progress: #2383 (R15 `#2250 #2232`), #2402 (R9 `#2105 #2106`; #2097 closed as decided), #2411 (#2410, sonarcloud trace deep-nesting test; filed and claimed outside the coordinator, in 1.9.0).
 
-Start-now set (given 2026-12-21 (l), origin/main 68909056; now in progress as #2400 #2401 #2402, #2097 closed as decided): `#2105 #2106` (R9, claim #2402; join code, line-breaks-joins.md, line-breaks.md, using-directives.md — none in #2383's file list) · #2399 (SelfHosting.Test) · #2398 (Tooling.Test helpers)
-
-Still in Backlog with a predecessor merged: #2015 (OQ error text; #2187 merged), #2209 (OQ options; #2206 merged).
-
-Further parallel runs given 2026-12-21 (n)+(o), moved to 1.9.0 (inventory/more-parallel.md), mutually disjoint and disjoint from #2383 #2400–#2402: #1460 (1.11.0) · #1477 (1.12.0) · #1562 (1.10.0) · #1819 (1.10.0, maybe close) · #1615 (1.11.0) · #1394 (1.12.0). #2209 start now (decided 2C). #2015 after #2401 (#2398) merges, not beside #2164/#2397. Later (move to 1.9.0 when given): #1641 after #2383; #2164 after #2398, not beside #2015; #1564 #2130 after R9; #2397 after #2383, not beside #2015/#2209.
+Start-now set (given 2026-12-22 (a), origin/main c4d9a26b): #2015 (Program.cs, PipelineTraceCommand.cs, CodeFixRunCommand.cs, a shared owner, language-version tests; no file of #2383 #2402)
 
 After-merge list:
-- R15 → `#2357 #2358` (RS; `horizontal-spacing.md`; outputs decided in round 3)
-- R15 → #2370 (R15 changes RH3208/RH5403 specs; #2370 runs beside no run that changes a rule page or analyzer spec)
+- #2015 → #2164 (1.11.0; `CodeFixRunCommand.cs`; move to 1.9.0 when given)
+- R15 → `#2357 #2358` (RS; `horizontal-spacing.md`)
+- R15 → #2370 (analyzer specs; beside no run that changes a rule page or analyzer spec — R9 also changes RH5419/RH6011/RH6015 specs, so also after R9)
+- R15 → #1641 (1.10.0; move when given)
+- R9 → #1564, #2130 (`line-breaks.md`; move when given)
+- R15 → #2397 (Backlog; Core; not beside #2015; move when given)
 - R9 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
-- #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-21: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
+- #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-22: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-22 (a): batch — 8 merges; start-now #2015; R15 R9 #2411 in progress.
 Status 2026-12-21 (o): answered 1A 2C 3A, applied (2 comments, 8 milestones); standing rule recorded.
 Status 2026-12-21 (n): six more runs proposed. Asked (inventory/more-parallel.md, Task A verbatim): 1 #2015 `--lang-version` message: A keep texts, one owner (recommended) / B capital I everywhere / C lower-case i everywhere; 2 #2209 RH3002 cost: A size bound / B combined Fix All check / C unchanged + spec states quadratic cost (recommended); 3 the six runs and #2015 #2209 move to 1.9.0 when started: A yes (recommended) / B stay in their milestones.
 Status 2026-12-21 (m): maintainer wants more Backlog runs; none startable without a decision or running alone. Planning agent writes inventory/more-parallel.md: questions for #2015 #2209, and decision-free disjoint runs from 1.10.0–1.12.0 and Backlog.
@@ -75,4 +76,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (in progress or to start: #2383 #2400 #2401 #2402, #1460 #1477 #1562 #1819 #1615 #1394 #2209; #2015 after #2401). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (in progress: #2383 #2402 #2411; to start: #2015). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
