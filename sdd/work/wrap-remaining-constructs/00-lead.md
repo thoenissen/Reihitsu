@@ -39,6 +39,10 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Does `AGENTS.md`'s one-time rewrite of the repository's files belong to this run? | Yes, as a step of its own after the implementer: production and test code whose methods or types the rewrite pushes over RH2008 or RH2111 is split by its owning role, never suppressed | `AGENTS.md` names this change as the one that does it; without it the format rule and the self-hosting test disagree | The files are the repository's own; no output of the tool changes | – |
 | 2 | Spec author | Do list patterns, positional patterns, and `{ value }` elements with a single element follow answer 4A? | Yes, they do not break by themselves | Answered pattern 4A: its reason (one element is no reason to break) gives one output. Listed in the PR | Covered by answer 4A | – |
+| 3 | Skeptic | Is a number with a sign (`>= -1`) "a number" of answer 1B? | Yes; recorded as a case that follows 1B, not as the maintainer's words. Listed in the PR | Answered pattern 1B: the operator with a short literal alone on a line shortens nothing | Covered by answer 1B | – |
+| 4 | Skeptic | Wording of FMT-BREAK-097 | By its cause: the parenthesized names behind a `var`, in a deconstruction, a `foreach`, or a pattern | Refuse by the cause, not by the cells | Same output | – |
+| 5 | Skeptic | Example for a `case Section {` label in FMT-BREAK-093; one sentence on the braces a wrapped operator gives a switch section | Add both | FMT-BREAK-022 and FMT-PIPE-042 already demand the outputs | Unchanged requirements decide them | – |
+| 6 | Skeptic | #2230 names object initializers | Goal dropped: they always stand on several lines (FMT-BREAK-021). Stated in the PR | Nothing to break | No output changes | – |
 
 ## Follow-up candidates
 
@@ -48,4 +52,5 @@ _None yet._
 
 - Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1 and answered.
 - Spec author 02 (d1ccfe6): change doc written; one open output question (comparison as the whole condition of a `for` header) for batch 2.
-- Next: skeptic (03-skeptic.md), then batch 2.
+- Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. Waiting for the maintainer.
+- Next: record the answers, fresh spec author amends (04-spec-author.md: answers of batch 2, decisions 3 to 6, then `Status: Accepted`), then the test implementer.
