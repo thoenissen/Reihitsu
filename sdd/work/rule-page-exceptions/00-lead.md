@@ -16,6 +16,20 @@
 
 The maintainer answered the batch of ten output questions with "as recommended": option A of every question 1 to 10 in `01-spec-author.md`, *Output questions*, with the texts and page lists shown there. The table *Clear changes, for the complete visible change* was shown in the same message for information, and nothing in it was objected to.
 
+Second answer: "as recommended, use the corrected wording for all seven". The seven approved sentences are replaced as follows:
+
+| Page | Text now |
+|---|---|
+| RH2004 | Members of an interface other than nested types, and partial methods, are not reported. |
+| RH5038 | A comment inside the block body of a lambda argument is not reported. |
+| `general-notes.md` | Apart from the documentation rules (`RH8###`), rules about blank lines, tabs, and spaces do not report anything in it. |
+| RH5030 | A `break` directly under its `case` or `default` label needs none. |
+| RH1002 | `Contains` and `SequenceEqual` are checked only as LINQ methods on in-memory collections, not as methods of a type of their own such as `List<T>.Contains`. |
+| RH7308 | A nested type inside a region is not reported, whatever the label. |
+| RH6017 | ..., with no space in between on the same line. |
+
+The two wording fixes the spec author made on RH5021 and RH4001 were shown in the same message and not objected to.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -30,4 +44,4 @@ The maintainer answered the batch of ten output questions with "as recommended":
 
 ## State
 
-PR #2428. Pages written (f94cea8). Seven approved texts turned out wrong or imprecise (`02-spec-author.md`, *Approved texts that do not fit*, plus RH6017); a second question with corrected wording is asked in the chat, waiting. Next: record the answer, continue the spec author with the wording fixes, then merge main if behind, spec checker, validator, issue manager, publish.
+PR #2428. Second answer recorded. Next: spec author puts in the seven sentences (`03-spec-author.md`), then merge main if behind, spec checker, validator, issue manager, publish.
