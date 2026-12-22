@@ -16,6 +16,9 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Change doc needed? | No, a clarification | The text writes down today's output | Output unchanged | 28d27b7 |
+| 2 | Spec author | Own requirement for the documentation mode? | No; stated in FMT-BREAK-033, referenced by -034 and -035 | One statement of the rule | Spec structure only | 28d27b7 |
+| 3 | Spec author | Clarify FMT-BREAK-006 too? | Yes, adjacent | FMT-BREAK-035 delegates to it and its wording contradicted the output in `None` | Output unchanged | 28d27b7 |
 
 ## Follow-up candidates
 
@@ -23,4 +26,4 @@ None yet.
 
 ## State
 
-Audited SHA: not applicable. Worklist: empty. Next: spec author.
+Audited SHA: not applicable. Worklist: empty. Spec author done (28d27b7). Next: skeptic.
