@@ -27,6 +27,8 @@ Batch 1 (shape questions 1-3 of `01-spec-author.md`), answered `1A, 2A, 3A`:
 2. A documentation comment in front of its own member on the same line: not reported in any documentation mode.
 3. A `///` or `/** */` that documents nothing, but that the fix would move in front of a declaration that takes documentation (behind the last member): reported, no fix offered. Where the moved comment still documents nothing, the fix is offered and keeps the comment's text.
 
+Open for batch 2, before the test implementer: a comment behind and in front of a multi-line interpolated string (`02-spec-author.md`).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -42,4 +44,4 @@ None yet.
 
 ## Next step
 
-Spec author writes the change doc, the spec diff, and any documentation from the answers; then the skeptic.
+Skeptic on the draft; then batch 2 to the maintainer, before the test implementer.
