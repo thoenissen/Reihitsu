@@ -35,7 +35,10 @@ The .NET 11 SDK (11.0.101) is installed in `/root/.dotnet`; the scripts find it.
 
 ## Maintainer answers
 
-None yet.
+Output questions of `01-spec-author.md`, both as recommended:
+
+- 1A: exactly one space behind the comment, also where the author wrote none (`N(/*name:*/a)` gives `N(/*name:*/ a)`). The neighbours shown with the question keep today's output: `F(/* c */);`, `F(a /* c */);`, `typeof /* c */(int)`, `F(a, /*name:*/ b);`.
+- 2A: every place in the complete list: every `(`, every `[`, the `<` of type arguments, type parameters, and function pointers, and the `->` of a pointer access.
 
 ## Decisions taken
 
@@ -51,6 +54,6 @@ None yet.
 
 ## State
 
-Waiting for the maintainer: output questions 1 (always one space / keep / unchanged) and 2 (every opening bracket and `->` / parameter and argument lists only) of `01-spec-author.md`. Next: record the answers here, continue the spec author for the full draft and change doc, then the skeptic.
+Answers received. Next: the spec author's full draft with the change doc, then the skeptic.
 
 Checked by the lead on `main` for the questions: no rule RH6001 to RH6024 reports the space behind a comment behind `(`, `[`, or `<` (`scripts/apply-fix.sh --diagnostics-only`); RH6002 reports the comma of `N2(1, /*name:*/a)`, whose output is `N2(1, /*name:*/ a)`, while `N(/*name:*/a)` stays tight today.
