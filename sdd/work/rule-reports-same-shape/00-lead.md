@@ -36,4 +36,4 @@ _None._
 
 ## State
 
-Repair round 1: findings 1 to 5 of `03-spec-checker.md`, all `PR-introduced`, all routed to a fresh spec author (`04`). Then a fresh spec checker (`05`).
+Repair round 1: findings 1 to 5 of `03-spec-checker.md`, repaired in 1b431a4 (`04`). Next: fresh spec checker (`05`), then publish.
