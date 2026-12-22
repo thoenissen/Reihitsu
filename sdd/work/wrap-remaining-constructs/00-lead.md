@@ -112,6 +112,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 | 9 | Test implementer | FMT-BREAK-100 says the later names behind a `var` stand "under the first one" and also cites FMT-INDENT-034, which gives another column | FMT-INDENT-034 decides, as today; the sentence is corrected by a spec author before the spec checker | Only reachable with a comment between the names; an unchanged requirement gives the column | The unchanged requirement demands today's output | – |
 | 10 | Test implementer | FMT-BREAK-095 does not name an array row the author wrote over two lines when the array around it breaks | The row keeps its break: the wrap never removes a line break (FMT-BREAK-077), and FMT-BREAK-046 keeps rows that fit; one sentence is added with decision 9 | Follows from the requirements | Unchanged requirements decide it | – |
 | 11 | Implementer | Eleven disputed test cases (disputes 1 to 6 of `08-implementer.md`) | The tests are corrected, the code stays | Two lines have exactly 40 characters and fit; the other expectations contradict FMT-BREAK-031, 077, 078, or 096, or need a construct that never wraps | Unchanged requirements and the answered rules decide every output; no output changes | – |
+| 12 | Test implementer | The wrap by width takes 21 s instead of 0.6 s at nesting 400, and `TraceScriptDeepNestingTests` never finishes | Repaired before the rewrite; the test stays as it is, and a cost test for nested code is added | FC-046; the full tooling project cannot finish otherwise | Speed only; no output may change | – |
 
 ## Follow-up candidates
 
@@ -129,4 +130,6 @@ _None yet._
 - Test implementer 07 (f2df5d6): tests written, failing as expected; `FormatterSelfHostingTests` stays red until the rewrite.
 - Implementer 08 (46c3725): implemented; eleven disputed test cases (decision 11); one missing test for `KeptParts`.
 - `origin/main` (1787428) merged after 08, before the rewrite.
-- Next, side by side: test implementer (09-test-implementer.md: decision 11 and the missing test) and spec author (10-spec-author.md: decisions 9 and 10). Then the rewrite (11) with its splits, one full default test run, cleaner, spec checker, merge, auditor, validator.
+- Test implementer 09 (66b282c): disputes corrected, `KeptParts` and array rows tested; formatter project green. Spec author 10 (b5e37cd): decisions 9 and 10 written.
+- Open: the slowdown of decision 12.
+- Next: implementer (11-implementer.md: decision 12), test implementer for the nested cost test, then the rewrite with its splits, one full default test run, cleaner, spec checker, merge, auditor, validator.
