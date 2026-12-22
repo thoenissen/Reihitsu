@@ -942,7 +942,7 @@ public class LongExpressionCostTests : FormatterTestsBase
     /// <summary>
     /// Formats the document and its control document, under LF and CRLF line endings, and asserts their cost with
     /// <see cref="AssertCostWithinControlBounds"/>. Both are formatted without a maximum line length: the wrap by width lays a
-    /// document out once per nesting level (FMT-PIPE-042), and these inputs are about the cost of one layout
+    /// document out again after each repetition (FMT-PIPE-042), and these inputs are about the cost of one layout
     /// </summary>
     /// <param name="description">What the input holds, for the message</param>
     /// <param name="text">The document, with LF line endings</param>
