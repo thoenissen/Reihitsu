@@ -16,6 +16,12 @@ _None._
 |---|---|---|---|---|---|---|
 | 1 | Lane | Remove or exclude `FluentChain.AttachedParts` with `FluentChainAttachedPart` and `FluentChainAttachedPartKind`? | Remove, and delete the deferred-register entry `fluent-chain-unread-attached-parts` that asks for it | An exclusion for a known dead member defeats the check; `squad/findings.md`, *Scope*, admits a registered cleanup the run touches | Internal model that no production code reads | |
 | 2 | Order | When does the spec author run? | After the test implementer, not first | The specs change only in their code-owner entries, and the set of removed types is complete only once the check has run | Code-owner entries describe no behavior | |
+| 3 | Skeptic | Which engine does the check use? | ArchUnitNET | Already referenced and loaded, about 4 s against 20 s; blind only to constants and enum members | Test code | |
+| 4 | Skeptic | Do `Reihitsu.Tooling` and `Reihitsu.Playground` count as production callers? | No; the callers are `Assemblies.Implementation` | No member's result depends on it; a helper only a development tool needs is not product code | Test code | |
+| 5 | Skeptic | Does the check cover internal members too? | Yes, public and internal | `InternalsVisibleTo` lets a test keep an internal member alive just as a public one; same data, same loop | Test code | |
+| 6 | Skeptic | Reachability to a fixed point or one step? | Fixed point | Finds dead chains; a short loop over data already read | Test code | |
+| 7 | Skeptic | Issue goal: every public member without a caller fails | Narrowed: constants and enum members are excluded, with the reason stated in the check; no exclusion by member name; none for overrides and interface implementations, which Core does not have | The compiler inlines them, so no reference exists in IL | Goal of an `agent-filed` issue about a test | |
+| 8 | Skeptic | Which members are removed? | `FluentChain.AttachedParts` with `FluentChainAttachedPart` and `FluentChainAttachedPartKind`; `FluentChainLink.Node`; `OrderingDeclarationUtilities.TryGetMemberDeclaration`; `OrderingDeclarationUtilities.ChangesInitializerExecutionOrder` | Dead by three independent methods (01-skeptic.md) | No production IL references them | |
 
 ## Follow-up candidates
 
@@ -23,4 +29,5 @@ _None._
 
 ## State
 
-- Next step: skeptic.
+- Done: skeptic (01).
+- Next step: test implementer (02), then spec author, implementer, cleaner, spec checker, auditor, validator.
