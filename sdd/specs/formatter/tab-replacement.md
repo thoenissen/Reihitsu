@@ -5,7 +5,7 @@
 | ID prefix | FMT-TAB |
 | Status | Active |
 | Code owners | `TabReplacementPhase` |
-| Uses | FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-019, FMT-RAW-007, FMT-RAW-010, FMT-REGION-001, FMT-REGION-007, FMT-INDENT-008 |
+| Uses | FMT-CLEAN-011, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-019, FMT-RAW-007, FMT-RAW-010, FMT-REGION-001, FMT-REGION-007, FMT-INDENT-008 |
 
 This spec covers `TabReplacementPhase`, the TabReplacement sub-phase that the preparation phase runs first (FMT-PIPE-001): the replacement of every tab in whitespace and between the tokens of a directive with four spaces, before any other phase runs, and the text in which tabs are kept.
 
@@ -35,7 +35,7 @@ class C
 
 ### FMT-TAB-002 — Tabs inside directives become four spaces each
 
-The formatter MUST replace every tab in the whitespace between the tokens of a preprocessor directive with four spaces, by the same rule as FMT-TAB-001. Free text that a directive carries — a region description, the message of `#error` or `#warning` — is directive content and MUST NOT be changed.
+The formatter MUST replace every tab in the whitespace between the tokens of a preprocessor directive with four spaces, by the same rule as FMT-TAB-001. Free text that a directive carries — a region description, the message of `#error` or `#warning` — is directive content, and this replacement MUST NOT change it. A tab at the end of a message is not replaced either; it is whitespace at the end of the directive's line, which the cleanup phase removes (FMT-CLEAN-011).
 
 Why: The tokens of a directive live in structured trivia, which the token-level replacement does not reach, so the directive interior gets its own pass. A region description is user-authored text (FMT-PIPE-002); a tab inside it is part of the name and is repeated in the `#endregion` comment.
 
