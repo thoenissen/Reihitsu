@@ -76,4 +76,4 @@ Audited: b868647, 0ab0ddb (both repaired), b7f261e (one finding, #6 of `24-audit
 
 Open worklist, the final round after the third (decision 16): test implementer (`25`), implementer (`26`), cleaner (`27`), spec checker (`28`), audit of the repair (`29`), validator (`30`), publish. If the audit still blocks: escalation 7.
 
-Last step: cleaner clean (`28`), change doc and FMT-PIPE-035 (`29`, 43f56ea). Running: test implementer (`30`, the C# 10 joins of the RH5403 and RH5307 fixes). Next: spec checker (`31`), audit of the repair (`32`), validator (`33`), publish.
+Last step: two code-fix tests written (`30`, d9b4462), Release build clean. Running at once (decision 13): spec checker (`31`), audit of the final round (`32`). Next: validator (`33`), publish. If the audit blocks: escalation 7.
