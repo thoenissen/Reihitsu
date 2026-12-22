@@ -2,8 +2,6 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
 namespace Reihitsu.Tooling.Test.Helpers;
 
 /// <summary>
@@ -15,9 +13,9 @@ internal sealed class ScriptCheckoutFixture : IDisposable
     #region Fields
 
     /// <summary>
-    /// Temporary directory that is the root of the checkout
+    /// Repository directory that is the root of the checkout
     /// </summary>
-    private readonly TemporaryDirectoryFixture _root = new();
+    private readonly GitRepositoryFixture _repository = new();
 
     #endregion // Fields
 
@@ -32,11 +30,11 @@ internal sealed class ScriptCheckoutFixture : IDisposable
 
         foreach (var directory in new[] { "scripts", Path.Combine("scripts", "lib") })
         {
-            Directory.CreateDirectory(Path.Combine(_root.Path, directory));
+            Directory.CreateDirectory(Path.Combine(RootDirectory, directory));
 
             foreach (var script in Directory.EnumerateFiles(Path.Combine(repositoryRoot, directory), "*.sh"))
             {
-                File.Copy(script, Path.Combine(_root.Path, directory, Path.GetFileName(script)));
+                File.Copy(script, Path.Combine(RootDirectory, directory, Path.GetFileName(script)));
             }
         }
     }
@@ -48,7 +46,7 @@ internal sealed class ScriptCheckoutFixture : IDisposable
     /// <summary>
     /// Full path of the root of the checkout
     /// </summary>
-    internal string RootDirectory => _root.Path;
+    internal string RootDirectory => _repository.RepositoryDirectory;
 
     #endregion // Properties
 
@@ -61,31 +59,8 @@ internal sealed class ScriptCheckoutFixture : IDisposable
     /// <returns>A task representing the asynchronous operation</returns>
     internal async Task CreateCommitAsync(CancellationToken cancellationToken)
     {
-        await RunGitAsync(["init", "--quiet"], cancellationToken);
-        await RunGitAsync(["commit", "--quiet", "--no-verify", "--allow-empty", "--message", "base"], cancellationToken);
-    }
-
-    /// <summary>
-    /// Runs git in the checkout, without the configuration of the machine, and fails the test when it does not succeed
-    /// </summary>
-    /// <param name="arguments">Arguments passed to git</param>
-    /// <param name="cancellationToken">Token that cancels waiting for git</param>
-    /// <returns>A task representing the asynchronous operation</returns>
-    private async Task RunGitAsync(string[] arguments, CancellationToken cancellationToken)
-    {
-        var environment = new Dictionary<string, string>
-                          {
-                              ["GIT_CONFIG_GLOBAL"] = "/dev/null",
-                              ["GIT_CONFIG_NOSYSTEM"] = "1",
-                              ["GIT_AUTHOR_NAME"] = "Fixture",
-                              ["GIT_AUTHOR_EMAIL"] = "fixture@example.invalid",
-                              ["GIT_COMMITTER_NAME"] = "Fixture",
-                              ["GIT_COMMITTER_EMAIL"] = "fixture@example.invalid"
-                          };
-
-        var (exitCode, _, error) = await RepositoryScriptRunner.RunProcessAsync(TextOnlyProofFixture.RequireGit(), arguments, _root.Path, environment, cancellationToken);
-
-        Assert.AreEqual(0, exitCode, $"git {string.Join(' ', arguments)} failed: {error}");
+        await _repository.RunGitAsync(cancellationToken, "init", "--quiet");
+        await _repository.RunGitAsync(cancellationToken, "commit", "--quiet", "--no-verify", "--allow-empty", "--message", "base");
     }
 
     #endregion // Methods
@@ -95,7 +70,7 @@ internal sealed class ScriptCheckoutFixture : IDisposable
     /// <inheritdoc/>
     public void Dispose()
     {
-        _root.Dispose();
+        _repository.Dispose();
     }
 
     #endregion // IDisposable
