@@ -60,6 +60,6 @@ None yet.
 
 ## State
 
-Repair round 1 of 3 closed (09-spec-checker.md: consistent). Release build green on the head. Next: the auditor (full audit), then the validator.
+Audit passed. Audited SHA: 3e1a53f331b8b704bb0368c3846beeb4cc8814b0 (10-auditor.md). No follow-up candidates, no open questions. Next: the validator, then publish (squad/lead.md, section 8).
 
 Checked by the lead on `main` for the questions: no rule RH6001 to RH6024 reports the space behind a comment behind `(`, `[`, or `<` (`scripts/apply-fix.sh --diagnostics-only`); RH6002 reports the comma of `N2(1, /*name:*/a)`, whose output is `N2(1, /*name:*/ a)`, while `N(/*name:*/a)` stays tight today.
