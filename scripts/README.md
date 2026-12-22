@@ -52,7 +52,7 @@ The trace defaults to at most three passes and requires a positive pass count. `
 
 Exit codes are `0` when formatting stabilizes or the input is legitimately skipped, `1` when the source is still changing after the requested pass count, and `2` for invalid arguments, missing files, unavailable tooling, or execution failures. Execution errors identify the active pass and, when available, the active phase.
 
-Standard output carries only what the trace itself prints there. The wrapper builds the trace app before it runs it, and everything that build reports, warnings and errors alike, goes to standard error; when the build fails, the wrapper exits with `2` and prints nothing on standard output.
+The wrapper builds the trace app before it runs it, and everything that build reports, warnings and errors alike, goes to standard error; when the build fails, the wrapper exits with `2` and no trace is printed. With the required SDK present, standard output therefore carries only what the trace itself prints there. When the wrapper has to install the SDK first, the installation's messages come before it on standard output; `--no-install` rules that out.
 
 The implementation lives in `trace/trace.cs` as a [.NET 11 file-based app](https://learn.microsoft.com/en-us/dotnet/core/sdk/file-based-apps) with a repository-only project reference to `Reihitsu.Cli`. Like the text-only proof app, it is outside `Reihitsu.sln`; its local `Directory.Build.props` isolates it from solution packaging and analyzer settings and fixes the thread stack size.
 

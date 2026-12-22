@@ -1,5 +1,5 @@
 Role: implementer
-Commit: ea38713 (the state the work started from; the change is in this handover's own commit)
+Commit: a924217 (the state the correction below started from; the original change is 52e7bec, the correction is in this handover's own commit)
 Verdict: tests pass
 
 ## Changes
@@ -7,6 +7,8 @@ Verdict: tests pass
 |---|---|---|
 | `scripts/trace.sh` | Builds the trace app with `dotnet build` and that build's standard output sent to standard error, exits 2 when the build fails, then runs the app with `dotnet run --no-build` | none (a tool) |
 | `scripts/README.md` | *Formatter pipeline trace* states what standard output carries, where the build's diagnostics go, and the result of a failed build | none |
+
+Correction for finding 1 of `04-spec-checker.md` (`00-lead.md`, decision 3): the README paragraph no longer says that standard output carries only the trace in every case; it names the SDK installation, whose messages come first on standard output. The statement about a failed build is narrowed the same way, to "no trace is printed". The comment in `scripts/trace.sh` made the same claim and now speaks of build diagnostics only. No command in a script changed; established by reading `scripts/lib/dotnet-env.sh`, no installation was run.
 
 ## Policy owners
 Which stream build output goes to: `rg -n "dotnet (run|build)" scripts --glob '*.sh'`. Each wrapper that starts an app calls `dotnet run` itself, and `scripts/lib/` holds no shared helper. The other seven are out of scope (`00-lead.md`, decision 1).
@@ -34,6 +36,8 @@ All with `--configuration Debug`.
 - One warm run took 4.0 s with the change and 4.3 s without; a single sample each.
 
 The injection files were in `/tmp` and are deleted.
+
+The correction changes a comment and documentation only; `bash -n scripts/trace.sh` passes, and no test was run again for it.
 
 ## Disputed tests or scope
 _None._
