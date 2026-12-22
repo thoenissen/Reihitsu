@@ -5,7 +5,7 @@
 - Lane: tooling. Both issues change only paths the lane-check table classifies as tooling (`scripts/**`, `src/Reihitsu.Tooling/**`, a `*.csproj`), with tests in `tests/Reihitsu.Tooling.Test`.
 - Batch: both change the scripts that build a repository app before they run it; `scripts/apply-fix.sh` and `scripts/README.md` belong to both.
 - Roles run: test implementer, implementer, cleaner, spec checker, auditor, validator. Skipped: spec author and skeptic (the lane has none).
-- Next step: test implementer.
+- Next step: implementer (tests done, 5847d6b).
 
 ## Intake check (commit 3073d74)
 
@@ -33,7 +33,10 @@ None.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | #2164 leaves open: a `--config <file>` option or a README sentence that states the limit | The option, in both modes of `apply-fix.sh`: the named file reaches the analyzers as an additional file named as the configuration file is recognized; the README states the option and the limits that remain (RH2109, RH0002) | It removes the limit for RH8402, RH0001, and RH4009 instead of describing it | Repository tooling, no shipped surface | |
+| 2 | Test implementer | Protection where `flock` is missing (macOS) | None required: the scripts keep working there as today, and the README says that builds take turns only where `flock` exists | A lock built from other means leaves stale locks behind killed builds; the scripts' cloud and CI use is Linux | Repository tooling | |
+| 3 | Test implementer | Builds of the scripts take turns, instead of separate output directories per run | Taking turns, limited to the build: no script waits for another script's running app or test run | Keeps one incremental output tree; separate directories would build everything per run | Repository tooling | |
+| 4 | Test implementer | Texts of the `--config` errors, and RH0001 listed at its position in the configuration file | As the tests state them | Modelled on the existing options; the position is the one the analyzer reports | Repository tooling | |
 
 ## Follow-up candidates
 
-None.
+- `test.sh` logs wrong test counts in the timing log when the caller adds `--logger "console;verbosity=normal"` (01-test-implementer.md) — `issue` (script follow-up, not filtered).
