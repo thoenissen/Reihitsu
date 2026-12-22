@@ -698,7 +698,7 @@ class C<T>
 
 ### FMT-SPACE-013 — A comment the left token carries keeps its place
 
-When the gap contains a comment in the left token's trailing trivia, the formatter MUST apply the rule's decision to the whitespace between the last such comment and the right token. Whitespace in front of the comment MUST only be collapsed to a single space; the phase MUST NOT insert or remove it. The gap behind a label's colon is the exception: FMT-SPACE-042 makes every run of whitespace in it one space, in front of a comment as well.
+When the gap contains a comment in the left token's trailing trivia, the formatter MUST apply the rule's decision to the whitespace between the last such comment and the right token. Whitespace in front of the comment MUST only be collapsed to a single space; the phase MUST NOT insert or remove it. Two gaps are exceptions. Behind a label's colon, FMT-SPACE-042 makes every run of whitespace one space, in front of a comment as well. Behind an opening bracket or a `->`, whose rule allows no space, FMT-SPACE-045 puts one space behind the comment unless the token behind it takes no space in front of it.
 
 Why: The rule answers for the distance to the next token, and the comment must survive (FMT-PIPE-002). Removing the space in front of a comment would glue it to code the author separated it from; inserting one would change a placement the rule says nothing about.
 
@@ -727,7 +727,7 @@ class C
         var y = a/* two */ + 1;
 
         M(a /* three */);
-        M( /* four */a);
+        M( /* four */ a);
     }
 }
 ```
@@ -3560,6 +3560,211 @@ class C
         List<int> a = [.. 1..n];
         List<int> b = [.. ^3..^1];
         List<int> c = [.. ..5];
+    }
+}
+```
+
+### FMT-SPACE-045 — One space behind a comment that follows an opening bracket or a `->`
+
+When a comment stands in the trailing trivia of a `(`, of a `[`, of the `<` of a type argument list, a type parameter list, or a function pointer's parameter list, or of the `->` of a pointer member access, the formatter MUST put exactly one space between the last such comment and the token behind it, also where the author wrote no space there. It MUST instead write no space there when the token behind the comment itself takes no space in front of it, such as a `)`, a `]`, a `,`, or a `;` (FMT-SPACE-004).
+
+What decides is which of the two tokens asks for the missing space, not what the bracket opens:
+
+- **Only the token in front of the comment asks for none.** The bracket or the `->` is tight against the token that follows it, and here the comment follows it, so the token behind the comment gets one space: `M(/* c */ a)`, `(/* c */ a, 2)`, `if (/* c */ a > 1)`, `[/* c */ Obsolete]`, `p->/* c */ V`. The `..` of a range without a left operand starts its expression behind the bracket and gets the space too, as it does behind a comma: `b[/* c */ ..2]`.
+- **The token behind the comment asks for none.** It closes the list or ends the part in front of it, and the comment does not change that: `M(/* c */)`, `for (/* c */;;)`, `typeof(int[/* c */,])`.
+- **Another token in front of the comment.** Every other pair is FMT-SPACE-013's: `typeof /* c */ (int)` becomes `typeof /* c */(int)`, because the `(` takes no space in front of it, and an interpolation's alignment comma keeps its alignment tight, `{a,/* d */ 3}` becoming `{a,/* d */3}` (FMT-SPACE-008).
+
+The whitespace in front of the comment and between two comments is only collapsed, as FMT-SPACE-013 states: `M( /* c */ a)` keeps the space behind its `(`. A comment whose text spans several lines is a comment like any other, so the space stands behind its closing `*/`. A gap with a line break outside the text of a comment stays as written (FMT-SPACE-001).
+
+A `/** */` comment behind one of these tokens belongs to the token behind it, not to the bracket. In front of a token that starts a node, the documentation-comment phase moves it onto a line of its own, so no gap on one line is left; in front of a token that takes no space, such as a `)`, FMT-SPACE-014 decides.
+
+Why: The bracket is tight because it belongs to the code it encloses. A comment behind it already separates the two, and the maintainer chose one space between that comment and the code: the first argument or parameter then reads like every later one (`M(a, /* c */ b)`), and the output does not depend on how the author typed it. A closing bracket, a comma, and a semicolon belong to what stands in front of them, whether that is a comment or code.
+
+Example:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class A : Attribute;
+
+class C
+{
+    [/* c */ Obsolete]
+    int M(/* c */ [A] int a, int b = 0)
+    {
+        return a;
+    }
+
+    int N(/* c */int a)
+    {
+        return a;
+    }
+
+    int this[/* c */ int a] => a;
+
+    void O</* c */ T>(int a, int[] b, Func<int, int> f)
+    {
+        O<int>(/* name */a, b, f);
+        M(/* c */   a);
+        M( /* c */ a);
+        M(/* one *//* two */a);
+        M(/* open
+             close */ a);
+        N(b[/* c */ a]);
+        N((/* c */ a + 1) * 2);
+        O</* c */ int>(1, b, /* c */ static (int x) => x);
+        O<int>(1, [/* c */ 1, 2], f);
+
+        var t = (/* c */ a, 2);
+        var u = b[/* c */ ..2];
+
+        if (/* c */ a > 1)
+        {
+            M(1);
+        }
+    }
+
+    void P(Func<int, int> f)
+    {
+        P(/* lead */ static (int x) => x + 1);
+        P(/* lead */static (int x) => x + 1);
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class A : Attribute;
+
+class C
+{
+    [/* c */ Obsolete]
+    int M(/* c */ [A] int a, int b = 0)
+    {
+        return a;
+    }
+
+    int N(/* c */ int a)
+    {
+        return a;
+    }
+
+    int this[/* c */ int a] => a;
+
+    void O</* c */ T>(int a, int[] b, Func<int, int> f)
+    {
+        O<int>(/* name */ a, b, f);
+        M(/* c */ a);
+        M( /* c */ a);
+        M(/* one *//* two */ a);
+        M(/* open
+             close */ a);
+        N(b[/* c */ a]);
+        N((/* c */ a + 1) * 2);
+        O</* c */ int>(1, b, /* c */ static (int x) => x);
+        O<int>(1, [/* c */ 1, 2], f);
+
+        var t = (/* c */ a, 2);
+        var u = b[/* c */ ..2];
+
+        if (/* c */ a > 1)
+        {
+            M(1);
+        }
+    }
+
+    void P(Func<int, int> f)
+    {
+        P(/* lead */ static (int x) => x + 1);
+        P(/* lead */ static (int x) => x + 1);
+    }
+}
+```
+
+Example — the `->` of a pointer member access and the `<` of a function pointer:
+
+```csharp
+unsafe struct S
+{
+    public int V;
+
+    static int M(S* p, void* o)
+    {
+        var f = (delegate*</* c */int, void>)o;
+
+        return p->/* c */ V;
+    }
+}
+```
+
+```csharp
+unsafe struct S
+{
+    public int V;
+
+    static int M(S* p, void* o)
+    {
+        var f = (delegate*</* c */ int, void>)o;
+
+        return p->/* c */ V;
+    }
+}
+```
+
+Example — the other side: the token behind the comment takes no space in front of it, or the token in front of the comment is none of these:
+
+```csharp
+class C
+{
+    int M(int a = 0, int b = 0)
+    {
+        M(/* c */ );
+        M(a /* c */ );
+        M(a, /* c */b);
+
+        for (/* c */ ; ; )
+        {
+            var s = $"{a,/* d */ 3}";
+            var t = typeof(int[/* c */ ,]);
+            var u = typeof /* c */ (int);
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a = 0, int b = 0)
+    {
+        M(/* c */);
+        M(a /* c */);
+        M(a, /* c */ b);
+
+        for (/* c */;;)
+        {
+            var s = $"{a,/* d */3}";
+            var t = typeof(int[/* c */,]);
+            var u = typeof /* c */(int);
+        }
+    }
+}
+```
+
+Example — a gap with a line break is left as written:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        M(
+          /* c */a);
+        M(/* c */
+          a);
     }
 }
 ```
