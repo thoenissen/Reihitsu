@@ -5,7 +5,7 @@
 - Lane: tooling. Both issues change only paths the lane-check table classifies as tooling (`scripts/**`, `src/Reihitsu.Tooling/**`, a `*.csproj`), with tests in `tests/Reihitsu.Tooling.Test`.
 - Batch: both change the scripts that build a repository app before they run it; `scripts/apply-fix.sh` and `scripts/README.md` belong to both.
 - Roles run: test implementer, implementer, cleaner, spec checker, auditor, validator. Skipped: spec author and skeptic (the lane has none).
-- Next step: spec checker (cleaner done, fee3b51; main merged).
+- Next step: auditor, full audit (spec checker: consistent, ee920ef).
 
 ## Intake check (commit 3073d74)
 
