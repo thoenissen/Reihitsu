@@ -85,3 +85,4 @@ Why A: it is what the requirements state, and what enum members, switch sections
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-22 | token-gap-summary | #2424 |
+| 2026-12-22 | switch-doc-mode: the `{` of a block that forms a switch section's body, `case 5: /* a⏎b */ { A(); }`, stays behind the `*/` | #2435 |
