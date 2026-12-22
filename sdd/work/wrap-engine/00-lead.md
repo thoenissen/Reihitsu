@@ -45,6 +45,7 @@ Second batch (the maintainer took every recommendation):
 | 7 | Skeptic | "Done when" of the trivia-free measurement | Measured by the `break-missing` gap classes, not by long lines | The report lists gaps, not long lines | Measurement only | - |
 | 8 | Skeptic | Wording gaps in FMT-PIPE-042, FMT-BREAK-078, -083, -086 | Amend as 03-skeptic.md states: termination cause, phase requirements that bind the wrap, UTF-16 length, boundaries stated by cause | Each is a gap in the statement | No output differs | (amendment) |
 | 9 | Skeptic | Base list of a union (02, question 4) | Unchanged, not asked | The maintainer limited the rule to primary constructors; a union has none | Decided by the recorded answer to question 2 | - |
+| 10 | Spec author | Internal choices and the seven cases of 04-spec-author.md | Accepted as written; the change doc is accepted | Each follows from an answer as the handover states | Decided by answers 1A, 3A, 4A, 6B, 8A, 9A, 11B and the rule for primary constructors | 16af61e |
 
 ## Follow-up candidates
 
@@ -53,4 +54,4 @@ Second batch (the maintainer took every recommendation):
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: second batch answered. Next: fresh spec author for the amendment (handover 04), which also sets the change doc to Accepted; then the test implementer.
+- Last step finished: amendment (04), change doc accepted. Asked as question 12: the `orderby` question of 04 (A the fix joins as today, B the fix keeps one ordering per line). Next: record the answer, carry it out if B (spec author), then the test implementer.
