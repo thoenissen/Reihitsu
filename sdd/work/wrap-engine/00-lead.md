@@ -48,6 +48,8 @@ Question 12: A. A code fix joins the orderings of an `orderby` clause as today, 
 | 8 | Skeptic | Wording gaps in FMT-PIPE-042, FMT-BREAK-078, -083, -086 | Amend as 03-skeptic.md states: termination cause, phase requirements that bind the wrap, UTF-16 length, boundaries stated by cause | Each is a gap in the statement | No output differs | (amendment) |
 | 9 | Skeptic | Base list of a union (02, question 4) | Unchanged, not asked | The maintainer limited the rule to primary constructors; a union has none | Decided by the recorded answer to question 2 | - |
 | 10 | Spec author | Internal choices and the seven cases of 04-spec-author.md | Accepted as written; the change doc is accepted | Each follows from an answer as the handover states | Decided by answers 1A, 3A, 4A, 6B, 8A, 9A, 11B and the rule for primary constructors | 16af61e |
+| 11 | Implementer | Six disputed tests (06-implementer.md) | All upheld. (a) Four tests whose input holds no line break: the input or helper changes, not the formatter. (b) Row `Line break in a comment`: the parameters stay on one line. (c) The example of FMT-BREAK-079, in the change doc and its test too: line `b` has 73 characters behind the chain's break, so the example is replaced by one that shows the rule | FMT-PIPE-007; FMT-BREAK-012 with SHARED-BLANK-008; FMT-BREAK-077 | Unchanged or answered requirements decide each output | (pending) |
+| 12 | Implementer | A line waits while a line in front that can move it still has a break point | State it in FMT-BREAK-077 and pin it with a test | FMT-PIPE-004 fails otherwise; it is the general form of "a line that another break moves" | It decides only which breaks are unnecessary; no answered output changes | (pending) |
 
 ## Follow-up candidates
 
@@ -56,4 +58,4 @@ Question 12: A. A code fix joins the orderings of an `orderby` clause as today, 
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: tests written (05). Next: implementer (06), then cleaner (07), spec checker (08), auditor (09), validator (10).
+- Last step finished: implementer (06), commit 35442af, pushed; lane confirmed. Next: spec author (07) for decisions 11c and 12, then test implementer (08) for 11 and 12, the implementer again only if a test fails, then cleaner (09), spec checker (10), auditor (11), validator (12).
