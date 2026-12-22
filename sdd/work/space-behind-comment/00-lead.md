@@ -52,7 +52,7 @@ Output questions of `01-spec-author.md`, both as recommended:
 | 6 | skeptic | `o is (/* c */{ })`: the output becomes `o is (/* c */ { })`, and the RH6009 report on the tight form ends | As the answer gives; the change doc names it | Every `(` is in answer 2A | Covered by the answer | 37a17a4 |
 | 7 | skeptic | Accept the change doc | Accepted once the false sentence on the spacing rules is corrected | Every visible change in it follows from answers 1A and 2A | Decided by the answers | 37a17a4 |
 | 8 | skeptic | Tests whose comment length places an anchor in an exact column (`HoleAnchor…AlignmentTests`) | The test implementer shortens the inputs, so the tested columns stay | Changing only expected values would lose the boundary | Tests only | see 04-test-implementer.md |
-| 9 | spec checker | FMT-SPACE-002's rule order does not place FMT-SPACE-045 | Repair round 1, spec author; the cleaner is skipped when the repair changes only Markdown | Same requirement; the order then agrees with the code, the tests, and row 4 | No output changes | with the repair |
+| 9 | spec checker | FMT-SPACE-002's rule order does not place FMT-SPACE-045 | Repair round 1, spec author; the cleaner is skipped when the repair changes only Markdown | Same requirement; the order then agrees with the code, the tests, and row 4 | No output changes | 501119f |
 
 ## Follow-up candidates
 
@@ -60,6 +60,6 @@ None yet.
 
 ## State
 
-Repair round 1 of 3: finding of 07-spec-checker.md, at the spec author. Next: the spec checker again, then main merge and the auditor (full audit).
+Repair round 1 of 3 repaired (501119f, Markdown only). Next: the spec checker again, then main merge and the auditor (full audit).
 
 Checked by the lead on `main` for the questions: no rule RH6001 to RH6024 reports the space behind a comment behind `(`, `[`, or `<` (`scripts/apply-fix.sh --diagnostics-only`); RH6002 reports the comma of `N2(1, /*name:*/a)`, whose output is `N2(1, /*name:*/ a)`, while `N(/*name:*/a)` stays tight today.
