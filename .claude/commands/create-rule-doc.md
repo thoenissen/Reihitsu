@@ -26,6 +26,7 @@ Everything else is noise. A page should fit on one screen apart from its example
 `documentation/rules/general-notes.md` owns every behavior that applies to all rules. Do **not** repeat it on a rule page:
 
 - A comment, a preprocessor directive (`#if`, `#pragma`, `#region`, …), or code excluded by `#if` inside the code a rule would change: the rule is not reported there, or it is reported without a code fix.
+- The text inside a string or a comment: rules about blank lines, tabs, and spaces do not report anything in it. The documentation rules (`RH8###`) are excluded from this statement.
 - Code in an inactive `#if` branch is not analyzed.
 - Generated code is not analyzed.
 - A diagnostic reported without a code fix is intended behavior.
