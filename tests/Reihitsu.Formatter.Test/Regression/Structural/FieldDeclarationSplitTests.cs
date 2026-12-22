@@ -695,7 +695,7 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: in the documentation mode None the documentation-style comments in front
+    /// Characterizes the documentation mode None, which no known caller passes: the documentation-style comments in front
     /// of the declarations are ordinary comments, and the declarations are split
     /// </summary>
     [TestMethod]
