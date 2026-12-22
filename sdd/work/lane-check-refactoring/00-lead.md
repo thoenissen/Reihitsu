@@ -40,4 +40,4 @@ _None._
 
 ## State
 
-Audited: 5138d460 (finding 1 closed; finding 2 medium, test gap). Repair round 3 of 3 open, worklist: finding 2 by decision 6. Done: test implementer. Next: auditor (repair only), validator.
+Audited: a4889474 (pass, no open worklist). Next: validator, then publish (section 8).
