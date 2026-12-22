@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · maintainer: 1.10.0 runs may start now, merged only after the v1.9.0 tag (overrides parallelism D for these). Given now: #1078 · `#2040 #1556` · `#960 #1579` · #1433 · #1280 · #1080 (no file shared with open 1.9.0 PRs). `#962 #1533 #2111` after #2438 merges; #2107 and `#1097 #1098` after #2431 merges. Every 1.10.0 PR rebases and re-formats after #2429.
 - 2026-12-22 · #2176 1A: close at finish, after the release check's trivia-free measurement shows no line over the limit where a break point exists; else findings, stays open. Comment on #2176.
 - 2026-12-22 · triage 1A: #2439 → Backlog (maintenance run of its own, after #2433). Comment on #2439.
 - 2026-12-22 · maintainer wants 1.9.0 done today: start all open runs now and resolve overlaps at merge (exception to 'no shared file'). #2436 and #2130 given now (text-only overlaps with #2431 in spec files); #2429 stays after #2431 (it must rewrite with the finished wrap) and merges last with a fresh format run after rebase.
@@ -53,6 +54,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (ab): 1.10.0 wave 1 given early (6 runs, merge after the v1.9.0 tag); R1 after #2438, R4 R6 after #2431.
 Status 2026-12-22 (aa): #2176 answered 1A, applied. Merge order given: #2438 → #2437; #2433 any time; #2431 after the spec PRs; #2429 after #2431, merged last.
 Status 2026-12-22 (z): asked — close umbrella #2176 by hand: 1A at finish, after the release check's trivia-free measurement shows no line over the limit where a break point exists (its last done-when) / 1B right after #2431 merges; recommended 1A. No PR closes #2176 (#2431 closes only #2229 #2230).
 Status 2026-12-22 (y): triage answered 1A, applied.
