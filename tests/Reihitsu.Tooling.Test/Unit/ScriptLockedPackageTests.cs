@@ -8,14 +8,15 @@ using Reihitsu.Tooling.Test.Helpers;
 namespace Reihitsu.Tooling.Test.Unit;
 
 /// <summary>
-/// Tests for the repository scripts that build <c>src/Reihitsu.Cli</c>: they succeed while another process writes the
-/// NuGet package of that project, as a second script that runs at the same time does. The test takes the place of the
+/// Tests for the repository scripts that build a project with a NuGet package, <c>src/Reihitsu.Cli</c> or
+/// <c>src/Reihitsu.Analyzer.Package</c>: they succeed while another process writes that package, as a direct
+/// <c>dotnet build</c> that runs at the same time does. The test takes the place of the
 /// other process: it holds an outdated package open for exclusive access, in a package directory outside the repository
 /// that the build reads from an environment variable
 /// </summary>
 [TestClass]
 [DoNotParallelize]
-public sealed class ScriptLockedCliPackageTests
+public sealed class ScriptLockedPackageTests
 {
     #region Constants
 
@@ -59,25 +60,27 @@ public sealed class ScriptLockedCliPackageTests
     #region Methods
 
     /// <summary>
-    /// Verifies that a script succeeds while the package of the CLI project is locked and out of date
+    /// Verifies that a script succeeds while the package of a project it builds is locked and out of date
     /// </summary>
+    /// <param name="packageProject">Path of the project whose package is locked, relative to the repository root</param>
     /// <param name="script">Script file name under <c>scripts/</c></param>
     /// <param name="arguments">Arguments with which the script succeeds, in front of <c>--no-install</c></param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    [DataRow("trace.sh", new[] { FixtureFile, "--passes", "1" })]
-    [DataRow("format.sh", new[] { FixtureFile, "--check" })]
-    [DataRow("compile-fixture.sh", new[] { FixtureFile })]
-    [DataRow("apply-fix.sh", new[] { "--diagnostics-only", "RH3102", FixtureDirectory })]
-    [DataRow("trivia-free.sh", new[] { FixtureDirectory })]
-    [DataRow("lane-check.sh", new[] { "tooling", "--base", "HEAD", "--head", "HEAD" })]
-    [DataRow("build.sh", new[] { @"-t:Formatter\Reihitsu_Cli" })]
-    [DataRow("test.sh", new[] { "--project", "cli", "--list-tests" })]
-    public async Task ScriptSucceedsWhileTheCliPackageIsLocked(string script, string[] arguments)
+    [DataRow(PackageProjectProperties.CliProjectPath, "trace.sh", new[] { FixtureFile, "--passes", "1" })]
+    [DataRow(PackageProjectProperties.CliProjectPath, "format.sh", new[] { FixtureFile, "--check" })]
+    [DataRow(PackageProjectProperties.CliProjectPath, "compile-fixture.sh", new[] { FixtureFile })]
+    [DataRow(PackageProjectProperties.CliProjectPath, "apply-fix.sh", new[] { "--diagnostics-only", "RH3102", FixtureDirectory })]
+    [DataRow(PackageProjectProperties.CliProjectPath, "trivia-free.sh", new[] { FixtureDirectory })]
+    [DataRow(PackageProjectProperties.CliProjectPath, "lane-check.sh", new[] { "tooling", "--base", "HEAD", "--head", "HEAD" })]
+    [DataRow(PackageProjectProperties.CliProjectPath, "build.sh", new[] { @"-t:Formatter\Reihitsu_Cli" })]
+    [DataRow(PackageProjectProperties.CliProjectPath, "test.sh", new[] { "--project", "cli", "--list-tests" })]
+    [DataRow(PackageProjectProperties.AnalyzerPackageProjectPath, "build.sh", new[] { @"-t:Analyzer\Reihitsu_Analyzer_Package" })]
+    public async Task ScriptSucceedsWhileThePackageIsLocked(string packageProject, string script, string[] arguments)
     {
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
-        var properties = await CliProjectProperties.EvaluateAsync([], ["PackageId", "PackageVersion"], TestContext.CancellationToken);
+        var properties = await PackageProjectProperties.EvaluateAsync(packageProject, [], ["PackageId", "PackageVersion"], TestContext.CancellationToken);
 
         using (var fixture = new TemporaryDirectoryFixture())
         {

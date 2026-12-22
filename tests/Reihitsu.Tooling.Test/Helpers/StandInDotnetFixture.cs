@@ -11,8 +11,9 @@ namespace Reihitsu.Tooling.Test.Helpers;
 /// </summary>
 /// <remarks>
 /// The stand-in keeps what decides the streams of the real <c>dotnet</c>: a build writes its diagnostics to standard output,
-/// <c>dotnet run</c> builds first unless <c>--no-build</c> is passed, and with <c>--no-build</c> an app that was not built does
-/// not start
+/// <c>dotnet run</c> and <c>dotnet test</c> build first unless <c>--no-build</c> is passed, and with <c>--no-build</c> an app
+/// that was not built does not start. A build that starts while another build of the same fixture runs fails, as real builds
+/// that write the same files can
 /// </remarks>
 internal sealed class StandInDotnetFixture : IDisposable
 {
@@ -64,13 +65,36 @@ internal sealed class StandInDotnetFixture : IDisposable
                                             if [[ "$argument" == "--wording-paths" ]]; then wording=1; fi
                                         done
 
+                                        hold_at()
+                                        {
+                                            if [[ "${STAND_IN_HOLD:-}" != "$1" ]]; then return 0; fi
+
+                                            touch "$STAND_IN_STATE/held"
+
+                                            while [[ -d "$STAND_IN_STATE" && ! -e "$STAND_IN_STATE/released" ]]; do sleep 0.05; done
+                                        }
+
                                         case "${1:-}" in
                                             build) starts=0 ;;
-                                            run) : ;;
+                                            run|test) : ;;
                                             *) builds=0 ;;
                                         esac
 
                                         if [[ "$builds" -eq 1 ]]; then
+                                            if ! mkdir "$STAND_IN_STATE/building" 2> /dev/null; then
+                                                echo "stand-in dotnet: error: another build is writing the same files."
+
+                                                exit 1
+                                            fi
+
+                                            if [[ -n "${STAND_IN_LEFTOVER:-}" ]]; then
+                                                while [[ -d "$STAND_IN_STATE" ]]; do sleep 0.2; done > /dev/null 2>&1 < /dev/null &
+                                            fi
+
+                                            hold_at build
+                                            sleep "${STAND_IN_BUILD_SECONDS:-0}"
+                                            rmdir "$STAND_IN_STATE/building"
+
                                             if [[ -n "${STAND_IN_BUILD_OUTPUT:-}" ]]; then printf '%s\n' "$STAND_IN_BUILD_OUTPUT"; fi
 
                                             if [[ "${STAND_IN_BUILD_EXIT:-0}" -ne 0 ]]; then
@@ -91,6 +115,8 @@ internal sealed class StandInDotnetFixture : IDisposable
                                         fi
 
                                         if [[ "$wording" -eq 1 ]]; then echo "$STAND_IN_WORDING_PATH"; exit 0; fi
+
+                                        hold_at app
 
                                         echo "$STAND_IN_APP_REPORT"
 
@@ -165,6 +191,7 @@ internal sealed class StandInDotnetFixture : IDisposable
                            ["PATH"] = $"{binDirectory}{Path.PathSeparator}{Environment.GetEnvironmentVariable("PATH")}",
                            ["TMPDIR"] = temporaryDirectory,
                            ["REIHITSU_DOTNET_ROOT"] = Path.Combine(_root.Path, "sdk"),
+                           [TimingLogFixture.LogVariable] = null,
                            ["STAND_IN_BIN"] = binDirectory,
                            ["STAND_IN_STATE"] = stateDirectory,
                            ["STAND_IN_APP_REPORT"] = AppReport,
@@ -195,6 +222,90 @@ internal sealed class StandInDotnetFixture : IDisposable
     internal void SetAppExitCode(int exitCode)
     {
         _environment["STAND_IN_APP_EXIT"] = exitCode.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Sets how long every build takes
+    /// </summary>
+    /// <param name="seconds">Duration in seconds</param>
+    internal void SetBuildDuration(double seconds)
+    {
+        _environment["STAND_IN_BUILD_SECONDS"] = seconds.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Makes every build start a process that outlives it, as the build servers of the SDK do. The process ends when the
+    /// fixture is disposed
+    /// </summary>
+    internal void LeaveProcessRunningAfterBuild()
+    {
+        _environment["STAND_IN_LEFTOVER"] = "1";
+    }
+
+    /// <summary>
+    /// Holds every build in the middle until <see cref="Release"/> is called or the fixture is disposed
+    /// </summary>
+    internal void HoldBuild()
+    {
+        _environment["STAND_IN_HOLD"] = "build";
+    }
+
+    /// <summary>
+    /// Holds every app, or every test run, before it reports until <see cref="Release"/> is called or the fixture is disposed
+    /// </summary>
+    internal void HoldApp()
+    {
+        _environment["STAND_IN_HOLD"] = "app";
+    }
+
+    /// <summary>
+    /// Waits until a build or an app is held
+    /// </summary>
+    /// <param name="cancellationToken">Token that cancels waiting</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    internal async Task WaitUntilHeldAsync(CancellationToken cancellationToken)
+    {
+        while (File.Exists(Path.Combine(_root.Path, "state", "held")) == false)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(20), cancellationToken);
+        }
+    }
+
+    /// <summary>
+    /// Lets the held build or app continue
+    /// </summary>
+    internal void Release()
+    {
+        _root.CreateFile("state/released", string.Empty);
+    }
+
+    /// <summary>
+    /// Replaces every directory of the inherited <c>PATH</c> with a directory that links its files except one. The directories
+    /// keep their order, so an executable that starts the next one of its name still finds it
+    /// </summary>
+    /// <param name="name">Name of the executable the script does not find</param>
+    internal void HideExecutable(string name)
+    {
+        var searchDirectories = new List<string>
+                                {
+                                    _environment["STAND_IN_BIN"]
+                                };
+
+        foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator).Where(Directory.Exists))
+        {
+            var linkDirectory = Path.Combine(_root.Path, "path", searchDirectories.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
+
+            Directory.CreateDirectory(linkDirectory);
+
+            foreach (var file in Directory.EnumerateFiles(directory).Where(file => Path.GetFileName(file) != name))
+            {
+                File.CreateSymbolicLink(Path.Combine(linkDirectory, Path.GetFileName(file)), Path.GetFullPath(file));
+            }
+
+            searchDirectories.Add(linkDirectory);
+        }
+
+        _environment["PATH"] = string.Join(Path.PathSeparator, searchDirectories);
     }
 
     /// <summary>

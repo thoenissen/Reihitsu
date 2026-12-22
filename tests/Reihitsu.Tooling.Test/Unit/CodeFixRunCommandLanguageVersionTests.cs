@@ -53,12 +53,12 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     /// <summary>
     /// The first line of the usage text
     /// </summary>
-    private const string UsageLine = "usage: apply-fix <diagnostic-id> <fixture-directory> [--max-iterations <positive-integer>] [--lang-version <version>]";
+    private const string UsageLine = "usage: apply-fix <diagnostic-id> <fixture-directory> [--max-iterations <positive-integer>] [--lang-version <version>] [--config <file>]";
 
     /// <summary>
     /// The second line of the usage text, which names the diagnostics-only mode
     /// </summary>
-    private const string DiagnosticsOnlyUsageLine = "       apply-fix --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>]";
+    private const string DiagnosticsOnlyUsageLine = "       apply-fix --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>] [--config <file>]";
 
     /// <summary>
     /// The third line of the usage text

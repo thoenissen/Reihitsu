@@ -9,10 +9,10 @@ using Reihitsu.Tooling.Test.Helpers;
 namespace Reihitsu.Tooling.Test.Unit;
 
 /// <summary>
-/// Tests that the release workflow still produces the NuGet package of <c>src/Reihitsu.Cli</c> it publishes
+/// Tests that the release workflow still produces the NuGet packages it publishes
 /// </summary>
 [TestClass]
-public sealed class ReleaseWorkflowCliPackageTests
+public sealed class ReleaseWorkflowPackageTests
 {
     #region Constants
 
@@ -20,11 +20,6 @@ public sealed class ReleaseWorkflowCliPackageTests
     /// Path of the workflow, relative to the repository root
     /// </summary>
     private const string WorkflowPath = ".github/workflows/release.yml";
-
-    /// <summary>
-    /// Directory of the CLI project, relative to the repository root
-    /// </summary>
-    private const string CliDirectory = "src/Reihitsu.Cli";
 
     #endregion // Constants
 
@@ -41,19 +36,23 @@ public sealed class ReleaseWorkflowCliPackageTests
 
     /// <summary>
     /// Verifies that a <c>dotnet build</c> or <c>dotnet pack</c> command the workflow runs before it publishes writes the
-    /// package, and writes it to a path that every publishing command of the CLI package matches
+    /// package of a project, and writes it to a path that every publishing command of that package matches
     /// </summary>
+    /// <param name="projectPath">Path of the project, relative to the repository root</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task ReleaseWorkflowWritesTheCliPackageWhereItPublishesItFrom()
+    [DataRow(PackageProjectProperties.CliProjectPath)]
+    [DataRow(PackageProjectProperties.AnalyzerPackageProjectPath)]
+    public async Task ReleaseWorkflowWritesThePackageWhereItPublishesItFrom(string projectPath)
     {
         // Arrange
         var repositoryRoot = RepositoryPaths.FindRepositoryRoot();
+        var projectDirectory = GetProjectDirectory(projectPath);
         var commands = (await File.ReadAllLinesAsync(Path.Combine(repositoryRoot, WorkflowPath), TestContext.CancellationToken)).Select(line => Regex.Replace(line.Trim(), @"^(- )?run:\s*", string.Empty, RegexOptions.None, Regex.InfiniteMatchTimeout))
                                                                                                                                 .ToList();
         var publishedPatterns = commands.Where(command => command.StartsWith("dotnet nuget push ", StringComparison.Ordinal))
                                         .Select(command => command.Split(' ', StringSplitOptions.RemoveEmptyEntries)[3].Trim('"'))
-                                        .Where(pattern => pattern.StartsWith($"{CliDirectory}/", StringComparison.Ordinal))
+                                        .Where(pattern => pattern.StartsWith($"{projectDirectory}/", StringComparison.Ordinal))
                                         .ToList();
         var buildCommands = commands.TakeWhile(command => command.StartsWith("dotnet nuget push ", StringComparison.Ordinal) == false)
                                     .Where(command => command.StartsWith("dotnet build", StringComparison.Ordinal)
@@ -65,15 +64,15 @@ public sealed class ReleaseWorkflowCliPackageTests
 
         foreach (var buildCommand in buildCommands)
         {
-            if (await FindWrittenPackageAsync(buildCommand) is { } packagePath)
+            if (await FindWrittenPackageAsync(projectPath, buildCommand) is { } packagePath)
             {
                 packagePaths.Add(packagePath);
             }
         }
 
         // Assert
-        Assert.IsNotEmpty(publishedPatterns, $"{WorkflowPath} publishes no package of {CliDirectory}.");
-        Assert.IsNotEmpty(packagePaths, $"No command of {WorkflowPath} writes the package of {CliDirectory}: {string.Join("; ", buildCommands)}");
+        Assert.IsNotEmpty(publishedPatterns, $"{WorkflowPath} publishes no package of {projectDirectory}.");
+        Assert.IsNotEmpty(packagePaths, $"No command of {WorkflowPath} writes the package of {projectDirectory}: {string.Join("; ", buildCommands)}");
 
         foreach (var pattern in publishedPatterns)
         {
@@ -97,26 +96,40 @@ public sealed class ReleaseWorkflowCliPackageTests
     }
 
     /// <summary>
-    /// Returns the package of the CLI project a command writes
+    /// Returns the directory of a project
     /// </summary>
+    /// <param name="projectPath">Path of the project, relative to the repository root</param>
+    /// <returns>The directory, relative to the repository root, with forward slashes</returns>
+    private static string GetProjectDirectory(string projectPath)
+    {
+        return projectPath[..projectPath.LastIndexOf('/')];
+    }
+
+    /// <summary>
+    /// Returns the package of a project a command writes
+    /// </summary>
+    /// <param name="projectPath">Path of the project, relative to the repository root</param>
     /// <param name="command">A <c>dotnet build</c> or <c>dotnet pack</c> command</param>
     /// <returns>The repository-relative path of the package, or <see langword="null"/> when the command writes none</returns>
-    private async Task<string> FindWrittenPackageAsync(string command)
+    private async Task<string> FindWrittenPackageAsync(string projectPath, string command)
     {
         var words = command.Split(' ', StringSplitOptions.RemoveEmptyEntries).Skip(1).ToList();
+        var projectDirectory = GetProjectDirectory(projectPath);
         var target = words.Find(word => word.Contains("Reihitsu", StringComparison.Ordinal) && word.StartsWith('-') == false);
 
         if (target != null
             && target.EndsWith(".sln", StringComparison.Ordinal) == false
-            && target.Trim('"').TrimEnd('/') is not (CliDirectory or CliProjectProperties.ProjectPath))
+            && target.Trim('"').TrimEnd('/') != projectDirectory
+            && target.Trim('"') != projectPath)
         {
             return null;
         }
 
         var options = words.Skip(1).Where(word => word != target && word != "--no-build");
-        var properties = await CliProjectProperties.EvaluateAsync(options,
-                                                                  ["GeneratePackageOnBuild", "IsPackable", "PackageId", "PackageVersion", "PackageOutputPath"],
-                                                                  TestContext.CancellationToken);
+        var properties = await PackageProjectProperties.EvaluateAsync(projectPath,
+                                                                      options,
+                                                                      ["GeneratePackageOnBuild", "IsPackable", "PackageId", "PackageVersion", "PackageOutputPath"],
+                                                                      TestContext.CancellationToken);
 
         if (bool.Parse(properties["IsPackable"]) == false
             || (words[0] == "build" && string.Equals(properties["GeneratePackageOnBuild"], "true", StringComparison.OrdinalIgnoreCase) == false))
@@ -125,7 +138,7 @@ public sealed class ReleaseWorkflowCliPackageTests
         }
 
         var repositoryRoot = RepositoryPaths.FindRepositoryRoot();
-        var packageDirectory = Path.Combine(repositoryRoot, CliDirectory, properties["PackageOutputPath"].Replace('\\', '/'));
+        var packageDirectory = Path.Combine(repositoryRoot, projectDirectory, properties["PackageOutputPath"].Replace('\\', '/'));
 
         return Path.GetRelativePath(repositoryRoot, Path.Combine(packageDirectory, $"{properties["PackageId"]}.{properties["PackageVersion"]}.nupkg")).Replace('\\', '/');
     }

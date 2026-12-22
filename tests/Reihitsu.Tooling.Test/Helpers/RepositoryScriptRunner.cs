@@ -95,7 +95,8 @@ internal static class RepositoryScriptRunner
     }
 
     /// <summary>
-    /// Runs an executable and captures its exit code and both streams
+    /// Runs an executable and captures its exit code and both streams. A canceled run ends the executable together with the
+    /// processes it started
     /// </summary>
     /// <param name="executable">Full path of the executable</param>
     /// <param name="arguments">Arguments passed to the executable</param>
@@ -140,7 +141,16 @@ internal static class RepositoryScriptRunner
             var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
             var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
 
-            await process.WaitForExitAsync(cancellationToken);
+            try
+            {
+                await process.WaitForExitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                process.Kill(entireProcessTree: true);
+
+                throw;
+            }
 
             return (process.ExitCode, await outputTask, await errorTask);
         }
