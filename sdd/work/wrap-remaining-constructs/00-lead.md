@@ -109,6 +109,8 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 | 6 | Skeptic | #2230 names object initializers | Goal dropped: they always stand on several lines (FMT-BREAK-021). Stated in the PR | Nothing to break | No output changes | – |
 | 7 | Lead | #2230's goal that a tuple breaks one element per line | Dropped; the PR states it | The maintainer's answers 4.1 to 4.4 | The maintainer decided the output | – |
 | 8 | Lead | A second skeptic for the rules the answers added after the first one? | No | The spec authors ran every example and the corpus through a prototype, twice stable; the auditor reads the final tree unanchored | Every output is decided by an answer | – |
+| 9 | Test implementer | FMT-BREAK-100 says the later names behind a `var` stand "under the first one" and also cites FMT-INDENT-034, which gives another column | FMT-INDENT-034 decides, as today; the sentence is corrected by a spec author before the spec checker | Only reachable with a comment between the names; an unchanged requirement gives the column | The unchanged requirement demands today's output | – |
+| 10 | Test implementer | FMT-BREAK-095 does not name an array row the author wrote over two lines when the array around it breaks | The row keeps its break: the wrap never removes a line break (FMT-BREAK-077), and FMT-BREAK-046 keeps rows that fit; one sentence is added with decision 9 | Follows from the requirements | Unchanged requirements decide it | – |
 
 ## Follow-up candidates
 
@@ -123,4 +125,5 @@ _None yet._
 - Spec author 05 (7667fb9): answers of batches 3 and 4 written; change doc still Draft. Batch 5 asked, numbered 10 (a `for` header with an empty part) and 11 (a method chain around a line that is too long), questions 1 and 2 of 05; answered.
 - Spec author 06 (9362e23): change doc `Status: Accepted`. No output question is open.
 - Order from here: test implementer (07), implementer (08), then the rewrite of the repository's own files (decision 1) as a step of its own with the splits it needs, one full default test run after it, cleaner, spec checker, merge of `main` when behind, auditor, validator, issue manager when needed, publish.
-- Next: test implementer (07-test-implementer.md).
+- Test implementer 07 (f2df5d6): tests written, failing as expected; `FormatterSelfHostingTests` stays red until the rewrite.
+- Next: implementer (08-implementer.md); after it the rewrite (09), and a spec author for decisions 9 and 10 together with what the implementer finds.
