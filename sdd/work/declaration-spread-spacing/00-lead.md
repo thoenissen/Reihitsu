@@ -54,4 +54,4 @@ Batch 1 (blocks in `01-spec-author.md`), answered in the chat "as recommended": 
 
 ## State
 
-Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Clean. Spec checker: two findings (missing IDs in the change docs' headers), repair round 1. origin/main merged. Next: spec author repair, spec recheck, auditor.
+Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Clean. Spec checker: two findings (missing IDs in the change docs' headers), repair round 1. origin/main merged. Headers repaired. Next: spec recheck and auditor, in parallel.
