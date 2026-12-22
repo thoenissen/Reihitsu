@@ -44,4 +44,8 @@
 
 ## State
 
-Last step: cleaner (06), clean, Release build without warnings. Next: spec checker (07), merge `origin/main` if behind, auditor (08), validator (09).
+Repair round 1 (after the spec checker, 07). Worklist:
+
+- Finding 1 of 07 (same requirement, owner spec author): the `cleanup.md` non-goal on tabs says the phase receives none, which FMT-CLEAN-011 and FMT-TAB-002 contradict.
+
+Next: spec author, then a fresh spec checker (repair only; no C# changes, so the cleaner has nothing to do), then the auditor and the validator.
