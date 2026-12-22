@@ -35,7 +35,7 @@ public static class ExitCodes
     public const int Error = 2;
 
     /// <summary>
-    /// Exit code indicating that the lane check ran and no lane admits the diff, which the lead escalates
+    /// Exit code indicating that the lane check ran and no lane admits the diff, which the lead decides
     /// </summary>
     public const int NoLane = 3;
 

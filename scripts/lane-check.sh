@@ -12,7 +12,7 @@
 # script holds no path list of its own.
 #
 # Exit codes: 0 the claimed lane covers the diff, 1 it does not (the verdict line names the lane
-# the diff needs), 2 tool or setup error, 3 no lane admits the diff — the lead escalates that.
+# the diff needs), 2 tool or setup error, 3 no lane admits the diff — the lead decides that.
 #
 # The single `LANE CHECK: …` line is the quotable evidence the run report records.
 set -uo pipefail
