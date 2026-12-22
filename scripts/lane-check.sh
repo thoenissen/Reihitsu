@@ -92,8 +92,12 @@ if ! changes="$(git -C "$repository_root" "${diff_arguments[@]}")"; then
     exit 2
 fi
 
+lane_check_app="$repository_root/scripts/lane-check/lane-check.cs"
+
+reihitsu_build_app "$lane_check_app" "${REIHITSU_BUILD_PROPERTIES[@]}" || exit 2
+
 # The classifier names the wording paths, so the table in scripts/README.md stays their one statement
-if ! wording_paths="$(printf '%s\n' "$changes" | dotnet run "$repository_root/scripts/lane-check/lane-check.cs" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity quiet -- --wording-paths)"; then
+if ! wording_paths="$(printf '%s\n' "$changes" | dotnet run "$lane_check_app" "${REIHITSU_BUILD_PROPERTIES[@]}" --no-build -- --wording-paths)"; then
     echo "lane-check.sh: could not read the wording paths from the classifier." >&2
     exit 2
 fi
@@ -120,7 +124,7 @@ fi
 
 checker_exit_code=0
 
-printf '%s\n' "$changes" | dotnet run "$repository_root/scripts/lane-check/lane-check.cs" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity quiet -- --lane "$lane" --text-only "$text_only" || checker_exit_code=$?
+printf '%s\n' "$changes" | dotnet run "$lane_check_app" "${REIHITSU_BUILD_PROPERTIES[@]}" --no-build -- --lane "$lane" --text-only "$text_only" || checker_exit_code=$?
 
 case "$checker_exit_code" in
     0) exit 0 ;;
