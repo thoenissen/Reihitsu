@@ -79,8 +79,8 @@ public sealed class FormatterSelfHostingTests
 
     /// <summary>
     /// Verifies that the formatter produces no change on the file, which is assumed to be correctly formatted; a
-    /// failure prints a diff summary per line ending. The formatter runs without a maximum line length, because the files keep
-    /// their lines over the default until every construct is wrapped by its length
+    /// failure prints a diff summary per line ending. The formatter runs with the default maximum line length, the one the
+    /// repository's files are formatted with
     /// </summary>
     /// <param name="relativePath">Solution-relative path of the source file</param>
     [TestMethod]
@@ -93,7 +93,7 @@ public sealed class FormatterSelfHostingTests
         foreach (var (endOfLine, syntaxTree) in ParseUnderEachLineEnding(relativePath))
         {
             var normalized = syntaxTree.GetRoot(TestContext.CancellationToken).ToFullString();
-            var formatted = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, TestContext.CancellationToken, int.MaxValue).Output;
+            var formatted = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, TestContext.CancellationToken).Output;
             var result = formatted.GetRoot(TestContext.CancellationToken).ToFullString();
 
             if (normalized != result)

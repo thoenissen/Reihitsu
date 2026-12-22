@@ -3069,6 +3069,55 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix puts the arguments of a call inside a tuple on one line, as formatting the document does, in every tuple a Fix
+    /// All reaches
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-BREAK-100")]
+    public async Task VerifyArgumentsInsideATupleAreJoined(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int first, int second, bool isActive)
+                                    {
+                                        var sums = (Sum{|RH5102:(first, second,
+                                                        3)|}, 1);
+                                        var more = (2, Sum{|RH5102:(first, second,
+                                                           4)|});
+                                    }
+
+                                    int Sum(int first, int second, int third)
+                                    {
+                                        return first;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int first, int second, bool isActive)
+                                     {
+                                         var sums = (Sum(first, second, 3), 1);
+                                         var more = (2, Sum(first, second, 4));
+                                     }
+
+                                     int Sum(int first, int second, int third)
+                                     {
+                                         return first;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

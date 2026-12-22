@@ -78,6 +78,11 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int BaseChainLength = 125;
 
     /// <summary>
+    /// The number of operands of the base input of an operator chain, whose binary expressions are nested as deep as the chain is long
+    /// </summary>
+    private const int BaseOperatorChainLength = 250;
+
+    /// <summary>
     /// The nesting depth of argument lists around a lambda, deep enough that a judgment whose cost grows with the square of the
     /// depth costs many times as much as one in proportion to it
     /// </summary>
@@ -179,12 +184,12 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an array initializer with many elements on one line is formatted at a cost in proportion to its length
+    /// Verifies that an array initializer with many elements on one line that is kept there is formatted at a cost in proportion to its length
     /// </summary>
     [TestMethod]
     public void ArrayInitializerOnOneLineGrowsLinearly()
     {
-        AssertCostGrowsLinearly("an array initializer on one line", count => CreateMethodBody($"var values = new[] {{ {CreateNumbers(count, ", ")} }};\n\n        return values.Length;"), BaseListLength);
+        AssertCostGrowsLinearly("an array initializer on one line", count => CreateMethodBody($"var values = new[] {{ {CreateNumbers(count, ", ")} }};\n\n        return values.Length;"), BaseListLength, int.MaxValue);
     }
 
     /// <summary>
@@ -198,12 +203,13 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a collection expression with many elements on one line is formatted at a cost in proportion to its length
+    /// Verifies that a collection expression with many elements on one line that is kept there is formatted at a cost in proportion to its
+    /// length
     /// </summary>
     [TestMethod]
     public void CollectionExpressionGrowsLinearly()
     {
-        AssertCostGrowsLinearly("a collection expression", count => CreateMethodBody($"int[] values = [{CreateNumbers(count, ", ")}];\n\n        return values.Length;"), BaseListLength);
+        AssertCostGrowsLinearly("a collection expression", count => CreateMethodBody($"int[] values = [{CreateNumbers(count, ", ")}];\n\n        return values.Length;"), BaseListLength, int.MaxValue);
     }
 
     /// <summary>
@@ -245,6 +251,27 @@ public class LongExpressionCostTests : FormatterTestsBase
     public void OrderByClauseWrappedByWidthGrowsLinearly()
     {
         AssertWrapGrowsLinearly("an orderby clause wrapped by width", count => CreateMethodReturning($"from y in xs orderby {CreateNumbers(count, ", ")} select y"), BaseListLength, BaseListLength - 1);
+    }
+
+    /// <summary>
+    /// Verifies that an operator chain on a line over the maximum line length is wrapped at a cost in proportion to the number of its
+    /// operands
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-089")]
+    public void OperatorChainWrappedByWidthGrowsLinearly()
+    {
+        AssertWrapGrowsLinearly("an operator chain wrapped by width", count => CreateMethodReturning(CreateNumbers(count, " + ")), BaseOperatorChainLength, BaseOperatorChainLength - 1);
+    }
+
+    /// <summary>
+    /// Verifies that a collection expression on a line over the maximum line length is wrapped at a cost in proportion to its length
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-093")]
+    public void CollectionExpressionWrappedByWidthGrowsLinearly()
+    {
+        AssertWrapGrowsLinearly("a collection expression wrapped by width", count => CreateMethodReturning($"[{CreateNumbers(count, ", ")}]"), BaseListLength, BaseListLength + 1);
     }
 
     /// <summary>

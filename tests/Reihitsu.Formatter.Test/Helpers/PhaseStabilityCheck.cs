@@ -17,8 +17,9 @@ namespace Reihitsu.Formatter.Test.Helpers;
 /// <summary>
 /// The phase-level stability check (FMT-PIPE-027): every phase of the production pipeline, run alone on the final output
 /// of a fixture, must leave that output unchanged. A final output that two phases change and change back in every pass is
-/// stable as text and still fails this check. The one change it accepts is the join of an <c>orderby</c> clause that is wrapped
-/// only because of its length, which the requirement excepts (<see cref="LengthWrappedOrderByClauses"/>). The helpers of <see cref="FormatterTestsBase"/> run it through the session
+/// stable as text and still fails this check. The two changes it accepts are the joins of an <c>orderby</c> clause and of the
+/// header of a <c>for</c> statement that are wrapped only because of their length, which the requirement excepts
+/// (<see cref="LengthWrappedOrderByClauses"/>, <see cref="LengthWrappedForHeaders"/>). The helpers of <see cref="FormatterTestsBase"/> run it through the session
 /// of the current test, also on the output of an input with syntax errors, which the requirement does not cover; that is
 /// stricter than the requirement, so a failure there is a reversal between phases, not a violation of FMT-PIPE-027.
 /// <see cref="AssertNoPhaseChanges(string, string, CSharpParseOptions)"/> and <see cref="DescribeChangingPhases(SyntaxTree)"/>
@@ -179,8 +180,8 @@ public static class PhaseStabilityCheck
     }
 
     /// <summary>
-    /// Determines whether a change is the one FMT-PIPE-027 excepts: the line-break phase joins <c>orderby</c> clauses that are
-    /// wrapped only because of their length
+    /// Determines whether a change is one FMT-PIPE-027 excepts: the line-break phase joins <c>orderby</c> clauses and headers of
+    /// <c>for</c> statements that are wrapped only because of their length
     /// </summary>
     /// <param name="change">The change</param>
     /// <param name="parseOptions">The parse options, or <see langword="null"/> for the defaults</param>
@@ -188,8 +189,15 @@ public static class PhaseStabilityCheck
     /// <returns><see langword="true"/> when the change is no failure</returns>
     internal static bool IsAccepted(PhaseChange change, CSharpParseOptions parseOptions, int maximumLineLength)
     {
-        return change.Phase == nameof(LineBreakPhase)
-               && LengthWrappedOrderByClauses.AreAllThatDiffers(change.Input, change.Output, parseOptions, maximumLineLength);
+        if (change.Phase != nameof(LineBreakPhase))
+        {
+            return false;
+        }
+
+        var restored = LengthWrappedForHeaders.RestoreIn(change.Input, change.Output, parseOptions, maximumLineLength);
+
+        return restored == change.Input
+               || LengthWrappedOrderByClauses.AreAllThatDiffers(change.Input, restored, parseOptions, maximumLineLength);
     }
 
     /// <summary>

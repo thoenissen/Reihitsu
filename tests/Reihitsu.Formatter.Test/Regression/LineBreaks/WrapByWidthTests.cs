@@ -166,7 +166,7 @@ public class WrapByWidthTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a line over the maximum breaks when the line in front of it breaks nowhere: behind one over the maximum
-    /// whose calls an operator holds back, and behind one within the maximum
+    /// without a break point, and behind one within the maximum
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-077")]
@@ -178,7 +178,7 @@ public class WrapByWidthTests : FormatterTestsBase
                              {
                                  void M(dynamic registry, string section, int revision)
                                  {
-                                     registry.Add(Read(section, revision) + Read(section, revision) + Read(section, 1),
+                                     registry.Add(section.ToString("the format of the section that is read at the start"),
                                                   Read("a section with a name as long as this one is", revision));
                                      registry.Add(Read(section, revision),
                                                   Read("a section with a name as long as this one is", revision));
@@ -195,7 +195,7 @@ public class WrapByWidthTests : FormatterTestsBase
                                 {
                                     void M(dynamic registry, string section, int revision)
                                     {
-                                        registry.Add(Read(section, revision) + Read(section, revision) + Read(section, 1),
+                                        registry.Add(section.ToString("the format of the section that is read at the start"),
                                                      Read("a section with a name as long as this one is",
                                                           revision));
                                         registry.Add(Read(section, revision),

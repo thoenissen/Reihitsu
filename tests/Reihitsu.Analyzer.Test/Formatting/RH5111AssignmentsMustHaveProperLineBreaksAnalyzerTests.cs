@@ -540,32 +540,49 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that a for-statement variable fix uses the owner context for raw-string alignment
+    /// Verifies that a for-statement variable fix uses the owner context for raw-string alignment. It lays out the variable alone, so the
+    /// empty parts of the header stay on its last line, where formatting the document gives each a line of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-004")]
-    public async Task CodeFixMatchesFormatterForForStatementVariable()
+    public async Task VerifyForStatementVariableFixAlignsARawString()
     {
-        const string source = """"
-                              namespace TestNamespace
-                              {
-                                  class TestClass
-                                  {
-                                      public void TestMethod()
-                                      {
-                                          for (var value =
-                                              """
-                                              test
-                                              """;;)
-                                          {
-                                          }
-                                      }
-                                  }
-                              }
-                              """";
+        const string testData = """"
+                                namespace TestNamespace
+                                {
+                                    class TestClass
+                                    {
+                                        public void TestMethod()
+                                        {
+                                            for (var {|#0:value =
+                                                """
+                                                test
+                                                """|};;)
+                                            {
+                                            }
+                                        }
+                                    }
+                                }
+                                """";
+        const string fixedData = """"
+                                 namespace TestNamespace
+                                 {
+                                     class TestClass
+                                     {
+                                         public void TestMethod()
+                                         {
+                                             for (var value = """
+                                                              test
+                                                              """;;)
+                                             {
+                                             }
+                                         }
+                                     }
+                                 }
+                                 """";
 
-        await AssertCodeFixMatchesFormatterAsync(source);
+        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

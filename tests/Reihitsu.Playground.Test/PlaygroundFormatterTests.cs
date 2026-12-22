@@ -60,6 +60,26 @@ public class PlaygroundFormatterTests
     }
 
     /// <summary>
+    /// Verifies that the Playground wraps a condition on a line of 151 characters and keeps one of 150
+    /// </summary>
+    /// <param name="length">The length of the line</param>
+    /// <param name="isWrapped">Whether the condition is wrapped</param>
+    [TestMethod]
+    [Requirement("PLAY-005")]
+    [Requirement("FMT-BREAK-089")]
+    [DataRow(150, false)]
+    [DataRow(151, true)]
+    public void FormatWrapsAConditionOverTheDefaultMaximumLineLength(int length, bool isWrapped)
+    {
+        var name = new string('a', length - "        if ( && second)".Length);
+        var input = $"public class Foo\n{{\n    public void Bar(bool second)\n    {{\n        if ({name} && second)\n        {{\n        }}\n    }}\n}}";
+
+        var result = PlaygroundFormatter.Format(input);
+
+        Assert.AreEqual(isWrapped ? input.Replace(" && second", "\n            && second") : input, result.Text);
+    }
+
+    /// <summary>
     /// Verifies that already-formatted input is returned unchanged, matching the formatter's idempotency guarantee
     /// </summary>
     [TestMethod]

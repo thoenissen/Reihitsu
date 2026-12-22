@@ -1240,12 +1240,13 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that only the first declarator of an event field, of a <c>for</c> initializer, and of a
-    /// <c>using</c> statement joins the type, and that the later declarator keeps its line
+    /// Verifies that only the first declarator of an event field and of a <c>using</c> statement joins the type, and
+    /// that the later declarator keeps its line, while a <c>for</c> header joins every line break
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-099")]
     [Requirement("FMT-BREAK-056")]
-    public void LaterDeclaratorsOfAnEventFieldAForInitializerAndAUsingStatementKeepTheirLines()
+    public void LaterDeclaratorsOfAnEventFieldAndAUsingStatementKeepTheirLinesAndThoseOfAForInitializerDoNot()
     {
         // Arrange
         const string input = """
@@ -1285,8 +1286,7 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
 
                                     void M(Stream x, Stream y)
                                     {
-                                        for (int i = 0,
-                                            j = 0; i < 3; i++)
+                                        for (int i = 0, j = 0; i < 3; i++)
                                         {
                                         }
 

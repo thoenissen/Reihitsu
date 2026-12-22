@@ -404,13 +404,14 @@ public class StatementSemicolonJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side: a <c>;</c> of a <c>for</c> header separates its parts and ends no statement, so the line break
-    /// in front of it is not joined by this requirement
+    /// in front of it is joined with every other one of the header, one behind it included
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-099")]
     [Requirement("FMT-BREAK-051")]
     public void SemicolonOfAForHeaderIsNotAStatementsSemicolon()
     {
-        AssertLineBreakIsKept(WrapInMethod("        for (var i = 0\n            ; i < 3; i++)\n        {\n        }"), "for (var i = 0", "; i < 3; i++)");
+        AssertRuleResult(WrapInMethod("        for (var i = 0\n            ;\n            i < 3; i++)\n        {\n        }"), WrapInMethod("        for (var i = 0; i < 3; i++)\n        {\n        }"));
     }
 
     /// <summary>

@@ -387,6 +387,32 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the join of a <c>for</c> header is accepted from the line-break phase alone, and only where the joined line is longer than
+    /// the maximum line length, outside the braces in the header, and with no other change beside it
+    /// </summary>
+    /// <param name="statements">The statements of the output</param>
+    /// <param name="changedStatements">What the phase returned for them</param>
+    /// <param name="isAccepted">Whether the change is no failure</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-027")]
+    [DataRow("for (var i = 0;\n             i < aaaaaaa;\n             i++)\n        {\n        }", "for (var i = 0; i < aaaaaaa; i++)\n        {\n        }", true, DisplayName = "Header over the maximum")]
+    [DataRow("for (var i = 0;\n             i < aaaaaa;\n             i++)\n        {\n        }", "for (var i = 0; i < aaaaaa; i++)\n        {\n        }", false, DisplayName = "Header within the maximum")]
+    [DataRow("for (var i = Get(() =>\n                         {\n                             return a;\n                         });\n             aaaaaaaaaa\n             && bbbbbbbbbbbbb;\n             i++)\n        {\n        }", "for (var i = Get(() =>\n                         {\n                             return a;\n                         });\n             aaaaaaaaaa && bbbbbbbbbbbbb;\n             i++)\n        {\n        }", true, DisplayName = "Part over the maximum in a header with a block")]
+    [DataRow("for (var i = Get(() =>\n                         {\n                             return a;\n                         });\n             aaaaaaaaaa\n             && bbb;\n             i++)\n        {\n        }", "for (var i = Get(() =>\n                         {\n                             return a;\n                         });\n             aaaaaaaaaa && bbb;\n             i++)\n        {\n        }", false, DisplayName = "Part within the maximum in a header with a block")]
+    [DataRow("for (var i = Get(() =>\n                         {\n                             return cccccccccc\n                                    + dddddddddd;\n                         });\n             aaaaaaaaaa\n             && bbbbbbbbbbbbb;\n             i++)\n        {\n        }", "for (var i = Get(() =>\n                         {\n                             return cccccccccc + dddddddddd;\n                         });\n             aaaaaaaaaa\n             && bbbbbbbbbbbbb;\n             i++)\n        {\n        }", false, DisplayName = "Statement in the block of a lambda in a header")]
+    [DataRow("foreach (var i in Get(aaaaaaa,\n                              bbbbbbb))\n        {\n        }", "foreach (var i in Get(aaaaaaa, bbbbbbb))\n        {\n        }", false, DisplayName = "Header of a foreach statement")]
+    [DataRow("for (var i = 0;\n             i < aaaaaaa;\n             i++)\n        {\n        }\n        a();", "for (var i = 0; i < aaaaaaa; i++)\n        {\n        }\n         a();", false, DisplayName = "Another change beside the join")]
+    [DataRow("for (var i = 0;\n             i < aaaaaaa;\n             i++)\n        {\n        }\n        var q = from y in ys orderby y.Aaaa,\n                                      y.B select y;", "for (var i = 0; i < aaaaaaa; i++)\n        {\n        }\n        var q = from y in ys orderby y.Aaaa, y.B select y;", true, DisplayName = "Header and clause over the maximum")]
+    public void JoinOfAForHeaderIsAcceptedOnlyWhenItsLineIsTooLong(string statements, string changedStatements, bool isAccepted)
+    {
+        var text = $"class C\n{{\n    void M()\n    {{\n        {statements}\n    }}\n}}";
+        var changedText = $"class C\n{{\n    void M()\n    {{\n        {changedStatements}\n    }}\n}}";
+
+        Assert.AreEqual(isAccepted, PhaseStabilityCheck.IsAccepted(new PhaseChange("LineBreakPhase", text, changedText), null, 40));
+        Assert.IsFalse(PhaseStabilityCheck.IsAccepted(new PhaseChange("IndentationPhase", text, changedText), null, 40));
+    }
+
+    /// <summary>
     /// Creates a phase list with only <see cref="TextChangingPhase"/>
     /// </summary>
     /// <returns>The phases</returns>

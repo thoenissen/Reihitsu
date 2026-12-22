@@ -865,15 +865,16 @@ public class RH5111AssignmentsMustHaveProperLineBreaksLaterLineTests : BatchCode
     }
 
     /// <summary>
-    /// Verifies that the fix of a declarator that starts a later line of a for initializer keeps the declarator in its
-    /// column and the wrapped argument under the first argument
+    /// Verifies that the fix of a declarator that starts a later line of a <c>for</c> header joins the wrapped argument, as formatting
+    /// the document does everywhere in a header, while the line break in front of the declarator, which the fix does not lay out, stays
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5111-004")]
     [Requirement("FMT-PIPE-017")]
     [Requirement("SHARED-FIX-007")]
-    public async Task VerifyForInitializerDeclaratorOnALaterLineKeepsTheWrappedArgumentUnderTheFirstArgument()
+    [Requirement("FMT-BREAK-099")]
+    public async Task VerifyForInitializerDeclaratorOnALaterLineJoinsItsWrappedArgument()
     {
         const string testData = """
                                 class C
@@ -905,8 +906,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksLaterLineTests : BatchCode
                                      void M()
                                      {
                                          for (int i = 0,
-                                                  j = Other(1,
-                                                            2); i < j; i++)
+                                                  j = Other(1, 2); i < j; i++)
                                          {
                                          }
                                      }

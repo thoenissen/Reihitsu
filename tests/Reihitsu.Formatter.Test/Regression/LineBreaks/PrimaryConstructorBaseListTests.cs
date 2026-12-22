@@ -186,7 +186,6 @@ public class PrimaryConstructorBaseListTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-081")]
-    [Requirement("FMT-BREAK-086")]
     public void SpecExampleAnOperatorInTheBaseListDoesNotHoldTheParameterListBack()
     {
         // Arrange
@@ -286,7 +285,6 @@ public class PrimaryConstructorBaseListTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-081")]
-    [Requirement("FMT-BREAK-086")]
     [Requirement("FMT-BREAK-087")]
     public void ParameterListBreaksInFrontOfTwoBaseTypes()
     {
