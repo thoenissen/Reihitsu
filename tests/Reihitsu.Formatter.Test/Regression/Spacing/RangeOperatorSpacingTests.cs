@@ -6,7 +6,8 @@ namespace Reihitsu.Formatter.Test.Regression.Spacing;
 
 /// <summary>
 /// Full-pipeline tests for the whitespace on both sides of the <c>..</c> of a range expression: none, whichever operands are
-/// written and wherever the range stands, while the <c>..</c> of a spread element and of a slice pattern keeps the author's gap
+/// written and wherever the range stands, while the <c>..</c> of a spread element and of a slice pattern with a
+/// pattern gets one space
 /// </summary>
 [TestClass]
 public class RangeOperatorSpacingTests : FormatterTestsBase
@@ -15,7 +16,7 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the specification example: a range loses the whitespace on both sides of its <c>..</c>, whichever operands it has,
-    /// while a spread element and a slice pattern keep their space
+    /// while a spread element and a slice pattern have one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-040")]
@@ -64,7 +65,7 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     /// <summary>
     /// Verifies the operands and parents the specification example does not show: a range without operands, a negated right
     /// operand, a postfix operand, a range outside an element access, a range as an argument, and a range as an element of a
-    /// collection expression next to a spread element, which keeps its gap
+    /// collection expression next to spread elements, which have one space
     /// </summary>
     /// <param name="statement">The statement, written with the whitespace</param>
     /// <param name="tight">The statement without the whitespace around the range operator</param>
@@ -76,7 +77,7 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     [DataRow("        var d = arr[i++ .. i];", "        var d = arr[i++..i];", DisplayName = "Postfix left operand")]
     [DataRow("        Range e = i  ..  2;", "        Range e = i..2;", DisplayName = "Runs of spaces")]
     [DataRow("        Use(i .. 2);", "        Use(i..2);", DisplayName = "Argument")]
-    [DataRow("        Range[] f = [i .. 2, .. rs, ..rs];", "        Range[] f = [i..2, .. rs, ..rs];", DisplayName = "Collection element next to spreads")]
+    [DataRow("        Range[] f = [i .. 2, .. rs, ..rs];", "        Range[] f = [i..2, .. rs, .. rs];", DisplayName = "Collection element next to spreads")]
     [DataRow("        var g = arr[(i .. 2).End];", "        var g = arr[(i..2).End];", DisplayName = "Parenthesized range")]
     public void RangeOperatorLosesTheWhitespaceOnBothSides(string statement, string tight)
     {
@@ -84,14 +85,16 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side of the rule: the <c>..</c> of a slice pattern without a subpattern and of a spread element keep the
-    /// author's gap, collapsed
+    /// Verifies the other side of the rule: the <c>..</c> of a slice pattern and of a spread element is no range operator — it is
+    /// not tightened and gets one space — and a slice pattern without a subpattern stays tight
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-040")]
-    public void SpreadAndSlicePatternKeepTheirGap()
+    [Requirement("FMT-SPACE-044")]
+    public void SpreadAndSlicePatternHaveOneSpace()
     {
-        AssertRuleResult(WrapInMethod("        var a = arr is [.., 1];\n        var b = arr is [1, ..var rest];\n        int[] c = [..arr, .. arr];"));
+        AssertRuleResult(WrapInMethod("        var a = arr is [.., 1];\n        var b = arr is [1, ..var rest];\n        int[] c = [..arr, .. arr];"),
+                         WrapInMethod("        var a = arr is [.., 1];\n        var b = arr is [1, .. var rest];\n        int[] c = [.. arr, .. arr];"));
     }
 
     /// <summary>
@@ -112,12 +115,13 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second specification example: a spread element whose operand is a range keeps its own gap, collapsed, while
+    /// Verifies the second specification example: a spread element whose operand is a range has one space, while
     /// the range's own gap behind its <c>..</c> and around a <c>..</c> between two operands is removed
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-040")]
-    public void SpecExampleSpreadOfARangeKeepsItsGap()
+    [Requirement("FMT-SPACE-044")]
+    public void SpecExampleSpreadOfARangeHasOneSpace()
     {
         // Arrange
         const string input = """
@@ -177,8 +181,8 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies both sides of the boundary the rule states for a spread element in front of a range: when the token in front of
-    /// the range's <c>..</c> is the spread's <c>..</c>, the gap keeps the author's spacing, collapsed; when it is the range's left
-    /// operand, the gap is removed. The range's own gap behind its <c>..</c> is removed in both cases
+    /// the range's <c>..</c> is the spread's <c>..</c>, the gap is one space; when it is the range's left operand, the gap is
+    /// removed, and the spread has one space in front of that operand. The range's own gap behind its <c>..</c> is removed in both cases
     /// </summary>
     /// <param name="statement">The statement as written</param>
     /// <param name="formatted">The statement as formatted</param>
@@ -190,9 +194,10 @@ public class RangeOperatorSpacingTests : FormatterTestsBase
     [DataRow("        List<int> d = [.. ..^1];", "        List<int> d = [.. ..^1];", DisplayName = "Index right operand")]
     [DataRow("        List<int> e = [1, ..  .. n, 2];", "        List<int> e = [1, .. ..n, 2];", DisplayName = "Between other elements")]
     [DataRow("        List<int> f = [.. 1 .. n];", "        List<int> f = [.. 1..n];", DisplayName = "Left operand in front of the range")]
-    [DataRow("        List<int> g = [..1 .. n];", "        List<int> g = [..1..n];", DisplayName = "Spread written tight in front of a left operand")]
+    [DataRow("        List<int> g = [..1 .. n];", "        List<int> g = [.. 1..n];", DisplayName = "Spread written tight in front of a left operand")]
     [DataRow("        List<int> h = [.. 1 ..];", "        List<int> h = [.. 1..];", DisplayName = "Range without a right operand")]
-    public void SpreadInFrontOfARangeKeepsItsGap(string statement, string formatted)
+    [Requirement("FMT-SPACE-044")]
+    public void SpreadInFrontOfARangeHasOneSpace(string statement, string formatted)
     {
         AssertRuleResult(WrapInSpreadMethod(statement), WrapInSpreadMethod(formatted));
     }

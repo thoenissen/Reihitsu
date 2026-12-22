@@ -638,8 +638,8 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                          Func<int, int, int> f = (int x,
                                                                   int y) => x;
 
-                                         Func<int, int, int> g = delegate (int x,
-                                                                           int y)
+                                         Func<int, int, int> g = delegate(int x,
+                                                                          int y)
                                                                  {
                                                                      return x;
                                                                  };
@@ -684,8 +684,8 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                             Func<int, int, int> f = (int x,
                                                                      int y) => x;
 
-                                            Func<int, int, int> g = delegate (int x,
-                                                                              int y)
+                                            Func<int, int, int> g = delegate(int x,
+                                                                             int y)
                                                                     {
                                                                         return x;
                                                                     };

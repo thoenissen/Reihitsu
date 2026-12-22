@@ -50,3 +50,4 @@ Why A: a positional pattern's parenthesis belongs to the type in front of it as 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-20 | spacing-pairs | #2307 |
+| 2026-12-22 | declaration-spread-spacing | #2425 |
