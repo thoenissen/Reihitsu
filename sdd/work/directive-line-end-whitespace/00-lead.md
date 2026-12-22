@@ -31,11 +31,16 @@
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane of #960 | behavior-change, shared with #1579 | It replaces a non-goal by a requirement; both issues share the mechanism | Lane is internal | claim |
 | 2 | Spec author | Internal choices of 01-spec-author (requirement by cause, region lines stay with the region phase, `#!`/`#:`/active `#error` undecided, FMT-CLEAN-007 worded as the formatter behaves, one change doc, no rule page) | As recommended | FMT-PIPE-028 is unchanged; refusal by cause | No output changes beyond the asked ones | spec draft |
+| 3 | Skeptic | Item 1: whitespace on inactive `#!` / `#:` lines and in an unclosed string of a pragma | The main statement covers an inactive `#!` line; whitespace inside a token's own text (`#:package x`, `#pragma foo "a`) stays as written, stated by that cause | The CLI does format such files, so "undecided because skipped" was wrong | Answer 7 decides `#!`; the rest is a rare class left as written (`sdd/policy.md`, *Code-fix coverage*); named under the PR's `Review notes` | amendment |
+| 4 | Skeptic | Item 2: incomplete list of affected fixes in the change doc | State the cause, drop the list of rules | A list misses members | Answer to chat question 2 covers every such fix | amendment |
+| 5 | Skeptic | Items 3 and 4: wrong reference; region lines at node level are not exactly "as written" | Corrected as the skeptic states | Facts verified by the skeptic | Text only | amendment |
+| 6 | Skeptic | Item 5: RH5602-001 does not say that directive lines are reported | Taken into the run as an adjacent clarification | RH5602 is the analyzer counterpart, and the change doc argues with its behavior | The behavior exists and is pinned by a test | amendment |
+| 7 | Skeptic | #960's "message text stays" and its list of nine directives; #1579's surface | Replaced by the cause; code fixes included | `agent-filed` goals | Answers 7 and chat question 2 | amendment |
 
 ## Follow-up candidates
 
-- 01-spec-author: RH5602's spec does not say that directive lines are reported. No damage, `src/` has no hit, Scruffy not checked: spec clarification — undecided.
+- 01-spec-author: RH5602's spec does not say that directive lines are reported. No damage, `src/` has no hit, Scruffy not checked: spec clarification — taken into the run (decision 6), no follow-up.
 
 ## State
 
-Last step: first batch answered. Next: the spec author writes the full draft, then the skeptic.
+Last step: skeptic, `proceed` for both issues with five amendments, all accepted (decisions 3-7). Next: a fresh spec author writes them (03), then the test implementer.
