@@ -70,6 +70,7 @@ _None._
 ## Hints
 - A future test that starts `format.sh` with a real build must set `MSBUILDDISABLENODEREUSE=1`, as the two existing ones do. This holds on `main` as well.
 - `timing.log`: the auditor's `test.sh` runs include experiments on `main` and in changed worktrees. The two `tooling` runs at 13:29 and 13:33 are a first attempt that did not reach new worker processes; three runs stopped after 70 s are not logged.
+- When cleaning up, the auditor's process filter was too wide and also stopped two `VBCSCompiler` processes (5713 and 7576, started 13:02 and 13:03) that it had not started. The next build starts them again, so it can take longer.
 
 ## Follow-up candidates
 _None._
