@@ -6,7 +6,8 @@
 | Branch | `claude/nifty-fermi-ug8dbd` |
 | Pull request | #2413 (draft) |
 | Lane | behavior-change |
-| Next step | auditor, full audit (spec check consistent: 07, d40da85) |
+| Audited SHA | dd0957212bf400a86be34294b3e31a8d0f01141c (pass, no findings: 08) |
+| Next step | validator and issue manager, then publish |
 
 ## Lane
 
@@ -46,3 +47,4 @@ _None yet._
 | # | Candidate | Source | Decided |
 |---|---|---|---|
 | 1 | Process: `sdd/README.md`, *When a change doc is required*, excludes a refactoring that keeps every output, while the lane check admits production next to tooling only with a change doc, so such a refactoring has to write a change doc the rulebook does not call for | 07-spec-checker.md | `issue` (process follow-ups are not filtered) |
+| 2 | Cleanup: the warning for a version newer than the newest supported one is written four times (`Program.Main` and the `ExecuteAsync` of `PipelineTraceCommand`, `CodeFixRunCommand`, `CompileFixtureCommand`) | 08-auditor.md | `register` (cleanup, `squad/findings.md`) |
