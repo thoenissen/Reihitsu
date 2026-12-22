@@ -3809,6 +3809,49 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that a fix that formats the whole body wraps an <c>orderby</c> clause when it breaks one of the orderings, a lambda with a
+    /// block on one line, over several lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-INDENT-041")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWrapsAnOrderByClauseWhoseOrderingItBreaksOverSeveralLines(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] M(int[] xs) {|RH3202:=> (from y in xs orderby y, xs.Count(z => { return true; }),
+                                                          -y select y).ToArray()|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] M(int[] xs)
+                                     {
+                                         return (from y in xs orderby y,
+                                                                      xs.Count(z =>
+                                                                               {
+                                                                                   return true;
+                                                                               }),
+                                                                      -y select y).ToArray();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>

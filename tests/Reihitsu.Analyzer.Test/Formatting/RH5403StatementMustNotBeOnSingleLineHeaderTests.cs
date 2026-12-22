@@ -640,6 +640,230 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies that the fix joins an <c>orderby</c> clause in the header whose orderings each stand on one line, also when formatting
+    /// would break one of them over several lines: the ordering keeps its line, so it wraps nothing
+    /// </summary>
+    /// <param name="ordering">Ordering that formatting would break over several lines</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-073")]
+    [DataRow("xs.Count(z => { return true; })", "\n", DisplayName = "Block of a lambda, LF")]
+    [DataRow("xs.Count(z => { return true; })", "\r\n", DisplayName = "Block of a lambda, CRLF")]
+    [DataRow("xs.Count(delegate(int z) { return true; })", "\n", DisplayName = "Block of an anonymous method, LF")]
+    [DataRow("xs.Count(delegate(int z) { return true; })", "\r\n", DisplayName = "Block of an anonymous method, CRLF")]
+    [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3", "\n", DisplayName = "Nested conditional expression, LF")]
+    [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3", "\r\n", DisplayName = "Nested conditional expression, CRLF")]
+    [DataRow("y switch { 1 => 2, _ => 3 }", "\n", DisplayName = "Switch expression, LF")]
+    [DataRow("y switch { 1 => 2, _ => 3 }", "\r\n", DisplayName = "Switch expression, CRLF")]
+    [DataRow("new R { A = y }.A", "\n", DisplayName = "Object initializer, LF")]
+    [DataRow("new R { A = y }.A", "\r\n", DisplayName = "Object initializer, CRLF")]
+    [DataRow("(new R() with { A = y }).A", "\n", DisplayName = "With expression, LF")]
+    [DataRow("(new R() with { A = y }).A", "\r\n", DisplayName = "With expression, CRLF")]
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWithAOneLineOrderingThatFormattingWouldBreak(string ordering, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 foreach (var x in from y in xs orderby y, {{ordering}},
+                                     -y select y) {|RH5403:{|} M(xs); }
+                             }
+                         }
+
+                         struct R
+                         {
+                             public int A;
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  foreach (var x in from y in xs orderby y, {{ordering}}, -y select y)
+                                  {
+                                      M(xs);
+                                  }
+                              }
+                          }
+
+                          struct R
+                          {
+                              public int A;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins every line break around the commas of an <c>orderby</c> clause in the header, blank lines included,
+    /// wherever the ordering that formatting would break over several lines stands
+    /// </summary>
+    /// <param name="orderings">Orderings of the clause as written</param>
+    /// <param name="expected">Orderings of the clause as the fix leaves them</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-073")]
+    [DataRow("y,\n            xs.Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "Behind both commas, LF")]
+    [DataRow("y,\n            xs.Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Behind both commas, CRLF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\n", DisplayName = "Ordering that formatting would break first, LF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\r\n", DisplayName = "Ordering that formatting would break first, CRLF")]
+    [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\n", DisplayName = "Ordering that formatting would break last, LF")]
+    [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\r\n", DisplayName = "Ordering that formatting would break last, CRLF")]
+    [DataRow("y, xs.Count(z => { return true; })\n            , -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "In front of a comma, LF")]
+    [DataRow("y, xs.Count(z => { return true; })\n            , -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "In front of a comma, CRLF")]
+    [DataRow("y, xs.Count(z => { return true; })\n            ,\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "On both sides of a comma, LF")]
+    [DataRow("y, xs.Count(z => { return true; })\n            ,\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "On both sides of a comma, CRLF")]
+    [DataRow("y, xs.Count(z => { return true; }),\n\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "Blank line behind a comma, LF")]
+    [DataRow("y, xs.Count(z => { return true; }),\n\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Blank line behind a comma, CRLF")]
+    [DataRow("y, xs\n            .Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "Ordering on one line once its own line break is joined, LF")]
+    [DataRow("y, xs\n            .Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Ordering on one line once its own line break is joined, CRLF")]
+    public async Task VerifyFixJoinsEveryLineBreakAroundTheCommasOfAnOrderByClauseInTheHeader(string orderings, string expected, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 foreach (var x in from y in xs orderby {{orderings}} select y) {|RH5403:{|} M(xs); }
+                             }
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  foreach (var x in from y in xs orderby {{expected}} select y)
+                                  {
+                                      M(xs);
+                                  }
+                              }
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: an ordering written over several lines keeps the line breaks around the commas of the <c>orderby</c>
+    /// clause in the header as written, and the fix writes none where the clause has none
+    /// </summary>
+    /// <param name="orderings">Orderings of the clause, as written and as the fix leaves them</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-073")]
+    [DataRow("y, xs.Count(z =>\n            {\n                return true;\n            }),\n            -y", "\n", DisplayName = "Lambda written over several lines, LF")]
+    [DataRow("y, xs.Count(z =>\n            {\n                return true;\n            }),\n            -y", "\r\n", DisplayName = "Lambda written over several lines, CRLF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y\n            + 1, -y", "\n", DisplayName = "Ordering over several lines next to one that formatting would break, LF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y\n            + 1, -y", "\r\n", DisplayName = "Ordering over several lines next to one that formatting would break, CRLF")]
+    [DataRow("y\n            + 1\n            , -y", "\n", DisplayName = "Line break in front of a comma behind an ordering over several lines, LF")]
+    [DataRow("y\n            + 1\n            , -y", "\r\n", DisplayName = "Line break in front of a comma behind an ordering over several lines, CRLF")]
+    public async Task VerifyFixKeepsAnOrderByClauseInTheHeaderWithAnOrderingWrittenOverSeveralLines(string orderings, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 foreach (var x in from y in xs orderby {{orderings}} select y) {|RH5403:{|} M(xs); }
+                             }
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  foreach (var x in from y in xs orderby {{orderings}} select y)
+                                  {
+                                      M(xs);
+                                  }
+                              }
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a header that cannot keep its lines, because its <c>select</c> stands left of the statement, is laid out
+    /// as the formatter lays it out, so the lambda is broken over several lines and wraps the clause
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-INDENT-041")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWrapsAnOrderByClauseInAHeaderThatCannotKeepItsLines(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby y, xs.Count(z => { return true; }),
+                                            -y
+                                    select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby y,
+                                                                                xs.Count(z =>
+                                                                                         {
+                                                                                             return true;
+                                                                                         }),
+                                                                                -y
+                                                           select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the change example: a comment in front of the <c>&lt;</c> of a type argument list withholds the fix, because the
     /// formatter refuses the statement it would format, while the diagnostic stays
     /// </summary>

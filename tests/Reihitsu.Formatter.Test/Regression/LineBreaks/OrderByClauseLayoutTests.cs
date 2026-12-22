@@ -464,6 +464,8 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow("new C { A = y }.A, -y", $"new C{AlignedBreak}{{{AlignedBreak}    A = y{AlignedBreak}}}.A,{AlignedBreak}-y", DisplayName = "Object initializer")]
     [DataRow("y switch { 1 => 2, _ => 3 }, -y", $"y switch{AlignedBreak}{{{AlignedBreak}    1 => 2,{AlignedBreak}    _ => 3{AlignedBreak}}},{AlignedBreak}-y", DisplayName = "Switch expression")]
     [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3, -y", $"y > 1{AlignedBreak}    ? y > 2{AlignedBreak}        ? 1{AlignedBreak}        : 2{AlignedBreak}    : 3,{AlignedBreak}-y", DisplayName = "Nested conditional expression")]
+    [DataRow("y, xs.Count(delegate(int z) { return z > y; }), -y", $"y,{AlignedBreak}xs.Count(delegate(int z){AlignedBreak}         {{{AlignedBreak}             return z > y;{AlignedBreak}         }}),{AlignedBreak}-y", DisplayName = "Block of an anonymous method")]
+    [DataRow("(r with { A = y }).A, -y", $"(r with{AlignedBreak}   {{{AlignedBreak}       A = y{AlignedBreak}   }}).A,{AlignedBreak}-y", DisplayName = "With expression")]
     [DataRow($"xs.Where(z => z > y){InputBreak}.Select(z => z){InputBreak}.Count(), -y", $"xs.Where(z => z > y){AlignedBreak}  .Select(z => z){AlignedBreak}  .Count(),{AlignedBreak}-y", DisplayName = "Wrapped chain")]
     [DataRow($"y{InputBreak}+ 1{InputBreak}descending{InputBreak}, -y", $"y{AlignedBreak}+ 1 descending,{AlignedBreak}-y", DisplayName = "Direction behind an ordering over several lines")]
     [DataRow($"(from z in xs{InputBreak}orderby z,{InputBreak}-z{InputBreak}select z).First(), y", $"(from z in xs{AlignedBreak} orderby z, -z{AlignedBreak} select z).First(),{AlignedBreak}y", DisplayName = "Nested query over several lines whose own clause is joined")]
