@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-073, FMT-BREAK-074, FMT-INDENT-041, FMT-UNSUP-017 (three rows), FMT-UNSUP-024 (keeps its reason where both refuse), FMT-UNSUP-018 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-041 (clarified), FMT-BREAK-048 (clarified), FMT-BREAK-054 (clarified), FMT-BREAK-056 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-INDENT-035 (clarified), RH5419-004 (clarified), RH6011-001 (reason only), RH6015-001 (reason only) |
+| Affected requirements | FMT-BREAK-073, FMT-BREAK-074, FMT-INDENT-041, FMT-UNSUP-017 (three rows), FMT-UNSUP-024 (keeps its reason where both refuse), FMT-UNSUP-018 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-041 (clarified), FMT-BREAK-048 (clarified), FMT-BREAK-054 (clarified), FMT-BREAK-056 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-INDENT-035 (clarified), FMT-PIPE-035 (clarified), RH5403-003 (clarified), RH5419-004 (clarified), RH6011-001 (reason only), RH6015-001 (reason only) |
 | Depends on | [unowned-gap-joins.md](unowned-gap-joins.md), [unsupported-declaration-head-trivia.md](unsupported-declaration-head-trivia.md) |
 
 ## What
@@ -623,7 +623,7 @@ In a declaration's type such a comment is refused on `main` already, and the rea
 A code fix writes these layouts only in the code it hands to the formatter, and how far depends on what its rule's spec keeps:
 
 - A fix that formats a whole node, such as the block body RH3202 writes or the property RH5401 reports, writes these layouts for each `orderby` clause and each of the three gaps inside that node. Code outside the node stays as written.
-- A fix that lays out a construct around its parts (SHARED-FIX-013), such as RH5403, RH5404, and RH5102, removes inside a part only the line breaks the formatter joins there. An `orderby` clause that becomes one line is joined, and so are the three gaps. A wrapped clause inside a part gets no new line break and moves only with its part, except in a part that FMT-PIPE-035 does not let keep its code: that part is formatted as in the document.
+- A fix that lays out a construct around its parts (SHARED-FIX-013), such as RH5403, RH5404, and RH5102, writes no line break into a part and removes only the ones a join removes there. The three gaps are joined. An `orderby` clause inside a part is joined when each of its orderings stands on one line as the fix leaves it, also where formatting the document would write a line break into one of them and so wrap the clause; an index list in a part is judged alike, before and after the change. Any other clause inside a part gets no new line break, keeps the ones behind its commas, and moves only with its part, except in a part that FMT-PIPE-035 does not let keep its code: that part is formatted as in the document.
 
 The cases below were run with `scripts/apply-fix.sh`, on `main` for their *before* and with the change for their *after*.
 
@@ -676,6 +676,79 @@ class C
     }
 }
 ```
+
+The formatter would write the block of a lambda in an ordering over several lines, and a document with this clause keeps it wrapped (*An `orderby` clause with an ordering that spans several lines*). The fix leaves the block of the first statement on its line, so it joins the clause; the block of the second is written over several lines, so the line break behind it stays:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        foreach (var x in from y in xs orderby y, xs.Count(z => { return true; }),
+            -y select y) { M(xs); }
+        foreach (var x in from y in xs orderby y, xs.Count(z =>
+            {
+                return true;
+            }),
+            -y select y) { M(xs); }
+    }
+}
+```
+
+Before: both headers keep their line breaks.
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        foreach (var x in from y in xs orderby y, xs.Count(z => { return true; }),
+            -y select y)
+        {
+            M(xs);
+        }
+        foreach (var x in from y in xs orderby y, xs.Count(z =>
+            {
+                return true;
+            }),
+            -y select y)
+        {
+            M(xs);
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+using System.Linq;
+
+class C
+{
+    void M(int[] xs)
+    {
+        foreach (var x in from y in xs orderby y, xs.Count(z => { return true; }), -y select y)
+        {
+            M(xs);
+        }
+        foreach (var x in from y in xs orderby y, xs.Count(z =>
+            {
+                return true;
+            }),
+            -y select y)
+        {
+            M(xs);
+        }
+    }
+}
+```
+
+The same holds for every ordering that is written on one line and that only the formatter would split, such as one with an anonymous method, a nested conditional expression, a switch expression, an initializer, or a `with` expression. A blank line behind the comma is removed with the line break. Formatting the document afterwards writes one ordering per line, without that blank line.
 
 The same header with a comment behind the comma, `orderby y, // c⏎-y`, keeps its line break and the written column of `-y`, before and after the change (RH5403-003).
 
@@ -866,6 +939,10 @@ The clause then gets one ordering per line, under the first one, as an argument 
 
 The layout is the same, one ordering per line under the first one. A comment on one line with the ordering behind it (`orderby y, /* c */ -y`) changes nothing. A documentation comment there (`orderby y, /** c */ -y`) already goes onto a new line before the line breaks are decided, so it keeps a line break and wraps the clause.
 
+### A fix that keeps an ordering on one line joins its clause (maintainer)
+
+A fix that keeps the parts of its construct judges each ordering as it leaves it. It joins an `orderby` clause whose orderings each stand on one line, also when the formatter would split one of them later, as it does for an index list; a blank line behind the comma is lost. An ordering written over several lines keeps the line break.
+
 ### The length of the joined line does not matter (maintainer)
 
 The clause is joined whatever the length of the line, as every other join of the formatter is. Wrapping long lines is separate work that can cover every construct alike.
@@ -890,3 +967,4 @@ The two families are two requirements, FMT-BREAK-073 with the lists and FMT-BREA
 - **One ordering per line where the joined line would exceed the maximum line length** — rejected by the maintainer: it would be the first join to look at a length.
 - **Leave the type arguments of a method call as written** — rejected by the maintainer: `<int>` on its own line reads as a comparison.
 - **Leave a comment in front of the `?`, the `*`, or the `<` supported** — rejected by the maintainer: each join would need a refusal of its own, and the token behind the comment would stay alone on a line.
+- **Keep the line break of a clause in a part where only the formatter would split an ordering** — rejected by the maintainer: the clause would differ from an index list in the same place.
