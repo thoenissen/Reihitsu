@@ -75,4 +75,4 @@ Audited: b868647, 0ab0ddb (both repaired), b7f261e (one finding, #6 of `24-audit
 
 Open worklist, the final round after the third (decision 16): test implementer (`25`), implementer (`26`), cleaner (`27`), spec checker (`28`), audit of the repair (`29`), validator (`30`), publish. If the audit still blocks: escalation 7.
 
-Last step: implementer (`26`, ab73924), with one missing test named there. Next: test implementer for that test (`27`), cleaner (`28`), spec checker (`29`), audit of the repair (`30`), validator (`31`), publish.
+Last step: missing test written (`27`, 50f5ddf). Running: cleaner (`28`), spec author (`29`: the change doc names the C# 10 list output of decision 16). Next: spec checker (`30`), audit of the repair (`31`), validator (`32`), publish.
