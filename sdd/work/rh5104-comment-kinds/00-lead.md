@@ -27,7 +27,7 @@ Batch 1 (shape questions 1-3 of `01-spec-author.md`), answered `1A, 2A, 3A`:
 2. A documentation comment in front of its own member on the same line: not reported in any documentation mode.
 3. A `///` or `/** */` that documents nothing, but that the fix would move in front of a declaration that takes documentation (behind the last member): reported, no fix offered. Where the moved comment still documents nothing, the fix is offered and keeps the comment's text.
 
-Open for batch 2, before the test implementer: a comment behind and in front of a multi-line interpolated string (`02-spec-author.md`).
+Batch 2 (questions 1 and 2 of `03-skeptic.md`: a comment next to a multi-line interpolated string; a comment that starts with three stars): asked, waiting.
 
 ## Decisions taken
 
@@ -37,11 +37,20 @@ Open for batch 2, before the test implementer: a comment behind and in front of 
 | 2 | Spec author | Cover a `/** */` that documents nothing together with `///`? | Yes | SHARED-COMMENT-001 treats every kind alike; the maintainer's answer to thoenissen/Reihitsu#1117 Q2 decides the output | Answered in thoenissen/Reihitsu#1117 Q2 | – |
 | 3 | Spec author | How is the interpolated-string exemption stated? | By position: between the first and the last token of a multi-line interpolated string | The issue asks to replace the token-ownership wording; answer thoenissen/Reihitsu#1117 Q5 | Output decided by that answer | – |
 | 4 | Spec author | Issue goal Q6 and the shared string-line helper constraint | Dropped | Settled by RH5104-005; RH5104 does not use the helper | No output changes | – |
+| 5 | Skeptic | Architecture finding: what counts as `/** */` by its text is stated in several places that differ on `/***` | Narrow: the shared helper and SHARED-COMMENT-001 stay; RH5104 states and reads its own answer from the parsed tree's classification; the cleanup goes to the deferred register | An RH7501 test pins the helper's text reading; correcting the shared clause touches rules outside the run | The output for `/***` is question 2 of batch 2 | - |
+| 6 | Skeptic | Fix for a `///` behind the first top-level statement | Keep the draft (fix offered) | CS1587 means it documents nothing; answer 3A offers the fix there; the `Why` of RH5104-008 is corrected | Follows answer 3A | - |
+| 7 | Skeptic | Change doc overstates RH8303 and which comments in front of a string are exempt today | Correct the text | Facts checked by the skeptic | Text only; answer 1A names `/** */` and every member | - |
+| 8 | Skeptic | Last sentence of RH5104-008 (documentation mode) | Keep; test the fix in `Parse` and `Diagnose` | No known host passes `None` to a code fix | Not reachable | - |
 
 ## Follow-up candidates
 
-None yet.
+- RH5034 does not report `/*** note ***/` between a documentation comment and its declaration (`03-skeptic.md`): `register` - damages no user code, no corpus hit.
+- What counts as `/** */` by its text is stated in several places that differ on `/***` (`03-skeptic.md`, *Architecture findings*): `register`, cleanup.
+
+## For the PR
+
+- `Refs #1077`: its RH5104 instance is done here.
 
 ## Next step
 
-Skeptic on the draft; then batch 2 to the maintainer, before the test implementer.
+Wait for the answers to batch 2, record them, then a spec author amends the draft (answers, decisions 5-7) and sets the change doc to Accepted; then the test implementer.
