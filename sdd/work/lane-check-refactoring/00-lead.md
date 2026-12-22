@@ -17,7 +17,7 @@ Decision 1 below, stated as behavior:
 | wording + tooling, no production, no change doc | no lane (unchanged) |
 | any unknown path | no lane (unchanged) |
 
-Which claims cover which required lane is unchanged. `scripts/README.md`, `squad/lanes.md`, `squad/lead.md`, `sdd/README.md`, and every comment or message that states the old answer agree with the table.
+A `bug-fix` claim covers a diff that needs `tooling`, also one that carries a change doc (today: mismatch; decision 5). A `tooling` claim still does not cover a diff that needs `bug-fix` or `wording`; every other pair is unchanged. The widening orders are docs → wording → tests → bug fix → behavior change, and docs → tests → tooling → bug fix → behavior change. `scripts/README.md`, `squad/lanes.md`, `squad/lead.md`, `sdd/README.md`, and every comment or message that states the old answer agree with the table.
 
 ## Maintainer answers
 
@@ -31,6 +31,7 @@ _None._
 | 2 | Start | Does wording next to tooling without a change doc get a lane too? | No, unchanged | An accepted change doc decided it, for its own reason: no spec author would write the visible text | Process and tooling only | – |
 | 3 | Implementer | Two comments (`scripts/lane-check.sh` header, `ExitCodes.NoLane` summary) say the lead escalates a diff no lane admits; `lead.md`, section 3, says the lead decides it | Adjacent fix: both say the lead decides it. Routed to the cleaner; no test, a departure from *Scope*, since only comments change | Same statement of the same verdict, two lines, in the components the run changes | Comments only | 3506ca8a |
 | 4 | Spec checker | A third comment says the same (`LaneCheckCommandTests.cs:163`) | Same fix, by a fresh cleaner; counted as repair round 1. The spec checker does not run again: the auditor, which runs next, reads the one changed comment word | Comment only | Comments only | 8d9caf4c |
+| 5 | Auditor (finding 1) | A `bug-fix` claim fails while the run's diff holds tooling without production. Let it cover `tooling`, or document a way out? | It covers `tooling`; repair round 2 | `bug-fix` runs every role `tooling` runs, which is the stated meaning of covering; the widening from tooling to bug fix then lies on an order instead of being an exception | Process and tooling only | |
 
 ## Follow-up candidates
 
@@ -38,4 +39,4 @@ _None._
 
 ## State
 
-Done: test implementer, implementer. Done: cleaner, spec checker. Done: cleaner (decision 4). Next: auditor, validator.
+Audited: b801ac4e (findings: 1 medium). Repair round 2 of 3 open, worklist: finding 1 by decision 5. Next: test implementer, implementer, cleaner, spec checker, auditor (repair only), validator.
