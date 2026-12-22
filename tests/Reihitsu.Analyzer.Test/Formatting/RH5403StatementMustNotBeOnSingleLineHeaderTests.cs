@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -861,6 +862,106 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies that before C# 11 the fix joins an <c>orderby</c> clause in the header whose ordering holds a local function with an attribute
+    /// list in an interpolation of a non-verbatim interpolated string, where formatting writes no line break behind the attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-BREAK-073")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnInterpolationInCSharp10(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby $"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby $"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length, -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the other side: with C# 11, formatting puts the attribute list in the interpolation on a line of its own, so the <c>orderby</c>
+    /// clause in the header keeps its line break as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-073")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnInterpolationInCSharp11(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby $"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby $"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                             -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp11)));
+    }
+
+    /// <summary>
     /// Verifies that the fix joins an index list in the header whose elements each stand on one line, also when formatting would break the
     /// lambda in one of them over several lines
     /// </summary>
@@ -959,6 +1060,60 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that before C# 11 the fix joins an index list in the header whose element holds a local function with an attribute list in an
+    /// interpolation of a non-verbatim interpolated string, where formatting writes no line break behind the attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-BREAK-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnIndexListInTheHeaderWithAnAttributedLocalFunctionInAnInterpolationInCSharp10(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] this[int a, int b] => null;
+
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in this[$"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                            2]) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] this[int a, int b] => null;
+
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in this[$"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length, 2])
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
     /// <summary>
