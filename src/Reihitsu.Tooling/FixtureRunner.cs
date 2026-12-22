@@ -54,29 +54,6 @@ public static class FixtureRunner
     #region Methods
 
     /// <summary>
-    /// Analyzes the fixture and applies the resolved code fix in a project without a Reihitsu configuration file;
-    /// <see cref="RunWithConfigurationAsync"/> states how the run proceeds
-    /// </summary>
-    /// <param name="target">Analyzer and code fix provider the diagnostic ID resolved to</param>
-    /// <param name="source">Fixture source</param>
-    /// <param name="lineEnding">Line ending the fixture is normalized to before it is analyzed</param>
-    /// <param name="maximumIterations">Maximum number of code actions applied before the run is abandoned</param>
-    /// <param name="fixturePath">The fixture's on-disk relative path, forward-slash separated</param>
-    /// <param name="languageVersion">C# language version of every parse and compilation</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The observations of this fixture and line-ending arm</returns>
-    public static Task<FixtureRunResult> RunAsync(CodeFixTarget target,
-                                                  string source,
-                                                  string lineEnding,
-                                                  int maximumIterations,
-                                                  string fixturePath,
-                                                  LanguageVersion languageVersion,
-                                                  CancellationToken cancellationToken = default)
-    {
-        return RunWithConfigurationAsync(target, source, lineEnding, maximumIterations, fixturePath, languageVersion, null, cancellationToken);
-    }
-
-    /// <summary>
     /// Analyzes the fixture and applies the resolved code fix until the diagnostic is no longer reported or the
     /// iteration cap is reached. Convergence is decided by the diagnostic disappearing, not by two consecutive
     /// passes producing the same text: a fixture carrying several occurrences legitimately changes on every
@@ -102,14 +79,14 @@ public static class FixtureRunner
     /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The observations of this fixture and line-ending arm</returns>
-    public static async Task<FixtureRunResult> RunWithConfigurationAsync(CodeFixTarget target,
-                                                                         string source,
-                                                                         string lineEnding,
-                                                                         int maximumIterations,
-                                                                         string fixturePath,
-                                                                         LanguageVersion languageVersion,
-                                                                         string configurationText,
-                                                                         CancellationToken cancellationToken = default)
+    public static async Task<FixtureRunResult> RunAsync(CodeFixTarget target,
+                                                        string source,
+                                                        string lineEnding,
+                                                        int maximumIterations,
+                                                        string fixturePath,
+                                                        LanguageVersion languageVersion,
+                                                        string configurationText,
+                                                        CancellationToken cancellationToken = default)
     {
         var normalized = FixtureLineEndings.Normalize(source, lineEnding);
 
@@ -182,29 +159,6 @@ public static class FixtureRunner
     }
 
     /// <summary>
-    /// Collects every diagnostic of the requested ID in a project without a Reihitsu configuration file;
-    /// <see cref="CollectDiagnosticsWithConfigurationAsync"/> states how the fixture is analyzed
-    /// </summary>
-    /// <param name="analyzers">Analyzers that report the diagnostic</param>
-    /// <param name="diagnosticId">Diagnostic ID to collect</param>
-    /// <param name="source">Fixture source</param>
-    /// <param name="lineEnding">Line ending the fixture is normalized to before it is analyzed</param>
-    /// <param name="fixturePath">The fixture's on-disk relative path, forward-slash separated</param>
-    /// <param name="languageVersion">C# language version of the parse check and of the project the analyzers report in</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The outcome of this fixture and line-ending arm and the diagnostics of the requested ID in source order</returns>
-    public static Task<FixtureDiagnosticsResult> CollectDiagnosticsAsync(ImmutableArray<DiagnosticAnalyzer> analyzers,
-                                                                         string diagnosticId,
-                                                                         string source,
-                                                                         string lineEnding,
-                                                                         string fixturePath,
-                                                                         LanguageVersion languageVersion,
-                                                                         CancellationToken cancellationToken = default)
-    {
-        return CollectDiagnosticsWithConfigurationAsync(analyzers, diagnosticId, source, lineEnding, fixturePath, languageVersion, null, cancellationToken);
-    }
-
-    /// <summary>
     /// Analyzes the fixture once and collects every diagnostic of the requested ID, without a code fix provider, in the same
     /// ad-hoc project and under the same parse check the code-fix run uses. An analyzer that threw (AD0001) makes the
     /// fixture an analyzer failure rather than a fixture without a diagnostic, and a fixture that does not parse is a parse
@@ -219,14 +173,14 @@ public static class FixtureRunner
     /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The outcome of this fixture and line-ending arm and the diagnostics of the requested ID in source order</returns>
-    public static async Task<FixtureDiagnosticsResult> CollectDiagnosticsWithConfigurationAsync(ImmutableArray<DiagnosticAnalyzer> analyzers,
-                                                                                                string diagnosticId,
-                                                                                                string source,
-                                                                                                string lineEnding,
-                                                                                                string fixturePath,
-                                                                                                LanguageVersion languageVersion,
-                                                                                                string configurationText,
-                                                                                                CancellationToken cancellationToken = default)
+    public static async Task<FixtureDiagnosticsResult> CollectDiagnosticsAsync(ImmutableArray<DiagnosticAnalyzer> analyzers,
+                                                                               string diagnosticId,
+                                                                               string source,
+                                                                               string lineEnding,
+                                                                               string fixturePath,
+                                                                               LanguageVersion languageVersion,
+                                                                               string configurationText,
+                                                                               CancellationToken cancellationToken = default)
     {
         var normalized = FixtureLineEndings.Normalize(source, lineEnding);
 

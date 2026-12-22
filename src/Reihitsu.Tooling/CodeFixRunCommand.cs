@@ -247,7 +247,7 @@ public static class CodeFixRunCommand
 
             foreach (var lineEnding in _lineEndings)
             {
-                var result = await FixtureRunner.CollectDiagnosticsWithConfigurationAsync(analyzers, diagnosticId, source, lineEnding, displayPath, languageVersion, configurationText, cancellationToken).ConfigureAwait(false);
+                var result = await FixtureRunner.CollectDiagnosticsAsync(analyzers, diagnosticId, source, lineEnding, displayPath, languageVersion, configurationText, cancellationToken).ConfigureAwait(false);
 
                 counters[result.Outcome] = counters.GetValueOrDefault(result.Outcome) + 1;
                 diagnosticCount += result.Diagnostics.Length;
@@ -366,7 +366,7 @@ public static class CodeFixRunCommand
 
             foreach (var lineEnding in _lineEndings)
             {
-                var result = await FixtureRunner.RunWithConfigurationAsync(target, source, lineEnding, maximumIterations, displayPath, languageVersion, configurationText, cancellationToken).ConfigureAwait(false);
+                var result = await FixtureRunner.RunAsync(target, source, lineEnding, maximumIterations, displayPath, languageVersion, configurationText, cancellationToken).ConfigureAwait(false);
 
                 counters[result.Outcome] = counters.GetValueOrDefault(result.Outcome) + 1;
                 lineEndingDrifts += result.PreservedLineEnding ? 0 : 1;

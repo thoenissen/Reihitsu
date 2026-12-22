@@ -55,7 +55,7 @@ The scripts of one checkout write the same `bin/` and `obj/` directories, so the
 
 The turn is an advisory lock that `flock` holds on the repository root directory while the build runs. It leaves no file behind, a killed build releases it, and each worktree has its own. Its limits:
 
-- Where `flock` does not exist, as on macOS, the scripts work but their builds do not take turns, so scripts started at once after a source change can fail there. Run one script first.
+- Where `flock` does not exist, as on macOS, the scripts work but their builds do not take turns, so scripts started at once can fail there: after a source change while each rebuilds the shared compiled files, and with unchanged sources on the file in which `dotnet build` records the build of a file-based app, most likely two `verify-text-only.sh` runs, whose build is short. Run such scripts one after the other, or run the one that failed again. When the proof inside `lane-check.sh` fails this way, that script continues without the proof, as described at the top of this page, and does not show the reason.
 - A `dotnet` command you start yourself, or an IDE, takes no turn and can still collide with a script's build.
 - The turn covers the build, not the time an app or a test run reads its output. A script that rebuilds because a source file or a build argument changed in the meantime can replace files that another script's app or tests are using.
 
