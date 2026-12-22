@@ -18,7 +18,7 @@ Severity: smaller than the issue's "585 files" suggests. Those files are already
 
 Behavior change; no bug mechanism. Candidates come from the owners the code already names: `JoinedGapUtilities.GetParameterListOpenParenGap` (`BaseMethodDeclarationSyntax`, `DelegateDeclarationSyntax`, `LocalFunctionStatementSyntax`, `AnonymousMethodExpressionSyntax`, `TypeDeclarationSyntax`, a lambda with a return type) and `GetOpenBracketGap` (`ArrayRankSpecifierSyntax`, `BracketedParameterListSyntax`), plus `AttributeArgumentListSyntax`, the bracketed argument list of a `VariableDeclaratorSyntax`, and a function pointer's calling-convention list.
 
-Two fixtures wrote about 90 such gaps, once with a space and once tight. **Every one was undecided today; no earlier rule takes a pair away from FMT-SPACE-043.** The pairs another rule decides came out as the spec says: `new ()` in a constraint, `: this (1)`, `: B (A)`, `new [] `, `new [,]` become tight; `stackalloc [] { 1 }`, `new (int, int)[2]`, `int [] () => null` (in front of the `(`), `static int (int[] z) => 1` keep one space.
+Two fixtures wrote about 90 such gaps, once with a space and once tight. **Every one was undecided today; no earlier rule takes a pair away from FMT-SPACE-043.** The pairs another rule decides came out as the spec says: `new ()` in a constraint, `: this (1)`, `: B (A)`, `new [] { 1 }`, `new [,] { { 1 } }` become tight; `stackalloc [] { 1 }`, `new (int, int)[2]`, `int [] () => null` (in front of the `(`), `static int (int[] z) => 1` keep one space.
 
 ### Breaking inputs
 
@@ -61,7 +61,7 @@ One data row per left-token kind is enough; the rows do not need a class each.
 
 **Matrix *Parents of the handled node*, form several lines:** `void M(int a,⏎int b)`, `delegate(int x,⏎int y) { … }` as an initializer and as an argument, `int[2]⏎{ 1, 2 }`, `operator +(C a,⏎C b)`, `record R(int A,⏎int B)`, `struct S(int a,⏎int b)`, `[Obsolete("x"⏎+ "y")]`: in the tight form the second pass changes nothing. With the space, the continuation columns are one further right today, so cover one wrapped parameter list and one wrapped anonymous method from the spaced input (`AnonymousMethodAlignmentTests` holds the shapes).
 
-**FC-013:** 39 rules (RH5101 to RH5110, RH5115, RH5201 to RH5206, RH5301 to RH5308, RH5419, RH6001, RH6002, RH6005 to RH6009, RH6012 to RH6015, RH6018, RH6024, RH3002; the ones among them that exist) ran with `scripts/apply-fix.sh --diagnostics-only` over the tight wrapped forms and the `.. ` forms, LF and CRLF: no diagnostic except RH3002 on redundant parentheses I wrote, which is no layout rule.
+**FC-013:** 39 rules (RH5101 to RH5110 without RH5104, RH5115, RH5201 to RH5206, RH5301 to RH5308, RH5419, RH6001, RH6002, RH6005 to RH6009, RH6012 to RH6015, RH6018, RH6024, RH3002) ran with `scripts/apply-fix.sh --diagnostics-only` over the tight wrapped forms and the `.. ` forms, LF and CRLF: no diagnostic except RH3002 on redundant parentheses I wrote, which is no layout rule.
 
 ### Surfaces
 
