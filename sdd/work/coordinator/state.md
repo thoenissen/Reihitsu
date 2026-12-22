@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · triage 1A: #2436 → 1.9.0 after `#2229 #2230`; #2130 after #2436. Comment on #2436.
 - 2026-12-22 · #2340 → 1.10.0 (no stable SDK with Roslyn 5.13). Comment on #2340. The 1.9.0 notes keep the 1.8.0 toolset hint.
 - 2026-12-22 · triage 1A: #2430 → 1.9.0 own run; #2429 → 1.9.0 after `#2229 #2230`, alone, last run. Comment on #2429.
 - 2026-12-22 · parallelism: D, keep as is (no 1.10.0 runs before the v1.9.0 tag, no docs-only overlaps, no sweep). `#2229 #2230` run together after #2228 (comments on both).
@@ -41,12 +42,13 @@ Start-now set (given 2026-12-22 (q), origin/main 3073d748): `#2229 #2230` (wrap 
 
 After-merge list:
 - `#2229 #2230` → close umbrella #2176
-- #1564 → #2130 (`line-breaks.md`, structural-transforms.md; move to 1.9.0 when given)
-- #2421 → #2164 (scripts/README.md, apply-fix.sh; move to 1.9.0 when given)
+- `#2229 #2230` (#2431) → #2436 (policy.md, failure-classes.md, test-implementer.md, line-breaks-lists-expressions.md, structural-transforms.md, pipeline.md) → #2130 (line-breaks.md, structural-transforms.md; move to 1.9.0 when given); #1564 closed not planned
+- `#2421 #2164` run together (#2433); #2431 and #2433 both touch scripts/README.md
 - every other run → #2429 (runs alone; repo-wide rewrite at the default max line length; last run of 1.9.0)
 
 ## Status
 
+Status 2026-12-22 (t): triage answered 1A, applied.
 Status 2026-12-22 (s): triage asked — #2436 → 1.9.0 after `#2229 #2230` (#2431: line-breaks-lists-expressions.md, pipeline.md), then #2130 after #2436 (structural-transforms.md) and #2431 (line-breaks.md); 1A apply / 1B change, recommended 1A. Noted: #1564 closed not planned; #2431 and #2433 both touch scripts/README.md.
 Status 2026-12-22 (r): #2340 moved to 1.10.0.
 Status 2026-12-22 (q): batch — #2228 #2370 merged; start-now five runs; #1564 #2397 moved to 1.9.0.
@@ -95,4 +97,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the triage answer (Status 2026-12-22 s). Then On merges `/coordinator batch` (to start: `#2229 #2230`, #2430, #2421, #1564, #2397; #2429 last, alone). An issue from another milestone moves to 1.9.0 when its run is given.
+On merges `/coordinator batch` (to start: `#2229 #2230`, #2430, #2421, #1564, #2397; #2429 last, alone). An issue from another milestone moves to 1.9.0 when its run is given.
