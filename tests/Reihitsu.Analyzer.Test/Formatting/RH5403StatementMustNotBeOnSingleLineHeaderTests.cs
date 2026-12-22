@@ -813,6 +813,159 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies that an ordering on one line keeps the line break of its <c>orderby</c> clause in the header as written when the ordering
+    /// holds a local function with an attribute list, which formatting would put on a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-073")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnOrdering(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby y, xs.Count(z => { [Obsolete] bool F() => true; return F(); }),
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby y, xs.Count(z => { [Obsolete] bool F() => true; return F(); }),
+                                             -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins an index list in the header whose elements each stand on one line, also when formatting would break the
+    /// lambda in one of them over several lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnIndexListInTheHeaderWithAOneLineElementThatFormattingWouldBreak(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] this[int a, int b] => null;
+
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in this[xs.Count(z => { return true; }),
+                                            2]) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] this[int a, int b] => null;
+
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in this[xs.Count(z => { return true; }), 2])
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: an element written over several lines keeps the line break behind the comma of the index list in the header
+    /// as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnIndexListInTheHeaderWithAnElementWrittenOverSeveralLines(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] this[int a, int b] => null;
+
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in this[xs.Count(z =>
+                                            {
+                                                return true;
+                                            }),
+                                            2]) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] this[int a, int b] => null;
+
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in this[xs.Count(z =>
+                                             {
+                                                 return true;
+                                             }),
+                                             2])
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the other side: a header that cannot keep its lines, because its <c>select</c> stands left of the statement, is laid out
     /// as the formatter lays it out, so the lambda is broken over several lines and wraps the clause
     /// </summary>
