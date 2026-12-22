@@ -6,8 +6,8 @@ namespace Reihitsu.Formatter.Test.Regression.Spacing;
 
 /// <summary>
 /// Full-pipeline tests for the space in front of an argument list and in front of the brackets of an element access: no space,
-/// whatever is invoked, created, or accessed, and whatever constructor the arguments are passed to, while the parentheses and
-/// brackets of other constructs keep the author's gap, collapsed
+/// whatever is invoked, created, or accessed, and whatever constructor the arguments are passed to, while the parentheses of
+/// a designation and of a positional pattern keep the author's gap, collapsed
 /// </summary>
 [TestClass]
 public class ArgumentListSpacingTests : FormatterTestsBase
@@ -341,14 +341,12 @@ public class ArgumentListSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side of the rule: a parenthesis or a bracket that opens no argument list of the kinds the requirement
-    /// names keeps the author's gap, collapsed — a deconstruction's designation, a positional pattern, an array rank specifier,
-    /// an attribute's argument list, an anonymous method's parameter list, an indexer declaration's parameter list, and a
-    /// method's parameter list
+    /// Verifies the other side of the rule: a parenthesis that opens no list a spacing rule names keeps the author's gap — a
+    /// deconstruction's designation and a positional pattern
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-002")]
-    public void ParenthesesAndBracketsOfOtherConstructsKeepTheirGap()
+    public void ParenthesesOfDesignationsAndPositionalPatternsKeepTheirGap()
     {
         // Arrange
         const string input = """
@@ -356,22 +354,13 @@ public class ArgumentListSpacingTests : FormatterTestsBase
 
                              class C
                              {
-                                 int [] _a = new int [3];
-
-                                 int this [int i] => i;
-
-                                 [Obsolete ("x")]
-                                 void N ()
+                                 void N()
                                  {
                                      var (a, b) = (1, 2);
 
                                      var t = (1, 2);
                                      var p = t is var (e, h);
                                      var q = t is ValueTuple<int, int> (1, 2);
-
-                                     Action<int> d = delegate (int x)
-                                                     {
-                                                     };
 
                                      foreach (var (c, g) in new[] { (1, 2) })
                                      {

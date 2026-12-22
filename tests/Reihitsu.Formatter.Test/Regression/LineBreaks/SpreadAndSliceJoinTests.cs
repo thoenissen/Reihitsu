@@ -17,10 +17,11 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the specification example: a spread element's expression and a slice pattern's designation join the <c>..</c>
-    /// without a space, and each list keeps one element per line
+    /// with one space, and each list keeps one element per line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-SPACE-044")]
     public void SpecExampleSpreadAndSliceJoinWhatFollows()
     {
         // Arrange
@@ -43,11 +44,11 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
                                     {
                                         int[] g = [
                                                       1,
-                                                      ..xs
+                                                      .. xs
                                                   ];
                                         var h = o is [
                                                          1,
-                                                         ..var rest
+                                                         .. var rest
                                                      ];
                                     }
                                 }
@@ -63,6 +64,7 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-SPACE-044")]
     [Requirement("FMT-BREAK-022")]
     public void SpecExampleSlicesWrappedPropertyAndParenthesizedPatternJoinTheRangeOperator()
     {
@@ -95,9 +97,9 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
                                                      ];
                                         var e = o is [
                                                          1,
-                                                         ..(
-                                                               not null
-                                                           )
+                                                         .. (
+                                                                not null
+                                                            )
                                                      ];
                                     }
                                 }
@@ -110,11 +112,12 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
     /// <summary>
     /// Verifies the condition on whatever follows the <c>..</c>: a spread of a collection expression that spans several lines, a
     /// slice whose pattern is a list pattern on one line, a positional pattern, or a list pattern spanning several lines, a spread
-    /// of a range without a left operand, whose touching dots keep one space, a spread that is the only element, and a slice in a
+    /// of a range without a left operand, a spread that is the only element, and a slice in a
     /// <c>case</c> label's list pattern each join the <c>..</c>, and the list keeps one element per line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-SPACE-044")]
     [Requirement("FMT-BREAK-022")]
     public void SpreadAndSliceJoinWhateverFollows()
     {
@@ -159,29 +162,29 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
                                     void M(int[] xs, object o, int[][] ys)
                                     {
                                         int[] a = [
-                                                      ..xs
+                                                      .. xs
                                                   ];
                                         int[][] n = [
                                                         [1],
-                                                        ..[
-                                                              [2],
-                                                              [3]
-                                                          ]
+                                                        .. [
+                                                               [2],
+                                                               [3]
+                                                           ]
                                                     ];
                                         var b = o is [
                                                          1,
-                                                         ..[2, 3]
+                                                         .. [2, 3]
                                                      ];
                                         var c = o is [
                                                          1,
-                                                         ..(1, 2)
+                                                         .. (1, 2)
                                                      ];
                                         var f = o is [
                                                          1,
-                                                         ..[
-                                                               var p,
-                                                               var q
-                                                           ]
+                                                         .. [
+                                                                var p,
+                                                                var q
+                                                            ]
                                                      ];
                                         int[] z = [
                                                       .. ..5
@@ -191,7 +194,7 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
                                         {
                                             case [
                                                      1,
-                                                     ..var rest
+                                                     .. var rest
                                                  ]:
                                                 break;
                                         }
@@ -542,10 +545,11 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the parenthesis of a parenthesized pattern that is the left operand of the slice's <c>and</c> pattern joins
-    /// the <c>..</c> tight, and no phase run alone changes the output
+    /// the <c>..</c>, and no phase run alone changes the output
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-SPACE-044")]
     [Requirement("FMT-BREAK-022")]
     public void ParenthesisOfTheLeftOperandOfASlicesAndPatternJoinsTheRangeOperator()
     {
@@ -568,10 +572,10 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
                                     {
                                         var b = o is [
                                                          1,
-                                                         ..(
-                                                               not null
-                                                           )
-                                                           and not []
+                                                         .. (
+                                                                not null
+                                                            )
+                                                            and not []
                                                      ];
                                     }
                                 }
@@ -588,6 +592,7 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-SPACE-044")]
     [Requirement("FMT-BREAK-022")]
     public void BraceInsideASlicesParenthesizedPatternStartsItsOwnLine()
     {
@@ -612,12 +617,12 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
                                     {
                                         var p = o is [
                                                          1,
-                                                         ..(
-                                                               {
-                                                                   Length: 2
-                                                               }
-                                                               or null
-                                                           )
+                                                         .. (
+                                                                {
+                                                                    Length: 2
+                                                                }
+                                                                or null
+                                                            )
                                                      ];
                                     }
                                 }
@@ -628,19 +633,19 @@ public class SpreadAndSliceJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side: a spread and a slice written on one line keep the author's space behind the <c>..</c>, a slice
+    /// Verifies the other side: a spread and a slice written on one line have one space behind the <c>..</c>, a slice
     /// without a pattern has no gap, and the lists stay on one line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-072")]
-    public void SpreadAndSliceOnOneLineAreKept()
+    public void SpreadAndSliceOnOneLineKeepTheListOnOneLine()
     {
         const string input = """
                              class C
                              {
                                  void M(int[] xs, int[] o)
                                  {
-                                     int[] g = [1, .. xs, ..xs];
+                                     int[] g = [1, .. xs, .. xs];
                                      var h = o is [1, .. var rest];
                                      var k = o is [1, ..];
                                  }
