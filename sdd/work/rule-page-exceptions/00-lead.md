@@ -23,8 +23,8 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+- `01-spec-author.md`: clarify RH5530-001 and RH5531-002 for one-line owners whose accessor has a body and one-line events. Behavior matches the pages, no damage, no hit in `src/`; to be decided.
 
 ## State
 
-Next: spec author.
+PR #2428. `01-spec-author.md` (shape question) read. Its ten output questions are asked in the chat, together with the list of clear changes; waiting for the maintainer. Next: record the answers above, then the spec author (fresh: the first agent is large) writes the pages.
