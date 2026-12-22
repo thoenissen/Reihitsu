@@ -32,6 +32,8 @@ Second batch (the maintainer took every recommendation):
 - 10A: property reads behind a chain's only call stay behind it, also when the line stays too long.
 - 11B: the orderings of an `orderby` clause over the limit break first, one per line; an ordering is wrapped inside only when its line is still too long. A clause that fits is joined as today. A fourth break point of this run.
 
+Question 12: A. A code fix joins the orderings of an `orderby` clause as today, also one that formatting wrapped by its length. The specs already give this output.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -54,4 +56,4 @@ Second batch (the maintainer took every recommendation):
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: amendment (04), change doc accepted. Asked as question 12: the `orderby` question of 04 (A the fix joins as today, B the fix keeps one ordering per line). Next: record the answer, carry it out if B (spec author), then the test implementer.
+- Last step finished: question 12 answered (A). Next: test implementer (05), then implementer (06).
