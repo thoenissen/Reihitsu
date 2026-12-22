@@ -57,6 +57,7 @@ Third batch:
 | 14 | Audit 2 | Architecture finding, #4 of `19-auditor.md`: a one-line ordering or index that holds a line break the attribute-list rewriter would write | Refuse the class by its cause: the clause or the list keeps its line break as written, as the code does today. FMT-PIPE-035 and the change doc state it, one test pins it; no code change | a rare class (`sdd/policy.md`, *Code-fix coverage*): an attributed local function inside a one-line lambda inside a part; joining it needs a prediction of another rewriter | withholding a join for a rare class opens no output question; name it under the PR's Review notes | e2120fb, 097389a |
 | 15 | Audit 2 | The structure behind #4: `SpansLinesAfterThisPass` predicts the attribute rewriter's break, `KeptParts` takes it back in a part | Not changed in this run; a cleanup for the deferred register | older than the run; refusing the class is enough | internal | note commit |
 | 16 | Audit 3 | Architecture finding #6 of `24-auditor.md`: before C# 11, `LineBreakListRewriter.SpansLinesAfterThisPass` counts an attribute-list line break that a `$"..."` interpolation never gets | The judgment does not count it, for every list that asks it (`orderby` clause, argument list, index list), by a cheap check on the interpolation. No spec exception, no new type | one owner of the judgment; the unchanged FMT-BREAK-044 with FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-063 and FMT-BREAK-073 already demands these outputs; a check for the clause alone would leave the same defect in the two lists | unchanged requirements demand the output; the list part is an adjacent fix, named in the PR | ab73924 |
+| 17 | Final round | A further cleaner run after two added code-fix tests (`30`) | Skipped; the test implementer formats its files and runs the Release build | two tests in existing classes, no production change; the validator builds again | process only | - |
 
 ## Follow-up candidates
 
@@ -75,4 +76,4 @@ Audited: b868647, 0ab0ddb (both repaired), b7f261e (one finding, #6 of `24-audit
 
 Open worklist, the final round after the third (decision 16): test implementer (`25`), implementer (`26`), cleaner (`27`), spec checker (`28`), audit of the repair (`29`), validator (`30`), publish. If the audit still blocks: escalation 7.
 
-Last step: missing test written (`27`, 50f5ddf). Running: cleaner (`28`), spec author (`29`: the change doc names the C# 10 list output of decision 16). Next: spec checker (`30`), audit of the repair (`31`), validator (`32`), publish.
+Last step: cleaner clean (`28`), change doc and FMT-PIPE-035 (`29`, 43f56ea). Running: test implementer (`30`, the C# 10 joins of the RH5403 and RH5307 fixes). Next: spec checker (`31`), audit of the repair (`32`), validator (`33`), publish.
