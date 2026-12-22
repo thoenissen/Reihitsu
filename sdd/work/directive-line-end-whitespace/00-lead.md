@@ -36,6 +36,7 @@
 | 5 | Skeptic | Items 3 and 4: wrong reference; region lines at node level are not exactly "as written" | Corrected as the skeptic states | Facts verified by the skeptic | Text only | amendment |
 | 6 | Skeptic | Item 5: RH5602-001 does not say that directive lines are reported | Taken into the run as an adjacent clarification | RH5602 is the analyzer counterpart, and the change doc argues with its behavior | The behavior exists and is pinned by a test | amendment |
 | 7 | Skeptic | #960's "message text stays" and its list of nine directives; #1579's surface | Replaced by the cause; code fixes included | `agent-filed` goals | Answers 7 and chat question 2 | amendment |
+| 8 | Spec author (03) | A seed example in RH5602-001; the token-text condition also in FMT-PIPE-037 | Both accepted | One rule, stated without contradiction | Existing RH5602 behavior; FMT-PIPE-037 follows decision 3 | amendment |
 
 ## Follow-up candidates
 
@@ -43,4 +44,4 @@
 
 ## State
 
-Last step: skeptic, `proceed` for both issues with five amendments, all accepted (decisions 3-7). Next: a fresh spec author writes them (03), then the test implementer.
+Last step: amendments written (03), change doc `Accepted`, no open output question. Next: test implementer (04), then implementer.
