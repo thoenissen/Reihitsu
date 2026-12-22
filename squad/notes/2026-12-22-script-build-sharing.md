@@ -21,7 +21,7 @@ Test implementer three times, implementer twice, and cleaner, spec checker, and 
 
 The most expensive spawn was the first test implementer: 26 minutes and a context growth of about 214 thousand tokens, for a stand-in `dotnet` that detects overlapping builds and trial patches that show the tests catch faulty locks.
 
-`origin/main` moved after the audit, in files the pull request does not touch. It was not merged; CI covers the combination.
+`origin/main` moved after the audit, in files the pull request does not touch. It was merged after publishing, because the repository requires an up-to-date branch; the Release build and the architecture tests ran on the merged tree, and CI covers the rest.
 
 ## Usage
 
