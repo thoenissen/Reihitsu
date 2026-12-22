@@ -192,6 +192,7 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5602-001")]
     public async Task VerifyIssueIsDetectedAndFixedForTrailingWhitespaceInPragmaDirective()
     {
         const string testData = "internal class TestClass\r\n{\r\n#pragma warning disable CS0168{|#0:   |}\r\n    void Method()\r\n    {\r\n    }\r\n#pragma warning restore CS0168\r\n}";
@@ -744,6 +745,80 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  """;
 
         await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifies the spec example for directive lines: the whitespace at the end of every directive line is reported and deleted,
+    /// behind a token, a comment, a region description, a message, skipped text, and inside a string that is not closed, while the
+    /// whitespace at the end of a comment behind code is not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5602-001")]
+    public async Task VerifyWhitespaceAtTheEndOfEveryDirectiveLineIsDetectedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                #if DEBUG{|RH5602:···|}
+                                #endif // DEBUG{|RH5602:··|}
+                                class C
+                                {
+                                    #region R{|RH5602:··|}
+                                    int x; // note···
+                                    #endregion
+                                #warning a  b{|RH5602:·|}
+                                #pragma foo bar{|RH5602:→|}
+                                #pragma foo "a{|RH5602:··|}
+                                }
+                                """;
+        const string fixedData = """
+                                 #if DEBUG
+                                 #endif // DEBUG
+                                 class C
+                                 {
+                                     #region R
+                                     int x; // note···
+                                     #endregion
+                                 #warning a  b
+                                 #pragma foo bar
+                                 #pragma foo "a
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedData), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of a directive's line is reported and deleted in a branch the build does not compile,
+    /// and that the disabled text next to it is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5602-001")]
+    public async Task VerifyWhitespaceAtTheEndOfAnInactiveDirectiveLineIsDetectedAndFixed()
+    {
+        const string testData = """
+                                #if NEVER
+                                #error no{|RH5602:··|}
+                                disabled··
+                                #endif
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 #if NEVER
+                                 #error no
+                                 disabled··
+                                 #endif
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData));
     }
 
     #endregion // Tests

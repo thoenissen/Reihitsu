@@ -1,0 +1,487 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Formatter.Test.Helpers;
+
+namespace Reihitsu.Formatter.Test.Regression.Cleanup;
+
+/// <summary>
+/// Tests for the whitespace at the end of a preprocessor directive's line, wherever the compiler keeps it: behind the last token,
+/// at the end of the message text, behind text the compiler skips, or at the end of a <c>//</c> comment. In every fixture,
+/// <c>·</c> marks a space and <c>→</c> a tab, so the whitespace at the end of a line is visible in the test source
+/// </summary>
+[TestClass]
+public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
+{
+    #region Constants
+
+    /// <summary>
+    /// Name under which the pipeline observer reports the cleanup phase
+    /// </summary>
+    private const string CleanupPhaseName = "CleanupPhase";
+
+    #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// The whitespace written behind a directive: spaces, a tab, and both
+    /// </summary>
+    private static readonly string[] _lineEndWhitespace = ["···", "→", "·→·"];
+
+    #endregion // Fields
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies the first spec example: spaces behind a condition, behind the message of a warning, and behind a pragma, and a tab
+    /// behind an <c>#endif</c> are removed, and the spaces inside the message stay
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    public void WhitespaceBehindDirectivesAndTheirMessageIsRemoved()
+    {
+        const string input = """
+                             #if DEBUG···
+                             #warning Revisit   this···
+                             #endif→
+
+                             class C
+                             {
+                             #pragma warning disable CS0169···
+                                 int _x;
+                             #pragma warning restore CS0169
+                             }
+                             """;
+        const string expected = """
+                                #if DEBUG
+                                #warning Revisit   this
+                                #endif
+
+                                class C
+                                {
+                                #pragma warning disable CS0169
+                                    int _x;
+                                #pragma warning restore CS0169
+                                }
+                                """;
+
+        AssertRuleResult(ShowWhitespace(input), ShowWhitespace(expected));
+    }
+
+    /// <summary>
+    /// Verifies the second spec example: a <c>//</c> comment on a directive's line loses the whitespace at its end, and a comment
+    /// behind code keeps it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-CLEAN-011")]
+    public void WhitespaceAtTheEndOfACommentIsRemovedOnADirectiveLineOnly()
+    {
+        const string input = """
+                             class C
+                             {
+                             #if DEBUG // why···
+                                 int _x;
+                             #endif // DEBUG···
+                                 int _y; // note···
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                #if DEBUG // why
+                                    int _x;
+                                #endif // DEBUG
+                                    int _y; // note···
+                                }
+                                """;
+
+        AssertRuleResult(ShowWhitespace(input), ShowWhitespace(expected));
+    }
+
+    /// <summary>
+    /// Verifies the third spec example: whitespace behind text the compiler skips and behind the directives of a branch the build
+    /// does not compile is removed, and the disabled text between them keeps its whitespace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-CLEAN-011")]
+    public void WhitespaceBehindSkippedTextAndInactiveDirectivesIsRemovedAndDisabledTextKeepsIt()
+    {
+        const string input = """
+                             class C
+                             {
+                             #pragma foo bar···
+                             #if NEVER···
+                             #error Not   supported···
+                                 int _x;···
+                             #else···
+                                 int _y;
+                             #endif
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                #pragma foo bar
+                                #if NEVER
+                                #error Not   supported
+                                    int _x;···
+                                #else
+                                    int _y;
+                                #endif
+                                }
+                                """;
+
+        AssertRuleResult(ShowWhitespace(input), ShowWhitespace(expected));
+    }
+
+    /// <summary>
+    /// Verifies the fourth spec example: whitespace inside the text of a directive's token stays, behind <c>#:package x</c> and
+    /// behind a string that is not closed, and the message behind <c>#!</c> loses the whitespace at its end
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    public void WhitespaceInsideTheTextOfADirectivesTokenStaysAndTheMessageBehindAShebangLosesIt()
+    {
+        const string input = """
+                             #if NEVER
+                             #:package x···
+                             #!abc···
+                             #endif
+
+                             class C
+                             {
+                             #pragma foo "a···
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                #if NEVER
+                                #:package x···
+                                #!abc
+                                #endif
+
+                                class C
+                                {
+                                #pragma foo "a···
+                                    int x;
+                                }
+                                """;
+
+        AssertRuleResult(ShowWhitespace(input), ShowWhitespace(expected));
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace inside a string that is not closed stays as written, for every form of string a pragma can hold
+    /// </summary>
+    /// <param name="directive">The directive line, with whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow("#pragma warning disable \"a···")]
+    [DataRow("#pragma foo @\"a···")]
+    [DataRow("#pragma foo $\"a···")]
+    public void WhitespaceInsideAStringThatIsNotClosedStays(string directive)
+    {
+        AssertRuleResult(ShowWhitespace($"{directive}\n\nclass C\n{{\n    int x;\n}}"));
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of an active directive's line is removed for every kind of directive and every place
+    /// the compiler keeps the whitespace in, and that the whitespace in front of the line's last character stays
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow("#define X", DisplayName = "Define")]
+    [DataRow("#undef Y", DisplayName = "Undef")]
+    [DataRow("#nullable enable", DisplayName = "Nullable")]
+    [DataRow("#pragma warning disable CS0169", DisplayName = "Pragma warning with a code")]
+    [DataRow("#pragma warning", DisplayName = "Pragma warning without an action")]
+    [DataRow("#pragma", DisplayName = "Pragma without content")]
+    [DataRow("#pragma checksum \"a.cs\" \"{406EA660-64CF-4C82-B6F0-42D48172A799}\" \"ab\"", DisplayName = "Pragma checksum")]
+    [DataRow("#line 5 \"a.cs\"", DisplayName = "Line with a file")]
+    [DataRow("#line default", DisplayName = "Line default")]
+    [DataRow("#line hidden", DisplayName = "Line hidden")]
+    [DataRow("#line (1, 1) - (5, 60) 10 \"p.cs\"", DisplayName = "Line span")]
+    [DataRow("#warning a  b", DisplayName = "Message")]
+    [DataRow("#warning a // c", DisplayName = "Message that holds slashes")]
+    [DataRow("#warning", DisplayName = "Warning without a message")]
+    [DataRow("#pragma foo bar", DisplayName = "Skipped text")]
+    [DataRow("#pragma foo \"a\"", DisplayName = "Closed string in skipped text")]
+    [DataRow("#pragma warning disable CS0169 /* c */", DisplayName = "Skipped block comment")]
+    [DataRow("#nullable enable   // c", DisplayName = "Comment behind several spaces")]
+    [DataRow("#nullable enable //", DisplayName = "Empty comment")]
+    [DataRow("#nullable enable /// doc", DisplayName = "Comment with three slashes")]
+    [DataRow("#pragma foo bar // c", DisplayName = "Comment behind skipped text")]
+    public void WhitespaceAtTheEndOfEveryActiveDirectiveIsRemoved(string directive)
+    {
+        const string code = "\n\nclass C\n{\n    int x;\n}";
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{directive}{ShowWhitespace(whitespace)}{code}", $"{directive}{code}");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of a directive's line is removed in a branch the build does not compile, for the
+    /// directives the compiler only reads there as well
+    /// </summary>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow("#define Q", DisplayName = "Define")]
+    [DataRow("#undef Q", DisplayName = "Undef")]
+    [DataRow("#error no", DisplayName = "Error with a message")]
+    [DataRow("#error", DisplayName = "Error without a message")]
+    [DataRow("#warning w", DisplayName = "Warning with a message")]
+    [DataRow("#pragma foo", DisplayName = "Unknown pragma")]
+    [DataRow("#nullable enable x", DisplayName = "Nullable with skipped text")]
+    [DataRow("#line zz", DisplayName = "Line with skipped text")]
+    [DataRow("#r \"a\"", DisplayName = "Reference")]
+    [DataRow("#load \"a\"", DisplayName = "Load")]
+    [DataRow("#!abc", DisplayName = "Shebang")]
+    [DataRow("#pragma foo // c", DisplayName = "Comment")]
+    public void WhitespaceAtTheEndOfEveryInactiveDirectiveIsRemoved(string directive)
+    {
+        const string front = "class C\n{\n#if NEVER\n";
+        const string behind = "\n    disabled   \n#endif\n    int x;\n}";
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{front}{directive}{ShowWhitespace(whitespace)}{behind}", $"{front}{directive}{behind}");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that every directive of a conditional group loses the whitespace at the end of its line, also in a group nested in a
+    /// branch the build does not compile, and that the disabled text of every branch keeps its whitespace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-CLEAN-011")]
+    public void WhitespaceBehindEveryDirectiveOfNestedConditionalGroupsIsRemoved()
+    {
+        const string input = """
+                             class C
+                             {
+                             #if NEVER···
+                             #if A→
+                                 int a;···
+                             #elif B // b·→
+                                 int b;→
+                             #else·
+                                 int c;·
+                             #endif→
+                             #elif ALSO_NEVER··
+                                 int d;··
+                             #else···
+                                 int e;
+                             #endif // NEVER···
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                #if NEVER
+                                #if A
+                                    int a;···
+                                #elif B // b
+                                    int b;→
+                                #else
+                                    int c;·
+                                #endif
+                                #elif ALSO_NEVER
+                                    int d;··
+                                #else
+                                    int e;
+                                #endif // NEVER
+                                }
+                                """;
+
+        AssertRuleResult(ShowWhitespace(input), ShowWhitespace(expected));
+    }
+
+    /// <summary>
+    /// Verifies that every character the compiler reads as whitespace between two tokens is removed at the end of a directive's
+    /// line: behind the last token, at the end of a message, and at the end of a comment
+    /// </summary>
+    /// <param name="whitespace">The code point of the whitespace character</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow(0x000B, DisplayName = "Vertical tab")]
+    [DataRow(0x000C, DisplayName = "Form feed")]
+    [DataRow(0x001A, DisplayName = "Substitute character")]
+    [DataRow(0x00A0, DisplayName = "No-break space")]
+    [DataRow(0x3000, DisplayName = "Ideographic space")]
+    [DataRow(0xFEFF, DisplayName = "Byte order mark")]
+    public void EveryWhitespaceCharacterAtTheEndOfADirectiveLineIsRemoved(int whitespace)
+    {
+        const string code = "\n\nclass C\n{\n    int x;\n}";
+
+        foreach (var directive in new[] { "#nullable enable", "#warning a", "#nullable enable // c", "#pragma foo bar" })
+        {
+            AssertRuleResult($"{directive} {(char)whitespace}{code}", $"{directive}{code}");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace at the end of a directive's line that ends the file without a line break is removed and that no
+    /// line break is added
+    /// </summary>
+    /// <param name="directive">The directive line that ends the file, without whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow("#pragma warning restore CS0169", DisplayName = "Token")]
+    [DataRow("#warning a", DisplayName = "Message")]
+    [DataRow("#pragma foo bar", DisplayName = "Skipped text")]
+    [DataRow("#pragma warning restore CS0169 // c", DisplayName = "Comment")]
+    public void WhitespaceBehindADirectiveThatEndsTheFileWithoutALineBreakIsRemoved(string directive)
+    {
+        const string code = "class C\n{\n    int _x;\n}\n\n";
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{code}{directive}{ShowWhitespace(whitespace)}", $"{code}{directive}");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a directive that ends the file loses the whitespace at the end of its line and the blank lines behind it, and
+    /// keeps its line break
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-007")]
+    [Requirement("FMT-CLEAN-011")]
+    public void DirectiveThatEndsTheFileLosesItsWhitespaceAndKeepsItsLineBreak()
+    {
+        const string input = "class C\n{\n    int _x;\n}\n\n#pragma warning restore CS0169···\n··\n\n";
+        const string expected = "class C\n{\n    int _x;\n}\n\n#pragma warning restore CS0169\n";
+
+        AssertRuleResult(ShowWhitespace(input), expected);
+    }
+
+    /// <summary>
+    /// Verifies that a file that holds nothing but directives loses the whitespace at the end of each line and the blank lines
+    /// behind the last directive, and that every directive keeps its line break
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-007")]
+    [Requirement("FMT-CLEAN-011")]
+    public void FileOfDirectivesOnlyLosesTheWhitespaceBehindEachDirective()
+    {
+        const string input = "#pragma warning restore CS0169···\n#nullable enable // c→\n#warning a·\n\n\n";
+        const string expected = "#pragma warning restore CS0169\n#nullable enable // c\n#warning a\n";
+
+        AssertRuleResult(ShowWhitespace(input), expected);
+    }
+
+    /// <summary>
+    /// Verifies that the blank lines behind the last directive of a file that holds nothing but directives are removed while the
+    /// directive keeps its line break
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-007")]
+    public void BlankLinesBehindTheLastDirectiveOfAFileOfDirectivesOnlyAreRemoved()
+    {
+        const string input = "#nullable enable\n#pragma warning restore CS0169\n\n\n";
+        const string expected = "#nullable enable\n#pragma warning restore CS0169\n";
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that lines that only look like directives, inside a raw string literal, a verbatim string literal, and a block
+    /// comment, keep the whitespace at their end
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-CLEAN-011")]
+    public void LinesThatOnlyLookLikeDirectivesKeepTheirWhitespace()
+    {
+        const string input = "class C\n"
+                             + "{\n"
+                             + "    /* a\n"
+                             + "#pragma warning disable CS0169···\n"
+                             + "    b */\n"
+                             + "    string _raw = \"\"\"\n"
+                             + "                  #pragma foo bar···\n"
+                             + "                  #warning a // b→\n"
+                             + "                  \"\"\";\n"
+                             + "    string _verbatim = @\"a\n"
+                             + "#nullable enable···\n"
+                             + "\";\n"
+                             + "}";
+
+        AssertRuleResult(ShowWhitespace(input));
+    }
+
+    /// <summary>
+    /// Verifies that the cleanup phase alone removes the whitespace at the end of a directive's line: the preparation phase turns a
+    /// tab behind the last token into four spaces and keeps a tab at the end of a message, every phase up to the cleanup phase
+    /// keeps the whitespace, and the output of the cleanup phase holds none of it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-TAB-002")]
+    public void EveryPhaseInFrontOfTheCleanupPhaseKeepsTheWhitespace()
+    {
+        const string input = """
+                             class C
+                             {
+                             #pragma warning disable CS0169→
+                             #warning a→
+                             #nullable enable // c···
+                             #pragma foo bar···
+                                 int _x;
+                             }
+                             """;
+        string[] keptLines = ["#pragma warning disable CS0169····", "#warning a→", "#nullable enable // c···", "#pragma foo bar···"];
+        string[] cleanedLines = ["#pragma warning disable CS0169", "#warning a", "#nullable enable // c", "#pragma foo bar"];
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var phases = ObservedPipeline.Run(NormalizeLineEndings(ShowWhitespace(input), endOfLine), endOfLine);
+
+            Assert.AreEqual(CleanupPhaseName, phases[^1].Name, "The cleanup phase must be the last phase.");
+
+            foreach (var phase in phases)
+            {
+                var expected = phase.Name == CleanupPhaseName ? cleanedLines : keptLines;
+                var actual = phase.Output.ToFullString()
+                                         .Split(endOfLine)
+                                         .Where(line => line.StartsWith('#'))
+                                         .Select(MarkWhitespace);
+
+                Assert.AreEqual(string.Join('|', expected.Select(line => MarkWhitespace(ShowWhitespace(line)))),
+                                string.Join('|', actual),
+                                $"Unexpected directive lines in the output of {phase.Name} under {DescribeLineEnding(endOfLine)} line endings.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes every <c>·</c> of the text as a space and every <c>→</c> as a tab
+    /// </summary>
+    /// <param name="text">The text</param>
+    /// <returns>The text with whitespace</returns>
+    private static string ShowWhitespace(string text)
+    {
+        return text.Replace('·', ' ')
+                   .Replace('→', '\t');
+    }
+
+    /// <summary>
+    /// Writes every space of the text as <c>·</c> and every tab as <c>→</c>, for an assertion message
+    /// </summary>
+    /// <param name="text">The text</param>
+    /// <returns>The text with visible whitespace</returns>
+    private static string MarkWhitespace(string text)
+    {
+        return text.Replace(' ', '·')
+                   .Replace('\t', '→');
+    }
+
+    #endregion // Methods
+}

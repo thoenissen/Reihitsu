@@ -87,7 +87,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that disabled text and the contents of a literal keep their whitespace, and that documentation comments and
-    /// directives stay as written, while the code lines around them lose the whitespace in front of their line breaks
+    /// directive lines without whitespace at their end stay as written, while the code lines around them lose the whitespace in front of their line breaks
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-001")]

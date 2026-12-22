@@ -71,5 +71,45 @@ public class RH5602CodeMustNotContainTrailingWhitespaceFormatterTests : Formatte
         await VerifyFormatter(ExpandWhitespaceMarkers(testData), fixedData, Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter removes the whitespace at the end of every directive line the rule reports, so its output raises
+    /// no diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [Requirement("RH5602-001")]
+    public async Task VerifyFormatterRemovesWhitespaceAtTheEndOfDirectiveLines()
+    {
+        const string testData = """
+                                #if NEVER{|#0:···|}
+                                #error no{|#1:··|}
+                                #endif // NEVER{|#2:→|}
+
+                                class C
+                                {
+                                #pragma warning disable CS0169{|#3:→|}
+                                    int _x; // note···
+                                #warning a  b{|#4:·|}
+                                #pragma foo bar{|#5:··|}
+                                }
+                                """;
+        const string fixedData = """
+                                 #if NEVER
+                                 #error no
+                                 #endif // NEVER
+
+                                 class C
+                                 {
+                                 #pragma warning disable CS0169
+                                     int _x; // note···
+                                 #warning a  b
+                                 #pragma foo bar
+                                 }
+                                 """;
+
+        await VerifyFormatter(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 6));
+    }
+
     #endregion // Tests
 }

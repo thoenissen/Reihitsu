@@ -837,6 +837,58 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the directive lines in the body of a lambda the fix formats lose the whitespace at their end, a comment on such
+    /// a line included, while the disabled text between them stays as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-CLEAN-011")]
+    public async Task FixRemovesTheWhitespaceAtTheEndOfTheDirectiveLinesInTheLambdaBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action a = () =>
+                                            {|RH5205:{|}
+                                #if NEVER···
+                                                M();···
+                                #endif···
+                                #pragma warning disable CS0168 // c···
+                                                M();
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action a = () =>
+                                                    {
+                                 #if NEVER
+                                                 M();···
+                                 #endif
+                                 #pragma warning disable CS0168 // c
+                                                        M();
+                                                    };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
