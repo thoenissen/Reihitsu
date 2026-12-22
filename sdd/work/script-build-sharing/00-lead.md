@@ -5,7 +5,7 @@
 - Lane: tooling. Both issues change only paths the lane-check table classifies as tooling (`scripts/**`, `src/Reihitsu.Tooling/**`, a `*.csproj`), with tests in `tests/Reihitsu.Tooling.Test`.
 - Batch: both change the scripts that build a repository app before they run it; `scripts/apply-fix.sh` and `scripts/README.md` belong to both.
 - Roles run: test implementer, implementer, cleaner, spec checker, auditor, validator. Skipped: spec author and skeptic (the lane has none).
-- Next step: implementer (tests done, 5847d6b).
+- Next step: cleaner (implementation b5c5a2b).
 
 ## Intake check (commit 3073d74)
 
@@ -36,6 +36,8 @@ None.
 | 2 | Test implementer | Protection where `flock` is missing (macOS) | None required: the scripts keep working there as today, and the README says that builds take turns only where `flock` exists | A lock built from other means leaves stale locks behind killed builds; the scripts' cloud and CI use is Linux | Repository tooling | |
 | 3 | Test implementer | Builds of the scripts take turns, instead of separate output directories per run | Taking turns, limited to the build: no script waits for another script's running app or test run | Keeps one incremental output tree; separate directories would build everything per run | Repository tooling | |
 | 4 | Test implementer | Texts of the `--config` errors, and RH0001 listed at its position in the configuration file | As the tests state them | Modelled on the existing options; the position is the one the analyzer reports | Repository tooling | |
+| 5 | Implementer | `squad/lead.md` still asks for separate worktrees for parallel roles | Left unchanged | A build still replaces outputs another role's running tests load, so separate worktrees stay right | Agent process | |
+| 6 | Implementer | `FixtureRunner` holds a copy of the configuration file name | Kept | The original is internal to `Reihitsu.Analyzer`; the `--config` tests fail when the two differ | Repository tooling | b5c5a2b |
 
 ## Follow-up candidates
 
