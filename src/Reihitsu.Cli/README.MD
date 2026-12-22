@@ -52,7 +52,7 @@ For each file, `reihitsu-format` reads the nearest `reihitsu.json` — in the fi
 
 Without a `reihitsu.json`, or without the setting, the maximum line length is `150`. `--max-line-length` overrides it for every file of the run. Before any file is read, `reihitsu-format` checks the nearest `reihitsu.json` of every selected file: when one cannot be read or has any problem the analyzer rule RH0001 reports, it writes each problem as `Error: <path>: <problem>` on standard error, changes no file, and exits with code `2`. With `--max-line-length`, no `reihitsu.json` is read. Only a file named exactly `reihitsu.json` is read. The analyzer package's code fixes do not read the setting and never wrap a line because of its length.
 
-A line longer than the maximum line length is wrapped at method chains, argument lists, and parameter lists. The outermost of them on the line is wrapped first, with every call, argument, or parameter on its own line; a resulting line that is still too long is wrapped again. For example, with a maximum line length of 80:
+A line longer than the maximum line length is wrapped at method chains, argument lists, parameter lists, and `orderby` clauses. The outermost of them on the line is wrapped first, with every call, argument, parameter, or ordering on its own line; a resulting line that is still too long is wrapped again. For example, with a maximum line length of 80:
 
 ```csharp
 Register(configuration.Name, configuration.Owner, PermissionKind.Write, cancellationToken);
@@ -67,7 +67,7 @@ Register(configuration.Name,
          cancellationToken);
 ```
 
-A line that fits is never wrapped or joined because of its length, a comment at the end of a line does not count, and attributes and the code inside interpolated strings are not wrapped. A line without a place to wrap, such as one with a long string, stays as it is.
+A line that fits is never wrapped or joined because of its length, a comment at the end of a line does not count, and attributes and the code inside interpolated strings are not wrapped. A call that stands inside or in front of an operator such as `&&`, a `? :`, an `or` or `and` pattern, a property pattern with several properties, a collection, an initializer, a tuple, or a list of base types on the same line is not wrapped either. A line without a place to wrap, such as one with a long string, stays as it is.
 
 ### Exit Codes
 

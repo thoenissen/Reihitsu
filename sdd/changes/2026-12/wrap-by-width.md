@@ -1,17 +1,18 @@
-# The formatter wraps lines over the maximum line length: chains, argument lists, and parameter lists
+# The formatter wraps lines over the maximum line length: chains, argument lists, parameter lists, and `orderby` clauses
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-077 to FMT-BREAK-087 (added), FMT-PIPE-042 (added); FMT-PIPE-040, SHARED-CHAIN-002, SHARED-FIX-014 (changed); FMT-BREAK-041, FMT-INDENT-017 (changed: the base list behind a primary constructor); FMT-PIPE-001, FMT-PIPE-025 (one named exception each); FMT-BREAK-012, FMT-BREAK-019, FMT-BREAK-075 (example), FMT-UNSUP-017, SHARED-CHAIN-008, SHARED-LIMIT-003, CLI-025, CLI-026 (wording); the non-goals of `formatter/line-breaks.md`, `formatter/pipeline.md`, `shared/fluent-chain-layout.md`, and `shared/configured-limits.md` |
+| Affected requirements | FMT-BREAK-077 to FMT-BREAK-088 (added), FMT-PIPE-042 (added); FMT-PIPE-040, SHARED-CHAIN-002, SHARED-FIX-014 (changed); FMT-BREAK-041, FMT-INDENT-017 (changed: the base list behind a primary constructor); FMT-BREAK-075, FMT-INDENT-041 (changed: a clause over the limit); FMT-PIPE-001, FMT-PIPE-025, FMT-PIPE-027 (one named exception each); FMT-BREAK-012, FMT-BREAK-019, FMT-UNSUP-017, SHARED-CHAIN-008, SHARED-LIMIT-003, CLI-025, CLI-026 (wording); the non-goals of `formatter/line-breaks.md`, `formatter/pipeline.md`, `shared/fluent-chain-layout.md`, and `shared/configured-limits.md` |
 | Depends on | [The maximum line length](max-line-length.md) |
 
 ## What
 
-- **Lines over the maximum line length are wrapped.** When a whole document is formatted, a line longer than `formatting.maximumLineLength` (150 by default, `--max-line-length` overrides it) is wrapped at a member-access chain, an argument list, or a parameter list, in the multi-line form the construct already has (FMT-BREAK-077, FMT-BREAK-082, FMT-BREAK-083). A line within the limit stays as the author wrote it, and a line without a break point stays long. The length ends with the line's code; a comment behind it does not count (FMT-BREAK-078).
+- **Lines over the maximum line length are wrapped.** When a whole document is formatted, a line longer than `formatting.maximumLineLength` (150 by default, `--max-line-length` overrides it) is wrapped at a member-access chain, an argument list, a parameter list, or between the orderings of an `orderby` clause, in the multi-line form the construct already has (FMT-BREAK-077, FMT-BREAK-082, FMT-BREAK-083, FMT-BREAK-088). A line within the limit stays as the author wrote it, and a line without a break point stays long. The length ends with the line's code; a comment behind it does not count (FMT-BREAK-078).
 - **The order.** The outermost break point of the line breaks first, and fully; each resulting line is checked again (FMT-BREAK-079). Of two that stand side by side, the last one goes first (FMT-BREAK-080), except that the parameter list of a primary constructor goes before its base type's arguments (FMT-BREAK-081).
-- **What is not wrapped.** Attributes (FMT-BREAK-084), code inside an interpolated string (FMT-BREAK-085), a run of property reads (FMT-BREAK-082), and a call inside an operator, a `? :`, a collection, an initializer, a tuple, or a list of base types that shares its line (FMT-BREAK-086).
+- **What is not wrapped.** Attributes (FMT-BREAK-084), code inside an interpolated string (FMT-BREAK-085), a run of property reads in front of a call or behind a chain's only call (FMT-BREAK-082), and a break point inside or in front of an operator, a `? :`, an `or` or `and` pattern, a collection, an array or element initializer, a property pattern with several properties, a tuple, or a list of base types that shares its line (FMT-BREAK-086). A call in front of `is` or `as` is wrapped.
+- **`orderby` clauses.** A clause whose orderings do not fit on one line gets one ordering per line; before, the orderings were joined however long the line became. A clause that fits is joined as before (FMT-BREAK-088, FMT-BREAK-075).
 - **The base list behind a primary constructor.** Where the parameter list of a primary constructor spans several lines, the base list starts its own line with its colon, indented by one level; it used to be joined behind the `)` (FMT-BREAK-087, FMT-BREAK-041, FMT-INDENT-017). This holds whoever wrapped the parameters, and it is the one change that also reaches lines within the limit.
 - **How it runs.** The wrap reads the finished lines, and the phases then lay out the wrapped document again, so the output is the one the formatter gives when the author writes those line breaks (FMT-PIPE-042).
 - **Code fixes never wrap.** SHARED-FIX-014 now covers every formatter entry point a code fix calls, those for using directives and documentation elements included.
@@ -21,7 +22,7 @@ No analyzer reports an over-long line, and no rule page changes.
 
 ## Why
 
-The formatter kept every chain, argument list, and parameter list on the line it was written on, however long, so code written without line breaks stayed on lines of any length (thoenissen/Reihitsu#2176, thoenissen/Reihitsu#2228). The limit has reached the formatter since [the setting was added](max-line-length.md); this change uses it. These three constructs come first because they account for most of the gaps the formatter does not wrap. Operators, conditionals, patterns, collections, initializers, tuples, and base lists are separate work (thoenissen/Reihitsu#2229, thoenissen/Reihitsu#2230).
+The formatter kept every chain, argument list, and parameter list on the line it was written on, and joined the orderings of an `orderby` clause, however long the line, so code written without line breaks stayed on lines of any length (thoenissen/Reihitsu#2176, thoenissen/Reihitsu#2228). The limit has reached the formatter since [the setting was added](max-line-length.md); this change uses it. Chains, argument lists, and parameter lists come first because they account for most of the gaps the formatter does not wrap; `orderby` clauses are wrapped with them because they are the outermost list of their line. Operators, conditionals, patterns, collections, initializers, tuples, and base lists are separate work (thoenissen/Reihitsu#2229, thoenissen/Reihitsu#2230).
 
 ## Visible output changes
 
@@ -331,6 +332,33 @@ class C
 }
 ```
 
+Property reads behind a chain's only call stay behind it, also when the line stays too long. Input, unchanged before (`main`):
+
+```csharp
+class C
+{
+    void M(dynamic repository, string name, string owner)
+    {
+        var street = repository.GetCustomerByName(name).PostalAddress.Street.OriginalText;
+        var city = repository.GetCustomer(name, owner).PostalAddress.City.OriginalText.Value;
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(dynamic repository, string name, string owner)
+    {
+        var street = repository.GetCustomerByName(name).PostalAddress.Street.OriginalText;
+        var city = repository.GetCustomer(name,
+                                          owner).PostalAddress.City.OriginalText.Value;
+    }
+}
+```
+
 ### 6. Formatter · a primary constructor and its base type's arguments
 
 Input, unchanged before (`main`):
@@ -374,6 +402,31 @@ class DefaultOrderService(ILogger logger) : Service(new OrderRepository(),
                                                     logger);
 
 class OrderRepository : IOrderRepository;
+```
+
+An operator in the base type's arguments does not hold the parameter list back (change 12). Input, unchanged before (`main`):
+
+```csharp
+class Weight(int sum, string name)
+{
+    object[] _values = [sum, name];
+}
+
+class OrderWeight(int first, int second, string name) : Weight(first + second, name);
+```
+
+After:
+
+```csharp
+class Weight(int sum, string name)
+{
+    object[] _values = [sum, name];
+}
+
+class OrderWeight(int first,
+                  int second,
+                  string name)
+    : Weight(first + second, name);
 ```
 
 ### 7. Formatter · the base list behind a primary constructor's parameters over several lines
@@ -648,7 +701,254 @@ class C
 }
 ```
 
-### 12. Formatter · what a new line break changes around it
+### 12. Formatter · a call or a parameter list in front of an operator, `? :`, pattern, or collection
+
+The line stays long; in the last statement of `M`, the operator stands in front of the call, which is wrapped. Input, unchanged before (`main`):
+
+```csharp
+using System;
+
+enum ModuleKind
+{
+    None,
+    Internal,
+    Published
+}
+
+class C
+{
+    void M(dynamic registry, dynamic module, dynamic section, dynamic user)
+    {
+        Subscribe((sender, message) => sender.IsActive && message.IsActive && user.IsActive);
+        registry.Find(module, section).IsActive = module.IsActive && section.IsActive && user.IsActive;
+
+        if (registry.GetKind(module, section) is ModuleKind.Published or ModuleKind.Internal)
+        {
+            registry.Clear();
+        }
+
+        registry[user.Index + 1] = registry.Load(module.Name, section.Name, user.Name, 1);
+    }
+
+    void Subscribe(Func<dynamic, dynamic, bool> handler)
+    {
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+enum ModuleKind
+{
+    None,
+    Internal,
+    Published
+}
+
+class C
+{
+    void M(dynamic registry, dynamic module, dynamic section, dynamic user)
+    {
+        Subscribe((sender, message) => sender.IsActive && message.IsActive && user.IsActive);
+        registry.Find(module, section).IsActive = module.IsActive && section.IsActive && user.IsActive;
+
+        if (registry.GetKind(module, section) is ModuleKind.Published or ModuleKind.Internal)
+        {
+            registry.Clear();
+        }
+
+        registry[user.Index + 1] = registry.Load(module.Name,
+                                                 section.Name,
+                                                 user.Name,
+                                                 1);
+    }
+
+    void Subscribe(Func<dynamic, dynamic, bool> handler)
+    {
+    }
+}
+```
+
+### 13. Formatter · a call in front of `is` or `as`
+
+The call is wrapped, except in front of a pattern with `or`, `and`, or several properties. Input, unchanged before (`main`):
+
+```csharp
+class Section
+{
+    public int Order { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(dynamic access, dynamic module, int value)
+    {
+        if (access.Find(module.Name, module.Owner, module.Priority, value) is not null)
+        {
+            access.Clear();
+        }
+
+        var isText = access.Find(module.Name, module.Owner, module.Priority) is string;
+        var text = access.Find(module.Name, module.Owner, module.Priority, 1) as string;
+        var isFirst = access.Find(module.Name, module.Owner) is Section { Order: 1 };
+        var isOpen = access.Find(module, value) is Section { Order: 1, IsActive: true };
+    }
+}
+```
+
+After:
+
+```csharp
+class Section
+{
+    public int Order { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(dynamic access, dynamic module, int value)
+    {
+        if (access.Find(module.Name,
+                        module.Owner,
+                        module.Priority,
+                        value) is not null)
+        {
+            access.Clear();
+        }
+
+        var isText = access.Find(module.Name,
+                                 module.Owner,
+                                 module.Priority) is string;
+        var text = access.Find(module.Name,
+                               module.Owner,
+                               module.Priority,
+                               1) as string;
+        var isFirst = access.Find(module.Name,
+                                  module.Owner) is Section { Order: 1 };
+        var isOpen = access.Find(module, value) is Section { Order: 1, IsActive: true };
+    }
+}
+```
+
+### 14. Formatter · an `orderby` clause that is too long on one line
+
+Input, unchanged before (`main`) apart from the clause of `sorted`, which was and is joined onto one line:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, List<string> others, string separator)
+    {
+        var ordered = from name in names
+                      orderby name.Length, others.Count(x => x == name), name.Trim()
+                      select name;
+        var ranked = from name in names
+                     orderby others.Where(x => x == name).Distinct().Count(), name.Length
+                     select name;
+        var joined = from name in names
+                     orderby name.Insert(0, separator).Trim().Replace(separator, "--"), name
+                     select name;
+        var sorted = from name in names
+                     orderby name.Length,
+                             name.Trim()
+                     select name;
+        var single = from name in names
+                     orderby others.Where(x => x == name).Distinct().Concat(names).Count()
+                     select name;
+    }
+}
+```
+
+After:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, List<string> others, string separator)
+    {
+        var ordered = from name in names
+                      orderby name.Length,
+                              others.Count(x => x == name),
+                              name.Trim()
+                      select name;
+        var ranked = from name in names
+                     orderby others.Where(x => x == name).Distinct().Count(),
+                             name.Length
+                     select name;
+        var joined = from name in names
+                     orderby name.Insert(0, separator)
+                                 .Trim()
+                                 .Replace(separator, "--"),
+                             name
+                     select name;
+        var sorted = from name in names
+                     orderby name.Length, name.Trim()
+                     select name;
+        var single = from name in names
+                     orderby others.Where(x => x == name)
+                                   .Distinct()
+                                   .Concat(names)
+                                   .Count()
+                     select name;
+    }
+}
+```
+
+A clause that fits on one line once a list in front of it is wrapped is joined. Input, unchanged before (`main`):
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(string module)
+    {
+        var a = from x in Find("the name of the repository", module) orderby x.Length, x.Trim() select x;
+    }
+
+    List<string> Find(string repository, string module)
+    {
+        return null;
+    }
+}
+```
+
+After:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(string module)
+    {
+        var a = from x in Find("the name of the repository",
+                               module) orderby x.Length, x.Trim() select x;
+    }
+
+    List<string> Find(string repository, string module)
+    {
+        return null;
+    }
+}
+```
+
+### 15. Formatter · what a new line break changes around it
 
 A line break the wrap writes counts like one the author writes. A wrapped statement in a `switch` section makes that section span several lines, so every section of the switch gets braces:
 
@@ -701,7 +1001,45 @@ class C
 }
 ```
 
-### 13. Code fixes · the base list behind a primary constructor
+A line that is too long only until the line above it is wrapped keeps its own lists on one line. Input, unchanged before (`main`):
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic repository, string section, int revision)
+    {
+        registry.FindModule(section, revision, true).Value = repository.Load(section,
+                                                                             Read(section, 1));
+    }
+
+    string Read(string section, int index)
+    {
+        return section;
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic repository, string section, int revision)
+    {
+        registry.FindModule(section,
+                            revision,
+                            true).Value = repository.Load(section,
+                                                          Read(section, 1));
+    }
+
+    string Read(string section, int index)
+    {
+        return section;
+    }
+}
+```
+
+### 16. Code fixes · the base list behind a primary constructor
 
 No code fix wraps a line because of its length. The fixes that lay out a type declaration follow change 7:
 
@@ -774,7 +1112,7 @@ class OrderCache(int orders,
 
 With the base list written behind the `)`, the RH5404 fix still leaves it there, and formatting the document moves it.
 
-### 14. CLI and Playground
+### 17. CLI and Playground
 
 | Input | Before (`main`) | After |
 |---|---|---|
@@ -792,7 +1130,7 @@ The outermost construct breaks first, fully, and each resulting line is checked 
 
 ### Two lists side by side — maintainer, question 1, answer A
 
-The last one on the line breaks first, the one in front of it only when its line is still too long: the head of the statement and a lambda's short parameter list stay readable. The answer's example also shows that a property read behind a chain's only call stays behind the wrapped argument list.
+The last one on the line breaks first, the one in front of it only when its line is still too long: the head of the statement and a lambda's short parameter list stay readable. The answer's example also shows that a property read behind a chain's only call stays behind the wrapped argument list. A line is wrapped only when it is over the limit where it stands in the finished document, so a line that fits once the line above it is wrapped stays as it is.
 
 ### A primary constructor and its base list — maintainer, question 2, answer A with a rule of their own, confirmed
 
@@ -801,6 +1139,22 @@ The maintainer chose the parameter list first, and corrected the layout behind i
 ### A call inside an operator, `? :`, or a collection — maintainer, question 3, answer A
 
 The line stays long until the construct around the call is a break point itself. Breaking the call would write a layout into files that the finished feature would never choose and does not undo.
+
+### A break point in front of an operator, `? :`, pattern, or collection — maintainer, question 8, answer A
+
+The line stays long until the construct behind the call or the parameter list is a break point too, for the same complete list of constructs as in question 3. The confirmed rule for a primary constructor in front of its base list holds, whatever the base list contains; the case types of a union have no such rule and stay on their line in front of several base types. A construct in front of the break point holds nothing back. Neither does one inside an interpolated string or an attribute: it is never wrapped, so waiting for it would leave the line long for good.
+
+### A call in front of `is` or `as` — maintainer, question 9, answer A
+
+The call is wrapped now: the later work names neither, and `is not null` is common. A pattern with `or`, `and`, or several properties follows question 8.
+
+### Property reads behind a chain's only call — maintainer, question 10, answer A
+
+They stay behind the call, also when the line stays too long, as a run of property reads in front of a call does.
+
+### `orderby` clauses — maintainer, question 11, answer B
+
+The orderings of a clause over the limit break first, one per line, and an ordering is wrapped inside only when its line is still too long: they are the outermost list of the line, and an author's one-per-line layout then survives where the joined line would be too long. A clause that fits is joined as before, whoever wrote its line breaks, so formatting the output again gives the same output. The phases join these line breaks when an author wrote them, so they keep the ones the wrap wrote (FMT-PIPE-027, FMT-PIPE-042).
 
 ### Interpolated strings — maintainer, question 4, answer A
 
@@ -826,6 +1180,14 @@ The maintainer's rule for code fixes is about length: a fix adds no line break b
 
 The length of a line is known only when its spaces and columns are, behind the last phase, and the line breaks it needs reach back into the switch braces and the blank lines. FMT-PIPE-001 and FMT-PIPE-025 forbid a phase to predict a later one, so the wrap reads the finished document, and the phases lay the wrapped one out again; both requirements name this one exception (FMT-PIPE-042).
 
+### The cost of a wrap
+
+The cost is linear in the line length for a list or a chain of any length. Otherwise the document is laid out once per nesting level, because a construct inside another one is broken only once the outer one is laid out. The output of nested lists itself grows with the square of the depth, and real code needs few levels, so no code predicts the inner breaks to save the runs.
+
+### This repository's own files are rewritten later
+
+The files under `src/` and `tests/` keep their long lines until operators, patterns, and collections are wrapped by width as well, so that they are rewritten once and not three times. Until then the self-hosting test that compares each file with its formatted form formats without a maximum line length.
+
 ### A comment in front of the base list's colon stays unsupported
 
 The precheck judges the gap by its two tokens. Whether the parameter list in front of it spans several lines is known only after the line-break phase, so the gap is refused in either case (FMT-UNSUP-017), as before.
@@ -837,6 +1199,8 @@ The precheck judges the gap by its two tokens. Whether the parameter list in fro
 - **Joining an authored wrap that fits** — rejected by the maintainer's answer.
 - **The base type's arguments before the primary constructor's parameters** — rejected by the maintainer: the parameters belong to the type itself.
 - **The base list on its own line for every wrapped type header** — rejected by the maintainer: it applies to primary constructors only.
-- **Wrapping a call inside an operator or a collection now** — rejected by the maintainer: the later work would not undo it.
+- **Wrapping a call inside or in front of an operator or a collection now** — rejected by the maintainer: the later work would not undo it.
+- **Property reads behind the only call on lines of their own** — rejected by the maintainer.
+- **Wrapping only the chains and lists inside the orderings of an `orderby` clause** — rejected by the maintainer: the orderings are the outer list.
 - **Wrapping attribute arguments like the arguments of a call** — rejected by the maintainer.
 - **A `formatting` section in this repository's own `reihitsu.json`** — not part of this change: the shipped analyzer reports the section as unknown until its binaries are rebuilt.

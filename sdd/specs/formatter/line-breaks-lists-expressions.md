@@ -4023,7 +4023,7 @@ class C
 The orderings of an `orderby` clause MUST either all stand on the clause's line or each stand on a line of their own. Which of the two the clause gets is decided by its orderings and the gaps behind its commas alone, with line breaks counted as SHARED-BLANK-008 counts them:
 
 - **Wrapped.** The clause is wrapped when one of its orderings spans several lines, or when a line break and a comment, a directive, or disabled text stand together in the gap between a comma and the ordering behind it, so that the line break stays (FMT-BREAK-001). A line break MUST then stand between every comma and the ordering behind it; where the gap has none, it goes in front of the ordering, behind a comment that stands behind the comma on its line. A gap that already has one is left as written, blank lines included (FMT-BREAK-030).
-- **On one line.** In every other clause, the line breaks, and the blank lines with them, MUST be removed from every gap behind a comma, whatever the length of the line this gives.
+- **On one line.** In every other clause, the line breaks, and the blank lines with them, MUST be removed from every gap behind a comma, whatever the length of the line this gives. When a document is formatted and that line is longer than the maximum line length, the wrap by width puts every ordering on a line of its own, and this phase keeps the line breaks the wrap wrote (FMT-BREAK-088).
 
 In both cases the line breaks in front of a comma MUST be removed, so that the comma stands at the end of the ordering in front of it. Behind an `ascending` or a `descending`, FMT-BREAK-048 joins that gap already.
 
@@ -4035,7 +4035,7 @@ The conditions, each with both sides:
 
 The first ordering stands on the line of the `orderby` (FMT-BREAK-048), and the later orderings of a wrapped clause align under it (FMT-INDENT-041). A join writes the minimal separator (FMT-BREAK-031), and FMT-SPACE spaces the comma.
 
-Why: The orderings of a clause are a short list, and a line break between two of them left the later one on a continuation line that related it to nothing. The maintainer chose to join it on whichever side of the comma it stands, as any other short list, and whatever the length of the line, since no join of this phase looks at a length. Where an ordering spans several lines, an ordering joined behind its last line is easy to miss, and where a comment or a directive keeps one ordering on a line of its own, the clause cannot be one line; for both, the maintainer chose the layout of a multi-line argument list, one per line (FMT-BREAK-012). Unlike an argument list, a clause whose orderings each fit on one line is not wrapped by a line break its author wrote between two of them.
+Why: The orderings of a clause are a short list, and a line break between two of them left the later one on a continuation line that related it to nothing. The maintainer chose to join it on whichever side of the comma it stands, as any other short list, and whatever the length of the line, since no join of this phase looks at a length; a line that is too long is wrapped afterwards (FMT-BREAK-088). Where an ordering spans several lines, an ordering joined behind its last line is easy to miss, and where a comment or a directive keeps one ordering on a line of its own, the clause cannot be one line; for both, the maintainer chose the layout of a multi-line argument list, one per line (FMT-BREAK-012). Unlike an argument list, a clause whose orderings each fit on one line is not wrapped by a line break its author wrote between two of them.
 
 Example — a line break behind a comma, in front of one, and on both sides is joined, blank lines included, and a comment that shares the line with both orderings changes nothing:
 
@@ -4228,7 +4228,7 @@ class C
 }
 ```
 
-Example — orderings with several calls are joined like any other; the joined line has 141 characters, within the maximum line length of 150:
+Example — orderings with several calls are joined like any other; the joined line has 141 characters, within the maximum line length of 150, and FMT-BREAK-088 shows a clause over the maximum:
 
 ```csharp
 using System.Linq;
