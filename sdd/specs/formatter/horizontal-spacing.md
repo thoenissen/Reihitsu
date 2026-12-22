@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `LabelColonSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `ArgumentListSpacingRule`, `KeywordParenthesisSpacingRule`, `AliasQualifierSpacingRule`, `InitializerBraceSpacingRule`, `ModifierTupleTypeSpacingRule`, `SwitchExpressionKeywordSpacingRule`, `RangeOperatorSpacingRule`, `WhenConditionSpacingRule`, `TrailingWhitespaceWriter`, `CommaSpacingUtilities`, `LabelColonSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-070, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-009, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
+| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-070, FMT-BREAK-072, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-009, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, and the gaps the phase leaves alone.
 
@@ -52,7 +52,7 @@ class C
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041), the opening bracket of a type, a declaration, or an attribute (FMT-SPACE-043), the `..` of a spread element or a slice pattern (FMT-SPACE-044). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -1065,7 +1065,7 @@ The formatter MUST put exactly one space between a type and the name or designat
 - the designation behind a recursive pattern (`o is { } r`) or a list pattern (`o is [1] f`);
 - a member or a local function with a type in front of what it declares: behind the return type of a method, a local function, a delegate, or an operator, and behind the type of a property, an indexer, or an event declared with an accessor list, in front of its name, its `this`, its `operator` keyword, or the first token of its explicit interface specifier (`int? M()`, `int[] this[int i]`, `C? operator +(C a, C b)`, `int? I.M()`).
 
-The gaps inside the type, such as the one in front of `?` (FMT-SPACE-005) or in front of an array rank, are not decided by this rule.
+The gaps inside the type, such as the one in front of `?` (FMT-SPACE-005) or in front of an array rank specifier (FMT-SPACE-043), are not decided by this rule.
 
 Why: A type that ends in `?`, `]`, `>`, `*`, or `)` reads as two tokens with its name also without a space, so a join leaves that gap empty (FMT-BREAK-031) and `int?a` would stay. A type that ends in an identifier or keyword already needs the space, so for it the rule only collapses the gap. FMT-PIPE-014 asks for every declared name to be spaced alike, so the rule covers every declaration that names a variable behind a type or pattern, not only the ones a join reaches. The return type of a method and the type of a property read with their name as a variable's type does, and FMT-BREAK-056 joins the line break behind them as behind a variable's type, so a member's type in front of its name is spaced as a variable's: without the rule, `int?⏎Get()` joined would stay `int?Get()`.
 
@@ -1375,7 +1375,8 @@ Each of these positions is decided as follows, wherever the token behind the key
 - The `ref` of a ref expression gets the space wherever the expression stands, in an argument as in a statement: `ref (b ? ref x : ref y)`, `return ref (x);`, `return ref *p;`.
 - `var` in front of the designation of a deconstruction gets the space as in a pattern: `var (u, w) = t;`.
 - The modifiers of a local function are modifiers of a declaration, like a member's, and are not this rule's: FMT-SPACE-038 gives `static(int, int) K()` and a member's `readonly` in `public readonly(int, int) M()` the space.
-- The `this` and `base` of a constructor initializer and the `this` of an indexer declaration are not modifiers and are not decided by this rule: in `: this(a)` and `: base(a)`, FMT-SPACE-034 decides the gap in front of the `(`, and `int this[int i]` keeps its gap.
+- The `this` and `base` of a constructor initializer and the `this` of an indexer declaration are not modifiers and are not decided by this rule: in `: this(a)` and `: base(a)`, FMT-SPACE-034 decides the gap in front of the `(`, and in `int this[int i]`, FMT-SPACE-043 decides the gap in front of the `[`.
+- The `[` behind the `stackalloc` of an implicitly typed creation gets the space (`stackalloc [] { 1 }`): the keyword is an operand's prefix there, and no element type stands between them. Behind an element type, the `[` opens an array rank specifier, whose gap is FMT-SPACE-043's (`stackalloc int[3]`).
 
 Why: Each of these keywords modifies or introduces the operand behind it and is not called with it: `await(t)` and `async(x) => x` read like calls to methods named `await` and `async`, and `not"x"` or `out*p` glue the keyword to an operand of another kind. A keyword followed by an identifier or another keyword needs the space anyway; one followed by `(`, `[`, `*`, `@`, a literal, or an operator does not, so a join leaves that gap empty (FMT-BREAK-031) and only this rule keeps the space a joined pair had before. The `ref` of a `ref` type belongs to the type in the syntax, but it reads as a modifier of the type behind it, as a parameter's `ref` does; the maintainer chose the space behind the `ref` and the `readonly` of a declaration's `ref` type as for a parameter, so `ref (int, int)` reads alike as a parameter's type, a lambda's return type, and a declaration's type.
 
@@ -1666,7 +1667,7 @@ class C
 
 ### FMT-SPACE-027 — One space behind a function pointer's `*` in front of its calling convention
 
-The formatter MUST put exactly one space between the `*` of a function-pointer type and the `managed` or `unmanaged` behind it. The gap in front of the `*` and the gap in front of the calling-convention list's `[` are not decided by this rule.
+The formatter MUST put exactly one space between the `*` of a function-pointer type and the `managed` or `unmanaged` behind it. The gap in front of the `*` is not decided by this rule, and the gap in front of the calling-convention list's `[` is FMT-SPACE-043's.
 
 Why: `delegate*unmanaged[Cdecl]` runs the pointer and its calling convention together; `delegate* unmanaged[Cdecl]<int, void>` is the form the C# documentation shows.
 
@@ -2953,9 +2954,9 @@ class C
 
 ### FMT-SPACE-040 — No space on either side of a range operator
 
-The formatter MUST remove the whitespace on both sides of the `..` of a range expression, whichever of its operands are written: `s[ .. 1]` becomes `s[..1]`, `text[from .. to]` becomes `text[from..to]`, `s[^1 ..]` becomes `s[^1..]`, and `s[.. ^1]` becomes `s[..^1]`. The gap on one side of the range's `..` is not this rule's when the token on that side touches the `..` with a dot — the token in front of it ends with `.`, or the token behind it starts with `.` — because removing that gap would put three dots in a row, which the parser rejects: such a gap keeps the author's spacing, collapsed (FMT-SPACE-002), and the gap on the other side is still removed. Such a neighbour is another `..` or a real literal written without its integer part. A spread element whose operand is a range without a left operand keeps the gap between the two `..` (`[.. ..5]` stays `[.. ..5]`, `[..  .. n]` becomes `[.. ..n]`), and so do a range whose right operand is such a range (`a[1 .. ..2]` becomes `a[1.. ..2]`) and a range in front of a literal such as `.5` (`a[1 .. .5]` becomes `a[1.. .5]`). The `..` of a spread element in a collection expression (`[.. items]`) and of a slice pattern (`[1, .. var rest]`) is no range operator, and this rule does not decide the gap behind it: it keeps the author's spacing, collapsed (FMT-SPACE-002). Behind a range without a right operand, the gap between the `..` and the `switch` of a switch expression that switches on the range is FMT-SPACE-039's, which decides before this rule and puts one space there (`r.End.. switch`).
+The formatter MUST remove the whitespace on both sides of the `..` of a range expression, whichever of its operands are written: `s[ .. 1]` becomes `s[..1]`, `text[from .. to]` becomes `text[from..to]`, `s[^1 ..]` becomes `s[^1..]`, and `s[.. ^1]` becomes `s[..^1]`. The gap on one side of the range's `..` is not this rule's when the token on that side touches the `..` with a dot — the token in front of it ends with `.`, or the token behind it starts with `.` — because removing that gap would put three dots in a row, which the parser rejects: such a gap keeps the author's spacing, collapsed (FMT-SPACE-002), and the gap on the other side is still removed. Such a neighbour is another `..` or a real literal written without its integer part. A spread element whose operand is a range without a left operand has such a gap between the two `..`, which FMT-SPACE-044 makes one space (`[.. ..5]` stays `[.. ..5]`, `[..  .. n]` becomes `[.. ..n]`). The gap is kept in a range whose right operand is such a range (`a[1 .. ..2]` becomes `a[1.. ..2]`) and in a range in front of a literal such as `.5` (`a[1 .. .5]` becomes `a[1.. .5]`). The `..` of a spread element in a collection expression (`[.. items]`) and of a slice pattern (`[1, .. var rest]`) is no range operator, and the gap behind it is FMT-SPACE-044's. Behind a range without a right operand, the gap between the `..` and the `switch` of a switch expression that switches on the range is FMT-SPACE-039's, which decides before this rule and puts one space there (`r.End.. switch`).
 
-Why: The range operator joins its two bounds into one value, as `from..to`, and the maintainer chose to write it tight. The `..` of a spread element and of a slice pattern stands in front of a whole element or pattern, not between two bounds, and the maintainer chose to keep its space: `[.. items]`. A gap between the range's `..` and a dot stays as written because written tight, `[....5]` or `a[1...5]` holds a sequence the parser rejects (CS8635, unexpected character sequence `...`), so tightening it would turn a file that parses into one that does not (FMT-PIPE-021). The inputs other than the spread do not compile, but the formatter refuses only syntax errors, so it receives them.
+Why: The range operator joins its two bounds into one value, as `from..to`, and the maintainer chose to write it tight. The `..` of a spread element and of a slice pattern stands in front of a whole element or pattern, not between two bounds, and the maintainer chose to write a space behind it: `[.. items]` (FMT-SPACE-044). A gap between the range's `..` and a dot stays as written because written tight, `[....5]` or `a[1...5]` holds a sequence the parser rejects (CS8635, unexpected character sequence `...`), so tightening it would turn a file that parses into one that does not (FMT-PIPE-021). The inputs other than the spread do not compile, but the formatter refuses only syntax errors, so it receives them.
 
 Example:
 
@@ -2995,7 +2996,7 @@ class C
 }
 ```
 
-A spread element whose operand is a range keeps its own gap, while the range is tightened:
+In a spread element whose operand is a range, the range is tightened, while the gap behind the spread's `..` is one space (FMT-SPACE-044):
 
 ```csharp
 using System;
@@ -3222,3 +3223,342 @@ class C
 ```
 
 The `//` comment behind `E:` ends its line, so that gap holds a line break and is kept, and `M(x)` stays on the next line, as behind `H:`. The blank lines between the sections are FMT-BLANK-004's, and the braces of the `if` statement are FMT-STRUCT-001's; neither is this rule's.
+
+### FMT-SPACE-043 — No space in front of the opening bracket of a type, a declaration, or an attribute
+
+The formatter MUST remove the whitespace between the opening `(` or `[` of each of these lists and the token in front of it:
+
+- an array rank specifier, in a type as in an array creation: `int[]`, `int[][]`, `(int, int)[]`, `int?[]`, `new int[3]`, `stackalloc int[3]`;
+- the calling-convention list of a function pointer: `delegate* unmanaged[Cdecl]<int, void>`;
+- the parameter list of an indexer declaration: `int this[int i]`;
+- the size of a fixed-size buffer: `fixed int _b[4]`;
+- the argument list of an attribute: `[Obsolete("x")]`;
+- the parameter list of a method, a constructor, a destructor, a local function, an operator, a conversion operator, a delegate, an extension block, a type with a primary constructor (a class, a struct, a record, or a record struct), and an anonymous method, and the list of case types of a union.
+
+The conditions, each with both sides:
+
+- **The list the bracket opens decides.** The rule reads which list the `(` or the `[` opens in the syntax tree, not the token in front of it, which can be any token that ends the part in front: a name (`void N ()`), a keyword (`int []`, `this [int i]`, `delegate (int x)`, `extension (string s)`), an operator's symbol (`operator + (C a, C b)`), or the `>`, `)`, `]`, `?`, or `*` that ends a type or a type parameter list (`void M<T> (T t)`, `operator (int, int) (C c)`). A bracket that opens another construct is not this rule's: the tuple type of a conversion operator keeps the space behind `operator` (`operator (int, int)(C c)`, FMT-SPACE-012), and the tuple type of an array creation the space behind `new` (`new (int, int)[2]`, FMT-SPACE-012).
+- **A parameter list, except a lambda's.** The parameter list of a lambda stands behind a modifier or a return type, which keep their one space (`static (x) => x`, FMT-SPACE-024; `int (x) => x`, FMT-SPACE-026).
+- **An array rank specifier, not the brackets of an implicitly typed creation.** The `[` of `stackalloc [] { 1, 2 }` and of `new[] { 1 }` opens no rank specifier of an element type: `stackalloc` keeps its one space (FMT-SPACE-024), and `new[]` is tight by FMT-SPACE-012.
+- **In front of the bracket.** The space between an operator declaration's `operator` keyword and its symbol is FMT-SPACE-012's (`operator +`), and the whitespace behind the opening bracket is FMT-SPACE-004's.
+- **Written on one line or joined.** Where the line-break phase joins a line break in the gap, it writes no space there (FMT-BREAK-031), and this rule gives the gap the author wrote on one line the same output. A line break that phase does not join, such as the one in front of a calling-convention list, stays (FMT-SPACE-001).
+- **A comment in the gap.** Where the formatter does not refuse a comment in the gap, FMT-SPACE-013 applies: `[Obsolete /* c */ ("x")]` becomes `[Obsolete /* c */("x")]`.
+
+This requirement specifies the outcome only for the lists it names.
+
+Why: Each of these lists belongs to the name, the type, or the keyword in front of it, as an argument list belongs to the invoked expression (FMT-SPACE-034). Without this rule, the output depended on whether the author typed the space, and `void N⏎()` was joined to `void N()` while `void N ()` kept its gap. The maintainer chose the tight form for all of them, and kept the space of `stackalloc []`, behind `new` in front of a tuple type, and behind `operator`.
+
+Example:
+
+```csharp
+using System;
+
+class C
+{
+    int [] _a = new int [3];
+
+    int this [int i] => i;
+
+    [Obsolete ("x")]
+    C (int x)
+    {
+    }
+
+    ~C ()
+    {
+    }
+
+    delegate void D (int x);
+
+    void N ((int, int) [] t, int? [] n, params int [] xs)
+    {
+        Span<int> s = stackalloc int [3];
+        Action<int> a = delegate (int x) { };
+        int[] [] j = new int [2] [];
+        var o = typeof(int []);
+
+        void L (int y)
+        {
+        }
+    }
+
+    void M<T> (T t)
+    {
+    }
+
+    public static C operator + (C a, C b)
+    {
+        return a;
+    }
+
+    public static implicit operator int (C c)
+    {
+        return 0;
+    }
+
+    public static explicit operator (int, int) (C c)
+    {
+        return default;
+    }
+}
+
+static class E
+{
+    extension (string s)
+    {
+    }
+}
+
+record R (int X);
+
+class K (int a)
+{
+    public int P => a;
+}
+
+struct S (int a)
+{
+    public int P => a;
+}
+
+union U (int, string);
+```
+
+```csharp
+using System;
+
+class C
+{
+    int[] _a = new int[3];
+
+    int this[int i] => i;
+
+    [Obsolete("x")]
+    C(int x)
+    {
+    }
+
+    ~C()
+    {
+    }
+
+    delegate void D(int x);
+
+    void N((int, int)[] t, int?[] n, params int[] xs)
+    {
+        Span<int> s = stackalloc int[3];
+        Action<int> a = delegate(int x)
+                        {
+                        };
+        int[][] j = new int[2][];
+        var o = typeof(int[]);
+
+        void L(int y)
+        {
+        }
+    }
+
+    void M<T>(T t)
+    {
+    }
+
+    public static C operator +(C a, C b)
+    {
+        return a;
+    }
+
+    public static implicit operator int(C c)
+    {
+        return 0;
+    }
+
+    public static explicit operator (int, int)(C c)
+    {
+        return default;
+    }
+}
+
+static class E
+{
+    extension(string s)
+    {
+    }
+}
+
+record R(int X);
+
+class K(int a)
+{
+    public int P => a;
+}
+
+struct S(int a)
+{
+    public int P => a;
+}
+
+union U(int, string);
+```
+
+Example — a fixed-size buffer and a function pointer's calling convention:
+
+```csharp
+unsafe struct F
+{
+    public fixed int _b [4];
+    public delegate* unmanaged [Cdecl]<int, void> _f;
+}
+```
+
+```csharp
+unsafe struct F
+{
+    public fixed int _b[4];
+    public delegate* unmanaged[Cdecl]<int, void> _f;
+}
+```
+
+Example — the other side: these gaps keep their space, and the code is left unchanged:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        Span<int> u = stackalloc [] { 1, 2 };
+        var v = new (int, int)[2];
+        Func<int, int> f = static (x) => x;
+        Func<int, int> g = int (x) => x;
+    }
+
+    public static C operator +(C a, C b)
+    {
+        return a;
+    }
+}
+```
+
+Example — a comment in front of an attribute's argument list:
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete /* c */ ("x")]
+    void M()
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete /* c */("x")]
+    void M()
+    {
+    }
+}
+```
+
+### FMT-SPACE-044 — One space behind the `..` of a spread element or a slice pattern
+
+The formatter MUST put exactly one space between the `..` of a spread element in a collection expression and the first token of its expression, and between the `..` of a slice pattern in a list pattern and the first token of its pattern. The conditions, each with both sides:
+
+- **A spread or a slice, not a range.** The `..` of a range expression is FMT-SPACE-040's and stays tight (`arr[..1]`).
+- **Something behind it.** A slice pattern without a pattern has no such gap: the token behind its `..` is the list's `,` or `]`, which FMT-SPACE-004 keeps tight (`[.., var last]`, `[2, ..]`).
+- **Whatever follows.** The space is written in front of a word (`[.. items]`, `.. var rest`) as in front of punctuation (`.. (items)`, `.. [2, ..]`, `.. ^3..^1`). An expression that is a range is spread like any other, whether or not the range has a left operand: `[..1..n]` becomes `[.. 1..n]`, and `[.. ..5]` keeps its one space, without which the two `..` would not parse (FMT-SPACE-040).
+- **Written on one line or joined.** The line-break phase joins a line break in the gap without a space (FMT-BREAK-072), and this rule writes the space there as in a gap the author wrote on one line (FMT-SPACE-002).
+
+Why: The `..` of a spread element or a slice pattern stands in front of a whole element, while the `..` of a range joins two bounds into one value; the space tells the two apart, in `[.. 1..n]` within one element. The maintainer chose the space for every spread element and for a slice pattern with a pattern, so the output no longer depends on whether the author typed it.
+
+Example:
+
+```csharp
+class C
+{
+    void M(int[] items, int[] arr)
+    {
+        int[] a = [.. items, ..arr, ..   arr, ..(items), ..new[] { 1 }];
+        var b = arr is [1, ..var rest];
+        var c = arr is [1, ..[2, ..]];
+        var d = arr is [1, ..not null];
+        var e = arr is [.., var last];
+        var f = arr[..1];
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int[] items, int[] arr)
+    {
+        int[] a = [.. items, .. arr, .. arr, .. (items), .. new[] { 1 }];
+        var b = arr is [1, .. var rest];
+        var c = arr is [1, .. [2, ..]];
+        var d = arr is [1, .. not null];
+        var e = arr is [.., var last];
+        var f = arr[..1];
+    }
+}
+```
+
+Example — the spread of a range:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+static class RangeEnumeration
+{
+    public static IEnumerator<int> GetEnumerator(this Range range)
+    {
+        for (var i = range.Start.Value; i < range.End.Value; i++)
+        {
+            yield return i;
+        }
+    }
+}
+
+class C
+{
+    void M(int n)
+    {
+        List<int> a = [..1..n];
+        List<int> b = [..^3..^1];
+        List<int> c = [.. ..5];
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+static class RangeEnumeration
+{
+    public static IEnumerator<int> GetEnumerator(this Range range)
+    {
+        for (var i = range.Start.Value; i < range.End.Value; i++)
+        {
+            yield return i;
+        }
+    }
+}
+
+class C
+{
+    void M(int n)
+    {
+        List<int> a = [.. 1..n];
+        List<int> b = [.. ^3..^1];
+        List<int> c = [.. ..5];
+    }
+}
+```

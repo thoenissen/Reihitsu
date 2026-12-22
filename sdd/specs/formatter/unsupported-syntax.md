@@ -1675,7 +1675,7 @@ class C
 {
     void M(int[] xs, int a, int b, int c)
     {
-        int[] g = [1, /* c1 */ ..xs];
+        int[] g = [1, /* c1 */ .. xs];
         Range r = (a /* c2 */ + b)..c;
         Range s = a..b; // c3
 

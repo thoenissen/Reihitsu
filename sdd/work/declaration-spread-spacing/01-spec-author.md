@@ -1,166 +1,96 @@
 Role: spec author
-Commit: a95505f23ffb6f538f720ed3b80ecfd2c7e0837c
-Verdict: shape question
+Commit: 0d3b3284 (statements about today's output)
+Verdict: change doc written
 
-No spec diff and no change doc is written yet: the answers below decide which constructs the requirements name (`squad/roles/spec-author.md`, *Before the full draft*). All "before" outputs are from `scripts/format.sh` on this commit; `main` differs only by the claim commits. Every "after" output, for each option, is stable under the formatter today.
+The three shape questions of the first version of this handover are answered (1A, 2A, 3A) and recorded in `00-lead.md`, *Maintainer answers* 3 to 5. Change docs, both `Status: Draft`:
+
+- `sdd/changes/2026-12/opening-bracket-spacing.md` (thoenissen/Reihitsu#2357)
+- `sdd/changes/2026-12/spread-slice-spacing.md` (thoenissen/Reihitsu#2358)
+
+How the "after" outputs were established: a throwaway clone outside the repository, with the spacing the two requirements state, formatted every example. Nothing of it is in this branch, and it is no proposal for the implementation. The "before" outputs come from the scripts on this branch.
 
 ## thoenissen/Reihitsu#2357
 
 ### Changed requirements
 
-_None yet._
+- FMT-SPACE-043 — No space in front of the opening bracket of a type, a declaration, or an attribute — added
+- FMT-SPACE-002 — Whitespace no rule covers is only collapsed — changed (names FMT-SPACE-043 in the rule order)
+- FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-027 — clarified (point to FMT-SPACE-043; FMT-SPACE-024 states the `stackalloc []` boundary)
+- FMT-BREAK-039 — clarified (the space of an attribute argument list's gap on one line is FMT-SPACE's)
+- FMT-INDENT-031 — An anonymous method's block aligns like a block lambda — two example outputs updated from `delegate (int a)` to `delegate(int a)`
 
 ### Examples for the tests
 
-_None yet._
+FMT-SPACE-043, all four examples; FMT-SPACE-024's `stackalloc [] { 1 }`.
+
+Operators not shown in an example, checked as well: `operator true (C c)`, `operator > (C a, C b)`, `operator ++ (C c)`, `operator checked int (C c)`, `class G<T> (T t)` all become tight.
 
 ### Examples checked
 
-- Question 1, input and both outputs: `scripts/format.sh` changes nothing, `scripts/compile-fixture.sh` compiles.
-- Question 2, input and both outputs: `scripts/format.sh` changes nothing; parsed only, the one compiler error is CS9401 (the `unsafe` modifier needs `/unsafe`).
+- FMT-SPACE-043, main example: `scripts/compile-fixture.sh` compiles input and output; in the clone, the input gives the output and the output is stable. `scripts/format.sh` on this branch keeps every gap.
+- FMT-SPACE-043, fixed-size buffer and calling convention: same formatter result; parsed only, the one error is CS9401 (`unsafe` needs `/unsafe`).
+- FMT-SPACE-043, other side: compiles, unchanged on this branch and in the clone.
+- FMT-SPACE-043, comment in front of an attribute's argument list: compiles, input gives output.
+- Indentation examples: the inputs give the updated outputs in the clone, and the outputs are stable.
+- Change doc, RH3202: `scripts/apply-fix.sh RH3202` gives the "before" on this branch and the "after" in the clone; the input compiles.
+- `(delegate* unmanaged /* c */ [Cdecl]<void>)p` gives the output the change doc states; parsed only (CS9401).
 
 ### Output questions
 
-**1 · Formatter · a space in front of the parameter list of a struct or a union**
-
-The complete list of answer 1A names the primary constructor of a record and a class. It does not name a struct or a union, while the answer's main statement ("no space in front of the `(` of a declaration") reaches both.
-
-Input:
-```csharp
-struct S (int a)
-{
-    public int P => a;
-}
-
-readonly struct T (int a)
-{
-    public int P => a;
-}
-
-union U (int, string);
-```
-
-Before (`main`): unchanged, every gap is kept as written. A line break in the same gap is already joined without a space (`struct S⏎(int a)` becomes `struct S(int a)`, and a union likewise).
-
-After, A (recommended):
-```csharp
-struct S(int a)
-{
-    public int P => a;
-}
-
-readonly struct T(int a)
-{
-    public int P => a;
-}
-
-union U(int, string);
-```
-
-After, B: unchanged from today; `struct S (int a)` keeps its space.
-
-The two shapes added under A, a struct's primary constructor and a union's list of case types, are complete. The neighbours are decided by answer 1A and tight under both options: `class K(int a)`, `record R(int A);`, `record struct R(int A);`.
-
-Why A: a struct's and a union's list are written like a class's and a record's, so `struct S (int a)` would otherwise stay apart next to `class K(int a)`.
-
-**2 · Formatter · a space in front of the `[` of a fixed-size buffer and of a function pointer's calling convention**
-
-One is the `[` of a declaration and one the `[` of a type; the complete list of answer 1A names neither.
-
-Input:
-```csharp
-unsafe struct F
-{
-    public fixed int _b [4];
-    public delegate* unmanaged [Cdecl]<int, void> _f;
-}
-```
-
-Before (`main`): unchanged, both gaps are kept as written.
-
-After, A (recommended):
-```csharp
-unsafe struct F
-{
-    public fixed int _b[4];
-    public delegate* unmanaged[Cdecl]<int, void> _f;
-}
-```
-
-After, B: unchanged from today.
-
-The two shapes under A are complete. Neighbours, the same under both options: `int[] _a` is tight by answer 1A, and `delegate* unmanaged` keeps the space behind the `*`.
-
-Why A: both are written tight in the C# documentation style the formatter's own examples already use, and every other `[` behind a name or a type is then tight too.
-
-Requirements the two questions touch: FMT-SPACE-002, FMT-SPACE-024, FMT-SPACE-027, FMT-SPACE-034.
+_None._
 
 ### Internal choices
 
-- `record struct R (int A);` counts as a record's primary constructor in answer 1A and becomes tight; the alternative, asking it with question 1, is not needed because the answer names "record".
-- Planned form of the requirement, by its cause and not by a list of owners: a new requirement decides the gap by its right token, the opening bracket of an array rank specifier, an indexer's parameter list, an attribute's argument list, or a declaration's or an anonymous method's parameter list. A lambda's parameter list is outside it (FMT-SPACE-024, FMT-SPACE-026). With 1B or 2B it gets the excluded owners as explicit conditions.
+- `interface I (int a)` parses but does not compile (CS9122) and is in no answered list. Its parameter list is a type declaration's, so it becomes tight with the others; FMT-SPACE-043 does not name it. Alternative: an exception for it.
+- `record struct R (int A)` counts as a record's primary constructor (answer 1A).
+- `[Obsolete /* c */ ("x")]` becomes `[Obsolete /* c */("x")]`: the unchanged FMT-SPACE-013 gives exactly this output once a rule decides the pair, so it is not asked. The change doc lists it.
+- Two change docs, since the issues share no cause. Alternative: one doc for both.
+- No rule page changes: no rule reports the gap.
 
 ### Follow-up candidates
 
-**Formatter · a space in front of the `(` of a positional pattern** (outside the run: a pattern is no declaration, type, or attribute)
-
-Input: `return o is R (1);`
-
-Before (`main`): kept as written; `o is R⏎(1)` is joined to `o is R(1)`.
-
-After, A (recommended): `return o is R(1);`
-
-After, B: unchanged.
-
-Why A: the same gap across a line break is already written tight. Touches FMT-SPACE-002. Filter facts: does not damage user code; no corpus hit found for the spaced shape in `src/` or `thoenissen/Scruffy`. Reached by whole-document formatting through the CLI.
+- Formatter, the space in front of the `(` of a positional pattern, `o is R (1)`: kept as written, while `o is R⏎(1)` is joined to `o is R(1)`. Options: `o is R(1)` (recommended) or unchanged. FMT-SPACE-002. No damage to user code, `no corpus hit`. Already routed to the register in `00-lead.md`.
 
 ## thoenissen/Reihitsu#2358
 
 ### Changed requirements
 
-_None yet._
+- FMT-SPACE-044 — One space behind the `..` of a spread element or a slice pattern — added
+- FMT-SPACE-002 — changed (names FMT-SPACE-044 in the rule order)
+- FMT-SPACE-040 — No space on either side of a range operator — changed (a spread's or a slice's gap is FMT-SPACE-044's; no output of a range changes)
+- FMT-BREAK-072 — A spread element's or a slice pattern's `..` joins what follows — changed (final output holds `.. xs`; two example outputs updated; the join is unchanged)
+- FMT-UNSUP-017 — one example output updated (`/* c1 */ .. xs`)
 
 ### Examples for the tests
 
-_None yet._
+FMT-SPACE-044, both examples; FMT-BREAK-072, the first two examples; FMT-UNSUP-017, the example with `/* c1 */ ..xs`.
 
 ### Examples checked
 
-- Question 3, input and both outputs: `scripts/format.sh` changes nothing, `scripts/compile-fixture.sh` compiles, together with an extension `GetEnumerator(this Range range)`, which the spread of a range needs.
+- FMT-SPACE-044, both examples: input and output compile; the input gives the output in the clone, the output is stable. On this branch every gap is kept, `..   arr` is collapsed.
+- FMT-SPACE-040, all examples: unchanged result in the clone.
+- FMT-BREAK-072 and FMT-UNSUP-017 examples: the inputs give the updated outputs in the clone, and the outputs are stable.
+- Change doc, joined line break: `scripts/format.sh` on this branch gives the "before", the clone the "after"; the input compiles.
+- Change doc, RH5305 and RH3202: `scripts/apply-fix.sh` gives the "before" on this branch and the "after" in the clone; both inputs compile.
 
 ### Output questions
 
-**3 · Formatter · the gap behind the `..` of a spread whose operand is a range that starts with a value**
-
-Answer 2A gives every spread element one space and lists the spread of a range (`[.. ..5]`) as unchanged. For a range with a left operand the two readings differ.
-
-Input:
-```csharp
-List<int> a = [..1..n];
-List<int> b = [..^3..^1];
-```
-
-Before (`main`): unchanged, the gap behind the first `..` is kept as written.
-
-After, A (recommended):
-```csharp
-List<int> a = [.. 1..n];
-List<int> b = [.. ^3..^1];
-```
-
-After, B: unchanged from today; `[..1..n]` stays, and `[.. 1..n]` stays too.
-
-Neighbours, the same under both options: `[..arr]` becomes `[.. arr]`, `[..(1..n)]` becomes `[.. (1..n)]`, `[.. ..5]` stays, and the range itself stays tight (`1..n`).
-
-Why A: the first `..` spreads and the second builds the range; the space tells them apart, and every spread element is then written alike.
-
-Requirements touched: FMT-SPACE-002, FMT-SPACE-040.
+_None._
 
 ### Internal choices
 
-- Planned form: a new requirement for the `..` of a spread element and of a slice pattern with a pattern behind it, decided by the left token, whatever token follows; FMT-SPACE-040 then points to it. `[.. ..5]` needs no exception, because one space is what it has today. The alternative, extending FMT-SPACE-040, would put two decisions with different reasons into one requirement.
-- FMT-BREAK-072 states that the join behind a spread's or a slice's `..` keeps the empty separator (`..⏎xs` becomes `..xs`) and shows it in its examples. The joined gap follows answer 2A (`.. xs`), because the spacing phase decides a gap by its tokens and not by whether it held a line break (FMT-SPACE-002). Its text and examples change with the full draft.
+- A requirement of its own, not an extension of FMT-SPACE-040, because the two decisions have different reasons.
+- `[.. ..5]` needs no exception: one space is the output it already has.
+- No rule page changes: no rule reports the gap.
 
 ### Follow-up candidates
 
 _None._
+
+## Whole run
+
+- `scripts/test.sh --project architecture`: only `EveryRequirementOfAnEnforcedSpecIsCovered` fails, for FMT-SPACE-043 and FMT-SPACE-044, until their tests exist.
+- Stale examples were searched by formatting every C# example block of all specs on this branch and in the clone and comparing. Only blocks shown as formatter output were updated; inputs and code a fix keeps as written stay.
+- Existing tests whose expected values pin the old output, found by running both projects in the clone:
+  - `Reihitsu.Formatter.Test` (17): `AnonymousMethodAlreadyAlignedUnderItsAnchorIsLeftUnchanged`, `AnonymousMethodWithWrappedParameterListAlignsUnderDelegate`, `BraceInsideASlicesParenthesizedPatternStartsItsOwnLine`, `ConstructorInitializersAreTightAndIndexerDeclarationsKeepTheirGap`, `OtherParameterListsKeepOneParameterPerLineNextToAJoinedIndexer`, `ParenthesesAndBracketsOfOtherConstructsKeepTheirGap`, `ParenthesisOfTheLeftOperandOfASlicesAndPatternJoinsTheRangeOperator`, `SpecExampleArgumentModifiersParameterListAndValuesAlignUnderTheAnchor`, `SpecExampleCommentsOutsideTheDotDotAndGotoGapsAreSupported`, `SpecExampleFieldInitializerBranchArmElementCompoundAssignmentChainAndNestedAlignUnderDelegate`, `SpecExampleSlicesWrappedPropertyAndParenthesizedPatternJoinTheRangeOperator`, `SpecExampleSpreadAndSliceJoinWhatFollows`, `SpreadAndSliceJoinWhateverFollows`, `SpreadAndSliceOnOneLineAreKept`, `SpreadAndSlicePatternKeepTheirGap`, and the data rows "Collection element next to spreads" and "Spread written tight in front of a left operand"
+  - `Reihitsu.Analyzer.Test` (3 methods): `RH5305…VerifyFixJoinsTheOperatorOfASpreadElementAndItsExpression` (LF and CRLF), `VerifyAnonymousMethodArgumentsAlignedUnderDelegateAreNotReportedAndStayAsWritten`, `VerifyAnonymousMethodBlocksAlignedUnderTheirAnchorAreNotReportedAndStayAsWritten`
