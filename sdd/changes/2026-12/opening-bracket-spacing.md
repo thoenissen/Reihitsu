@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-039, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-027, FMT-SPACE-043 |
 
@@ -281,6 +281,10 @@ The maintainer chose the tight form (thoenissen/Reihitsu#2357, answer 1A) for a 
 ### A struct's primary constructor and a union's case types
 
 The maintainer added both to the list, since they are written like a class's and a record's (answer 1A of the run's question round).
+
+### An interface's parameter list
+
+`interface I (int a)` parses but does not compile (CS9122). It follows the maintainer's answer on structs and unions: the list is written like a class's and a record's, so it is tight too, and `interface I (int a)` becomes `interface I(int a)`. FMT-SPACE-043 therefore names the parameter list of a type declaration, whatever its keyword, and holds no exception for an interface.
 
 ### A fixed-size buffer and a calling convention
 
