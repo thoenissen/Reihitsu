@@ -24,6 +24,9 @@
 - First batch, answered:
   - 01-spec-author question 2 (whitespace behind a `//` comment on a directive line; chat number 1): option **A**, it is removed; a comment behind code keeps it.
   - 01-spec-author question 3 (directive lines inside a construct a code fix formats; chat number 2): option **A**, they lose the whitespace; `#region` / `#endregion` lines and directive lines above the construct stay as written.
+- Second batch (from 10-auditor), asked, answer open:
+  - Chat number 1 (finding 1): blank lines behind the last directive of a file that holds only directives. A (recommended): removed, as today; B: the file stays unchanged.
+  - Chat number 2 (finding 2): whitespace inside a directive token's own text (`#pragma foo "a   `, inactive `#:package x   `). A (recommended): the formatter removes it too, RH5602 keeps reporting it; B: formatter keeps it, RH5602 keeps reporting it; C: formatter keeps it, RH5602 no longer reports it.
 
 ## Decisions taken
 
@@ -44,8 +47,11 @@
 
 ## State
 
-Repair round 1 (after the spec checker, 07). Worklist:
+Audited SHA: da4470c (verdict: findings, 10-auditor). Repair round 2, worklist, all routed after the answers:
 
-- Finding 1 of 07 (same requirement, owner spec author): the `cleanup.md` non-goal on tabs says the phase receives none, which FMT-CLEAN-011 and FMT-TAB-002 contradict.
+- Finding 1 (high): follows the answer to chat number 1. Owner: spec author; also test implementer and implementer for B.
+- Finding 2 (high): follows the answer to chat number 2; decision 3's token-text part is superseded for A.
+- Finding 3 (medium), spec author: SHARED-DIAG-003 needs the exception for RH5602 on a comment on a directive line, and the change doc's list of affected requirements names it.
+- Finding 4 (medium), test implementer: the cost tests let a quadratic variant pass, or catch it only by a factor of two; the `_budget` summary is wrong for the first test. The hint on a test summary in 10-auditor goes along.
 
-Done: spec author (08), spec checker (09, consistent). Next: auditor (10, full audit), then validator (11). The Release build of 06 holds: only Markdown changed since.
+Next: wait for the answers, record them, route the worklist, then cleaner, spec checker, auditor on the repair, validator.
