@@ -178,6 +178,7 @@ public sealed class FixtureRunnerSeveralDiagnosticsTests
                                       maximumIterations,
                                       "Fixture.cs",
                                       LanguageVersion.Latest,
+                                      null,
                                       TestContext.CancellationToken);
     }
 

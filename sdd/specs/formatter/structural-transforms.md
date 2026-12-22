@@ -28,7 +28,7 @@ This spec covers the phase that rewrites syntax shape before any layout is decid
 
 The formatter MUST wrap an unbraced body of an `if` statement and an unbraced `else` body in a block. An `else` whose body is another `if` statement MUST NOT be wrapped, so an `else if` chain stays a chain and each `if` in it is braced on its own.
 
-Why: An unbraced body invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps the chain flat instead of nesting every further branch one level deeper. The analyzer rule RH5405 reports the same shape.
+Why: An unbraced body invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps the chain flat instead of nesting every further branch one level deeper. The analyzer rule RH5405 reports such a body when it is on one line, and RH5406 when it spans several lines; RH5407 reports it as well when the other branch of the same `if` statement has braces. The three rules also report a body that a directive keeps the formatter from bracing (FMT-STRUCT-003).
 
 Example:
 
@@ -1086,7 +1086,7 @@ class C<T>
 
 ### FMT-STRUCT-019 — Enums have no trailing comma
 
-The formatter MUST remove the comma after the last member of an enum and keep the comma's trivia, such as a trailing comment, on the last member. The comma's trivia is its leading and its trailing trivia: a comment written on the last member's line in front of the comma stays behind the last member whichever token's trivia carries it — the last member's trailing trivia, as for `/* c */` and for every comment in the documentation mode `None`, or the comma's leading trivia, as for a `/** */` comment in the documentation modes `Parse` and `Diagnose`, where the parser puts no documentation comment into trailing trivia. It MUST keep the comma when a conditional directive lies between it and the closing brace. This holds for every kind of conditional directive, also where the only ones in that gap are `#elif`, `#else`, and `#endif` and the trailing-comma code fix removes the comma (SHARED-TRAIL-004): the formatter keeps it there, so formatting does not clear that diagnostic, and neither does a code fix that formats a node holding the list through the formatter.
+The formatter MUST remove the comma after the last member of an enum and keep the comma's trivia, such as a trailing comment, on the last member. The comma's trivia is its leading and its trailing trivia: a comment written on the last member's line in front of the comma stays behind the last member whichever token's trivia carries it — the last member's trailing trivia, as for `/* c */`, or the comma's leading trivia, as for `/** c */`, because the parser puts no documentation comment into trailing trivia. It MUST keep the comma when a conditional directive lies between it and the closing brace. This holds for every kind of conditional directive, also where the only ones in that gap are `#elif`, `#else`, and `#endif` and the trailing-comma code fix removes the comma (SHARED-TRAIL-004): the formatter keeps it there, so formatting does not clear that diagnostic, and neither does a code fix that formats a node holding the list through the formatter.
 
 Why: The analyzer rule RH5409 reports the trailing comma; without it, the last member reads as the end of the list. A conditional directive in that gap means a different member may be last in another configuration, where the comma is still needed. The formatter keeps the comma in front of every conditional directive by the maintainer's decision, also where the trailing-comma fix shows from the kinds of the directives that no build needs it. SHARED-DIAG-010 does not cover the trailing-comma rules: their fix removes the comma from the text itself and does not lay the code out as the formatter does, so the rules report a comma that the formatter keeps, and their fix removes it.
 
@@ -1158,7 +1158,7 @@ enum Level
 
 In a build that does not define `DEBUG`, the comma behind `A` in `Mode` stands in front of an `#if` and the comma behind `High` in `Level` in front of an `#endif`; the formatter keeps both, although the RH5409 code fix removes the one behind `High` (SHARED-TRAIL-004).
 
-Example — in the documentation mode `Parse`, `/** largest */` is the comma's leading trivia and `/* largest */` the last member's trailing trivia; both stay behind the last member:
+Example — `/** largest */` is the comma's leading trivia and `/* largest */` the last member's trailing trivia; both stay behind the last member:
 
 ```csharp
 enum Size
@@ -2101,13 +2101,13 @@ class C
 
 ### FMT-STRUCT-030 — A documented field is not split
 
-The formatter MUST NOT split a field declaration under FMT-STRUCT-021, and MUST leave it as one declaration, when the declaration has a documentation comment (SHARED-DOC-004): a `///` or `/** */` comment in its leading trivia, and the documentation mode of the syntax tree is `Parse` or `Diagnose`. In the documentation mode `None`, such a comment is an ordinary comment and does not keep the declaration from being split.
+The formatter MUST NOT split a field declaration under FMT-STRUCT-021, and MUST leave it as one declaration, when the declaration has a documentation comment (SHARED-DOC-004), `///` or `/** */`, in its leading trivia.
 
 A comment among the attributes, the modifiers, or the type that every generated field repeats needs no condition here: the formatter refuses an input that holds one before any phase runs (FMT-UNSUP-004), so the split never meets it.
 
-Why: A documentation comment documents every field of the declaration, and the split keeps the declaration's leading trivia on the first field only (FMT-STRUCT-022), so every other field would lose its documentation. Repeating it on every field would put a copy next to fields it was not written next to, the result FMT-STRUCT-024 refuses. When documentation comments are not parsed, the compiler attaches a documentation-style comment in the declaration's leading trivia to no field, and it stays in front of the declaration's first field like any comment in its leading trivia.
+Why: A documentation comment documents every field of the declaration, and the split keeps the declaration's leading trivia on the first field only (FMT-STRUCT-022), so every other field would lose its documentation. Repeating it on every field would put a copy next to fields it was not written next to, the result FMT-STRUCT-024 refuses.
 
-Example — when the documentation mode is `Parse`, neither of these declarations is split:
+Example — neither of these declarations is split:
 
 ```csharp
 class C
@@ -2142,32 +2142,6 @@ class C
     public int Y;
     private int _first = Offset(/* c */1);
     private int _second;
-}
-```
-
-Example — in the documentation mode `None`, the documentation comments above are ordinary comments, and the declarations they precede are split:
-
-```csharp
-class C
-{
-    /// <summary>The coordinates</summary>
-    public int X, Y;
-
-    /** <summary>The sizes</summary> */
-    public int Width, Height;
-}
-```
-
-```csharp
-class C
-{
-    /// <summary>The coordinates</summary>
-    public int X;
-    public int Y;
-
-    /** <summary>The sizes</summary> */
-    public int Width;
-    public int Height;
 }
 ```
 

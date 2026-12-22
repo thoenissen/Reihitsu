@@ -273,8 +273,8 @@ public class ReihitsuFormatterSplitsFieldDeclarationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example in the documentation mode None: the documentation-style comment is an ordinary comment, so the
-    /// method returns true for the declaration it precedes as well
+    /// Characterizes the documentation mode None, which no known caller passes: a documentation-style comment is an ordinary
+    /// comment, so the method returns true for the declaration it precedes as well
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-031")]

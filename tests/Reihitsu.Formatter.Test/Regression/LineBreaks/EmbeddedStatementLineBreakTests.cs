@@ -17,7 +17,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     #region Fields
 
     /// <summary>
-    /// Parse options under which a <c>/** */</c> comment is an ordinary comment, as a code fix can see it
+    /// Parse options of the documentation mode <c>None</c>, which no known caller passes: under them a <c>/** */</c> comment is
+    /// an ordinary comment
     /// </summary>
     private static readonly CSharpParseOptions _documentationModeNone = CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None);
 
@@ -878,8 +879,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-073 sentence on a documentation comment in the gap, with documentation comments not parsed: the
-    /// <c>/** */</c> comment is a comment like any other and stays behind the header
+    /// Characterizes the documentation mode <c>None</c>, which no known caller passes: a <c>/** */</c> comment in the gap is a
+    /// comment like any other and stays behind the header
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]

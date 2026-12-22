@@ -4,11 +4,9 @@ Bash entry points for building, testing, formatting, and proving changes, on Lin
 
 Each script resolves the .NET SDK itself through `lib/dotnet-env.sh`: it probes `dotnet --list-sdks` first and installs the required SDK into `$HOME/.dotnet` **only** when it is missing. On an image that already ships the SDK, that step is a no-op and nothing about the environment changes. Pass `--no-install` to turn a missing SDK into a failure instead of an installation — use it in any environment that must not change, such as a sandbox with a preinstalled SDK.
 
-No script writes the NuGet package of `src/Reihitsu.Cli`, so scripts that build that project can run at the same time without failing on that package file. They still share the compiled files: when the project's sources changed since its last build, scripts started at the same time can fail while each rebuilds them, so run one script first. `build.sh` also builds `src/Reihitsu.Analyzer.Package` and is the only script that writes that project's NuGet package, so it can fail while another process, such as a second `build.sh`, has that file open. A direct `dotnet build` of `src/Reihitsu.Cli` or the solution still writes the CLI package, which is how the release workflow produces the package; for a local package, run `dotnet build src/Reihitsu.Cli -c Release`. A new script that builds the project passes `"${REIHITSU_BUILD_PROPERTIES[@]}"` from `lib/dotnet-env.sh` to its `dotnet` commands.
+Scripts can run at the same time in one checkout; their builds take turns ([Scripts that run at the same time](#scripts-that-run-at-the-same-time)). No script writes a NuGet package: `build.sh` compiles `src/Reihitsu.Cli` and `src/Reihitsu.Analyzer.Package` without packing them. A direct `dotnet build` of either project or of the solution writes the packages, which is how the release workflow produces them; for a local package, run `dotnet build src/Reihitsu.Cli -c Release` or `dotnet build src/Reihitsu.Analyzer.Package -c Release`.
 
 A script that starts an app — `format.sh`, `trace.sh`, `benchmark.sh`, `apply-fix.sh`, `compile-fixture.sh`, `trivia-free.sh`, `verify-text-only.sh`, and `lane-check.sh` — prints on standard output only what the app reports there; for `lane-check.sh`, that includes the line about the text-only proof. It builds the app first, on every run, through `reihitsu_build_app` in `lib/dotnet-env.sh`, which sends everything the build prints, warnings and errors alike, to standard error, and then starts it with `dotnet run --no-build`; a new script does the same. When the build fails, the script exits with `2` and prints no report. When a script has to install the SDK, the message announcing it and the installer's output go to standard error too. The text-only proof that `lane-check.sh` runs is the one exception: the script keeps only the verdict line of that proof, so nothing the build of the proof app prints is shown, warnings and errors alike. When that build fails, `lane-check.sh` does not stop: it prints `TEXT-ONLY PROOF: not available (exit code 2)`, classifies every C# file by its path, and exits with the result of the classification. Run `verify-text-only.sh` on its own to see the errors.
-
-Two scripts that build the same file-based app at the same time can collide on the file in which `dotnet build` records that build, most likely two `verify-text-only.sh` runs, whose build is short; the losing run exits with `2` and names the file on standard error, and running it again is enough. When the proof inside `lane-check.sh` loses, that script continues without the proof, as described above, and does not name the file, so run these scripts one after the other.
 
 Paths are resolved against **your** working directory, not the repository root: the scripts address the solution, the test projects, and the CLI by absolute path instead of changing directory, so `scripts/format.sh Foo.cs` from a subdirectory means the `Foo.cs` next to you.
 
@@ -43,12 +41,27 @@ scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
 scripts/apply-fix.sh RH7101 /tmp/sweep
 scripts/apply-fix.sh --diagnostics-only RH8011 /tmp/sweep
+scripts/apply-fix.sh RH8402 /tmp/sweep --config /tmp/header.json
 scripts/compile-fixture.sh /tmp/examples --lang-version 12
 scripts/trivia-free.sh src/Reihitsu.Formatter https://github.com/thoenissen/Scruffy
 scripts/verify-text-only.sh --base a1b2c3d --head worktree
 scripts/lane-check.sh bug-fix --head worktree
 scripts/usage.sh --json
 ```
+
+## Scripts that run at the same time
+
+The scripts of one checkout write the same `bin/` and `obj/` directories, so their builds take turns: a script that has to build waits, without a message, until the build of another script has ended. Only the build waits and only the build is waited for: once it is built, an app or a test run goes on next to other scripts, and `test.sh` therefore builds each test project first and then runs `dotnet test --no-build`. `test.sh --no-build` does not build, so it does not wait either.
+
+The turn is an advisory lock that `flock` holds on the repository root directory while the build runs. It leaves no file behind, a killed build releases it, and each worktree has its own. Its limits:
+
+- Where `flock` does not exist, as on macOS, the scripts work but their builds do not take turns, so scripts started at once can fail there: after a source change while each rebuilds the shared compiled files, and with unchanged sources on the file in which `dotnet build` records the build of a file-based app, most likely two `verify-text-only.sh` runs, whose build is short. Run such scripts one after the other, or run the one that failed again. When the proof inside `lane-check.sh` fails this way, that script continues without the proof, as described at the top of this page, and does not show the reason.
+- A `dotnet` command you start yourself, or an IDE, takes no turn and can still collide with a script's build.
+- The turn covers the build, not the time an app or a test run reads its output. A script that rebuilds because a source file or a build argument changed in the meantime can replace files that another script's app or tests are using.
+
+A new script builds its app with `reihitsu_build_app`, or runs another build through `reihitsu_run_build`, both in `lib/dotnet-env.sh`; it passes `"${REIHITSU_BUILD_PROPERTIES[@]}"` from the same file to its `dotnet` commands when it builds a project under `src/`, which turns the NuGet packages off.
+
+`test.sh` passes its extra arguments to both the build and the test run, except the options that only `dotnet test` knows, such as `--logger`, `--collect`, and `--settings`, and everything after a literal `--`, which reach the test run alone.
 
 ## Formatter pipeline trace
 
@@ -78,13 +91,15 @@ The implementation lives in `benchmark/benchmark.cs`, a standalone file-based ap
 
 ## The code-fix fixture runner
 
-`apply-fix.sh <diagnostic-id> <fixture-directory> [--max-iterations N] [--lang-version <version>]` exercises **the code-fix surface** — analyzer, then code fix provider, then re-analysis — over every `*.cs` file below a directory. It exists so a defect-class sweep by the skeptic or the test implementer is "write N fixture files and run one command" rather than "build a disposable harness, then write N fixture files"; `format.sh` already reaches the full pipeline, and this closes the surface that had no entry point.
+`apply-fix.sh <diagnostic-id> <fixture-directory> [--max-iterations N] [--lang-version <version>] [--config <file>]` exercises **the code-fix surface** — analyzer, then code fix provider, then re-analysis — over every `*.cs` file below a directory. It exists so a defect-class sweep by the skeptic or the test implementer is "write N fixture files and run one command" rather than "build a disposable harness, then write N fixture files"; `format.sh` already reaches the full pipeline, and this closes the surface that had no entry point.
 
 The target is named by **diagnostic ID**, because `FixableDiagnosticIds` and `SupportedDiagnostics` are the only public, stable handles on these types: analyzer and code-fix type names carry no compatibility contract, and the formatter's structural transforms are `internal` and stay that way. An ID no analyzer reports, an ID no provider fixes, or an ID claimed by more than one provider fails before any fixture runs, naming every candidate — the runner never silently picks one.
 
 Fixtures are only read, and paths resolve against the caller's working directory, so a read-only workflow keeps its fixture directory outside the repository and deletes it afterwards. The whole directory is one invocation: process startup is paid once, not once per candidate. The runner works on threads with a fixed stack of 64 MB, whatever stack limit (`ulimit -s`) the process starts with, so a deeply nested fixture is classified the same way in every environment. Every fixture is run twice, normalized to LF and to CRLF, because the two differ in the trivia the code reads rather than only in the bytes.
 
 `--lang-version` sets the C# language version of every parse and compilation the runner makes — the fixture's own parse check, the ad-hoc project in which the analyzer reports and the code fix runs, and the compile check of each fix result. It takes the values `reihitsu-format` accepts for its option of that name and resolves them the same way: without it, and with `latest`, the runner uses the newest C# version the formatter supports, and a newer value such as `preview` is lowered to that version with a warning on standard error. A value that is not a C# language version, a missing value, and a repeated option are argument errors.
+
+`--config <file>` names the Reihitsu configuration file of the run, in both modes. Its path is resolved against the caller's working directory, its own name does not matter, and every fixture's project carries it as the additional file `reihitsu.json`. Without the option no project has a configuration file, even when a `reihitsu.json` lies among the fixtures. RH8402 needs the option, because it reads the header from the file and without one reports nothing; so do RH0001 and RH4009, which ship no code fix ([Diagnostics only](#diagnostics-only)). RH2008, RH2009, and RH2111 use the limits the file sets instead of their defaults. The content is not checked: a rule reads an invalid file as it does in a project, and `apply-fix.sh --diagnostics-only RH0001 <fixture-directory> --config <file>` lists its problems. A file that does not exist, a missing value, and a repeated option are errors with exit code `2`.
 
 Everything after a literal `--` is forwarded to the runner as-is by the wrapper, so a fixture directory that is itself named like an option (`--no-install`, for example) still reaches the runner instead of being consumed as the wrapper's own flag.
 
@@ -112,9 +127,9 @@ Exit codes are `0` when every fixture reached a supported end state, `1` when a 
 
 ### Diagnostics only
 
-`apply-fix.sh --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>]` lists the diagnostics of one rule that each fixture produces, without applying a fix. It resolves only the analyzers that report the ID, so it also runs a rule that ships no code fix — the case the code-fix mode refuses — and for a rule with a code fix it shows what the analyzer reports before any fix runs. A role that needs a rule's diagnostics as the "before" of an output question or for a premise check runs this mode instead of writing its own harness. The option may stand anywhere among the arguments, once; an ID no analyzer reports fails before any fixture runs, and `--max-iterations` is refused because no fix iterates.
+`apply-fix.sh --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>] [--config <file>]` lists the diagnostics of one rule that each fixture produces, without applying a fix. It resolves only the analyzers that report the ID, so it also runs a rule that ships no code fix — the case the code-fix mode refuses — and for a rule with a code fix it shows what the analyzer reports before any fix runs. A role that needs a rule's diagnostics as the "before" of an output question or for a premise check runs this mode instead of writing its own harness. The option may stand anywhere among the arguments, once; an ID no analyzer reports fails before any fixture runs, and `--max-iterations` is refused because no fix iterates.
 
-Fixture selection, the LF and CRLF arms, the fixture's own path as its document identity, the disabled generated-code heuristic, the requested rule turned on even when it is off by default, the parse check, and `--lang-version` are the code-fix mode's. Each arm prints one header, and under a reporting header one line per diagnostic in source order, followed by one quotable `DIAGNOSTICS RUN: …` summary line that counts the diagnostics and the arms of each other status:
+Fixture selection, the LF and CRLF arms, the fixture's own path as its document identity, the disabled generated-code heuristic, the requested rule turned on even when it is off by default, the parse check, `--lang-version`, and `--config` are the code-fix mode's. Each arm prints one header, and under a reporting header one line per diagnostic in source order, followed by one quotable `DIAGNOSTICS RUN: …` summary line that counts the diagnostics and the arms of each other status:
 
 ```text
 RH8011 -> RH8011NonPrivateEnumsMustBeDocumentedAnalyzer
@@ -127,7 +142,7 @@ Direction.cs(1,13)-(1,22): RH8011: Non-private enums must be documented
 DIAGNOSTICS RUN: 1 fixture(s) x 2 endings — 2 diagnostic(s), 0 no-diagnostic, 0 analyzer-failure, 0 parse-error
 ```
 
-A diagnostic line is `<path>(<start line>,<start column>)-(<end line>,<end column>): <id>: <message>`, 1-based, with the end column one past the last character of the span. The listing carries only the requested rule's diagnostics: no compiler diagnostic, no fix status, and no diff.
+A diagnostic line is `<path>(<start line>,<start column>)-(<end line>,<end column>): <id>: <message>`, 1-based, with the end column one past the last character of the span. A diagnostic located in the configuration file, as RH0001 reports it, names `reihitsu.json` as its path, whatever the file given to `--config` is called. The listing carries only the requested rule's diagnostics: no compiler diagnostic, no fix status, and no diff.
 
 | Status | Meaning |
 |---|---|
@@ -136,7 +151,7 @@ A diagnostic line is `<path>(<start line>,<start column>)-(<end line>,<end colum
 | `analyzer-failure` | An analyzer threw (`AD0001`), so nothing was observed about the rule |
 | `parse-error` | The fixture itself does not parse |
 
-The mode sees only what the C# fixture carries: the ad-hoc project has no additional files and does not set its documentation mode to `None`. A rule that reads the Reihitsu configuration file or another additional file, or the project's documentation mode, therefore reads `no-diagnostic` whatever the fixture holds. The shipped rules of this kind are RH0001 (the configuration file), RH4009 (allowed namespaces from the configuration file), RH8402 (copyright text from the configuration file), RH2109 (Razor additional files), and RH0002 (the project's documentation mode).
+Both modes see only what the C# fixture and the file of `--config` carry: the ad-hoc project has no other additional file and does not set its documentation mode to `None`. RH0001 (the configuration file), RH4009 (allowed namespaces from the configuration file), and RH8402 (copyright text from the configuration file) therefore read `no-diagnostic` without `--config`, and RH2109 (Razor additional files) and RH0002 (the project's documentation mode) read `no-diagnostic` whatever the fixture holds.
 
 Exit codes are `0` when every arm reported or did not, and `2` when the command could not run — bad arguments, an ID no analyzer reports, a missing or fixture-less directory, an unparseable fixture, or an analyzer that threw — so a crash never reads as "no diagnostic".
 
@@ -234,7 +249,7 @@ On Linux, `dotnet test` creates a private directory for each run under `/run/use
 | Key | Value |
 |---|---|
 | `start` | Start time, UTC, `yyyy-MM-ddTHH:mm:ssZ` |
-| `seconds` | Duration in whole seconds |
+| `seconds` | Duration in whole seconds, including the build and the time it [waits for another script's build](#scripts-that-run-at-the-same-time) |
 | `script` | `test.sh` or `build.sh` |
 | `project` | The test project's file name without `.csproj`, such as `Reihitsu.Tooling.Test`; `Reihitsu.sln` for a build |
 | `configuration` | `Release` or `Debug` |

@@ -57,6 +57,7 @@ public sealed class FixtureRunnerTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -83,6 +84,7 @@ public sealed class FixtureRunnerTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -124,6 +126,7 @@ public sealed class FixtureRunnerTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -149,6 +152,7 @@ public sealed class FixtureRunnerTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -176,6 +180,7 @@ public sealed class FixtureRunnerTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -201,6 +206,7 @@ public sealed class FixtureRunnerTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -227,6 +233,7 @@ public sealed class FixtureRunnerTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -257,6 +264,7 @@ public sealed class FixtureRunnerTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -284,6 +292,7 @@ public sealed class FixtureRunnerTests
                                                   3,
                                                   "A.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -309,6 +318,7 @@ public sealed class FixtureRunnerTests
                                                                                                                 10,
                                                                                                                 "Mismatch.cs",
                                                                                                                 LanguageVersion.Latest,
+                                                                                                                null,
                                                                                                                 TestContext.CancellationToken));
 
         // Assert
@@ -335,6 +345,7 @@ public sealed class FixtureRunnerTests
                                                                                                                 10,
                                                                                                                 "Mismatch.cs",
                                                                                                                 LanguageVersion.Latest,
+                                                                                                                null,
                                                                                                                 TestContext.CancellationToken));
 
         // Assert

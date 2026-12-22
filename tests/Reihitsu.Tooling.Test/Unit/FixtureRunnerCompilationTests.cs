@@ -156,6 +156,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -201,6 +202,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -309,6 +311,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -353,6 +356,7 @@ public sealed class FixtureRunnerCompilationTests
                                             10,
                                             "Fixture.cs",
                                             languageVersion,
+                                            null,
                                             TestContext.CancellationToken);
     }
 
@@ -377,6 +381,7 @@ public sealed class FixtureRunnerCompilationTests
                                             10,
                                             "Fixture.cs",
                                             LanguageVersion.Latest,
+                                            null,
                                             TestContext.CancellationToken);
     }
 
@@ -400,6 +405,7 @@ public sealed class FixtureRunnerCompilationTests
                                             10,
                                             "Fixture.cs",
                                             LanguageVersion.Latest,
+                                            null,
                                             TestContext.CancellationToken);
     }
 
