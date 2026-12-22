@@ -69,11 +69,13 @@ Third batch:
 - Correct the *Component* row of `squad/deferred/line-break-phase-batch-replacetokens-cost.md`: `JoinGaps` is fixed by this run (lead, with the note).
 - Cleanup (decision 15): `register`.
 - Before C# 11, a block the formatter writes inside a `$"..."` interpolation gets no space behind its `{` (`bool F() {return true; }`), on `main` too (`24-auditor.md`): `register`. No damage, no corpus file named.
+- Element initializer split around a one-line `$"..."` before C# 11 (`32-auditor.md`, 1): `register`.
+- RH5307's fix that changes nothing for an index list with an attributed local function (`32-auditor.md`, 2): `register`. No damage, no corpus hit.
 
 ## State
 
-Audited: b868647, 0ab0ddb (both repaired), b7f261e (one finding, #6 of `24-auditor.md`).
+Audited: b868647, 0ab0ddb (both repaired), b7f261e (one finding, repaired), **44d49cb: pass** (`32-auditor.md`).
 
 Open worklist, the final round after the third (decision 16): test implementer (`25`), implementer (`26`), cleaner (`27`), spec checker (`28`), audit of the repair (`29`), validator (`30`), publish. If the audit still blocks: escalation 7.
 
-Last step: two code-fix tests written (`30`, d9b4462), Release build clean. Running at once (decision 13): spec checker (`31`), audit of the final round (`32`). Next: validator (`33`), publish. If the audit blocks: escalation 7.
+Last step: spec checker consistent (`31`), audit passed (`32`). Running: validator (`33`). Next: note, register entries, delete `sdd/work/type-orderby-joins/`, trigger commit, PR text, ready, watch CI. No candidate is marked `issue`, so no issue manager.
