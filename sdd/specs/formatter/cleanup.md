@@ -5,7 +5,7 @@
 | ID prefix | FMT-CLEAN |
 | Status | Active |
 | Code owners | `CleanupPhase`, `EndOfLineWhitespace` |
-| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003 |
+| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003 |
 
 This spec covers `CleanupPhase`: the removal of whitespace that ends a line, a directive's line included, and the removal of the line breaks and whitespace at the end of a file — including the cases where a file's final directive keeps its line break.
 
@@ -284,14 +284,14 @@ The formatter MUST remove the whitespace between the last character of a preproc
 The conditions are:
 
 - **A directive's line.** The line holds a directive as the compiler reads it, active or in a branch the build does not compile. The directives in a conditional branch are directives, not disabled text; the lines between them are disabled text and keep their whitespace (FMT-CLEAN-004), and so does a line that only looks like a directive inside a comment or a literal.
-- **Not a region directive.** The end of a `#region` or `#endregion` line is the region phase's (FMT-REGION-004, FMT-REGION-007), which runs only when a whole document or syntax tree is formatted; the node-level entry points leave these lines as written (FMT-PIPE-028).
-- **Whitespace outside a token's own text.** This requirement does not decide whitespace that the compiler reads as part of a token, such as the spaces behind `"a` in a pragma the compiler does not know, whose string is not closed. It does not decide `#!` and `#:` lines either.
+- **Not a region directive.** The end of a `#region` or `#endregion` line is the region phase's (FMT-REGION-004, FMT-REGION-007), which runs only when a whole document or syntax tree is formatted; the node-level entry points do not remove the whitespace at the end of these lines (FMT-PIPE-028).
+- **Whitespace outside a token's own text.** Whitespace that the compiler reads as part of the text of one of the directive's tokens MUST stay as written. The spaces behind `"a` in a pragma the compiler does not know, whose string is not closed, are such text, and so are the spaces behind `x` in `#:package x` in a branch the build does not compile, where everything behind `#:` is one token. The message text of a directive is not a token, so the whitespace at its end is removed, also behind `#!abc` in such a branch.
 
-This holds in every run of the pipeline, also through the node-level entry points, for every directive in the code they write back from the pipeline's output. The leading trivia of their target is written back as it stands in the document, its directive lines included (FMT-PIPE-017).
+This holds in every run of the pipeline, also through the node-level entry points, for every directive in the code they write back from the pipeline's output. The leading trivia of their target is written back as it stands in the document, its directive lines included (FMT-PIPE-018).
 
 `CleanupPhase` MUST be the one phase that removes this whitespace, and every phase before it MUST keep it: the preparation phase turns a tab behind the directive's last token into four spaces and keeps a tab at the end of a message (FMT-TAB-002), and the cleanup phase removes both.
 
-Why: Whitespace at the end of a line is invisible, carries no meaning, and shows up as noise in every diff that touches the line, whatever the line holds (FMT-CLEAN-001). In a directive it stands in structured trivia, with no line break behind it in the same list, or at the end of a text, so removing whitespace trivia in front of line breaks does not reach it. The rule names the end of the line and not a list of directives, so a directive line reads like a `#region` line, which ends at its text. A comment on a directive's line follows the line it stands on, as the text behind `#endregion` does; a comment on any other line keeps its whitespace (FMT-CLEAN-004).
+Why: Whitespace at the end of a line is invisible, carries no meaning, and shows up as noise in every diff that touches the line, whatever the line holds (FMT-CLEAN-001). In a directive it stands in structured trivia, with no line break behind it in the same list, or at the end of a text, so removing whitespace trivia in front of line breaks does not reach it. The rule names the end of the line and not a list of directives, so a directive line reads like a `#region` line, which ends at its text. A comment on a directive's line follows the line it stands on, as the text behind `#endregion` does; a comment on any other line keeps its whitespace (FMT-CLEAN-004). Whitespace inside a token's own text is left alone because changing it rewrites the token, as in a literal, and such a line is too rare to earn a rewrite of its own.
 
 Example — in every example of this requirement, `···` stands for three spaces and `→` for a tab at the end of a line. The spaces inside the message stay:
 
@@ -368,6 +368,34 @@ class C
 #else
     int _y;
 #endif
+}
+```
+
+Example — whitespace inside a token's own text stays, behind `#:package x` and behind the string that is not closed, while the message text behind `#!` loses it:
+
+```csharp
+#if NEVER
+#:package x···
+#!abc···
+#endif
+
+class C
+{
+#pragma foo "a···
+    int x;
+}
+```
+
+```csharp
+#if NEVER
+#:package x···
+#!abc
+#endif
+
+class C
+{
+#pragma foo "a···
+    int x;
 }
 ```
 
