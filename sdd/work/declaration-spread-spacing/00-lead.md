@@ -32,9 +32,9 @@ Batch 1 (blocks in `01-spec-author.md`), answered in the chat "as recommended": 
 4. Q2 (#2357), A: the `[` of a fixed-size buffer and of a function pointer's calling convention are tight: `_b[4]`, `unmanaged[Cdecl]`. The list of additions is complete.
 5. Q3 (#2358), A: the spread of a range with a left operand gets one space like every other spread: `[.. 1..n]`, `[.. ^3..^1]`; the range itself stays tight.
 
-Batch 2, open, asked in the chat:
+Batch 2, answered in the chat "as recommended":
 
-- Q4 (#2357, audit finding 1): `interface I (int a)`: A tight as implemented (recommended), B kept as written. Decision 3 extended lists recorded as complete, so it does not count; the maintainer decides.
+6. Q4 (#2357), A: an interface's parameter list is tight too: `interface I(int a)`. It is the only addition.
 
 ## Decisions taken
 
@@ -42,13 +42,14 @@ Batch 2, open, asked in the chat:
 |---|---|---|---|---|---|---|
 | 1 | Claim | Do the issue comments, which carry the agent footer, count as the maintainer's answers? | Yes; not asked again | The coordinator's decision log records both answers | The maintainer decided both outputs | this file |
 | 2 | Spec | Comment in front of an attribute's argument list, `[Obsolete /* c */ ("x")]` | `[Obsolete /* c */("x")]` | FMT-SPACE-013, unchanged, applies a rule's decision behind the last comment | An unchanged requirement gives exactly this output | spec draft |
-| 3 | Skeptic | `interface I (int a)`, which parses but does not compile | Tight, as an answered pattern of answer 3 (Q1): the list is written like a class's and a record's. FMT-SPACE-043 states the bullet by its cause, the parameter list of a type declaration; the change doc's `Decisions` records the case | The answer's reason gives one output; a joined line break is already tight | Covered by an answered pattern; named in the PR's review notes | amendment |
+| 3 | Skeptic | (superseded by the maintainer's answer 6) `interface I (int a)`, which parses but does not compile | Tight, as an answered pattern of answer 3 (Q1): the list is written like a class's and a record's. FMT-SPACE-043 states the bullet by its cause, the parameter list of a type declaration; the change doc's `Decisions` records the case | The answer's reason gives one output; a joined line break is already tight | Covered by an answered pattern; named in the PR's review notes | amendment |
 | 4 | Skeptic | Is there a second list of the bracket owners next to `JoinedGapUtilities`? | No: one owner of which list a bracket opens | FC-015 | Internal structure | implementation |
 | 5 | Skeptic | `delegate (…)` in `documentation/cognitive-complexity.md` | Left as written | Not formatter output, outside the issues | Text of a page that is no visible surface | none |
 | 6 | Skeptic | "a slice pattern in a list pattern" in FMT-SPACE-044 | Drop "in a list pattern" | Answer 2 covers every slice pattern with a pattern behind it | Wording only | amendment |
 | 7 | Skeptic | FMT-SPACE-040 assigns a spread's gap twice | Wording corrected, so FMT-SPACE-044 alone decides it | One owner per gap | Output unchanged | amendment |
 | 8 | Skeptic | Change docs | Accepted once the amendment is written | Every visible change is answered or decided by an unchanged requirement | Answers 1 to 5 | amendment |
 | 9 | Repair 1 | Does the header repair need a cleaner? | No; the spec recheck runs in parallel with the audit | Two Markdown header lines, no C# or build file | No output changes | repair |
+| 10 | Audit | Is a second audit needed after answer 6? | No, when `scripts/verify-text-only.sh` proves the change against the audited d599b88 | The answer confirms the audited output; only text changes | The maintainer answered it | change-doc correction |
 
 ## Follow-up candidates
 
@@ -58,4 +59,4 @@ Batch 2, open, asked in the chat:
 
 ## State
 
-Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Clean. Spec checker: two findings (missing IDs in the change docs' headers), repair round 1. origin/main merged. Headers repaired. Spec recheck: consistent. Audit of d599b88: #2358 pass, #2357 one finding, the undecided output Q4. Next: the answer to Q4. A: spec author records it in the change doc, then validator. B: repair round 2.
+Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Clean. Spec checker: two findings (missing IDs in the change docs' headers), repair round 1. origin/main merged. Headers repaired. Spec recheck: consistent. Audit of d599b88: #2358 pass, #2357 one finding, the undecided output Q4. Q4 answered A. Next: spec author records it in the change doc, text-only proof against d599b88, validator, publish.
