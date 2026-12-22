@@ -24,6 +24,8 @@ _None._
 | 2 | Test implementer | Where does the error of a failed build go? | Standard error, exit code 2, standard output empty, as `BuildErrorIsReportedOnStandardError` asserts | Standard output carries the trace report; `scripts/README.md` states exit code 2 for execution failures and names no stream | As above | bb4f8d2 |
 | 3 | Spec checker | The README says standard output carries only the trace, but an SDK installation also prints there: narrow the sentence or redirect the installer? | Narrow the sentence; the installer output becomes part of the follow-up | The installer output comes from `scripts/lib/dotnet-env.sh`, which every wrapper shares, and does not occur where an SDK is present | Scripts are not a visible surface | 4f18d20 |
 | 4 | Repair 1 | Run the cleaner again after the README correction? | No | No C# or build file changed since `03-cleaner.md` | Process only | - |
+| 5 | Repair 2 | Correct the two texts that name `dotnet run` as the building command? | Yes, by a fresh implementer | The diff made them untrue | Process text only | 72e28ce |
+| 6 | Repair 2 | Run the cleaner and the spec checker again after the two wording corrections? | No; the auditor reads both sentences with the whole diff | No C# or build file changed, and only the sentence the finding quoted and its twin did | Process only | - |
 
 ## Follow-up candidates
 
@@ -31,5 +33,5 @@ _None._
 
 ## State
 
-- Last finished: repair round 1 by the implementer (4f18d20). Next: fresh spec checker, then auditor.
+- Last finished: repair round 2 (72e28ce). Next: auditor (full), validator, issue manager, publish.
 - Audited SHA: none.
