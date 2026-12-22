@@ -33,7 +33,7 @@ internal static class TriviaFreeMeasurement
 
     /// <summary>
     /// Number of characters a line may have, its indentation included and its line ending not, for an authored wrap on it to
-    /// be accepted. The formatter has no line-length setting, so this is the limit the formatter's layout is written for
+    /// be accepted. It is the formatter's default maximum line length, which both outputs are formatted with (FMT-PIPE-040)
     /// </summary>
     private const int LineLimit = 150;
 

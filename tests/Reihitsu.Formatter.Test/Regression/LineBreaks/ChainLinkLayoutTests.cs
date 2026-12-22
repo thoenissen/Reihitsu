@@ -1719,7 +1719,7 @@ public class ChainLinkLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a single-line chain is never wrapped
+    /// Verifies that a single-line chain within the maximum line length is not wrapped
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-019")]
@@ -1741,7 +1741,7 @@ public class ChainLinkLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a single-line qualified name is never wrapped
+    /// Verifies that a single-line qualified name within the maximum line length is not wrapped
     /// </summary>
     [TestMethod]
     public void SingleLineQualifiedNameStaysUnchanged()

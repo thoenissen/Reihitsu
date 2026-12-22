@@ -97,7 +97,7 @@ public sealed class FluentChain
 
     /// <summary>
     /// Whether the chain is wrapped: one of its link operators starts a line or holds a line break. The formatter only
-    /// lays out a chain as wrapped when the user wrapped it
+    /// lays out a wrapped chain as such, whether the author or its wrap by width wrote the line break
     /// </summary>
     public bool IsWrapped => Links.Any(static link => link.StartsLine
                                                       || link.HasInnerLineBreak(false));

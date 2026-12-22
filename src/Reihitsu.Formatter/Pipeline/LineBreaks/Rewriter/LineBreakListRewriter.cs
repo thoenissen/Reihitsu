@@ -399,7 +399,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <param name="element">The list element</param>
     /// <returns><see langword="true"/> if the element spans multiple lines after the chain layout; otherwise, <see langword="false"/></returns>
     /// <remarks>
-    /// The chain layout never wraps a chain the author did not wrap, so an element written on one line stays on one line
+    /// The chain layout never wraps a chain that is not wrapped already, so an element written on one line stays on one line
     /// and is not laid out
     /// </remarks>
     private bool IsMultiLineAfterChainLayout(SyntaxNode element)
