@@ -24,11 +24,12 @@ Where the package is needed: `.github/workflows/release.yml` runs `dotnet build 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Test implementer | Do `build.sh` and `test.sh`, which build in Release, belong to the scripts the issue covers? | Yes | The issue's "Done when" names every repository script that builds `src/Reihitsu.Cli`; only the release workflow publishes the package | Scripts and project files only; the published package stays | 024b284 (test) |
+| 2 | Implementer | Are the MSB3030 collision and the analyzer package's possible collision fixed in this run? | No, one follow-up issue | Another mechanism than the locked CLI package, and outside the issue's "Done when" | Build tooling only | - |
 
 ## Follow-up candidates
 
-- 01-test-implementer: `src/Reihitsu.Analyzer.Package` also writes its package on build, so two full solution builds at once may collide there. Not reproduced yet. Tooling, so not filtered; undecided until there is evidence.
+- `issue` (tooling, not filtered; one issue for both, from 02-implementer): parallel script runs can still collide on build outputs other than the CLI package. Observed: with the CLI source changed since its last build, 1 of 15 parallel `trace.sh` runs failed with `error MSB3030: Could not copy the file ".../bin/Debug/net11.0/Reihitsu.Cli.pdb" because it was not found` (not measured on `main`). Possible, never observed in parallel (0 of 48 `build.sh`, 0 of 36 direct builds): `src/Reihitsu.Analyzer.Package` writes its package on build, and `build.sh` fails when that file is locked.
 
 ## Next step
 
-Implementer.
+Cleaner, then spec checker, then auditor.
