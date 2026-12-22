@@ -13,7 +13,7 @@
 
 ## Maintainer answers
 
-_None yet._
+- Output question 1 (batch 1): the maintainer picked neither option as drafted: all of the shown blank lines should be reported (the one in front of `#region` and the one below the comment on its own line included), and the comment should not stand behind the brace at all. This states a rule of its own, so it is confirmed with concrete outputs before anything is built (batch 2: region line, own-line comment, comment behind a brace as such). Facts: `format.sh` keeps both of these blank lines today; no rule reports a comment behind a brace.
 
 ## Decisions taken
 
@@ -30,4 +30,4 @@ _None yet._
 
 ## Next step
 
-Waiting for the maintainer's answer to output question 1 (`02-skeptic.md`, *Output questions*; posted in the chat). On A: a fresh or continued spec author carries out decisions 2 and 3 and sets the change doc to Accepted; then the test implementer.
+Waiting for the maintainer's confirmation (batch 2, posted in the chat). Then the spec author reworks the draft.
