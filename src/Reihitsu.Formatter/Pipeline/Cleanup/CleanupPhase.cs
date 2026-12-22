@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
@@ -12,7 +13,7 @@ using Reihitsu.Formatter.Utilities;
 namespace Reihitsu.Formatter.Pipeline.Cleanup;
 
 /// <summary>
-/// Final cleanup pass that removes non-semantic trivia noise such as trailing whitespace
+/// Final cleanup pass that removes non-semantic trivia noise such as trailing whitespace, that at the end of a directive's line included,
 /// and the line breaks and whitespace that end the file. It moves no token within its line: every column is final after the indentation phase,
 /// and tabs in whitespace were already replaced by the first phase.
 /// Collapsing excessive blank lines is owned solely by <see cref="BlankLines.Rewriter.BlankLineCollapser"/>
@@ -53,7 +54,7 @@ internal sealed class CleanupPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Cleans the leading trivia of a token by removing trailing whitespace
+    /// Cleans the leading trivia of a token by removing trailing whitespace, also at the end of its directive lines,
     /// and handling end-of-file formatting: the leading trivia of the end-of-file token ends the text, so the whitespace
     /// and line breaks at its end are removed whether or not a line break follows the whitespace
     /// </summary>
@@ -64,7 +65,7 @@ internal sealed class CleanupPhase : IFormattingPhase
     {
         var startsText = original.FullSpan.Start == 0;
 
-        leading = CleanWhitespaceBeforeEndOfLine(leading, startsText);
+        leading = CleanDirectiveLineEnds(CleanWhitespaceBeforeEndOfLine(leading, startsText));
 
         if (original.IsKind(SyntaxKind.EndOfFileToken))
         {
@@ -72,6 +73,79 @@ internal sealed class CleanupPhase : IFormattingPhase
         }
 
         return leading;
+    }
+
+    /// <summary>
+    /// Removes the whitespace at the end of every directive's line in a trivia list, except for <c>#region</c> and
+    /// <c>#endregion</c>, whose line end is the region phase's
+    /// </summary>
+    /// <param name="triviaList">The trivia list to clean</param>
+    /// <returns>The trivia list without whitespace at the end of its directive lines</returns>
+    private static SyntaxTriviaList CleanDirectiveLineEnds(SyntaxTriviaList triviaList)
+    {
+        if (triviaList.Any(static trivia => trivia.IsDirective) == false)
+        {
+            return triviaList;
+        }
+
+        return SyntaxFactory.TriviaList(triviaList.Select(static trivia => trivia.GetStructure() is DirectiveTriviaSyntax directive
+                                                                           && directive is not (RegionDirectiveTriviaSyntax or EndRegionDirectiveTriviaSyntax)
+                                                                               ? RemoveWhitespaceAtLineEnd(trivia, directive)
+                                                                               : trivia));
+    }
+
+    /// <summary>
+    /// Removes the whitespace at the end of a directive's line. The compiler keeps it as whitespace trivia, which is
+    /// dropped, or as the end of the message or of a <c>//</c> comment, which is shortened. Whitespace inside the text of a
+    /// token, such as a string that is not closed, belongs to no trivia and stays
+    /// </summary>
+    /// <param name="trivia">The directive trivia</param>
+    /// <param name="directive">The structure of the directive trivia</param>
+    /// <returns>The directive trivia without whitespace at the end of its line, or the unchanged trivia</returns>
+    private static SyntaxTrivia RemoveWhitespaceAtLineEnd(SyntaxTrivia trivia, DirectiveTriviaSyntax directive)
+    {
+        var text = directive.ToFullString();
+        var contentLength = text.Length;
+
+        while (contentLength > 0
+               && (SyntaxFacts.IsWhitespace(text[contentLength - 1]) || SyntaxFacts.IsNewLine(text[contentLength - 1])))
+        {
+            contentLength--;
+        }
+
+        var contentEnd = directive.FullSpan.Start + contentLength;
+        var triviaAtLineEnd = directive.DescendantTrivia(descendIntoTrivia: true)
+                                       .Where(item => item.FullSpan.End > contentEnd
+                                                      && item.HasStructure == false
+                                                      && item.IsKind(SyntaxKind.EndOfLineTrivia) == false)
+                                       .ToArray();
+
+        if (triviaAtLineEnd.Length == 0)
+        {
+            return trivia;
+        }
+
+        return SyntaxFactory.Trivia(directive.ReplaceTrivia(triviaAtLineEnd, (original, _) => TrimEnd(original, contentEnd)));
+    }
+
+    /// <summary>
+    /// Cuts a trivia of a directive at the end of the directive's content
+    /// </summary>
+    /// <param name="trivia">The whitespace, message, or comment trivia that reaches behind the content</param>
+    /// <param name="contentEnd">The position behind the last character of the directive's line that is not whitespace</param>
+    /// <returns>The shortened message or comment, or no trivia for whitespace</returns>
+    private static SyntaxTrivia TrimEnd(SyntaxTrivia trivia, int contentEnd)
+    {
+        if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+        {
+            return default;
+        }
+
+        var text = trivia.ToFullString().Substring(0, contentEnd - trivia.FullSpan.Start);
+
+        return trivia.IsKind(SyntaxKind.PreprocessingMessageTrivia)
+                   ? SyntaxFactory.PreprocessingMessage(text)
+                   : SyntaxFactory.Comment(text);
     }
 
     /// <summary>
