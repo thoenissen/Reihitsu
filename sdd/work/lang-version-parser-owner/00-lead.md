@@ -6,7 +6,7 @@
 | Branch | `claude/nifty-fermi-ug8dbd` |
 | Pull request | #2413 (draft) |
 | Lane | behavior-change |
-| Next step | cleaner (implementation done: 05, 2f22ced) |
+| Next step | spec checker (clean: 06, 4df6390) |
 
 ## Lane
 
