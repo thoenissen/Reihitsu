@@ -36,6 +36,11 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     private const string VerbatimElement = $"$@\"{{{Call}}}\".Length";
 
     /// <summary>
+    /// An element that holds the call as one of two arguments in an interpolation of a non-verbatim string
+    /// </summary>
+    private const string ListElement = $"$\"{{N({Call}, 1)}}\".Length";
+
+    /// <summary>
     /// A line break in front of a continuation, in a column no layout gives it
     /// </summary>
     private const string InputBreak = "\n            ";
@@ -55,6 +60,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [DataRow($"$\"{{{AnonymousMethodCall}}}\".Length", DisplayName = "Anonymous method")]
     [DataRow($"$\"{{{VerbatimElement}}}\".Length", DisplayName = "Verbatim string nested in a non-verbatim interpolation")]
     [DataRow($"$@\"{{{Element}}}\".Length", DisplayName = "Non-verbatim string nested in a verbatim interpolation")]
+    [DataRow(ListElement, DisplayName = "Argument list with several arguments in the interpolation")]
     public void OneLineOrderByClauseStaysOnOneLineInCSharp10(string element)
     {
         AssertRuleResult(Build($"from y in xs orderby {element}, -y select y"), parseOptions: At(LanguageVersion.CSharp10));
@@ -87,6 +93,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [DataRow($"{Element}, 1", DisplayName = "First argument")]
     [DataRow($"1, {Element}", DisplayName = "Last argument")]
     [DataRow($"N({Element}, 1), 2", DisplayName = "Nested list")]
+    [DataRow($"{ListElement}, 1", DisplayName = "Argument list with several arguments in the interpolation")]
     public void OneLineArgumentListStaysOnOneLineInCSharp10(string arguments)
     {
         AssertRuleResult(Build($"N({arguments})"), parseOptions: At(LanguageVersion.CSharp10));
@@ -102,6 +109,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [Requirement("FMT-BREAK-014")]
     [DataRow($"{Element},{InputBreak}1", $"{Element}, 1", DisplayName = "First index")]
     [DataRow($"1,{InputBreak}{Element}", $"1, {Element}", DisplayName = "Last index")]
+    [DataRow($"{ListElement},{InputBreak}1", $"{ListElement}, 1", DisplayName = "Argument list with several arguments in the interpolation")]
     public void WrappedIndexListIsJoinedInCSharp10(string indices, string expected)
     {
         AssertRuleResult(Build($"this[{indices}]"), Build($"this[{expected}]"), At(LanguageVersion.CSharp10));
