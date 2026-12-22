@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · parallelism: D, keep as is (no 1.10.0 runs before the v1.9.0 tag, no docs-only overlaps, no sweep). `#2229 #2230` run together after #2228 (comments on both).
 - 2026-12-22 · triage 1A: #2422 → 1.9.0 own run; #2370 after it. Comment on #2422.
 - 2026-12-22 · triage 1A: #2421 → 1.9.0 after #2418 and #2417. Comment on #2421.
 - 2026-12-22 · triage 1A: #2418 #2416 → 1.9.0 own runs; #2417 → 1.9.0 after #2410; #2412 → vNext. Comment on #2417.
@@ -39,7 +40,7 @@ Runs in progress: #2423 (#2228; also scripts/README.md, package README.MD, Cli P
 Start-now set (given 2026-12-22 (k), origin/main 3eba3a46): #2370 (rule pages and analyzer specs; none in #2423)
 
 After-merge list:
-- #2228 → #2229 → #2230 → close umbrella #2176
+- #2228 → `#2229 #2230` (one run, same wrap engine) → close umbrella #2176
 - #2228 → #1564 → #2130 (`line-breaks.md`; #2130 also structural-transforms.md; move to 1.9.0 when given)
 - #2228 → #2397 (Backlog; fluent-chain-layout.md, FluentChain.cs, spec index; move when given)
 - #2228 → #2421 → #2164 (scripts/README.md; #2164 move to 1.9.0 when given)
@@ -47,6 +48,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (n): answered D and yes to combining; `#2229 #2230` planned as one run.
 Status 2026-12-22 (m): maintainer asks whether runs can be combined. Answered: combining shortens serial chains, does not add parallelism; proposed `#2229 #2230` as one run after #2228 (same wrap engine, lane, decided outputs); #1564+#2130 only if both docs lane; #2421+#2164 no shared mechanism. Pending: ok for `#2229 #2230`, and the A–D choice of Status l.
 Status 2026-12-22 (l): maintainer asks how to work more in parallel (large budget). Asked: A start 1.10.0 runs now, PRs merge only after the v1.9.0 tag (recommended) / B allow docs-only overlaps (READMEs, spec text) between open runs / C fill the Backlog with maintenance: /process-review plus a findings sweep / D keep as is; combinable.
 Status 2026-12-22 (k): batch — 3 merges; start-now #2370; #2421 now after #2228 (scripts/README.md).
