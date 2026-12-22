@@ -901,7 +901,7 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 int this[/* c */int a,
+                                 int this[/* c */ int a,
                                           int b] => a;
                              }
                              """;
@@ -1123,7 +1123,7 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
         const string expectedWithoutDocumentation = """
                                                     class C
                                                     {
-                                                        int this[/** d */int a,
+                                                        int this[/** d */ int a,
                                                                  int b] => a;
                                                     }
                                                     """;

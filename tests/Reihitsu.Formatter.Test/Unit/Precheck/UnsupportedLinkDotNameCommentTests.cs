@@ -307,7 +307,7 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
                                      // c2
                                      var p = s // c3
                                              ?.Length;
-                                     var q = t.Substring(/* c4 */1) // c5
+                                     var q = t.Substring(/* c4 */ 1) // c5
                                               .Length;
                                      var r = t.Trim(); // c6
 
@@ -916,7 +916,7 @@ public class UnsupportedLinkDotNameCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-016")]
     public void OutputOfTheOtherSideExampleIsNotUnsupported()
     {
-        const string input = "#nullable enable\n\nclass C : System.IDisposable // c1\n{\n    public void Dispose()\n    {\n    }\n\n    int? M(string? s, string t)\n    {\n        // c2\n        var p = s // c3\n                ?.Length;\n        var q = t.Substring(/* c4 */1) // c5\n                 .Length;\n        var r = t.Trim(); // c6\n\n        return p + q + r.Length; // c7\n    }\n}";
+        const string input = "#nullable enable\n\nclass C : System.IDisposable // c1\n{\n    public void Dispose()\n    {\n    }\n\n    int? M(string? s, string t)\n    {\n        // c2\n        var p = s // c3\n                ?.Length;\n        var q = t.Substring(/* c4 */ 1) // c5\n                 .Length;\n        var r = t.Trim(); // c6\n\n        return p + q + r.Length; // c7\n    }\n}";
 
         AssertFormattedOutputIsNotRefused(input, CSharpParseOptions.Default);
     }

@@ -954,8 +954,8 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveMoreTests : BatchCod
 
     /// <summary>
     /// Verifies a delimited comment over two lines between the opening parenthesis and the first parameter: the fix is
-    /// offered, the later line of the comment keeps its column, and the space between the comment and the parameter is
-    /// removed as for a comment on one line there
+    /// offered, the later line of the comment keeps its column, and the space between the comment and the parameter
+    /// stays, as for a comment on one line there
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -983,7 +983,7 @@ public class RH3004UseLambdaSyntaxMultiLineTokenAndDirectiveMoreTests : BatchCod
                                      void M()
                                      {
                                          Func<int, int> g = ( /* first
-                                                     second */int x) => x;
+                                                     second */ int x) => x;
                                      }
                                  }
                                  """;

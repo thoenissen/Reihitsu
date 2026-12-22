@@ -1339,7 +1339,7 @@ public class ConstraintClauseLineBreakTests : FormatterTestsBase
                              {
                                  void M<T>()
                                      where T : class, IEquatable</* a
-                                         b */T>, new()
+                                         b */ T>, new()
                                  {
                                  }
                              }

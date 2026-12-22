@@ -29,7 +29,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaaa */() => { return 1; })}
+                             aaaa */ () => { return 1; })}
                                  """;
 
                                      return 0;
@@ -43,7 +43,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return 1;
                                         })}
@@ -75,7 +75,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */() => { return 1; })}
+                             aaaa */ () => { return 1; })}
                                               """;
 
                                      return 0;
@@ -89,7 +89,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return 1;
                                         })}
@@ -121,7 +121,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */() => { return 1; })}
+                             aaaa */ () => { return 1; })}
                                                       """;
 
                                      return 0;
@@ -135,7 +135,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return 1;
                                         })}
@@ -581,7 +581,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaaa */async () => { return 1; })}
+                             aaaa */ async () => { return 1; })}
                                  """;
 
                                      return 0;
@@ -595,7 +595,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */async () =>
+                                aaaa */ async () =>
                                         {
                                             return 1;
                                         })}
@@ -627,7 +627,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */async () => { return 1; })}
+                             aaaa */ async () => { return 1; })}
                                               """;
 
                                      return 0;
@@ -641,7 +641,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */async () =>
+                                aaaa */ async () =>
                                         {
                                             return 1;
                                         })}
@@ -673,7 +673,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */async () => { return 1; })}
+                             aaaa */ async () => { return 1; })}
                                                       """;
 
                                      return 0;
@@ -687,7 +687,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */async () =>
+                                aaaa */ async () =>
                                         {
                                             return 1;
                                         })}
@@ -1133,7 +1133,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaaa */x => { return x; })}
+                             aaaa */ x => { return x; })}
                                  """;
 
                                      return 0;
@@ -1147,7 +1147,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */x =>
+                                aaaa */ x =>
                                         {
                                             return x;
                                         })}
@@ -1179,7 +1179,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */x => { return x; })}
+                             aaaa */ x => { return x; })}
                                               """;
 
                                      return 0;
@@ -1193,7 +1193,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */x =>
+                                aaaa */ x =>
                                         {
                                             return x;
                                         })}
@@ -1225,7 +1225,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */x => { return x; })}
+                             aaaa */ x => { return x; })}
                                                       """;
 
                                      return 0;
@@ -1239,7 +1239,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */x =>
+                                aaaa */ x =>
                                         {
                                             return x;
                                         })}
@@ -1685,7 +1685,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaa */() => { return 1; })}
+                             aaa */ () => { return 1; })}
                                  """;
 
                                      return 0;
@@ -1699,7 +1699,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaa */() =>
+                                aaa */ () =>
                                        {
                                            return 1;
                                        })}
@@ -1731,7 +1731,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaa */() => { return 1; })}
+                             aaa */ () => { return 1; })}
                                               """;
 
                                      return 0;
@@ -1745,7 +1745,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaa */() =>
+                                aaa */ () =>
                                        {
                                            return 1;
                                        })}
@@ -1777,7 +1777,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaaaa */() => { return 1; })}
+                             aaaaa */ () => { return 1; })}
                                  """;
 
                                      return 0;
@@ -1791,7 +1791,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaaa */() =>
+                                aaaaa */ () =>
                                          {
                                              return 1;
                                          })}
@@ -1823,7 +1823,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaaa */() => { return 1; })}
+                             aaaaa */ () => { return 1; })}
                                               """;
 
                                      return 0;
@@ -1837,7 +1837,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaaa */() =>
+                                aaaaa */ () =>
                                          {
                                              return 1;
                                          })}
@@ -1871,7 +1871,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                      {
                                          var a = $"""
                                      K {M(/* one
-                             aaaaaaaaa */() => { return 1; })}
+                             aaaaaaaa */ () => { return 1; })}
                                      """;
                                      }
 
@@ -1888,7 +1888,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                         {
                                             var a = $"""
                                                      K {M(/* one
-                                aaaaaaaaa */() =>
+                                aaaaaaaa */ () =>
                                             {
                                                 return 1;
                                             })}
@@ -1923,7 +1923,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                      {
                                          var a = $"""
                                                   K {M(/* one
-                             aaaaaaaaa */() => { return 1; })}
+                             aaaaaaaa */ () => { return 1; })}
                                                   """;
                                      }
 
@@ -1940,7 +1940,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                         {
                                             var a = $"""
                                                      K {M(/* one
-                                aaaaaaaaa */() =>
+                                aaaaaaaa */ () =>
                                             {
                                                 return 1;
                                             })}
@@ -1974,7 +1974,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */() => { return q.A()
+                             aaaa */ () => { return q.A()
                              .B()
                              .C(); })}
                                                       """;
@@ -1990,7 +1990,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return q.A()
                                                     .B()
@@ -2025,7 +2025,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */() => { return N(1,
+                             aaaa */ () => { return N(1,
                              2); })}
                                                       """;
 
@@ -2040,7 +2040,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return N(1,
                                                      2);
@@ -2074,7 +2074,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */() => { return """
+                             aaaa */ () => { return """
                              x
                              """.Length; })}
                                                       """;
@@ -2090,7 +2090,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return """
                                                    x
@@ -2125,7 +2125,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */() => { return N(() => { return 1; }); })}
+                             aaaa */ () => { return N(() => { return 1; }); })}
                                                       """;
 
                                      return 0;
@@ -2139,7 +2139,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return N(() =>
                                                      {
@@ -2175,7 +2175,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */() => { return 1;
+                             aaaa */ () => { return 1;
                                    }).A()
                              .B()}
                                               """;
@@ -2191,7 +2191,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return 1;
                                         }).A()
@@ -2225,7 +2225,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */() => { return 1;
+                             aaaa */ () => { return 1;
                                      }).A()
                              .B()}
                                               """;
@@ -2241,7 +2241,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return 1;
                                         }).A()
@@ -2275,7 +2275,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */() => { return 1;
+                             aaaa */ () => { return 1;
                                            }).A()
                              .B()}
                                                       """;
@@ -2291,7 +2291,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return 1;
                                         }).A()
@@ -2325,7 +2325,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */() => { return 1;
+                             aaaa */ () => { return 1;
                                              }).A()
                              .B()}
                                                       """;
@@ -2341,7 +2341,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */() =>
+                                aaaa */ () =>
                                         {
                                             return 1;
                                         }).A()

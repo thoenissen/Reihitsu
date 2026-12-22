@@ -980,7 +980,7 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzerTe
     /// <summary>
     /// Verifies that a comment inside the argument list of the root does not keep the wrapped first link from being
     /// reported and fixed, because it is not in the gap in front of the first link's operator. The fix gives the chain
-    /// its formatted layout, which also removes the space between the comment and the argument behind it
+    /// its formatted layout, which keeps the space between the comment and the argument behind it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1011,8 +1011,8 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzerTe
                                   {
                                       private static int[] Convert()
                                       {
-                                          return Get(/* value */1).Where(value => value > 0)
-                                                                  .ToArray();
+                                          return Get(/* value */ 1).Where(value => value > 0)
+                                                                   .ToArray();
                                       }
 
                                       private static int[] Get(int value) => [value];

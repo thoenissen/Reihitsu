@@ -628,11 +628,11 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
                                              orderby y, /* c5 */ -y
                                              select y;
                                      var k = o is > 1 /* c6 */ and < 9;
-                                     var n = -(/* c7 */i);
+                                     var n = -(/* c7 */ i);
 
                                      i++; // c8
 
-                                     var a = new int[/* c9 */3];
+                                     var a = new int[/* c9 */ 3];
 
                                      return n; // c10
                                  }
