@@ -44,4 +44,4 @@
 
 ## State
 
-Last step: implementation (05), focused tests green. Next: cleaner (06), spec checker (07), merge `origin/main` if behind, auditor (08), validator (09).
+Last step: cleaner (06), clean, Release build without warnings. Next: spec checker (07), merge `origin/main` if behind, auditor (08), validator (09).
