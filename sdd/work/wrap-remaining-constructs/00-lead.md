@@ -36,7 +36,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
   - 1: B. A construct is on one line or stacked, never a mix, so the whole construct breaks as soon as any of its lines is too long.
   - 2: a rule of the maintainer's own: nothing in a `for` header is ever wrapped. Confirmed: 2.1 A (calls, chains, and operators in the header included; it holds for `for` only, `foreach`, `while`, and `if` still wrap); 2.2 B (a header the author wrapped is always joined onto one line).
   - 3: B. In a `case` label the pattern breaks before its `when` guard.
-  - 4: a rule of the maintainer's own: a deconstruction is never multi-line. To 4.1 the maintainer answered that the input does not change at all and tuples stay on a single line, so the right side does not break either. This departs from #2230's goal for tuples. Its reach was asked back and answered `4.2 A, 4.3 A, 4.4 A`:
+  - 4: a rule of the maintainer's own: a deconstruction is never multi-line. To 4.1 the maintainer answered that the input does not change at all and tuples stay on a single line, so a tuple on the right side does not break either (the inputs shown had only a tuple or a call with one argument there; other right sides are asked as question 5). This departs from #2230's goal for tuples. Its reach was asked back and answered `4.2 A, 4.3 A, 4.4 A`:
     - 4.2 A: a tuple or a deconstruction the author wrapped (existing variables, declared variables, `var (…)`) is always joined onto one line, even when that line becomes too long.
     - 4.3 A: no tuple ever breaks between its elements because of its length, wherever it stands.
     - 4.4 A: nothing inside a tuple wraps because of its length, a call included.
@@ -69,4 +69,5 @@ _None yet._
 - Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1 and answered.
 - Spec author 02 (d1ccfe6): change doc written; one open output question (comparison as the whole condition of a `for` header) for batch 2.
 - Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. 1 and 3 answered; 2 and 4 answered with rules of the maintainer's own, asked back in two rounds and confirmed. Nothing is open with the maintainer.
-- Next: fresh spec author amends (04-spec-author.md: answers of batch 2, decisions 3 to 7, then `Status: Accepted`), then the test implementer.
+- Spec author 04 (20ccef8): amended; change doc still Draft. Batch 3 asked, numbered 5 to 8 (= questions 1 to 4 of 04): 5 right side of a deconstruction, 6 tuple that cannot stand on one line, 7 code inside a block or initializer in a tuple or `for` header, 8 a long line inside such a block in an operator chain or array. Waiting for the maintainer.
+- Next: record the answers, spec author writes them and sets `Status: Accepted` (05-spec-author.md), then the test implementer.
