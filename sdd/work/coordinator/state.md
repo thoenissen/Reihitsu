@@ -49,6 +49,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (e): triage asked — #2421 → 1.9.0 after #2418 (#2419) and #2417 (shared scripts/lib/dotnet-env.sh, scripts/README.md); 1A apply / 1B change, recommended 1A.
 Status 2026-12-22 (d): triage answered 1A, applied (4 milestones, 1 comment).
 Status 2026-12-22 (c): triage asked — 4 issues. Question 1, 1A apply / 1B change rows, recommended 1A: #2418 → 1.9.0 own run (Reihitsu.Cli.csproj package on build) · #2417 → 1.9.0 after #2410 (#2411; same build-output-on-stdout cause) · #2416 → 1.9.0 own run (squad asks which rule gives way) · #2412 (OQ) → vNext (new formatter feature, bracing loop bodies; maintainer wants no new thematic area now).
 Status 2026-12-22 (b): maintenance-only capacity — #2216 #1053 moved to 1.9.0 and given; remaining maintenance issues wait (#2164 #1641 #1564 #2130 #2397) or run alone (#2254); #1661 #1563 #1572 open the comment area (1.10.0), left.
@@ -82,4 +83,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (in progress: #2383 #2402 #2411; to start: #2015 #2216 #1053 #2418 #2416). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the triage answer (Status 2026-12-22 e). Then On merges `/coordinator batch` (in progress: #2383 #2402 #2411; to start: #2015 #2216 #1053 #2418 #2416). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
