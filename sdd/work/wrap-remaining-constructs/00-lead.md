@@ -32,6 +32,11 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
   - 4A: a collection, array, or property pattern with a single element does not break by itself; what stands inside it does.
   - 5A: list patterns and positional patterns break one element per line.
   - 6A: tuple types never break because of their length.
+- Batch 2 (questions in `03-skeptic.md`; the numbers are the batch's: 1 shape, 2 `for` header, 3 `case` label, 4 deconstruction):
+  - 1: B. A construct is on one line or stacked, never a mix, so the whole construct breaks as soon as any of its lines is too long.
+  - 2: a rule of the maintainer's own: nothing in a `for` header is ever wrapped. Being confirmed on outputs (2.1, 2.2).
+  - 3: B. In a `case` label the pattern breaks before its `when` guard.
+  - 4: a rule of the maintainer's own: a deconstruction is never multi-line. Being confirmed on outputs (4.1, 4.2).
 
 ## Decisions taken
 
@@ -52,5 +57,5 @@ _None yet._
 
 - Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1 and answered.
 - Spec author 02 (d1ccfe6): change doc written; one open output question (comparison as the whole condition of a `for` header) for batch 2.
-- Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. Waiting for the maintainer.
+- Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. 1 and 3 answered; 2 and 4 answered with rules of the maintainer's own, asked back as 2.1, 2.2, 4.1, 4.2. Waiting for the maintainer.
 - Next: record the answers, fresh spec author amends (04-spec-author.md: answers of batch 2, decisions 3 to 6, then `Status: Accepted`), then the test implementer.
