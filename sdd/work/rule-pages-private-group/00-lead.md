@@ -22,8 +22,8 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+- RH8020 to RH8029, RH8035, RH8036 use the same split and do not explain it (01-spec-author.md) — `issue`: documentation, no code behavior, so the follow-up filter does not apply.
 
 ## Next step
 
-Spec author writes the text; then the output question on the new text; then spec checker, validator, publish.
+Waiting for the maintainer's answer to the output question in 01-spec-author.md (1A per-page text, recommended and in the tree; 1B shared section in general-notes.md; 1C no text). Then: carry the answer out (spec author when it is not 1A), spec checker, validator, issue manager, publish.
