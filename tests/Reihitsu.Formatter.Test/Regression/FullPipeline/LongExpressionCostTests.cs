@@ -73,6 +73,11 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int BaseListLength = 500;
 
     /// <summary>
+    /// The number of calls of the base input of a chain
+    /// </summary>
+    private const int BaseChainLength = 125;
+
+    /// <summary>
     /// The nesting depth of argument lists around a lambda, deep enough that a judgment whose cost grows with the square of the
     /// depth costs many times as much as one in proportion to it
     /// </summary>
@@ -202,12 +207,44 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an argument list with many arguments on one line is formatted at a cost in proportion to its length
+    /// Verifies that an argument list with many arguments on one line that is kept there is formatted at a cost in proportion to
+    /// its length
     /// </summary>
     [TestMethod]
     public void ArgumentListGrowsLinearly()
     {
-        AssertCostGrowsLinearly("an argument list", count => CreateClass($"    internal void M(params int[] values)\n    {{\n        M({CreateNumbers(count, ", ")});\n    }}\n"), BaseListLength);
+        AssertCostGrowsLinearly("an argument list", CreateArgumentList, BaseListLength, int.MaxValue);
+    }
+
+    /// <summary>
+    /// Verifies that an argument list on a line over the maximum line length is wrapped at a cost in proportion to its length
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-083")]
+    public void ArgumentListWrappedByWidthGrowsLinearly()
+    {
+        AssertWrapGrowsLinearly("an argument list wrapped by width", CreateArgumentList, BaseListLength, BaseListLength - 1);
+    }
+
+    /// <summary>
+    /// Verifies that a chain of calls on a line over the maximum line length is wrapped at a cost in proportion to its length
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-082")]
+    public void ChainWrappedByWidthGrowsLinearly()
+    {
+        AssertWrapGrowsLinearly("a chain wrapped by width", count => CreateClass($"    internal C M()\n    {{\n        return this{string.Concat(Enumerable.Repeat(".M()", count))};\n    }}\n"), BaseChainLength, BaseChainLength - 1);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>orderby</c> clause on a line over the maximum line length is wrapped at a cost in proportion to the number
+    /// of its orderings
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-088")]
+    public void OrderByClauseWrappedByWidthGrowsLinearly()
+    {
+        AssertWrapGrowsLinearly("an orderby clause wrapped by width", count => CreateMethodReturning($"from y in xs orderby {CreateNumbers(count, ", ")} select y"), BaseListLength, BaseListLength - 1);
     }
 
     /// <summary>
@@ -473,6 +510,16 @@ public class LongExpressionCostTests : FormatterTestsBase
                                                                                                         () => () => Allocate(10_000)));
 
         Assert.Contains("must allocate about as much memory as its control", exception.Message);
+    }
+
+    /// <summary>
+    /// Creates a document whose method calls itself with an argument list on one line
+    /// </summary>
+    /// <param name="count">The number of arguments</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateArgumentList(int count)
+    {
+        return CreateClass($"    internal void M(params int[] values)\n    {{\n        M({CreateNumbers(count, ", ")});\n    }}\n");
     }
 
     /// <summary>
@@ -744,8 +791,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     /// formatting of the parsed tree
     /// </summary>
     /// <param name="text">The source text</param>
+    /// <param name="maximumLineLength">The maximum line length</param>
     /// <returns>The preparation</returns>
-    private Func<Action> PrepareFormatting(string text)
+    private Func<Action> PrepareFormatting(string text, int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
     {
         return () =>
                {
@@ -755,7 +803,7 @@ public class LongExpressionCostTests : FormatterTestsBase
 
                    return () =>
                           {
-                              var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+                              var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, maximumLineLength);
 
                               Assert.IsNull(result.Unsupported, $"The input must not be refused: {result.Unsupported?.Reason}");
                           };
@@ -789,13 +837,37 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Formats the document of the base size once under LF and CRLF line endings and asserts that the wrap by width adds the
+    /// expected number of lines, then asserts with <see cref="AssertCostGrowsLinearly"/> that the cost grows in proportion to the
+    /// length
+    /// </summary>
+    /// <param name="description">What the input holds, for the message</param>
+    /// <param name="createDocument">Creates the document, with LF line endings, for a given number of elements</param>
+    /// <param name="baseLength">The length of the base input</param>
+    /// <param name="addedLines">The number of lines the wrap adds to the base input</param>
+    private void AssertWrapGrowsLinearly(string description, Func<int, string> createDocument, int baseLength, int addedLines)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(baseLength), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var kept = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, int.MaxValue).Output.GetText(TestContext.CancellationToken);
+            var wrapped = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output.GetText(TestContext.CancellationToken);
+
+            Assert.AreEqual(kept.Lines.Count + addedLines, wrapped.Lines.Count, $"Formatting {description} under {DescribeLineEnding(endOfLine)} line endings must put every element on its own line.");
+        }
+
+        AssertCostGrowsLinearly(description, createDocument, baseLength);
+    }
+
+    /// <summary>
     /// Formats the document of the base size and the document <see cref="GrowthFactor"/> times as large, under LF and CRLF line
     /// endings, and asserts their cost with <see cref="AssertGrowthWithinBounds"/>
     /// </summary>
     /// <param name="description">What the input holds, for the message</param>
     /// <param name="createDocument">Creates the document, with LF line endings, for a given length</param>
     /// <param name="baseLength">The length of the base input</param>
-    private void AssertCostGrowsLinearly(string description, Func<int, string> createDocument, int baseLength)
+    /// <param name="maximumLineLength">The maximum line length</param>
+    private void AssertCostGrowsLinearly(string description, Func<int, string> createDocument, int baseLength, int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -803,8 +875,8 @@ public class LongExpressionCostTests : FormatterTestsBase
             var largeText = NormalizeLineEndings(createDocument(baseLength * GrowthFactor), endOfLine);
 
             AssertGrowthWithinBounds($"Formatting {description} of lengths {baseLength} and {baseLength * GrowthFactor} under {DescribeLineEnding(endOfLine)} line endings",
-                                     PrepareFormatting(baseText),
-                                     PrepareFormatting(largeText));
+                                     PrepareFormatting(baseText, maximumLineLength),
+                                     PrepareFormatting(largeText, maximumLineLength));
         }
     }
 
@@ -869,7 +941,8 @@ public class LongExpressionCostTests : FormatterTestsBase
 
     /// <summary>
     /// Formats the document and its control document, under LF and CRLF line endings, and asserts their cost with
-    /// <see cref="AssertCostWithinControlBounds"/>
+    /// <see cref="AssertCostWithinControlBounds"/>. Both are formatted without a maximum line length: the wrap by width lays a
+    /// document out once per nesting level (FMT-PIPE-042), and these inputs are about the cost of one layout
     /// </summary>
     /// <param name="description">What the input holds, for the message</param>
     /// <param name="text">The document, with LF line endings</param>
@@ -879,8 +952,8 @@ public class LongExpressionCostTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             AssertCostWithinControlBounds($"Formatting {description} under {DescribeLineEnding(endOfLine)} line endings",
-                                          PrepareFormatting(NormalizeLineEndings(text, endOfLine)),
-                                          PrepareFormatting(NormalizeLineEndings(controlText, endOfLine)));
+                                          PrepareFormatting(NormalizeLineEndings(text, endOfLine), int.MaxValue),
+                                          PrepareFormatting(NormalizeLineEndings(controlText, endOfLine), int.MaxValue));
         }
     }
 

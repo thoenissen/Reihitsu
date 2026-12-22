@@ -16,8 +16,8 @@ namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
 /// Tests that the formatting entry points take a maximum line length from their caller, use 150 when the caller passes none,
-/// carry it in the formatting context every phase reads and in every copy of it, and give the same output for every value
-/// (FMT-PIPE-040, SHARED-LIMIT-003)
+/// carry it in the formatting context every phase reads and in every copy of it, and that the whole-document entry points wrap a
+/// line over it while the node-level ones wrap none with the length the code fixes pass (FMT-PIPE-040, SHARED-LIMIT-003)
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
@@ -40,7 +40,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                                         """;
 
     /// <summary>
-    /// The output of the FMT-PIPE-040 example, whose call line of 81 characters stays unchanged
+    /// The output of the FMT-PIPE-040 example for a maximum line length that its call line of 81 characters does not exceed
     /// </summary>
     private const string ExampleOutput = """
                                          class C
@@ -56,6 +56,28 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                                              }
                                          }
                                          """;
+
+    /// <summary>
+    /// The output of the FMT-PIPE-040 example for the maximum line length 80, which wraps the call
+    /// </summary>
+    private const string WrappedExampleOutput = """
+                                                class C
+                                                {
+                                                    void M()
+                                                    {
+                                                        var result = Compute(first: 1,
+                                                                             second: 2,
+                                                                             third: 3,
+                                                                             fourth: 4,
+                                                                             fifth: 5);
+                                                    }
+
+                                                    int Compute(int first, int second, int third, int fourth, int fifth)
+                                                    {
+                                                        return first;
+                                                    }
+                                                }
+                                                """;
 
     /// <summary>
     /// The path of <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> for a field declaration the structural
@@ -181,10 +203,10 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     [DataRow(TargetIsTheContext, 1)]
     public async Task EveryPathOfTheContextEntryPointPassesTheCallersMaximumLineLength(string scenario, int expectedRuns)
     {
-        var contexts = await ObserveContextPath(scenario, 40);
+        var contexts = await ObserveContextPath(scenario, 100);
 
         Assert.HasCount(expectedRuns, contexts.Distinct(ReferenceEqualityComparer.Instance).ToList(), $"The runs of the phases on the path {scenario}.");
-        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 40), $"A phase on the path {scenario} received another maximum line length.");
+        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 100), $"A phase on the path {scenario} received another maximum line length.");
     }
 
     /// <summary>
@@ -306,23 +328,26 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-PIPE-040 example through the whole-document entry points: the output is the same with the maximum
-    /// line length 40, with 150, and without one, under LF and CRLF, and a second pass leaves it unchanged
+    /// Verifies the FMT-PIPE-040 example through the whole-document entry points under LF and CRLF: the call line of 81
+    /// characters stays with the maximum line length 81, with 150, and without one, is wrapped with 80, and a second pass
+    /// changes nothing
     /// </summary>
     /// <param name="maximumLineLength">The maximum line length, or <see langword="null"/> for none</param>
+    /// <param name="isWrapped">Whether the call is wrapped</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-040")]
-    [DataRow(40)]
-    [DataRow(150)]
-    [DataRow(1)]
-    [DataRow(null)]
-    public async Task WholeDocumentOutputIsTheSameForEveryMaximumLineLength(int? maximumLineLength)
+    [DataRow(80, true)]
+    [DataRow(81, false)]
+    [DataRow(150, false)]
+    [DataRow(null, false)]
+    [DataRow(int.MaxValue, false)]
+    public async Task WholeDocumentWrapsALineLongerThanTheMaximumLineLength(int? maximumLineLength, bool isWrapped)
     {
         foreach (var endOfLine in _lineEndings)
         {
             var input = NormalizeLineEndings(ExampleInput, endOfLine);
-            var expected = NormalizeLineEndings(ExampleOutput, endOfLine);
+            var expected = NormalizeLineEndings(isWrapped ? WrappedExampleOutput : ExampleOutput, endOfLine);
 
             var fromTree = FormatTree(input, maximumLineLength);
             var fromDocument = await FormatDocument(input, maximumLineLength);
@@ -334,27 +359,98 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the node-level entry points give the same output with the maximum line length 40 as without one, for the
-    /// method of the FMT-PIPE-040 example whose call line is longer than 40 characters, under LF and CRLF
+    /// Verifies that without a maximum line length, the whole-document entry points wrap a line of 151 characters and keep one of
+    /// 150
+    /// </summary>
+    /// <param name="length">The length of the line</param>
+    /// <param name="isWrapped">Whether the line is wrapped</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-040")]
+    [Requirement("SHARED-LIMIT-003")]
+    [DataRow(150, false)]
+    [DataRow(151, true)]
+    public async Task WholeDocumentWrapsALineLongerThanTheDefault(int length, bool isWrapped)
+    {
+        var name = new string('a', length - "        Call(, second);".Length);
+        var input = $"class C\n{{\n    void M()\n    {{\n        Call({name}, second);\n    }}\n}}";
+        var expected = isWrapped ? input.Replace(", second", ",\n             second", StringComparison.Ordinal) : input;
+
+        Assert.AreEqual(expected, FormatTree(input, null));
+        Assert.AreEqual(expected, await FormatDocument(input, null));
+    }
+
+    /// <summary>
+    /// Verifies that an input the whole-document entry points return unchanged is not wrapped either: one with a syntax error, a
+    /// generated one, and one whose shape is unsupported
+    /// </summary>
+    /// <param name="input">The document text</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-040")]
+    [DataRow("class C\n{\n    void M()\n    {\n        Call(first, second, third, fourth)\n    }\n}", DisplayName = "Syntax error")]
+    [DataRow("// <auto-generated/>\nclass C\n{\n    void M()\n    {\n        Call(first, second, third, fourth);\n    }\n}", DisplayName = "Generated")]
+    [DataRow("class C\n{\n    void M()\n    {\n        Call(first, second, third, fourth);\n        return /* c */ 1;\n    }\n}", DisplayName = "Unsupported")]
+    public void InputReturnedUnchangedIsNotWrapped(string input)
+    {
+        var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
+
+        Assert.AreEqual(input, ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, 40).Output.ToString());
+    }
+
+    /// <summary>
+    /// Verifies that with the maximum line length 2147483647, the one every code fix passes, the node-level entry points leave a
+    /// line on one line that is longer than the default, under LF and CRLF
     /// </summary>
     /// <param name="entryPoint">The name of the entry point</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-040")]
+    [Requirement("SHARED-FIX-014")]
     [DataRow(nameof(ReihitsuFormatter.FormatNode))]
     [DataRow(nameof(ReihitsuFormatter.FormatNodeInDocumentAsync))]
     [DataRow(nameof(ReihitsuFormatter.FormatNodeInDocumentWithContextAsync))]
-    public async Task NodeLevelOutputIsTheSameForEveryMaximumLineLength(string entryPoint)
+    public async Task NodeLevelEntryPointWithTheLargestMaximumLineLengthWrapsNoLine(string entryPoint)
     {
+        var call = $"Compute({new string('a', 150)}, second, third).Where(x => x.IsActive).Select(x => x.Name);";
+
         foreach (var endOfLine in _lineEndings)
         {
-            var input = NormalizeLineEndings(ExampleInput, endOfLine);
+            var input = NormalizeLineEndings($"class C\n{{\n    void M()\n    {{\n          var result = {call}\n    }}\n}}", endOfLine);
 
-            var withoutLength = await Format(entryPoint, input, null);
-            var withShortLength = await Format(entryPoint, input, 40);
+            var output = await Format(entryPoint, input, int.MaxValue);
 
-            Assert.AreEqual(withoutLength, withShortLength, $"{entryPoint} under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.Contains("var result = Compute(first: 1, second: 2, third: 3, fourth: 4, fifth: 5);", withShortLength);
+            Assert.Contains($"{endOfLine}        var result = {call}{endOfLine}", output, $"{entryPoint} under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the entry points of the code fixes that take no maximum line length, the one for using directives and the
+    /// one for a documentation element, break no line that is longer than the default, inside what they lay out and outside it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-014")]
+    public async Task EntryPointsWithoutAMaximumLineLengthWrapNoLine()
+    {
+        var name = new string('a', 150);
+        var body = $"class C\n{{\n    /// <summary>{name} and {name}</summary>\n    void M(int {name}, int b) => Call({name}, b).Where(x => x).Select(x => x);\n}}";
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            using (var workspace = new AdhocWorkspace())
+            {
+                var input = NormalizeLineEndings($"using {name}.B;\nusing {name}.A;\n\n{body}", endOfLine);
+                var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
+                var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
+                var organized = await ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync(document, root, TestContext.CancellationToken);
+
+                Assert.AreEqual(NormalizeLineEndings($"using {name}.A;\nusing {name}.B;\n\n{body}", endOfLine), (await organized.GetTextAsync(TestContext.CancellationToken)).ToString());
+
+                var element = root.DescendantNodes(descendIntoTrivia: true).OfType<XmlElementSyntax>().Single();
+                var laidOut = await ReihitsuFormatter.FormatDocumentationElementInDocumentAsync(document, element, TestContext.CancellationToken);
+
+                Assert.AreEqual(input.Replace($"<summary>{name} and {name}</summary>", $"<summary>{endOfLine}    /// {name} and {name}{endOfLine}    /// </summary>", StringComparison.Ordinal), (await laidOut.GetTextAsync(TestContext.CancellationToken)).ToString());
+            }
         }
     }
 

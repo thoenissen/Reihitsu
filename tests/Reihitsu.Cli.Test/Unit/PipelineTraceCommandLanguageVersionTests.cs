@@ -37,7 +37,7 @@ public sealed class PipelineTraceCommandLanguageVersionTests
     /// <summary>
     /// The first line of the usage text
     /// </summary>
-    private const string UsageLine = "usage: trace <file> [--passes <positive-integer>] [--lang-version <version>]";
+    private const string UsageLine = "usage: trace <file> [--passes <positive-integer>] [--lang-version <version>] [--max-line-length <length>]";
 
     /// <summary>
     /// The second line of the usage text

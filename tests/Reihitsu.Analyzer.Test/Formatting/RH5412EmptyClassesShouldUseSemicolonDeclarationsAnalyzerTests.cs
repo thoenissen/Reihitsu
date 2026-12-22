@@ -46,6 +46,44 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that the fix puts the base list behind a primary constructor's parameter list over several lines on a line of its
+    /// own, as formatting does, and leaves one behind a parameter list on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-003")]
+    [Requirement("FMT-BREAK-087")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixPutsTheBaseListBehindAWrappedParameterListOnItsOwnLine(string endOfLine)
+    {
+        const string testData = """
+                                interface IOrderCache;
+
+                                class {|RH5412:OrderCache|}(int orders,
+                                                 int logger) : IOrderCache
+                                {
+                                }
+
+                                class {|RH5412:PlainCache|}(int orders, int logger) : IOrderCache
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 interface IOrderCache;
+
+                                 class OrderCache(int orders,
+                                                  int logger)
+                                     : IOrderCache;
+
+                                 class PlainCache(int orders, int logger) : IOrderCache;
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifying that semicolon class declarations are not flagged
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

@@ -73,6 +73,97 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies the SHARED-FIX-014 example: the fix leaves a call on one line that is longer than the maximum line length of the
+    /// project's <c>reihitsu.json</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-014")]
+    public async Task VerifyFixLeavesALineOverTheConfiguredMaximumLineLengthOnOneLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(dynamic registry, dynamic module) {|RH3202:=> registry.Register(module.Name, module.Owner, module.Kind, module.Orders)|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(dynamic registry, dynamic module)
+                                     {
+                                         return registry.Register(module.Name, module.Owner, module.Kind, module.Orders);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", """{ "formatting": { "maximumLineLength": 80 } }""")));
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins the orderings of an <c>orderby</c> clause, also of one that formatting wraps because of its length:
+    /// the fix knows no maximum line length
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-014")]
+    [Requirement("FMT-BREAK-075")]
+    public async Task VerifyFixJoinsTheOrderingsOfAClauseWhateverItsLength(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    object GetOrdered(List<string> names, List<string> others) {|RH3202:=> from name in names
+                                                                                                  orderby name.Length,
+                                                                                                          others.Count(x => x + x == name),
+                                                                                                          name.Trim()
+                                                                                                  select name|};
+
+                                    object GetSorted(List<string> names) {|RH3202:=> from name in names
+                                                                            orderby name.Length,
+                                                                                    name.Trim()
+                                                                            select name|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     object GetOrdered(List<string> names, List<string> others)
+                                     {
+                                         return from name in names
+                                                orderby name.Length, others.Count(x => x + x == name), name.Trim()
+                                                select name;
+                                     }
+
+                                     object GetSorted(List<string> names)
+                                     {
+                                         return from name in names
+                                                orderby name.Length, name.Trim()
+                                                select name;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", """{ "formatting": { "maximumLineLength": 80 } }""")));
+    }
+
+    /// <summary>
     /// Verifies the change doc's example: a line comment between a method's return type and its name withholds the fix, because
     /// the formatter refuses the method (FMT-UNSUP-017), while the diagnostic stays, under LF and CRLF
     /// </summary>

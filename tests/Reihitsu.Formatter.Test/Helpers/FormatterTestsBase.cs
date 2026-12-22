@@ -365,11 +365,12 @@ public abstract class FormatterTestsBase
     /// <param name="input">The input source text</param>
     /// <param name="expected">The expected formatted output, or <see langword="null"/> when the input is already formatted</param>
     /// <param name="parseOptions">The parse options to use, or <see langword="null"/> for the defaults</param>
-    protected static void AssertRuleResult(string input, string expected = null, CSharpParseOptions parseOptions = null)
+    /// <param name="maximumLineLength">The maximum line length the input is formatted with</param>
+    protected static void AssertRuleResult(string input, string expected = null, CSharpParseOptions parseOptions = null, int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
     {
         foreach (var endOfLine in _lineEndings)
         {
-            AssertRuleResult(input, expected, endOfLine, parseOptions);
+            AssertRuleResult(input, expected, endOfLine, parseOptions, maximumLineLength);
         }
     }
 
@@ -428,7 +429,7 @@ public abstract class FormatterTestsBase
     /// Formats the input once through the formatting pipeline exactly as every assertion of this base does: the input is
     /// normalized to the requested line ending and parsed with the given parse options, the formatter must not refuse it as
     /// unsupported, and every phase's tree has to parse back to itself (FMT-PIPE-021). Used where a test asserts only a property of the output rather than its exact text;
-    /// a test that knows the exact output uses <see cref="AssertRuleResult(string, string, CSharpParseOptions)"/>, and one
+    /// a test that knows the exact output uses <see cref="AssertRuleResult(string, string, CSharpParseOptions, int)"/>, and one
     /// that needs only a fixed point uses <see cref="AssertSecondPassIsStable"/>
     /// </summary>
     /// <param name="input">The input source text</param>
@@ -591,7 +592,7 @@ public abstract class FormatterTestsBase
     /// Formats the input with <see cref="ReihitsuFormatter.FormatSyntaxTree"/> under LF and CRLF line endings and verifies that
     /// the formatter does not refuse it as unsupported, and that its output is a fixed point of the formatter as
     /// <see cref="AssertSecondPassIsStable"/> verifies. A test that knows the exact output asserts it with
-    /// <see cref="AssertRuleResult(string, string, CSharpParseOptions)"/> in addition
+    /// <see cref="AssertRuleResult(string, string, CSharpParseOptions, int)"/> in addition
     /// </summary>
     /// <param name="input">The input source text</param>
     /// <param name="parseOptions">The parse options to use, or <see langword="null"/> for the defaults</param>
@@ -618,33 +619,34 @@ public abstract class FormatterTestsBase
     /// <param name="expected">The expected formatted output, or <see langword="null"/> when the input is already formatted</param>
     /// <param name="endOfLine">The end-of-line sequence to format with</param>
     /// <param name="parseOptions">The parse options to use, or <see langword="null"/> for the defaults</param>
-    private static void AssertRuleResult(string input, string expected, string endOfLine, CSharpParseOptions parseOptions)
+    /// <param name="maximumLineLength">The maximum line length the input is formatted with</param>
+    private static void AssertRuleResult(string input, string expected, string endOfLine, CSharpParseOptions parseOptions, int maximumLineLength)
     {
         var normalizedInput = NormalizeLineEndings(input, endOfLine);
         var endingName = DescribeLineEnding(endOfLine);
 
         if (string.IsNullOrEmpty(expected))
         {
-            var actual = FormatterPass.Format(normalizedInput, endOfLine, parseOptions);
+            var actual = FormatterPass.Format(normalizedInput, endOfLine, parseOptions, maximumLineLength);
 
             Assert.AreEqual(normalizedInput, actual, $"Formatter changed already-formatted source under {endingName} line endings.");
             AssertUsesLineEnding(actual, endOfLine);
 
-            PhaseStabilityCheck.Verify(actual, endOfLine, parseOptions);
+            PhaseStabilityCheck.Verify(actual, endOfLine, parseOptions, maximumLineLength);
         }
         else
         {
             var normalizedExpected = NormalizeLineEndings(expected, endOfLine);
-            var actual = FormatterPass.Format(normalizedInput, endOfLine, parseOptions);
+            var actual = FormatterPass.Format(normalizedInput, endOfLine, parseOptions, maximumLineLength);
 
             Assert.AreEqual(normalizedExpected, actual, $"Formatter output mismatch under {endingName} line endings.");
             AssertUsesLineEnding(actual, endOfLine);
 
-            var actualSecondPass = FormatterPass.Format(actual, endOfLine, parseOptions);
+            var actualSecondPass = FormatterPass.Format(actual, endOfLine, parseOptions, maximumLineLength);
 
             Assert.AreEqual(normalizedExpected, actualSecondPass, $"Formatter is not idempotent under {endingName} line endings.");
 
-            PhaseStabilityCheck.Verify(actualSecondPass, endOfLine, parseOptions);
+            PhaseStabilityCheck.Verify(actualSecondPass, endOfLine, parseOptions, maximumLineLength);
         }
     }
 

@@ -9,7 +9,7 @@ namespace Reihitsu.Cli.Test.EndToEnd;
 
 /// <summary>
 /// End-to-end tests for <c>--max-line-length</c> and for a <c>reihitsu.json</c> next to the formatted files: the option's
-/// usage text and argument errors (CLI-002, CLI-025), and real runs whose output does not depend on the maximum line length
+/// usage text and argument errors (CLI-002, CLI-025), and real runs that wrap the lines over the maximum line length of each file
 /// (CLI-025, CLI-026, FMT-PIPE-040)
 /// </summary>
 [TestClass]
@@ -25,12 +25,7 @@ public class CliMaxLineLengthEndToEndTests
     private const string UnformattedSource = "class A\n{\n    int  x;\n}\n";
 
     /// <summary>
-    /// A file that needs no formatting
-    /// </summary>
-    private const string FormattedSource = "class A\n{\n    int x;\n}";
-
-    /// <summary>
-    /// The input of the FMT-PIPE-040 example, whose call line of 81 characters stays unchanged for every maximum line length
+    /// The input of the FMT-PIPE-040 example, which holds a call line of 81 characters
     /// </summary>
     private const string LongLineSource = """
                                           class C
@@ -45,7 +40,7 @@ public class CliMaxLineLengthEndToEndTests
                                           """;
 
     /// <summary>
-    /// The output of the FMT-PIPE-040 example
+    /// The output of the FMT-PIPE-040 example for a maximum line length its call line does not exceed
     /// </summary>
     private const string LongLineFormatted = """
                                              class C
@@ -61,6 +56,28 @@ public class CliMaxLineLengthEndToEndTests
                                                  }
                                              }
                                              """;
+
+    /// <summary>
+    /// The output of the FMT-PIPE-040 example for the maximum line length 80
+    /// </summary>
+    private const string LongLineWrapped = """
+                                           class C
+                                           {
+                                               void M()
+                                               {
+                                                   var result = Compute(first: 1,
+                                                                        second: 2,
+                                                                        third: 3,
+                                                                        fourth: 4,
+                                                                        fifth: 5);
+                                               }
+
+                                               int Compute(int first, int second, int third, int fourth, int fifth)
+                                               {
+                                                   return first;
+                                               }
+                                           }
+                                           """;
 
     /// <summary>
     /// The first usage line of the option
@@ -188,50 +205,50 @@ public class CliMaxLineLengthEndToEndTests
     }
 
     /// <summary>
-    /// Verifies the specification example: <c>--check --max-line-length 120</c> writes what the run without the option writes,
-    /// with the same exit code, for every accepted length, also the smallest one
+    /// Verifies the specification example: a file that is formatted apart from a line of 130 characters needs formatting with
+    /// <c>--check --max-line-length 120</c>, and neither with a length the line does not exceed nor without the option
     /// </summary>
-    /// <param name="length">The length given to the option</param>
+    /// <param name="arguments">The options of the run behind <c>--check</c>, separated by spaces, or an empty text for none</param>
+    /// <param name="expectedExitCode">The expected exit code</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
     [TestMethod]
     [Requirement("CLI-025")]
     [Requirement("FMT-PIPE-040")]
-    [DataRow("120")]
-    [DataRow("1")]
-    [DataRow("0120")]
-    [DataRow("2147483647")]
-    public async Task CheckWithLengthWritesWhatCheckWithoutLengthWrites(string length)
+    [DataRow("--max-line-length 120", ExitCodes.FormattingNeeded)]
+    [DataRow("--max-line-length 0129", ExitCodes.FormattingNeeded)]
+    [DataRow("--max-line-length 130", ExitCodes.Success)]
+    [DataRow("--max-line-length 2147483647", ExitCodes.Success)]
+    [DataRow("", ExitCodes.Success)]
+    public async Task CheckReportsAFileWithALineOverTheLength(string arguments, int expectedExitCode)
     {
         using (var tempDir = new TemporaryDirectoryFixture())
         {
-            tempDir.CreateFile("A.cs", UnformattedSource);
-            tempDir.CreateFile("C.cs", LongLineSource);
-            tempDir.CreateFile("F.cs", FormattedSource);
+            var filePath = tempDir.CreateFile("A.cs", CreateSourceWithCallLine(130));
+            var options = arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
-            var (withoutExitCode, withoutOutput, withoutError) = await Run(["--check", "--verbose", tempDir.Path]);
-            var (exitCode, output, error) = await Run(["--check", "--verbose", "--max-line-length", length, tempDir.Path]);
+            var (exitCode, output, error) = await Run(["--check", .. options, tempDir.Path]);
 
-            Assert.AreEqual(ExitCodes.FormattingNeeded, withoutExitCode);
-            Assert.AreEqual(withoutExitCode, exitCode);
-            Assert.AreEqual(withoutOutput, output);
-            Assert.AreEqual(string.Empty, withoutError);
-            Assert.AreEqual(withoutError, error);
+            Assert.AreEqual(expectedExitCode, exitCode);
+            Assert.AreEqual(string.Empty, error);
+            Assert.AreEqual(expectedExitCode == ExitCodes.FormattingNeeded, output.Contains(Path.GetFileName(filePath), StringComparison.Ordinal));
         }
     }
 
     /// <summary>
-    /// Verifies the FMT-PIPE-040 example through the CLI: in write mode, the file is formatted to the same output with the
-    /// maximum line length 40, with 150, and without the option, and the line of 81 characters stays unchanged
+    /// Verifies the FMT-PIPE-040 example through the CLI: in write mode, the call line of 81 characters stays with the maximum
+    /// line length 81, with 150, and without the option, and is wrapped with 80
     /// </summary>
     /// <param name="arguments">The options of the run, separated by spaces, or an empty text for none</param>
+    /// <param name="isWrapped">Whether the call is wrapped</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
     [TestMethod]
     [Requirement("CLI-025")]
     [Requirement("FMT-PIPE-040")]
-    [DataRow("--max-line-length 40")]
-    [DataRow("--max-line-length 150")]
-    [DataRow("")]
-    public async Task WriteModeFormatsLongLineExampleToTheSameOutputForEveryLength(string arguments)
+    [DataRow("--max-line-length 80", true)]
+    [DataRow("--max-line-length 81", false)]
+    [DataRow("--max-line-length 150", false)]
+    [DataRow("", false)]
+    public async Task WriteModeWrapsTheLongLineExampleOverTheLength(string arguments, bool isWrapped)
     {
         using (var tempDir = new TemporaryDirectoryFixture())
         {
@@ -242,44 +259,66 @@ public class CliMaxLineLengthEndToEndTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.AreEqual(string.Empty, error);
-            Assert.AreEqual(LongLineFormatted, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
+            Assert.AreEqual(isWrapped ? LongLineWrapped : LongLineFormatted, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
 
     /// <summary>
-    /// Verifies the CLI-026 example on the real file system with configuration files that RH0001 reports no problem in: the
-    /// run over files below a <c>reihitsu.json</c> with a <c>formatting</c> section, below one without it, and below none,
-    /// writes what the same run writes without any <c>reihitsu.json</c>, nothing on standard error, and the same exit code
+    /// Verifies the CLI-026 example on the real file system: a line of 110 characters stays below a <c>reihitsu.json</c> with the
+    /// length 120, below one without the setting, and below none, and is wrapped below one with the length 100; the option
+    /// overrides every file
     /// </summary>
+    /// <param name="arguments">The options of the run, separated by spaces, or an empty text for none</param>
+    /// <param name="wrappedFiles">The names of the files whose line is wrapped, separated by spaces</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
     [TestMethod]
     [Requirement("CLI-026")]
     [Requirement("FMT-PIPE-040")]
-    public async Task CheckBelowValidConfigurationFilesWritesWhatCheckWithoutThemWrites()
+    [DataRow("", "C.cs")]
+    [DataRow("--max-line-length 80", "A.cs B.cs C.cs D.cs")]
+    public async Task EachFileIsWrappedAtTheLengthOfItsNearestConfigurationFile(string arguments, string wrappedFiles)
     {
-        using (var withDir = new TemporaryDirectoryFixture())
-            using (var withoutDir = new TemporaryDirectoryFixture())
+        using (var workDir = new TemporaryDirectoryFixture())
+            using (var otherDir = new TemporaryDirectoryFixture())
             {
-                foreach (var directory in new[] { withDir, withoutDir })
-                {
-                    directory.CreateFile(Path.Combine("src", "A.cs"), UnformattedSource);
-                    directory.CreateFile(Path.Combine("src", "legacy", "B.cs"), LongLineSource);
-                    directory.CreateFile(Path.Combine("tools", "C.cs"), FormattedSource);
-                }
+                var source = CreateSourceWithCallLine(110);
+                var files = new[]
+                            {
+                                workDir.CreateFile(Path.Combine("src", "A.cs"), source),
+                                workDir.CreateFile(Path.Combine("src", "legacy", "B.cs"), source),
+                                workDir.CreateFile(Path.Combine("tools", "C.cs"), source),
+                                otherDir.CreateFile("D.cs", source)
+                            };
 
-                withDir.CreateFile("reihitsu.json", """{ "formatting": { "maximumLineLength": 40 } }""");
-                withDir.CreateFile(Path.Combine("src", "legacy", "reihitsu.json"), """{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }""");
-                withDir.CreateFile(Path.Combine("tools", "reihitsu.json"), """{ "formatting": { "maximumLineLength": 100 } }""");
+                workDir.CreateFile("reihitsu.json", """{ "formatting": { "maximumLineLength": 120 } }""");
+                workDir.CreateFile(Path.Combine("src", "legacy", "reihitsu.json"), """{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }""");
+                workDir.CreateFile(Path.Combine("tools", "reihitsu.json"), """{ "formatting": { "maximumLineLength": 100 } }""");
 
-                var (withoutExitCode, withoutOutput, withoutError) = await Run(["--check", "--verbose", withoutDir.Path]);
-                var (exitCode, output, error) = await Run(["--check", "--verbose", withDir.Path]);
+                var (exitCode, _, error) = await Run([.. arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries), workDir.Path, otherDir.Path]);
 
-                Assert.AreEqual(ExitCodes.FormattingNeeded, withoutExitCode);
-                Assert.AreEqual(withoutExitCode, exitCode);
-                Assert.AreEqual(withoutOutput.Replace(withoutDir.Path, "<root>", StringComparison.Ordinal), output.Replace(withDir.Path, "<root>", StringComparison.Ordinal));
-                Assert.AreEqual(string.Empty, withoutError);
+                Assert.AreEqual(ExitCodes.Success, exitCode);
                 Assert.AreEqual(string.Empty, error);
+
+                foreach (var file in files)
+                {
+                    var isWrapped = wrappedFiles.Split(' ').Contains(Path.GetFileName(file));
+                    var expected = isWrapped ? source.Replace(", second", ",\n             second", StringComparison.Ordinal) : source;
+
+                    Assert.AreEqual(expected, await File.ReadAllTextAsync(file, TestContext.CancellationToken), $"The file {Path.GetFileName(file)}.");
+                }
             }
+    }
+
+    /// <summary>
+    /// Creates a file that is formatted apart from a call whose line has the given length
+    /// </summary>
+    /// <param name="length">The length of the line</param>
+    /// <returns>The text of the file, with LF line endings</returns>
+    private static string CreateSourceWithCallLine(int length)
+    {
+        var name = new string('a', length - "        Call(, second);".Length);
+
+        return $"class C\n{{\n    void M()\n    {{\n        Call({name}, second);\n    }}\n}}";
     }
 
     /// <summary>

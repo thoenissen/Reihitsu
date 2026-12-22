@@ -512,7 +512,7 @@ public class RawStringMovedLineStartTests : FormatterTestsBase
     /// Asserts under LF and CRLF line endings, in this order so a failure names the first invariant that breaks: every phase
     /// keeping the annotations on every node and token of the code (FMT-PIPE-022); the final output of
     /// <see cref="ReihitsuFormatter.FormatSyntaxTree"/>, which does not compare the phases' trees; and, through
-    /// <see cref="FormatterTestsBase.AssertRuleResult(string, string, CSharpParseOptions)"/>, the same output with a stable
+    /// <see cref="FormatterTestsBase.AssertRuleResult(string, string, CSharpParseOptions, int)"/>, the same output with a stable
     /// second pass and every phase's tree parsing back to itself with token values (FMT-PIPE-021)
     /// </summary>
     /// <param name="input">The input with LF line endings</param>

@@ -40,7 +40,7 @@ public class FunctionPointerCallingConventionSpacingTests : FormatterTestsBase
                                 """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input, expected, maximumLineLength: int.MaxValue);
     }
 
     /// <summary>

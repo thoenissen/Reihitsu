@@ -1390,7 +1390,7 @@ public class IndentationTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, maximumLineLength: int.MaxValue);
     }
 
     /// <summary>
