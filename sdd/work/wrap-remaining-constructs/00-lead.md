@@ -108,6 +108,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 | 5 | Skeptic | Example for a `case Section {` label in FMT-BREAK-093; one sentence on the braces a wrapped operator gives a switch section | Add both | FMT-BREAK-022 and FMT-PIPE-042 already demand the outputs | Unchanged requirements decide them | – |
 | 6 | Skeptic | #2230 names object initializers | Goal dropped: they always stand on several lines (FMT-BREAK-021). Stated in the PR | Nothing to break | No output changes | – |
 | 7 | Lead | #2230's goal that a tuple breaks one element per line | Dropped; the PR states it | The maintainer's answers 4.1 to 4.4 | The maintainer decided the output | – |
+| 8 | Lead | A second skeptic for the rules the answers added after the first one? | No | The spec authors ran every example and the corpus through a prototype, twice stable; the auditor reads the final tree unanchored | Every output is decided by an answer | – |
 
 ## Follow-up candidates
 
@@ -120,4 +121,6 @@ _None yet._
 - Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. 1 and 3 answered; 2 and 4 answered with rules of the maintainer's own, asked back in two rounds and confirmed. Nothing is open with the maintainer.
 - Spec author 04 (20ccef8): amended; change doc still Draft. Batch 3 asked, numbered 5 to 8 (= questions 1 to 4 of 04): 5 right side of a deconstruction, 6 tuple that cannot stand on one line, 7 code inside a block or initializer in a tuple or `for` header, 8 a long line inside such a block in an operator chain or array. All answered; the rule for `for` headers confirmed as batch 4. Nothing is open with the maintainer.
 - Spec author 05 (7667fb9): answers of batches 3 and 4 written; change doc still Draft. Batch 5 asked, numbered 10 (a `for` header with an empty part) and 11 (a method chain around a line that is too long), questions 1 and 2 of 05; answered.
-- Next: 06-spec-author.md (batch 5, `Status: Accepted`), then the test implementer (07).
+- Spec author 06 (9362e23): change doc `Status: Accepted`. No output question is open.
+- Order from here: test implementer (07), implementer (08), then the rewrite of the repository's own files (decision 1) as a step of its own with the splits it needs, one full default test run after it, cleaner, spec checker, merge of `main` when behind, auditor, validator, issue manager when needed, publish.
+- Next: test implementer (07-test-implementer.md).
