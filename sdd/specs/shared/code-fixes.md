@@ -5,7 +5,7 @@
 | ID prefix | SHARED-FIX |
 | Status | Active |
 | Code owners | `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
-| Uses | FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5304-004, RH5308-004, RH7004-004, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
+| Uses | FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5303-005, RH5304-004, RH5308-004, RH7004-004, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
@@ -2535,11 +2535,16 @@ the fields the fix would build, `private int /* note */ _value;` and `private in
 
 Example — RH5303, whose fix formats the object creation of a collection initializer: for the input of RH5303-005 whose object creation stands behind the last line of a multi-line comment, `var d = /* a` …, the object creation holds neither the variable declaration nor its `=` (FMT-UNSUP-003), and the fix is offered, although the formatter refuses the document as a whole.
 
-### SHARED-FIX-014 — A fix formats without a maximum line length
+### SHARED-FIX-014 — A fix adds no line break because a line is long
 
-A code fix that formats through `FormatNode`, `FormatNodeInDocumentAsync`, or `FormatNodeInDocumentWithContextAsync` MUST pass the formatter (FMT-PIPE-040) the largest maximum line length the entry points accept, 2147483647, whatever the configuration file of the fix's project holds: the fix does not read `formatting.maximumLineLength` (SHARED-LIMIT-003), neither when the setting has a valid value nor when it has none, and does not use its default of 150. The fix's result does not change with the value (FMT-PIPE-040).
+A code fix MUST NOT add a line break because a line is longer than the maximum line length, whichever entry point of the formatter it calls and whatever the configuration file of its project holds: the fix does not read `formatting.maximumLineLength` (SHARED-LIMIT-003), neither when the setting has a valid value nor when it has none, and does not use its default of 150.
 
-Why: The maintainer decided that a code fix never adds a line break because a line is long: a fix changes one construct, and wrapping the lines around it is the formatter's job when the whole document is formatted, not a side effect of an unrelated fix. Passing the largest length, rather than the configured one or the default, keeps every fix from wrapping once the formatter wraps long lines, whatever the project configures.
+- **The entry points that take a length.** A fix that formats through `FormatNode`, `FormatNodeInDocumentAsync`, or `FormatNodeInDocumentWithContextAsync` MUST pass the formatter (FMT-PIPE-040) the largest maximum line length the entry points accept, 2147483647.
+- **The entry points that take none.** `OrganizeUsingDirectivesInDocumentAsync` (FMT-PIPE-030) and `FormatDocumentationElementInDocumentAsync` (FMT-PIPE-032) MUST return a document in which no line is broken because of its length.
+
+Where a requirement gives a fix the layout the formatter, or formatting the document, gives, it means the layout without a maximum line length. A line break that formatting the result later writes because a line is too long (FMT-BREAK-077) is not a difference SHARED-FIX-007 counts. A line break the formatter writes for another reason, such as the one in front of a constructor initializer (FMT-BREAK-010) or of the base list behind a primary constructor's multi-line parameter list (FMT-BREAK-087), belongs to that layout, and the fix writes it.
+
+Why: The maintainer decided that a code fix never adds a line break because a line is long: a fix changes one construct, and wrapping the lines around it is the formatter's job when the whole document is formatted, not a side effect of an unrelated fix. Passing the largest length, rather than the configured one or the default, keeps every fix from wrapping, whatever the project configures.
 
 Example — in a project whose additional files hold a `reihitsu.json` with `{ "formatting": { "maximumLineLength": 120 } }`, in a project without a `reihitsu.json`, and in one with `{ "formatting": { "maximumLineLength": 0 } }`, every such fix passes 2147483647. The RH3202 fix of
 
@@ -2563,3 +2568,26 @@ class C
 ```
 
 with each of these files.
+
+Example — in a project with `{ "formatting": { "maximumLineLength": 80 } }`, the RH3202 fix of
+
+```csharp
+class C
+{
+    int M(dynamic registry, dynamic module) {|RH3202:=> registry.Register(module.Name, module.Owner, module.Kind, module.Orders)|};
+}
+```
+
+gives
+
+```csharp
+class C
+{
+    int M(dynamic registry, dynamic module)
+    {
+        return registry.Register(module.Name, module.Owner, module.Kind, module.Orders);
+    }
+}
+```
+
+and leaves the line of the `return` on one line, although it is longer than 80 characters. Formatting the document wraps it.

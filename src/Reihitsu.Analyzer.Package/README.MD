@@ -10,6 +10,20 @@ A Roslyn-based C# analyzer package that enforces coding rules across multiple ca
 dotnet add package Reihitsu.Analyzer
 ```
 
+## Maximum line length
+
+The Reihitsu formatter (`reihitsu-format`) wraps lines that are longer than the maximum line length, 150 characters by default. Set another length in the `formatting` section of the project's `reihitsu.json`:
+
+```json
+{
+  "formatting": {
+    "maximumLineLength": 120
+  }
+}
+```
+
+`reihitsu-format` takes the length from the nearest `reihitsu.json` in a file's directory or above it. The value is a whole number of `1` or more; [RH0001](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH0001.md) reports an invalid one. No rule reports a long line, and the code fixes do not read the setting and never wrap a line because of its length.
+
 ## Rules
 
 Behavior that applies to every rule — comments and preprocessor directives, generated code, and turning a rule off — is described in the [general notes](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/general-notes.md).

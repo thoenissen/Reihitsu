@@ -199,7 +199,7 @@ class C
 An argument list, a parameter list — the bracketed parameter list of an indexer included (FMT-BREAK-011) where FMT-BREAK-058 does not join it onto one line — and an attribute argument list MUST either have all its elements on one line or put every element on its own line. Which of the two a list gets is decided by its elements alone, with lines counted as SHARED-BLANK-008 counts them:
 
 - A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once every join of this phase inside it is made: a line break such a join removes does not count (FMT-BREAK-063). A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
-- A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, and its first element MUST join the line of the opening parenthesis or bracket. The closing parenthesis of an argument list and of an attribute argument list is FMT-BREAK-059's; the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
+- A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, unless the line is longer than the maximum line length and the wrap by width breaks the list (FMT-BREAK-077), and its first element MUST join the line of the opening parenthesis or bracket. The closing parenthesis of an argument list and of an attribute argument list is FMT-BREAK-059's; the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
 - A first element that a comment, a preprocessor directive, or disabled text keeps off the line of the opening parenthesis or bracket — one of them stands between the opening delimiter and the element's first token, and a line break separates the two — cannot join that line (FMT-BREAK-001). It MUST stay at the start of its own line, and the list is then **multi-line**, also when all its elements start on that one line: every element MUST start its own line, and the first element stays where it is. Whether a line break separates them is decided as SHARED-BLANK-008 counts line breaks: in `Foo( /* a⏎ b */ 1, 2)` the line break is inside the text of the comment, the first element is on the opening line, and the list stays single-line; in `Foo( // c⏎1, 2)` and `Foo(⏎/* c */⏎1, 2)` the first element is held, and the list becomes one element per line. A line break behind the opening delimiter with no comment, directive, or disabled text in the gap (`Foo(⏎1, 2)`) holds nothing, and the list is joined.
 
 In a multi-line argument list and a multi-line attribute argument list, every comma MUST end the line of the element in front of it, as in a parameter list (FMT-BREAK-011): a comma that starts a line moves behind the element in front of it, and the element behind it starts its own line. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in a parameter list: `Foo(1⏎, /* c */ 2, 3)` becomes `Foo(1, /* c */⏎2,⏎3)`, and a `//` comment behind the comma keeps ending the line. This covers every comment the parser lets trail the comma: each `//` and `/* */` comment, and every comment in the documentation mode `None`, where `Foo(1⏎, /** c */ 2)` becomes `Foo(1, /** c */⏎2)`. A documentation comment (`/** */`, `///`) behind the comma in the documentation modes `Parse` and `Diagnose` is not covered: it is a documentation comment written behind code, which the documentation-comment phase places before the comma moves (FMT-PIPE-001; FMT-DOC-001 states that phase's relocation, and does not yet decide this position). It goes onto a line of its own in front of the element behind the comma, as it does for the same code written comma-last (`Foo(1, /** c */ 2,⏎3)`): `Foo(1⏎, /** c */ 2)` becomes `Foo(1,⏎⏎/** c */ 2)`, with the blank line in front of the comment that FMT-BLANK-012 gives a relocated documentation comment, and `Foo(1⏎, /// c⏎2)` becomes `Foo(1,⏎⏎/// c⏎2)`.
@@ -1443,7 +1443,7 @@ The columns of a conditional in parentheses are FMT-INDENT-020's.
 
 ### FMT-BREAK-019 — Chains follow the shared chain layout
 
-The formatter MUST lay out member-access chains as the shared chain policy specifies: it never starts a wrap (SHARED-CHAIN-002), joins the first link to the root's line (SHARED-CHAIN-003) unless a comment, directive, or disabled text is in the way (SHARED-CHAIN-004), starts every later call of a wrapped chain on its own line, and the first call when the line the root ends on does not reach it (SHARED-CHAIN-005), and moves a line break out of a link operator (SHARED-CHAIN-006).
+The formatter MUST lay out member-access chains as the shared chain policy specifies: it starts a wrap only in a chain on a line longer than the maximum line length (SHARED-CHAIN-002, FMT-BREAK-082), joins the first link to the root's line (SHARED-CHAIN-003) unless a comment, directive, or disabled text is in the way (SHARED-CHAIN-004), starts every later call of a wrapped chain on its own line, and the first call when the line the root ends on does not reach it (SHARED-CHAIN-005), and moves a line break out of a link operator (SHARED-CHAIN-006).
 
 A link whose operator stands behind the closing `*/` of a comment that spans several lines does not start its line (SHARED-COMMENT-012). In a wrapped chain, the formatter MUST break the line in front of its operator as SHARED-CHAIN-005 asks, whatever column the comment's last line starts in — for a later link, and, by the exception SHARED-CHAIN-005 states, for a prefix link and for the first invoked link too.
 
@@ -4228,7 +4228,7 @@ class C
 }
 ```
 
-Example — the length of the joined line does not matter:
+Example — orderings with several calls are joined like any other; the joined line has 141 characters, within the maximum line length of 150:
 
 ```csharp
 using System.Linq;
@@ -4239,8 +4239,8 @@ class C
     {
         var q = from y in xs
                 orderby y ascending,
-                xs.Where(z => z > y).OrderBy(z => z).Select(z => z + y).Concat(xs).Distinct().Count(),
-                xs.Where(z => z < y).Select(z => z - y).Distinct().Count() descending
+                xs.Where(z => z > y).OrderBy(z => z).Count(),
+                xs.Where(z => z < y).Select(z => z - y).Count() descending
                 select y;
     }
 }
@@ -4254,7 +4254,7 @@ class C
     void M(int[] xs)
     {
         var q = from y in xs
-                orderby y ascending, xs.Where(z => z > y).OrderBy(z => z).Select(z => z + y).Concat(xs).Distinct().Count(), xs.Where(z => z < y).Select(z => z - y).Distinct().Count() descending
+                orderby y ascending, xs.Where(z => z > y).OrderBy(z => z).Count(), xs.Where(z => z < y).Select(z => z - y).Count() descending
                 select y;
     }
 }

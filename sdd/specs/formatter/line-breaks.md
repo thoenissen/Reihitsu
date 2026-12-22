@@ -5,18 +5,18 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakPhase`, `BracePlacer`, `TokenGapNormalizer`, `LineBreakDetection`, `LineBreakTriviaUtilities` |
-| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-040, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-003, SHARED-CHAIN-006 |
+| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-040, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
 
-This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement, one member, and one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, the layout of argument, parameter, attribute, and type-argument lists, the orderings of an `orderby` clause, initializers and patterns, the arms of switch expressions, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
+This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement, one member, and one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, the layout of argument, parameter, attribute, and type-argument lists, the orderings of an `orderby` clause, initializers and patterns, the arms of switch expressions, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). This spec also covers the wrap of a line that is longer than the maximum line length (FMT-BREAK-077 to FMT-BREAK-086), which reads the finished lines and after which the phases run again (FMT-PIPE-042). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
 
-The requirements of the phase are divided by area between this spec and five area specs, which share the ID prefix FMT-BREAK and together are the spec of the phase, so "this spec" in a requirement means all six: [line-breaks-statements.md](line-breaks-statements.md) (braces of blocks, statements, and switch statements), [line-breaks-declarations.md](line-breaks-declarations.md) (members, enum members, extern alias and using directives, constructor initializers, and generic constraints), [line-breaks-attributes-accessors.md](line-breaks-attributes-accessors.md) (accessor lists, expression-bodied properties, and attribute lists), [line-breaks-lists-expressions.md](line-breaks-lists-expressions.md) (lists, `orderby` clauses, initializers, patterns, switch-expression arms, assignments, operators, conditionals, chains, base lists, and lambda return types), and [line-breaks-joins.md](line-breaks-joins.md) (the joins of a continuation, an attached part, a part of a type, and a semicolon onto the line in front of it). This spec holds the requirements every area relies on, and its non-goals hold for every area spec.
+The requirements of the phase are divided by area between this spec and five area specs, which share the ID prefix FMT-BREAK and together are the spec of the phase, so "this spec" in a requirement means all six: [line-breaks-statements.md](line-breaks-statements.md) (braces of blocks, statements, and switch statements), [line-breaks-declarations.md](line-breaks-declarations.md) (members, enum members, extern alias and using directives, constructor initializers, the base list behind a primary constructor, and generic constraints), [line-breaks-attributes-accessors.md](line-breaks-attributes-accessors.md) (accessor lists, expression-bodied properties, and attribute lists), [line-breaks-lists-expressions.md](line-breaks-lists-expressions.md) (lists, `orderby` clauses, initializers, patterns, switch-expression arms, assignments, operators, conditionals, chains, base lists, and lambda return types), and [line-breaks-joins.md](line-breaks-joins.md) (the joins of a continuation, an attached part, a part of a type, and a semicolon onto the line in front of it). This spec holds the requirements every area relies on, and its non-goals hold for every area spec.
 
 ## Non-goals
 
 - Indentation and alignment of the lines this phase produces — FMT-INDENT. Examples here show the final output, so they include its alignment.
 - How many blank lines separate statements, members, comments, and directives — FMT-BLANK. This phase keeps the blank lines it finds (FMT-BREAK-030).
 - Whether an `if`/`else` body gets braces, whether a member is expression-bodied, and whether an empty type becomes a semicolon declaration — FMT-STRUCT. Braces of switch sections — FMT-SWITCH.
-- Starting a wrap because a line is long. The phase has no line-length limit: it only normalizes wraps the author made, apart from the shapes it always lays out over several lines (braces, object initializers, nested conditionals).
+- Starting a wrap because a line is long at any construct other than a member-access chain, an argument list, and a parameter list (FMT-BREAK-077). Everywhere else the phase only normalizes wraps the author made, apart from the shapes it always lays out over several lines (braces, object initializers, nested conditionals).
 
 ## Requirements
 
@@ -675,6 +675,551 @@ class C
     int N(int x, int y)
     {
         return x;
+    }
+}
+```
+
+### FMT-BREAK-077 — A line over the maximum line length is wrapped at its break points
+
+When a line of the formatted document is longer than the maximum line length of the run (FMT-PIPE-040), its length counted as FMT-BREAK-078 states, and the line has a break point, the formatter MUST break the line there, and MUST check every resulting line again, until no line over the maximum has a break point left. The break points are the member-access chains FMT-BREAK-082 names and the argument and parameter lists FMT-BREAK-083 names; FMT-BREAK-084, FMT-BREAK-085, and FMT-BREAK-086 state where a chain or a list is no break point. A chain or a list is a break point of a line when a gap that its multi-line form breaks stands on that line without a line break; one that already has its multi-line form has none left. Which break point goes first is decided by FMT-BREAK-079, FMT-BREAK-080, and FMT-BREAK-081, and the layout of the wrapped document by FMT-PIPE-042.
+
+- **A line within the maximum.** A line exactly as long as the maximum, or shorter, MUST NOT be wrapped because of its length. A wrap the author wrote MUST NOT be joined because the joined line would fit; the joins of this phase look at no length.
+- **A line without a break point.** The line MUST stay as long as it is, such as one that holds a long string literal.
+- **A line that stays over the maximum.** A line MUST be broken at its break points also when a resulting line is still longer than the maximum.
+
+The wrap inserts line breaks only: it MUST NOT remove a line break or a blank line.
+
+Why: A line that runs past the limit is cut off or scrolled in an editor and a review, so its construct is laid out over several lines, in the form the formatter gives it when an author wraps it. The maintainer decided that only such lines are wrapped: a wrap that fits is the author's choice, and joining it would undo a layout chosen for reading. Breaking a line that no break makes short enough still leaves the shortest line its constructs allow.
+
+Example — with the maximum line length 80; the first call's line has 80 characters and the second one's 81, the third call is wrapped within the limit, and the literal, whose line has 82 characters, holds no break point:
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic module)
+    {
+        registry.Register(module.Name, module.Owner, module.Kind, module.Order);
+        registry.Register(module.Name, module.Owner, module.Kind, module.Orders);
+        registry.Register(module.Name,
+                          module.Owner);
+
+        var text = "This literal has no break point, so its line stays as it is.";
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic module)
+    {
+        registry.Register(module.Name, module.Owner, module.Kind, module.Order);
+        registry.Register(module.Name,
+                          module.Owner,
+                          module.Kind,
+                          module.Orders);
+        registry.Register(module.Name,
+                          module.Owner);
+
+        var text = "This literal has no break point, so its line stays as it is.";
+    }
+}
+```
+
+### FMT-BREAK-078 — The length of a line ends with its code
+
+The length of a line is the number of characters from its first column through the end of the last token on it, the indentation, the spacing, and every comment in front of that end included; of a token that spans lines, the characters it has on the line count. Comments and whitespace behind the last token MUST NOT count. A line without a token — a comment, a directive, or disabled text — has no length under this requirement and is not wrapped.
+
+Why: The wrap moves code, not comments. When the code fits and only the comment at the end of the line runs over the limit, breaking the code leaves the comment as long as it was, as the maintainer decided. A comment in front of code pushes that code to the right, so it counts.
+
+Example — with the maximum line length 80; the code of the first line ends in column 53, the code of the second one behind column 80, and the comment in front of the third one's code counts:
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic module)
+    {
+        registry.Register(module.Name, module.Owner); // the owner may be empty here
+        registry.Register(module.Name, module.Owner, module.Kind, module.Versions); // all
+        /* the short form */ registry.Register(module.Name, module.Owner, module.Kind);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic module)
+    {
+        registry.Register(module.Name, module.Owner); // the owner may be empty here
+        registry.Register(module.Name,
+                          module.Owner,
+                          module.Kind,
+                          module.Versions); // all
+        /* the short form */ registry.Register(module.Name,
+                                               module.Owner,
+                                               module.Kind);
+    }
+}
+```
+
+### FMT-BREAK-079 — The outermost break point of a line breaks first, and fully
+
+Of the break points of a line that is longer than the maximum line length (FMT-BREAK-077), the formatter MUST break one that lies inside no other break point of that line, and MUST break it fully, into its multi-line form: every gap that form breaks, those on other lines included — never only as many as make the line fit. A break point inside it MUST NOT be broken unless a resulting line that holds it is still longer than the maximum. A chain contains the argument lists of its links and of its root, and everything inside them.
+
+Why: The outermost construct is the one the line is about, so breaking it first shows the structure of the statement, while an inner list broken on its own leaves the line's structure hidden behind it. A partly broken chain or list hides its later parts at the end of a line, as a partly wrapped one does (FMT-BREAK-012, SHARED-CHAIN-005). The maintainer decided this order.
+
+Example — with the maximum line length 80; in `a`, breaking the chain is enough, and the argument list of `Insert` stays on its line; in `b`, the line of `.Select(…)` is still too long, and the argument list inside it breaks as well:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, string replacement, string separator)
+    {
+        var a = names.Where(x => x.Length > 3).Select(x => x.Insert(0, separator)).ToList();
+        var b = names.Where(x => x.Length > 3).Select(x => Join(x.Trim(), replacement, separator)).ToList();
+    }
+
+    string Join(string name, string replacement, string separator)
+    {
+        return name;
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, string replacement, string separator)
+    {
+        var a = names.Where(x => x.Length > 3)
+                     .Select(x => x.Insert(0, separator))
+                     .ToList();
+        var b = names.Where(x => x.Length > 3)
+                     .Select(x => Join(x.Trim(),
+                                       replacement,
+                                       separator))
+                     .ToList();
+    }
+
+    string Join(string name, string replacement, string separator)
+    {
+        return name;
+    }
+}
+```
+
+### FMT-BREAK-080 — Of two break points side by side, the last one on the line breaks first
+
+When several break points of a line lie inside no other break point of that line, the formatter MUST break the last of them first, the one whose code stands furthest to the right, and MUST break one in front of it only when the line that holds it is still longer than the maximum line length. This holds, for example, for the two sides of an assignment and for a lambda's parameter list and the calls in its body. FMT-BREAK-081 states the one exception, the parameter list of a primary constructor.
+
+Why: The head of the statement and a lambda's short parameter list stay readable, and the part that is wrapped is the one that runs over the limit. The maintainer decided this order.
+
+Example — with the maximum line length 80; in the first statement, breaking the last list is enough; in the second one, the line in front of it is still too long, and its list breaks too; in the third one, the lambda's parameter list stays on its line:
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic registry, dynamic repository, string section, int revision)
+    {
+        registry.Find(section, revision).Value = repository.Load(section, revision, 1);
+        registry.FindModule(section, revision, true).Value = repository.Load(section, revision);
+        Subscribe((sender, message) => repository.Forward(sender, message, revision));
+    }
+
+    void Subscribe(Action<string, string> handler)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic registry, dynamic repository, string section, int revision)
+    {
+        registry.Find(section, revision).Value = repository.Load(section,
+                                                                 revision,
+                                                                 1);
+        registry.FindModule(section,
+                            revision,
+                            true).Value = repository.Load(section,
+                                                          revision);
+        Subscribe((sender, message) => repository.Forward(sender,
+                                                          message,
+                                                          revision));
+    }
+
+    void Subscribe(Action<string, string> handler)
+    {
+    }
+}
+```
+
+### FMT-BREAK-081 — The parameter list of a primary constructor breaks before its base type's arguments
+
+When the parameter list of a primary constructor and a break point inside the type's base list stand on one line that is longer than the maximum line length, the formatter MUST break the parameter list first, although it stands in front (FMT-BREAK-080). The base list then starts a line of its own (FMT-BREAK-087), and the arguments of its base type MUST be broken only when that line is still longer than the maximum. A parameter list with fewer than two parameters is no break point (FMT-BREAK-083), so the arguments of the base type break in the line they stand on.
+
+Why: The parameter list belongs to the type itself, and the base type's arguments then stay on one line close to it. The maintainer decided this order.
+
+Example — with the maximum line length 80:
+
+```csharp
+interface IOrderRepository;
+
+interface ILogger;
+
+class Service(IOrderRepository orders, ILogger logger)
+{
+    object _orders = orders;
+    object _logger = logger;
+}
+
+class OrderService(IOrderRepository orders, ILogger logger) : Service(orders, logger);
+
+class DefaultOrderService(ILogger logger) : Service(new OrderRepository(), logger);
+
+class OrderRepository : IOrderRepository;
+```
+
+```csharp
+interface IOrderRepository;
+
+interface ILogger;
+
+class Service(IOrderRepository orders, ILogger logger)
+{
+    object _orders = orders;
+    object _logger = logger;
+}
+
+class OrderService(IOrderRepository orders,
+                   ILogger logger)
+    : Service(orders, logger);
+
+class DefaultOrderService(ILogger logger) : Service(new OrderRepository(),
+                                                    logger);
+
+class OrderRepository : IOrderRepository;
+```
+
+### FMT-BREAK-082 — A chain with several calls breaks behind its first call
+
+A member-access chain with two or more invoked links (SHARED-CHAIN-001) is a break point: the formatter MUST break it in front of every link behind its first invoked link, the multi-line form SHARED-CHAIN-005 gives a wrapped chain. The property reads in front of the first invoked link MUST stay on the root's line, also when that line stays longer than the maximum line length. A chain without an invoked link MUST NOT be broken because of its length. Where a chain has one invoked link, an argument list that is a break point of the line (FMT-BREAK-083) MUST be broken before anything else in the chain, and a property read behind that link stays behind the list's closing parenthesis when the line then fits, as in `registry.FindModule(section, revision, true).Value` of the FMT-BREAK-080 example. This requirement specifies the outcome only for the chains it names and leaves every other one unspecified.
+
+An invocation the chain starts with, such as `Load(a)` in `Load(a).First()`, is the chain's root, not a link.
+
+Why: The first link and the first call stay on the root's line (SHARED-CHAIN-003, SHARED-CHAIN-005), so a chain has steps to put on lines of their own only from its second call on. A run of property reads says where a value is, not what is done to it; splitting it line by line would also take a type name such as `Microsoft.CodeAnalysis.CSharp.SyntaxFactory` apart in front of a call. The maintainer decided that such a run stays on one line.
+
+Example — with the maximum line length 80; the chain of property reads stays long, the chain with one call breaks at its arguments, and the chains with several calls break behind the first call, a property read behind a later call included:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic order, List<string> names, string culture, string fallback)
+    {
+        var street = order.Customer.PrimaryContact.PostalAddress.StreetName.OriginalText;
+        var name = order.Customer.PrimaryContact.GetName(culture, fallback, true, false);
+        var count = names.Where(x => x.Length > 3).Select(x => x.Trim()).ToList().Count;
+        var first = this.Settings.Lines.Where(x => x.Length > 3).First(x => x != culture);
+    }
+
+    C Settings { get; set; }
+
+    List<string> Lines { get; set; }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic order, List<string> names, string culture, string fallback)
+    {
+        var street = order.Customer.PrimaryContact.PostalAddress.StreetName.OriginalText;
+        var name = order.Customer.PrimaryContact.GetName(culture,
+                                                         fallback,
+                                                         true,
+                                                         false);
+        var count = names.Where(x => x.Length > 3)
+                         .Select(x => x.Trim())
+                         .ToList()
+                         .Count;
+        var first = this.Settings.Lines.Where(x => x.Length > 3)
+                                       .First(x => x != culture);
+    }
+
+    C Settings { get; set; }
+
+    List<string> Lines { get; set; }
+}
+```
+
+### FMT-BREAK-083 — An argument list or a parameter list breaks between its elements
+
+An argument list in parentheses and a parameter list in parentheses, each with two or more elements, are break points: the formatter MUST put every element on its own line, with the first one behind the opening parenthesis (FMT-BREAK-011, FMT-BREAK-012). The argument list may be that of a call, an object creation, a constructor initializer, or a base type; the parameter list is any that FMT-BREAK-011 names except an indexer's: a method's, a constructor's, an operator's, a delegate's, a local function's, a primary constructor's, a record's, a union's case-type list, an anonymous method's, and a parenthesized lambda's.
+
+A list with one element MUST NOT be broken because of its length; a chain or a list inside that element is a break point of its own. The lists the formatter keeps on one line are no break points either: an index list, a type argument list, a type parameter list, and a function-pointer parameter list (FMT-BREAK-014), and an indexer's parameter list (FMT-BREAK-058). A break point inside an index is one like any other.
+
+Why: The first element stays behind the opening parenthesis, so a list with one element has no gap to break. A list the formatter joins onto one line whenever the author wraps it cannot be wrapped by its length, because the next run would join it again.
+
+Example — with the maximum line length 80; the constructor's initializer already stands on a line of its own (FMT-BREAK-010) and breaks only where that line is too long; the indexer's parameter list and the list with one argument stay long:
+
+```csharp
+using System.Collections.Generic;
+
+delegate void Handler(string sender, string message, int revision, bool isCritical);
+
+class B
+{
+    protected B(string sender, string message, int revision)
+    {
+    }
+}
+
+class C : B
+{
+    int[] _values = [];
+
+    C(string sender, string message, int revision, int priority, bool isCritical)
+        : base(sender.Trim(), message.Trim(), revision + priority)
+    {
+    }
+
+    C(string message, int revision)
+        : base("the sender of every message without one", message.Trim(), revision)
+    {
+    }
+
+    int this[string firstName, string secondName, int revision, bool isCritical] => 1;
+
+    void M(string sender, int revision)
+    {
+        var a = new Dictionary<List<string>, Dictionary<int, string>>(revision, null);
+        var b = _values[Compute(sender.Length, revision, sender.Length + revision, 1)];
+        var c = Identity("a list with one argument has nothing to break between");
+    }
+
+    int Compute(int length, int revision, int sum, int factor)
+    {
+        return length;
+    }
+
+    string Identity(string text)
+    {
+        return text;
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+delegate void Handler(string sender,
+                      string message,
+                      int revision,
+                      bool isCritical);
+
+class B
+{
+    protected B(string sender, string message, int revision)
+    {
+    }
+}
+
+class C : B
+{
+    int[] _values = [];
+
+    C(string sender,
+      string message,
+      int revision,
+      int priority,
+      bool isCritical)
+        : base(sender.Trim(), message.Trim(), revision + priority)
+    {
+    }
+
+    C(string message, int revision)
+        : base("the sender of every message without one",
+               message.Trim(),
+               revision)
+    {
+    }
+
+    int this[string firstName, string secondName, int revision, bool isCritical] => 1;
+
+    void M(string sender, int revision)
+    {
+        var a = new Dictionary<List<string>, Dictionary<int, string>>(revision,
+                                                                      null);
+        var b = _values[Compute(sender.Length,
+                                revision,
+                                sender.Length + revision,
+                                1)];
+        var c = Identity("a list with one argument has nothing to break between");
+    }
+
+    int Compute(int length, int revision, int sum, int factor)
+    {
+        return length;
+    }
+
+    string Identity(string text)
+    {
+        return text;
+    }
+}
+```
+
+### FMT-BREAK-084 — Attributes are not wrapped because of their length
+
+Neither an attribute argument list nor a break point inside an attribute MUST be broken because of its line's length, whatever owns the attribute. A parameter list around an attribute is a break point like any other (FMT-BREAK-083). An attribute argument list the author wraps keeps the layout FMT-BREAK-012 gives it.
+
+Why: Attributes often hold rows of data, such as those of a data-driven test, which read as rows; one argument per line would make each row a block. The maintainer decided that attributes keep their line.
+
+Example — with the maximum line length 80:
+
+```csharp
+using System.Diagnostics.CodeAnalysis;
+
+class C
+{
+    [SuppressMessage("Design", "CA1031", Justification = "Reported to the caller.")]
+    void M()
+    {
+    }
+
+    void N([SuppressMessage("Design", "CA1801")] int first, int second, int third)
+    {
+    }
+}
+```
+
+```csharp
+using System.Diagnostics.CodeAnalysis;
+
+class C
+{
+    [SuppressMessage("Design", "CA1031", Justification = "Reported to the caller.")]
+    void M()
+    {
+    }
+
+    void N([SuppressMessage("Design", "CA1801")] int first,
+           int second,
+           int third)
+    {
+    }
+}
+```
+
+### FMT-BREAK-085 — Nothing inside an interpolated string is wrapped because of its length
+
+A break point that stands, at any depth, inside an interpolated string MUST NOT be broken because of its line's length, in every language version and whether or not the string is verbatim or raw. A break point around the string is one like any other.
+
+Why: A string reads as one piece, like a string literal, which stays as long as it is. The maintainer decided that a hole keeps its line. Before C# 11 a line break in a hole of a string that is not verbatim would not compile either (FMT-BREAK-044).
+
+Example — with the maximum line length 80; the first string stays long, and the argument list around the second one breaks, whose string then stays long on its own line:
+
+```csharp
+class C
+{
+    void M(dynamic writer, dynamic module)
+    {
+        var text = $"Section {writer.Describe(module.Name, module.Owner)} was loaded.";
+
+        writer.Write(module, $"{writer.Describe(module.Name, module.Owner)} was loaded.");
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic writer, dynamic module)
+    {
+        var text = $"Section {writer.Describe(module.Name, module.Owner)} was loaded.";
+
+        writer.Write(module,
+                     $"{writer.Describe(module.Name, module.Owner)} was loaded.");
+    }
+}
+```
+
+### FMT-BREAK-086 — A break point inside a construct that is not wrapped by length stays on its line
+
+A break point MUST NOT be broken because of its line's length while it lies inside one of these constructs and that construct has, on the same line, a gap without a line break that its own multi-line form breaks:
+
+- a binary expression with an arithmetic, shift, bitwise, logical, equality, relational comparison (`<`, `<=`, `>`, `>=`), or null-coalescing operator (FMT-BREAK-017);
+- a conditional expression (FMT-BREAK-018);
+- an array initializer (FMT-BREAK-046), a collection expression, or a complex element initializer (FMT-BREAK-022);
+- a tuple expression;
+- a base list with two or more base types.
+
+The line then stays long, unless it has a break point outside the construct. The condition is checked on the line of the break point: a construct that contains the break point but is already broken at every gap on that line holds nothing back, and neither does a construct that stands beside the break point or inside it. This requirement specifies the outcome only for the constructs it names and leaves every other construct around a break point unspecified, apart from a break point itself (FMT-BREAK-079).
+
+Why: The outermost construct of a line breaks first (FMT-BREAK-079). The formatter does not wrap the constructs of this list because of their length, so breaking a call inside one would write a layout that puts the inner construct before the outer one. The maintainer decided that the line stays long instead.
+
+Example — with the maximum line length 80; the two calls of the condition stand inside the `&&`, and those of the initializer inside the `? :`; the argument list of `Register` contains the `+` and breaks; the `||` is already broken by the author, so the call behind it breaks:
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic user, dynamic module, bool isShort)
+    {
+        if (access.IsAvailable(module.Name, user) && access.Permits(user, module.Owner))
+        {
+            access.Clear();
+        }
+
+        var label = isShort ? access.Get(module.Name, 1) : access.Get(module.FullName, 2);
+
+        access.Register(module.Name, module.Priority + module.Offset, module.Owner, user);
+
+        var isPermitted = user.IsAdministrator
+                          || access.Permits(user, module.Owner, module.Priority, 1);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic user, dynamic module, bool isShort)
+    {
+        if (access.IsAvailable(module.Name, user) && access.Permits(user, module.Owner))
+        {
+            access.Clear();
+        }
+
+        var label = isShort ? access.Get(module.Name, 1) : access.Get(module.FullName, 2);
+
+        access.Register(module.Name,
+                        module.Priority + module.Offset,
+                        module.Owner,
+                        user);
+
+        var isPermitted = user.IsAdministrator
+                          || access.Permits(user,
+                                            module.Owner,
+                                            module.Priority,
+                                            1);
     }
 }
 ```
