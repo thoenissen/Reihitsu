@@ -12,7 +12,7 @@
 
 ## Maintainer answers
 
-_None yet._
+1. Output question, placement and text of the private/non-private statement: 1A — one paragraph on each page, exactly as shown in 01-spec-author.md and written in f8e1c43 (as recommended).
 
 ## Decisions taken
 
@@ -26,4 +26,4 @@ _None yet._
 
 ## Next step
 
-Waiting for the maintainer's answer to the output question in 01-spec-author.md (1A per-page text, recommended and in the tree; 1B shared section in general-notes.md; 1C no text). Then: carry the answer out (spec author when it is not 1A), spec checker, validator, issue manager, publish.
+Spec checker, then validator, issue manager, publish.
