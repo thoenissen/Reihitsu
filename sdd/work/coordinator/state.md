@@ -30,27 +30,24 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 7 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 9 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
-Merged since Status 2026-12-22 (j): #2425 (`#2357 #2358`) #2426 (#2422) #2427 (#2417).
+Merged since Status 2026-12-22 (k): #2423 (#2228) #2428 (#2370). No run in progress.
 
-Runs in progress: #2423 (#2228; also scripts/README.md, package README.MD, Cli Program.cs, shared/code-fixes.md, Core FluentChain.cs, spec index).
-
-Start-now set (given 2026-12-22 (k), origin/main 3eba3a46): #2370 (rule pages and analyzer specs; none in #2423)
+Start-now set (given 2026-12-22 (q), origin/main 3073d748): `#2229 #2230` (wrap engine, line-breaks-lists-expressions.md, rewriters) · #2430 (create-rule-doc.md) · #2421 (scripts/*, dotnet-env.sh, scripts/README.md, Analyzer.Package csproj) · #1564 (moved to 1.9.0; line-breaks.md FMT-BREAK-033) · #2397 (moved to 1.9.0; ArchitectureTests, FluentChain.cs, fluent-chain-layout.md, spec index)
 
 After-merge list:
-- #2228 → `#2229 #2230` (one run, same wrap engine) → close umbrella #2176
-- `#2229 #2230` and every other open run → #2429 (runs alone; repo-wide rewrite at the default max line length; last run of 1.9.0)
-- #2430 (create-rule-doc.md) — own run, no predecessor
-- #2228 → #1564 → #2130 (`line-breaks.md`; #2130 also structural-transforms.md; move to 1.9.0 when given)
-- #2228 → #2397 (Backlog; fluent-chain-layout.md, FluentChain.cs, spec index; move when given)
-- #2228 → #2421 → #2164 (scripts/README.md; #2164 move to 1.9.0 when given)
+- `#2229 #2230` → close umbrella #2176
+- #1564 → #2130 (`line-breaks.md`, structural-transforms.md; move to 1.9.0 when given)
+- #2421 → #2164 (scripts/README.md, apply-fix.sh; move to 1.9.0 when given)
+- every other run → #2429 (runs alone; repo-wide rewrite at the default max line length; last run of 1.9.0)
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-22: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-22 (q): batch — #2228 #2370 merged; start-now five runs; #1564 #2397 moved to 1.9.0.
 Status 2026-12-22 (p): triage answered 1A, applied. #2423 (#2228) and #2428 (#2370) merged.
 Status 2026-12-22 (o): triage asked — #2430 → 1.9.0 own run, start now (create-rule-doc.md) · #2429 → 1.9.0 after `#2229 #2230`, runs alone (repo-wide rewrite at default max line length; also the 'default limit tried on own code' agreement); 1A apply / 1B change, recommended 1A.
 Status 2026-12-22 (n): answered D and yes to combining; `#2229 #2230` planned as one run.
@@ -96,4 +93,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the triage answer (Status 2026-12-22 o). Then On merges `/coordinator batch` (in progress: #2423; to start: #2370). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch` (to start: `#2229 #2230`, #2430, #2421, #1564, #2397; #2429 last, alone). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
