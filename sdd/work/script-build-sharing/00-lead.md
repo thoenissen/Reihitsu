@@ -5,7 +5,7 @@
 - Lane: tooling. Both issues change only paths the lane-check table classifies as tooling (`scripts/**`, `src/Reihitsu.Tooling/**`, a `*.csproj`), with tests in `tests/Reihitsu.Tooling.Test`.
 - Batch: both change the scripts that build a repository app before they run it; `scripts/apply-fix.sh` and `scripts/README.md` belong to both.
 - Roles run: test implementer, implementer, cleaner, spec checker, auditor, validator. Skipped: spec author and skeptic (the lane has none).
-- Next step: spec checker and auditor on repair round 1 (cleaner clean, 9398d80), then validator.
+- Next step: repair round 2 (audited 001cace: one low finding, 10-auditor.md), then cleaner, spec checker, auditor on the repair, validator.
 
 ## Intake check (commit 3073d74)
 
@@ -39,13 +39,9 @@ None.
 | 5 | Implementer | `squad/lead.md` still asks for separate worktrees for parallel roles | Left unchanged | A build still replaces outputs another role's running tests load, so separate worktrees stay right | Agent process | |
 | 6 | Implementer | `FixtureRunner` holds a copy of the configuration file name | Kept | The original is internal to `Reihitsu.Analyzer`; the `--config` tests fail when the two differ | Repository tooling | b5c5a2b |
 
-## Open worklist, repair round 1
+## Open worklist, repair round 2
 
-- 05-auditor.md finding 1 (README limit without `flock`): implementer.
-- Finding 4 (two methods per entry point in `FixtureRunner`): implementer, with the call sites in the tests, no assertion changed.
-- Finding 2 (tests wait for the checkout's real build lock): test implementer.
-- Finding 3 (argument split of `test.sh` untested): test implementer.
-- The two owners touch separate files; the test implementer works in its own worktree, merged by the lead.
+- 10-auditor.md finding 5 (`ScriptCheckoutFixture` copies the isolated git call of `TextOnlyProofFixture`): test implementer. Findings 1 to 4 of 05-auditor.md are closed.
 
 ## Follow-up candidates
 
