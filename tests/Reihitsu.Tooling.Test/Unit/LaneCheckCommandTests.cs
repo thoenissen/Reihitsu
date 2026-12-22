@@ -160,7 +160,7 @@ public sealed class LaneCheckCommandTests
     }
 
     /// <summary>
-    /// Verifies that an unclassified path ends in the no-lane verdict, which the lead escalates
+    /// Verifies that an unclassified path ends in the no-lane verdict, which the lead decides
     /// </summary>
     [TestMethod]
     public void ExecuteReportsNoLaneForAnUnknownPath()
