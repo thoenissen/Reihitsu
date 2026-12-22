@@ -26,12 +26,15 @@ _None._
 | 4 | Repair 1 | Run the cleaner again after the README correction? | No | No C# or build file changed since `03-cleaner.md` | Process only | - |
 | 5 | Repair 2 | Correct the two texts that name `dotnet run` as the building command? | Yes, by a fresh implementer | The diff made them untrue | Process text only | 72e28ce |
 | 6 | Repair 2 | Run the cleaner and the spec checker again after the two wording corrections? | No; the auditor reads both sentences with the whole diff | No C# or build file changed, and only the sentence the finding quoted and its twin did | Process only | - |
+| 7 | Audit | Finding 1: no test pins that build warnings reach standard error | Repair round 3, by a fresh test implementer; then cleaner, spec checker, and an audit of the repair | The README states the behavior the change adds | Scripts are not a visible surface | - |
 
 ## Follow-up candidates
 
 - `issue` (tooling, not filtered): `apply-fix.sh`, `compile-fixture.sh`, `trivia-free.sh`, `lane-check.sh`, `format.sh`, `benchmark.sh`, and `verify-text-only.sh` print the build diagnostics of `dotnet run` on standard output; `lane-check.sh` reads that output as `--exclude` arguments. Named in `01-test-implementer.md`. The same follow-up names that `scripts/lib/dotnet-env.sh` prints its SDK-installation output on standard output despite `--quiet`, for every wrapper, `trace.sh` included (`04-spec-checker.md`).
+- `issue` (tooling, not filtered): wrappers that build `src/Reihitsu.Cli` at the same time can fail on the locked `Reihitsu.Cli.<version>.nupkg` (`GeneratePackageOnBuild`); it also happens with the script on `main`. Named in `07-auditor.md`.
 
 ## State
 
-- Last finished: repair round 2 (72e28ce). Next: auditor (full), validator, issue manager, publish.
-- Audited SHA: none.
+- Last finished: auditor (one medium finding). Next: repair round 3 (test implementer), cleaner, spec checker, auditor on the repair, validator, issue manager, publish.
+- In CI, watch that the `sonarcloud` job also completes `Sonarscanner end`, since a new test starts a failing build between begin and end.
+- Audited SHA: 41053aff70523b9d676d264853202ebb981aa990 (full audit, finding 1 open).
