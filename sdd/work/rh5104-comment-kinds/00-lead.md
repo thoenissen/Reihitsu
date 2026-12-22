@@ -21,7 +21,11 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only RH5104`; t
 
 ## Maintainer answers
 
-Batch 1 (shape questions 1-3 of `01-spec-author.md`): asked, waiting.
+Batch 1 (shape questions 1-3 of `01-spec-author.md`), answered `1A, 2A, 3A`:
+
+1. A `///` or `/** */` behind code that documents the next member or enum member: not reported in any documentation mode.
+2. A documentation comment in front of its own member on the same line: not reported in any documentation mode.
+3. A `///` or `/** */` that documents nothing, but that the fix would move in front of a declaration that takes documentation (behind the last member): reported, no fix offered. Where the moved comment still documents nothing, the fix is offered and keeps the comment's text.
 
 ## Decisions taken
 
@@ -38,4 +42,4 @@ None yet.
 
 ## Next step
 
-Wait for the answers to batch 1, record them, then continue the spec author with them for the full draft.
+Spec author writes the change doc, the spec diff, and any documentation from the answers; then the skeptic.
