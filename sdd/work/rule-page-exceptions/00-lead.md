@@ -25,6 +25,9 @@ The maintainer answered the batch of ten output questions with "as recommended":
 
 - `01-spec-author.md`: clarify RH5530-001 and RH5531-002 for one-line owners whose accessor has a body and one-line events. Behavior matches the pages, no damage, no hit in `src/`; to be decided.
 
+- `02-spec-author.md`: `create-rule-doc.md`, *Rule page vs. general notes*, does not list the new general-notes statement on strings and comments. Process; `issue`.
+- RH5530-001/RH5531-002: `register` (no corpus hit, no damage).
+
 ## State
 
-PR #2428. Output questions answered. Next: a fresh spec author (the first agent is large) writes the pages, handover `02-spec-author.md`; then lane check, spec checker, validator.
+PR #2428. Pages written (f94cea8). Seven approved texts turned out wrong or imprecise (`02-spec-author.md`, *Approved texts that do not fit*, plus RH6017); a second question with corrected wording is asked in the chat, waiting. Next: record the answer, continue the spec author with the wording fixes, then merge main if behind, spec checker, validator, issue manager, publish.
