@@ -49,6 +49,12 @@ public sealed class LaneCheckCommandTests
                                                      + "M\t" + RegisterFolder + "sighted-shape.md\n"
                                                      + "D\t" + RegisterFolder + "promoted-cleanup.md\n";
 
+    /// <summary>
+    /// Name-status lines of a refactoring that keeps every output: a production file and a script, with no change doc
+    /// </summary>
+    private const string ProductionAndToolingChanges = "M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\n"
+                                                       + "M\tscripts/lane-check.sh\n";
+
     #endregion // Constants
 
     #region Methods
@@ -154,7 +160,7 @@ public sealed class LaneCheckCommandTests
     }
 
     /// <summary>
-    /// Verifies that an unclassified path ends in the no-lane verdict, which the lead escalates
+    /// Verifies that an unclassified path ends in the no-lane verdict, which the lead decides
     /// </summary>
     [TestMethod]
     public void ExecuteReportsNoLaneForAnUnknownPath()
@@ -381,6 +387,72 @@ public sealed class LaneCheckCommandTests
         // Assert
         Assert.AreEqual(ExitCodes.Success, exitCode);
         Assert.Contains("LANE CHECK: confirmed — claimed behavior-change, diff needs behavior-change", output);
+    }
+
+    /// <summary>
+    /// Verifies that production next to tooling without a change doc fits the bug-fix lane
+    /// </summary>
+    [TestMethod]
+    public void ExecuteConfirmsTheBugFixLaneForProductionAndToolingWithoutChangeDoc()
+    {
+        // Act
+        var (exitCode, output, _) = Run(ProductionAndToolingChanges, "--lane", "bug-fix", "--text-only", "fail");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.Success, exitCode);
+        Assert.Contains("Production src/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs", output);
+        Assert.Contains("Tooling    scripts/lane-check.sh", output);
+        Assert.Contains("LANE CHECK: confirmed — claimed bug-fix, diff needs bug-fix", output);
+    }
+
+    /// <summary>
+    /// Verifies that a bug-fix claim covers a diff that holds tooling without production, also next to a test, text, or
+    /// a change doc
+    /// </summary>
+    /// <param name="changes">Name-status lines of the diff</param>
+    [TestMethod]
+    [DataRow("M\tscripts/lane-check.sh\n")]
+    [DataRow("M\ttests/Reihitsu.Cli.Test/Reihitsu.Cli.Test.csproj\nA\ttests/Reihitsu.Cli.Test/Unit/SampleTests.cs\n")]
+    [DataRow("M\tscripts/lane-check.sh\nM\tCONTRIBUTING.md\n")]
+    [DataRow("M\tscripts/lane-check.sh\nA\tsdd/changes/2026-11/sample.md\n")]
+    public void ExecuteConfirmsABugFixClaimForToolingWithoutProduction(string changes)
+    {
+        // Act
+        var (exitCode, output, _) = Run(changes, "--lane", "bug-fix", "--text-only", "fail");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.Success, exitCode);
+        Assert.Contains("LANE CHECK: confirmed — claimed bug-fix, diff needs only tooling", output);
+    }
+
+    /// <summary>
+    /// Verifies that a tooling claim does not cover production next to tooling, so it is a mismatch naming the bug-fix
+    /// lane rather than the no-lane verdict
+    /// </summary>
+    [TestMethod]
+    public void ExecuteRejectsAToolingClaimForProductionAndToolingWithoutChangeDoc()
+    {
+        // Act
+        var (exitCode, output, _) = Run(ProductionAndToolingChanges, "--lane", "tooling", "--text-only", "fail");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.LaneMismatch, exitCode);
+        Assert.Contains("LANE CHECK: mismatch — claimed tooling, diff needs bug-fix", output);
+    }
+
+    /// <summary>
+    /// Verifies that a behavior-change claim over production next to tooling still needs a change doc, and that the
+    /// mismatch names the bug-fix lane
+    /// </summary>
+    [TestMethod]
+    public void ExecuteRejectsABehaviorChangeClaimForProductionAndToolingWithoutChangeDoc()
+    {
+        // Act
+        var (exitCode, output, _) = Run(ProductionAndToolingChanges, "--lane", "behavior-change", "--text-only", "fail");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.LaneMismatch, exitCode);
+        Assert.Contains("no change doc under sdd/changes/; it needs bug-fix", output);
     }
 
     /// <summary>
@@ -676,6 +748,7 @@ public sealed class LaneCheckCommandTests
     [DataRow("M\tsrc/Reihitsu.Analyzer/AnalyzerResources.resx\nA\ttests/Reihitsu.Formatter.Test/Unit/SampleTests.cs\n", "fail", "tests")]
     [DataRow("M\tsrc/Reihitsu.Analyzer/AnalyzerResources.resx\n", "pass", "wording")]
     [DataRow("M\tscripts/lane-check.sh\n", "pass", "tooling")]
+    [DataRow("M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\nM\tscripts/lane-check.sh\n", "fail", "bug-fix")]
     public void ExecuteTreatsAModifiedChangeDocAsNoChangeDoc(string otherChanges, string textOnly, string lane)
     {
         // Act
@@ -687,17 +760,19 @@ public sealed class LaneCheckCommandTests
     }
 
     /// <summary>
-    /// Verifies that a modified change doc does not supply the change doc that wording or production next to tooling
-    /// needs, so no lane admits the diff
+    /// Verifies that a modified change doc does not supply the change doc that wording next to tooling needs, so no
+    /// lane admits the diff
     /// </summary>
-    /// <param name="otherChanges">Name-status lines of the rest of the diff</param>
     [TestMethod]
-    [DataRow("M\tsrc/Reihitsu.Analyzer/AnalyzerResources.resx\nM\tscripts/lane-check.sh\n")]
-    [DataRow("M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\nM\tscripts/lane-check.sh\n")]
-    public void ExecuteReportsNoLaneWhenOnlyAModifiedChangeDocStandsNextToTooling(string otherChanges)
+    public void ExecuteReportsNoLaneWhenOnlyAModifiedChangeDocStandsNextToWordingAndTooling()
     {
+        // Arrange
+        var changes = "M\tsdd/changes/2026-10/doc-comment-move-owner.md\n"
+                      + "M\tsrc/Reihitsu.Analyzer/AnalyzerResources.resx\n"
+                      + "M\tscripts/lane-check.sh\n";
+
         // Act
-        var (exitCode, output, _) = Run("M\tsdd/changes/2026-10/doc-comment-move-owner.md\n" + otherChanges, "--lane", "behavior-change", "--text-only", "fail");
+        var (exitCode, output, _) = Run(changes, "--lane", "behavior-change", "--text-only", "fail");
 
         // Assert
         Assert.AreEqual(ExitCodes.NoLane, exitCode);

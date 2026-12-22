@@ -18,11 +18,6 @@ internal static class Program
     #region Constants
 
     /// <summary>
-    /// The option that selects the C# language version
-    /// </summary>
-    private const string LanguageVersionOption = "--lang-version";
-
-    /// <summary>
     /// The option that sets the maximum number of files processed at the same time
     /// </summary>
     private const string MaxParallelismOption = "--max-parallelism";
@@ -116,7 +111,7 @@ internal static class Program
                 // Everything after the "--" separator is treated as a path, even if it starts with "-".
                 pathsOnly = true;
             }
-            else if (arg is LanguageVersionOption or MaxParallelismOption or MaxLineLengthOption)
+            else if (arg is LanguageVersionValue.OptionName or MaxParallelismOption or MaxLineLengthOption)
             {
                 optionExpectingValue = arg;
             }
@@ -137,8 +132,8 @@ internal static class Program
             }
         }
 
-        // The option is the last argument, so its value is missing. LanguageVersionFacts.TryParse would accept a
-        // missing value as the default version, which is why it never sees one.
+        // The option is the last argument, so its value is missing. LanguageVersionValue.TryParse must not be asked
+        // about a missing value, because Roslyn's parser accepts it as the default version.
         if (optionExpectingValue != null)
         {
             result = WithArgumentError(result, $"Missing value for {optionExpectingValue}.");
@@ -222,16 +217,13 @@ internal static class Program
                        : WithArgumentError(result, $"Invalid value for {MaxParallelismOption}: '{value}'. Expected a whole number of 1 or more.");
         }
 
-        if (LanguageVersionFacts.TryParse(value, out var requestedVersion))
-        {
-            return result with
-                          {
-                              LanguageVersion = LanguageVersionResolver.Resolve(requestedVersion),
-                              ExceedingLanguageVersion = LanguageVersionResolver.ExceedsMaximum(requestedVersion) ? value : null
-                          };
-        }
-
-        return WithArgumentError(result, $"Invalid value for {LanguageVersionOption}: '{value}'. Expected a C# language version such as 12, 12.0, latest, or preview.");
+        return LanguageVersionValue.TryParse(value, capitalizeError: true, out var languageVersion, out var error)
+                   ? result with
+                            {
+                                LanguageVersion = languageVersion.Resolved,
+                                ExceedingLanguageVersion = languageVersion.ExceedingValue
+                            }
+                   : WithArgumentError(result, error);
     }
 
     /// <summary>

@@ -50,11 +50,12 @@ public class RH6011OpeningGenericBracketsMustBeSpacedCorrectlyFormatterTests : F
     }
 
     /// <summary>
-    /// Verifies that a continuation-line opening generic bracket remains analyzer-clean with LF and CRLF line endings
+    /// Verifies that an opening generic bracket wrapped onto a continuation line is joined onto its name by the formatter and
+    /// remains analyzer-clean with LF and CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyContinuationLineOpeningGenericBracketStaysAnalyzerClean()
+    public async Task VerifyWrappedOpeningGenericBracketIsJoinedAndStaysAnalyzerClean()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -68,8 +69,19 @@ public class RH6011OpeningGenericBracketsMustBeSpacedCorrectlyFormatterTests : F
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
 
-        await VerifyFormatter(testData);
+                                 internal class TestClass
+                                 {
+                                     List<int> Method()
+                                     {
+                                         return new();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
     }
 
     #endregion // Tests

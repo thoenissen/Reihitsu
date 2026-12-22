@@ -212,6 +212,21 @@ public abstract class FormatterTestsBase
     protected const string ArrayRankSpecifierCommentReason = "a comment or directive in front of the [ of an array rank specifier";
 
     /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>?</c> of a nullable type (FMT-UNSUP-017)
+    /// </summary>
+    protected const string NullableTypeQuestionMarkCommentReason = "a comment or directive in front of the ? of a nullable type";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>*</c> of a pointer type (FMT-UNSUP-017)
+    /// </summary>
+    protected const string PointerTypeAsteriskCommentReason = "a comment or directive in front of the * of a pointer type";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>&lt;</c> of a type argument list (FMT-UNSUP-017)
+    /// </summary>
+    protected const string TypeArgumentListOpenBracketCommentReason = "a comment or directive in front of the < of a type argument list";
+
+    /// <summary>
     /// The reason the formatter gives for a comment or directive between a cast and its operand (FMT-UNSUP-017)
     /// </summary>
     protected const string CastCommentReason = "a comment or directive between a cast and its operand";

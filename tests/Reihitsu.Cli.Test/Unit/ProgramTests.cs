@@ -1,4 +1,6 @@
-﻿using Microsoft.CodeAnalysis.CSharp;
+﻿using System.Globalization;
+
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Cli.Test.Helpers;
@@ -500,32 +502,77 @@ public class ProgramTests
     }
 
     /// <summary>
-    /// Verifies that an unrecognized version produces an argument error naming the option and the value
+    /// Verifies the whole argument error of a value that is not a C# language version. The value is always the argument behind
+    /// the option, also when it is empty or spells another option, and is quoted as written
     /// </summary>
+    /// <param name="value">The language version value</param>
+    /// <param name="expectedError">The expected argument error</param>
     [TestMethod]
     [Requirement("CLI-002")]
-    [Requirement("CLI-004")]
-    public void ParseArgumentsLangVersionInvalidValueReturnsArgumentError()
+    [DataRow("foo", "Invalid value for --lang-version: 'foo'. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    [DataRow("99", "Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    [DataRow("", "Invalid value for --lang-version: ''. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    [DataRow("--check", "Invalid value for --lang-version: '--check'. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    [DataRow("{0}", "Invalid value for --lang-version: '{0}'. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    public void ParseArgumentsLangVersionInvalidValueReturnsArgumentError(string value, string expectedError)
     {
-        var result = Program.ParseArguments(["--lang-version", "foo"]);
+        var result = Program.ParseArguments(["--lang-version", value]);
 
-        Assert.IsNotNull(result.ArgumentError);
-        Assert.Contains("--lang-version", result.ArgumentError);
-        Assert.Contains("'foo'", result.ArgumentError);
+        Assert.AreEqual(expectedError, result.ArgumentError);
+        Assert.IsFalse(result.CheckOnly);
     }
 
     /// <summary>
-    /// Verifies that a version Roslyn does not know produces an argument error
+    /// Verifies that the argument error of an invalid value does not depend on the current culture: Turkish pairs <c>i</c> with
+    /// a dotted capital letter
     /// </summary>
     [TestMethod]
     [Requirement("CLI-002")]
-    [Requirement("CLI-004")]
-    public void ParseArgumentsLangVersionUnknownNumberReturnsArgumentError()
+    public void ParseArgumentsLangVersionInvalidValueIsReportedAlikeUnderTurkishCulture()
     {
-        var result = Program.ParseArguments(["--lang-version", "99"]);
+        var culture = CultureInfo.CurrentCulture;
 
-        Assert.IsNotNull(result.ArgumentError);
-        Assert.Contains("'99'", result.ArgumentError);
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+
+            Assert.AreEqual('\u0130', char.ToUpper('i', CultureInfo.CurrentCulture), "The runtime must provide the Turkish casing rules.");
+
+            var result = Program.ParseArguments(["--lang-version", "99"]);
+
+            Assert.AreEqual("Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.", result.ArgumentError);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a valid value behind an invalid one does not clear the argument error
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-002")]
+    public void ParseArgumentsValidLangVersionAfterInvalidOneKeepsArgumentError()
+    {
+        var result = Program.ParseArguments(["--lang-version", "foo", "--lang-version", "10"]);
+
+        Assert.AreEqual("Invalid value for --lang-version: 'foo'. Expected a C# language version such as 12, 12.0, latest, or preview.", result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that a version newer than the newest supported one is accepted in any letter case and kept as written for the
+    /// warning
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-004")]
+    public void ParseArgumentsLangVersionUpperCasePreviewIsClampedAndKeptAsWritten()
+    {
+        var result = Program.ParseArguments(["--lang-version", "PREVIEW"]);
+
+        Assert.AreEqual(LanguageVersion.CSharp15, result.LanguageVersion);
+        Assert.AreEqual("PREVIEW", result.ExceedingLanguageVersion);
+        Assert.IsNull(result.ArgumentError);
     }
 
     /// <summary>

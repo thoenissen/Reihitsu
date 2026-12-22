@@ -24,8 +24,9 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// separates no tokens. The clause is laid out in two steps. First the wraps that structure nothing are joined: the gap
 /// between the <c>where</c> keyword and the type parameter, the gap between the type parameter and the colon, and every
 /// gap inside one constraint except the gaps inside a type argument
-/// list, which the angle-bracket collapse (FMT-BREAK-014) and the list element interior join (FMT-BREAK-015) own and
-/// which have already run. Then the clause is judged as these joins leave it: when a line break separates its colon from
+/// list, which the angle-bracket collapse (FMT-BREAK-014) and the list element interior join (FMT-BREAK-015) own, and the
+/// gaps <see cref="JoinedGapUtilities.GetGap"/> states, which <see cref="ContinuationJoinRewriter"/> owns; all of them have
+/// already run. Then the clause is judged as these joins leave it: when a line break separates its colon from
 /// its type parameter or from its first constraint, or separates two tokens of its constraints, the first constraint
 /// joins the colon's line, every comma at the start of a line joins the line of the constraint in front of it, and every
 /// later constraint is separated from the token in front of it by a line break. A line break that still separates the
@@ -116,9 +117,10 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Joins the wraps of a clause that structure nothing (FMT-BREAK-037): the type parameter onto the line of the
     /// <c>where</c> keyword, together with the blank lines in that gap, the colon onto the line of the type parameter,
-    /// and every line break inside one constraint outside its type argument lists and outside the gaps next to the <c>.</c>
-    /// or <c>::</c> of a name, which <see cref="ContinuationJoinRewriter"/> joins wherever the name stands (FMT-BREAK-052). A
-    /// gap that no line break separates is
+    /// and every line break inside one constraint outside its type argument lists and outside the gaps
+    /// <see cref="JoinedGapUtilities.GetGap"/> states, such as those next to the <c>.</c> or <c>::</c> of a name (FMT-BREAK-052) and
+    /// in front of a nullable type's <c>?</c> or a type argument list's <c>&lt;</c> (FMT-BREAK-076), which
+    /// <see cref="ContinuationJoinRewriter"/> joins wherever the type stands. A gap that no line break separates is
     /// left as it is, also where a multi-line comment puts its tokens on different lines of the text, and a gap that
     /// holds a comment, a directive, or disabled text is not joined. The joins go through the shared batch join
     /// (<see cref="LineBreakTriviaUtilities.JoinGaps"/>)
@@ -147,7 +149,7 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
                 var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
 
                 if (IsInsideTypeArgumentList(constraint, previousToken, token) == false
-                    && JoinedGapUtilities.GetGap(previousToken, token) != JoinedGap.NameSeparator)
+                    && JoinedGapUtilities.GetGap(previousToken, token) == JoinedGap.None)
                 {
                     gaps.Add((previousToken, token));
                 }

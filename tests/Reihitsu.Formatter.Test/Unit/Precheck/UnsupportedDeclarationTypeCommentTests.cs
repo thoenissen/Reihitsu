@@ -384,7 +384,7 @@ public class UnsupportedDeclarationTypeCommentTests : FormatterTestsBase
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    object M()\n    {\n        return typeof(List<int /* c */>);\n    }\n}", DisplayName = "Typeof")]
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    object M()\n    {\n        return default(List<int /* c */>);\n    }\n}", DisplayName = "Default")]
     [DataRow("class C\n{\n    unsafe int M()\n    {\n        return sizeof(System.ValueTuple<int /* c */, int>);\n    }\n}", DisplayName = "Sizeof")]
-    [DataRow("using System;\n\nclass C\n{\n    int M()\n    {\n        Span<int> s = stackalloc System.Int32 /* c */ ? [1];\n\n        return s.Length;\n    }\n}", DisplayName = "Stackalloc")]
+    [DataRow("using System;\n\nclass C\n{\n    int M()\n    {\n        Span<ValueTuple<int>> s = stackalloc ValueTuple<int /* c */>[1];\n\n        return s.Length;\n    }\n}", DisplayName = "Stackalloc")]
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    bool M(object o)\n    {\n        return o is List<int /* c */>;\n    }\n}", DisplayName = "Type test with is")]
     [DataRow("using System.Collections.Generic;\n\nclass C\n{\n    object M(object o)\n    {\n        return o as List<int /* c */>;\n    }\n}", DisplayName = "Type test with as")]
     [DataRow("class C\n{\n    object M()\n    {\n        return N<int /* c */>();\n    }\n\n    object N<T>()\n    {\n        return null;\n    }\n}", DisplayName = "Type argument list of an invocation")]

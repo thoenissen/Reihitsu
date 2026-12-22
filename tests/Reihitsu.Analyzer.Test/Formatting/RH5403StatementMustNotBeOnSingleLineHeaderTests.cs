@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -551,6 +552,705 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
                                 """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the change example: the fix joins the orderings of an <c>orderby</c> clause in the header of its statement onto one
+    /// line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeader(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby y,
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby y, -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix keeps the header of its statement as written where a line comment keeps a line break behind a comma of an
+    /// <c>orderby</c> clause: the second ordering keeps its column, and the third one stays on its line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnOrderByClauseThatACommentWrapsInTheHeader(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby y, // c
+                                            -y, y + 2 select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby y, // c
+                                             -y, y + 2 select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins an <c>orderby</c> clause in the header whose orderings each stand on one line, also when formatting
+    /// would break one of them over several lines: the ordering keeps its line, so it wraps nothing
+    /// </summary>
+    /// <param name="ordering">Ordering that formatting would break over several lines</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("xs.Count(z => { return true; })", "\n", DisplayName = "Block of a lambda, LF")]
+    [DataRow("xs.Count(z => { return true; })", "\r\n", DisplayName = "Block of a lambda, CRLF")]
+    [DataRow("xs.Count(delegate(int z) { return true; })", "\n", DisplayName = "Block of an anonymous method, LF")]
+    [DataRow("xs.Count(delegate(int z) { return true; })", "\r\n", DisplayName = "Block of an anonymous method, CRLF")]
+    [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3", "\n", DisplayName = "Nested conditional expression, LF")]
+    [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3", "\r\n", DisplayName = "Nested conditional expression, CRLF")]
+    [DataRow("y switch { 1 => 2, _ => 3 }", "\n", DisplayName = "Switch expression, LF")]
+    [DataRow("y switch { 1 => 2, _ => 3 }", "\r\n", DisplayName = "Switch expression, CRLF")]
+    [DataRow("new R { A = y }.A", "\n", DisplayName = "Object initializer, LF")]
+    [DataRow("new R { A = y }.A", "\r\n", DisplayName = "Object initializer, CRLF")]
+    [DataRow("(new R() with { A = y }).A", "\n", DisplayName = "With expression, LF")]
+    [DataRow("(new R() with { A = y }).A", "\r\n", DisplayName = "With expression, CRLF")]
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWithAOneLineOrderingThatFormattingWouldBreak(string ordering, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 foreach (var x in from y in xs orderby y, {{ordering}},
+                                     -y select y) {|RH5403:{|} M(xs); }
+                             }
+                         }
+
+                         struct R
+                         {
+                             public int A;
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  foreach (var x in from y in xs orderby y, {{ordering}}, -y select y)
+                                  {
+                                      M(xs);
+                                  }
+                              }
+                          }
+
+                          struct R
+                          {
+                              public int A;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins every line break around the commas of an <c>orderby</c> clause in the header, blank lines included,
+    /// wherever the ordering that formatting would break over several lines stands
+    /// </summary>
+    /// <param name="orderings">Orderings of the clause as written</param>
+    /// <param name="expected">Orderings of the clause as the fix leaves them</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("y,\n            xs.Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "Behind both commas, LF")]
+    [DataRow("y,\n            xs.Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Behind both commas, CRLF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\n", DisplayName = "Ordering that formatting would break first, LF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\r\n", DisplayName = "Ordering that formatting would break first, CRLF")]
+    [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\n", DisplayName = "Ordering that formatting would break last, LF")]
+    [DataRow("y, -y,\n            xs.Count(z => { return true; })", "y, -y, xs.Count(z => { return true; })", "\r\n", DisplayName = "Ordering that formatting would break last, CRLF")]
+    [DataRow("y, xs.Count(z => { return true; })\n            , -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "In front of a comma, LF")]
+    [DataRow("y, xs.Count(z => { return true; })\n            , -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "In front of a comma, CRLF")]
+    [DataRow("y, xs.Count(z => { return true; })\n            ,\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "On both sides of a comma, LF")]
+    [DataRow("y, xs.Count(z => { return true; })\n            ,\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "On both sides of a comma, CRLF")]
+    [DataRow("y, xs.Count(z => { return true; }),\n\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "Blank line behind a comma, LF")]
+    [DataRow("y, xs.Count(z => { return true; }),\n\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Blank line behind a comma, CRLF")]
+    [DataRow("y, xs\n            .Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "Ordering on one line once its own line break is joined, LF")]
+    [DataRow("y, xs\n            .Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Ordering on one line once its own line break is joined, CRLF")]
+    public async Task VerifyFixJoinsEveryLineBreakAroundTheCommasOfAnOrderByClauseInTheHeader(string orderings, string expected, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 foreach (var x in from y in xs orderby {{orderings}} select y) {|RH5403:{|} M(xs); }
+                             }
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  foreach (var x in from y in xs orderby {{expected}} select y)
+                                  {
+                                      M(xs);
+                                  }
+                              }
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: an ordering written over several lines keeps the line breaks around the commas of the <c>orderby</c>
+    /// clause in the header as written, and the fix writes none where the clause has none
+    /// </summary>
+    /// <param name="orderings">Orderings of the clause, as written and as the fix leaves them</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("y, xs.Count(z =>\n            {\n                return true;\n            }),\n            -y", "\n", DisplayName = "Lambda written over several lines, LF")]
+    [DataRow("y, xs.Count(z =>\n            {\n                return true;\n            }),\n            -y", "\r\n", DisplayName = "Lambda written over several lines, CRLF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y\n            + 1, -y", "\n", DisplayName = "Ordering over several lines next to one that formatting would break, LF")]
+    [DataRow("xs.Count(z => { return true; }),\n            y\n            + 1, -y", "\r\n", DisplayName = "Ordering over several lines next to one that formatting would break, CRLF")]
+    [DataRow("y\n            + 1\n            , -y", "\n", DisplayName = "Line break in front of a comma behind an ordering over several lines, LF")]
+    [DataRow("y\n            + 1\n            , -y", "\r\n", DisplayName = "Line break in front of a comma behind an ordering over several lines, CRLF")]
+    public async Task VerifyFixKeepsAnOrderByClauseInTheHeaderWithAnOrderingWrittenOverSeveralLines(string orderings, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 foreach (var x in from y in xs orderby {{orderings}} select y) {|RH5403:{|} M(xs); }
+                             }
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  foreach (var x in from y in xs orderby {{orderings}} select y)
+                                  {
+                                      M(xs);
+                                  }
+                              }
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an ordering on one line keeps the line break of its <c>orderby</c> clause in the header as written when the ordering
+    /// holds a local function with an attribute list, which formatting would put on a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnOrdering(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby y, xs.Count(z => { [Obsolete] bool F() => true; return F(); }),
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby y, xs.Count(z => { [Obsolete] bool F() => true; return F(); }),
+                                             -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that before C# 11 the fix joins an <c>orderby</c> clause in the header whose ordering holds a local function with an attribute
+    /// list in an interpolation of a non-verbatim interpolated string, where formatting writes no line break behind the attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnInterpolationInCSharp10(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby $"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby $"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length, -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the other side: with C# 11, formatting puts the attribute list in the interpolation on a line of its own, so the <c>orderby</c>
+    /// clause in the header keeps its line break as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnInterpolationInCSharp11(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby $"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                            -y select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby $"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                             -y select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp11)));
+    }
+
+    /// <summary>
+    /// Verifies that the fix joins an index list in the header whose elements each stand on one line, also when formatting would break the
+    /// lambda in one of them over several lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnIndexListInTheHeaderWithAOneLineElementThatFormattingWouldBreak(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] this[int a, int b] => null;
+
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in this[xs.Count(z => { return true; }),
+                                            2]) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] this[int a, int b] => null;
+
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in this[xs.Count(z => { return true; }), 2])
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an element on one line keeps the line break of its index list in the header as written when the element holds a local
+    /// function with an attribute list, which formatting would put on a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnIndexListInTheHeaderWithAnAttributedLocalFunctionInAnElement(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] this[int a, int b] => null;
+
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in this[xs.Count(z => { [Obsolete] bool F() => true; return F(); }),
+                                            2]) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] this[int a, int b] => null;
+
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in this[xs.Count(z => { [Obsolete] bool F() => true; return F(); }),
+                                             2])
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that before C# 11 the fix joins an index list in the header whose element holds a local function with an attribute list in an
+    /// interpolation of a non-verbatim interpolated string, where formatting writes no line break behind the attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-BREAK-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsAnIndexListInTheHeaderWithAnAttributedLocalFunctionInAnInterpolationInCSharp10(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] this[int a, int b] => null;
+
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in this[$"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                            2]) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] this[int a, int b] => null;
+
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in this[$"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length, 2])
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
+    }
+
+    /// <summary>
+    /// Verifies the other side: an element written over several lines keeps the line break behind the comma of the index list in the header
+    /// as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnIndexListInTheHeaderWithAnElementWrittenOverSeveralLines(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int[] this[int a, int b] => null;
+
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in this[xs.Count(z =>
+                                            {
+                                                return true;
+                                            }),
+                                            2]) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int[] this[int a, int b] => null;
+
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in this[xs.Count(z =>
+                                             {
+                                                 return true;
+                                             }),
+                                             2])
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a header that cannot keep its lines, because its <c>select</c> stands left of the statement, is laid out
+    /// as the formatter lays it out, so the lambda is broken over several lines and wraps the clause
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [Requirement("FMT-INDENT-041")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWrapsAnOrderByClauseInAHeaderThatCannotKeepItsLines(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        foreach (var x in from y in xs orderby y, xs.Count(z => { return true; }),
+                                            -y
+                                    select y) {|RH5403:{|} M(xs); }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         foreach (var x in from y in xs orderby y,
+                                                                                xs.Count(z =>
+                                                                                         {
+                                                                                             return true;
+                                                                                         }),
+                                                                                -y
+                                                           select y)
+                                         {
+                                             M(xs);
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change example: a comment in front of the <c>&lt;</c> of a type argument list withholds the fix, because the
+    /// formatter refuses the statement it would format, while the diagnostic stays
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("FMT-UNSUP-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfATypeArgumentList(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  int[] M(bool b)
+                                  {
+                                      if (b) {|RH5403:{|} return Array.Empty /* c */ <int>(); }
+
+                                      return null;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     #endregion // Tests

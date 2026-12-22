@@ -245,23 +245,29 @@ internal static class ReihitsuFormatterHelpers
     }
 
     /// <summary>
-    /// Computes the else-if-line fact of a node-level formatting root (FMT-PIPE-024): whether the root is the <c>if</c>
-    /// statement of an <c>else</c> clause whose <c>else</c> keyword stands on the line on which the root's first token
-    /// stands. A comment between the two keywords that spans lines puts the <c>if</c> on a later line, so the fact does not
-    /// hold for it (FMT-PIPE-036)
+    /// Computes the depth-anchor fact of a node-level formatting root (FMT-PIPE-024): the column, in its document, from which
+    /// the lines placed by the depth are laid out instead of from the root's first token. For the <c>if</c> statement of an
+    /// <c>else</c> clause whose <c>else</c> keyword stands on the line on which the root's first token stands, it is the
+    /// line-start column (FMT-PIPE-036); for the statement of a labeled statement whose label's colon stands on that line, it
+    /// is the column of the first label on that line (FMT-PIPE-041), each counted as <see cref="ComputeDocumentColumn"/>
+    /// counts. A comment that spans lines between the <c>else</c> or the colon and the root's first token puts that token on
+    /// a later line, so neither holds for it
     /// </summary>
     /// <param name="root">The formatting root, in its document</param>
-    /// <returns><see langword="true"/> if the root is the <c>if</c> of an <c>else if</c> on its <c>else</c>'s line; otherwise, <see langword="false"/></returns>
-    internal static bool ComputeElseIfLine(SyntaxNode root)
+    /// <returns>The depth-anchor column, or <see langword="null"/> when the root is neither such an <c>if</c> nor such a statement</returns>
+    internal static int? ComputeDepthAnchorColumn(SyntaxNode root)
     {
-        if (root is not IfStatementSyntax { Parent: ElseClauseSyntax elseClause } ifStatement)
+        if (root is IfStatementSyntax { Parent: ElseClauseSyntax elseClause } ifStatement)
         {
-            return false;
+            return SyntaxTokenPositionUtilities.GetLine(elseClause.ElseKeyword) == SyntaxTokenPositionUtilities.GetLine(ifStatement.GetFirstToken())
+                       ? ComputeDocumentLineStartColumn(ifStatement.GetFirstToken())
+                       : null;
         }
 
-        var lines = ifStatement.SyntaxTree.GetText().Lines;
-
-        return lines.GetLineFromPosition(elseClause.ElseKeyword.SpanStart).LineNumber == lines.GetLineFromPosition(ifStatement.GetFirstToken().SpanStart).LineNumber;
+        return root is StatementSyntax statement
+               && SyntaxTokenPositionUtilities.GetFirstLabelOnLine(statement) is { } firstLabel
+                   ? ComputeDocumentColumn(firstLabel.Identifier)
+                   : null;
     }
 
     /// <summary>

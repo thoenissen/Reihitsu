@@ -2,6 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -2051,6 +2052,55 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that before C# 11 the fix joins an argument list whose argument holds a local function with an attribute list in an interpolation
+    /// of a non-verbatim interpolated string, where formatting writes no line break behind the attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5307-004")]
+    [Requirement("FMT-BREAK-014")]
+    [Requirement("FMT-BREAK-044")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsListWithAnAttributedLocalFunctionInAnInterpolationInCSharp10(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+                                using System.Linq;
+
+                                class C
+                                {
+                                    int this[int a, int b] => a + b;
+
+                                    void M(int[] xs)
+                                    {
+                                        var a = {|RH5307:this[$"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length,
+                                                     1]|};
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int this[int a, int b] => a + b;
+
+                                     void M(int[] xs)
+                                     {
+                                         var a = this[$"{xs.Count(z => { [Obsolete] bool F() => true; return F(); })}".Length, 1];
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
     #endregion // Tests
