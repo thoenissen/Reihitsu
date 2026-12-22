@@ -36,7 +36,17 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
   - 1: B. A construct is on one line or stacked, never a mix, so the whole construct breaks as soon as any of its lines is too long.
   - 2: a rule of the maintainer's own: nothing in a `for` header is ever wrapped. Confirmed: 2.1 A (calls, chains, and operators in the header included; it holds for `for` only, `foreach`, `while`, and `if` still wrap); 2.2 B (a header the author wrapped is always joined onto one line).
   - 3: B. In a `case` label the pattern breaks before its `when` guard.
-  - 4: a rule of the maintainer's own: a deconstruction is never multi-line. To 4.1 the maintainer answered that the input does not change at all and tuples stay on a single line, so the right side does not break either. This departs from #2230's goal for tuples. Its reach is asked back as 4.2 (author's wraps), 4.3 (tuple values elsewhere), 4.4 (a call inside a tuple).
+  - 4: a rule of the maintainer's own: a deconstruction is never multi-line. To 4.1 the maintainer answered that the input does not change at all and tuples stay on a single line, so the right side does not break either. This departs from #2230's goal for tuples. Its reach was asked back and answered `4.2 A, 4.3 A, 4.4 A`:
+    - 4.2 A: a tuple or a deconstruction the author wrapped (existing variables, declared variables, `var (…)`) is always joined onto one line, even when that line becomes too long.
+    - 4.3 A: no tuple ever breaks between its elements because of its length, wherever it stands.
+    - 4.4 A: nothing inside a tuple wraps because of its length, a call included.
+  - The inputs and outputs of the confirmations, at 80 characters:
+    - 2.1 A, all unchanged: `for (var line = text.GetLine(module.Start, 0); line.IsActive; line = text.GetLine(line, 1))`; `for (var line = text.GetLine(0); line < module.End && line < module.Last; line = line.Next)`.
+    - 2.2 B: `for (var index = 0; index < module.Count⏎&& module.IsActive; index++)` becomes `for (var index = 0; index < module.Count && module.IsActive; index++)`.
+    - 4.1, all unchanged: `(_repository, _owner, _revision) = access.LoadLatestEntryOfTheModuleWithTheNumber(1);`; the same with `string repository, string owner, int revision`; `(_repository, _owner, _revision) = (module.Repository, module.Owner, module.Revision);`.
+    - 4.2 A: `(_repository,⏎_owner,⏎_revision) = access.Load();` and `var other = (module.Repository,⏎module.Owner);` each become one line.
+    - 4.3 A, unchanged: `var entry = (module.Repository, module.Owner, module.Revision, module.DisplayName);`.
+    - 4.4 A, unchanged: `var found = (module.Owner, access.Find(module.Name, module.Owner, module.Id), 1);`.
 
 ## Decisions taken
 
@@ -48,6 +58,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 | 4 | Skeptic | Wording of FMT-BREAK-097 | By its cause: the parenthesized names behind a `var`, in a deconstruction, a `foreach`, or a pattern | Refuse by the cause, not by the cells | Same output | – |
 | 5 | Skeptic | Example for a `case Section {` label in FMT-BREAK-093; one sentence on the braces a wrapped operator gives a switch section | Add both | FMT-BREAK-022 and FMT-PIPE-042 already demand the outputs | Unchanged requirements decide them | – |
 | 6 | Skeptic | #2230 names object initializers | Goal dropped: they always stand on several lines (FMT-BREAK-021). Stated in the PR | Nothing to break | No output changes | – |
+| 7 | Lead | #2230's goal that a tuple breaks one element per line | Dropped; the PR states it | The maintainer's answers 4.1 to 4.4 | The maintainer decided the output | – |
 
 ## Follow-up candidates
 
@@ -57,5 +68,5 @@ _None yet._
 
 - Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1 and answered.
 - Spec author 02 (d1ccfe6): change doc written; one open output question (comparison as the whole condition of a `for` header) for batch 2.
-- Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. 1 and 3 answered; 2 and 4 answered with rules of the maintainer's own, asked back as 2.1, 2.2, 4.1, 4.2. Waiting for the maintainer.
-- Next: record the answers, fresh spec author amends (04-spec-author.md: answers of batch 2, decisions 3 to 6, then `Status: Accepted`), then the test implementer.
+- Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. 1 and 3 answered; 2 and 4 answered with rules of the maintainer's own, asked back in two rounds and confirmed. Nothing is open with the maintainer.
+- Next: fresh spec author amends (04-spec-author.md: answers of batch 2, decisions 3 to 7, then `Status: Accepted`), then the test implementer.
