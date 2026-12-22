@@ -51,6 +51,7 @@ Question 12: A. A code fix joins the orderings of an `orderby` clause as today, 
 | 11 | Implementer | Six disputed tests (06-implementer.md) | All upheld. (a) Four tests whose input holds no line break: the input or helper changes, not the formatter. (b) Row `Line break in a comment`: the parameters stay on one line. (c) The example of FMT-BREAK-079, in the change doc and its test too: line `b` has 73 characters behind the chain's break, so the example is replaced by one that shows the rule | FMT-PIPE-007; FMT-BREAK-012 with SHARED-BLANK-008; FMT-BREAK-077 | Unchanged or answered requirements decide each output | ecc1e3e, ce5f8ef |
 | 12 | Implementer | A line waits while a line in front that can move it still has a break point | State it in FMT-BREAK-077 and pin it with a test | FMT-PIPE-004 fails otherwise; it is the general form of "a line that another break moves" | It decides only which breaks are unnecessary; no answered output changes | ecc1e3e, ce5f8ef |
 | 13 | Test implementer | No test pins the line ending the wrap writes in a document without a line break | Accepted; the auditor judges the gap | FMT-PIPE-007 owns the fallback and the wrap writes the detected ending | Test coverage only | - |
+| 14 | Spec checker | Four findings (10-spec-checker.md), all text | Repair round 1. README and change doc: spec author. The two doc comments: the cleaner instead of the implementer, proven text-only | The cleaner runs after the repair anyway; no compiled code changes | Object initializers are always laid out over several lines (FMT-BREAK-021), so the wrap of a call inside one agrees with answer 3A; only the README wording was wrong | (repair 1) |
 
 ## Follow-up candidates
 
@@ -59,4 +60,4 @@ Question 12: A. A code fix joins the orderings of an `orderby` clause as today, 
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: cleaner (09), commit e506d73, verdict clean; main merged at e9ba315. Next: spec checker (10), auditor (11), validator (12). The auditor repeats the idempotency run over a copy of `src/` and `tests/` on the final engine.
+- Last step finished: spec checker (10), four text findings; repair round 1 runs: spec author (11), cleaner (12). Next: spec checker on the repair (13), auditor (14), validator (15). The auditor repeats the idempotency run over a copy of `src/` and `tests/` on the final engine.
