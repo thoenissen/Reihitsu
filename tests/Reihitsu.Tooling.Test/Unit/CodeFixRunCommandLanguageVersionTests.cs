@@ -213,7 +213,7 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             var (exitCode, output, error) = await RunAsync(arguments);
 
             // Assert
-            var lines = SplitLines(output);
+            var lines = CapturedOutput.SplitLines(output);
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.Contains($"== L.cs [LF] == {expectedOutcome}", lines);
@@ -240,8 +240,8 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             var (defaultExitCode, defaultOutput, defaultError) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path]);
 
             // Assert
-            var lines = SplitLines(output);
-            var defaultLines = SplitLines(defaultOutput);
+            var lines = CapturedOutput.SplitLines(output);
+            var defaultLines = CapturedOutput.SplitLines(defaultOutput);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.Contains("== Pet.cs [LF] == parse-error", lines);
@@ -274,8 +274,8 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             var (defaultExitCode, defaultOutput, defaultError) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path]);
 
             // Assert
-            var lines = SplitLines(output);
-            var defaultLines = SplitLines(defaultOutput);
+            var lines = CapturedOutput.SplitLines(output);
+            var defaultLines = CapturedOutput.SplitLines(defaultOutput);
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.Contains("== C.cs [LF] == fixed (1 action(s), 1 iteration(s))", lines);
@@ -395,16 +395,6 @@ public sealed class CodeFixRunCommandLanguageVersionTests
         Assert.AreEqual(ExitCodes.Success, exitCode);
         Assert.AreEqual(expectedOutput, output.ToString());
         Assert.AreEqual(string.Empty, error.ToString());
-    }
-
-    /// <summary>
-    /// Splits captured output into its lines, whichever line terminator the writer or the diff used
-    /// </summary>
-    /// <param name="text">The captured output</param>
-    /// <returns>The lines</returns>
-    private static string[] SplitLines(string text)
-    {
-        return text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
     }
 
     /// <summary>

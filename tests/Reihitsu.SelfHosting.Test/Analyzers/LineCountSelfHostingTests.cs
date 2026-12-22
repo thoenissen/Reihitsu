@@ -78,11 +78,12 @@ public sealed class LineCountSelfHostingTests
     public void ProjectModelMarksExactlyTheTestProjectsAsTestProjects()
     {
         // Arrange
-        var projectDirectories = RepositoryRoot.GetProjectContainerDirectories(RepositoryRoot.Find());
+        var repositoryRoot = RepositoryRoot.Find();
+        var projectDirectories = RepositoryRoot.GetProjectContainerDirectories(repositoryRoot);
 
         // Act
         var testProjectNames = projectDirectories.SelectMany(directory => Directory.EnumerateFiles(directory, "*.csproj", SearchOption.AllDirectories))
-                                                 .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
+                                                 .Where(path => RepositoryRoot.IsInBuildOutputPath(repositoryRoot, path) == false)
                                                  .Select(SelfHostingProject.Load)
                                                  .Where(project => project.IsTestProject)
                                                  .Select(project => project.ProjectName)

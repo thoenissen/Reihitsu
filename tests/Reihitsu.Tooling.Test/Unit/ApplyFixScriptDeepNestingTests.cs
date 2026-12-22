@@ -1,4 +1,3 @@
-using System.Text;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -75,14 +74,14 @@ public sealed class ApplyFixScriptDeepNestingTests
 
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile(FixtureName, CreateNestedSource(nesting));
+            fixture.CreateFile(FixtureName, DeeplyNestedFixture.CreateSource(nesting));
 
             var listings = new List<(int StackKilobytes, int ExitCode, string Listing)>();
 
             foreach (var stackKilobytes in new[] { 1024, 2048, 8192 })
             {
                 // Act
-                var (exitCode, output, error) = await RunScriptAsync(bash, stackKilobytes, ["--diagnostics-only", UnnecessaryParenthesesDiagnosticId, fixture.Path]);
+                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash, stackKilobytes, Script, ["--diagnostics-only", UnnecessaryParenthesesDiagnosticId, fixture.Path], TestContext.CancellationToken);
 
                 // Assert
                 var status = AssertClassifiedArms(stackKilobytes, exitCode, output, error, DiagnosticsSummaryPrefix);
@@ -91,7 +90,7 @@ public sealed class ApplyFixScriptDeepNestingTests
                                 exitCode,
                                 $"Stack {stackKilobytes} KB: the exit code does not match the classification '{status}'.{Environment.NewLine}{output}{error}");
 
-                listings.Add((stackKilobytes, exitCode, ExtractListing(output)));
+                listings.Add((stackKilobytes, exitCode, CapturedOutput.FromFirstHeader(output)));
             }
 
             foreach (var listing in listings.Skip(1))
@@ -115,10 +114,10 @@ public sealed class ApplyFixScriptDeepNestingTests
 
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile(FixtureName, CreateNestedSource(6400));
+            fixture.CreateFile(FixtureName, DeeplyNestedFixture.CreateSource(6400));
 
             // Act
-            var (exitCode, output, error) = await RunScriptAsync(bash, 1024, [UnnecessaryParenthesesDiagnosticId, fixture.Path]);
+            var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash, 1024, Script, [UnnecessaryParenthesesDiagnosticId, fixture.Path], TestContext.CancellationToken);
 
             // Assert
             var status = AssertClassifiedArms(1024, exitCode, output, error, CodeFixSummaryPrefix);
@@ -137,30 +136,6 @@ public sealed class ApplyFixScriptDeepNestingTests
     }
 
     /// <summary>
-    /// Builds the fixture: a method body that declares a <see langword="dynamic"/> local and nests that many parenthesized
-    /// additions, each invoked with one argument, around it
-    /// </summary>
-    /// <param name="nesting">Number of nested parenthesized invocations</param>
-    /// <returns>The fixture source</returns>
-    private static string CreateNestedSource(int nesting)
-    {
-        var builder = new StringBuilder();
-
-        builder.Append("class C\n{\n    void M()\n    {\n        dynamic a = 0;\n        var s = ");
-        builder.Append('(', nesting);
-        builder.Append('a');
-
-        for (var index = 0; index < nesting; index++)
-        {
-            builder.Append(" + 1)(0)");
-        }
-
-        builder.Append(";\n    }\n}\n");
-
-        return builder.ToString();
-    }
-
-    /// <summary>
     /// Asserts that the run printed a classification for the LF and the CRLF arm of the fixture, the same for both, and its
     /// summary line, and that no stack overflow ended the process
     /// </summary>
@@ -173,7 +148,7 @@ public sealed class ApplyFixScriptDeepNestingTests
     private static string AssertClassifiedArms(int stackKilobytes, int exitCode, string output, string error, string summaryPrefix)
     {
         var context = $"Stack {stackKilobytes} KB, exit code {exitCode}.{Environment.NewLine}{output}{error}";
-        var lines = SplitLines(output);
+        var lines = CapturedOutput.SplitLines(output);
         var lineFeedArm = lines.SingleOrDefault(line => line.StartsWith($"== {FixtureName} [LF] == ", StringComparison.Ordinal));
         var carriageReturnLineFeedArm = lines.SingleOrDefault(line => line.StartsWith($"== {FixtureName} [CRLF] == ", StringComparison.Ordinal));
 
@@ -188,45 +163,6 @@ public sealed class ApplyFixScriptDeepNestingTests
         Assert.AreEqual(lineFeedStatus, carriageReturnLineFeedStatus, context);
 
         return lineFeedStatus;
-    }
-
-    /// <summary>
-    /// Returns the lines of a diagnostics-only listing from the first arm header on, the summary line included
-    /// </summary>
-    /// <param name="output">Standard output of the run</param>
-    /// <returns>The listing</returns>
-    private static string ExtractListing(string output)
-    {
-        return string.Join("\n", SplitLines(output).SkipWhile(line => line.StartsWith("== ", StringComparison.Ordinal) == false));
-    }
-
-    /// <summary>
-    /// Splits text into lines on either line ending
-    /// </summary>
-    /// <param name="text">Text to split</param>
-    /// <returns>The lines</returns>
-    private static List<string> SplitLines(string text)
-    {
-        return [.. text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n')];
-    }
-
-    /// <summary>
-    /// Runs the script in a Bash process whose stack size is limited to the given size, with <c>--no-install</c>
-    /// </summary>
-    /// <param name="bash">Full path of the Bash executable</param>
-    /// <param name="stackKilobytes">Stack size in kilobytes</param>
-    /// <param name="arguments">Arguments passed to the script</param>
-    /// <returns>The exit code and the captured output and error text</returns>
-    private async Task<(int ExitCode, string Output, string Error)> RunScriptAsync(string bash, int stackKilobytes, IEnumerable<string> arguments)
-    {
-        var repositoryRoot = RepositoryPaths.FindRepositoryRoot();
-        var script = System.IO.Path.Combine(repositoryRoot, "scripts", Script);
-
-        return await RepositoryScriptRunner.RunProcessAsync(bash,
-                                                            ["-c", "ulimit -s \"$1\" && shift && exec bash \"$@\"", "apply-fix-stack", stackKilobytes.ToString(System.Globalization.CultureInfo.InvariantCulture), script, .. arguments, "--no-install"],
-                                                            repositoryRoot,
-                                                            new Dictionary<string, string>(),
-                                                            TestContext.CancellationToken);
     }
 
     #endregion // Methods
