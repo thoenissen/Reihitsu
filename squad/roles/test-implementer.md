@@ -109,4 +109,4 @@ Verdict: reproduced | not reproduced | no scenario | tests written | blocked
 <out-of-scope finds, such as a pre-existing test that asserts a disputed output outside the run; or _None._>
 ```
 
-Format your test files with `scripts/format.sh`, then commit them and the handover with `[skip ci]`.
+Format your test files with the format command in [`AGENTS.md`](../../AGENTS.md#workflow-expectations), its options included, then commit them and the handover with `[skip ci]`.

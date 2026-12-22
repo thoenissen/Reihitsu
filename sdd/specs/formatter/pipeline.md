@@ -5,7 +5,7 @@
 | ID prefix | FMT-PIPE |
 | Status | Active |
 | Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstruct`, `RootConstructExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities`, `KeptParts`, `KeptLinesAbove`, `KeptPartSkippingRewriter`, `KeptPartLayout`, `FormattingContextObserverScope` |
-| Uses | CLI-021, PLAY-009, RH3208-003, RH5110-003, RH5303-005, RH5403-003, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-003, FMT-USING-010 |
+| Uses | CLI-021, CLI-025, CLI-026, PLAY-009, RH3208-003, RH5110-003, RH5303-005, RH5403-003, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-088, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-003, FMT-USING-010 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -13,7 +13,7 @@ This spec covers what holds for the formatter as a whole: the public entry point
 
 - The decisions of a single phase — each phase has its own spec, or two for the indentation phase, listed in FMT-PIPE-001.
 - File and directory walking, skipped file names, `--check`, `--dry-run`, and exit codes — those belong to the CLI specs.
-- Configuration. The formatter applies one fixed style and reads no `.editorconfig`, rule set, or `reihitsu.json`. The one value it takes from its caller, the maximum line length, does not change its output (FMT-PIPE-040); which value a caller passes is the caller's (SHARED-FIX-014, CLI-026).
+- Configuration. The formatter applies one fixed style and reads no `.editorconfig`, rule set, or `reihitsu.json`. It takes one value from its caller, the maximum line length (FMT-PIPE-040); which value a caller passes is the caller's (SHARED-FIX-014, CLI-026).
 - Formatting of code with syntax errors or of generated code (see FMT-PIPE-005 and FMT-PIPE-006).
 - Elastic trivia that a node passed to a node-level entry point already carries: whether a phase keeps or drops it is not decided (FMT-PIPE-034 decides only that no phase adds any).
 - Node-level inputs that none of the repository's own callers passes (`sdd/policy.md`, *Supported inputs*). The node-level requirements decide the nodes a code fix passes. Their examples call the entry points directly with such nodes, and a node no caller passes is decided only as far as a requirement names it.
@@ -42,7 +42,7 @@ The formatter MUST apply its phases in this order, each phase receiving the outp
 
 The first phase is the precheck phase, which decides whether the input is unsupported and changes nothing (FMT-UNSUP-002); when it refuses the input, no other phase runs (FMT-UNSUP-001). The preparation phase follows, whose two sub-phases, TabReplacement and LineEndings, run in this order. Each sub-phase is a phase of its own: it receives the output of the step before it and is reported to the pipeline observer and the trace under the name in the table. The preparation phase is not reported as a step of its own; every other phase is reported under its type name.
 
-A phase MUST NOT compute the column of a token, a comment, or a line from a move or a replacement that a phase after it applies, neither by repeating that phase's rule nor by adjusting for its result: the tab width of FMT-TAB-001 and the raw-string move of FMT-RAW-001 are applied before or in the phase that measures them. This requirement specifies columns; FMT-PIPE-025 states the same rule for line breaks and blank lines.
+A phase MUST NOT compute the column of a token, a comment, or a line from a move or a replacement that a phase after it applies, neither by repeating that phase's rule nor by adjusting for its result: the tab width of FMT-TAB-001 and the raw-string move of FMT-RAW-001 are applied before or in the phase that measures them. The wrap by width is the one step that reads columns the later phases wrote and adds line breaks: it runs behind a complete run of the phases, and the phases then run again in this order (FMT-PIPE-042). This requirement specifies columns; FMT-PIPE-025 states the same rule for line breaks and blank lines.
 
 Why: Later phases rely on the shape earlier phases produce — tabs and line endings are normalized before any other phase runs (FMT-PIPE-019); line breaks are decided before the switch-brace phase measures whether a section spans several lines (FMT-SWITCH-003, FMT-SWITCH-008); blank lines are decided after the line-break phase has put every statement, section, and brace on its line and after the switch-brace phase has inserted its blocks, so the blank-line phase counts them on the lines the output keeps; line breaks and blank lines are final before spacing and indentation measure columns; and raw strings are aligned in the phase that places their opening quotes. A phase may assume the phases before it ran; it must not assume anything about the phases after it. A phase that predicts a later one makes one decision in two places, and every difference between the prediction and the later phase is output that the next pass changes again (FMT-PIPE-004).
 
@@ -2733,7 +2733,7 @@ class C
 
 A phase MUST NOT decide whether two tokens with text stand on one line, or where a blank line stands, from the line positions or the blank lines that a phase after it gives the output, neither by predicting them with a copy of that phase's rule nor by adjusting for its result. Two phases MAY base their decisions on one shared statement of a condition read from the syntax each of them receives — such as which pairs of statements a blank-line requirement separates; that is one rule in one place, not a prediction.
 
-Whether two tokens with text stand on one line is decided by the phases up to and including the switch-brace phase, before the blank-line phase (FMT-PIPE-001). The blank-line phase adds and removes only blank lines, between lines those phases have already broken, so it decides each blank line on the lines the output keeps. The phases after it MUST NOT change whether two tokens with text stand on one line and MUST NOT add or remove a blank line between them. The line breaks the cleanup phase removes in front of the end-of-file token and at the end of a node-level root (FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008) are outside this requirement: the end-of-file token has no text, and nothing stands behind a root's last token.
+Whether two tokens with text stand on one line is decided by the phases up to and including the switch-brace phase, before the blank-line phase (FMT-PIPE-001). The blank-line phase adds and removes only blank lines, between lines those phases have already broken, so it decides each blank line on the lines the output keeps. The phases after it MUST NOT change whether two tokens with text stand on one line and MUST NOT add or remove a blank line between them. The line breaks the wrap by width adds behind a complete run of the phases are the one exception: the phases then run again on the wrapped document, so each of them again decides on the lines the output keeps (FMT-PIPE-042). The line breaks the cleanup phase removes in front of the end-of-file token and at the end of a node-level root (FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008) are outside this requirement: the end-of-file token has no text, and nothing stands behind a root's last token.
 
 Why: A phase that predicts a later phase's line breaks or blank lines makes one decision in two places, as FMT-PIPE-001 states for columns, and every difference between the prediction and the later phase is output that the next run changes again (FMT-PIPE-004). With the blank-line phase in front of the line-break phase, a blank line that depends on where a line breaks had to be decided before the line broke: the blank-line phase wrote the line break that ends a statement's or a section's line itself, a decision FMT-BREAK-006 and FMT-BREAK-033 give the line-break phase, the blank-line phase predicted where the line-break phase would break a chain link off the closing line of a comment that spans several lines (FMT-BLANK-018), and the switch-brace phase, which inserts its blocks after both layout phases, had to carry blank lines that the blank-line phase had decided before the blocks existed. A shared statement of a condition is not such a prediction: both phases read the same rule from the syntax in front of them, so they cannot disagree.
 
@@ -2796,6 +2796,7 @@ Every phase, each sub-phase of the preparation phase included, MUST leave the ou
 
 - **Output of a run that formatted.** The requirement covers the output of an input the formatter formats. An input with a syntax error or a generated-code marker in its file header is returned unchanged (FMT-PIPE-005, FMT-PIPE-006), and so is an input the formatter refuses as unsupported (FMT-UNSUP-001); its output is not formatted output, and the requirement does not cover it. `class C{void M(){int x=1;}}` is formatted, and no phase changes its output; `class C{void M(){int x=1}}` comes out unchanged, and the requirement says nothing about a phase run alone on it.
 - **Document and tree entry points.** The requirement covers `FormatDocumentAsync` and `FormatSyntaxTree`. It does not cover the output of `FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync`: their phases receive a detached root and the facts of FMT-PIPE-024, not a parsed text. A method that a code fix formats with `FormatNodeInDocumentAsync` is covered once the document that holds it is formatted with `FormatDocumentAsync`.
+- **An `orderby` clause that is too long.** The line breaks between the orderings of a clause that is one ordering per line only because of its length (FMT-BREAK-088) are the one exception: the line-break phase run alone knows no length and joins them (FMT-BREAK-075). Every other line break the wrap by width writes is covered.
 - **Text, not tree.** The phase's output is compared with the formatter's output as text. A phase that returns the same text with a run of whitespace or a line break given to the other of the two tokens around it (FMT-PIPE-021) changes nothing.
 
 Why: FMT-PIPE-004 compares the text of two whole passes. Two phases that undo each other in every pass — one removes a blank line and a later one writes it back, one strips the indentation of a line and a later one restores it — give the same text in every pass and meet FMT-PIPE-004, although the formatter's own rules disagree about that output: the two phases own one decision, which FMT-PIPE-001 and FMT-PIPE-025 rule out, and an analyzer code fix that applies the rule of one of them writes the output the other one reverts. Running every phase alone on the output finds such a pair, because the phase that undoes the change is not there to repair it. The node-level entry points run the same phases as the document entry points; a phase run alone on their output text would receive neither their root nor their facts, so it would check another input than the one they format.
@@ -3457,13 +3458,16 @@ class C
 }
 ```
 
-### FMT-PIPE-040 — The formatting entry points take a maximum line length that does not change the output
+### FMT-PIPE-040 — The formatting entry points take a maximum line length
 
-`FormatDocumentAsync`, `FormatSyntaxTree`, `FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST accept a maximum line length, a whole number of 1 or more, from their caller, and MUST use 150, the default of SHARED-LIMIT-003, when the caller passes none. The formatting context of the run (`FormattingContext`), from which every phase reads what the caller passed, and every copy of it that the run makes, such as the one that carries the parts of the layout-only mode (FMT-PIPE-035), MUST carry the value, and the formatter's output MUST be the same for every maximum line length: no phase wraps or joins a line because of its length.
+`FormatDocumentAsync`, `FormatSyntaxTree`, `FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST accept a maximum line length, a whole number of 1 or more, from their caller, and MUST use 150, the default of SHARED-LIMIT-003, when the caller passes none. The formatting context of the run (`FormattingContext`), from which every phase reads what the caller passed, and every copy of it that the run makes, such as the one that carries the parts of the layout-only mode (FMT-PIPE-035), MUST carry the value.
 
-Why: The formatter does not wrap long lines yet. The limit is carried to the phases first, in the context every phase reads, from every host — the CLI, which takes it from `reihitsu.json`, and the code fixes, which pass the largest length so that they never wrap — so that the work that wraps lines finds it in place; until that work specifies what the limit changes, passing a value must not change a single formatted file. A host without a configuration file, such as the Playground, passes none and gets the default.
+- **Whole documents.** `FormatDocumentAsync` and `FormatSyntaxTree` MUST wrap a line longer than the value as FMT-BREAK-077 states. An input they return unchanged (FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-033, FMT-UNSUP-001) is not wrapped either.
+- **Nodes.** With the value 2147483647, the one every code fix passes (SHARED-FIX-014), `FormatNode`, `FormatNodeInDocumentAsync`, and `FormatNodeInDocumentWithContextAsync` MUST NOT wrap a line because of its length. No caller passes them another value, and what a smaller one gives is not decided (`sdd/policy.md`, *Supported inputs*).
 
-Example — this input, formatted with the maximum line length 40 or 150, or without one:
+Why: The longest line is a project's choice, so the caller passes it, and the formatter reads no configuration itself (FMT-PIPE-009). The CLI takes the value from `reihitsu.json` or its option (CLI-025, CLI-026), and the code fixes pass the largest length, so that they never wrap. A host without a configuration file, such as the Playground, passes none and gets the default.
+
+Example — this input:
 
 ```csharp
 class C
@@ -3477,7 +3481,7 @@ class C
 }
 ```
 
-gives the same output, with the call's line of 81 characters unchanged in each case:
+formatted with the maximum line length 81 or 150, or without one, keeps the call's line of 81 characters:
 
 ```csharp
 class C
@@ -3490,6 +3494,86 @@ class C
     int Compute(int first, int second, int third, int fourth, int fifth)
     {
         return first;
+    }
+}
+```
+
+With the maximum line length 80, the call is wrapped:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var result = Compute(first: 1,
+                             second: 2,
+                             third: 3,
+                             fourth: 4,
+                             fifth: 5);
+    }
+
+    int Compute(int first, int second, int third, int fourth, int fifth)
+    {
+        return first;
+    }
+}
+```
+
+### FMT-PIPE-042 — A document wrapped by width is laid out by the phases again
+
+When the wrap by width (FMT-BREAK-077) breaks a line, `FormatDocumentAsync` and `FormatSyntaxTree` MUST lay out the document that holds the new line breaks as the phases lay out a document whose author wrote those line breaks, and MUST repeat the wrap and the layout until no line longer than the maximum line length has a break point left. The output is therefore the text the phases give for the wrapped document, with every requirement that depends on where a line breaks applied to the new lines. The one difference is an `orderby` clause: the phases join its orderings when an author wrote the line breaks between them, and keep the line breaks the wrap wrote (FMT-BREAK-088).
+
+The wrap MUST measure the lines as a complete run of the phases leaves them, with their final spaces and columns, and MUST NOT compute a length ahead of the phases. It runs only between two runs of the phases and is no phase itself. A requirement that states what is final behind a phase, or what a phase must not take from a later one (FMT-PIPE-001, FMT-PIPE-015, FMT-PIPE-025, FMT-PIPE-026), holds within each run.
+
+What holds for the document a phase returns also holds for the one the wrap returns: its tree is the one its text parses back to (FMT-PIPE-021), it keeps the annotations of its input (FMT-PIPE-022), it adds no elastic trivia (FMT-PIPE-034), its line breaks are the file's line ending (FMT-PIPE-007), and it holds no shape the formatter refuses (FMT-UNSUP-005).
+
+The repetition ends because every line break the wrap writes stays, apart from those of an `orderby` clause that fits on one line again (FMT-BREAK-077).
+
+Why: Whether a line is too long depends on the spaces and the columns, which the last phases decide, while the line breaks it needs are decided by an earlier one, and the braces of a switch and the blank lines depend on those line breaks in turn. Computing the width inside the line-break phase would repeat the rules of the later phases, which FMT-PIPE-001 and FMT-PIPE-025 rule out; laying the wrapped document out again keeps each decision with its phase. Formatting the output again finds the same lines and the same layout, so it changes nothing (FMT-PIPE-004). The phases of a repeated run read the wrapped document like any other, so the requirements that keep one phase's output safe for the next have to hold for the wrap as well.
+
+Example — with the maximum line length 80, the wrapped call makes the first section span several lines, so every section of the switch gets braces (FMT-SWITCH-001), as it does when the author wraps the call:
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic module, int kind)
+    {
+        switch (kind)
+        {
+            case 1:
+                registry.Register(module.Name, module.Owner, module.Kind, module.Id);
+                break;
+
+            case 2:
+                registry.Clear();
+                break;
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic registry, dynamic module, int kind)
+    {
+        switch (kind)
+        {
+            case 1:
+                {
+                    registry.Register(module.Name,
+                                      module.Owner,
+                                      module.Kind,
+                                      module.Id);
+                }
+                break;
+
+            case 2:
+                {
+                    registry.Clear();
+                }
+                break;
+        }
     }
 }
 ```

@@ -5,7 +5,7 @@
 | ID prefix | SHARED-LIMIT |
 | Status | Active |
 | Code owners | `ConfiguredLimitUtilities` |
-| Uses | CLI-026, CLI-027, RH0001-001, RH0001-003, RH0001-007, RH0001-009, RH0001-011, SHARED-FIX-014 |
+| Uses | CLI-026, CLI-027, FMT-BREAK-077, RH0001-001, RH0001-003, RH0001-007, RH0001-009, RH0001-011, SHARED-FIX-014 |
 
 This spec covers the rules that measure a declaration, compare the measure with a limit taken from the `design` section of the `reihitsu.json` configuration file, and report the declaration when the measure exceeds the limit: RH2008 and RH2111, which count lines of code (SHARED-LINES), and RH2009, which computes a cognitive complexity. It states when a setting's default applies and how the measure is compared with the limit. Each rule that uses this spec states what it measures, which setting holds its limit — or, for a rule with separate limits for test code, which setting applies to which code — and that setting's default.
 
@@ -17,7 +17,7 @@ It also covers the maximum line length, a limit the formatter takes from its cal
 - Loading and validating the configuration file and its settings — RH0001 (RH0001-007).
 - Which code is test code — SHARED-LINES-003, for the rules that hold test code to a limit of its own.
 - Reporting a line that is longer than the maximum line length. No rule reports it.
-- What the formatter does with the maximum line length — FMT-PIPE-040.
+- What the formatter does with the maximum line length — FMT-PIPE-040 and FMT-BREAK-077.
 
 ## Requirements
 
@@ -73,7 +73,7 @@ class C
 
 The maximum line length MUST be held by the setting `maximumLineLength` of the `formatting` section of the configuration file (RH0001-011), a count of characters, and its default MUST be 150: a configuration file without a `formatting` section, or with one that does not hold the setting, gives 150. `reihitsu-format` reads it from the configuration file it finds for each file (CLI-026) and stops the run when RH0001 reports a problem in that file (CLI-027); the code fixes do not read it and format without a limit (SHARED-FIX-014).
 
-Why: The formatter needs one number for the longest line it aims for, and a team sets it once, in the file that already configures Reihitsu. A count of characters is the measure a reader of the line sees. 150 is the default the maintainer decided.
+Why: The formatter wraps a line that is longer than one number (FMT-BREAK-077), and a team sets it once, in the file that already configures Reihitsu. A count of characters is the measure a reader of the line sees. 150 is the default the maintainer decided.
 
 Example:
 

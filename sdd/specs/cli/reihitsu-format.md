@@ -4,8 +4,8 @@
 |---|---|
 | ID prefix | CLI |
 | Status | Active |
-| Code owners | `Program`, `ParseResult`, `FormatCommandHandler`, `BufferedConsoleOutput`, `ExitCodes`, `FileSelection`, `FileProcessResult`, `DefaultFileSystem`, `DefaultConsoleInput`, `DefaultSourceFormatter`, `DiffGenerator`, `DefaultDiffGenerator`, `PathComparison`, `ConfigurationFileLookup`, `LanguageVersionValue` |
-| Uses | FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-033, FMT-PIPE-040, FMT-UNSUP-001, FMT-UNSUP-002, RH0001-002, RH0001-003, RH0001-004, RH0001-005, RH0001-006, RH0001-007, RH0001-008, RH0001-009, RH0001-010, RH0001-011, SHARED-LIMIT-003 |
+| Code owners | `Program`, `ParseResult`, `FormatCommandHandler`, `BufferedConsoleOutput`, `ExitCodes`, `FileSelection`, `FileProcessResult`, `DefaultFileSystem`, `DefaultConsoleInput`, `DefaultSourceFormatter`, `DiffGenerator`, `DefaultDiffGenerator`, `PathComparison`, `ConfigurationFileLookup`, `LanguageVersionValue`, `MaximumLineLengthValue` |
+| Uses | FMT-BREAK-077, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-033, FMT-PIPE-040, FMT-UNSUP-001, FMT-UNSUP-002, RH0001-002, RH0001-003, RH0001-004, RH0001-005, RH0001-006, RH0001-007, RH0001-008, RH0001-009, RH0001-010, RH0001-011, SHARED-LIMIT-003 |
 
 This spec covers the `reihitsu-format` .NET tool: its arguments, which files it selects and skips, how it reads and writes them, the maximum line length it passes to the formatter for each file and the check of the configuration files it is taken from, the `--check` and `--dry-run` modes, its console output, and its exit codes. What the formatter does to a file's content is specified under `formatter/`.
 
@@ -584,7 +584,7 @@ Example:
 reihitsu-format --check --max-line-length 120 src/
 ```
 
-checks `src/` with the maximum line length 120 for every file, and writes what `reihitsu-format --check src/` writes (FMT-PIPE-040).
+checks `src/` with the maximum line length 120 for every file: a file that is formatted apart from a line of 130 characters that the formatter can wrap (FMT-BREAK-077) needs formatting, while `reihitsu-format --check src/` without a `reihitsu.json` reports nothing for it.
 
 ```shell
 reihitsu-format --check --max-line-length 0 src/
@@ -607,7 +607,7 @@ Without `--max-line-length`, the CLI MUST pass to the formatter, for each file i
 
 Files in different directories MAY take different configuration files in one run. This requirement specifies the outcome only for the configuration files it names and leaves every other one unspecified.
 
-Why: The CLI runs without a project, so it cannot know which `reihitsu.json` the project hands the analyzers; the nearest one above a file is the one that configures the code in that directory, as other tools look up their configuration file. Searching per file lets one run cover several projects with their own settings. The exact name is probed in each directory, because comparing names case-insensitively on a case-sensitive file system would need every directory above every file listed. Reading the file as a C# file is read gives a file with a byte order mark the content the analyzers see. Stopping at the nearest file keeps one file in charge of a directory: a value from a file further up would mix two projects' configurations. The value does not change the formatted output yet (FMT-PIPE-040).
+Why: The CLI runs without a project, so it cannot know which `reihitsu.json` the project hands the analyzers; the nearest one above a file is the one that configures the code in that directory, as other tools look up their configuration file. Searching per file lets one run cover several projects with their own settings. The exact name is probed in each directory, because comparing names case-insensitively on a case-sensitive file system would need every directory above every file listed. Reading the file as a C# file is read gives a file with a byte order mark the content the analyzers see. Stopping at the nearest file keeps one file in charge of a directory: a value from a file further up would mix two projects' configurations.
 
 Example — `/work/reihitsu.json` holds `{ "formatting": { "maximumLineLength": 120 } }`, `/work/src/legacy/reihitsu.json` holds `{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }`, and `/work/tools/reihitsu.json` holds `{ "formatting": { "maximumLineLength": 100 } }`:
 
@@ -615,7 +615,7 @@ Example — `/work/reihitsu.json` holds `{ "formatting": { "maximumLineLength": 
 reihitsu-format --check /work /other/D.cs
 ```
 
-formats `/work/src/A.cs` with 120, `/work/src/legacy/B.cs` with 150 — its nearest file holds no `formatting` section, and `/work/reihitsu.json` is not read for it — and `/work/tools/C.cs` with 100. `/other/D.cs`, with no `reihitsu.json` above it, is formatted with 150. With `--max-line-length 80`, all four files are formatted with 80, and no `reihitsu.json` is read. The output is the one the run gives without any `reihitsu.json` (FMT-PIPE-040).
+formats `/work/src/A.cs` with 120, `/work/src/legacy/B.cs` with 150 — its nearest file holds no `formatting` section, and `/work/reihitsu.json` is not read for it — and `/work/tools/C.cs` with 100. `/other/D.cs`, with no `reihitsu.json` above it, is formatted with 150. With `--max-line-length 80`, all four files are formatted with 80, and no `reihitsu.json` is read. A line of 110 characters that the formatter can wrap (FMT-BREAK-077) therefore stays in `/work/src/A.cs` and is wrapped in `/work/tools/C.cs`.
 
 With `/work/src/legacy/reihitsu.json` renamed to `Reihitsu.json` on a case-sensitive file system, `/work/src/legacy/B.cs` takes 120 from `/work/reihitsu.json`. With `/work/reihitsu.json` holding `{ "formatting": { "maximumLineLength": 120 } }` after a UTF-8 byte order mark, `/work/src/A.cs` is formatted with 120.
 

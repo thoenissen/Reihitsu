@@ -265,11 +265,12 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: the length of the joined line does not matter
+    /// Verifies the specification example: orderings with several calls are joined like any other where the line is within the
+    /// maximum line length
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
-    public void SpecExampleTheLengthOfTheJoinedLineDoesNotMatter()
+    public void SpecExampleOrderingsWithSeveralCallsAreJoined()
     {
         // Arrange
         const string input = """
@@ -281,8 +282,8 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
                                  {
                                      var q = from y in xs
                                              orderby y ascending,
-                                             xs.Where(z => z > y).OrderBy(z => z).Select(z => z + y).Concat(xs).Distinct().Count(),
-                                             xs.Where(z => z < y).Select(z => z - y).Distinct().Count() descending
+                                             xs.Where(z => z > y).OrderBy(z => z).Count(),
+                                             xs.Where(z => z < y).Select(z => z - y).Count() descending
                                              select y;
                                  }
                              }
@@ -295,7 +296,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
                                     void M(int[] xs)
                                     {
                                         var q = from y in xs
-                                                orderby y ascending, xs.Where(z => z > y).OrderBy(z => z).Select(z => z + y).Concat(xs).Distinct().Count(), xs.Where(z => z < y).Select(z => z - y).Distinct().Count() descending
+                                                orderby y ascending, xs.Where(z => z > y).OrderBy(z => z).Count(), xs.Where(z => z < y).Select(z => z - y).Count() descending
                                                 select y;
                                     }
                                 }

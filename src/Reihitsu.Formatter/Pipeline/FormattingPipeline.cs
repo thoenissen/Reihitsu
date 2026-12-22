@@ -6,6 +6,7 @@ using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.BlankLines;
 using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
+using Reihitsu.Formatter.Pipeline.Core.WidthWrap;
 using Reihitsu.Formatter.Pipeline.DocumentationComments;
 using Reihitsu.Formatter.Pipeline.HorizontalSpacing;
 using Reihitsu.Formatter.Pipeline.Indentation;
@@ -79,6 +80,35 @@ internal static class FormattingPipeline
                                                          CancellationToken cancellationToken)
     {
         return ExecutePhases(node, context, CreatePhases(), phaseObserver, cancellationToken);
+    }
+
+    /// <summary>
+    /// Applies the full formatting pipeline to a whole document and wraps its lines over the maximum line length: behind each
+    /// complete run of the phases, the wrap by width breaks such lines, and the phases lay the wrapped document out again,
+    /// until no such line has a break point left (FMT-PIPE-042). A later run may keep the line breaks between the orderings of
+    /// an <c>orderby</c> clause through a mark on the clause, which the output no longer carries
+    /// </summary>
+    /// <param name="node">The root of the document</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="phaseObserver">Observer that receives the phase name and its input and output nodes, in every run of the phases, or <see langword="null"/></param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The formatted document, or the document unchanged with the unsupported shape it is refused for</returns>
+    internal static FormattingResult<SyntaxNode> ExecuteDocument(SyntaxNode node,
+                                                                 FormattingContext context,
+                                                                 Action<string, SyntaxNode, SyntaxNode> phaseObserver,
+                                                                 CancellationToken cancellationToken)
+    {
+        var result = Execute(node, context, phaseObserver, cancellationToken);
+
+        while (result.Unsupported == null
+               && WidthWrapper.Wrap(result.Output, context, cancellationToken) is { } wrapped)
+        {
+            result = Execute(wrapped, context, phaseObserver, cancellationToken);
+        }
+
+        return result.Unsupported == null
+                   ? new FormattingResult<SyntaxNode>(WrappedOrderByClauses.UnmarkAll(result.Output), null)
+                   : new FormattingResult<SyntaxNode>(node, result.Unsupported);
     }
 
     /// <summary>

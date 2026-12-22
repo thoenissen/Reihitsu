@@ -8,6 +8,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline;
+using Reihitsu.Formatter.Pipeline.LineBreaks;
 using Reihitsu.Formatter.Pipeline.Preparation;
 using Reihitsu.Formatter.Utilities;
 
@@ -16,7 +17,8 @@ namespace Reihitsu.Formatter.Test.Helpers;
 /// <summary>
 /// The phase-level stability check (FMT-PIPE-027): every phase of the production pipeline, run alone on the final output
 /// of a fixture, must leave that output unchanged. A final output that two phases change and change back in every pass is
-/// stable as text and still fails this check. The helpers of <see cref="FormatterTestsBase"/> run it through the session
+/// stable as text and still fails this check. The one change it accepts is the join of an <c>orderby</c> clause that is wrapped
+/// only because of its length, which the requirement excepts (<see cref="LengthWrappedOrderByClauses"/>). The helpers of <see cref="FormatterTestsBase"/> run it through the session
 /// of the current test, also on the output of an input with syntax errors, which the requirement does not cover; that is
 /// stricter than the requirement, so a failure there is a reversal between phases, not a violation of FMT-PIPE-027.
 /// <see cref="AssertNoPhaseChanges(string, string, CSharpParseOptions)"/> and <see cref="DescribeChangingPhases(SyntaxTree)"/>
@@ -65,9 +67,10 @@ public static class PhaseStabilityCheck
     /// <param name="finalOutput">The final output of the fixture</param>
     /// <param name="endOfLine">The end-of-line sequence the output was formatted with</param>
     /// <param name="parseOptions">The parse options the fixture was formatted with, or <see langword="null"/> for the defaults</param>
-    public static void Verify(string finalOutput, string endOfLine, CSharpParseOptions parseOptions)
+    /// <param name="maximumLineLength">The maximum line length the output was formatted with</param>
+    public static void Verify(string finalOutput, string endOfLine, CSharpParseOptions parseOptions, int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
     {
-        var failures = GetCurrentSession().Check(finalOutput, endOfLine, parseOptions);
+        var failures = GetCurrentSession().Check(finalOutput, endOfLine, parseOptions, maximumLineLength);
 
         if (failures.Count > 0)
         {
@@ -176,6 +179,20 @@ public static class PhaseStabilityCheck
     }
 
     /// <summary>
+    /// Determines whether a change is the one FMT-PIPE-027 excepts: the line-break phase joins <c>orderby</c> clauses that are
+    /// wrapped only because of their length
+    /// </summary>
+    /// <param name="change">The change</param>
+    /// <param name="parseOptions">The parse options, or <see langword="null"/> for the defaults</param>
+    /// <param name="maximumLineLength">The maximum line length the output was formatted with</param>
+    /// <returns><see langword="true"/> when the change is no failure</returns>
+    internal static bool IsAccepted(PhaseChange change, CSharpParseOptions parseOptions, int maximumLineLength)
+    {
+        return change.Phase == nameof(LineBreakPhase)
+               && LengthWrappedOrderByClauses.AreAllThatDiffers(change.Input, change.Output, parseOptions, maximumLineLength);
+    }
+
+    /// <summary>
     /// Returns the name under which the pipeline observer reports the phase when it runs alone, so the check names a phase as
     /// the observer and the trace do, a sub-phase of the preparation phase included
     /// </summary>
@@ -247,7 +264,8 @@ public static class PhaseStabilityCheck
     /// <returns>One failure text per phase that changes the output, in pipeline order</returns>
     private static List<string> DescribeChangingPhases(string finalOutput, string endOfLine, CSharpParseOptions parseOptions)
     {
-        return FindChangingPhases(finalOutput, endOfLine, parseOptions).Select(change => DescribeFailure(change, endOfLine))
+        return FindChangingPhases(finalOutput, endOfLine, parseOptions).Where(change => IsAccepted(change, parseOptions, FormatterPass.DefaultMaximumLineLength) == false)
+                                                                       .Select(change => DescribeFailure(change, endOfLine))
                                                                        .ToList();
     }
 

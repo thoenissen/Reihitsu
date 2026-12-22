@@ -16,6 +16,7 @@ public sealed class PhaseChange
     public PhaseChange(string phase, string input, string output)
     {
         Phase = phase;
+        Input = input;
         Output = output;
         Difference = DescribeFirstDifference(input, output);
     }
@@ -28,6 +29,11 @@ public sealed class PhaseChange
     /// The name under which the pipeline observer reports the phase
     /// </summary>
     public string Phase { get; }
+
+    /// <summary>
+    /// The text the phase received
+    /// </summary>
+    public string Input { get; }
 
     /// <summary>
     /// The text the phase returned

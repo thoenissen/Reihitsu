@@ -672,7 +672,7 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 - between the `is` of an `is` pattern expression and the first token of its pattern, and between the `is` of a type test (FMT-BREAK-017) and the first token of its type;
 - between the `not` of a negated pattern and the first token of its pattern;
 - between the last token of a switch-expression arm's pattern and the `when` of its `when` clause, and between the last token of the arm's pattern, or of its `when` clause, and the arm's `=>`;
-- between the token in front of a base list's `:` and the `:`;
+- between the token in front of a base list's `:` and the `:`, unless FMT-BREAK-087 starts the base list on a line of its own, behind a primary constructor's parameter list that spans several lines;
 - between each modifier of a declaration and the token behind it — the next modifier, or the first token of what the modifiers precede, such as the type, the `class`, `struct`, `interface`, `record`, `enum`, `delegate`, or `event` keyword, a constructor's name, or the `implicit` or `explicit` of a conversion operator —, in a member, type, or delegate declaration, a local declaration, a local function, an accessor, a lambda, and an anonymous method;
 - between the token in front of the `when` of a catch filter clause and the `when`;
 - between each `;` of a `for` statement's header and the token behind it;

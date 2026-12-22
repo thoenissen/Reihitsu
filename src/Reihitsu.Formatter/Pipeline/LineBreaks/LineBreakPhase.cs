@@ -16,6 +16,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks;
 /// the orderings of an orderby clause on one line or on one line each,
 /// one arm per line of a switch expression, joining of the closing parenthesis of an argument list onto the line of its last argument,
 /// the braces of a multi-line array initializer, operator position, ternary placement, constructor initializer placement,
+/// the base list of a primary constructor on its own line behind a parameter list that spans several lines,
 /// generic constraint placement, the layout of the arrow of every expression-bodied member, and accessor-list layout
 /// (one accessor per line, or a single-line auto-accessor list).
 /// Before C# 11, the phase leaves every interpolation of a non-verbatim interpolated string as written, because such an
@@ -59,7 +60,8 @@ internal sealed class LineBreakPhase : IFormattingPhase
                    new TernaryLineBreakRewriter(context, false, cancellationToken),
                    new SwitchCaseWhenLineBreakRewriter(context, cancellationToken),
                    new ArrayInitializerBraceLineBreakRewriter(context, gapNormalizer, bracePlacer, cancellationToken),
-                   new AttributeTargetFormattingRewriter(context, accessorListLayout, cancellationToken)
+                   new AttributeTargetFormattingRewriter(context, accessorListLayout, cancellationToken),
+                   new PrimaryConstructorBaseListRewriter(context, cancellationToken)
                ];
     }
 

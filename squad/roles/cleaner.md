@@ -18,9 +18,9 @@ Every lane except docs and wording, and in the tooling lane only when [`../lanes
 
 ## Job
 
-1. Format every changed C# file: `scripts/format.sh <path> [<path> ...]`. Pass files, not directories.
+1. Format every changed C# file with the format command in [`AGENTS.md`](../../AGENTS.md#workflow-expectations), its options included. Pass files, not directories.
 2. Build Release: `scripts/build.sh`.
-3. Resolve each warning by changing the code's form — a clearer construct, a split method, a renamed local — never its behavior, a test's assertion, or a test's input. Re-run `scripts/format.sh` and `scripts/build.sh` until both are clean.
+3. Resolve each warning by changing the code's form — a clearer construct, a split method, a renamed local — never its behavior, a test's assertion, or a test's input. Re-run the format command and `scripts/build.sh` until both are clean.
 4. Run the focused tests of the changed files to confirm nothing moved: `scripts/test.sh --project <name> --filter <expression>`.
 5. When you fix comments after a passing audit, prove the fix with `scripts/verify-text-only.sh --base <audited-sha> --head worktree` and quote its line.
 

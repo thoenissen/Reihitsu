@@ -65,14 +65,16 @@ internal sealed class PhaseStabilitySession
     /// <param name="finalOutput">The final output of the fixture</param>
     /// <param name="endOfLine">The end-of-line sequence the output was formatted with</param>
     /// <param name="parseOptions">The parse options the fixture was formatted with, or <see langword="null"/> for the defaults</param>
+    /// <param name="maximumLineLength">The maximum line length the output was formatted with</param>
     /// <returns>The failures; empty when no phase changes the output</returns>
-    public IReadOnlyList<string> Check(string finalOutput, string endOfLine, CSharpParseOptions parseOptions)
+    public IReadOnlyList<string> Check(string finalOutput, string endOfLine, CSharpParseOptions parseOptions, int maximumLineLength)
     {
         var changes = PhaseStabilityCheck.FindChangingPhases(finalOutput, endOfLine, parseOptions, _createPhases());
 
         _checkedFixtures.Add((finalOutput, endOfLine, parseOptions));
 
-        return changes.Select(change => PhaseStabilityCheck.DescribeFailure(change, endOfLine))
+        return changes.Where(change => PhaseStabilityCheck.IsAccepted(change, parseOptions, maximumLineLength) == false)
+                      .Select(change => PhaseStabilityCheck.DescribeFailure(change, endOfLine))
                       .ToList();
     }
 

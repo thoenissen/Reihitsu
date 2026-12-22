@@ -39,6 +39,27 @@ public class PlaygroundFormatterTests
     }
 
     /// <summary>
+    /// Verifies that the Playground, which passes no maximum line length, wraps a call on a line of 151 characters and keeps one
+    /// of 150
+    /// </summary>
+    /// <param name="length">The length of the line</param>
+    /// <param name="isWrapped">Whether the call is wrapped</param>
+    [TestMethod]
+    [Requirement("PLAY-005")]
+    [Requirement("FMT-PIPE-040")]
+    [DataRow(150, false)]
+    [DataRow(151, true)]
+    public void FormatWrapsALineOverTheDefaultMaximumLineLength(int length, bool isWrapped)
+    {
+        var name = new string('a', length - "        Bar(, second);".Length);
+        var input = $"public class Foo\n{{\n    public void Bar(int a, int b)\n    {{\n        Bar({name}, second);\n    }}\n}}";
+
+        var result = PlaygroundFormatter.Format(input);
+
+        Assert.AreEqual(isWrapped ? input.Replace(", second", ",\n            second") : input, result.Text);
+    }
+
+    /// <summary>
     /// Verifies that already-formatted input is returned unchanged, matching the formatter's idempotency guarantee
     /// </summary>
     [TestMethod]

@@ -114,15 +114,22 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     private const string JoinedMemberAccessChainSource = "class C\n{\n    void M()\n    {\n        var a = b\n            .C()\n\n            .D();\n    }\n}\n";
 
     /// <summary>
-    /// Length of the first argument of <see cref="CreateWrapSource"/>
+    /// Length of the first operand of <see cref="CreateOperatorWrapSource"/> and of the first argument of
+    /// <see cref="CreateArgumentListWrapSource"/>
     /// </summary>
-    private const int FirstArgumentLength = 63;
+    private const int FirstElementLength = 63;
 
     /// <summary>
-    /// Length of the line of the trivia-free output of <see cref="CreateWrapSource"/> without its second argument:
+    /// Length of the joined line of <see cref="CreateOperatorWrapSource"/> without its second operand:
+    /// <c>        var x = </c>, the first operand, <c> || </c>, and <c>;</c>
+    /// </summary>
+    private const int OperatorLineLengthWithoutSecondOperand = 21 + FirstElementLength;
+
+    /// <summary>
+    /// Length of the joined line of <see cref="CreateArgumentListWrapSource"/> without its second argument:
     /// <c>        var x = Foo(</c>, the first argument, <c>, </c>, and <c>);</c>
     /// </summary>
-    private const int WrapLineLengthWithoutSecondArgument = 24 + FirstArgumentLength;
+    private const int ArgumentListLineLengthWithoutSecondArgument = 24 + FirstElementLength;
 
     #endregion // Constants
 
@@ -263,7 +270,9 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     /// <summary>
     /// Verifies that an authored wrap is accepted when the line of the trivia-free output that holds the joined gap fits the
     /// line limit of 150 characters, the limit itself included, and is a differing gap when that line is longer, under LF and
-    /// CRLF; the line's length counts its indentation and not its line ending
+    /// CRLF; the line's length counts its indentation and not its line ending. The wrap stands in front of a binary operator,
+    /// which the formatter does not wrap because of the line's length. Should it start to, the test needs another construct
+    /// that stays on a line over the limit
     /// </summary>
     /// <param name="lineLength">Length of the line of the trivia-free output that holds the gap</param>
     /// <param name="lineEnding">Line ending of the written file</param>
@@ -281,7 +290,7 @@ public sealed class TriviaFreeCommandAcceptedGapTests
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile("C.cs", CreateWrapSource(lineLength - WrapLineLengthWithoutSecondArgument).Replace("\n", lineEnding, StringComparison.Ordinal));
+            fixture.CreateFile("C.cs", CreateOperatorWrapSource(lineLength - OperatorLineLengthWithoutSecondOperand).Replace("\n", lineEnding, StringComparison.Ordinal));
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
@@ -289,7 +298,7 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
 
-            var gapClassLine = "  break-missing in ArgumentList: 1 occurrence(s) in 1 file(s)";
+            var gapClassLine = "  break-missing in LogicalOrExpression: 1 occurrence(s) in 1 file(s)";
 
             if (isAccepted)
             {
@@ -301,6 +310,48 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             {
                 Assert.Contains("TRIVIA-FREE: 0 / 1 passed (0.0 %), 0 accepted gaps", output);
                 Assert.AreEqual($"{DifferingHeader} 1\n{gapClassLine}", GetFirstLines(GetSection(output, DifferingHeader), 2));
+                Assert.AreEqual($"{AcceptedHeader} 0", GetSection(output, AcceptedHeader));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an authored wrap of an argument list is an accepted gap only up to the line limit of 150 characters, the
+    /// limit itself included: the formatter wraps a longer argument list in the trivia-free form as well, in the same way, so
+    /// the file passes without any gap, under LF and CRLF
+    /// </summary>
+    /// <param name="lineLength">Length of the line that holds the whole argument list</param>
+    /// <param name="lineEnding">Line ending of the written file</param>
+    /// <param name="isAcceptedGap">Whether the wrap is an accepted gap; otherwise there is no gap</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow(150, "\n", true)]
+    [DataRow(150, "\r\n", true)]
+    [DataRow(151, "\n", false)]
+    [DataRow(151, "\r\n", false)]
+    [DataRow(187, "\n", false)]
+    public async Task ExecuteAsyncFindsNoGapInAnAuthoredArgumentListWrapOverTheLimit(int lineLength, string lineEnding, bool isAcceptedGap)
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("C.cs", CreateArgumentListWrapSource(lineLength - ArgumentListLineLengthWithoutSecondArgument).Replace("\n", lineEnding, StringComparison.Ordinal));
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.AreEqual($"{DifferingHeader} 0", GetSection(output, DifferingHeader));
+
+            if (isAcceptedGap)
+            {
+                Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 1 accepted gaps", output);
+                Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArgumentList: 1 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+            }
+            else
+            {
+                Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 0 accepted gaps", output);
                 Assert.AreEqual($"{AcceptedHeader} 0", GetSection(output, AcceptedHeader));
             }
         }
@@ -442,16 +493,27 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     }
 
     /// <summary>
-    /// Creates a file whose single statement wraps an argument list behind its first argument; formatted from its trivia-free
-    /// form, the statement stands on one line of <see cref="WrapLineLengthWithoutSecondArgument"/> characters plus the length
-    /// of the second argument, and both lines of the written file stay within the limit for every second argument
-    /// the tests use
+    /// Creates a file whose single statement wraps a condition in front of its operator; on one line, the statement has
+    /// <see cref="OperatorLineLengthWithoutSecondOperand"/> characters plus the length of the second operand, and both lines
+    /// of the written file stay within the limit for every second operand the tests use
+    /// </summary>
+    /// <param name="secondOperandLength">Length of the second operand</param>
+    /// <returns>The written file, with line feeds</returns>
+    private static string CreateOperatorWrapSource(int secondOperandLength)
+    {
+        return $"class C\n{{\n    void M()\n    {{\n        var x = {new string('a', FirstElementLength)}\n                || {new string('b', secondOperandLength)};\n    }}\n}}\n";
+    }
+
+    /// <summary>
+    /// Creates a file whose single statement wraps an argument list behind its first argument; on one line, the statement has
+    /// <see cref="ArgumentListLineLengthWithoutSecondArgument"/> characters plus the length of the second argument, and both
+    /// lines of the written file stay within the limit for every second argument the tests use
     /// </summary>
     /// <param name="secondArgumentLength">Length of the second argument</param>
     /// <returns>The written file, with line feeds</returns>
-    private static string CreateWrapSource(int secondArgumentLength)
+    private static string CreateArgumentListWrapSource(int secondArgumentLength)
     {
-        return $"class C\n{{\n    void M()\n    {{\n        var x = Foo({new string('a', FirstArgumentLength)},\n                    {new string('b', secondArgumentLength)});\n    }}\n}}\n";
+        return $"class C\n{{\n    void M()\n    {{\n        var x = Foo({new string('a', FirstElementLength)},\n                    {new string('b', secondArgumentLength)});\n    }}\n}}\n";
     }
 
     /// <summary>

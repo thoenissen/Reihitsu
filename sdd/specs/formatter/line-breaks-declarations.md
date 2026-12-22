@@ -4,10 +4,10 @@
 |---|---|
 | ID prefix | FMT-BREAK |
 | Status | Active |
-| Code owners | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter` |
-| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-USING-003, SHARED-BLANK-008 |
+| Code owners | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `PrimaryConstructorBaseListRewriter` |
+| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-017, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-UNSUP-017, FMT-USING-003, SHARED-BLANK-008 |
 
-This spec covers the line breaks of declarations: one member per line, one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, constructor initializers, and generic constraints. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
+This spec covers the line breaks of declarations: one member per line, one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, constructor initializers, the base list behind a primary constructor, and generic constraints. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
 ## Non-goals
 
@@ -105,6 +105,103 @@ class C
     {
     }
 }
+```
+
+### FMT-BREAK-087 — The base list behind a primary constructor's multi-line parameter list starts its own line
+
+When a class, struct, or record has a primary constructor — a record's positional parameter list included — whose parameter list spans several lines, the `:` of its base list MUST start its own line, indented as a constructor initializer's is (FMT-INDENT-017). The parameter list spans several lines when its `)` stands on a later line of the text than its `(`, judged as this phase leaves the list: a line break that a join of this phase removes does not count, and any other does, whoever wrote it — the author, or the wrap by width (FMT-BREAK-077) — and whatever it stands in, a multi-line literal and the text of a comment included. What the base list holds does not matter: a base class, interfaces, or both.
+
+- **The base types.** The first base type stands on the colon's line (FMT-BREAK-042). Base types the author wrote on one line stay together on it, and a line break the author wrote in front of a later base type stays (FMT-INDENT-016).
+- **A parameter list on one line.** The base list MUST stand on the line of the `)` (FMT-BREAK-041).
+- **A type without a primary constructor.** This requirement does not apply: its base list stands on the line of the code in front of it (FMT-BREAK-041).
+
+A line break that already separates the `:` from the `)` stays, with its blank lines (FMT-BREAK-030). Where the gap holds none, the phase inserts one. A comment, a directive, or disabled text in the gap is refused (FMT-UNSUP-017).
+
+Why: Behind a parameter list over several lines, the base list stands at the end of the last parameter's line, where it reads like a part of that parameter. A constructor's initializer has its own line for the same reason (FMT-BREAK-010), and a base type's arguments are passed in the same way. The maintainer decided the layout for primary constructors only: without a parameter list, the base list follows the type's name directly.
+
+Example — a parameter list the author wrapped, one the phase completes to one parameter per line, a colon at the end of the line with wrapped base types, and a record with a constraint clause; a parameter list on one line and a type without a primary constructor keep the base list on their line:
+
+```csharp
+interface IOrderRepository;
+
+interface ILogger;
+
+class Service(IOrderRepository orders, ILogger logger)
+{
+    object _orders = orders;
+    object _logger = logger;
+}
+
+interface IOrderService;
+
+interface IOrderCache;
+
+class OrderService(IOrderRepository orders,
+                   ILogger logger) : Service(orders, logger), IOrderService;
+
+class OrderCache(IOrderRepository orders, ILogger logger,
+                 int size) : IOrderCache
+{
+    object[] _values = [orders, logger, size];
+}
+
+class CachedOrderService(IOrderRepository orders,
+                         ILogger logger) :
+    Service(orders, logger),
+    IOrderService,
+    IOrderCache;
+
+record OrderKey<T>(T Order,
+                   int Revision) : IOrderCache where T : class;
+
+class LoggedService(ILogger logger)
+    : Service(null, logger);
+
+class PlainCache
+    : IOrderCache, IOrderService;
+```
+
+```csharp
+interface IOrderRepository;
+
+interface ILogger;
+
+class Service(IOrderRepository orders, ILogger logger)
+{
+    object _orders = orders;
+    object _logger = logger;
+}
+
+interface IOrderService;
+
+interface IOrderCache;
+
+class OrderService(IOrderRepository orders,
+                   ILogger logger)
+    : Service(orders, logger), IOrderService;
+
+class OrderCache(IOrderRepository orders,
+                 ILogger logger,
+                 int size)
+    : IOrderCache
+{
+    object[] _values = [orders, logger, size];
+}
+
+class CachedOrderService(IOrderRepository orders,
+                         ILogger logger)
+    : Service(orders, logger),
+      IOrderService,
+      IOrderCache;
+
+record OrderKey<T>(T Order,
+                   int Revision)
+    : IOrderCache
+    where T : class;
+
+class LoggedService(ILogger logger) : Service(null, logger);
+
+class PlainCache : IOrderCache, IOrderService;
 ```
 
 ### FMT-BREAK-023 — Each generic constraint starts its own line

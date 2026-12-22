@@ -60,6 +60,73 @@ public class RH5404ElementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
+    /// Verifies that the fix keeps the line break in front of the base list behind a primary constructor's parameter list over several
+    /// lines, which formatting no longer joins
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-BREAK-087")]
+    public async Task VerifyBaseListOnItsOwnLineBehindAWrappedParameterListIsKept(string endOfLine)
+    {
+        const string testCode = """
+                                interface IOrderCache;
+
+                                class {|RH5404:OrderCache|}(int orders,
+                                                 int logger)
+                                    : IOrderCache { public int A = orders; public int B = logger; }
+                                """;
+        const string fixedCode = """
+                                 interface IOrderCache;
+
+                                 class OrderCache(int orders,
+                                                  int logger)
+                                     : IOrderCache
+                                 {
+                                     public int A = orders;
+                                     public int B = logger;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a base list written behind the closing parenthesis stays there, since the fix keeps the header as
+    /// written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5404-003")]
+    public async Task VerifyBaseListBehindTheParenthesisOfAWrappedParameterListIsKept(string endOfLine)
+    {
+        const string testCode = """
+                                interface IOrderCache;
+
+                                class {|RH5404:OrderCache|}(int orders,
+                                                 int logger) : IOrderCache { public int A = orders; public int B = logger; }
+                                """;
+        const string fixedCode = """
+                                 interface IOrderCache;
+
+                                 class OrderCache(int orders,
+                                                  int logger) : IOrderCache
+                                 {
+                                     public int A = orders;
+                                     public int B = logger;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the RH5404-003 example: an attribute list that holds several attributes stays one list on the header's line
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>

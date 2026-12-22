@@ -34,7 +34,7 @@ reihitsu-format [options] [<paths>...]
 | `--suppress-unsupported` | Report a file whose syntax the formatter does not support as a warning instead of an error. Such a file is never changed, and the warning does not change the exit code. |
 | `--lang-version <version>` | C# language version to parse and format for, such as `12`, `12.0`, `latest`, or `preview` (default: `latest`). `latest` selects C# 15.0, the newest version the formatter supports; newer values such as `preview` are lowered to 15.0 with a warning. Version-dependent rules follow it; for example, empty types keep their `{ }` body below C# 12. An invalid value fails with exit code `2`. `LangVersion` from project files is not read. |
 | `--max-parallelism <count>` | Maximum number of files processed at the same time (default: the number of logical processors). Use `1` to process one file after another. The output, its order, and the exit code are the same for every count. A value that is not a whole number of `1` or more fails with exit code `2`. |
-| `--max-line-length <length>` | Maximum line length passed to the formatter for every file, overriding `reihitsu.json` (see [Configuration](#configuration)). A value that is not a whole number of `1` or more fails with exit code `2`. |
+| `--max-line-length <length>` | Maximum line length for every file, overriding `reihitsu.json`; longer lines are wrapped (see [Configuration](#configuration)). A value that is not a whole number of `1` or more fails with exit code `2`. |
 | `--help`    | Show help message.                                                 |
 | `--version` | Show version information.                                          |
 
@@ -50,7 +50,24 @@ For each file, `reihitsu-format` reads the nearest `reihitsu.json` — in the fi
 }
 ```
 
-Without a `reihitsu.json`, or without the setting, the maximum line length is `150`. `--max-line-length` overrides it for every file of the run. Before any file is read, `reihitsu-format` checks the nearest `reihitsu.json` of every selected file: when one cannot be read or has any problem the analyzer rule RH0001 reports, it writes each problem as `Error: <path>: <problem>` on standard error, changes no file, and exits with code `2`. With `--max-line-length`, no `reihitsu.json` is read. Only a file named exactly `reihitsu.json` is read. The analyzer package's code fixes do not read the setting and never wrap a line because of its length. The formatter does not wrap long lines yet, so the setting does not change the formatted output.
+Without a `reihitsu.json`, or without the setting, the maximum line length is `150`. `--max-line-length` overrides it for every file of the run. Before any file is read, `reihitsu-format` checks the nearest `reihitsu.json` of every selected file: when one cannot be read or has any problem the analyzer rule RH0001 reports, it writes each problem as `Error: <path>: <problem>` on standard error, changes no file, and exits with code `2`. With `--max-line-length`, no `reihitsu.json` is read. Only a file named exactly `reihitsu.json` is read. The analyzer package's code fixes do not read the setting and never wrap a line because of its length.
+
+A line longer than the maximum line length is wrapped at method chains, argument lists, parameter lists, and `orderby` clauses. The outermost of them on the line is wrapped first, with every call, argument, parameter, or ordering on its own line; a resulting line that is still too long is wrapped again. For example, with a maximum line length of 80:
+
+```csharp
+Register(configuration.Name, configuration.Owner, PermissionKind.Write, cancellationToken);
+```
+
+becomes
+
+```csharp
+Register(configuration.Name,
+         configuration.Owner,
+         PermissionKind.Write,
+         cancellationToken);
+```
+
+A line that fits is never wrapped or joined because of its length, a comment at the end of a line does not count, and attributes and the code inside interpolated strings are not wrapped. A call that stands inside or in front of an operator such as `&&`, a `? :`, an `or` or `and` pattern, a property pattern with several properties, an array initializer, a collection expression such as `[a, b]`, a braced element of a collection initializer such as `{ key, value }`, a tuple, or a list of base types on the same line is not wrapped either. A line without a place to wrap, such as one with a long string, stays as it is.
 
 ### Exit Codes
 

@@ -46,7 +46,7 @@ internal static class PipelineTraceCommand
                                                  TextWriter error,
                                                  CancellationToken cancellationToken = default)
     {
-        if (TryParseArguments(args, out var filePath, out var passes, out var languageVersion, out var showHelp, out var parseError) == false)
+        if (TryParseArguments(args, out var filePath, out var passes, out var languageVersion, out var maximumLineLength, out var showHelp, out var parseError) == false)
         {
             await error.WriteLineAsync($"trace: {parseError}", cancellationToken).ConfigureAwait(false);
             PrintUsage(error);
@@ -70,7 +70,7 @@ internal static class PipelineTraceCommand
 
         try
         {
-            return await ExecuteCoreAsync(filePath, passes, languageVersion.Resolved, output, error, cancellationToken).ConfigureAwait(false);
+            return await ExecuteCoreAsync(filePath, passes, languageVersion.Resolved, maximumLineLength, output, error, cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -92,6 +92,7 @@ internal static class PipelineTraceCommand
     /// <param name="filePath">Input file path</param>
     /// <param name="passes">Maximum number of formatting passes</param>
     /// <param name="languageVersion">Resolved C# language version every pass is parsed and formatted for</param>
+    /// <param name="maximumLineLength">The value of <c>--max-line-length</c>, or <see langword="null"/> to take the length from the nearest configuration file</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -99,6 +100,7 @@ internal static class PipelineTraceCommand
     private static async Task<int> ExecuteCoreAsync(string filePath,
                                                     int passes,
                                                     LanguageVersion languageVersion,
+                                                    int? maximumLineLength,
                                                     TextWriter output,
                                                     TextWriter error,
                                                     CancellationToken cancellationToken)
@@ -124,11 +126,28 @@ internal static class PipelineTraceCommand
             return ExitCodes.Success;
         }
 
+        if (maximumLineLength == null)
+        {
+            var (errorLines, lengths) = await ConfigurationFileLookup.CheckAsync([fullPath], fileSystem, cancellationToken).ConfigureAwait(false);
+
+            foreach (var errorLine in errorLines)
+            {
+                await error.WriteLineAsync($"trace: {errorLine}", cancellationToken).ConfigureAwait(false);
+            }
+
+            if (errorLines.Count > 0)
+            {
+                return ExitCodes.Error;
+            }
+
+            maximumLineLength = lengths[fullPath];
+        }
+
         var fileRead = await fileSystem.ReadFileAsync(fullPath, cancellationToken).ConfigureAwait(false);
 
         await output.WriteLineAsync($"Tracing {fullPath} (maximum passes: {passes})", cancellationToken).ConfigureAwait(false);
 
-        return TracePasses(fileRead.Content, fullPath, passes, languageVersion, output, error, cancellationToken);
+        return TracePasses(fileRead.Content, fullPath, passes, languageVersion, maximumLineLength ?? FormattingContext.DefaultMaximumLineLength, output, error, cancellationToken);
     }
 
     /// <summary>
@@ -138,6 +157,7 @@ internal static class PipelineTraceCommand
     /// <param name="fullPath">Absolute input path, which also names the file in every diff header</param>
     /// <param name="passes">Maximum number of passes</param>
     /// <param name="languageVersion">Resolved C# language version every pass is parsed and formatted for</param>
+    /// <param name="maximumLineLength">Maximum line length every pass is formatted with</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -146,6 +166,7 @@ internal static class PipelineTraceCommand
                                    string fullPath,
                                    int passes,
                                    LanguageVersion languageVersion,
+                                   int maximumLineLength,
                                    TextWriter output,
                                    TextWriter error,
                                    CancellationToken cancellationToken)
@@ -169,7 +190,8 @@ internal static class PipelineTraceCommand
 
             var passInput = currentContent;
             var context = new FormattingContext(ReihitsuFormatterHelpers.DetectEndOfLine(root),
-                                                languageVersion: languageVersion);
+                                                languageVersion: languageVersion,
+                                                maximumLineLength: maximumLineLength);
 
             var passResult = ExecuteFormattingPass(root, context, fullPath, pass, output, error, cancellationToken);
 
@@ -266,7 +288,8 @@ internal static class PipelineTraceCommand
     }
 
     /// <summary>
-    /// Executes one formatting pass and reports each phase that changes source text
+    /// Executes one formatting pass and reports each phase that changes source text, also in the runs of the phases behind a
+    /// line the wrap by width broke (FMT-PIPE-042)
     /// </summary>
     /// <param name="root">Input root</param>
     /// <param name="context">Formatting context</param>
@@ -289,24 +312,24 @@ internal static class PipelineTraceCommand
 
         try
         {
-            var result = FormattingPipeline.Execute(root,
-                                                    context,
-                                                    (phaseName, phaseInput, phaseOutput) =>
-                                                    {
-                                                        activePhase = phaseName;
+            var result = FormattingPipeline.ExecuteDocument(root,
+                                                            context,
+                                                            (phaseName, phaseInput, phaseOutput) =>
+                                                            {
+                                                                activePhase = phaseName;
 
-                                                        var before = phaseInput.ToFullString();
-                                                        var after = phaseOutput.ToFullString();
+                                                                var before = phaseInput.ToFullString();
+                                                                var after = phaseOutput.ToFullString();
 
-                                                        if (string.Equals(before, after, StringComparison.Ordinal))
-                                                        {
-                                                            return;
-                                                        }
+                                                                if (string.Equals(before, after, StringComparison.Ordinal))
+                                                                {
+                                                                    return;
+                                                                }
 
-                                                        observedChanges++;
-                                                        WritePhaseChange(output, fullPath, pass, phaseName, before, after);
-                                                    },
-                                                    cancellationToken);
+                                                                observedChanges++;
+                                                                WritePhaseChange(output, fullPath, pass, phaseName, before, after);
+                                                            },
+                                                            cancellationToken);
 
             if (result.Unsupported != null)
             {
@@ -405,7 +428,7 @@ internal static class PipelineTraceCommand
     /// <param name="writer">Writer that receives the usage text</param>
     private static void PrintUsage(TextWriter writer)
     {
-        writer.WriteLine("usage: trace <file> [--passes <positive-integer>] [--lang-version <version>]");
+        writer.WriteLine("usage: trace <file> [--passes <positive-integer>] [--lang-version <version>] [--max-line-length <length>]");
         writer.WriteLine("       trace --help");
     }
 
@@ -419,6 +442,7 @@ internal static class PipelineTraceCommand
     /// Resolved C# language version, the newest supported one without <c>--lang-version</c>, and the option's value when it
     /// names a version newer than that
     /// </param>
+    /// <param name="maximumLineLength">Value of <c>--max-line-length</c>, or <see langword="null"/> without the option</param>
     /// <param name="showHelp">Whether usage should be printed</param>
     /// <param name="error">Argument error when parsing fails</param>
     /// <returns><see langword="true"/> when the arguments are valid; otherwise, <see langword="false"/></returns>
@@ -426,16 +450,18 @@ internal static class PipelineTraceCommand
                                           out string filePath,
                                           out int passes,
                                           out (LanguageVersion Resolved, string ExceedingValue) languageVersion,
+                                          out int? maximumLineLength,
                                           out bool showHelp,
                                           out string error)
     {
         filePath = null;
         passes = DefaultPasses;
         languageVersion = (LanguageVersionResolver.MaxSupportedLanguageVersion, null);
+        maximumLineLength = null;
         showHelp = false;
         error = null;
 
-        var state = (PassesSpecified: false, LanguageVersionSpecified: false, PathsOnly: false, ShowHelp: false);
+        var state = (PassesSpecified: false, LanguageVersionSpecified: false, PathsOnly: false, ShowHelp: false, MaximumLineLength: (int?)null);
 
         var argumentIndex = 0;
 
@@ -456,6 +482,7 @@ internal static class PipelineTraceCommand
             }
         }
 
+        maximumLineLength = state.MaximumLineLength;
         showHelp = state.ShowHelp;
 
         if (showHelp)
@@ -491,7 +518,7 @@ internal static class PipelineTraceCommand
                                          ref string filePath,
                                          ref int passes,
                                          ref (LanguageVersion Resolved, string ExceedingValue) languageVersion,
-                                         ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp) state,
+                                         ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp, int? MaximumLineLength) state,
                                          out string error)
     {
         error = null;
@@ -520,6 +547,11 @@ internal static class PipelineTraceCommand
             return ToolLanguageVersionOption.TryParse(args, ref argumentIndex, ref state.LanguageVersionSpecified, out languageVersion, out error);
         }
 
+        if (state.PathsOnly == false && argument == MaximumLineLengthValue.OptionName)
+        {
+            return TryParseMaximumLineLength(args, ref argumentIndex, ref state, out error);
+        }
+
         if (state.PathsOnly == false && argument.StartsWith('-'))
         {
             error = $"unknown argument '{argument}'.";
@@ -540,6 +572,43 @@ internal static class PipelineTraceCommand
     }
 
     /// <summary>
+    /// Parses the value of the <c>--max-line-length</c> option
+    /// </summary>
+    /// <param name="args">Complete argument array</param>
+    /// <param name="argumentIndex">Index of the option value</param>
+    /// <param name="state">Mutable option parsing state</param>
+    /// <param name="error">Argument error when parsing fails</param>
+    /// <returns><see langword="true"/> when the option is valid; otherwise, <see langword="false"/></returns>
+    private static bool TryParseMaximumLineLength(string[] args,
+                                                  ref int argumentIndex,
+                                                  ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp, int? MaximumLineLength) state,
+                                                  out string error)
+    {
+        if (state.MaximumLineLength != null)
+        {
+            error = $"{MaximumLineLengthValue.OptionName} may only be specified once.";
+
+            return false;
+        }
+
+        if (argumentIndex >= args.Length)
+        {
+            error = $"missing value for {MaximumLineLengthValue.OptionName}.";
+
+            return false;
+        }
+
+        if (MaximumLineLengthValue.TryParse(args[argumentIndex++], capitalizeError: false, out var length, out error) == false)
+        {
+            return false;
+        }
+
+        state.MaximumLineLength = length;
+
+        return true;
+    }
+
+    /// <summary>
     /// Parses the value of the <c>--passes</c> option
     /// </summary>
     /// <param name="args">Complete argument array</param>
@@ -551,7 +620,7 @@ internal static class PipelineTraceCommand
     private static bool TryParsePasses(string[] args,
                                        ref int argumentIndex,
                                        ref int passes,
-                                       ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp) state,
+                                       ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp, int? MaximumLineLength) state,
                                        out string error)
     {
         error = null;

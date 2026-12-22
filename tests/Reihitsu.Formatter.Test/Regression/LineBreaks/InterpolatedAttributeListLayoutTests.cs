@@ -117,7 +117,8 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a removable line break behind a lambda's attribute list outside the interpolation still does not count when
-    /// the same element holds an attributed local function inside the interpolation
+    /// the same element holds an attributed local function inside the interpolation. Formatted without a maximum line length,
+    /// since the joined line of the clause is longer than the default one
     /// </summary>
     /// <param name="expression">The expression with <c>|</c> for each line break that is joined</param>
     [TestMethod]
@@ -128,7 +129,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [DataRow($"this[{Element} + P([Obsolete]|(int a) => a),|1]", DisplayName = "Index list")]
     public void RemovedAttributeLineBreakOutsideTheInterpolationDoesNotCountInCSharp10(string expression)
     {
-        AssertRuleResult(Build(expression.Replace("|", InputBreak)), Build(expression.Replace("|", " ")), At(LanguageVersion.CSharp10));
+        AssertRuleResult(Build(expression.Replace("|", InputBreak)), Build(expression.Replace("|", " ")), At(LanguageVersion.CSharp10), int.MaxValue);
     }
 
     /// <summary>

@@ -30,8 +30,10 @@ scripts/test.sh --project cli --filter "FullyQualifiedName~Reihitsu.Cli.Test.Uni
 - Before running tests, run `Reihitsu.Cli` over the changed paths so formatting issues are corrected first:
 
 ```shell
-scripts/format.sh <changed-path-1> [<changed-path-2> ...]
+scripts/format.sh --max-line-length 2147483647 <changed-path-1> [<changed-path-2> ...]
 ```
+
+  The option switches off the wrap by width, for this repository's own files only: without it, the formatter wraps lines over 150 characters in each file you touch. The files keep their long lines until operators, patterns, and collections are wrapped by width as well, so that one change rewrites them all once. That change ends this rule and removes the option here, in `CONTRIBUTING.md`, and in `scripts/README.md`. A fixture whose formatter output you examine is formatted without the option, or with the length under test.
 
 - Do not consider a change complete until all relevant unit tests pass.
 - For analyzer bug fixes, reproduce the bug in a unit test before changing production code.
