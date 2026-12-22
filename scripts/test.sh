@@ -21,6 +21,11 @@
 # for that long, the host is ended and the run fails, whatever the hung code
 # checks; scripts/README.md, "Hang timeout", states the limit and why.
 #
+# Each project is built first, while no other script of the same checkout builds,
+# and its tests then run without a build; scripts/README.md, "Scripts that run at
+# the same time". The build takes the extra arguments that are not options of the
+# test run alone.
+#
 # Every selected project runs, even after one fails; at the end the script
 # names every failing project on standard error and exits with the exit code of
 # the first failing one.
@@ -136,6 +141,54 @@ esac
 
 reihitsu_ensure_dotnet "${install_arguments[@]+"${install_arguments[@]}"}" --quiet
 
+# Splits the extra arguments: the build takes every one except the options of the
+# test run alone, so an MSBuild argument reaches it without being listed here.
+# Behind "--" stand the run settings, which only the test run reads.
+build_project="true"
+build_arguments=()
+argument_index=0
+
+while [[ "$argument_index" -lt "${#test_arguments[@]}" ]]; do
+    test_argument="${test_arguments[$argument_index]}"
+    next_argument="${test_arguments[$((argument_index + 1))]:-}"
+    argument_index=$((argument_index + 1))
+
+    case "$test_argument" in
+        --) break ;;
+        --no-build) build_project="false" ;;
+        --list-tests|-t)
+            if [[ "$next_argument" == "text" || "$next_argument" == "json" ]]; then
+                argument_index=$((argument_index + 1))
+            fi
+            ;;
+        --settings|-s|--environment|-e|--logger|-l|--diag|-d|--collect|--results-directory|--test-adapter-path|--blame-crash-dump-type|--blame-hang-dump-type|--blame-hang-timeout)
+            argument_index=$((argument_index + 1))
+            ;;
+        --blame|--blame-crash|--blame-crash-collect-always|--blame-hang) : ;;
+        --filter[:=]*|--list-tests[:=]*|-t[:=]*|--settings[:=]*|-s[:=]*|--environment[:=]*|-e[:=]*|--logger[:=]*|-l[:=]*|--diag[:=]*|-d[:=]*|--collect[:=]*|--results-directory[:=]*|--test-adapter-path[:=]*|--blame-*[:=]*) : ;;
+        *) build_arguments+=("$test_argument") ;;
+    esac
+done
+
+# Builds one test project, unless the caller passed --no-build, and runs its
+# tests. Only the build holds the build lock: the tests start scripts themselves.
+#
+#   run_test_project <project>
+#
+# Exit status: that of the build when it fails, otherwise that of the test run.
+run_test_project()
+{
+    local no_build_arguments=()
+
+    if [[ "$build_project" == "true" ]]; then
+        reihitsu_run_build dotnet build "$1" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}" || return $?
+
+        no_build_arguments=(--no-build)
+    fi
+
+    dotnet test "$1" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${no_build_arguments[@]+"${no_build_arguments[@]}"}" "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}"
+}
+
 # On glibc, the test host keeps the native memory it frees in malloc's arenas,
 # so the analyzer test host grows to about 9 GiB over a whole-project run and a
 # small machine kills it. A fixed mmap threshold returns large blocks to the
@@ -209,7 +262,7 @@ first_failure_status=0
 for test_project in "${projects[@]}"; do
     echo "==> $test_project"
 
-    test_command=(dotnet test "$repository_root/$test_project" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}")
+    test_command=(run_test_project "$repository_root/$test_project")
     project_name="$(basename "$test_project" .csproj)"
     status=0
 

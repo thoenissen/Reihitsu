@@ -10,9 +10,9 @@
     <PackageId>Reihitsu.Cli</PackageId>
     <!--
       A build writes the package, as the release workflow needs it. The repository scripts turn that off
-      (scripts/lib/dotnet-env.sh): two builds that write the package file at the same time fail on the locked file.
+      (scripts/lib/dotnet-env.sh): a build that writes the package file fails while another process has it open.
     -->
-    <GeneratePackageOnBuild Condition="'$(GenerateCliPackageOnBuild)' != 'false'">true</GeneratePackageOnBuild>
+    <GeneratePackageOnBuild Condition="'$(GenerateNuGetPackagesOnBuild)' != 'false'">true</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <PropertyGroup>

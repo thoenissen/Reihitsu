@@ -19,11 +19,12 @@ REIHITSU_DOTNET_ROOT="${REIHITSU_DOTNET_ROOT:-$HOME/.dotnet}"
 # forward to the latest installed runtime. The workflows that call dotnet directly set the same variable.
 export DOTNET_ROLL_FORWARD="${DOTNET_ROLL_FORWARD:-LatestMajor}"
 
-# Every dotnet build, run, and test of a script that builds src/Reihitsu.Cli passes these arguments. No script needs
-# the NuGet package of that project, and two scripts that write it at the same time fail on the locked file. This is an
-# argument and not an exported variable, so the processes a script starts, such as the tests, do not inherit it.
+# Every dotnet build, run, and test of a script that builds src/Reihitsu.Cli or src/Reihitsu.Analyzer.Package passes these
+# arguments. No script needs the NuGet package of either project, and a build that writes a package fails while another
+# process has that file open. This is an argument and not an exported variable, so the processes a script starts, such as
+# the tests, do not inherit it.
 # shellcheck disable=SC2034 # used by the scripts that source this file
-REIHITSU_BUILD_PROPERTIES=(-p:GenerateCliPackageOnBuild=false)
+REIHITSU_BUILD_PROPERTIES=(-p:GenerateNuGetPackagesOnBuild=false)
 
 # Absolute path of the repository root, derived from this file's location.
 reihitsu_repo_root()
@@ -145,6 +146,29 @@ reihitsu_ensure_dotnet()
     return 0
 }
 
+# Runs a command that builds while no other script of the same checkout builds:
+# the builds share bin/ and obj/, and two that write a file there at the same
+# time fail. The lock is an advisory one on the repository root directory, so it
+# leaves no file behind, and the system releases it when flock ends, however it
+# ends. -o keeps the lock from the command itself, so a build server that
+# outlives the build does not hold it.
+#
+# Pass only the build: a command that also runs an app or tests would make the
+# other scripts wait for them, and tests that start scripts would never end.
+# Where flock does not exist, as on macOS, the command runs without the lock.
+#
+#   reihitsu_run_build <command> [<argument>...]
+#
+# Exit status: the command's.
+reihitsu_run_build()
+{
+    if command -v flock > /dev/null 2>&1; then
+        flock -o "$(reihitsu_repo_root)" "$@"
+    else
+        "$@"
+    fi
+}
+
 # Builds the app a script starts, with everything the build prints on standard
 # error. dotnet run prints the diagnostics of its own build on standard output,
 # among the app's report, so a script builds its app with this function first
@@ -155,7 +179,7 @@ reihitsu_ensure_dotnet()
 # Exit status: 0 built, 2 the build failed.
 reihitsu_build_app()
 {
-    dotnet build "$@" --verbosity quiet >&2 || return 2
+    reihitsu_run_build dotnet build "$@" --verbosity quiet >&2 || return 2
 }
 
 # Installs the .NET runtime of the given major version into REIHITSU_DOTNET_ROOT,
