@@ -36,7 +36,9 @@ Open issues: 8 on milestone 17 (2026-12-22). Inventory restored from history: in
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
-Merged since Status 2026-12-22 (k): #2423 (#2228) #2428 (#2370). No run in progress.
+Merged since Status 2026-12-22 (k): #2423 (#2228) #2428 (#2370) #2432 (#2430) #2435 (deferred register; #1564 closed not planned).
+
+Runs in progress: #2431 (`#2229 #2230`), #2433 (`#2421 #2164`, #2164 moved to 1.9.0), #2434 (#2397).
 
 Start-now set (given 2026-12-22 (q), origin/main 3073d748): `#2229 #2230` (wrap engine, line-breaks-lists-expressions.md, rewriters) · #2430 (create-rule-doc.md) · #2421 (scripts/*, dotnet-env.sh, scripts/README.md, Analyzer.Package csproj) · #1564 (moved to 1.9.0; line-breaks.md FMT-BREAK-033) · #2397 (moved to 1.9.0; ArchitectureTests, FluentChain.cs, fluent-chain-layout.md, spec index)
 
@@ -48,6 +50,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (u): batch — no merge since (t); nothing new to start; #2164 moved to 1.9.0 (in #2433).
 Status 2026-12-22 (t): triage answered 1A, applied.
 Status 2026-12-22 (s): triage asked — #2436 → 1.9.0 after `#2229 #2230` (#2431: line-breaks-lists-expressions.md, pipeline.md), then #2130 after #2436 (structural-transforms.md) and #2431 (line-breaks.md); 1A apply / 1B change, recommended 1A. Noted: #1564 closed not planned; #2431 and #2433 both touch scripts/README.md.
 Status 2026-12-22 (r): #2340 moved to 1.10.0.
@@ -97,4 +100,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (to start: `#2229 #2230`, #2430, #2421, #1564, #2397; #2429 last, alone). An issue from another milestone moves to 1.9.0 when its run is given.
+On merges `/coordinator batch` (in progress: #2431 #2433 #2434; then #2436 → #2130; #2429 last, alone). An issue from another milestone moves to 1.9.0 when its run is given.
