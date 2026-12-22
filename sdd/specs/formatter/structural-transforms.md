@@ -28,7 +28,7 @@ This spec covers the phase that rewrites syntax shape before any layout is decid
 
 The formatter MUST wrap an unbraced body of an `if` statement and an unbraced `else` body in a block. An `else` whose body is another `if` statement MUST NOT be wrapped, so an `else if` chain stays a chain and each `if` in it is braced on its own.
 
-Why: An unbraced body invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps the chain flat instead of nesting every further branch one level deeper. The analyzer rule RH5405 reports the same shape.
+Why: An unbraced body invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps the chain flat instead of nesting every further branch one level deeper. The analyzer rule RH5405 reports such a body when it is on one line, and RH5406 when it spans several lines; RH5407 reports it as well when the other branch of the same `if` statement has braces. The three rules also report a body that a directive keeps the formatter from bracing (FMT-STRUCT-003).
 
 Example:
 
