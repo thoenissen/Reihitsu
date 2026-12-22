@@ -354,8 +354,9 @@ public sealed class LaneClassifierTests
     }
 
     /// <summary>
-    /// Verifies which claimed lanes cover which required lanes along the two widening orders; wording sits between
-    /// docs and tests on the bug-fix order, so tooling does not cover it and it covers only docs and itself
+    /// Verifies which claimed lanes cover which required lanes along the two widening orders, docs, wording, tests,
+    /// bug fix, behavior change and docs, tests, tooling, bug fix, behavior change; so bug fix covers tooling but not the
+    /// reverse, tooling does not cover wording, and wording covers only docs and itself
     /// </summary>
     /// <param name="claimed">Claimed lane</param>
     /// <param name="required">Required lane</param>
@@ -367,7 +368,7 @@ public sealed class LaneClassifierTests
     [DataRow(Lane.BugFix, Lane.Tests, true)]
     [DataRow(Lane.Tests, Lane.BugFix, false)]
     [DataRow(Lane.Tooling, Lane.Tests, true)]
-    [DataRow(Lane.BugFix, Lane.Tooling, false)]
+    [DataRow(Lane.BugFix, Lane.Tooling, true)]
     [DataRow(Lane.Tooling, Lane.BugFix, false)]
     [DataRow(Lane.BugFix, Lane.BehaviorChange, false)]
     [DataRow(Lane.Tooling, Lane.BehaviorChange, false)]

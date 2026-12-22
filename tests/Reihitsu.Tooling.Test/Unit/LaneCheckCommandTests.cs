@@ -406,6 +406,26 @@ public sealed class LaneCheckCommandTests
     }
 
     /// <summary>
+    /// Verifies that a bug-fix claim covers a diff that holds tooling without production, also next to a test, text, or
+    /// a change doc
+    /// </summary>
+    /// <param name="changes">Name-status lines of the diff</param>
+    [TestMethod]
+    [DataRow("M\tscripts/lane-check.sh\n")]
+    [DataRow("M\ttests/Reihitsu.Cli.Test/Reihitsu.Cli.Test.csproj\nA\ttests/Reihitsu.Cli.Test/Unit/SampleTests.cs\n")]
+    [DataRow("M\tscripts/lane-check.sh\nM\tCONTRIBUTING.md\n")]
+    [DataRow("M\tscripts/lane-check.sh\nA\tsdd/changes/2026-11/sample.md\n")]
+    public void ExecuteConfirmsABugFixClaimForToolingWithoutProduction(string changes)
+    {
+        // Act
+        var (exitCode, output, _) = Run(changes, "--lane", "bug-fix", "--text-only", "fail");
+
+        // Assert
+        Assert.AreEqual(ExitCodes.Success, exitCode);
+        Assert.Contains("LANE CHECK: confirmed — claimed bug-fix, diff needs tooling", output);
+    }
+
+    /// <summary>
     /// Verifies that a tooling claim does not cover production next to tooling, so it is a mismatch naming the bug-fix
     /// lane rather than the no-lane verdict
     /// </summary>
