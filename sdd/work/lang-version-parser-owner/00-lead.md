@@ -6,7 +6,7 @@
 | Branch | `claude/nifty-fermi-ug8dbd` |
 | Pull request | #2413 (draft) |
 | Lane | behavior-change |
-| Next step | spec author amends the change doc (decisions 4, 5), then test implementer |
+| Next step | test implementer (change doc accepted, 4cd712f; no output question open) |
 
 ## Lane
 
@@ -39,6 +39,7 @@ _None yet._
 | 4 | Skeptic | Architecture finding: the option handling of `trace` and of `apply-fix`/`compile-fixture` (repeated option, missing value, their two messages) is a second identical pair of copies | Share it in this run: the tools use one owner of their option handling in `Reihitsu.Cli`; `reihitsu-format` uses only the value parser. It replaces the part of decision 2 that kept both checks with each tool; the too-new warning stays with each command | Same method, same files, small; leaving it would keep a copy the run rewrites anyway | Both messages stay as on `main` and existing tests pin them | – |
 | 5 | Skeptic | Goals of the issue: one text, exactly one method, `Reihitsu.Core`, a changed CLI requirement | Dropped; one owner of the rule, each command's text kept | Unifying needs none of them | Every output stays as on `main` | – |
 | 6 | Skeptic | Test gaps for the `reihitsu-format` message (02, finding 3) | Handed to the test implementer, as characterization tests | CLI-002 states the message verbatim and no test pins it whole | Tests of unchanged output | – |
+| 7 | Spec author | Code owners of the CLI spec | A type added for the value is one; a type added for the tools' option handling is not | No spec covers the tools | Structure only | 4cd712f |
 
 ## Follow-up candidates
 
