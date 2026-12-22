@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: 9a3cab6377d384ac7bc6ecb7fc960a3814fc7213
+Commit: 35d9497a484523abb17622afc67dceb8753f3c34
 Verdict: tests written
 
 Issue: thoenissen/Reihitsu#2416, repair round 2, finding 1 of `06-auditor.md`. Expected values come from *Required result* and decision 5 in `00-lead.md`. The suggested change in the auditor's finding table was not used as a source.
@@ -12,7 +12,7 @@ Both classes are in `tests/Reihitsu.Tooling.Test/Unit/`.
 | Test | Requirement / failure class | Helper | Expected now |
 |---|---|---|---|
 | `LaneClassifierTests.CoversFollowsTheWideningOrders`, row `BugFix, Tooling` changed from `false` to `true`; summary states both widening orders | FC-001 | direct call | red: `false` |
-| `LaneCheckCommandTests.ExecuteConfirmsABugFixClaimForToolingWithoutProduction`, new, 4 rows: tooling alone, with a test (the auditor's counterexample: a test project file and a test), with text, with an added change doc | FC-001, FC-003 | `Run` | red: exit 1 instead of 0 |
+| `LaneCheckCommandTests.ExecuteConfirmsABugFixClaimForToolingWithoutProduction`, new, 4 rows: tooling alone, with a test (the auditor's counterexample: a test project file and a test), with text, with an added change doc | FC-001, FC-003 | `Run` | red: exit 1 instead of 0; the expected verdict is `confirmed — claimed bug-fix, diff needs only tooling`, the unchanged format for a claim wider than the needed lane |
 
 ## Scenarios (bug fix)
 
@@ -29,7 +29,7 @@ Not a bug-fix run.
 ## Commands
 
 - `scripts/test.sh --project tooling --filter "FullyQualifiedName~LaneC"`: 212 tests, 5 failed (the red rows above), 207 passed.
-- `scripts/test.sh --project architecture`: 331 passed; run before one data-row path in the new command test was replaced by `CONTRIBUTING.md`.
+- `scripts/test.sh --project architecture`: 331 passed; run before two text edits in the new command test: one data-row path became `CONTRIBUTING.md`, and the expected verdict gained `only`.
 
 ## Follow-up candidates
 
