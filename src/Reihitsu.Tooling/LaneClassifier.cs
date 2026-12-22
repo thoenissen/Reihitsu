@@ -119,11 +119,11 @@ public static class LaneClassifier
 
     /// <summary>
     /// Derives the narrowest lane that admits every category of a diff. The first rule that applies decides: an
-    /// unknown path admits no lane; production needs bug fix, or behavior change with a change doc, and admits no
-    /// lane next to tooling without one; tooling needs the tooling lane, or behavior change next to wording, which
-    /// admits no lane without a change doc; wording needs the wording lane, or the tests lane next to test paths,
-    /// which becomes behavior change with a change doc; otherwise a change doc needs behavior change, test paths
-    /// the tests lane, and text alone the docs lane
+    /// unknown path admits no lane; production needs bug fix, or behavior change with a change doc, whatever other
+    /// path stands next to it, tooling included; tooling without production needs the tooling lane, or
+    /// behavior change next to wording, which admits no lane without a change doc; wording needs the wording lane, or
+    /// the tests lane next to test paths, which becomes behavior change with a change doc; otherwise a change doc needs
+    /// behavior change, test paths the tests lane, and text alone the docs lane
     /// </summary>
     /// <param name="categories">Categories of every changed path</param>
     /// <param name="lane">The narrowest admitting lane, when one exists</param>
@@ -146,7 +146,9 @@ public static class LaneClassifier
 
         if (categories.Contains(PathCategory.Production))
         {
-            return TryGetProductionLane(categories, hasChangeDoc, out lane, out reason);
+            lane = hasChangeDoc ? Lane.BehaviorChange : Lane.BugFix;
+
+            return true;
         }
 
         if (categories.Contains(PathCategory.Tooling))
@@ -294,32 +296,6 @@ public static class LaneClassifier
         }
 
         return PathCategory.Production;
-    }
-
-    /// <summary>
-    /// Derives the lane of a diff that holds production paths: bug fix, or behavior change with a change doc; next to
-    /// tooling paths, no lane admits it without a change doc
-    /// </summary>
-    /// <param name="categories">Categories of every changed path</param>
-    /// <param name="hasChangeDoc">Whether the diff holds a change doc</param>
-    /// <param name="lane">The narrowest admitting lane, when one exists</param>
-    /// <param name="reason">Why no lane admits the diff, when none does</param>
-    /// <returns><see langword="true"/> when a lane admits the diff; otherwise, <see langword="false"/></returns>
-    private static bool TryGetProductionLane(IReadOnlyCollection<PathCategory> categories, bool hasChangeDoc, out Lane lane, out string reason)
-    {
-        lane = Lane.Docs;
-        reason = null;
-
-        if (categories.Contains(PathCategory.Tooling) && hasChangeDoc == false)
-        {
-            reason = "production and tooling paths without a change doc fit neither the bug-fix nor the behavior-change lane";
-
-            return false;
-        }
-
-        lane = hasChangeDoc ? Lane.BehaviorChange : Lane.BugFix;
-
-        return true;
     }
 
     /// <summary>

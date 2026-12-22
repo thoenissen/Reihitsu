@@ -283,7 +283,7 @@ It first runs the text-only proof over the same range, with one `--exclude` for 
 The narrowest lane that admits every category is the lane the diff needs. It is decided by the first of these rules that applies; text is admitted by every lane:
 
 1. An unknown path: no lane.
-2. Production: with tooling and without a change doc, no lane; otherwise `behavior-change` with a change doc and `bug-fix` without one. Wording and test paths next to production change nothing.
+2. Production: `behavior-change` with a change doc and `bug-fix` without one. Tooling, wording, and test paths next to production change nothing. The check reads paths and cannot tell whether an output changes; whether the diff needs a change doc is decided by [`sdd/README.md`](../sdd/README.md#when-a-change-doc-is-required).
 3. Tooling, without production: with wording, `behavior-change` when the diff has a change doc and no lane when it has none; without wording, `tooling`, with or without a change doc.
 4. Wording, without production and tooling: with test paths, `behavior-change` when the diff has a change doc and `tests` when it has none; without test paths, `wording`, with or without a change doc.
 5. Otherwise: a change doc needs `behavior-change`, test paths `tests`, and text alone `docs`.
@@ -292,7 +292,7 @@ The `wording` lane therefore admits the two resource files, text, and a change d
 
 The claim passes when it is that lane or a wider one along docs → wording → tests → bug fix → behavior change, or docs → tests → tooling → behavior change; `tooling` does not cover `wording`, and `wording` covers only `docs`. A `behavior-change` claim additionally needs a change doc the diff adds or deletes, since a modified one is text; a `wording` claim needs nothing beyond its paths.
 
-Exit codes are `0` when the claim covers the diff, `1` when it does not (the verdict names the lane the diff needs), `2` for a tool or setup error, and `3` when no lane admits the diff — an unknown path, or production or wording next to tooling without a change doc. The single `LANE CHECK: …` line is the quotable evidence the run report records.
+Exit codes are `0` when the claim covers the diff, `1` when it does not (the verdict names the lane the diff needs), `2` for a tool or setup error, and `3` when no lane admits the diff — an unknown path, or wording next to tooling without production and without a change doc. The single `LANE CHECK: …` line is the quotable evidence the run report records.
 
 This table is the one statement of the classification, and other documents link here instead of listing paths. A path belongs to the first row that names it, whatever its extension: an edit of an existing change doc is a record correction, so it is text and fits the `docs` lane, while a change doc a run writes is new against `main` and needs `behavior-change`; every file under `squad/notes/` and `squad/deferred/` is text while the rest of `squad/**` is tooling, the issue and PR templates are text while the rest of `.github/**` is tooling, a test project's `*.csproj` is tooling rather than a test, and the two resource files are wording rather than production. The classification lives in `Reihitsu.Tooling` (`LaneClassifier`, `LaneCheckCommand`) with tests in `Reihitsu.Tooling.Test`; `scripts/lane-check/lane-check.cs` is a thin file-based shim over it, like the code-fix runner's.
 
