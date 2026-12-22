@@ -59,6 +59,6 @@ None yet.
 
 ## State
 
-Tests written (04-test-implementer.md). Next: the implementer, then the cleaner.
+Implemented (f12434be). Next: the cleaner, the spec checker, then main merge and the auditor.
 
 Checked by the lead on `main` for the questions: no rule RH6001 to RH6024 reports the space behind a comment behind `(`, `[`, or `<` (`scripts/apply-fix.sh --diagnostics-only`); RH6002 reports the comma of `N2(1, /*name:*/a)`, whose output is `N2(1, /*name:*/ a)`, while `N(/*name:*/a)` stays tight today.
