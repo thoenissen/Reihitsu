@@ -12,6 +12,16 @@
 - `AGENTS.md` (*Workflow expectations*) states that the change that wraps operators, patterns, and collections by width also ends the `--max-line-length 2147483647` rule, removes the option there, in `CONTRIBUTING.md`, and in `scripts/README.md`, and rewrites this repository's own files once. This run is that change.
 - The accepted change doc of the wrap engine is `sdd/changes/2026-12/wrap-by-width.md`; its `Decisions` hold the maintainer's earlier answers.
 
+## Speed of commands (every role)
+
+Finish slow commands sooner, without dropping or thinning any check your role file asks for, slow ones included:
+
+- Build once with `scripts/build.sh`, then run the test projects of one step with `scripts/test.sh --no-build --project <name>` side by side in **one** tool call (`&` and `wait`, each with its own output file and its own exit code checked), at most three at a time: the machine has 4 cores and 15 GB. A run that covers several projects is split this way.
+- Never run two builds of the same tree at once, and never edit files while a `--no-build` run reads them. Two scripts that start the same app (`format.sh`, `apply-fix.sh`, `trivia-free.sh`) build it each time, so run those one after the other, or give one call all paths.
+- The cost tests (`TestCategory=Cost`) compare times and need an idle machine: run them alone, never beside another run.
+- A script you write to check or measure something finishes in about a minute (a sample of the corpus, one process for all files), unless a longer run is needed for a reliable answer.
+- Look at what a directory holds before you delete it when you did not create it.
+
 ## Maintainer answers
 
 - Both issues' "Decided output" sections record the maintainer's 1.9.0 question round (questions 3 and 4, answer A): only a line over the limit wraps; outermost construct first and fully; existing columns; the operator leads its line; authored wraps and authored blank lines between collection elements that fit are kept; enum members are not part of this.
