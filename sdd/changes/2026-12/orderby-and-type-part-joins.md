@@ -554,6 +554,93 @@ class C : List<int>
 
 The `?` of a conditional expression behind a type test, the `<` of a type parameter list, and the `*` and the `<` of a function-pointer type are not joined; they are laid out as before.
 
+### An argument list and an index list around a one-line interpolation before C# 11
+
+A correction: the unchanged requirements FMT-BREAK-044, FMT-BREAK-012, FMT-BREAK-013, and FMT-BREAK-014 already demand this output. Before C# 11, the formatter writes no line break into an interpolation of a `$"..."` string. An element that holds an attributed local function in such an interpolation therefore stays on one line, alone or inside a list nested in the interpolation. The formatter counted the line break it would write behind the attribute list elsewhere, and so split the argument list or left the index list wrapped.
+
+Input, formatted with `--lang-version 10`:
+
+```csharp
+using System;
+using System.Linq;
+
+class C
+{
+    int this[int a, int b] => a + b;
+
+    void M(int[] xs)
+    {
+        var a = N($"{xs.Count(z => { [Obsolete] bool F() { return true; } return F(); })}".Length, 1);
+        var b = this[$"{xs.Count(z => { [Obsolete] bool F() { return true; } return F(); })}".Length,
+                     1];
+        var c = N($"{N(xs.Count(z => { [Obsolete] bool F() { return true; } return F(); }), 1)}".Length, 1);
+        var d = this[$"{N(xs.Count(z => { [Obsolete] bool F() { return true; } return F(); }), 1)}".Length,
+                     1];
+    }
+
+    int N(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+Before (`main`, c4d9a26):
+
+```csharp
+using System;
+using System.Linq;
+
+class C
+{
+    int this[int a, int b] => a + b;
+
+    void M(int[] xs)
+    {
+        var a = N($"{xs.Count(z => { [Obsolete] bool F() { return true; } return F(); })}".Length,
+                  1);
+        var b = this[$"{xs.Count(z => { [Obsolete] bool F() { return true; } return F(); })}".Length,
+                     1];
+        var c = N($"{N(xs.Count(z => { [Obsolete] bool F() { return true; } return F(); }), 1)}".Length,
+                  1);
+        var d = this[$"{N(xs.Count(z => { [Obsolete] bool F() { return true; } return F(); }), 1)}".Length,
+                     1];
+    }
+
+    int N(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+using System.Linq;
+
+class C
+{
+    int this[int a, int b] => a + b;
+
+    void M(int[] xs)
+    {
+        var a = N($"{xs.Count(z => { [Obsolete] bool F() { return true; } return F(); })}".Length, 1);
+        var b = this[$"{xs.Count(z => { [Obsolete] bool F() { return true; } return F(); })}".Length, 1];
+        var c = N($"{N(xs.Count(z => { [Obsolete] bool F() { return true; } return F(); }), 1)}".Length, 1);
+        var d = this[$"{N(xs.Count(z => { [Obsolete] bool F() { return true; } return F(); }), 1)}".Length, 1];
+    }
+
+    int N(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+An `orderby` clause with such an ordering is laid out as one with one-line orderings. An element whose line breaks are really written spans several lines as before: from C# 11 on, and in an interpolation of a `$@"..."` string that no `$"..."` interpolation contains.
+
 ### A comment, a directive, or disabled text in front of the `?`, the `*`, or the `<`
 
 The file is left unchanged, and the CLI reports the first such place and exits with code 2, in the form `error: <file>(<line>,<column>): unsupported syntax: <reason>. The file was left unchanged.` The table is complete:
@@ -875,6 +962,8 @@ class C
 
 RH5419 on `int⏎? this[int a]⏎=> a;`, `List⏎<int> this[int a,⏎int b] => null;`, and `int I⏎<int>.this[int a,⏎int b] => 1;` changes alike (RH5419-004).
 
+The correction for lists around a one-line interpolation before C# 11 reaches the fixes as well. A fix that formats a whole node, such as RH3202, writes the lists as shown there. RH5307 (indexer bracketed arguments should be single lined) reports the wrapped index lists `b` and `d` shown there; its fix changed nothing on `main` and now joins them. A fix that keeps the parts, such as RH5403, joins an index list or an `orderby` clause with such an element inside a part, where `main` kept the line break.
+
 Every code fix whose formatted node holds a comment, a directive, or disabled text in one of the three gaps is withheld (SHARED-FIX-010); its diagnostic stays. RH5403 on this input is offered on `main` and is not offered after the change:
 
 ```csharp
@@ -945,7 +1034,11 @@ A fix that keeps the parts of its construct judges each ordering as it leaves it
 
 ### An attributed local function in an ordering keeps the clause wrapped
 
-The decision above does not reach a clause with an ordering on one line that holds a local function with an attribute list. A fix that keeps the parts treats it like a clause with an ordering written over several lines, so the line break behind a comma stays, and it does not join an index list with such an element either; FMT-PIPE-035 (*Joins inside a part*) states the cause. Such code is rare, and joining it would need the line-break phase to predict which of its own line breaks the part gives back.
+The decision above does not reach a clause with an ordering on one line that holds a local function with an attribute list. A fix that keeps the parts treats it like a clause with an ordering written over several lines, so the line break behind a comma stays, and it does not join an index list with such an element either; FMT-PIPE-035 (*Joins inside a part*) states the cause. Such code is rare, and joining it would need the line-break phase to predict which of its own line breaks the part gives back. This does not hold where the local function stands in an interpolation that cannot hold a line break (next decision).
+
+### A line break withheld from an interpolation does not count for any list
+
+Before C# 11, whether an element holds a line break is judged without the ones FMT-BREAK-044 withholds from a `$"..."` interpolation, for an `orderby` clause, an argument list, and an index list alike. The clause needs it, since the change would otherwise split a clause that `main` leaves on one line. The two lists had the same defect on `main`; one judgment serves all three, and correcting it for the clause alone would have kept the defect in the lists. The unchanged requirements demand each output, so none was a question to the maintainer.
 
 ### The length of the joined line does not matter (maintainer)
 
