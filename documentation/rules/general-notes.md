@@ -16,7 +16,7 @@ Process(first, // the primary input
         second, third);
 ```
 
-The text inside a string or a comment is your content. Rules about blank lines, tabs, and spaces do not report anything in it.
+The text inside a string or a comment is your content. Apart from the documentation rules (`RH8###`), rules about blank lines, tabs, and spaces do not report anything in it.
 
 ## Code excluded by `#if`
 
