@@ -14,7 +14,8 @@ using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 
 /// <summary>
-/// Applies line-break rules for argument and parameter lists, and for the base list of a type
+/// Applies line-break rules for argument and parameter lists, for the base list of a type, and for the orderings of an
+/// <c>orderby</c> clause
 /// </summary>
 internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
 {
@@ -374,7 +375,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <see cref="AttributeTargetFormattingRewriter"/> and <see cref="ChainLineBreakRewriter"/> run after this rewriter in
     /// the same pass, so the element is read once the attribute lists inside it are placed (FMT-BREAK-027, FMT-BREAK-062)
     /// and its member-access chains are laid out (<see cref="IsMultiLineAfterChainLayout"/>); a list decided on the
-    /// element as written would only settle on the next pass
+    /// element as written would only settle on the next pass. An interpolation that cannot hold a line break (FMT-BREAK-044)
+    /// is read as written: neither the lists nor the attribute lists inside it are laid out, so no line break the phase
+    /// withholds there counts
     /// </summary>
     /// <param name="element">The list element after its own lists were visited</param>
     /// <returns><see langword="true"/> if the element spans multiple lines after this pass; otherwise, <see langword="false"/></returns>
@@ -681,6 +684,53 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The orderings stand on one line or on one line each (FMT-BREAK-075). The clause is wrapped when an ordering spans lines
+    /// as this pass leaves it, or when a comment, a directive, or disabled text keeps a line break behind a comma
+    /// (FMT-BREAK-001). A wrapped clause gets a line break behind every comma that has none and keeps the blank lines of the
+    /// others; every other clause loses the line breaks behind its commas. The gap in front of a comma on a later line than its
+    /// ordering's end holds only whitespace and line breaks, because the precheck refuses a comment, a directive, or disabled
+    /// text there (FMT-UNSUP-009), and is joined in both cases. The gap in front of a comma on the ordering's line can hold a
+    /// comment, and this method leaves that gap as it is
+    /// </remarks>
+    public override SyntaxNode VisitOrderByClause(OrderByClauseSyntax node)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        node = (OrderByClauseSyntax)base.VisitOrderByClause(node);
+
+        if (node == null)
+        {
+            return null;
+        }
+
+        var orderings = node.Orderings;
+        var gaps = orderings.GetSeparators()
+                            .Select((comma, index) => (PreviousToken: orderings[index].GetLastToken(), Comma: comma, NextToken: orderings[index + 1].GetFirstToken()))
+                            .ToList();
+        var isWrapped = gaps.Any(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken)
+                                               && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.Comma, gap.NextToken))
+                        || (gaps.Count > 0 && orderings.Any(SpansLinesAfterThisPass));
+        var joinedGaps = gaps.Select(static gap => (gap.PreviousToken, Token: gap.Comma));
+        Dictionary<SyntaxToken, SyntaxToken> lineBreaks = null;
+
+        if (isWrapped)
+        {
+            lineBreaks = gaps.Where(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken) == false)
+                             .ToDictionary(static gap => gap.Comma,
+                                           gap => gap.Comma.WithTrailingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(gap.Comma.TrailingTrivia, _context.EndOfLine)));
+        }
+        else
+        {
+            joinedGaps = joinedGaps.Concat(gaps.Select(static gap => (gap.Comma, gap.NextToken)));
+        }
+
+        return LineBreakTriviaUtilities.JoinGaps(node,
+                                                 joinedGaps.Where(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.PreviousToken, gap.Token)),
+                                                 lineBreaks);
+    }
+
+    /// <inheritdoc/>
     public override SyntaxNode VisitBracketedArgumentList(BracketedArgumentListSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
@@ -817,6 +867,19 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
                    : CollapseDelimitedListToSingleLine(node,
                                                        static functionPointerParameterList => functionPointerParameterList.Parameters,
                                                        static functionPointerParameterList => functionPointerParameterList.GreaterThanToken);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// An interpolation that cannot hold a line break stays as written (FMT-BREAK-044). Its lists are not laid out, so a line
+    /// break the phase withholds there does not count for a list around the interpolated string
+    /// (<see cref="SpansLinesAfterThisPass"/>)
+    /// </remarks>
+    public override SyntaxNode VisitInterpolation(InterpolationSyntax node)
+    {
+        return StringInterpolationUtilities.IsInsideSingleLineInterpolation(node, _context.LanguageVersion)
+                   ? node
+                   : base.VisitInterpolation(node);
     }
 
     #endregion // CSharpSyntaxVisitor
