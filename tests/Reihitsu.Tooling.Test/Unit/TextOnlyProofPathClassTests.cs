@@ -118,11 +118,9 @@ public sealed class TextOnlyProofPathClassTests
     /// <returns>The exit code and the captured output and error text of the proof</returns>
     private async Task<(int ExitCode, string Output, string Error)> RunProofAsync(params string[] paths)
     {
-        var git = TextOnlyProofFixture.RequireGit();
-
         using (var fixture = new TextOnlyProofFixture())
         {
-            return await fixture.RunProofOverModifiedPathsAsync(git, paths, TestContext.CancellationToken);
+            return await fixture.RunProofOverModifiedPathsAsync(paths, TestContext.CancellationToken);
         }
     }
 

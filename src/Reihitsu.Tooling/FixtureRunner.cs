@@ -43,6 +43,12 @@ public static class FixtureRunner
     /// </summary>
     private const string AnalyzerConfigPath = "/fixture-project/.globalconfig";
 
+    /// <summary>
+    /// File name by which the analyzers recognize the Reihitsu configuration file among a project's additional files, and the
+    /// path a diagnostic located in that file names. The analyzer assembly keeps its own constant internal
+    /// </summary>
+    private const string ConfigurationFileName = "reihitsu.json";
+
     #endregion // Constants
 
     #region Methods
@@ -70,6 +76,7 @@ public static class FixtureRunner
     /// C# language version of every parse and compilation: the check whether the fixture parses, the project in which the analyzer
     /// reports and the code fix runs, and the compile check of each fix result
     /// </param>
+    /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The observations of this fixture and line-ending arm</returns>
     public static async Task<FixtureRunResult> RunAsync(CodeFixTarget target,
@@ -78,6 +85,7 @@ public static class FixtureRunner
                                                         int maximumIterations,
                                                         string fixturePath,
                                                         LanguageVersion languageVersion,
+                                                        string configurationText,
                                                         CancellationToken cancellationToken = default)
     {
         var normalized = FixtureLineEndings.Normalize(source, lineEnding);
@@ -100,6 +108,7 @@ public static class FixtureRunner
                                                     maximumIterations,
                                                     fixturePath,
                                                     languageVersion,
+                                                    configurationText,
                                                     state,
                                                     cancellationToken).ConfigureAwait(false);
 
@@ -159,8 +168,9 @@ public static class FixtureRunner
     /// <param name="diagnosticId">Diagnostic ID to collect</param>
     /// <param name="source">Fixture source</param>
     /// <param name="lineEnding">Line ending the fixture is normalized to before it is analyzed</param>
-    /// <param name="fixturePath">The fixture's on-disk relative path, forward-slash separated, which every diagnostic location names</param>
+    /// <param name="fixturePath">The fixture's on-disk relative path, forward-slash separated, which every diagnostic located in the fixture names</param>
     /// <param name="languageVersion">C# language version of the parse check and of the project the analyzers report in</param>
+    /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The outcome of this fixture and line-ending arm and the diagnostics of the requested ID in source order</returns>
     public static async Task<FixtureDiagnosticsResult> CollectDiagnosticsAsync(ImmutableArray<DiagnosticAnalyzer> analyzers,
@@ -169,6 +179,7 @@ public static class FixtureRunner
                                                                                string lineEnding,
                                                                                string fixturePath,
                                                                                LanguageVersion languageVersion,
+                                                                               string configurationText,
                                                                                CancellationToken cancellationToken = default)
     {
         var normalized = FixtureLineEndings.Normalize(source, lineEnding);
@@ -180,7 +191,7 @@ public static class FixtureRunner
 
         using (var workspace = new AdhocWorkspace())
         {
-            var (document, _, _) = CreateDocument(workspace, normalized, fixturePath, languageVersion);
+            var (document, _, _) = CreateDocument(workspace, normalized, fixturePath, languageVersion, configurationText);
 
             var reported = await AnalyzeAsync(document, analyzers, diagnosticId, cancellationToken).ConfigureAwait(false);
 
@@ -268,7 +279,8 @@ public static class FixtureRunner
     {
         using (var workspace = new AdhocWorkspace())
         {
-            var (document, _, _) = CreateDocument(workspace, source, documentPath, languageVersion);
+            // The configuration file is read by analyzers and code fixes only, never by the compiler
+            var (document, _, _) = CreateDocument(workspace, source, documentPath, languageVersion, null);
 
             var project = document.Project;
 
@@ -304,6 +316,7 @@ public static class FixtureRunner
     /// tooling-failure messages
     /// </param>
     /// <param name="languageVersion">C# language version of the project the fixture is analyzed and fixed in</param>
+    /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
     /// <param name="state">Current source, document path, iteration count, and first action count</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A terminal result or the source, document path, and action count for the next iteration</returns>
@@ -313,12 +326,13 @@ public static class FixtureRunner
                                                                                                                                                             int maximumIterations,
                                                                                                                                                             string fixturePath,
                                                                                                                                                             LanguageVersion languageVersion,
+                                                                                                                                                            string configurationText,
                                                                                                                                                             (string Current, string DocumentPath, int Iterations, int RegisteredActions) state,
                                                                                                                                                             CancellationToken cancellationToken)
     {
         using (var workspace = new AdhocWorkspace())
         {
-            var (document, documentId, projectId) = CreateDocument(workspace, state.Current, state.DocumentPath, languageVersion);
+            var (document, documentId, projectId) = CreateDocument(workspace, state.Current, state.DocumentPath, languageVersion, configurationText);
 
             var reported = await AnalyzeAsync(document, target.Analyzers, target.DiagnosticId, cancellationToken).ConfigureAwait(false);
 
@@ -607,6 +621,8 @@ public static class FixtureRunner
     /// still analyzed like every other fixture. The project parses with the requested language version, which the analyzer
     /// and the formatter inside the code fix read. Every fixture is the project's only document, so a code fix that
     /// inspects sibling documents (RH4001's own collision guard, for example) never observes another fixture.
+    /// The configuration text becomes the project's only additional file, named as the analyzers recognize the Reihitsu
+    /// configuration file, which the analyzers and the code fixes read from there.
     /// References come from the running host rather than from a package restore, so the runner needs no network
     /// access
     /// </summary>
@@ -614,8 +630,9 @@ public static class FixtureRunner
     /// <param name="source">Fixture source</param>
     /// <param name="documentPath">Forward-slash separated document path the fixture is currently analyzed under</param>
     /// <param name="languageVersion">C# language version of the project's parse options</param>
+    /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
     /// <returns>The created document, its identifier, and its project's identifier</returns>
-    private static (Document Document, DocumentId DocumentId, ProjectId ProjectId) CreateDocument(AdhocWorkspace workspace, string source, string documentPath, LanguageVersion languageVersion)
+    private static (Document Document, DocumentId DocumentId, ProjectId ProjectId) CreateDocument(AdhocWorkspace workspace, string source, string documentPath, LanguageVersion languageVersion, string configurationText)
     {
         var projectId = ProjectId.CreateNewId();
         var documentId = DocumentId.CreateNewId(projectId);
@@ -639,6 +656,12 @@ public static class FixtureRunner
                                                                metadataReferences: references))
                                 .AddDocument(documentId, name, SourceText.From(source), folders, documentPath)
                                 .AddAnalyzerConfigDocument(configId, ".globalconfig", SourceText.From(DisableGeneratedCodeHeuristicConfig), filePath: AnalyzerConfigPath);
+
+        if (configurationText != null)
+        {
+            solution = solution.AddAdditionalDocument(DocumentId.CreateNewId(projectId), ConfigurationFileName, SourceText.From(configurationText), filePath: ConfigurationFileName);
+        }
+
         var document = solution.GetDocument(documentId)
                            ?? throw new InvalidOperationException("Failed to create the fixture document.");
 
