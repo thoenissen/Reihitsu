@@ -39,7 +39,7 @@ Every `csharp` block of RH6001 to RH6024, the three shared specs, and the change
   - RH6002-006, the two directive blocks: CS1001, CS1026, CS1031 (`FEATURE` not defined, as the text says).
   - RH6016-001, RH6016-004, RH6020-001, RH6020-004, and the first block of the change doc: CS9401 only (needs `/unsafe`, which the command does not set). RH6020-002: CS9401 and CS0211, as its text says.
 - **Diagnostics:** the marks match today's reports, apart from two kinds of difference. Each unmarked line with a comment next to the token is reported today, which is this change. In the directive block of RH6002-006, the marked comma is not reported without `FEATURE`.
-- **Change doc, before:** the marks match today's reports exactly. `scripts/apply-fix.sh` gives the shown "before" results for RH6001, RH6002, RH6005, RH6009, and RH6010, and `no-fix-offered` for RH6016 and RH6021 and, on the whitespace block, for RH6003, RH6008, RH6013, and RH6015. The other nine rules of that block were not run in fix mode; SHARED-WS-002 withholds their fix today.
+- **Change doc, before:** the marks match today's reports exactly. `scripts/apply-fix.sh` gives the shown "before" results for RH6001, RH6002, RH6005, RH6009, and RH6010, and `no-fix-offered` for RH6016 and RH6021 and, on the whitespace block, for all fourteen rules it marks.
 - **Not runnable yet:** the "after" fix results of RH6002-006, RH6016-005, RH6021-005, and SHARED-SPACING-002 compile, but no code produces them today.
 - `scripts/test.sh --project architecture`: 366 passed, 1 failed. `EveryRequirementOfAnEnforcedSpecIsCovered` fails because SHARED-SPACING-001 and SHARED-SPACING-002 have no test yet. After that run only one sentence of RH6003-001 moved and the change doc's text changed.
 
