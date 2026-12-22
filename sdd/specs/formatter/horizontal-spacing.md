@@ -3618,6 +3618,7 @@ class C
 
         var t = (/* c */ a, 2);
         var u = b[/* c */ ..2];
+        var v = f is (/* c */{ });
 
         if (/* c */ a > 1)
         {
@@ -3669,6 +3670,7 @@ class C
 
         var t = (/* c */ a, 2);
         var u = b[/* c */ ..2];
+        var v = f is (/* c */ { });
 
         if (/* c */ a > 1)
         {

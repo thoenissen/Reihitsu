@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-SPACE-013, FMT-SPACE-045 |
 
@@ -189,7 +189,33 @@ After, it becomes:
 
 RH3202 keeps the signature as written and lays out the body, so `int N(/* c */int a) => Get(/* c */ a);` keeps its `(/* c */int a)`, and its body changes from `return Get(/* c */a);` to `return Get(/* c */ a);`. The RH5111 fix writes `A[/* i */ 0] = 1;` instead of `A[/* i */0] = 1;`, and the RH2001 fix writes `Offset(/* three */ 3)` instead of `Offset(/* three */3)`.
 
-No diagnostic and no rule page changes: the spacing rules report neither form behind such a comment.
+### Analyzer diagnostics
+
+No rule and no rule page changes. Of the spacing rules (RH6001 to RH6024), only RH6009 reports the form without a space: it reports a `{` directly behind a comment (RH6009-001), and behind an opening bracket such a `{` starts a property pattern. There the formatter removed the space that the RH6009 fix inserts, so the two undid each other. No spacing rule reports the form with the space.
+
+```csharp
+class C
+{
+    bool M(object o)
+    {
+        return o is (/* c */ { });
+    }
+}
+```
+
+Before, the formatter writes this, and RH6009 reports the `{`:
+
+```csharp
+class C
+{
+    bool M(object o)
+    {
+        return o is (/* c */{ });
+    }
+}
+```
+
+After: unchanged, and RH6009 reports nothing. The same holds behind the `[` of a list pattern, `[/* c */ { }, ..]`.
 
 ## Decisions
 
@@ -199,7 +225,7 @@ The maintainer chose exactly one space behind the comment, also where the author
 
 ### Every opening bracket and the `->`
 
-The maintainer chose every place in the list, not only parameter and argument lists (question 2, answer A): every `(`, every `[`, the `<` of type arguments, type parameters, and function pointers, and the `->` of a pointer member access.
+The maintainer chose every place in the list, not only parameter and argument lists (question 2, answer A): every `(`, every `[`, the `<` of type arguments, type parameters, and function pointers, and the `->` of a pointer member access. This covers a property pattern behind the comment: `o is (/* c */ { })` keeps its space.
 
 ### Decided by the token that asks for no space
 
