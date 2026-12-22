@@ -112,28 +112,7 @@ internal sealed class TextOnlyProofFixture : IDisposable
 
         var proof = Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", "proof", "verify-text-only.cs");
 
-        return await RepositoryScriptRunner.RunProcessAsync(FindDotnet(), ["run", proof, "--", "--repository", RepositoryDirectory, "--base", baseRevision, "--head", "HEAD"], RepositoryDirectory, _environment, cancellationToken);
-    }
-
-    /// <summary>
-    /// Locates the <c>dotnet</c> host that runs the proof: the host the test run names, otherwise the one on <c>PATH</c>
-    /// </summary>
-    /// <returns>The full path of <c>dotnet</c></returns>
-    private static string FindDotnet()
-    {
-        var hostPath = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
-
-        if (string.IsNullOrEmpty(hostPath) == false
-            && File.Exists(hostPath))
-        {
-            return hostPath;
-        }
-
-        var dotnet = RepositoryScriptRunner.FindExecutable(OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
-
-        Assert.IsNotNull(dotnet, "dotnet is neither named by DOTNET_HOST_PATH nor on PATH.");
-
-        return dotnet;
+        return await RepositoryScriptRunner.RunProcessAsync(RepositoryScriptRunner.FindDotnet(), ["run", proof, "--", "--repository", RepositoryDirectory, "--base", baseRevision, "--head", "HEAD"], RepositoryDirectory, _environment, cancellationToken);
     }
 
     /// <summary>

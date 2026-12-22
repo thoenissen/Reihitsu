@@ -54,7 +54,7 @@ runner_app="$(reihitsu_repo_root)/scripts/trivia-free/trivia-free.cs"
 
 runner_exit_code=0
 
-dotnet run "$runner_app" --verbosity quiet -- "${runner_arguments[@]+"${runner_arguments[@]}"}" || runner_exit_code=$?
+dotnet run "$runner_app" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity quiet -- "${runner_arguments[@]+"${runner_arguments[@]}"}" || runner_exit_code=$?
 
 case "$runner_exit_code" in
     0) exit 0 ;;
