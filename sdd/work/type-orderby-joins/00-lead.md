@@ -56,6 +56,7 @@ Third batch:
 | 13 | Repair 1 | Order of the spec checker's second read and the audit | Both run at once on the same commit | the repair is three sentences of text; both roles only read | process only | - |
 | 14 | Audit 2 | Architecture finding, #4 of `19-auditor.md`: a one-line ordering or index that holds a line break the attribute-list rewriter would write | Refuse the class by its cause: the clause or the list keeps its line break as written, as the code does today. FMT-PIPE-035 and the change doc state it, one test pins it; no code change | a rare class (`sdd/policy.md`, *Code-fix coverage*): an attributed local function inside a one-line lambda inside a part; joining it needs a prediction of another rewriter | withholding a join for a rare class opens no output question; name it under the PR's Review notes | e2120fb, 097389a |
 | 15 | Audit 2 | The structure behind #4: `SpansLinesAfterThisPass` predicts the attribute rewriter's break, `KeptParts` takes it back in a part | Not changed in this run; a cleanup for the deferred register | older than the run; refusing the class is enough | internal | note commit |
+| 16 | Audit 3 | Architecture finding #6 of `24-auditor.md`: before C# 11, `LineBreakListRewriter.SpansLinesAfterThisPass` counts an attribute-list line break that a `$"..."` interpolation never gets | The judgment does not count it, for every list that asks it (`orderby` clause, argument list, index list), by a cheap check on the interpolation. No spec exception, no new type | one owner of the judgment; the unchanged FMT-BREAK-044 with FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-063 and FMT-BREAK-073 already demands these outputs; a check for the clause alone would leave the same defect in the two lists | unchanged requirements demand the output; the list part is an adjacent fix, named in the PR | see 25, 26 |
 
 ## Follow-up candidates
 
@@ -66,11 +67,12 @@ Third batch:
 - Formatting nested assignments in arguments, `F(a =⏎F(a =⏎…))`, takes about twice as long per level, on `main` too (`13-auditor.md`): `register`. No damage, no corpus file named.
 - Correct the *Component* row of `squad/deferred/line-break-phase-batch-replacetokens-cost.md`: `JoinGaps` is fixed by this run (lead, with the note).
 - Cleanup (decision 15): `register`.
+- Before C# 11, a block the formatter writes inside a `$"..."` interpolation gets no space behind its `{` (`bool F() {return true; }`), on `main` too (`24-auditor.md`): `register`. No damage, no corpus file named.
 
 ## State
 
-Audited: b868647 (findings, repaired), 0ab0ddb (findings #4 and #5 of `19-auditor.md`, plus one of `18-spec-checker.md`).
+Audited: b868647, 0ab0ddb (both repaired), b7f261e (one finding, #6 of `24-auditor.md`).
 
-Open worklist, repair round 3: spec author (`20`): decision 14 in the texts, the change doc's *Affected requirements* row, FMT-BREAK-014's pointer. Test implementer (`21`): one test for decision 14, both sides of the index list (#5).
+Open worklist, the final round after the third (decision 16): test implementer (`25`), implementer (`26`), cleaner (`27`), spec checker (`28`), audit of the repair (`29`), validator (`30`), publish. If the audit still blocks: escalation 7.
 
-Last step: cleaner clean (`22`). Running at once (decision 13): spec checker (`23`), audit of repair round 3 (`24`). Next: validator (`25`), publish. A block after this round is resolved by narrowing.
+Last step: decision 16 taken. Next: test implementer (`25`).
