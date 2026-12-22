@@ -9,12 +9,11 @@
 ## State
 
 - Done: measurement pass, `01-implementer.md`, commit 04017bd, verdict `measured`.
-- Waiting: the maintainer's answer on the trade: A keep today's build and close with the measurement (recommended), B profile-guided AOT, C full AOT.
-- Next step for A: revert nothing (no change exists); the issue manager writes the measurement into the issue. For B or C: a fresh implementer makes the change, publish step only, so no other build needs the workload.
+- Answered: A. Next: the issue manager writes the measurement into the issue, then publish with the run's note only.
 
 ## Maintainer answers
 
-_None yet._
+1. Which build the deployed Playground uses: A, today's build without AOT. The measurement goes into the issue, which closes with it as the reason.
 
 ## Decisions taken
 
@@ -22,6 +21,7 @@ _None yet._
 |---|---|---|---|---|---|---|
 | 1 | Lane | Tooling or behavior change, as the trade is left to the maintainer | Tooling | The Playground spec names hosting and deployment as no goal, and what the page shows does not change, so no change doc has a requirement to change | The trade of load time against Format time is still asked, after the measurement | claim |
 | 2 | Implementer | Change first or measure first | A measurement pass first, with nothing changed in the branch | The issue ties the change to the measurement, and the maintainer decides on numbers | The question follows it | - |
+| 3 | Publish | Lane and remaining roles once nothing changes | Claim changed to docs; cleaner, spec author, spec checker, auditor, and validator skipped | The diff holds only the run's note: no text, code, or build file to write or check, and it is build-free | The maintainer chose to change nothing | note |
 
 ## Follow-up candidates
 
