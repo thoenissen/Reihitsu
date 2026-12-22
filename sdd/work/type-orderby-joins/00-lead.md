@@ -32,7 +32,9 @@ Second batch (the questions of `01-spec-author.md`, each answered with the recom
 8. Question 5, A: the type arguments of a generic method call are joined too.
 9. Question 6, A (escalation 10): a comment or directive in front of a nullable type's `?`, a pointer type's `*`, or a type argument list's `<` is declared unsupported, in this run, with the three reason texts of the question, complete.
 
-Open, third batch: question 7, finding 1 of `13-auditor.md` (RH5403/RH5102 fix on a wrapped `orderby` whose one-line lambda only the formatter would split). A: joined, recommended. B: the break stays.
+Third batch:
+
+10. Question 7 (finding 1 of `13-auditor.md`), A: a fix that keeps the parts of its construct joins an `orderby` clause whose orderings each stand on one line as the fix leaves them, also when the formatter would split one of them later (a one-line lambda or anonymous method block, a nested conditional, a switch expression, an initializer, a `with`), as it does for an index list. The maintainer was told that a blank line behind the comma is lost. An ordering written over several lines keeps the break.
 
 ## Decisions taken
 
@@ -66,4 +68,4 @@ Open, third batch: question 7, finding 1 of `13-auditor.md` (RH5403/RH5102 fix o
 
 Audited: b868647, findings (1 medium, 2 low). Open worklist, repair round 2: finding 1 (after the answer), finding 2 (remarks of `VisitOrderByClause`, implementer), finding 3 (backticks in `sdd/formatter-architecture.md`, spec author).
 
-Last step: third batch asked, question 7. Next: record the answer, repair round 2, cleaner, spec checker, audit of the repair, validator.
+Last step: question 7 answered. Running, repair round 2: spec author (`14`), test implementer (`15`), implementer (`16`, comment only). Next: cleaner (`17`), spec checker (`18`), audit of the repair (`19`), validator (`20`).
