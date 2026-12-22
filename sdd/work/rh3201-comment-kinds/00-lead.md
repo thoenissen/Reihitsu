@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | spec author: full draft from the answers, then skeptic |
+| Next step | waiting for the maintainer on the second batch: question 1 and 3 as worded in `03-skeptic.md`, question 2 as in `02-spec-author.md`; then the spec author amends (answers plus *Internal choices* 1 to 6 of `03-skeptic.md`), then test implementer |
 
 ## Lane
 
@@ -42,7 +42,10 @@ The boundary blocks shown with each question were part of what was answered. The
 | 1 | Claim | The SDK installer's host is not reachable | SDK 11.0.101 taken from Microsoft's package feed and put into `$HOME/.dotnet` | Same official SDK, from a reachable official host | Environment only | — |
 | 2 | Shape questions | Consecutive empty lines of mixed kinds (`// First.` / `/* */` / `//` / `// Second.`) | Neither empty line is reported, as for two empty `//` lines today | Follows answer 1A: both kinds count alike; list it in the PR's review notes | Answered pattern 1A | — |
 | 3 | Spec | Reference SHARED-COMMENT-001 for what documents a declaration | Yes, under `Uses` | One statement of the rule | Spec wording | — |
+| 4 | Skeptic | Which *Internal choices* of `03-skeptic.md` to take | All six: one statement of the boundary, by its cause; the same-line gap closed; the reach of `Uses SHARED-COMMENT-001` limited; one tag moved; the change doc completed | Each is right on the evidence there | No output changes; the added change-doc entries follow 1A, 2A, decision 2 | — |
+| 5 | Skeptic | `_b` of question 1 in `02-spec-author.md` | Not asked: reported, as today | 2A names it: the comment shares its last line with code | Answered by 2A | — |
+| 6 | Spec | Several comments on a neighbouring line without code; an empty `//` behind a directive; an empty multi-line `/* */` as a neighbour; runs of empty comments at a block's edge | As the change doc and input 4 of `03-skeptic.md` state | Follow 1A, 4A, 2A, and 1A with decision 2; list them in the PR's review notes | Answered patterns | — |
 
 ## Follow-up candidates
 
-- The RH3201 fix joins a detached `///` comment to a member's documentation (`01-spec-author.md`) — not decided yet.
+- The RH3201 fix joins a detached `///` comment to a member's documentation (`01-spec-author.md`, `03-skeptic.md`) — `register`: no text is dropped, the result compiles, no corpus hit.
