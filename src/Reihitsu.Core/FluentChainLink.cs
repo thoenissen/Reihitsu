@@ -17,13 +17,11 @@ public sealed class FluentChainLink
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name="node">The member access or member binding that forms the link</param>
     /// <param name="operatorTokens">The operator tokens in source order, ending with the dot</param>
     /// <param name="name">The member name</param>
     /// <param name="isInvoked">Whether the member is invoked</param>
-    internal FluentChainLink(ExpressionSyntax node, IReadOnlyList<SyntaxToken> operatorTokens, SimpleNameSyntax name, bool isInvoked)
+    internal FluentChainLink(IReadOnlyList<SyntaxToken> operatorTokens, SimpleNameSyntax name, bool isInvoked)
     {
-        Node = node;
         OperatorTokens = operatorTokens;
         Name = name;
         IsInvoked = isInvoked;
@@ -32,11 +30,6 @@ public sealed class FluentChainLink
     #endregion // Constructor
 
     #region Properties
-
-    /// <summary>
-    /// The member access or member binding that forms the link
-    /// </summary>
-    public ExpressionSyntax Node { get; }
 
     /// <summary>
     /// The operator tokens in source order: <c>.</c>; <c>?</c> and <c>.</c>; <c>!</c> and <c>.</c>; or <c>!</c>,

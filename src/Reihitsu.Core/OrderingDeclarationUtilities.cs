@@ -238,29 +238,6 @@ public static class OrderingDeclarationUtilities
     }
 
     /// <summary>
-    /// Finds the nearest <see cref="MemberDeclarationSyntax"/> around the reported token, starting at the token's parent,
-    /// that <see cref="ModifierOrderingUtilities.IsCheckedDeclaration"/> accepts (the kinds in
-    /// <see cref="ModifierOrderingUtilities.CheckedDeclarationKinds"/>). Accessors and local functions are not
-    /// <see cref="MemberDeclarationSyntax"/> nodes, so a diagnostic on one resolves to the enclosing member that holds it;
-    /// a local function among top-level statements has no such member, because a global statement is not checked,
-    /// and the method returns <see langword="false"/>
-    /// </summary>
-    /// <param name="root">Root node</param>
-    /// <param name="diagnostic">Diagnostic</param>
-    /// <param name="memberDeclaration">Declaration</param>
-    /// <returns><see langword="true"/> if a declaration was found</returns>
-    public static bool TryGetMemberDeclaration(SyntaxNode root, Diagnostic diagnostic, out MemberDeclarationSyntax memberDeclaration)
-    {
-        var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
-
-        memberDeclaration = diagnosticNode?.AncestorsAndSelf()
-                                          .OfType<MemberDeclarationSyntax>()
-                                          .FirstOrDefault(ModifierOrderingUtilities.IsCheckedDeclaration);
-
-        return memberDeclaration != null;
-    }
-
-    /// <summary>
     /// Determines whether moving a member before another member would relocate a preprocessor directive away from
     /// the code it governs, splitting a conditional-compilation pair or scrambling region structure.
     /// The analysis is shared with the accessor guard through
@@ -293,67 +270,6 @@ public static class OrderingDeclarationUtilities
     /// <returns><see langword="true"/> if the move changes initializer execution order or the layout</returns>
     public static bool ChangesMemberOrder(TypeDeclarationSyntax typeDeclaration, INamedTypeSymbol typeSymbol, MemberDeclarationSyntax memberToMove, MemberDeclarationSyntax targetMember)
     {
-        return ChangesMemberOrder(typeDeclaration, FieldOrderSetsLayout(typeSymbol) || AnyDeclarationHoldsConditionalDirective(typeSymbol), memberToMove, targetMember);
-    }
-
-    /// <summary>
-    /// Determines whether a reorder of the type's body puts two members of the type into the other order where
-    /// their order is behavior: two members of one context — both static or both instance — that each have a runtime
-    /// initializer (SHARED-ORDER-007), or two instance fields of a type whose field order sets its layout, which the
-    /// type's symbol decides. Only the members the analyzed build compiles are counted. The reorder counts as changing
-    /// the order as well when a conditional directive stands in the body where the reorder moves code or moves code
-    /// across it. A type counts as one whose field order sets its layout when a declaration of it, also another
-    /// declaration of a partial type, holds a conditional directive in front of its body or in front of it, unless
-    /// that directive's group wraps the whole declaration, or when the reordered declaration's body holds a
-    /// conditional directive in front of the last instance field of the type's layout in the code the reorder moves or
-    /// moves code across (SHARED-ORDER-008). The reorder is given as the
-    /// rank, after the reorder, of the part of the body that holds a position; code within one part keeps its order
-    /// </summary>
-    /// <param name="typeDeclaration">Type declaration whose body is reordered</param>
-    /// <param name="typeSymbol">Symbol of the type, which decides whether the order of its instance fields sets its layout</param>
-    /// <param name="getNewRank">Rank after the reorder of the part of the body that holds a position</param>
-    /// <returns><see langword="true"/> if the reorder changes initializer execution order or the layout</returns>
-    public static bool ChangesMemberOrder(TypeDeclarationSyntax typeDeclaration, INamedTypeSymbol typeSymbol, Func<int, int> getNewRank)
-    {
-        return ChangesMemberOrder(typeDeclaration, FieldOrderSetsLayout(typeSymbol) || AnyDeclarationHoldsConditionalDirective(typeSymbol), getNewRank);
-    }
-
-    /// <summary>
-    /// Determines whether moving a member before another member would change the execution order of
-    /// field, event field, or property initializers. Initializers run in declaration order within their execution
-    /// context (static initializers in the static constructor, instance initializers in the instance
-    /// constructor), so reordering a member carrying an initializer past another member of the same
-    /// context that also carries an initializer can silently change observable values. The members are ranked as
-    /// <see cref="ChangesMemberOrder(TypeDeclarationSyntax, INamedTypeSymbol, MemberDeclarationSyntax, MemberDeclarationSyntax)"/>
-    /// ranks them, without the layout check that the type's symbol decides. The layout check still applies to a type
-    /// whose declaration holds a conditional directive in front of its body or in front of it
-    /// (<see cref="DeclarationHoldsConditionalDirective"/>), or whose body holds a conditional directive in front of the
-    /// spans, so the move of an instance field in such a type counts as changed as well, and a conditional directive in
-    /// the spans counts as a change. No code fix asks this question:
-    /// a code fix asks <see cref="ChangesMemberOrder(TypeDeclarationSyntax, INamedTypeSymbol, MemberDeclarationSyntax, MemberDeclarationSyntax)"/>
-    /// </summary>
-    /// <param name="typeDeclaration">Type declaration</param>
-    /// <param name="memberToMove">Member to move</param>
-    /// <param name="targetMember">Target member</param>
-    /// <returns><see langword="true"/> if the move would change initializer execution order, or the layout of a type whose declaration holds a conditional directive or whose body holds one in front of the moved fields, or if the spans hold a conditional directive</returns>
-    internal static bool ChangesInitializerExecutionOrder(TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberToMove, MemberDeclarationSyntax targetMember)
-    {
-        return ChangesMemberOrder(typeDeclaration, false, memberToMove, targetMember);
-    }
-
-    /// <summary>
-    /// Determines whether moving a member before another member puts two members of the type into the other order
-    /// where their order is behavior, ranking the members as
-    /// <see cref="ChangesMemberOrder(TypeDeclarationSyntax, INamedTypeSymbol, MemberDeclarationSyntax, MemberDeclarationSyntax)"/>
-    /// describes
-    /// </summary>
-    /// <param name="typeDeclaration">Type declaration</param>
-    /// <param name="fieldOrderSetsLayout">Whether the order of the type's instance fields sets its layout (<see cref="FieldOrderSetsLayout"/>)</param>
-    /// <param name="memberToMove">Member to move</param>
-    /// <param name="targetMember">Target member</param>
-    /// <returns><see langword="true"/> if the move changes initializer execution order or the layout</returns>
-    private static bool ChangesMemberOrder(TypeDeclarationSyntax typeDeclaration, bool fieldOrderSetsLayout, MemberDeclarationSyntax memberToMove, MemberDeclarationSyntax targetMember)
-    {
         var members = typeDeclaration.Members;
         var memberToMoveIndex = members.IndexOf(memberToMove);
         var targetMemberIndex = members.IndexOf(targetMember);
@@ -385,25 +301,27 @@ public static class OrderingDeclarationUtilities
                        : 3;
         }
 
-        return ChangesMemberOrder(typeDeclaration, fieldOrderSetsLayout, GetNewRank);
+        return ChangesMemberOrder(typeDeclaration, typeSymbol, GetNewRank);
     }
 
     /// <summary>
     /// Determines whether a reorder of the type's body puts two members of the type into the other order where
-    /// their order is behavior, as
-    /// <see cref="ChangesMemberOrder(TypeDeclarationSyntax, INamedTypeSymbol, Func{int, int})"/> describes, with the
-    /// layout check given as a flag. The reorder counts as changed as well when a conditional directive stands at a
-    /// position of the body that the reorder moves or moves code across (<see cref="GetCrossedPositions"/>,
-    /// SHARED-ORDER-008). The type counts as one whose field order sets its layout when its declaration holds a
-    /// conditional directive in front of its body or in front of it (<see cref="DeclarationHoldsConditionalDirective"/>),
-    /// or when its body holds a conditional directive in front of the last instance field of the type's layout
-    /// (<see cref="IsLayoutField"/>) that stands at such a position; one behind it is not read
+    /// their order is behavior: two members of one context — both static or both instance — that each have a runtime
+    /// initializer (SHARED-ORDER-007), or two instance fields of a type whose field order sets its layout, which the
+    /// type's symbol decides. Only the members the analyzed build compiles are counted. The reorder counts as changing
+    /// the order as well when a conditional directive stands in the body where the reorder moves code or moves code
+    /// across it. A type counts as one whose field order sets its layout when a declaration of it, also another
+    /// declaration of a partial type, holds a conditional directive in front of its body or in front of it, unless
+    /// that directive's group wraps the whole declaration, or when the reordered declaration's body holds a
+    /// conditional directive in front of the last instance field of the type's layout in the code the reorder moves or
+    /// moves code across (SHARED-ORDER-008). The reorder is given as the
+    /// rank, after the reorder, of the part of the body that holds a position; code within one part keeps its order
     /// </summary>
     /// <param name="typeDeclaration">Type declaration whose body is reordered</param>
-    /// <param name="fieldOrderSetsLayout">Whether the order of the type's instance fields sets its layout (<see cref="FieldOrderSetsLayout"/>)</param>
+    /// <param name="typeSymbol">Symbol of the type, which decides whether the order of its instance fields sets its layout</param>
     /// <param name="getNewRank">Rank after the reorder of the part of the body that holds a position</param>
     /// <returns><see langword="true"/> if the reorder changes initializer execution order or the layout</returns>
-    private static bool ChangesMemberOrder(TypeDeclarationSyntax typeDeclaration, bool fieldOrderSetsLayout, Func<int, int> getNewRank)
+    public static bool ChangesMemberOrder(TypeDeclarationSyntax typeDeclaration, INamedTypeSymbol typeSymbol, Func<int, int> getNewRank)
     {
         var bodyStart = typeDeclaration.OpenBraceToken.Span.End;
         var isCrossed = GetCrossedPositions(typeDeclaration, getNewRank);
@@ -438,7 +356,8 @@ public static class OrderingDeclarationUtilities
         return ChangesOrder(member => HasInitializer(member) && IsStatic(member))
                || ChangesOrder(member => HasInitializer(member) && IsStatic(member) == false)
                || (ChangesOrder(IsLayoutField)
-                   && (fieldOrderSetsLayout
+                   && (FieldOrderSetsLayout(typeSymbol)
+                       || AnyDeclarationHoldsConditionalDirective(typeSymbol)
                        || DeclarationHoldsConditionalDirective(typeDeclaration)
                        || directiveOffsets.Any(offset => offset < lastCrossedLayoutFieldOffset)));
     }
