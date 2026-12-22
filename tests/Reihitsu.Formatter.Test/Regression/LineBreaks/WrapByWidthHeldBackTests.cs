@@ -364,13 +364,14 @@ public class WrapByWidthHeldBackTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Gives a declaration of the top level as the document
+    /// Gives a declaration of the top level as the document, behind another declaration: a declaration on one line alone holds
+    /// no line break, so the formatter could not detect the line ending of the document in it (FMT-PIPE-007)
     /// </summary>
     /// <param name="declaration">The declaration</param>
     /// <returns>The document</returns>
     private static string AtTopLevel(string declaration)
     {
-        return declaration;
+        return $"interface IFirst;\n\n{declaration}";
     }
 
     #endregion // Methods

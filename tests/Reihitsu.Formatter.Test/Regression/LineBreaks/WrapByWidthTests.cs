@@ -118,6 +118,138 @@ public class WrapByWidthTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the specification example: a line waits for a later break of the line in front of it that moves it, also when
+    /// that line breaks first at a list that does not
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-077")]
+    public void SpecExampleALineWaitsForEveryBreakInFrontThatCanMoveIt()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(dynamic registry, dynamic repository, string section, int revision)
+                                 {
+                                     registry.FindModule(section, revision, true).Value = repository.Load(Read(section, revision),
+                                                                                                          Read(section, 1));
+                                 }
+
+                                 string Read(string section, int index)
+                                 {
+                                     return section;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(dynamic registry, dynamic repository, string section, int revision)
+                                    {
+                                        registry.FindModule(section,
+                                                            revision,
+                                                            true).Value = repository.Load(Read(section,
+                                                                                               revision),
+                                                                                          Read(section, 1));
+                                    }
+
+                                    string Read(string section, int index)
+                                    {
+                                        return section;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected, maximumLineLength: 80);
+    }
+
+    /// <summary>
+    /// Verifies that a line over the maximum breaks when the line in front of it breaks nowhere: behind one over the maximum
+    /// whose calls an operator holds back, and behind one within the maximum
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-077")]
+    public void LineBreaksWhenTheLineInFrontOfItBreaksNowhere()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(dynamic registry, string section, int revision)
+                                 {
+                                     registry.Add(Read(section, revision) + Read(section, revision) + Read(section, 1),
+                                                  Read("a section with a name as long as this one is", revision));
+                                     registry.Add(Read(section, revision),
+                                                  Read("a section with a name as long as this one is", revision));
+                                 }
+
+                                 string Read(string section, int index)
+                                 {
+                                     return section;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(dynamic registry, string section, int revision)
+                                    {
+                                        registry.Add(Read(section, revision) + Read(section, revision) + Read(section, 1),
+                                                     Read("a section with a name as long as this one is",
+                                                          revision));
+                                        registry.Add(Read(section, revision),
+                                                     Read("a section with a name as long as this one is",
+                                                          revision));
+                                    }
+
+                                    string Read(string section, int index)
+                                    {
+                                        return section;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected, maximumLineLength: 80);
+    }
+
+    /// <summary>
+    /// Verifies that a line that a later break of the line in front of it moves into the maximum is not wrapped too early: with a
+    /// chain broken before that, the second pass would break the arguments of <c>Read</c> as well
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-077")]
+    [Requirement("FMT-PIPE-004")]
+    public void SecondPassLeavesALineBehindSeveralBreaksUnchanged()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     var names = from entry in entries orderby entry.Load()?.Find((first && second), entry.Read(first, first, second)) descending, first select entry.Join((from other in entries orderby first, second select other), entry.Read(first, second, third).Trim());
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var names = from entry in entries orderby entry.Load()?.Find((first && second), entry.Read(first, first, second)) descending,
+                                                                                  first select entry.Join((from other in entries orderby first, second select other),
+                                                                                                          entry.Read(first, second, third).Trim());
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected, maximumLineLength: 150);
+    }
+
+    /// <summary>
     /// Verifies the specification example: a comment behind the code does not count, one in front of it does
     /// </summary>
     [TestMethod]
@@ -176,10 +308,10 @@ public class WrapByWidthTests : FormatterTestsBase
                                  void M(List<string> names, string replacement, string separator)
                                  {
                                      var a = names.Where(x => x.Length > 3).Select(x => x.Insert(0, separator)).ToList();
-                                     var b = names.Where(x => x.Length > 3).Select(x => Join(x.Trim(), replacement, separator)).ToList();
+                                     var b = names.Where(x => x.Length > 3).Select(x => Join(x.Trim(), names.Count, replacement, separator)).ToList();
                                  }
 
-                                 string Join(string name, string replacement, string separator)
+                                 string Join(string name, int count, string replacement, string separator)
                                  {
                                      return name;
                                  }
@@ -198,12 +330,13 @@ public class WrapByWidthTests : FormatterTestsBase
                                                      .ToList();
                                         var b = names.Where(x => x.Length > 3)
                                                      .Select(x => Join(x.Trim(),
+                                                                       names.Count,
                                                                        replacement,
                                                                        separator))
                                                      .ToList();
                                     }
 
-                                    string Join(string name, string replacement, string separator)
+                                    string Join(string name, int count, string replacement, string separator)
                                     {
                                         return name;
                                     }

@@ -446,13 +446,14 @@ public class WrapByWidthConstructTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the positional parameter list of a record without a base list breaks
+    /// Verifies that the positional parameter list of a record without a base list breaks. The declaration in front of it gives
+    /// the document the line break in which the formatter detects its line ending (FMT-PIPE-007)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-083")]
     public void ParameterListOfARecordBreaks()
     {
-        AssertRuleResult("record Order(int first, int secondarily);", "record Order(int first,\n             int secondarily);", maximumLineLength: MaximumLineLength);
+        AssertRuleResult("interface IFirst;\n\nrecord Order(int first, int secondarily);", "interface IFirst;\n\nrecord Order(int first,\n             int secondarily);", maximumLineLength: MaximumLineLength);
     }
 
     /// <summary>
