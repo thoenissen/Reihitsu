@@ -13,7 +13,7 @@ This spec covers `CleanupPhase`: the removal of whitespace that ends a line, a d
 
 - Collapsing runs of blank lines (FMT-BLANK-014) and deciding where blank lines go — the phase only removes whitespace on a blank line, never the line itself, except at the end of the file.
 - Indentation and the gaps between tokens on a line — FMT-INDENT and FMT-SPACE decide them before this phase runs.
-- Tabs in whitespace and inside directives — FMT-TAB replaces them in the preparation phase, so this phase receives none.
+- Replacing tabs — FMT-TAB replaces those in the whitespace of the code and between the tokens of a directive in the preparation phase. A tab at the end of a directive's message or of a `//` comment on a directive's line is not replaced there; this phase removes it (FMT-CLEAN-011).
 - Whitespace after `///` on a documentation line (FMT-DOC-005, FMT-DOC-006).
 - Which character sequence a line break uses (FMT-PIPE-007, FMT-EOL).
 - Whitespace at the end of a single-line comment that is not on a directive's line, or of a documentation comment line — the phase currently leaves it in place. Removing it is decided as a behavior change, tracked in thoenissen/Reihitsu#959. Whitespace trivia at the end of a file is not part of this non-goal (FMT-CLEAN-005).
