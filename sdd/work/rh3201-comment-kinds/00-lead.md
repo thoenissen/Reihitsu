@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | spec author: shape questions |
+| Next step | waiting for the maintainer's answers to the shape questions 1 to 4 of `01-spec-author.md` (first batch, asked with the same labels); then continue or respawn the spec author for the full draft |
 
 ## Lane
 
@@ -36,4 +36,4 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+- The RH3201 fix joins a detached `///` comment to a member's documentation (`01-spec-author.md`) — not decided yet.
