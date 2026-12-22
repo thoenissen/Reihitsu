@@ -67,7 +67,7 @@ Register(configuration.Name,
          cancellationToken);
 ```
 
-A line that fits is never wrapped or joined because of its length, a comment at the end of a line does not count, and attributes and the code inside interpolated strings are not wrapped. A call that stands inside or in front of an operator such as `&&`, a `? :`, an `or` or `and` pattern, a property pattern with several properties, a collection, an initializer, a tuple, or a list of base types on the same line is not wrapped either. A line without a place to wrap, such as one with a long string, stays as it is.
+A line that fits is never wrapped or joined because of its length, a comment at the end of a line does not count, and attributes and the code inside interpolated strings are not wrapped. A call that stands inside or in front of an operator such as `&&`, a `? :`, an `or` or `and` pattern, a property pattern with several properties, an array initializer, a collection expression such as `[a, b]`, a braced element of a collection initializer such as `{ key, value }`, a tuple, or a list of base types on the same line is not wrapped either. A line without a place to wrap, such as one with a long string, stays as it is.
 
 ### Exit Codes
 

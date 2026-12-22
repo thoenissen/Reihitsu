@@ -11,7 +11,7 @@
 
 - **Lines over the maximum line length are wrapped.** When a whole document is formatted, a line longer than `formatting.maximumLineLength` (150 by default, `--max-line-length` overrides it) is wrapped at a member-access chain, an argument list, a parameter list, or between the orderings of an `orderby` clause, in the multi-line form the construct already has (FMT-BREAK-077, FMT-BREAK-082, FMT-BREAK-083, FMT-BREAK-088). A line within the limit stays as the author wrote it, and a line without a break point stays long. The length ends with the line's code; a comment behind it does not count (FMT-BREAK-078).
 - **The order.** The outermost break point of the line breaks first, and fully; each resulting line is checked again (FMT-BREAK-079). Of two that stand side by side, the last one goes first (FMT-BREAK-080), except that the parameter list of a primary constructor goes before its base type's arguments (FMT-BREAK-081).
-- **What is not wrapped.** Attributes (FMT-BREAK-084), code inside an interpolated string (FMT-BREAK-085), a run of property reads in front of a call or behind a chain's only call (FMT-BREAK-082), and a break point inside or in front of an operator, a `? :`, an `or` or `and` pattern, a collection, an array or element initializer, a property pattern with several properties, a tuple, or a list of base types that shares its line (FMT-BREAK-086). A call in front of `is` or `as` is wrapped.
+- **What is not wrapped.** Attributes (FMT-BREAK-084), code inside an interpolated string (FMT-BREAK-085), a run of property reads in front of a call or behind a chain's only call (FMT-BREAK-082), and a break point inside or in front of an operator, a `? :`, an `or` or `and` pattern, an array initializer, a collection expression, a complex element initializer (`{ key, value }`), a property pattern with several properties, a tuple, or a list of base types that shares its line (FMT-BREAK-086). A call in front of `is` or `as` is wrapped.
 - **`orderby` clauses.** A clause whose orderings do not fit on one line gets one ordering per line; before, the orderings were joined however long the line became. A clause that fits is joined as before (FMT-BREAK-088, FMT-BREAK-075).
 - **The base list behind a primary constructor.** Where the parameter list of a primary constructor spans several lines, the base list starts its own line with its colon, indented by one level; it used to be joined behind the `)` (FMT-BREAK-087, FMT-BREAK-041, FMT-INDENT-017). This holds whoever wrapped the parameters, and it is the one change that also reaches lines within the limit.
 - **How it runs.** The wrap reads the finished lines, and the phases then lay out the wrapped document again, so the output is the one the formatter gives when the author writes those line breaks (FMT-PIPE-042).
@@ -1157,6 +1157,10 @@ They stay behind the call, also when the line stays too long, as a run of proper
 
 The orderings of a clause over the limit break first, one per line, and an ordering is wrapped inside only when its line is still too long: they are the outermost list of the line, and an author's one-per-line layout then survives where the joined line would be too long. A clause that fits is joined as before, whoever wrote its line breaks, so formatting the output again gives the same output. The phases join these line breaks when an author wrote them, so they keep the ones the wrap wrote (FMT-PIPE-027, FMT-PIPE-042).
 
+### A code fix joins the orderings of an `orderby` clause — maintainer, question 12, answer A
+
+A code fix joins the orderings of a clause it lays out, as before, also of one that formatting wrapped because of its length (SHARED-FIX-014, FMT-BREAK-075). Formatting the document afterwards wraps a clause that is too long again (FMT-BREAK-088).
+
 ### Interpolated strings — maintainer, question 4, answer A
 
 Nothing inside an interpolated string is wrapped; a list or a chain around it is.
@@ -1195,6 +1199,7 @@ The precheck judges the gap by its two tokens. Whether the parameter list in fro
 
 ## Alternatives considered
 
+- **A code fix that keeps an `orderby` clause written one ordering per line** — rejected by the maintainer.
 - **Predicting a line's width in the line-break phase** — rejected: it repeats the rules of the spacing and the indentation phase, which FMT-PIPE-001 and FMT-PIPE-025 rule out.
 - **Breaking only as many elements as the line needs** — rejected by the maintainer's answer: a construct breaks fully.
 - **Joining an authored wrap that fits** — rejected by the maintainer's answer.
