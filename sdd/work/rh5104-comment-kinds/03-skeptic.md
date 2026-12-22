@@ -23,7 +23,7 @@ _N/A._ (behavior change)
 
 ### Checked against the compiler
 
-For 77 marked comments in 11 fixtures, a probe compared four things: the compiler's documentation file and CS1587 before the move, `CommentPositionUtilities.IsOrdinaryComment` on the parsed tree, the condition RH5104-008 states, and the documentation file after moving the comment as the fix does. Result:
+For 80 marked comments in 11 fixtures, a probe compared four things: the compiler's documentation file and CS1587 before the move, `CommentPositionUtilities.IsOrdinaryComment` on the parsed tree, the condition RH5104-008 states, and the documentation file after moving the comment as the fix does. Result:
 
 - `IsOrdinaryComment` agrees with the compiler for every comment except the three-star ones.
 - The condition of RH5104-008 agrees with the documentation file after the move for every comment that is reported and documents nothing, except the three-star ones and the first top-level statement (*Internal choices*). It is stated by its cause, not as a list; no missing member found. Its claim that a comment that starts its line keeps what it documents holds, also for `/** p */ /* q */ /** r */ void N() { }`.
