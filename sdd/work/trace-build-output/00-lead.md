@@ -35,6 +35,6 @@ _None._
 
 ## State
 
-- Last finished: auditor (one medium finding). Next: repair round 3 (test implementer), cleaner, spec checker, auditor on the repair, validator, issue manager, publish.
+- Last finished: repair round 3 (test d7ccac9, cleaner 44c8a57). Next: spec checker and auditor on the repair, validator, issue manager, publish.
 - In CI, watch that the `sonarcloud` job also completes `Sonarscanner end`, since a new test starts a failing build between begin and end.
 - Audited SHA: 41053aff70523b9d676d264853202ebb981aa990 (full audit, finding 1 open).
