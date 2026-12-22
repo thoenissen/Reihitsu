@@ -8,7 +8,9 @@
 
 ## State
 
-- Next step: implementer measurement pass (`01-implementer.md`), then ask the maintainer about the trade.
+- Done: measurement pass, `01-implementer.md`, commit 04017bd, verdict `measured`.
+- Waiting: the maintainer's answer on the trade: A keep today's build and close with the measurement (recommended), B profile-guided AOT, C full AOT.
+- Next step for A: revert nothing (no change exists); the issue manager writes the measurement into the issue. For B or C: a fresh implementer makes the change, publish step only, so no other build needs the workload.
 
 ## Maintainer answers
 
