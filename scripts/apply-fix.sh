@@ -51,9 +51,11 @@ fi
 
 runner_app="$(reihitsu_repo_root)/scripts/apply-fix/apply-fix.cs"
 
+reihitsu_build_app "$runner_app" "${REIHITSU_BUILD_PROPERTIES[@]}" || exit 2
+
 runner_exit_code=0
 
-dotnet run "$runner_app" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity quiet -- "${runner_arguments[@]+"${runner_arguments[@]}"}" || runner_exit_code=$?
+dotnet run "$runner_app" "${REIHITSU_BUILD_PROPERTIES[@]}" --no-build -- "${runner_arguments[@]+"${runner_arguments[@]}"}" || runner_exit_code=$?
 
 case "$runner_exit_code" in
     0) exit 0 ;;

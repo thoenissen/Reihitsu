@@ -26,9 +26,7 @@ reihitsu_ensure_dotnet "${install_arguments[@]+"${install_arguments[@]}"}" --qui
 
 trace_app="$(reihitsu_repo_root)/scripts/trace/trace.cs"
 
-# Build diagnostics stay out of the trace report on standard output. dotnet run prints the diagnostics of its build
-# there, so the app is built on its own first, with that output on standard error, and then run without a build.
-dotnet build "$trace_app" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity quiet >&2 || exit 2
+reihitsu_build_app "$trace_app" "${REIHITSU_BUILD_PROPERTIES[@]}" || exit 2
 
 runner_exit_code=0
 
