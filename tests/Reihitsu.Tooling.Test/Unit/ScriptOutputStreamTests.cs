@@ -95,34 +95,26 @@ public sealed class ScriptOutputStreamTests
     [DataRow("compile-fixture.sh", new[] { "." })]
     [DataRow("trivia-free.sh", new[] { "." })]
     [DataRow("lane-check.sh", new[] { "tooling", "--base", "HEAD", "--head", "HEAD" })]
+    [DataRow("format.sh", new[] { ".", "--check" })]
     [DataRow("benchmark.sh", new string[0])]
     [DataRow("verify-text-only.sh", new[] { "--base", "HEAD", "--head", "HEAD" })]
     public async Task BuildErrorIsOnStandardErrorOnly(string script, string[] arguments)
     {
-        // Act
-        var (exitCode, output, error) = await RunWithFailingBuildAsync(script, arguments);
+        // Arrange
+        var bash = RepositoryScriptRunner.RequireBash();
 
-        // Assert
-        Assert.AreEqual(2, exitCode, error);
-        Assert.AreEqual(string.Empty, output);
-        Assert.Contains(BuildError, error);
-    }
+        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true))
+        {
+            fixture.SetBuildResult(BuildError, 1);
 
-    /// <summary>
-    /// Verifies that <c>format.sh</c> fails when its build fails, names the build error on standard error, and prints nothing on
-    /// standard output. The script documents no exit code of its own for this case
-    /// </summary>
-    /// <returns>A task representing the asynchronous test operation</returns>
-    [TestMethod]
-    public async Task FormatScriptReportsABuildErrorOnStandardErrorOnly()
-    {
-        // Act
-        var (exitCode, output, error) = await RunWithFailingBuildAsync("format.sh", [".", "--check"]);
+            // Act
+            var (exitCode, output, error) = await fixture.RunAsync(bash, script, arguments, TestContext.CancellationToken);
 
-        // Assert
-        Assert.AreNotEqual(0, exitCode, error);
-        Assert.AreEqual(string.Empty, output);
-        Assert.Contains(BuildError, error);
+            // Assert
+            Assert.AreEqual(2, exitCode, error);
+            Assert.AreEqual(string.Empty, output);
+            Assert.Contains(BuildError, error);
+        }
     }
 
     /// <summary>
@@ -189,24 +181,6 @@ public sealed class ScriptOutputStreamTests
                 Assert.Contains(StandInDotnetFixture.InstallerOutput, error);
                 Assert.Contains("installing channel", error);
             }
-        }
-    }
-
-    /// <summary>
-    /// Runs a script whose build fails
-    /// </summary>
-    /// <param name="script">Script file name under <c>scripts/</c></param>
-    /// <param name="arguments">Arguments passed to the script</param>
-    /// <returns>The exit code and the captured output and error text</returns>
-    private async Task<(int ExitCode, string Output, string Error)> RunWithFailingBuildAsync(string script, string[] arguments)
-    {
-        var bash = RepositoryScriptRunner.RequireBash();
-
-        using (var fixture = new StandInDotnetFixture(isSdkInstalled: true))
-        {
-            fixture.SetBuildResult(BuildError, 1);
-
-            return await fixture.RunAsync(bash, script, arguments, TestContext.CancellationToken);
         }
     }
 

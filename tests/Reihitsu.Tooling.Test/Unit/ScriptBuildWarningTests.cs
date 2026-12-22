@@ -20,11 +20,6 @@ public sealed class ScriptBuildWarningTests
     #region Constants
 
     /// <summary>
-    /// The environment variable that names the directory below which <c>dotnet</c> keeps the built file-based apps on Linux
-    /// </summary>
-    private const string DataDirectoryVariable = "XDG_DATA_HOME";
-
-    /// <summary>
     /// The environment variable that makes the worker processes of MSBuild end with their build. A worker process that stays
     /// for the next build keeps the output streams of the script open, so the test would wait for it
     /// </summary>
@@ -69,22 +64,18 @@ public sealed class ScriptBuildWarningTests
     /// </summary>
     /// <param name="script">Script file name under <c>scripts/</c></param>
     /// <param name="arguments">Arguments passed to the script, in front of <c>--no-install</c></param>
-    /// <param name="isAppCacheEmpty">
-    /// Whether the script runs without a built app from an earlier run. An app without a project
-    /// reference is otherwise not built again, so its build could not report anything
-    /// </param>
     /// <param name="expectedExitCode">Exit code of the script</param>
     /// <param name="expectedStart">Start of the standard output, or <see langword="null"/> when it is empty</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    [DataRow("apply-fix.sh", new[] { "--diagnostics-only", "RH3102", SourceDirectory }, false, 0, "RH3102 -> ")]
-    [DataRow("compile-fixture.sh", new[] { SourceFile }, false, 1, "== C.cs == 1 error(s)")]
-    [DataRow("trivia-free.sh", new[] { SourceDirectory }, false, 0, "== ")]
-    [DataRow("lane-check.sh", new[] { "tooling", "--base", "HEAD", "--head", "HEAD" }, false, 0, "TEXT-ONLY PROOF: PASS")]
-    [DataRow("format.sh", new[] { SourceFile, "--check" }, false, 1, "Not formatted: " + SourceFile)]
-    [DataRow("benchmark.sh", new[] { "--unknown" }, true, 2, null)]
-    [DataRow("verify-text-only.sh", new[] { "--base", "HEAD", "--head", "HEAD" }, true, 0, "verify-text-only: base=")]
-    public async Task BuildWarningsAreOnStandardErrorOnly(string script, string[] arguments, bool isAppCacheEmpty, int expectedExitCode, string expectedStart)
+    [DataRow("apply-fix.sh", new[] { "--diagnostics-only", "RH3102", SourceDirectory }, 0, "RH3102 -> ")]
+    [DataRow("compile-fixture.sh", new[] { SourceFile }, 1, "== C.cs == 1 error(s)")]
+    [DataRow("trivia-free.sh", new[] { SourceDirectory }, 0, "== ")]
+    [DataRow("lane-check.sh", new[] { "tooling", "--base", "HEAD", "--head", "HEAD" }, 0, "TEXT-ONLY PROOF: PASS")]
+    [DataRow("format.sh", new[] { SourceFile, "--check" }, 1, "Not formatted: " + SourceFile)]
+    [DataRow("benchmark.sh", new[] { "--unknown" }, 2, null)]
+    [DataRow("verify-text-only.sh", new[] { "--base", "HEAD", "--head", "HEAD" }, 0, "verify-text-only: base=")]
+    public async Task BuildWarningsAreOnStandardErrorOnly(string script, string[] arguments, int expectedExitCode, string expectedStart)
     {
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
@@ -98,11 +89,6 @@ public sealed class ScriptBuildWarningTests
                                   [InjectedBuildDiagnostic.ImportVariable] = diagnostic.TargetsPath,
                                   [DisableNodeReuseVariable] = "1"
                               };
-
-            if (isAppCacheEmpty)
-            {
-                environment[DataDirectoryVariable] = Directory.CreateDirectory(Path.Combine(fixture.Path, "data")).FullName;
-            }
 
             var scriptArguments = arguments.Select(argument => argument switch
                                                                {
