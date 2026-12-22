@@ -51,7 +51,7 @@ Output questions of `01-spec-author.md`, both as recommended:
 | 5 | spec | The alignment comma of an interpolation, `$"{a,/* d */ 3}"`, also loses the space; question 2 called `->` the only non-bracket with the loss | Stays as today; the correction is told to the maintainer | It is outside the answered list, FMT-SPACE-008 allows no space there | The output does not change | eafa014 |
 | 6 | skeptic | `o is (/* c */{ })`: the output becomes `o is (/* c */ { })`, and the RH6009 report on the tight form ends | As the answer gives; the change doc names it | Every `(` is in answer 2A | Covered by the answer | 37a17a4 |
 | 7 | skeptic | Accept the change doc | Accepted once the false sentence on the spacing rules is corrected | Every visible change in it follows from answers 1A and 2A | Decided by the answers | 37a17a4 |
-| 8 | skeptic | Tests whose comment length places an anchor in an exact column (`HoleAnchor…AlignmentTests`) | The test implementer shortens the inputs, so the tested columns stay | Changing only expected values would lose the boundary | Tests only | with the tests |
+| 8 | skeptic | Tests whose comment length places an anchor in an exact column (`HoleAnchor…AlignmentTests`) | The test implementer shortens the inputs, so the tested columns stay | Changing only expected values would lose the boundary | Tests only | see 04-test-implementer.md |
 
 ## Follow-up candidates
 
@@ -59,6 +59,6 @@ None yet.
 
 ## State
 
-Change doc accepted (37a17a4). Next: the test implementer, then the implementer.
+Tests written (04-test-implementer.md). Next: the implementer, then the cleaner.
 
 Checked by the lead on `main` for the questions: no rule RH6001 to RH6024 reports the space behind a comment behind `(`, `[`, or `<` (`scripts/apply-fix.sh --diagnostics-only`); RH6002 reports the comma of `N2(1, /*name:*/a)`, whose output is `N2(1, /*name:*/ a)`, while `N(/*name:*/a)` stays tight today.
