@@ -16,6 +16,8 @@ Process(first, // the primary input
         second, third);
 ```
 
+The text inside a string or a comment is your content. Apart from the documentation rules (`RH8###`), rules about blank lines, tabs, and spaces do not report anything in it.
+
 ## Code excluded by `#if`
 
 Only the code that is active for the current build configuration is analyzed. Code inside an `#if` branch whose condition is false is not checked, because it is not part of the compilation. It is checked when you build the configuration that includes it. The `#region` and `#endregion` directives inside such a branch are an exception: the compiler still reads them, so several of the region rules check them there as well.
