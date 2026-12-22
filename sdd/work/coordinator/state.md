@@ -52,6 +52,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (z): asked — close umbrella #2176 by hand: 1A at finish, after the release check's trivia-free measurement shows no line over the limit where a break point exists (its last done-when) / 1B right after #2431 merges; recommended 1A. No PR closes #2176 (#2431 closes only #2229 #2230).
 Status 2026-12-22 (y): triage answered 1A, applied.
 Status 2026-12-22 (x): triage asked — #2439 (timing log counts) → Backlog (internal tooling, not needed for 1.9.0; shares scripts/lib/timing.sh / scripts/README.md with #2433); 1A apply / 1B change (e.g. → 1.9.0 after #2433), recommended 1A. #2434 (#2397) merged.
 Status 2026-12-22 (w): 1.10.0 planned ahead (roadmap.md; inventory/plan-1.10.0.md, graph-1.10.0.md): 22 runs, wave 1 nine runs at the v1.9.0 tag.
