@@ -44,6 +44,7 @@ Batch 1 (blocks in `01-spec-author.md`), answered in the chat "as recommended": 
 | 6 | Skeptic | "a slice pattern in a list pattern" in FMT-SPACE-044 | Drop "in a list pattern" | Answer 2 covers every slice pattern with a pattern behind it | Wording only | amendment |
 | 7 | Skeptic | FMT-SPACE-040 assigns a spread's gap twice | Wording corrected, so FMT-SPACE-044 alone decides it | One owner per gap | Output unchanged | amendment |
 | 8 | Skeptic | Change docs | Accepted once the amendment is written | Every visible change is answered or decided by an unchanged requirement | Answers 1 to 5 | amendment |
+| 9 | Repair 1 | Does the header repair need a cleaner? | No; the spec recheck runs in parallel with the audit | Two Markdown header lines, no C# or build file | No output changes | repair |
 
 ## Follow-up candidates
 
@@ -53,4 +54,4 @@ Batch 1 (blocks in `01-spec-author.md`), answered in the chat "as recommended": 
 
 ## State
 
-Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Clean. Next: spec checker, then auditor.
+Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Clean. Spec checker: two findings (missing IDs in the change docs' headers), repair round 1. origin/main merged. Next: spec author repair, spec recheck, auditor.
