@@ -31,4 +31,6 @@ None.
 
 - Done: test implementer (01, reproduced; 30 red cases). Implementer (02, tests pass; code 2a764fa). Do not run roles that call the scripts in parallel. Cleaner (03, clean). Spec checker (04, 1 finding).
 - Repair round 1 (05; only `scripts/README.md`, so the cleaner was skipped), re-check consistent (06).
-- Audit 1 (07) of a0c580d: 2 findings, tests only. Repair round 2, worklist: findings 1 and 2 of 07, owner test implementer; both accepted. Then: cleaner, spec checker, auditor (repair only), validator, publish.
+- Audit 1 (07) of a0c580d: 2 findings, tests only. Repair round 2 (08, 3a19945), cleaner (09, clean), spec checker (10, consistent), audit 2 (11, pass).
+- Audited SHA: 9919716ecb6ffc232d691ef0eaefab9e3f16ed50. No test class or caller hangs on the branch that does not on `main`.
+- Next: validator, publish.
