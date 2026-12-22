@@ -68,4 +68,4 @@ Third batch:
 
 Audited: b868647, findings (1 medium, 2 low). Open worklist, repair round 2: finding 1 (after the answer), finding 2 (remarks of `VisitOrderByClause`, implementer), finding 3 (backticks in `sdd/formatter-architecture.md`, spec author).
 
-Last step: repair round 2 written (`14` 640e91c, `15` ea1679a, `16` 2484503). Next: cleaner (`17`), spec checker (`18`), audit of the repair (`19`), validator (`20`).
+Last step: cleaner clean (`17`). Running at once (decision 13): spec checker (`18`), audit of repair round 2 (`19`). Next: validator (`20`), publish.
