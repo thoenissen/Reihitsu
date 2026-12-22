@@ -23,9 +23,17 @@ namespace Reihitsu.ArchitectureTests.Helpers;
 /// which the compiler's analyzers check, and a property as such, which is judged through its accessors.
 /// </para>
 /// <para>
+/// Not reported, although nothing reads it: a field that is written outside the constructors and field initializers of its own
+/// type, because the data does not tell a write from a read.
+/// </para>
+/// <para>
 /// Reported although a caller may exist: an override and an interface implementation, because a call names the overridden
 /// member or the interface member, and a member of a generic type, because a call names the constructed type.
-/// <c>Reihitsu.Core</c> declares none of them, so the first one added needs a decision here
+/// <c>Reihitsu.Core</c> declares none of them, so the first one added needs a decision here.
+/// </para>
+/// <para>
+/// Reported although it is read: a field that only the constructors and field initializers of its own type read, because these
+/// references do not count (see <see cref="IsOwnInitialization"/>). Make such a field private instead of removing it
 /// </para>
 /// </summary>
 internal static class UnusedMemberScan
@@ -127,12 +135,13 @@ internal static class UnusedMemberScan
     }
 
     /// <summary>
-    /// Determines whether a reference is a constructor's access to a field of its own type. The data does not tell a write
-    /// from a read, so a field that only its initializer or its constructor sets would count as used
+    /// Determines whether a reference is a constructor's access to a field of its own type, which also covers the field
+    /// initializers. The data does not tell a write from a read, so a field that only its initializer or its constructor sets
+    /// would count as used if these references counted. A read there is left out with the writes
     /// </summary>
     /// <param name="caller">The referencing member</param>
     /// <param name="target">The referenced member</param>
-    /// <returns><see langword="true"/> if the reference only initializes the field</returns>
+    /// <returns><see langword="true"/> if a constructor or a field initializer of the field's own type makes the reference</returns>
     private static bool IsOwnInitialization(IMember caller, IMember target)
     {
         return target is FieldMember

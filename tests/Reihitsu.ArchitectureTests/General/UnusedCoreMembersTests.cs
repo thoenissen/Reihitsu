@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 
 using ArchUnitNET.Loader;
 
@@ -11,6 +10,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.ArchitectureTests.Helpers;
 using Reihitsu.ArchitectureTests.Properties;
+using Reihitsu.Formatter.Test.Helpers;
 
 using Assembly = System.Reflection.Assembly;
 
@@ -60,7 +60,8 @@ public class UnusedCoreMembersTests
     }
 
     /// <summary>
-    /// Verifies that a member without a live caller is reported, and that a live member next to it is not
+    /// Verifies that a member without a live caller is reported, and that a live member next to it is not. The rows of an override
+    /// and of a field that only its own type's initialization reads pin limits stated at <see cref="UnusedMemberScan"/>
     /// </summary>
     /// <param name="members">The members of the library class</param>
     /// <param name="use">The expression the calling assembly evaluates</param>
@@ -126,6 +127,14 @@ public class UnusedCoreMembersTests
              "new Library(1)",
              new[] { "System.Int32 Library::Dead" },
              DisplayName = "Field that only its constructor sets")]
+    [DataRow("public static readonly int First = 1; public static readonly int Second = First + 1;",
+             "Library.Second",
+             new[] { "System.Int32 Library::First" },
+             DisplayName = "Static field that only an initializer of its own type reads")]
+    [DataRow("public Library() { Second = First + 1; } public readonly int First = 1; public readonly int Second;",
+             "new Library().Second",
+             new[] { "System.Int32 Library::First" },
+             DisplayName = "Field that only a constructor of its own type reads")]
     [DataRow("public Library() { } public Library(int value) { }",
              "new Library()",
              new[] { "System.Void Library::.ctor(System.Int32)" },
@@ -141,7 +150,7 @@ public class UnusedCoreMembersTests
 
     /// <summary>
     /// Verifies that a member that the calling assembly reaches, directly or through live members, is not reported, nor a member
-    /// whose use leaves no trace in the compiled code
+    /// whose use leaves no trace in the compiled code, nor a field that is only written
     /// </summary>
     /// <param name="members">The members of the library class</param>
     /// <param name="use">The expression the calling assembly evaluates</param>
@@ -155,6 +164,8 @@ public class UnusedCoreMembersTests
     [DataRow("public static int Value => Callee(); public static int Callee() => 1;", "Library.Value", DisplayName = "Method that only a used property calls")]
     [DataRow("public static readonly int Value = Callee(); public static int Callee() => 1;", "Library.Value", DisplayName = "Static field and the method its initializer calls")]
     [DataRow("public int Value { get; set; }", "new Library { Value = 1 }.Value", DisplayName = "Object initializer")]
+    [DataRow("public static int Value;", "Library.Value = 1", DisplayName = "Static field that is only written")]
+    [DataRow("public int Value;", "new Library { Value = 1 }", DisplayName = "Field that only an object initializer writes")]
     [DataRow("public static IEnumerable<int> Values() { yield return Callee(); } public static int Callee() => 1;", "Library.Values()", DisplayName = "Iterator")]
     [DataRow("public static int Live() => 1; private static int Unused() => 2;", "Library.Live()", DisplayName = "Private method")]
     [DataRow("public const int Number = 1; public const string Text = \"\";", "Library.Number + Library.Text", DisplayName = "Constants")]
@@ -205,16 +216,13 @@ public class UnusedCoreMembersTests
     /// <param name="fixture">Fixture directory</param>
     /// <param name="assemblyName">Name of the assembly</param>
     /// <param name="source">Source</param>
-    /// <param name="references">References besides the platform assemblies</param>
+    /// <param name="references">References besides the host reference set</param>
     /// <returns>The path of the assembly file</returns>
     private string Compile(FixtureDirectory fixture, string assemblyName, string source, params MetadataReference[] references)
     {
-        var platformReferences = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)
-                                                                                            .Where(path => Path.GetFileName(path).StartsWith("System.", StringComparison.Ordinal))
-                                                                                            .Select(path => MetadataReference.CreateFromFile(path));
         var compilation = CSharpCompilation.Create(assemblyName,
                                                    [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken)],
-                                                   [.. platformReferences, .. references],
+                                                   [.. HostMetadataReferences.Create(), .. references],
                                                    new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
         var assemblyPath = Path.Combine(fixture.Path, assemblyName + ".dll");
         var result = compilation.Emit(assemblyPath, cancellationToken: TestContext.CancellationToken);
