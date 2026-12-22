@@ -37,11 +37,20 @@ Batch 1 (blocks in `01-spec-author.md`), answered in the chat "as recommended": 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Do the issue comments, which carry the agent footer, count as the maintainer's answers? | Yes; not asked again | The coordinator's decision log records both answers | The maintainer decided both outputs | this file |
+| 2 | Spec | Comment in front of an attribute's argument list, `[Obsolete /* c */ ("x")]` | `[Obsolete /* c */("x")]` | FMT-SPACE-013, unchanged, applies a rule's decision behind the last comment | An unchanged requirement gives exactly this output | spec draft |
+| 3 | Skeptic | `interface I (int a)`, which parses but does not compile | Tight, as an answered pattern of answer 3 (Q1): the list is written like a class's and a record's. FMT-SPACE-043 states the bullet by its cause, the parameter list of a type declaration; the change doc's `Decisions` records the case | The answer's reason gives one output; a joined line break is already tight | Covered by an answered pattern; named in the PR's review notes | amendment |
+| 4 | Skeptic | Is there a second list of the bracket owners next to `JoinedGapUtilities`? | No: one owner of which list a bracket opens | FC-015 | Internal structure | implementation |
+| 5 | Skeptic | `delegate (…)` in `documentation/cognitive-complexity.md` | Left as written | Not formatter output, outside the issues | Text of a page that is no visible surface | none |
+| 6 | Skeptic | "a slice pattern in a list pattern" in FMT-SPACE-044 | Drop "in a list pattern" | Answer 2 covers every slice pattern with a pattern behind it | Wording only | amendment |
+| 7 | Skeptic | FMT-SPACE-040 assigns a spread's gap twice | Wording corrected, so FMT-SPACE-044 alone decides it | One owner per gap | Output unchanged | amendment |
+| 8 | Skeptic | Change docs | Accepted once the amendment is written | Every visible change is answered or decided by an unchanged requirement | Answers 1 to 5 | amendment |
 
 ## Follow-up candidates
 
-- `01-spec-author.md`: positional pattern `o is R (1)` keeps its space. No damage, no corpus hit: `register`.
+- `01-spec-author.md`: positional pattern `o is R (1)` keeps its space. No damage, no corpus hit: `register`, a sighting in `squad/deferred/positional-pattern-parenthesis-gap.md`.
+- `02-skeptic.md`: RH6006 and RH6007 do not report whitespace in front of a declaration's or type's `(` or `[`. No damage, no corpus hit in `src/`: `register`.
+- `02-skeptic.md`: no rule reports a tight `..` of a spread or slice, and the RH3002 fix leaves one (`[..(xs)]` becomes `[..xs]`). No damage, no corpus hit in `src/`: `register`.
 
 ## State
 
-Last step: spec author, shape question. Batch 1 answered. Next: spec author, full draft.
+Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Next: spec author amendment (decisions 3, 6, 7, 8), then the test implementer.
