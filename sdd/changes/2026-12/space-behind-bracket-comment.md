@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-SPACE-013, FMT-SPACE-045 |
+| Affected requirements | FMT-SPACE-002, FMT-SPACE-013, FMT-SPACE-045 |
 
 ## What
 
@@ -229,7 +229,7 @@ The maintainer chose every place in the list, not only parameter and argument li
 
 ### Decided by the token that asks for no space
 
-The exception for a closing bracket, a comma, or a semicolon is stated by its cause: the token behind the comment itself takes no space in front of it. The `..` of a range without a left operand starts its expression and is no such token, so `b[/* c */ ..2]` gets the space, as `F(a, /* c */ ..2)` does.
+The exception for a closing bracket, a comma, or a semicolon is stated by its cause: the token behind the comment itself takes no space in front of it. The `..` of a range without a left operand starts its expression and is no such token, so `b[/* c */ ..2]` gets the space, as `F(a, /* c */ ..2)` does. FMT-SPACE-002 places FMT-SPACE-045 with the no-space rules, so it decides that gap before the range rule (FMT-SPACE-040).
 
 ### The alignment comma of an interpolation stays tight
 
