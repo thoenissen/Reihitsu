@@ -29,5 +29,5 @@ _None._
 
 ## State
 
-- Done: skeptic (01), test implementer (02, reproduced), spec author (03, names only), implementer (04, tests pass), cleaner (05, clean).
-- Next step: spec checker (06), then auditor (full), validator.
+- Done: skeptic (01), test implementer (02, reproduced), spec author (03, names only), implementer (04, tests pass), cleaner (05, clean), spec checker (06, consistent), main merged.
+- Next step: full audit (07), then validator (08).
