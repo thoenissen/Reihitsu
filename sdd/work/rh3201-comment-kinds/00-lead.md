@@ -40,6 +40,8 @@ The boundary blocks shown with each question were part of what was answered. The
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | The SDK installer's host is not reachable | SDK 11.0.101 taken from Microsoft's package feed and put into `$HOME/.dotnet` | Same official SDK, from a reachable official host | Environment only | — |
+| 2 | Shape questions | Consecutive empty lines of mixed kinds (`// First.` / `/* */` / `//` / `// Second.`) | Neither empty line is reported, as for two empty `//` lines today | Follows answer 1A: both kinds count alike; list it in the PR's review notes | Answered pattern 1A | — |
+| 3 | Spec | Reference SHARED-COMMENT-001 for what documents a declaration | Yes, under `Uses` | One statement of the rule | Spec wording | — |
 
 ## Follow-up candidates
 
