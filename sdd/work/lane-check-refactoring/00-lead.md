@@ -27,8 +27,9 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Start | Which rule gives way for production next to tooling without a change doc? | The lane check: the diff needs `bug-fix`. The change-doc rule stays as it is | A change doc records changed intended behavior; one that records "nothing changes" is noise. `bug-fix` runs every role `tooling` runs, plus the skeptic, so no check is lost. The lane check reads paths and cannot tell whether an output changes; whether a change doc is required stays the decision `sdd/README.md` gives the lead | Process and tooling only | |
+| 1 | Start | Which rule gives way for production next to tooling without a change doc? | The lane check: the diff needs `bug-fix`. The change-doc rule stays as it is | A change doc records changed intended behavior; one that records "nothing changes" is noise. `bug-fix` runs every role `tooling` runs, plus the skeptic, so no check is lost. The lane check reads paths and cannot tell whether an output changes; whether a change doc is required stays the decision `sdd/README.md` gives the lead | Process and tooling only | d00f504c |
 | 2 | Start | Does wording next to tooling without a change doc get a lane too? | No, unchanged | An accepted change doc decided it, for its own reason: no spec author would write the visible text | Process and tooling only | – |
+| 3 | Implementer | Two comments (`scripts/lane-check.sh` header, `ExitCodes.NoLane` summary) say the lead escalates a diff no lane admits; `lead.md`, section 3, says the lead decides it | Adjacent fix: both say the lead decides it. Routed to the cleaner; no test, a departure from *Scope*, since only comments change | Same statement of the same verdict, two lines, in the components the run changes | Comments only | cleaner's commit |
 
 ## Follow-up candidates
 
@@ -36,4 +37,4 @@ _None._
 
 ## State
 
-Next: test implementer.
+Done: test implementer, implementer. Next: cleaner, spec checker, auditor, validator.
