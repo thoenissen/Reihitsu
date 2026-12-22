@@ -32,4 +32,4 @@
 
 ## State
 
-Audited SHA: not applicable. Skeptic: not reachable (205bfc3). Worklist: spec author reverts the spec part of 28d27b7. Then: spec checker, issue manager, validator, publish with `Refs #1564`.
+Audited SHA: not applicable. Spec diff reverted (9b14dae); follow-up filed as #2436 (37e32dd); spec checker consistent (4301ad4); register entries written. Next: validator, then publish with `Refs #1564`.
