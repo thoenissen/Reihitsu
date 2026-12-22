@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · triage 1A: #2439 → Backlog (maintenance run of its own, after #2433). Comment on #2439.
 - 2026-12-22 · maintainer wants 1.9.0 done today: start all open runs now and resolve overlaps at merge (exception to 'no shared file'). #2436 and #2130 given now (text-only overlaps with #2431 in spec files); #2429 stays after #2431 (it must rewrite with the finished wrap) and merges last with a fresh format run after rebase.
 - 2026-12-22 · triage 1A: #2436 → 1.9.0 after `#2229 #2230`; #2130 after #2436. Comment on #2436.
 - 2026-12-22 · #2340 → 1.10.0 (no stable SDK with Roslyn 5.13). Comment on #2340. The 1.9.0 notes keep the 1.8.0 toolset hint.
@@ -51,6 +52,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (y): triage answered 1A, applied.
 Status 2026-12-22 (x): triage asked — #2439 (timing log counts) → Backlog (internal tooling, not needed for 1.9.0; shares scripts/lib/timing.sh / scripts/README.md with #2433); 1A apply / 1B change (e.g. → 1.9.0 after #2433), recommended 1A. #2434 (#2397) merged.
 Status 2026-12-22 (w): 1.10.0 planned ahead (roadmap.md; inventory/plan-1.10.0.md, graph-1.10.0.md): 22 runs, wave 1 nine runs at the v1.9.0 tag.
 Status 2026-12-22 (v): given #2436 #2130 now beside #2431 #2433 #2434; #2429 as soon as #2431 merges, merged last.
@@ -104,4 +106,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the triage answer (Status 2026-12-22 x). Then On merges `/coordinator batch`; when #2431 merges, give `/squad #2429` (merged last, re-format after rebase). When all 1.9.0 issues are closed: `/coordinator finish`. An issue from another milestone moves to 1.9.0 when its run is given.
+On merges `/coordinator batch`; when #2431 merges, give `/squad #2429` (merged last, re-format after rebase). When all 1.9.0 issues are closed: `/coordinator finish`. An issue from another milestone moves to 1.9.0 when its run is given.
