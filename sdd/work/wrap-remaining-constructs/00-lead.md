@@ -47,6 +47,11 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
     - 4.2 A: `(_repository,⏎_owner,⏎_revision) = access.Load();` and `var other = (module.Repository,⏎module.Owner);` each become one line.
     - 4.3 A, unchanged: `var entry = (module.Repository, module.Owner, module.Revision, module.DisplayName);`.
     - 4.4 A, unchanged: `var found = (module.Owner, access.Find(module.Name, module.Owner, module.Id), 1);`.
+- Batch 3 (questions 1 to 4 of `04-spec-author.md`, asked as 5 to 8):
+  - 5: A. The left side of a deconstruction stays on one line; a right side that is no tuple is laid out as in any other assignment.
+  - 6: C. A tuple that cannot stand on one line gets one element per line.
+  - 7: a rule of the maintainer's own: when a part of a `for` header has to be multi-line, each part of the header starts a line of its own. Being confirmed on outputs (7.1), together with the code between the braces.
+  - 8: B. When something breaks anyway, the construct around it is stacked too: a too-long line between braces counts as a line of the operator chain, array, or base list around them. The maintainer worded it as a question back; the reply says it is taken as B unless they object.
 
 ## Decisions taken
 
@@ -69,5 +74,5 @@ _None yet._
 - Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1 and answered.
 - Spec author 02 (d1ccfe6): change doc written; one open output question (comparison as the whole condition of a `for` header) for batch 2.
 - Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. 1 and 3 answered; 2 and 4 answered with rules of the maintainer's own, asked back in two rounds and confirmed. Nothing is open with the maintainer.
-- Spec author 04 (20ccef8): amended; change doc still Draft. Batch 3 asked, numbered 5 to 8 (= questions 1 to 4 of 04): 5 right side of a deconstruction, 6 tuple that cannot stand on one line, 7 code inside a block or initializer in a tuple or `for` header, 8 a long line inside such a block in an operator chain or array. Waiting for the maintainer.
+- Spec author 04 (20ccef8): amended; change doc still Draft. Batch 3 asked, numbered 5 to 8 (= questions 1 to 4 of 04): 5 right side of a deconstruction, 6 tuple that cannot stand on one line, 7 code inside a block or initializer in a tuple or `for` header, 8 a long line inside such a block in an operator chain or array. 5, 6, and 8 answered; 7 asked back as 7.1. Waiting for the maintainer.
 - Next: record the answers, spec author writes them and sets `Status: Accepted` (05-spec-author.md), then the test implementer.
