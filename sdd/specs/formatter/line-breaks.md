@@ -684,14 +684,14 @@ class C
 When a line of the formatted document is longer than the maximum line length of the run (FMT-PIPE-040), its length counted as FMT-BREAK-078 states, and the line has a break point, the formatter MUST break the line there, and MUST check every resulting line again, until no line over the maximum has a break point left. The break points are the member-access chains FMT-BREAK-082 names, the argument and parameter lists FMT-BREAK-083 names, the `orderby` clauses FMT-BREAK-088 names, the operator chains FMT-BREAK-089 names, the conditional expressions of FMT-BREAK-091, the pattern chains of FMT-BREAK-092, the collection expressions, patterns, and element initializers FMT-BREAK-093 names, the array initializers of FMT-BREAK-095, the base lists of FMT-BREAK-096, and the `for` headers of FMT-BREAK-099. FMT-BREAK-090, FMT-BREAK-094, and FMT-BREAK-097 state which neighbours of them are no break points, and FMT-BREAK-084, FMT-BREAK-085, and FMT-BREAK-100 where none of them is broken. A construct is a break point of a line when the line is one of the construct's lines and a gap that the construct's multi-line form breaks holds no line break, whichever of its lines that gap stands on; a construct that already has its multi-line form has no such gap left. A gap whose line break the phases remove is never a gap of a break point: every line break the wrap writes stays in every later run of the phases, apart from those of an `orderby` clause or a `for` header that fits on one line again, which FMT-BREAK-088 and FMT-BREAK-099 decide and only a break that moves the clause or the header causes. Each break therefore uses up a gap that only a break in front of it can give back, and a line waits only for lines in front of it (*A line that another break moves*), so every repetition breaks at least one line, and the wrap ends. Which break point goes first is decided by FMT-BREAK-079, FMT-BREAK-080, and FMT-BREAK-081, and the layout of the wrapped document by FMT-PIPE-042.
 
 - **A line within the maximum.** A line exactly as long as the maximum, or shorter, MUST NOT be wrapped because of its length. A wrap the author wrote MUST NOT be joined because the joined line would fit; the joins of this phase look at no length.
-- **A construct the author broke in part.** A construct is on one line or in its multi-line form as soon as one of its lines is longer than the maximum, never partly broken: the formatter MUST then break every gap of the multi-line form, also when the long line itself holds none of the unbroken gaps, and when breaking them makes that line no shorter. A construct's lines are those from its first token through its last one, the lines between the braces of a block, an initializer, or a switch expression inside it included; since the construct is the outermost one (FMT-BREAK-079), it is broken before the code between the braces. A construct whose lines are all within the maximum keeps the author's line breaks. An operator chain (FMT-BREAK-089), an array initializer (FMT-BREAK-095), a base list (FMT-BREAK-096), and a member-access chain (FMT-BREAK-082) can be broken in part; every other break point gets its multi-line form from the first line break in it. This bullet leaves a member-access chain unspecified when none of its lines that are too long holds one of its unbroken gaps.
+- **A construct the author broke in part.** A construct is on one line or in its multi-line form as soon as one of its lines is longer than the maximum, never partly broken: the formatter MUST then break every gap of the multi-line form, also when the long line itself holds none of the unbroken gaps, and when breaking them makes that line no shorter. A construct's lines are those from its first token through its last one, the lines between the braces of a block, an initializer, or a switch expression inside it included; since the construct is the outermost one (FMT-BREAK-079), it is broken before the code between the braces. A construct whose lines are all within the maximum keeps the author's line breaks. An operator chain (FMT-BREAK-089), an array initializer (FMT-BREAK-095), a base list (FMT-BREAK-096), and a member-access chain (FMT-BREAK-082) can be broken in part; every other break point gets its multi-line form from the first line break in it. A member-access chain with a line that is too long between the braces of a lambda's block, or in an argument list over several lines, is therefore broken like an operator chain with one.
 - **A line without a break point.** The line MUST stay as long as it is, such as one that holds a long string literal.
 - **A line that another break moves.** A line break can move the lines below it that are aligned to the code it moves, directly or through another line. A line MUST NOT be wrapped because of its length while a line in front of it that is longer than the maximum still has a break point to break whose line breaks can move it, also when the line in front breaks at another break point first, as FMT-BREAK-080 orders them. It MUST be measured in the columns it has once no such break is left, so a line that is within the maximum there MUST NOT be wrapped. A line in front that is within the maximum, or that has no break point, keeps no line waiting; a gap on it is broken only together with the construct of a longer line.
 - **A line that stays over the maximum.** A line MUST be broken at its break points also when a resulting line is still longer than the maximum.
 
 The wrap itself inserts line breaks only: it MUST NOT remove a line break or a blank line. A comment that stands in a gap the wrap breaks stays on the line in front of the break, as it does when this phase breaks the gap: `Register(a, /* c */ b)` becomes `Register(a, /* c */⏎b)`.
 
-Why: A line that runs past the limit is cut off or scrolled in an editor and a review, so its construct is laid out over several lines, in the form the formatter gives it when an author wraps it. The maintainer decided that only such lines are wrapped: a wrap that fits is the author's choice, and joining it would undo a layout chosen for reading. A construct over the limit is laid out in one of the two usual forms, on one line or stacked, and a mix of both is neither; the maintainer decided this for a construct the author broke in part, and that a line between braces counts for the construct around them, since the construct is on several lines anyway. Breaking a line that no break makes short enough still leaves the shortest line its constructs allow. A wrap whose line breaks the phases remove would be written again in every repetition and never end. A line that is over the limit only until the line above it breaks is not over the limit in the finished document, so nothing in it has to be wrapped. A break written before the line above has made all of its own would stay, since a wrap that fits is kept, and formatting the output again could then give another layout (FMT-PIPE-004).
+Why: A line that runs past the limit is cut off or scrolled in an editor and a review, so its construct is laid out over several lines, in the form the formatter gives it when an author wraps it. The maintainer decided that only such lines are wrapped: a wrap that fits is the author's choice, and joining it would undo a layout chosen for reading. A construct over the limit is laid out in one of the two usual forms, on one line or stacked, and a mix of both is neither; the maintainer decided this for a construct the author broke in part, and that a line between braces counts for the construct around them, a member-access chain included, since the construct is on several lines anyway. Breaking a line that no break makes short enough still leaves the shortest line its constructs allow. A wrap whose line breaks the phases remove would be written again in every repetition and never end. A line that is over the limit only until the line above it breaks is not over the limit in the finished document, so nothing in it has to be wrapped. A break written before the line above has made all of its own would stay, since a wrap that fits is kept, and formatting the output again could then give another layout (FMT-PIPE-004).
 
 Example — with the maximum line length 80; the first call's line has 80 characters and the second one's 81, the third call is wrapped within the limit, and the literal, whose line has 82 characters, holds no break point:
 
@@ -1161,11 +1161,11 @@ class OrderWeight(int first,
 
 ### FMT-BREAK-082 — A chain with several calls breaks behind its first call
 
-A member-access chain with two or more invoked links (SHARED-CHAIN-001) is a break point: the formatter MUST break it in front of every link behind its first invoked link, the multi-line form SHARED-CHAIN-005 gives a wrapped chain. The property reads in front of the first invoked link MUST stay on the root's line, also when that line stays longer than the maximum line length. A chain without an invoked link MUST NOT be broken because of its length. A chain with one invoked link MUST NOT be broken because of its length either: the argument lists inside it are break points of their own (FMT-BREAK-083), and the property reads behind that link MUST stay behind it, also when their line stays longer than the maximum.
+A member-access chain with two or more invoked links (SHARED-CHAIN-001) is a break point: the formatter MUST break it in front of every link behind its first invoked link, the multi-line form SHARED-CHAIN-005 gives a wrapped chain. The property reads in front of the first invoked link MUST stay on the root's line, also when that line stays longer than the maximum line length. The chain is broken as soon as one of its lines is longer than the maximum, whichever line that is, a line between the braces of a lambda's block and a line of an argument list included, and also when that makes the line no shorter (FMT-BREAK-077, *A construct the author broke in part*); a chain whose lines all fit keeps the author's line breaks. A chain without an invoked link MUST NOT be broken because of its length. A chain with one invoked link MUST NOT be broken because of its length either: the argument lists inside it are break points of their own (FMT-BREAK-083), and the property reads behind that link MUST stay behind it, also when their line stays longer than the maximum.
 
 An invocation the chain starts with, such as `Load(a)` in `Load(a).First()`, is the chain's root, not a link.
 
-Why: The first link and the first call stay on the root's line (SHARED-CHAIN-003, SHARED-CHAIN-005), so a chain has steps to put on lines of their own only from its second call on. A run of property reads says where a value is, not what is done to it; splitting it line by line would also take a type name such as `Microsoft.CodeAnalysis.CSharp.SyntaxFactory` apart in front of a call. The maintainer decided that such a run stays on one line, in front of a call and behind a chain's only call alike.
+Why: The first link and the first call stay on the root's line (SHARED-CHAIN-003, SHARED-CHAIN-005), so a chain has steps to put on lines of their own only from its second call on. A run of property reads says where a value is, not what is done to it; splitting it line by line would also take a type name such as `Microsoft.CodeAnalysis.CSharp.SyntaxFactory` apart in front of a call. The maintainer decided that such a run stays on one line, in front of a call and behind a chain's only call alike, and that a chain around a line that is too long is stacked, since later calls behind the brace or the last argument of an earlier one would leave a mix of one line and stacked.
 
 Example — with the maximum line length 80; the chain of property reads stays long, the chain with one call breaks at its arguments, and the chains with several calls break behind the first call, a property read behind a later call included:
 
@@ -1237,6 +1237,69 @@ class C
         var street = repository.GetCustomerByName(name).PostalAddress.Street.OriginalText;
         var city = repository.GetCustomer(name,
                                           owner).PostalAddress.City.OriginalText.Value;
+    }
+}
+```
+
+Example — with the maximum line length 80; in `sizes`, `texts`, and `found`, the line that is too long holds no `.` the chain breaks at, and the chain is broken there all the same; the call in `found` then fits on its line, and the first line of `texts` stays long; every line of `known` fits, so it keeps its layout:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic access, dynamic module, List<int> names)
+    {
+        var sizes = names.Where(name =>
+                                {
+                                    return access.GetSizeOf(name, module, module.Name, 1);
+                                }).Select(name => name + 1).ToList();
+        var texts = access.Load("the name of the configuration that is read at the start",
+                                module.Name).Trim().ToUpper();
+        var found = names.Where(name => name > 1).Select(name =>
+                                                         {
+                                                             return access.GetSize(name, 1);
+                                                         }).ToList();
+        var known = names.Where(name =>
+                                {
+                                    return name > 1;
+                                }).Select(name => name + 1).ToList();
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic access, dynamic module, List<int> names)
+    {
+        var sizes = names.Where(name =>
+                                {
+                                    return access.GetSizeOf(name,
+                                                            module,
+                                                            module.Name,
+                                                            1);
+                                })
+                         .Select(name => name + 1)
+                         .ToList();
+        var texts = access.Load("the name of the configuration that is read at the start",
+                                module.Name)
+                          .Trim()
+                          .ToUpper();
+        var found = names.Where(name => name > 1)
+                         .Select(name =>
+                                 {
+                                     return access.GetSize(name, 1);
+                                 })
+                         .ToList();
+        var known = names.Where(name =>
+                                {
+                                    return name > 1;
+                                }).Select(name => name + 1).ToList();
     }
 }
 ```

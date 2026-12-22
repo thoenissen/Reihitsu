@@ -51,9 +51,9 @@ class C
 
 ### SHARED-CHAIN-002 — A chain is wrapped by its author, or by the formatter when its line is too long
 
-A chain MUST count as wrapped only when one of its link operators starts a line (SHARED-BLANK-008) or holds a line break. An analyzer MUST NOT report a chain the author wrote on one line for not being wrapped, however long the line is. The formatter MUST NOT introduce a wrap in such a chain unless its line is longer than the maximum line length (SHARED-LIMIT-003) and FMT-BREAK-077 wraps it; the chain then counts as wrapped, like one its author wrapped.
+A chain MUST count as wrapped only when one of its link operators starts a line (SHARED-BLANK-008) or holds a line break. An analyzer MUST NOT report a chain the author wrote on one line for not being wrapped, however long the line is. The formatter MUST NOT introduce a wrap in such a chain unless one of its lines is longer than the maximum line length (SHARED-LIMIT-003) and FMT-BREAK-077 wraps it; the chain then counts as wrapped, like one its author wrapped.
 
-Why: Within the limit a project sets, whether a chain is worth wrapping depends on the reader and the surrounding code, so it is the author's decision, and the policy only governs how a wrapped chain is laid out. A line over the limit is wrapped by the formatter, as the maintainer decided; no rule reports it, because the author has nothing to decide there.
+Why: Within the limit a project sets, whether a chain is worth wrapping depends on the reader and the surrounding code, so it is the author's decision, and the policy only governs how a wrapped chain is laid out. A chain with a line over the limit is wrapped by the formatter, as the maintainer decided; no rule reports it, because the author has nothing to decide there.
 
 Example:
 

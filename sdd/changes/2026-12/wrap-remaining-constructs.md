@@ -2,16 +2,16 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-089 to FMT-BREAK-100, FMT-INDENT-042 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081 (changed); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024, FMT-PIPE-027, FMT-PIPE-042 (changed: the layout of a `for` header and a tuple); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
+| Affected requirements | FMT-BREAK-089 to FMT-BREAK-100, FMT-INDENT-042 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-082, SHARED-CHAIN-002 (changed); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024, FMT-PIPE-027, FMT-PIPE-042 (changed: the layout of a `for` header and a tuple); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
 | Depends on | [The wrap by width](wrap-by-width.md) |
 
 ## What
 
 - **New break points.** A line longer than the maximum line length is also wrapped at a chain of binary operators (FMT-BREAK-089), a conditional expression (FMT-BREAK-091), a chain of `or` and `and` patterns (FMT-BREAK-092), a collection expression, a list, positional, or property pattern, and a `{ key, value }` element of a collection initializer (FMT-BREAK-093), an array initializer (FMT-BREAK-095), and a base list (FMT-BREAK-096). Each gets the multi-line form it has today, except that an array initializer gets one element per line. The order is the one of the other break points: the outermost first, and of two side by side the last (FMT-BREAK-079, FMT-BREAK-080). The one new exception is a `case` label, whose pattern breaks before its `when` guard (FMT-BREAK-098).
-- **One line or stacked.** A construct the author broke in part is broken fully as soon as one of its lines is too long, whichever line that is, a line between the braces of a block or an initializer inside it included (FMT-BREAK-077).
-- **`for` headers are on one line or one part per line.** A header that fits stands on one line, also when the author wrapped it. A header that is too long, or one of whose parts has to span several lines, gets its initializers, its condition, and its incrementors on a line each, and what stands inside a part is wrapped only when the line of that part is still too long (FMT-BREAK-099, FMT-INDENT-042).
+- **One line or stacked.** A construct the author broke in part is broken fully as soon as one of its lines is too long, whichever line that is, a line between the braces of a block or an initializer inside it included (FMT-BREAK-077). A method chain is such a construct (FMT-BREAK-082).
+- **`for` headers are on one line or one part per line.** A header that fits stands on one line, also when the author wrapped it. A header that is too long, or one of whose parts has to span several lines, gets its initializers, its condition, and its incrementors on a line each, an empty one included, and what stands inside a part is wrapped only when the line of that part is still too long (FMT-BREAK-099, FMT-INDENT-042).
 - **Tuples stand on one line.** Nothing in a tuple or on the left side of a deconstruction is wrapped because of its length, and the line breaks an author wrote there are joined, also when the line becomes too long. A tuple that cannot stand on one line gets one element per line (FMT-BREAK-100).
 - **Lines within the limit.** The layouts of `for` headers and tuples are the part of this change that also reaches them.
 - **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), and a tuple type (FMT-BREAK-097). What stands inside or in front of them is wrapped.
@@ -2526,6 +2526,293 @@ class C
 | The Playground's "Format" on that code | the condition stays on one line | the condition is wrapped at 150 characters |
 | `reihitsu-format --check src/`, where the only thing to change in `src/B.cs` is a tuple with a line break between its elements | exit code 0 | `src/B.cs` needs formatting, exit code 1, whatever the maximum line length |
 
+### 25. Formatter · a `for` header with an empty part
+
+A header with an empty part that fits stays on one line, as in item 16. In every other one, an empty part gets a line of its own like the rest, so a `;` or the closing parenthesis can stand alone on a line.
+
+Input:
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic text, dynamic module, dynamic access, int position)
+    {
+        for (; module.IsActive;)
+        {
+            module.Clear();
+        }
+
+        for (; position < module.EndPosition && access.Permits(module.DisplayName, position); position++)
+        {
+            module.Add(position);
+        }
+
+        for (var index = text.Start; index < module.EndPosition && access.Permits(module, index);)
+        {
+            module.Remove(index);
+        }
+
+        for (; position < module.EndPosition && access.Permits(module.DisplayName, position);)
+        {
+            module.Remove(position);
+        }
+
+        for (var line = access.Find(module.DisplayName, module.Id);; line = access.GetNext(line, 1))
+        {
+            module.Add(line);
+        }
+    }
+
+    void N(dynamic module, dynamic access)
+    {
+        for (var line = access.Find(module.DisplayName, module.Owner.DisplayName, module.Id);;)
+        {
+            module.Add(line);
+        }
+    }
+
+    void O(Func<Func<int>, int> create)
+    {
+        for (var index = create(() => { return 1; });;)
+        {
+        }
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic text, dynamic module, dynamic access, int position)
+    {
+        for (; module.IsActive;)
+        {
+            module.Clear();
+        }
+
+        for (; position < module.EndPosition && access.Permits(module.DisplayName, position); position++)
+        {
+            module.Add(position);
+        }
+
+        for (var index = text.Start; index < module.EndPosition && access.Permits(module, index);)
+        {
+            module.Remove(index);
+        }
+
+        for (; position < module.EndPosition && access.Permits(module.DisplayName, position);)
+        {
+            module.Remove(position);
+        }
+
+        for (var line = access.Find(module.DisplayName,
+                                    module.Id);; line = access.GetNext(line,
+                                                                       1))
+        {
+            module.Add(line);
+        }
+    }
+
+    void N(dynamic module, dynamic access)
+    {
+        for (var line = access.Find(module.DisplayName,
+                                    module.Owner.DisplayName,
+                                    module.Id);;)
+        {
+            module.Add(line);
+        }
+    }
+
+    void O(Func<Func<int>, int> create)
+    {
+        for (var index = create(() =>
+                                {
+                                    return 1;
+                                });;)
+        {
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic text, dynamic module, dynamic access, int position)
+    {
+        for (; module.IsActive;)
+        {
+            module.Clear();
+        }
+
+        for (;
+             position < module.EndPosition
+             && access.Permits(module.DisplayName, position);
+             position++)
+        {
+            module.Add(position);
+        }
+
+        for (var index = text.Start;
+             index < module.EndPosition && access.Permits(module, index);
+             )
+        {
+            module.Remove(index);
+        }
+
+        for (;
+             position < module.EndPosition
+             && access.Permits(module.DisplayName, position);
+             )
+        {
+            module.Remove(position);
+        }
+
+        for (var line = access.Find(module.DisplayName, module.Id);
+             ;
+             line = access.GetNext(line, 1))
+        {
+            module.Add(line);
+        }
+    }
+
+    void N(dynamic module, dynamic access)
+    {
+        for (var line = access.Find(module.DisplayName,
+                                    module.Owner.DisplayName,
+                                    module.Id);
+             ;
+             )
+        {
+            module.Add(line);
+        }
+    }
+
+    void O(Func<Func<int>, int> create)
+    {
+        for (var index = create(() =>
+                                {
+                                    return 1;
+                                });
+             ;
+             )
+        {
+        }
+    }
+}
+```
+
+### 26. Formatter · a method chain around a line that is too long
+
+A line that is too long between the braces of a lambda's block, or in arguments on several lines, counts for the method chain around it as for an operator chain (items 18 and 19). Every line of `known` fits, so it stays.
+
+Input:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic access, dynamic module, List<int> names)
+    {
+        var sizes = names.Where(name =>
+                                {
+                                    return access.GetSizeOf(name, module, module.Name, 1);
+                                }).Select(name => name + 1).ToList();
+        var texts = access.Load("the name of the configuration that is read at the start",
+                                module.Name).Trim().ToUpper();
+        var found = names.Where(name => name > 1).Select(name =>
+                                                         {
+                                                             return access.GetSize(name, 1);
+                                                         }).ToList();
+        var known = names.Where(name =>
+                                {
+                                    return name > 1;
+                                }).Select(name => name + 1).ToList();
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic access, dynamic module, List<int> names)
+    {
+        var sizes = names.Where(name =>
+                                {
+                                    return access.GetSizeOf(name,
+                                                            module,
+                                                            module.Name,
+                                                            1);
+                                }).Select(name => name + 1).ToList();
+        var texts = access.Load("the name of the configuration that is read at the start",
+                                module.Name).Trim().ToUpper();
+        var found = names.Where(name => name > 1).Select(name =>
+                                                         {
+                                                             return access.GetSize(name,
+                                                                                   1);
+                                                         }).ToList();
+        var known = names.Where(name =>
+                                {
+                                    return name > 1;
+                                }).Select(name => name + 1).ToList();
+    }
+}
+```
+
+After:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic access, dynamic module, List<int> names)
+    {
+        var sizes = names.Where(name =>
+                                {
+                                    return access.GetSizeOf(name,
+                                                            module,
+                                                            module.Name,
+                                                            1);
+                                })
+                         .Select(name => name + 1)
+                         .ToList();
+        var texts = access.Load("the name of the configuration that is read at the start",
+                                module.Name)
+                          .Trim()
+                          .ToUpper();
+        var found = names.Where(name => name > 1)
+                         .Select(name =>
+                                 {
+                                     return access.GetSize(name, 1);
+                                 })
+                         .ToList();
+        var known = names.Where(name =>
+                                {
+                                    return name > 1;
+                                }).Select(name => name + 1).ToList();
+    }
+}
+```
+
 ## Decisions
 
 ### The order, the forms, and authored layout — maintainer, 1.9.0 question round, questions 3 and 4, answer A each
@@ -2566,13 +2853,18 @@ A construct is on one line or stacked, never a mix of both. An operator chain, a
 
 When something breaks anyway, the construct around it is stacked too: a line that is too long between the braces of a block, an initializer, or a switch expression counts as a line of the operator chain, the array initializer, or the base list around the braces.
 
-### `for` headers — maintainer, second to fourth batch, a rule of the maintainer's own
+### A method chain around a line that is too long — maintainer, fifth batch, question 11, answer A
+
+The two decisions above hold for a member-access chain too: it is stacked as soon as one of its lines is too long, a line between the braces of a lambda's block or in arguments on several lines included, also when that shortens nothing. When every line fits, it stays as written.
+
+### `for` headers — maintainer, second to fifth batch, a rule of the maintainer's own
 
 The maintainer first decided that nothing in a `for` header is wrapped, and then replaced that rule. The final one:
 
 - A header that fits on one line stands on one line, also when the author wrapped it, between its parts or inside one.
 - A header that is too long gets its three parts on a line each. Only when the line of a part is still too long, what stands inside that part is wrapped, as anywhere else.
 - When one part has to span several lines — a lambda with a block, an object initializer, a switch expression, a nested `? :`, a string over several lines, or a comment that forces a line break — all three parts start their own line, however short the lines are.
+- In a header that does not stand on one line, an empty part gets a line of its own too (fifth batch, question 10, answer C): the second `;` stands alone on its line without a condition, and the closing parenthesis without an incrementor. A header with empty parts that fits stays on one line.
 - The code between braces inside a header is wrapped as anywhere else.
 - The rule holds for `for` only; the headers of `foreach`, `while`, and `if` are wrapped like any other line.
 
@@ -2626,6 +2918,8 @@ The maintainer's answers and the two issues name no other construct. The line br
 - **Breaking a `for` header at its operators and calls before its parts, or keeping an authored wrap in a header that fits** — rejected by the maintainer: the parts are the outer list, and a header that fits stands on one line.
 - **Joining what can be joined in a `for` header or a tuple that cannot stand on one line, and leaving the rest on the line of a closing brace, or keeping such a tuple as written** — rejected by the maintainer: one line or stacked, never a mix.
 - **Keeping the operator chain or the array around a long line between braces as written** — rejected by the maintainer: the construct is on several lines anyway.
+- **Leaving the calls behind a lambda's block or behind arguments on several lines on their last line when a line of the method chain is too long** — rejected by the maintainer: the chain is on one line or stacked.
+- **Giving an empty part of a `for` header no line of its own, or breaking the header only between two parts with code** — rejected by the maintainer: every part gets its line.
 - **Laying out the right side of a deconstruction on one line, or the code between braces in a tuple or a `for` header without a wrap** — rejected by the maintainer: both are laid out as anywhere else.
 - **Breaking the `when` guard of a `case` label before its pattern** — rejected by the maintainer: the `when` gets a line of its own in any case.
 - **Breaking a tuple into one element per line, or only a deconstruction that declares its variables, or keeping an authored wrap in a tuple** — rejected by the maintainer: a tuple is on one line where it can stand on one.

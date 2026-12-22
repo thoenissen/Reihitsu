@@ -675,7 +675,7 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 - between the token in front of a base list's `:` and the `:`, unless FMT-BREAK-087 starts the base list on a line of its own, behind a primary constructor's parameter list that spans several lines;
 - between each modifier of a declaration and the token behind it — the next modifier, or the first token of what the modifiers precede, such as the type, the `class`, `struct`, `interface`, `record`, `enum`, `delegate`, or `event` keyword, a constructor's name, or the `implicit` or `explicit` of a conversion operator —, in a member, type, or delegate declaration, a local declaration, a local function, an accessor, a lambda, and an anonymous method;
 - between the token in front of the `when` of a catch filter clause and the `when`;
-- between each `;` of a `for` statement's header and the token behind it, unless FMT-BREAK-099 starts the part behind the `;` on a line of its own;
+- between each `;` of a `for` statement's header and the token behind it, unless FMT-BREAK-099 starts the part behind the `;` on a line of its own, an empty part included;
 - between the token in front of the `in` of a `foreach` statement — the last token of the loop variable, or of the deconstruction that declares the loop variables — and the `in`, and between the `in` and the first token of the statement's expression;
 - between the `)` of a cast expression and the first token of its operand;
 - between the last token of a lambda's parameter list — the parameter of a simple lambda, or the `)` of a parenthesized lambda's parameter list — and the lambda's `=>`, whatever the lambda's body;
@@ -1382,14 +1382,14 @@ The formatter MUST remove the line breaks, and the blank lines with them, betwee
 
 The conditions, each with both sides:
 
-- **A statement's own `;`.** An empty statement is not joined: its `;` is the whole statement, no token of the statement stands in front of it, and it keeps its line — also as the embedded statement of `while (x)⏎;`, `if (b)⏎;`, `for (;;)⏎;`, `foreach (…)⏎;`, `lock (o)⏎;`, or a label (`L:⏎;`), while the `;` that ends a `do` statement (`do { } while (x)⏎;`) is that statement's own and joins. The two `;` of a `for` header separate its parts and end no statement; FMT-BREAK-041 joins the gaps behind them, and FMT-BREAK-099 those in front of them. The `;` of a member declaration or a directive ends no statement: FMT-BREAK-009 joins it.
+- **A statement's own `;`.** An empty statement is not joined: its `;` is the whole statement, no token of the statement stands in front of it, and it keeps its line — also as the embedded statement of `while (x)⏎;`, `if (b)⏎;`, `for (;;)⏎;`, `foreach (…)⏎;`, `lock (o)⏎;`, or a label (`L:⏎;`), while the `;` that ends a `do` statement (`do { } while (x)⏎;`) is that statement's own and joins. The two `;` of a `for` header separate its parts and end no statement; FMT-BREAK-041 joins the gaps behind them, and FMT-BREAK-099 those in front of them, except where FMT-BREAK-099 gives every part of the header a line of its own: the second `;` then starts a line when the condition is empty. The `;` of a member declaration or a directive ends no statement: FMT-BREAK-009 joins it.
 - **Whatever stands in front of it.** The token in front of the `;` may close a construct written over several lines — the `}` of a lambda's block or of an initializer (`() =>⏎{⏎}⏎;`, `new C⏎{⏎}⏎;`) — and the `;` joins that token's line alike.
 - **Wherever the statement stands.** A statement inside a block, a switch section, a lambda, a local function, or at the top level of a file joins alike.
 - **A comment against a directive.** A comment in the gap is refused (FMT-UNSUP-004, FMT-UNSUP-017), so the join never meets one. A preprocessor directive or disabled text in the gap is supported — a conditional group or a `#pragma` pair that ends a statement has to close in front of the `;` both builds share —, and the join is refused across it (FMT-BREAK-001): the `;` keeps its line below the directive, where FMT-INDENT-034 places it.
 
 The join writes the minimal separator (FMT-BREAK-031).
 
-Why: A `;` alone on a line reads as an empty statement wherever it stands, which is why the formatter already keeps a declaration's `;` on its line (FMT-BREAK-009); the cause is the same for every statement, so the maintainer chose the join for all of them rather than for `return⏎;` and `throw⏎;` alone. A local function without a body ends in a `;` of its own like one with an expression body; the maintainer chose the join for it with every declaration's `;` (FMT-BREAK-009). A conditional tail of a statement, such as a call of a fluent chain that only one build makes, is written with its group closing in front of the `;`, because the `;` must stand outside the group for both builds to compile; it is the one way to write that tail without repeating the statement, so the maintainer kept it supported, with the `;` below the group as before, and refused only a comment in front of the `;`.
+Why: A `;` alone on a line behind a statement or a declaration reads as an empty statement, which is why the formatter already keeps a declaration's `;` on its line (FMT-BREAK-009); the cause is the same for every statement, so the maintainer chose the join for all of them rather than for `return⏎;` and `throw⏎;` alone. A local function without a body ends in a `;` of its own like one with an expression body; the maintainer chose the join for it with every declaration's `;` (FMT-BREAK-009). A conditional tail of a statement, such as a call of a fluent chain that only one build makes, is written with its group closing in front of the `;`, because the `;` must stand outside the group for both builds to compile; it is the one way to write that tail without repeating the statement, so the maintainer kept it supported, with the `;` below the group as before, and refused only a comment in front of the `;`.
 
 Example:
 
@@ -3353,7 +3353,7 @@ class C
 
 ### FMT-BREAK-099 — The header of a `for` statement is on one line or one part per line
 
-The header of a `for` statement — from the `for` keyword through the header's closing parenthesis — MUST stand on one line when it can and that line is within the maximum line length. Otherwise, each of its three parts — the initializers, the condition, and the incrementors — MUST start a line of its own: the first part stays behind the opening parenthesis, a line break stands behind each `;`, and the later parts align under the first (FMT-INDENT-042). Which of the two layouts a header has follows from its code, its comments, and its length, never from the line breaks the author wrote in it.
+The header of a `for` statement — from the `for` keyword through the header's closing parenthesis — MUST stand on one line when it can and that line is within the maximum line length. Otherwise, each of its three parts — the initializers, the condition, and the incrementors — MUST start a line of its own, also when it is empty: the first part stays behind the opening parenthesis, a line break stands behind each `;`, and the later parts align under the first (FMT-INDENT-042). Which of the two layouts a header has follows from its code, its comments, and its length, never from the line breaks the author wrote in it.
 
 - **Authored line breaks.** Every line break between two tokens of the header, between the parts or inside one, MUST be removed, and the blank lines of its gap with it, apart from those the third and the last bullet name. The join takes precedence over every requirement that keeps or completes a line break the author wrote inside a construct of the header, such as FMT-BREAK-012, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, and SHARED-CHAIN-005. The length is measured on the line the join gives.
 - **A header that is too long.** The header is a break point (FMT-BREAK-077) that contains its parts, so the line breaks behind the `;` come first, and what stands inside a part — a chain, a list, an operator chain, a conditional expression, and every other break point — MUST be broken only when the line of that part is still longer than the maximum (FMT-BREAK-079). An authored wrap inside a part whose line fits is therefore joined, also when the header as a whole does not fit on one line.
@@ -3364,7 +3364,7 @@ The header of a `for` statement — from the `for` keyword through the header's 
 
   The other line breaks of the header are still removed.
 - **Several initializers or incrementors.** The initializers are one part, and so are the incrementors, however many there are. The gaps behind the commas between them are no gaps of a break point: they are joined like every other gap of the header and MUST NOT be broken because of the length.
-- **A part without code.** A header without an initializer, a condition, or an incrementor stands on one line like any other when it can and that line fits, such as `for (;;)` and `for (; isActive;)`. This requirement leaves unspecified where the line breaks of such a header stand otherwise.
+- **An empty part.** A header without an initializer, a condition, or an incrementor stands on one line like any other when it can and that line fits, such as `for (;;)` and `for (; isActive;)`. Otherwise its empty parts get their lines like the others: the first `;` stays behind the opening parenthesis when there is no initializer, the second `;` stands alone on its line when there is no condition, and the closing parenthesis stands alone on its line when there is no incrementor. Behind an incrementor, the closing parenthesis stays on the incrementor's line, and each `;` stays on the line of the part it ends.
 - **The line breaks stay in the run.** The phases that lay out the wrapped document again (FMT-PIPE-042) MUST keep the line breaks the wrap wrote in a header, behind a `;` and inside a part, although they join the same line breaks when an author wrote them. Where another line break moves a header the wrap has broken to columns in which it fits, the formatter MUST join it again.
 - **Code between braces.** The code between the braces of a block, of an initializer FMT-BREAK-021 always lays out over several lines, or of a switch expression inside the header is laid out as anywhere else: a wrap the author wrote there stays, and a line that is too long is wrapped.
 
@@ -3372,7 +3372,7 @@ This holds for the `for` statement only. The headers of `foreach`, `while`, `if`
 
 A code fix lays a header out without a maximum line length (SHARED-FIX-014), so it joins a header the formatter broke because of its length, and formatting the document breaks it again.
 
-Why: The three parts of the header are read as one, and a line break inside one of them puts the next part far to the right behind the end of the broken one. A header on several lines is therefore read by its parts, one below the other, and a mix of one line and several is not. The maintainer decided the layouts, that a header an author wrapped is joined where it fits, that the parts break before what stands inside them, and that one part that has to span several lines gives every part a line of its own. No rule reports a wrapped header; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: The three parts of the header are read as one, and a line break inside one of them puts the next part far to the right behind the end of the broken one. A header on several lines is therefore read by its parts, one below the other, and a mix of one line and several is not. The maintainer decided the layouts, that a header an author wrapped is joined where it fits, that the parts break before what stands inside them, that one part that has to span several lines gives every part a line of its own, and that an empty part gets its line too: a header that is not on one line then always has its three parts one below the other. No rule reports a wrapped header; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example — with the maximum line length 80; the first header fits, the second is joined and fits, the third one's joined line has 87 characters, and in the last two a part's line is still too long; the headers of the `foreach` and the `while` statement are wrapped like any other line:
 
@@ -3653,6 +3653,127 @@ class C
              index < count // the last one is excluded
              && index < 100;
              index++)
+        {
+        }
+    }
+}
+```
+
+Example — with the maximum line length 80; the header in front fits on one line; every other one is too long or holds a lambda's block, and its empty parts get a line of their own:
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic text, dynamic module, dynamic access, int position)
+    {
+        for (; module.IsActive;)
+        {
+            module.Clear();
+        }
+
+        for (; position < module.EndPosition && access.Permits(module.DisplayName, position); position++)
+        {
+            module.Add(position);
+        }
+
+        for (var index = text.Start; index < module.EndPosition && access.Permits(module, index);)
+        {
+            module.Remove(index);
+        }
+
+        for (; position < module.EndPosition && access.Permits(module.DisplayName, position);)
+        {
+            module.Remove(position);
+        }
+
+        for (var line = access.Find(module.DisplayName, module.Id);; line = access.GetNext(line, 1))
+        {
+            module.Add(line);
+        }
+    }
+
+    void N(dynamic module, dynamic access)
+    {
+        for (var line = access.Find(module.DisplayName, module.Owner.DisplayName, module.Id);;)
+        {
+            module.Add(line);
+        }
+    }
+
+    void O(Func<Func<int>, int> create)
+    {
+        for (var index = create(() => { return 1; });;)
+        {
+        }
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic text, dynamic module, dynamic access, int position)
+    {
+        for (; module.IsActive;)
+        {
+            module.Clear();
+        }
+
+        for (;
+             position < module.EndPosition
+             && access.Permits(module.DisplayName, position);
+             position++)
+        {
+            module.Add(position);
+        }
+
+        for (var index = text.Start;
+             index < module.EndPosition && access.Permits(module, index);
+             )
+        {
+            module.Remove(index);
+        }
+
+        for (;
+             position < module.EndPosition
+             && access.Permits(module.DisplayName, position);
+             )
+        {
+            module.Remove(position);
+        }
+
+        for (var line = access.Find(module.DisplayName, module.Id);
+             ;
+             line = access.GetNext(line, 1))
+        {
+            module.Add(line);
+        }
+    }
+
+    void N(dynamic module, dynamic access)
+    {
+        for (var line = access.Find(module.DisplayName,
+                                    module.Owner.DisplayName,
+                                    module.Id);
+             ;
+             )
+        {
+            module.Add(line);
+        }
+    }
+
+    void O(Func<Func<int>, int> create)
+    {
+        for (var index = create(() =>
+                                {
+                                    return 1;
+                                });
+             ;
+             )
         {
         }
     }
