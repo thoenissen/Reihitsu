@@ -34,9 +34,9 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
   - 6A: tuple types never break because of their length.
 - Batch 2 (questions in `03-skeptic.md`; the numbers are the batch's: 1 shape, 2 `for` header, 3 `case` label, 4 deconstruction):
   - 1: B. A construct is on one line or stacked, never a mix, so the whole construct breaks as soon as any of its lines is too long.
-  - 2: a rule of the maintainer's own: nothing in a `for` header is ever wrapped. Being confirmed on outputs (2.1, 2.2).
+  - 2: a rule of the maintainer's own: nothing in a `for` header is ever wrapped. Confirmed: 2.1 A (calls, chains, and operators in the header included; it holds for `for` only, `foreach`, `while`, and `if` still wrap); 2.2 B (a header the author wrapped is always joined onto one line).
   - 3: B. In a `case` label the pattern breaks before its `when` guard.
-  - 4: a rule of the maintainer's own: a deconstruction is never multi-line. Being confirmed on outputs (4.1, 4.2).
+  - 4: a rule of the maintainer's own: a deconstruction is never multi-line. To 4.1 the maintainer answered that the input does not change at all and tuples stay on a single line, so the right side does not break either. This departs from #2230's goal for tuples. Its reach is asked back as 4.2 (author's wraps), 4.3 (tuple values elsewhere), 4.4 (a call inside a tuple).
 
 ## Decisions taken
 
