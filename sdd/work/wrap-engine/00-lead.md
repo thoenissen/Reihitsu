@@ -58,4 +58,4 @@ Question 12: A. A code fix joins the orderings of an `orderby` clause as today, 
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: implementer (06), commit 35442af, pushed; lane confirmed. Next: spec author (07) for decisions 11c and 12, then test implementer (08) for 11 and 12, the implementer again only if a test fails, then cleaner (09), spec checker (10), auditor (11), validator (12).
+- Last step finished: spec author (07), commit ecc1e3e. Next: test implementer (08) for decisions 11 and 12, the implementer again only if a test fails, then cleaner (09), spec checker (10), auditor (11), validator (12). The idempotency run over a copy of `src/` and `tests/` is repeated on the final engine.
