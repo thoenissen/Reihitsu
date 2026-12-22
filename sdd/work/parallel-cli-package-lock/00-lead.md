@@ -23,11 +23,12 @@ Where the package is needed: `.github/workflows/release.yml` runs `dotnet build 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Test implementer | Do `build.sh` and `test.sh`, which build in Release, belong to the scripts the issue covers? | Yes | The issue's "Done when" names every repository script that builds `src/Reihitsu.Cli`; only the release workflow publishes the package | Scripts and project files only; the published package stays | 024b284 (test) |
 
 ## Follow-up candidates
 
-None yet.
+- 01-test-implementer: `src/Reihitsu.Analyzer.Package` also writes its package on build, so two full solution builds at once may collide there. Not reproduced yet. Tooling, so not filtered; undecided until there is evidence.
 
 ## Next step
 
-Test implementer.
+Implementer.
