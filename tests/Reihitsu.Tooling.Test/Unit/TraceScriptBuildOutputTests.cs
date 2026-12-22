@@ -58,7 +58,8 @@ public sealed class TraceScriptBuildOutputTests
 
     /// <summary>
     /// Verifies that a trace whose build reports warnings prints the same standard output and exits with the same code as a
-    /// trace whose build reports none, for a trace that ends stable and for one that does not
+    /// trace whose build reports none, for a trace that ends stable and for one that does not, and that the warning of every
+    /// built project is on standard error
     /// </summary>
     /// <param name="source">Source of the traced file</param>
     /// <param name="expectedExitCode">Exit code of the trace</param>
@@ -74,19 +75,24 @@ public sealed class TraceScriptBuildOutputTests
         using (var fixture = new TemporaryDirectoryFixture())
         {
             var filePath = fixture.CreateFile("Traced.cs", source);
-            var markerPath = Path.Combine(fixture.Path, "reported.txt");
-            var targetsPath = CreateDiagnosticTargets(fixture, "Warning", markerPath);
+            var markerDirectory = Path.Combine(fixture.Path, "reported");
+            var targetsPath = CreateDiagnosticTargets(fixture, "Warning", markerDirectory);
 
             // Act
             var (plainExitCode, plainOutput, plainError) = await RunTraceAsync(bash, fixture, filePath, null);
             var (exitCode, output, error) = await RunTraceAsync(bash, fixture, filePath, targetsPath);
 
             // Assert
-            Assert.IsTrue(File.Exists(markerPath), $"The build reported no warning, so the run shows nothing. {error}");
+            Assert.IsTrue(Directory.Exists(markerDirectory), $"The build reported no warning, so the run shows nothing. {error}");
             Assert.AreEqual(expectedExitCode, plainExitCode, plainError);
             Assert.StartsWith("Tracing ", plainOutput);
             Assert.AreEqual(plainOutput, output);
             Assert.AreEqual(expectedExitCode, exitCode, error);
+
+            foreach (var projectName in Directory.EnumerateFiles(markerDirectory).Select(Path.GetFileName))
+            {
+                Assert.Contains($"warning {DiagnosticCode}: {CreateDiagnosticText(projectName)}", error);
+            }
         }
     }
 
@@ -104,14 +110,14 @@ public sealed class TraceScriptBuildOutputTests
         using (var fixture = new TemporaryDirectoryFixture())
         {
             var filePath = fixture.CreateFile("Traced.cs", UnformattedSource);
-            var markerPath = Path.Combine(fixture.Path, "reported.txt");
-            var targetsPath = CreateDiagnosticTargets(fixture, "Error", markerPath);
+            var markerDirectory = Path.Combine(fixture.Path, "reported");
+            var targetsPath = CreateDiagnosticTargets(fixture, "Error", markerDirectory);
 
             // Act
             var (exitCode, output, error) = await RunTraceAsync(bash, fixture, filePath, targetsPath);
 
             // Assert
-            Assert.IsTrue(File.Exists(markerPath), $"The build reported no error, so the run shows nothing. {error}");
+            Assert.IsTrue(Directory.Exists(markerDirectory), $"The build reported no error, so the run shows nothing. {error}");
             Assert.AreEqual(2, exitCode, error);
             Assert.Contains(DiagnosticCode, error, $"Standard output: {output}");
             Assert.AreEqual(string.Empty, output);
@@ -119,20 +125,31 @@ public sealed class TraceScriptBuildOutputTests
     }
 
     /// <summary>
-    /// Writes a targets file that makes every project that compiles report a diagnostic and leave a marker file
+    /// Returns the text of the diagnostic a project reports
+    /// </summary>
+    /// <param name="projectName">Name of the project, or the MSBuild expression that yields it</param>
+    /// <returns>The text of the diagnostic</returns>
+    private static string CreateDiagnosticText(string projectName)
+    {
+        return $"Injected build diagnostic of '{projectName}'";
+    }
+
+    /// <summary>
+    /// Writes a targets file that makes every project that compiles report a diagnostic and leave a marker file with the name
+    /// of the project
     /// </summary>
     /// <param name="fixture">Directory the targets file is written to</param>
     /// <param name="task">The MSBuild task that reports the diagnostic, <c>Warning</c> or <c>Error</c></param>
-    /// <param name="markerPath">Full path of the marker file</param>
+    /// <param name="markerDirectory">Full path of the directory of the marker files, which the build creates</param>
     /// <returns>The full path of the targets file</returns>
-    private static string CreateDiagnosticTargets(TemporaryDirectoryFixture fixture, string task, string markerPath)
+    private static string CreateDiagnosticTargets(TemporaryDirectoryFixture fixture, string task, string markerDirectory)
     {
         return fixture.CreateFile("Diagnostic.targets",
                                   $"""
                                    <Project>
                                      <Target Name="ReportInjectedDiagnostic" AfterTargets="CoreCompile">
-                                       <WriteLinesToFile File="{markerPath}" Lines="reported" />
-                                       <{task} Code="{DiagnosticCode}" Text="Injected build diagnostic" File="$(MSBuildProjectFullPath)" />
+                                       <WriteLinesToFile File="{markerDirectory}/$(MSBuildProjectName)" Lines="reported" />
+                                       <{task} Code="{DiagnosticCode}" Text="{CreateDiagnosticText("$(MSBuildProjectName)")}" File="$(MSBuildProjectFullPath)" />
                                      </Target>
                                    </Project>
                                    """);
