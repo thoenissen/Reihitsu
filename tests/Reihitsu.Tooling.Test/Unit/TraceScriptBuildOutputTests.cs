@@ -1,4 +1,3 @@
-using System.IO;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -22,16 +21,6 @@ public sealed class TraceScriptBuildOutputTests
     /// The script under test
     /// </summary>
     private const string Script = "trace.sh";
-
-    /// <summary>
-    /// The MSBuild property, read from the environment, that names a targets file every project imports
-    /// </summary>
-    private const string ImportVariable = "CustomBeforeMicrosoftCommonTargets";
-
-    /// <summary>
-    /// The code of the diagnostic the build reports
-    /// </summary>
-    private const string DiagnosticCode = "INJECTED0001";
 
     /// <summary>
     /// A file the first pass changes, so a one-pass trace does not end stable
@@ -75,23 +64,24 @@ public sealed class TraceScriptBuildOutputTests
         using (var fixture = new TemporaryDirectoryFixture())
         {
             var filePath = fixture.CreateFile("Traced.cs", source);
-            var markerDirectory = Path.Combine(fixture.Path, "reported");
-            var targetsPath = CreateDiagnosticTargets(fixture, "Warning", markerDirectory);
+            var diagnostic = new InjectedBuildDiagnostic(fixture, "Warning");
 
             // Act
             var (plainExitCode, plainOutput, plainError) = await RunTraceAsync(bash, fixture, filePath, null);
-            var (exitCode, output, error) = await RunTraceAsync(bash, fixture, filePath, targetsPath);
+            var (exitCode, output, error) = await RunTraceAsync(bash, fixture, filePath, diagnostic.TargetsPath);
+
+            var reportingProjects = diagnostic.GetReportingProjects();
 
             // Assert
-            Assert.IsTrue(Directory.Exists(markerDirectory), $"The build reported no warning, so the run shows nothing. {error}");
+            Assert.IsNotEmpty(reportingProjects, $"The build reported no warning, so the run shows nothing. {error}");
             Assert.AreEqual(expectedExitCode, plainExitCode, plainError);
             Assert.StartsWith("Tracing ", plainOutput);
             Assert.AreEqual(plainOutput, output);
             Assert.AreEqual(expectedExitCode, exitCode, error);
 
-            foreach (var projectName in Directory.EnumerateFiles(markerDirectory).Select(Path.GetFileName))
+            foreach (var projectName in reportingProjects)
             {
-                Assert.Contains($"warning {DiagnosticCode}: {CreateDiagnosticText(projectName)}", error);
+                Assert.Contains($"warning {InjectedBuildDiagnostic.Code}: {InjectedBuildDiagnostic.CreateText(projectName)}", error);
             }
         }
     }
@@ -110,49 +100,19 @@ public sealed class TraceScriptBuildOutputTests
         using (var fixture = new TemporaryDirectoryFixture())
         {
             var filePath = fixture.CreateFile("Traced.cs", UnformattedSource);
-            var markerDirectory = Path.Combine(fixture.Path, "reported");
-            var targetsPath = CreateDiagnosticTargets(fixture, "Error", markerDirectory);
+            var diagnostic = new InjectedBuildDiagnostic(fixture, "Error");
 
             // Act
-            var (exitCode, output, error) = await RunTraceAsync(bash, fixture, filePath, targetsPath);
+            var (exitCode, output, error) = await RunTraceAsync(bash, fixture, filePath, diagnostic.TargetsPath);
+
+            var reportingProjects = diagnostic.GetReportingProjects();
 
             // Assert
-            Assert.IsTrue(Directory.Exists(markerDirectory), $"The build reported no error, so the run shows nothing. {error}");
+            Assert.IsNotEmpty(reportingProjects, $"The build reported no error, so the run shows nothing. {error}");
             Assert.AreEqual(2, exitCode, error);
-            Assert.Contains(DiagnosticCode, error, $"Standard output: {output}");
+            Assert.Contains(InjectedBuildDiagnostic.Code, error, $"Standard output: {output}");
             Assert.AreEqual(string.Empty, output);
         }
-    }
-
-    /// <summary>
-    /// Returns the text of the diagnostic a project reports
-    /// </summary>
-    /// <param name="projectName">Name of the project, or the MSBuild expression that yields it</param>
-    /// <returns>The text of the diagnostic</returns>
-    private static string CreateDiagnosticText(string projectName)
-    {
-        return $"Injected build diagnostic of '{projectName}'";
-    }
-
-    /// <summary>
-    /// Writes a targets file that makes every project that compiles report a diagnostic and leave a marker file with the name
-    /// of the project
-    /// </summary>
-    /// <param name="fixture">Directory the targets file is written to</param>
-    /// <param name="task">The MSBuild task that reports the diagnostic, <c>Warning</c> or <c>Error</c></param>
-    /// <param name="markerDirectory">Full path of the directory of the marker files, which the build creates</param>
-    /// <returns>The full path of the targets file</returns>
-    private static string CreateDiagnosticTargets(TemporaryDirectoryFixture fixture, string task, string markerDirectory)
-    {
-        return fixture.CreateFile("Diagnostic.targets",
-                                  $"""
-                                   <Project>
-                                     <Target Name="ReportInjectedDiagnostic" AfterTargets="CoreCompile">
-                                       <WriteLinesToFile File="{markerDirectory}/$(MSBuildProjectName)" Lines="reported" />
-                                       <{task} Code="{DiagnosticCode}" Text="{CreateDiagnosticText("$(MSBuildProjectName)")}" File="$(MSBuildProjectFullPath)" />
-                                     </Target>
-                                   </Project>
-                                   """);
     }
 
     /// <summary>
@@ -167,7 +127,7 @@ public sealed class TraceScriptBuildOutputTests
     {
         var environment = new Dictionary<string, string>
                           {
-                              [ImportVariable] = targetsPath
+                              [InjectedBuildDiagnostic.ImportVariable] = targetsPath
                           };
 
         return RepositoryScriptRunner.RunAsync(bash, Script, [filePath, "--passes", "1", "--no-install"], fixture.Path, environment, TestContext.CancellationToken);

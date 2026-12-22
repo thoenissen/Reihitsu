@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `DeclarationSemicolonLineBreakRewriter`, `AttachedPartLineStartRewriter`, `AttachedPartGapUtilities`, `ContinuationJoinRewriter`, `JoinedGap`, `JoinedGapUtilities` |
-| Uses | FMT-BLANK-001, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-SPACE-040, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-021, FMT-UNSUP-024, SHARED-CHAIN-001 |
+| Uses | FMT-BLANK-001, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-SPACE-040, FMT-SPACE-044, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-021, FMT-UNSUP-024, SHARED-CHAIN-001 |
 
 This spec covers the line breaks of the joins that put a token onto the line of the code in front of it: declaration semicolons, attached parts, the closing parenthesis of an argument list, and the continuations behind keywords, operators, and names. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -245,7 +245,7 @@ When a line break separates the opening parenthesis of an argument list from the
 
 Where a construct around the argument list is laid out by whether it spans several lines, the line break the join removes counts as FMT-BREAK-063 states for every join of this phase: a construct FMT-BREAK-022 decides still counts it, so one that spans several lines only because of it gets one element per line, and a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, wherever the argument list stands inside an element of the list (`Baz($"{Bar⏎(1)}", 2)` becomes `Baz($"{Bar(1)}", 2)`), while a collection expression nested in an element is judged as written.
 
-This requirement specifies the outcome only for the argument lists it names. It does not decide the gap in front of the `[` of a bracketed argument list, nor in front of the `(` of an attribute argument list.
+This requirement specifies the outcome only for the argument lists it names. It does not decide the gap in front of the `[` of a bracketed argument list, nor in front of the `(` of an attribute argument list; the spaces of such a gap on one line are FMT-SPACE's.
 
 Why: An argument list belongs to the expression or keyword in front of it; on a line of its own it reads as a parenthesized expression that starts a new line, and no column the indentation phase can give it shows that it belongs to the code above. The phase already joined such an argument list in a chain (FMT-BREAK-020) and inside a list element (FMT-BREAK-015); this requirement makes the join everywhere and states it once. A surrounding construct counts the removed line break as it counts the phase's other joins inside it: the constructs of FMT-BREAK-022 keep the one-element-per-line layout their author's line breaks give them (FMT-BREAK-022), and lists and conditional expressions are judged as the line they become, as after a join of FMT-BREAK-015 inside a list and the joins of FMT-BREAK-015 and FMT-BREAK-020 inside a conditional expression. A list is judged so wherever the argument list stands in an element, also inside an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer of the element, so the line break the join removes never counts for the list itself; it reaches the list only through a construct of the first bullet nested in the element, such as a collection expression, which is judged as written. No analyzer rule reports such an argument list ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)); RH5105 reports the opening parenthesis of a parameter list only. The join never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-014), so FMT-BREAK-001 never has to refuse this join.
 
@@ -3119,7 +3119,7 @@ The conditions, each with both sides:
 - **Whatever pattern follows.** The slice's pattern joins whatever its first token is, also the opening brace of a property pattern without a type and the opening parenthesis of a parenthesized pattern that span several lines, which FMT-BREAK-022 starts on a line of their own elsewhere: behind a slice's `..` they join it (FMT-BREAK-022), and FMT-BREAK-022 lays out the pattern's content below them as for any wrapped pattern. Such a brace or parenthesis is the first token of the slice's pattern also when it opens the left operand of an `and` or an `or` pattern that is the slice's pattern, or the left operand of such a left operand, and so on (`.. {⏎Length: 2⏎} or null`): FMT-BREAK-022 then leaves it on the `..`'s line as well. A brace or a parenthesis behind a `not`, in the right operand of an `and` or an `or`, or inside a parenthesized pattern or a subpattern is not the first token of the slice's pattern: FMT-BREAK-022 starts it on its own line, and only the slice's first token joins the `..` (`.. not⏎{`). Behind `is` and `not`, the same brace and parenthesis keep their own line (FMT-BREAK-041).
 - **No comment and no directive in the gap.** A comment, a directive, or disabled text behind the `..` refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one.
 
-The join writes the minimal separator (FMT-BREAK-031): none, so `..⏎xs` becomes `..xs`, or one space where the expression starts with a dot (`..⏎..5` becomes `.. ..5`). FMT-SPACE-040 does not decide the gap behind a spread's or a slice's `..`, so it keeps that separator (FMT-SPACE-002).
+The join writes the minimal separator (FMT-BREAK-031): none, so `..⏎xs` becomes `..xs`, or one space where the expression starts with a dot (`..⏎..5` becomes `.. ..5`). The spacing phase then writes one space there as for the same tokens written on one line (FMT-SPACE-044), so the final output holds `.. xs`.
 
 Why: The `..` and what follows it are one element of the list, and a `..` alone on its line is the shape the phase removes elsewhere. The maintainer chose the join and kept the list's own layout, and declared a comment or a directive behind the `..` unsupported with it. The maintainer chose the join for a slice's wrapped property pattern and parenthesized pattern too, rather than leaving their opening delimiter on a line of its own below the `..`, where it stood left of the list's elements.
 
@@ -3145,11 +3145,11 @@ class C
     {
         int[] g = [
                       1,
-                      ..xs
+                      .. xs
                   ];
         var h = o is [
                          1,
-                         ..var rest
+                         .. var rest
                      ];
     }
 }
@@ -3186,9 +3186,9 @@ class C
                      ];
         var e = o is [
                          1,
-                         ..(
-                               not null
-                           )
+                         .. (
+                                not null
+                            )
                      ];
     }
 }

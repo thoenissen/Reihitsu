@@ -2770,7 +2770,7 @@ class C
                             {
                                 return 1;
                             };
-        Func<int, int> d = delegate (int a)
+        Func<int, int> d = delegate(int a)
                            {
                                return a;
                            };
@@ -2878,10 +2878,10 @@ class C
                  Console.WriteLine();
              };
 
-        var q = new List<int>().Select(delegate (int b)
+        var q = new List<int>().Select(delegate(int b)
                                        {
                                            return b;
-                                       }).Where(delegate (int b)
+                                       }).Where(delegate(int b)
                                                 {
                                                     return b > 0;
                                                 });

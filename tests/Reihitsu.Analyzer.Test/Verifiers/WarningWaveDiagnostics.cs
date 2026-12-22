@@ -73,9 +73,9 @@ internal static class WarningWaveDiagnostics
                                             .ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
 
         return [
-                   ..fixedDiagnostics.GroupBy(diagnostic => diagnostic.Id)
-                                     .Where(group => group.Count() > sourceCounts.GetValueOrDefault(group.Key))
-                                     .SelectMany(group => group)
+                   .. fixedDiagnostics.GroupBy(diagnostic => diagnostic.Id)
+                                      .Where(group => group.Count() > sourceCounts.GetValueOrDefault(group.Key))
+                                      .SelectMany(group => group)
                ];
     }
 

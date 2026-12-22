@@ -226,10 +226,10 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
                                                Console.WriteLine();
                                            };
 
-                                      var q = new List<int>().Select(delegate (int b)
+                                      var q = new List<int>().Select(delegate(int b)
                                                                      {
                                                                          return b;
-                                                                     }).Where(delegate (int b)
+                                                                     }).Where(delegate(int b)
                                                                               {
                                                                                   return b > 0;
                                                                               });

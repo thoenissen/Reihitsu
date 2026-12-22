@@ -299,6 +299,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5305-004")]
     [Requirement("FMT-BREAK-072")]
+    [Requirement("FMT-SPACE-044")]
     public async Task VerifyFixJoinsTheOperatorOfASpreadElementAndItsExpression(string endOfLine)
     {
         const string testCode = """
@@ -318,7 +319,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                      {
                                          int[] g = [
                                                        1,
-                                                       ..xs
+                                                       .. xs
                                                    ];
                                      }
                                  }

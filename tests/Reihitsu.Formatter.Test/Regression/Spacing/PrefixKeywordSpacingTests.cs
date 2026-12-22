@@ -1498,12 +1498,13 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
     /// <summary>
     /// Verifies that the <c>this</c> and <c>base</c> of a constructor initializer and the <c>this</c> of an indexer declaration are
     /// not modifiers: the rule does not decide their gap, so a constructor initializer's argument list gets FMT-SPACE-034's tight
-    /// gap, and the indexer declaration's gap is kept as written
+    /// gap, and an indexer declaration's parameter list FMT-SPACE-043's
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
     [Requirement("FMT-SPACE-034")]
-    public void ConstructorInitializersAreTightAndIndexerDeclarationsKeepTheirGap()
+    [Requirement("FMT-SPACE-043")]
+    public void ConstructorInitializersAndIndexerDeclarationsAreTight()
     {
         // Arrange
         const string input = """
@@ -1573,7 +1574,7 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                     {
                                     }
 
-                                    int this [int i, int j] => i;
+                                    int this[int i, int j] => i;
                                 }
                                 """;
 

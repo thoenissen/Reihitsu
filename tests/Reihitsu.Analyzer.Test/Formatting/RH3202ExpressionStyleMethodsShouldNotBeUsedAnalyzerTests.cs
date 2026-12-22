@@ -3943,6 +3943,105 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that the fix lays out the statements it writes as the formatter does — no space in front of an array rank
+    /// specifier — and keeps the gaps of the member's signature as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("FMT-SPACE-043")]
+    public async Task VerifyFixTightensArrayRanksInTheBodyAndKeepsTheSignature(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    int [] M (int n) {|RH3202:=> Get(() => { int [] a = new int [n]; })|};
+
+                                    int[] Get(Action a)
+                                    {
+                                        return null;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int [] M (int n)
+                                     {
+                                         return Get(() =>
+                                                    {
+                                                        int[] a = new int[n];
+                                                    });
+                                     }
+
+                                     int[] Get(Action a)
+                                     {
+                                         return null;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out the statements it writes as the formatter does: one space behind the <c>..</c> of a spread
+    /// element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-SPACE-044")]
+    public async Task VerifyFixWritesOneSpaceBehindASpreadInTheBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    int[] N(int[] xs) {|RH3202:=> Get(() => { int[] g = [..xs]; })|};
+
+                                    int[] Get(Action a)
+                                    {
+                                        return null;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     int[] N(int[] xs)
+                                     {
+                                         return Get(() =>
+                                                    {
+                                                        int[] g = [.. xs];
+                                                    });
+                                     }
+
+                                     int[] Get(Action a)
+                                     {
+                                         return null;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>
