@@ -34,4 +34,6 @@ None yet.
 
 ## State
 
-First batch answered: 1A, 2A. Next: fresh spec author writes the full draft (02-spec-author.md); then the skeptic.
+Spec draft written (02-spec-author.md, e7d4d18, f946b61). Open output question for the batch before the test implementer: RH6002 also checks both sides of its token, but answer 2 named RH6016 and RH6021 as the complete list. `M(a ,/* c */b)`: A (recommended) the fix gives `M(a,/* c */b)`; B it gives `M(a,/* c */ b)` as today. The draft is written on A.
+
+Next: skeptic (03-skeptic.md), then ask the batch.
