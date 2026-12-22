@@ -53,6 +53,7 @@ Output questions of `01-spec-author.md`, both as recommended:
 | 7 | skeptic | Accept the change doc | Accepted once the false sentence on the spacing rules is corrected | Every visible change in it follows from answers 1A and 2A | Decided by the answers | 37a17a4 |
 | 8 | skeptic | Tests whose comment length places an anchor in an exact column (`HoleAnchor…AlignmentTests`) | The test implementer shortens the inputs, so the tested columns stay | Changing only expected values would lose the boundary | Tests only | see 04-test-implementer.md |
 | 9 | spec checker | FMT-SPACE-002's rule order does not place FMT-SPACE-045 | Repair round 1, spec author; the cleaner is skipped when the repair changes only Markdown | Same requirement; the order then agrees with the code, the tests, and row 4 | No output changes | 501119f |
+| 10 | validator | One default test run, or the same seven projects in two groups at the same time | Two groups: the Analyzer project alone, and the other six one after another; every project whole, no filter | The maintainer asked for slow test suites to be split and run at the same time; the validator's role file says one unsplit run | Internal | none |
 
 ## Follow-up candidates
 
