@@ -15,9 +15,12 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Tests | Exit code of `verify-text-only.sh` when its own build fails | `2` instead of today's `1` | Its header documents `2` for a tool error and `1` for a completed, failed proof; the issue's "exit codes are unchanged" is about builds with warnings | Scripts are internal tooling, not a visible surface | the implementer's |
-| 2 | Tests | Exit code of `format.sh` when its build fails | `2` instead of today's `1`, and its header states it | `1` is the CLI's code for files that need formatting, so a failed build read as a result | Scripts are internal tooling, not a visible surface | the implementer's |
+| 1 | Tests | Exit code of `verify-text-only.sh` when its own build fails | `2` instead of today's `1` | Its header documents `2` for a tool error and `1` for a completed, failed proof; the issue's "exit codes are unchanged" is about builds with warnings | Scripts are internal tooling, not a visible surface | 2a764fa |
+| 2 | Tests | Exit code of `format.sh` when its build fails | `2` instead of today's `1`, and its header states it | `1` is the CLI's code for files that need formatting, so a failed build read as a result | Scripts are internal tooling, not a visible surface | 2a764fa |
 | 3 | Tests | `lane-check.sh` drops the build warnings of the proof it runs | Kept | It prints only the proof's verdict line by design; nothing reaches standard output | Scripts are internal tooling, not a visible surface | none |
+| 4 | Implementation | Two `verify-text-only.sh` runs at once can collide on the build record file (2 of 24) | Accept and document, no lock | The failure is loud (exit 2, names the file), a rerun works, and every test that starts such a script is `[DoNotParallelize]`; a portable lock needs stale-lock handling | Scripts are internal tooling, not a visible surface | 2a764fa |
+| 5 | Implementation | Building on every run costs about 1.5 s for a cached `verify-text-only.sh`, and `format.sh` prints a build summary on standard error | Accept | Same pattern as `trace.sh`; standard output stays clean | Scripts are internal tooling, not a visible surface | 2a764fa |
+| 6 | Implementation | One helper `reihitsu_build_app` owns the stream, `trace.sh` included | Accept (adjacent) | One owner instead of eight copies | Scripts are internal tooling, not a visible surface | 2a764fa |
 
 ## Follow-up candidates
 
@@ -25,4 +28,4 @@ None.
 
 ## State
 
-- Done: test implementer (01, reproduced; 30 red cases). Next: implementer.
+- Done: test implementer (01, reproduced; 30 red cases). Implementer (02, tests pass; code 2a764fa). Do not run roles that call the scripts in parallel. Next: cleaner, spec checker, auditor, validator.
