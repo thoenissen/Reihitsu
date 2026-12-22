@@ -25,6 +25,13 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 ## Maintainer answers
 
 - Both issues' "Decided output" sections record the maintainer's 1.9.0 question round (questions 3 and 4, answer A): only a line over the limit wraps; outermost construct first and fully; existing columns; the operator leads its line; authored wraps and authored blank lines between collection elements that fit are kept; enum members are not part of this.
+- Batch 1 (questions and option texts in `01-spec-author.md`): the maintainer answered `1B 2A 3A 4A 5A 6A`, every one as recommended.
+  - 1B: a comparison (`==`, `!=`, `<`, `<=`, `>`, `>=`) whose right side is `null`, `true`, `false`, or a number is no break point; the code in front of it wraps. The list of right sides is complete.
+  - 2A: every operator of the same rank breaks together; the groups are `+ -`, `* / %`, `<< >> >>>`, `== !=`, `< <= > >=`; every other operator is a group of its own.
+  - 3A: an array initializer over the limit goes one element per line as a whole, rows that fit included; an array whose lines all fit keeps its rows.
+  - 4A: a collection, array, or property pattern with a single element does not break by itself; what stands inside it does.
+  - 5A: list patterns and positional patterns break one element per line.
+  - 6A: tuple types never break because of their length.
 
 ## Decisions taken
 
@@ -37,5 +44,5 @@ _None yet._
 
 ## State
 
-- Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1; waiting for the maintainer.
-- Next: record the answers, then the full draft by a spec author.
+- Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1 and answered.
+- Next: full spec draft (02-spec-author.md), then the skeptic.
