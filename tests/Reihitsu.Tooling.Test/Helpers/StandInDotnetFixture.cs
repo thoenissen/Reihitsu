@@ -164,6 +164,11 @@ internal sealed class StandInDotnetFixture : IDisposable
     /// </summary>
     private readonly string _callsPath;
 
+    /// <summary>
+    /// Root of the checkout whose scripts run
+    /// </summary>
+    private readonly string _checkoutDirectory;
+
     #endregion // Fields
 
     #region Constructor
@@ -172,8 +177,11 @@ internal sealed class StandInDotnetFixture : IDisposable
     /// Initializes a new instance of the <see cref="StandInDotnetFixture"/> class
     /// </summary>
     /// <param name="isSdkInstalled">Whether the required SDK is present; otherwise the script finds only an older one</param>
-    internal StandInDotnetFixture(bool isSdkInstalled)
+    /// <param name="checkout">Checkout whose scripts run, or <see langword="null"/> for the repository the tests run in</param>
+    internal StandInDotnetFixture(bool isSdkInstalled, ScriptCheckoutFixture checkout = null)
     {
+        _checkoutDirectory = checkout?.RootDirectory ?? RepositoryPaths.FindRepositoryRoot();
+
         var binDirectory = Path.GetDirectoryName(CreateExecutable("dotnet", DotnetScript));
         var stateDirectory = Path.Combine(_root.Path, "state");
         var temporaryDirectory = Path.Combine(_root.Path, "tmp");
@@ -327,7 +335,7 @@ internal sealed class StandInDotnetFixture : IDisposable
     /// <returns>The exit code and the captured output and error text</returns>
     internal Task<(int ExitCode, string Output, string Error)> RunAsync(string bash, string scriptName, string[] arguments, CancellationToken cancellationToken)
     {
-        return RepositoryScriptRunner.RunAsync(bash, scriptName, arguments, _root.Path, _environment, cancellationToken);
+        return RepositoryScriptRunner.RunProcessAsync(bash, [Path.Combine(_checkoutDirectory, "scripts", scriptName), .. arguments], _root.Path, _environment, cancellationToken);
     }
 
     /// <summary>
