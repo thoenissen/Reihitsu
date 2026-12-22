@@ -23,7 +23,8 @@
 ## Follow-up candidates
 
 - RH8020 to RH8029, RH8035, RH8036 use the same split and do not explain it (01-spec-author.md) — `issue`: documentation, no code behavior, so the follow-up filter does not apply.
+- thoenissen/Reihitsu#1092: when it is implemented, the paragraphs this run adds to RH8001 to RH8016 need a second look, because the sentence about a type without an access modifier describes each part of a partial type as written (02-spec-checker.md) — `issue`: extend #1092 with that one documentation item; documentation, no code behavior.
 
 ## Next step
 
-Spec checker, then validator, issue manager, publish.
+Spec checker: consistent (aa929cd). Main merged. Validator and issue manager run; then publish.
