@@ -41,6 +41,9 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec | State the rule by its cause (only the token in front of the comment asks for no space) or as a list of brackets | By its cause | A list misses members | Wording; the places are question 2 | with the spec |
+| 2 | spec | Is declaring the shape unsupported an option | No | It deletes no special case, and such a shape is not declared | Nothing changes | none |
+| 3 | spec | The deferred entry `block-comment-behind-attribute-list-open-bracket.md` | Deleted in this run when question 2 is answered A | The answer decides its question | The output is question 2 | with the spec |
 
 ## Follow-up candidates
 
@@ -48,4 +51,6 @@ None yet.
 
 ## State
 
-Claimed. Next: spec author (shape question first).
+Waiting for the maintainer: output questions 1 (always one space / keep / unchanged) and 2 (every opening bracket and `->` / parameter and argument lists only) of `01-spec-author.md`. Next: record the answers here, continue the spec author for the full draft and change doc, then the skeptic.
+
+Checked by the lead on `main` for the questions: no rule RH6001 to RH6024 reports the space behind a comment behind `(`, `[`, or `<` (`scripts/apply-fix.sh --diagnostics-only`); RH6002 reports the comma of `N2(1, /*name:*/a)`, whose output is `N2(1, /*name:*/ a)`, while `N(/*name:*/a)` stays tight today.
