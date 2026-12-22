@@ -16,11 +16,12 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Does the summary list which constructs use which test, as the issue asks? | No. It states what the test decides and names `AreSeparatedByEndOfLine` for the neighbouring question | The list repeats the construct specs and goes stale with the next caller, which is how the old text went wrong; the issue is `agent-filed` and its purpose, accurate summaries, is met, so `Closes` stays | Documentation comment of an internal helper | 19cf552 |
 
 ## Follow-up candidates
 
-None yet.
+- `01-spec-author.md`: type members, accessors, braces, and pattern combinators decide a line start on `HasLineBreakBetween` and stay behind a multi-line comment's `*/`. Damages no code, no corpus hit: fails the follow-up filter, so no issue: `register`. Related open issues: #2074, #1572, #1864.
 
 ## Next step
 
-Spec author.
+Spec checker, then validator.
