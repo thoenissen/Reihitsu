@@ -111,7 +111,7 @@ class C
 
 When a class, struct, or record has a primary constructor — a record's positional parameter list included — whose parameter list spans several lines, the `:` of its base list MUST start its own line, indented as a constructor initializer's is (FMT-INDENT-017). The parameter list spans several lines when its `)` stands on a later line of the text than its `(`, judged as this phase leaves the list: a line break that a join of this phase removes does not count, and any other does, whoever wrote it — the author, or the wrap by width (FMT-BREAK-077) — and whatever it stands in, a multi-line literal and the text of a comment included. What the base list holds does not matter: a base class, interfaces, or both.
 
-- **The base types.** The first base type stands on the colon's line (FMT-BREAK-042). Base types the author wrote on one line stay together on it, unless the line is longer than the maximum line length and the wrap by width breaks the base list (FMT-BREAK-096), and a line break the author wrote in front of a later base type stays (FMT-INDENT-016).
+- **The base types.** The first base type stands on the colon's line (FMT-BREAK-042). Base types the author wrote on one line stay together on it, and a line break the author wrote in front of a later base type stays (FMT-INDENT-016), unless one of the base list's lines is longer than the maximum line length and the wrap by width breaks the list (FMT-BREAK-096).
 - **A parameter list on one line.** The base list MUST stand on the line of the `)` (FMT-BREAK-041).
 - **A type without a primary constructor.** This requirement does not apply: its base list stands on the line of the code in front of it (FMT-BREAK-041).
 

@@ -52,7 +52,7 @@ For each file, `reihitsu-format` reads the nearest `reihitsu.json` — in the fi
 
 Without a `reihitsu.json`, or without the setting, the maximum line length is `150`. `--max-line-length` overrides it for every file of the run. Before any file is read, `reihitsu-format` checks the nearest `reihitsu.json` of every selected file: when one cannot be read or has any problem the analyzer rule RH0001 reports, it writes each problem as `Error: <path>: <problem>` on standard error, changes no file, and exits with code `2`. With `--max-line-length`, no `reihitsu.json` is read. Only a file named exactly `reihitsu.json` is read. The analyzer package's code fixes do not read the setting and never wrap a line because of its length.
 
-A line longer than the maximum line length is wrapped at method chains, argument lists, parameter lists, `orderby` clauses, operators such as `&&`, `+`, and `==`, conditional expressions (`? :`), `or` and `and` patterns, collection expressions, array initializers, list, positional, and property patterns, tuples, and lists of base types. The outermost of them on the line is wrapped first, with every call, element, operand, or branch on its own line; a resulting line that is still too long is wrapped again. For example, with a maximum line length of 80:
+A line longer than the maximum line length is wrapped at method chains, argument lists, parameter lists, `orderby` clauses, operators such as `&&`, `+`, and `==`, conditional expressions (`? :`), `or` and `and` patterns, collection expressions, array initializers, list, positional, and property patterns, and lists of base types. The outermost of them on the line is wrapped first, with every call, element, operand, or branch on its own line; a resulting line that is still too long is wrapped again. For example, with a maximum line length of 80:
 
 ```csharp
 Register(configuration.Name, configuration.Owner, PermissionKind.Write, cancellationToken);
@@ -67,7 +67,7 @@ Register(configuration.Name,
          cancellationToken);
 ```
 
-A line that fits is never wrapped or joined because of its length, a comment at the end of a line does not count, and attributes, tuple types, and the code inside interpolated strings are not wrapped. A list with a single element is not wrapped by itself, and a comparison with `null`, `true`, `false`, or a number stays behind the code in front of it, which is wrapped instead. When one line of an array initializer is too long, every element of the array gets its own line. A line without a place to wrap, such as one with a long string, stays as it is.
+A line that fits is never wrapped or joined because of its length, a comment at the end of a line does not count, and attributes, tuple types, and the code inside interpolated strings are not wrapped. A list with a single element is not wrapped by itself, and a comparison with `null`, `true`, `false`, or a number stays behind the code in front of it, which is wrapped instead. When one line of a list, or of a chain of operators, is too long, every element or operand of it gets its own line, also where it was already wrapped in part. The header of a `for` statement and a tuple such as `(name, owner)` always stand on one line: they are never wrapped, and a wrapped one is joined, also when the line becomes too long. In a `case` label, the pattern is wrapped before its `when` guard. A line without a place to wrap, such as one with a long string, stays as it is.
 
 ### Exit Codes
 

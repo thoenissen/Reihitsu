@@ -19,7 +19,7 @@ An unused `using` directive fails every build, in Debug as in Release: the root 
 | `prepare.sh` | Verify the toolchain, installing the SDK only if needed |
 | `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug`, optionally recorded in the [timing log](#the-timing-log) |
 | `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout), reporting every [failing project](#failing-projects) at the end, optionally recorded in the [timing log](#the-timing-log) |
-| `format.sh` | Format the given paths through `Reihitsu.Cli`, with the options `reihitsu-format` takes — for this repository's own files, the one [`AGENTS.md`](../AGENTS.md#workflow-expectations) names; exits with the CLI's exit code, or `2` when the script itself could not run, for example because the build failed |
+| `format.sh` | Format the given paths through `Reihitsu.Cli`, with the options `reihitsu-format` takes; exits with the CLI's exit code, or `2` when the script itself could not run, for example because the build failed |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
 | `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF, or list its diagnostics without a fix |

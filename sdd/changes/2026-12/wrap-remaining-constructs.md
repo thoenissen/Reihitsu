@@ -1,25 +1,28 @@
-# The formatter wraps lines over the maximum line length at operators, conditional expressions, patterns, collections, tuples, and base lists
+# The formatter wraps lines over the maximum line length at operators, conditional expressions, patterns, collections, and base lists, and keeps `for` headers and tuples on one line
 
 | | |
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-089 to FMT-BREAK-097 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081 (changed); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
+| Affected requirements | FMT-BREAK-089 to FMT-BREAK-100 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081 (changed); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024 (changed: the joins of a `for` header and a tuple); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
 | Depends on | [The wrap by width](wrap-by-width.md) |
 
 ## What
 
-- **New break points.** A line longer than the maximum line length is also wrapped at a chain of binary operators (FMT-BREAK-089), a conditional expression (FMT-BREAK-091), a chain of `or` and `and` patterns (FMT-BREAK-092), a collection expression, a list, positional, or property pattern, and a `{ key, value }` element of a collection initializer (FMT-BREAK-093), an array initializer (FMT-BREAK-095), a tuple expression, and a base list (FMT-BREAK-096). Each gets the multi-line form it has today, except that an array initializer gets one element per line. The order is the one of the other break points: the outermost first, and of two side by side the last (FMT-BREAK-079, FMT-BREAK-080).
-- **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a tuple type, and the names of `var (first, second)` (FMT-BREAK-097). What stands inside or in front of them is wrapped.
+- **New break points.** A line longer than the maximum line length is also wrapped at a chain of binary operators (FMT-BREAK-089), a conditional expression (FMT-BREAK-091), a chain of `or` and `and` patterns (FMT-BREAK-092), a collection expression, a list, positional, or property pattern, and a `{ key, value }` element of a collection initializer (FMT-BREAK-093), an array initializer (FMT-BREAK-095), and a base list (FMT-BREAK-096). Each gets the multi-line form it has today, except that an array initializer gets one element per line. The order is the one of the other break points: the outermost first, and of two side by side the last (FMT-BREAK-079, FMT-BREAK-080). The one new exception is a `case` label, whose pattern breaks before its `when` guard (FMT-BREAK-098).
+- **One line or stacked.** A construct the author broke in part is broken fully as soon as one of its lines is too long, whichever line that is (FMT-BREAK-077).
+- **`for` headers and tuples stand on one line.** Nothing in the header of a `for` statement and nothing in a tuple or a deconstruction is wrapped because of its length, and the line breaks an author wrote there are joined, also when the line becomes too long (FMT-BREAK-099, FMT-BREAK-100). The joins are the part of this change that also reaches lines within the limit.
+- **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), and a tuple type (FMT-BREAK-097). What stands inside or in front of them is wrapped.
 - **Nothing is held back any more.** Until now a call inside or in front of one of these constructs stayed on its long line (FMT-BREAK-086). Every one of them is now a break point or never will be, so the requirement is retired.
-- **Within the limit, nothing changes.** A wrap the author wrote on lines that fit stays, and so does an array's arrangement in rows.
-- **Documentation.** The CLI README lists the new places. This repository's own files are now formatted with the default maximum line length, so the instructions to pass a length to `scripts/format.sh` are gone.
+- **Otherwise, nothing changes within the limit.** A wrap the author wrote on lines that fit stays outside `for` headers and tuples, and so does an array's arrangement in rows.
+- **Code fixes.** They still never wrap a line because of its length (SHARED-FIX-014), but they format as the formatter does, so they join the line breaks in a `for` header or a tuple they lay out, or that holds what they lay out (FMT-PIPE-024).
+- **Documentation.** The CLI README lists the new places and the two constructs that stay on one line. This repository's own files are now formatted with the default maximum line length, so the instructions to pass a length to `scripts/format.sh` are gone.
 
-No analyzer reports an over-long line, and no rule page changes.
+No analyzer reports an over-long line, a wrapped `for` header, or a wrapped tuple, and no rule page changes.
 
 ## Why
 
-The wrap by width covered chains, argument lists, parameter lists, and `orderby` clauses, so a line that is long because of a condition, a sum, a `? :`, a pattern, or a list of elements stayed long, and every call inside or in front of one of them stayed long with it (thoenissen/Reihitsu#2229, thoenissen/Reihitsu#2230).
+The wrap by width covered chains, argument lists, parameter lists, and `orderby` clauses, so a line that is long because of a condition, a sum, a `? :`, a pattern, or a list of elements stayed long, and every call inside or in front of one of them stayed long with it (thoenissen/Reihitsu#2229, thoenissen/Reihitsu#2230). A tuple on several lines and a wrapped `for` header read worse than a long line, so both leave the wrap, and the formatter gives them one layout whoever wrote them.
 
 ## Visible output changes
 
@@ -79,7 +82,7 @@ class C
 
 ### 2. Formatter · operators and the constructs around them
 
-The argument list around the `+` breaks first, as before. A chain the author broke at one operator breaks at all of them when one of its lines is too long.
+The argument list around the `+` breaks first, as before. A chain the author broke at one operator breaks at all of them when one of its lines is too long, as item 15 shows for every construct.
 
 Input:
 
@@ -694,19 +697,138 @@ class C
 }
 ```
 
-### 9. Formatter · tuple expressions
+### 9. Formatter · tuples and deconstructions stand on one line
 
-Input, unchanged before (`main`):
+With the maximum line length 80, no tuple is wrapped, and every wrapped one is joined, however long its line becomes; so is a call inside it.
+
+Input:
 
 ```csharp
+class Module
+{
+    public string Name { get; set; }
+
+    public string Owner { get; set; }
+
+    public string Repository { get; set; }
+
+    public int Revision { get; set; }
+}
+
+class Access
+{
+    public (string, string, int) Load()
+    {
+        return default;
+    }
+
+    public (string, string, int) LoadLatestEntryOfTheModuleWithTheNumber(int number)
+    {
+        return default;
+    }
+
+    public string Find(string name, string owner, int number)
+    {
+        return name;
+    }
+}
+
 class C
 {
-    object M(dynamic access, string repository, string owner, int revision)
-    {
-        var entry = (access.GetRepository(1), access.GetOwner(1), access.Revision);
-        (repository, owner, revision) = (access.Repository, access.Owner, access.Revision);
+    string _repository;
+    string _owner;
+    int _revision;
 
-        return (access.DisplayName, access.Find(access.Owner.Name, access.Revision), 1);
+    object M(Access access, Module module, object item)
+    {
+        (_repository, _owner, _revision) = access.LoadLatestEntryOfTheModuleWithTheNumber(1);
+        (_repository, _owner, _revision) = (module.Repository, module.Owner, module.Revision);
+        (_repository,
+         _owner,
+         _revision) = access.Load();
+
+        (string repository,
+         string owner,
+         int revision) = access.Load();
+
+        var (first,
+             second,
+             third) = access.Load();
+        var entry = (module.Repository, module.Owner, module.Revision, module.Owner.Length);
+        var found = (module.Owner, access.Find(module.Name, module.Owner, module.Revision), 1);
+        var other = (module.Repository,
+                     access.Find(module.Name,
+                                 module.Owner,
+                                 1));
+
+        return item is var (name,
+                            number);
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+class Module
+{
+    public string Name { get; set; }
+
+    public string Owner { get; set; }
+
+    public string Repository { get; set; }
+
+    public int Revision { get; set; }
+}
+
+class Access
+{
+    public (string, string, int) Load()
+    {
+        return default;
+    }
+
+    public (string, string, int) LoadLatestEntryOfTheModuleWithTheNumber(int number)
+    {
+        return default;
+    }
+
+    public string Find(string name, string owner, int number)
+    {
+        return name;
+    }
+}
+
+class C
+{
+    string _repository;
+    string _owner;
+    int _revision;
+
+    object M(Access access, Module module, object item)
+    {
+        (_repository, _owner, _revision) = access.LoadLatestEntryOfTheModuleWithTheNumber(1);
+        (_repository, _owner, _revision) = (module.Repository, module.Owner, module.Revision);
+        (_repository,
+         _owner,
+         _revision) = access.Load();
+
+        (string repository,
+         string owner,
+         int revision) = access.Load();
+
+        var (first,
+            second,
+            third) = access.Load();
+        var entry = (module.Repository, module.Owner, module.Revision, module.Owner.Length);
+        var found = (module.Owner, access.Find(module.Name, module.Owner, module.Revision), 1);
+        var other = (module.Repository,
+                     access.Find(module.Name,
+                                 module.Owner,
+                                 1));
+
+        return item is var (name,
+            number);
     }
 }
 ```
@@ -714,20 +836,55 @@ class C
 After:
 
 ```csharp
+class Module
+{
+    public string Name { get; set; }
+
+    public string Owner { get; set; }
+
+    public string Repository { get; set; }
+
+    public int Revision { get; set; }
+}
+
+class Access
+{
+    public (string, string, int) Load()
+    {
+        return default;
+    }
+
+    public (string, string, int) LoadLatestEntryOfTheModuleWithTheNumber(int number)
+    {
+        return default;
+    }
+
+    public string Find(string name, string owner, int number)
+    {
+        return name;
+    }
+}
+
 class C
 {
-    object M(dynamic access, string repository, string owner, int revision)
-    {
-        var entry = (access.GetRepository(1),
-                     access.GetOwner(1),
-                     access.Revision);
-        (repository, owner, revision) = (access.Repository,
-                                         access.Owner,
-                                         access.Revision);
+    string _repository;
+    string _owner;
+    int _revision;
 
-        return (access.DisplayName,
-                access.Find(access.Owner.Name, access.Revision),
-                1);
+    object M(Access access, Module module, object item)
+    {
+        (_repository, _owner, _revision) = access.LoadLatestEntryOfTheModuleWithTheNumber(1);
+        (_repository, _owner, _revision) = (module.Repository, module.Owner, module.Revision);
+        (_repository, _owner, _revision) = access.Load();
+
+        (string repository, string owner, int revision) = access.Load();
+
+        var (first, second, third) = access.Load();
+        var entry = (module.Repository, module.Owner, module.Revision, module.Owner.Length);
+        var found = (module.Owner, access.Find(module.Name, module.Owner, module.Revision), 1);
+        var other = (module.Repository, access.Find(module.Name, module.Owner, 1));
+
+        return item is var (name, number);
     }
 }
 ```
@@ -828,7 +985,95 @@ class LoggedOrderService(IOrderRepository orders,
 }
 ```
 
-### 11. Formatter · tuple types and the names of a deconstruction stay
+### 11. Formatter · constructs around a wrapped tuple
+
+An argument list, an array initializer, and a conditional expression are laid out by the line the tuple becomes; a collection expression still gets one element per line, as for every line break the formatter joins inside it. A tuple type keeps its line break.
+
+Input:
+
+```csharp
+class C
+{
+    void M(int width, int height, bool isWide)
+    {
+        Register((width,
+                  height), isWide);
+        (int, int)[] sizes = { (width,
+                                height), (height, width) };
+        (int, int)[] list = [(width,
+                              height), (height, width)];
+        var size = isWide ? (width,
+                             height) : (height, width);
+        (int Width,
+         int Height) box = (width, height);
+    }
+
+    void Register((int, int) size, bool isWide)
+    {
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+class C
+{
+    void M(int width, int height, bool isWide)
+    {
+        Register((width,
+                  height),
+                 isWide);
+
+        (int, int)[] sizes = {
+                                 (width,
+                                  height), (height, width)
+                             };
+        (int, int)[] list = [
+                                (width,
+                                 height),
+                                (height, width)
+                            ];
+        var size = isWide
+                       ? (width,
+                          height)
+                       : (height, width);
+        (int Width,
+         int Height) box = (width, height);
+    }
+
+    void Register((int, int) size, bool isWide)
+    {
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(int width, int height, bool isWide)
+    {
+        Register((width, height), isWide);
+
+        (int, int)[] sizes = { (width, height), (height, width) };
+        (int, int)[] list = [
+                                (width, height),
+                                (height, width)
+                            ];
+        var size = isWide ? (width, height) : (height, width);
+        (int Width,
+         int Height) box = (width, height);
+    }
+
+    void Register((int, int) size, bool isWide)
+    {
+    }
+}
+```
+
+### 12. Formatter · tuple types stay
 
 Input:
 
@@ -838,15 +1083,11 @@ class C
     void M(dynamic access)
     {
         (string Repository, string Owner, int Revision) entry = access.LoadLatestEntry(1);
-        var (repository, owner, revision) = LoadLatestRevisionOfTheModule("module");
+        (string Repository,
+         string Owner) other = access.LoadLatestEntry(2);
     }
 
     (string Repository, string Owner, int Revision) Find(dynamic access, int number)
-    {
-        return default;
-    }
-
-    (string, string, int) LoadLatestRevisionOfTheModule(string name)
     {
         return default;
     }
@@ -861,16 +1102,12 @@ class C
     void M(dynamic access)
     {
         (string Repository, string Owner, int Revision) entry = access.LoadLatestEntry(1);
-        var (repository, owner, revision) = LoadLatestRevisionOfTheModule("module");
+        (string Repository,
+         string Owner) other = access.LoadLatestEntry(2);
     }
 
     (string Repository, string Owner, int Revision) Find(dynamic access,
                                                          int number)
-    {
-        return default;
-    }
-
-    (string, string, int) LoadLatestRevisionOfTheModule(string name)
     {
         return default;
     }
@@ -885,7 +1122,8 @@ class C
     void M(dynamic access)
     {
         (string Repository, string Owner, int Revision) entry = access.LoadLatestEntry(1);
-        var (repository, owner, revision) = LoadLatestRevisionOfTheModule("module");
+        (string Repository,
+         string Owner) other = access.LoadLatestEntry(2);
     }
 
     (string Repository, string Owner, int Revision) Find(dynamic access,
@@ -893,30 +1131,538 @@ class C
     {
         return default;
     }
+}
+```
 
-    (string, string, int) LoadLatestRevisionOfTheModule(string name)
+### 13. Formatter · a `for` header stands on one line
+
+Nothing in the header is wrapped, and a wrapped header is joined, however long its line becomes. The headers of `foreach` and `while` are wrapped.
+
+Input:
+
+```csharp
+class C
+{
+    void M(dynamic text, dynamic module)
     {
-        return default;
+        for (var line = text.GetLine(module.Start, 0); line.IsActive; line = text.GetLine(line, 1))
+        {
+            module.Add(line);
+        }
+
+        for (var line = text.GetLine(0); line < module.End && line < module.Last; line = line.Next)
+        {
+            module.Add(line);
+        }
+
+        for (var index = 0; index < module.Count
+                            && module.IsActive; index++)
+        {
+            module.Add(index);
+        }
+
+        for (var line = text.GetLine(module.Start,
+                                     0);
+             line.IsActive;
+             line = line.Next)
+        {
+            module.Add(line);
+        }
+
+        foreach (var line in text.GetLines(module.Start, module.End, module.IsActive, 1))
+        {
+            module.Add(line);
+        }
+
+        while (text.IsAvailable(module.Start, module.End) && text.IsActive(module.Name, 1))
+        {
+            module.Clear();
+        }
     }
 }
 ```
 
-### 12. Formatter · a condition in a `for` header and in a `when` clause
+Before (`main`):
 
-The parts of a `for` header and of a switch-expression arm share their line, and no part starts a line of its own, so an operator breaks behind the part in front of it.
+```csharp
+class C
+{
+    void M(dynamic text, dynamic module)
+    {
+        for (var line = text.GetLine(module.Start,
+                                     0); line.IsActive; line = text.GetLine(line,
+                                                                            1))
+        {
+            module.Add(line);
+        }
+
+        for (var line = text.GetLine(0); line < module.End && line < module.Last; line = line.Next)
+        {
+            module.Add(line);
+        }
+
+        for (var index = 0; index < module.Count
+                            && module.IsActive; index++)
+        {
+            module.Add(index);
+        }
+
+        for (var line = text.GetLine(module.Start,
+                                     0); line.IsActive; line = line.Next)
+        {
+            module.Add(line);
+        }
+
+        foreach (var line in text.GetLines(module.Start,
+                                           module.End,
+                                           module.IsActive,
+                                           1))
+        {
+            module.Add(line);
+        }
+
+        while (text.IsAvailable(module.Start, module.End) && text.IsActive(module.Name, 1))
+        {
+            module.Clear();
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(dynamic text, dynamic module)
+    {
+        for (var line = text.GetLine(module.Start, 0); line.IsActive; line = text.GetLine(line, 1))
+        {
+            module.Add(line);
+        }
+
+        for (var line = text.GetLine(0); line < module.End && line < module.Last; line = line.Next)
+        {
+            module.Add(line);
+        }
+
+        for (var index = 0; index < module.Count && module.IsActive; index++)
+        {
+            module.Add(index);
+        }
+
+        for (var line = text.GetLine(module.Start, 0); line.IsActive; line = line.Next)
+        {
+            module.Add(line);
+        }
+
+        foreach (var line in text.GetLines(module.Start,
+                                           module.End,
+                                           module.IsActive,
+                                           1))
+        {
+            module.Add(line);
+        }
+
+        while (text.IsAvailable(module.Start, module.End)
+               && text.IsActive(module.Name, 1))
+        {
+            module.Clear();
+        }
+    }
+}
+```
+
+### 14. Formatter · a lambda's block and a comment in a `for` header
+
+A block always spans several lines, and nothing is joined across a comment. The line breaks around them are joined.
+
+Input:
+
+```csharp
+using System;
+
+class Section
+{
+    public bool IsActive { get; set; }
+
+    public bool IsKnown { get; set; }
+
+    public Section Next { get; set; }
+}
+
+class C
+{
+    void M(Func<Func<int>, Section> create, int count)
+    {
+        for (var section = create(() => { return count; }); section.IsActive
+                                                            && section.IsKnown; section = section.Next)
+        {
+        }
+
+        for (var index = 0; index < count // the last one is excluded
+                            && index
+                               < 100; index++)
+        {
+        }
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+using System;
+
+class Section
+{
+    public bool IsActive { get; set; }
+
+    public bool IsKnown { get; set; }
+
+    public Section Next { get; set; }
+}
+
+class C
+{
+    void M(Func<Func<int>, Section> create, int count)
+    {
+        for (var section = create(() =>
+                                  {
+                                      return count;
+                                  }); section.IsActive
+                                      && section.IsKnown; section = section.Next)
+        {
+        }
+
+        for (var index = 0; index < count // the last one is excluded
+                            && index
+                               < 100; index++)
+        {
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class Section
+{
+    public bool IsActive { get; set; }
+
+    public bool IsKnown { get; set; }
+
+    public Section Next { get; set; }
+}
+
+class C
+{
+    void M(Func<Func<int>, Section> create, int count)
+    {
+        for (var section = create(() =>
+                                  {
+                                      return count;
+                                  }); section.IsActive && section.IsKnown; section = section.Next)
+        {
+        }
+
+        for (var index = 0; index < count // the last one is excluded
+                            && index < 100; index++)
+        {
+        }
+    }
+}
+```
+
+### 15. Formatter · constructs the author broke in part
+
+An operator chain, an array initializer, and a base list break fully when one of their lines is too long, also when that shortens nothing. The lines of `margin` fit, so it stays.
+
+Input:
+
+```csharp
+interface IOrderRepository;
+
+interface IOrderService;
+
+interface IStorage<TFirst, TSecond, TThird>;
+
+class OrderStorage : IOrderRepository, IOrderService,
+                     IStorage<IOrderRepository, IOrderService, IStorage<int, int, string>>;
+
+class C
+{
+    void M(dynamic access, dynamic module)
+    {
+        object[] values = {
+                              1, 2, 3,
+                              access.GetNameOf(module.Name, module.Owner, module.Priority),
+                              4, 5, 6
+                          };
+        string[] names = {
+                             "one", "two", "three",
+                             "the name of the configuration that is read at the start",
+                             "four", "five", "six"
+                         };
+        var size = module.Width + module.Height
+                   + access.GetSizeOf(module.Name, module.Owner, module.Priority, 1);
+        var margin = module.Left + module.Right
+                     + module.Border;
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+interface IOrderRepository;
+
+interface IOrderService;
+
+interface IStorage<TFirst, TSecond, TThird>;
+
+class OrderStorage : IOrderRepository, IOrderService,
+                     IStorage<IOrderRepository, IOrderService, IStorage<int, int, string>>;
+
+class C
+{
+    void M(dynamic access, dynamic module)
+    {
+        object[] values = {
+                              1, 2, 3,
+                              access.GetNameOf(module.Name,
+                                               module.Owner,
+                                               module.Priority),
+                              4, 5, 6
+                          };
+        string[] names = {
+                             "one", "two", "three",
+                             "the name of the configuration that is read at the start",
+                             "four", "five", "six"
+                         };
+        var size = module.Width + module.Height
+                   + access.GetSizeOf(module.Name,
+                                      module.Owner,
+                                      module.Priority,
+                                      1);
+        var margin = module.Left + module.Right
+                     + module.Border;
+    }
+}
+```
+
+After:
+
+```csharp
+interface IOrderRepository;
+
+interface IOrderService;
+
+interface IStorage<TFirst, TSecond, TThird>;
+
+class OrderStorage : IOrderRepository,
+                     IOrderService,
+                     IStorage<IOrderRepository, IOrderService, IStorage<int, int, string>>;
+
+class C
+{
+    void M(dynamic access, dynamic module)
+    {
+        object[] values = {
+                              1,
+                              2,
+                              3,
+                              access.GetNameOf(module.Name,
+                                               module.Owner,
+                                               module.Priority),
+                              4,
+                              5,
+                              6
+                          };
+        string[] names = {
+                             "one",
+                             "two",
+                             "three",
+                             "the name of the configuration that is read at the start",
+                             "four",
+                             "five",
+                             "six"
+                         };
+        var size = module.Width
+                   + module.Height
+                   + access.GetSizeOf(module.Name,
+                                      module.Owner,
+                                      module.Priority,
+                                      1);
+        var margin = module.Left + module.Right
+                     + module.Border;
+    }
+}
+```
+
+### 16. Formatter · a `case` label with a pattern and a `when` guard
+
+The pattern breaks first, and the guard only when its own line is still too long. A pattern without a place to break leaves the guard to break, and in a switch-expression arm the guard breaks first. A section that a wrapped operator or pattern spreads over several lines gets braces, as with a wrapped call (FMT-PIPE-042, FMT-SWITCH-001).
+
+Input:
+
+```csharp
+class Section
+{
+    public string Name { get; set; }
+
+    public int Order { get; set; }
+}
+
+enum ModuleKind
+{
+    None,
+    Internal,
+    Published
+}
+
+class C
+{
+    int M(dynamic access, dynamic user, dynamic module, object item)
+    {
+        switch (item)
+        {
+            case Section { Name: "configuration", Order: 100000 } when user.IsActive && user.IsKnown:
+                return 1;
+
+            case ModuleKind.Internal or ModuleKind.Published when access.Permits(user, module):
+                return 2;
+
+            case string name when access.Permits(user, module.Name) && access.Permits(user, name):
+                return 3;
+        }
+
+        return item switch
+               {
+                   Section { Name: "configuration", Order: 100 } when user.IsActive && user.IsKnown => 1,
+                   _ => 2
+               };
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+class Section
+{
+    public string Name { get; set; }
+
+    public int Order { get; set; }
+}
+
+enum ModuleKind
+{
+    None,
+    Internal,
+    Published
+}
+
+class C
+{
+    int M(dynamic access, dynamic user, dynamic module, object item)
+    {
+        switch (item)
+        {
+            case Section { Name: "configuration", Order: 100000 } when user.IsActive && user.IsKnown:
+                return 1;
+
+            case ModuleKind.Internal or ModuleKind.Published when access.Permits(user,
+                                                                                 module):
+                return 2;
+
+            case string name when access.Permits(user, module.Name) && access.Permits(user, name):
+                return 3;
+        }
+
+        return item switch
+               {
+                   Section { Name: "configuration", Order: 100 } when user.IsActive && user.IsKnown => 1,
+                   _ => 2
+               };
+    }
+}
+```
+
+After:
+
+```csharp
+class Section
+{
+    public string Name { get; set; }
+
+    public int Order { get; set; }
+}
+
+enum ModuleKind
+{
+    None,
+    Internal,
+    Published
+}
+
+class C
+{
+    int M(dynamic access, dynamic user, dynamic module, object item)
+    {
+        switch (item)
+        {
+            case Section {
+                     Name: "configuration",
+                     Order: 100000
+                 }
+                when user.IsActive && user.IsKnown:
+                {
+                    return 1;
+                }
+
+            case ModuleKind.Internal
+                 or ModuleKind.Published
+                when access.Permits(user, module):
+                {
+                    return 2;
+                }
+
+            case string name when access.Permits(user, module.Name)
+                                  && access.Permits(user, name):
+                {
+                    return 3;
+                }
+        }
+
+        return item switch
+               {
+                   Section
+                   {
+                       Name: "configuration",
+                       Order: 100
+                   } when user.IsActive
+                          && user.IsKnown => 1,
+                   _ => 2
+               };
+    }
+}
+```
+
+### 17. Formatter · a condition in the `when` clause of a switch-expression arm
+
+The parts of an arm share their line, and no part starts a line of its own, so an operator breaks behind the part in front of it.
 
 Input, unchanged before (`main`):
 
 ```csharp
 class C
 {
-    int M(dynamic text, dynamic module, object item, int position)
+    int M(dynamic module, object item)
     {
-        for (var line = text.GetLine(position); line < text.GetLine(module.End); line++)
-        {
-            module.Add(line);
-        }
-
         return item switch
                {
                    string name when name.Length == module.DisplayName.Length => name.Length,
@@ -932,14 +1678,8 @@ After:
 ```csharp
 class C
 {
-    int M(dynamic text, dynamic module, object item, int position)
+    int M(dynamic module, object item)
     {
-        for (var line = text.GetLine(position); line
-                                                < text.GetLine(module.End); line++)
-        {
-            module.Add(line);
-        }
-
         return item switch
                {
                    string name when name.Length
@@ -952,7 +1692,7 @@ class C
 }
 ```
 
-### 13. Formatter · comments and interpolated strings
+### 18. Formatter · comments and interpolated strings
 
 As for the other break points, a comment behind the code does not count, a comment in front of an operator stays on the line above it, and nothing inside an interpolated string is wrapped.
 
@@ -987,27 +1727,119 @@ class C
 }
 ```
 
-### 14. Code fixes
+### 19. Code fixes
 
-None changes its result. No code fix wraps a line because of its length (SHARED-FIX-014), and every new line break is one the formatter already keeps when an author writes it. A fix that lays out one of these constructs — such as those of RH5302 (logical expressions), RH5305 (collection expressions), RH5308 (conditional expressions), or RH5412 (a type with a base list) — therefore leaves the line breaks of the wrap as they are and adds none; formatting the document wraps a line of its result that is too long.
+No code fix wraps a line because of its length (SHARED-FIX-014), and every new line break of the wrap is one the formatter already keeps when an author writes it, so a fix that lays out a wrapped construct leaves those line breaks as they are.
 
-### 15. CLI and Playground
+The two joins change results. A fix lays out the code it changes as the formatter does (SHARED-FIX-007), so:
+
+- a fix that lays out a list, an operator, a chain, a pattern, or an initializer inside a `for` header or a tuple puts it on one line. These are the fixes of RH3005, RH5101, RH5102, RH5108, RH5111, RH5112, RH5201, RH5302, RH5305, RH5306, RH5307, and RH5308;
+- a fix that formats a statement or a member that holds a wrapped `for` header or tuple joins it there, such as those of RH3004, RH3202, RH3203, RH3208, RH3209, RH3210, RH5401, RH5419, and RH7101. A part that a fix keeps as written (SHARED-FIX-013) has these line breaks removed as well, like every line break the formatter joins (FMT-PIPE-035).
+
+Input:
+
+```csharp
+class C
+{
+    void M(int first, int second, bool isActive)
+    {
+        var sums = (Sum(first, second,
+                        3), 1);
+
+        for (var index = 0; index < first &&
+                            isActive; index++)
+        {
+        }
+    }
+
+    int Sum(int first, int second, int third)
+    {
+        return first;
+    }
+
+    int Get((int, int) pair) => Sum(1, 2, (pair.Item1,
+                                           pair.Item2).Item1);
+}
+```
+
+Before (`main`), the RH5102 fix on the arguments of `Sum` in `sums`, the RH5302 fix on the `&&`, and the RH3202 fix on `Get`:
+
+```csharp
+class C
+{
+    void M(int first, int second, bool isActive)
+    {
+        var sums = (Sum(first,
+                        second,
+                        3), 1);
+
+        for (var index = 0; index < first
+                            && isActive; index++)
+        {
+        }
+    }
+
+    int Sum(int first, int second, int third)
+    {
+        return first;
+    }
+
+    int Get((int, int) pair)
+    {
+        return Sum(1,
+                   2,
+                   (pair.Item1,
+                    pair.Item2).Item1);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(int first, int second, bool isActive)
+    {
+        var sums = (Sum(first, second, 3), 1);
+
+        for (var index = 0; index < first && isActive; index++)
+        {
+        }
+    }
+
+    int Sum(int first, int second, int third)
+    {
+        return first;
+    }
+
+    int Get((int, int) pair)
+    {
+        return Sum(1, 2, (pair.Item1, pair.Item2).Item1);
+    }
+}
+```
+
+### 20. CLI and Playground
 
 | Input | Before (`main`) | After |
 |---|---|---|
 | `reihitsu-format --check src/`, where the only thing to change in `src/A.cs` is an `&&` condition of 160 characters | `0 of 1 file(s) need formatting.`, exit code 0 | `src/A.cs` needs formatting, exit code 1 |
 | `reihitsu-format --check --max-line-length 170 src/` with the same file | exit code 0 | exit code 0 |
 | The Playground's "Format" on that code | the condition stays on one line | the condition is wrapped at 150 characters |
+| `reihitsu-format --check src/`, where the only thing to change in `src/B.cs` is a tuple with a line break between its elements | exit code 0 | `src/B.cs` needs formatting, exit code 1, whatever the maximum line length |
 
 ## Decisions
 
 ### The order, the forms, and authored layout — maintainer, 1.9.0 question round, questions 3 and 4, answer A each
 
-The highest construct on the line breaks first, fully, in the columns its multi-line form already has, with an operator at the start of its line. Only a line over the limit is wrapped; an authored wrap that fits, and an authored blank line between two collection elements, is kept. Enum members are not concerned: they always stand one per line.
+The highest construct on the line breaks first, fully, in the columns its multi-line form already has, with an operator at the start of its line. Only a line over the limit is wrapped; an authored wrap that fits, and an authored blank line between two collection elements, is kept, apart from a `for` header and a tuple, which later answers put on one line (below). Enum members are not concerned: they always stand one per line.
 
 ### A comparison with a literal — maintainer, question 1, answer B
 
-A comparison whose right side is `null`, `true`, `false`, or a number is no break point, and the code in front of it is wrapped, as in front of `is not null`. The list is complete. A number with a sign is a number.
+A comparison whose right side is `null`, `true`, `false`, or a number is no break point, and the code in front of it is wrapped, as in front of `is not null`. The list is complete.
+
+A number with a sign (`>= -1`) is not named in the answer and follows it: the operator with a short literal alone on a line shortens the line above it as little.
 
 ### Operators of one rank — maintainer, question 2, answer A
 
@@ -1027,11 +1859,42 @@ They break like a collection expression.
 
 ### Tuple types — maintainer, question 6, answer A
 
-A tuple type is never broken because of its length, and neither is `var (first, second)`, as the question stated.
+A tuple type is never broken because of its length.
+
+### One line or stacked — maintainer, second batch, question 1, answer B
+
+A construct is on one line or stacked, never a mix of both. An operator chain, an array initializer, or a base list that the author broke in part is therefore broken fully as soon as any of its lines is too long, also when that shortens nothing.
+
+### `for` headers — maintainer, second batch, question 2, a rule of the maintainer's own
+
+Nothing in the header of a `for` statement is ever wrapped: no call, no chain, and no operator. A header the author wrapped is always joined onto one line. The rule holds for `for` only; `foreach`, `while`, and `if` are still wrapped. It replaces the question whether a comparison in the header is a break point.
+
+What the unchanged requirements lay out over several lines however it is written, such as the block of a lambda, keeps its lines in a header, and FMT-BREAK-001 keeps the line break next to a comment; both follow from those requirements and are no wrap of the header.
+
+### `case` labels — maintainer, second batch, question 3, answer B
+
+The pattern breaks before its `when` guard, as the parameter list of a primary constructor breaks before its base list. The guard breaks only when its own line is still too long.
+
+### Tuples and deconstructions — maintainer, second batch, question 4, a rule of the maintainer's own
+
+- A deconstruction is never on several lines, and neither is a tuple: `(_repository, _owner, _revision) = (module.Repository, module.Owner, module.Revision);` stays as it is, however long.
+- A tuple or a deconstruction the author wrapped is always joined onto one line, also when that line becomes too long, whether its elements are existing variables, declared variables, or the names of `var (…)`.
+- No tuple breaks between its elements because of its length, wherever it stands.
+- Nothing inside a tuple is wrapped because of its length, a call included.
+
+This departs from the goal of thoenissen/Reihitsu#2230 that a tuple breaks one element per line. The names behind a `var` in a pattern (`is var (first, second)`) are the same names and follow the rule.
+
+### Object initializers need no wrap
+
+thoenissen/Reihitsu#2230 names object initializers among the lines that are never wrapped. They always stand on several lines (FMT-BREAK-021), so there is nothing to wrap, and that goal is dropped.
+
+### Braces of a switch section
+
+A label or a statement that the new break points spread over several lines makes its section span several lines, so the sections of the switch get braces (FMT-SWITCH-001), as with a wrapped call. FMT-PIPE-042 demands it already.
 
 ### No other part of a line becomes a break point
 
-The maintainer's answers and the two issues name no other construct. The line break in front of a `when`, a part of a `for` header, a switch arm's `=>`, an `is`, or an assignment's `=` stays where the other requirements put it; only the operators, calls, and lists inside these parts are break points.
+The maintainer's answers and the two issues name no other construct. The line break in front of a `when`, a switch arm's `=>`, an `is`, or an assignment's `=` stays where the other requirements put it; only the operators, calls, and lists inside these parts are break points.
 
 ## Alternatives considered
 
@@ -1040,4 +1903,8 @@ The maintainer's answers and the two issues name no other construct. The line br
 - **Moving only the braces of an array initializer, or breaking only the row that is too long** — rejected by the maintainer.
 - **Breaking a construct around its single element** — rejected by the maintainer: it makes the element's line no shorter in a collection expression.
 - **Leaving list and positional patterns long, or breaking tuple types** — rejected by the maintainer.
+- **Breaking only what stands on the long line of a construct the author broke in part, and keeping its other lines** — rejected by the maintainer: it leaves a mix of one line and stacked.
+- **Breaking a `for` header at its operators and calls, with or without its comparisons, or keeping an authored wrap in it** — rejected by the maintainer: a `for` header is never wrapped.
+- **Breaking the `when` guard of a `case` label before its pattern** — rejected by the maintainer: the `when` gets a line of its own in any case.
+- **Breaking a tuple into one element per line, or only a deconstruction that declares its variables, or keeping an authored wrap in a tuple** — rejected by the maintainer: a tuple is on one line.
 - **Keeping FMT-BREAK-086 for the constructs that are no break points** — rejected: a call would wait for a break that never comes.
