@@ -34,6 +34,10 @@ The two wording fixes the spec author made on RH5021 and RH4001 were shown in th
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec checker | RH5030: the answered sentence reads as if `case 1: if (x) { … } break;` needed a blank line | "The `break` that ends a `case` or `default` section needs none, unless it stands inside a block." | Follows the second answer: its reason is that each sentence matches what the rule reports | Answered pattern; listed in the PR | repair commit |
+| 2 | Spec checker | RH5020: a comment below a trailing comment is reported | "… and a comment directly below another comment line need none." | As row 1 | Answered pattern; listed in the PR | repair commit |
+| 3 | Spec checker | RH8201:19 states a corner case the inventory missed | Remove the sentence (RH8201-002 states it) | Follows the first answer: one sentence stays only where everyday code would look like a violation, the rest goes | Answered pattern; listed in the PR | repair commit |
+| 4 | Spec checker | `general-notes.md`: RH5601 reports a tab in a comment on a directive line, RH5202 a tab in front of a raw string's closing quotes | Keep the answered sentence | Corner cases, which pages leave out; RH5202's page states its own | The answered text stays | - |
 
 ## Follow-up candidates
 
@@ -44,4 +48,4 @@ The two wording fixes the spec author made on RH5021 and RH4001 were shown in th
 
 ## State
 
-PR #2428. Second answer recorded. Next: spec author puts in the seven sentences (`03-spec-author.md`), then merge main if behind, spec checker, validator, issue manager, publish.
+PR #2428. Repair round 1 after `04-spec-checker.md`: rows 1 to 3 to the spec author (`05-spec-author.md`), issue manager in parallel (`06-issue-manager.md`). Then a fresh spec checker (`07`) and the validator (`08`), then publish.
