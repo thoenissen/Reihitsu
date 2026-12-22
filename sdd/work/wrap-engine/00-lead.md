@@ -33,12 +33,17 @@ First batch (questions as numbered in 01-spec-author.md):
 | 2 | Spec author | Code-fix entry points without a limit rule | Extend SHARED-FIX-014 to every entry point a code fix calls | The recorded rule: no new line breaks through a code fix | That rule decides it; no output changes | (full draft) |
 | 3 | Spec author | Documentation of the setting for package users | Short section in the package README, no rule page | The issue asks for either place | Not one of the visible surfaces | (full draft) |
 | 4 | Spec author | Root `reihitsu.json` | No `formatting` section in this run | The shipped analyzer reports the section as invalid until the binaries are rebuilt | Repository configuration only | - |
+| 5 | Skeptic | The repository's own files over 150 characters | `FormatterProducesNoChangesOnSourceFile` formats without a limit; the other self-hosting rows stay at 150. The files are rewritten once, after #2230. Until then this run formats with `scripts/format.sh --max-line-length 2147483647` | Rewriting 743 files now adds about 6,500 lines, breaks the Release build at ten members, and is repeated by #2229 and #2230 | A test and this repository's sources | (amendment) |
+| 6 | Skeptic | "Cost linear in the line length" | Linear for a flat list or chain; one layout run per nesting level otherwise. Nested inputs of the existing cost tests that are not about the wrap pass a length | The output of nested lists is itself quadratic; real code needs at most three runs | Same output | (amendment) |
+| 7 | Skeptic | "Done when" of the trivia-free measurement | Measured by the `break-missing` gap classes, not by long lines | The report lists gaps, not long lines | Measurement only | - |
+| 8 | Skeptic | Wording gaps in FMT-PIPE-042, FMT-BREAK-078, -083, -086 | Amend as 03-skeptic.md states: termination cause, phase requirements that bind the wrap, UTF-16 length, boundaries stated by cause | Each is a gap in the statement | No output differs | (amendment) |
+| 9 | Skeptic | Base list of a union (02, question 4) | Unchanged, not asked | The maintainer limited the rule to primary constructors; a union has none | Decided by the recorded answer to question 2 | - |
 
 ## Follow-up candidates
 
-_None yet._
+- Rewrite `src/` and `tests/` with the finished wrap after #2230, let the self-hosting row format at 150 again, split the members that then exceed RH2008 and RH2111 (03-skeptic.md) — `issue` (repository upkeep, not filtered).
 
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: full draft (02-spec-author.md), four open output questions in it. Next: skeptic (handover 03), then the second batch of output questions before the test implementer. Open for the lead: the repository's own files over 150 characters, which the self-hosting test compares with their formatted form.
+- Last step finished: skeptic (03). Second batch asked, numbered on from the first: 8 = question 1 of 03 (break point in front of a construct not wrapped yet), 9 = question 2 of 02 (`is` / `as`), 10 = question 1 of 02 (property reads behind a single call), 11 = question 3 of 02 (`orderby`). Option labels as in the handovers. Next: record the answers, then one spec author pass for the answers and decisions 5 to 8, then the test implementer.
