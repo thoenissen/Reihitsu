@@ -37,4 +37,5 @@ _None yet._
 
 ## State
 
-- Next: spec author.
+- Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1; waiting for the maintainer.
+- Next: record the answers, then the full draft by a spec author.
