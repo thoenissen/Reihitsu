@@ -14,7 +14,7 @@
 
 ## Maintainer answers
 
-_None yet._
+The maintainer answered the batch of ten output questions with "as recommended": option A of every question 1 to 10 in `01-spec-author.md`, *Output questions*, with the texts and page lists shown there. The table *Clear changes, for the complete visible change* was shown in the same message for information, and nothing in it was objected to.
 
 ## Decisions taken
 
@@ -27,4 +27,4 @@ _None yet._
 
 ## State
 
-PR #2428. `01-spec-author.md` (shape question) read. Its ten output questions are asked in the chat, together with the list of clear changes; waiting for the maintainer. Next: record the answers above, then the spec author (fresh: the first agent is large) writes the pages.
+PR #2428. Output questions answered. Next: a fresh spec author (the first agent is large) writes the pages, handover `02-spec-author.md`; then lane check, spec checker, validator.
