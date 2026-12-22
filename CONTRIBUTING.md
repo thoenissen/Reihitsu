@@ -32,11 +32,9 @@ Run a single test project or filter with `scripts/test.sh --project analyzer --f
 4. Format the files you changed, then run the tests:
 
    ```shell
-   scripts/format.sh --max-line-length 2147483647 <changed-path> [<changed-path> ...]
+   scripts/format.sh <changed-path> [<changed-path> ...]
    scripts/test.sh
    ```
-
-   The option keeps the formatter from wrapping the long lines of this repository's files for now; [`AGENTS.md`](AGENTS.md#workflow-expectations) says why and until when.
 
 5. Open a pull request and fill in the template. Keep the description short and link the issue, for example `Closes #123`.
 

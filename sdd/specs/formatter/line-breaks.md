@@ -5,9 +5,9 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakPhase`, `BracePlacer`, `TokenGapNormalizer`, `LineBreakDetection`, `LineBreakTriviaUtilities`, `WidthWrapper`, `WidthConstruct`, `OverlongLine`, `MovedLines`, `WrappedOrderByClauses` |
-| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-040, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
+| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-040, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
 
-This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement, one member, and one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, the layout of argument, parameter, attribute, and type-argument lists, the orderings of an `orderby` clause, initializers and patterns, the arms of switch expressions, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). This spec also covers the wrap of a line that is longer than the maximum line length (FMT-BREAK-077 to FMT-BREAK-086 and FMT-BREAK-088), which reads the finished lines and after which the phases run again (FMT-PIPE-042). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
+This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement, one member, and one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, the layout of argument, parameter, attribute, and type-argument lists, the orderings of an `orderby` clause, initializers and patterns, the arms of switch expressions, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). This spec also covers the wrap of a line that is longer than the maximum line length (FMT-BREAK-077 to FMT-BREAK-085 and FMT-BREAK-088 to FMT-BREAK-097), which reads the finished lines and after which the phases run again (FMT-PIPE-042). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
 
 The requirements of the phase are divided by area between this spec and five area specs, which share the ID prefix FMT-BREAK and together are the spec of the phase, so "this spec" in a requirement means all six: [line-breaks-statements.md](line-breaks-statements.md) (braces of blocks, statements, and switch statements), [line-breaks-declarations.md](line-breaks-declarations.md) (members, enum members, extern alias and using directives, constructor initializers, the base list behind a primary constructor, and generic constraints), [line-breaks-attributes-accessors.md](line-breaks-attributes-accessors.md) (accessor lists, expression-bodied properties, and attribute lists), [line-breaks-lists-expressions.md](line-breaks-lists-expressions.md) (lists, `orderby` clauses, initializers, patterns, switch-expression arms, assignments, operators, conditionals, chains, base lists, and lambda return types), and [line-breaks-joins.md](line-breaks-joins.md) (the joins of a continuation, an attached part, a part of a type, and a semicolon onto the line in front of it). This spec holds the requirements every area relies on, and its non-goals hold for every area spec.
 
@@ -16,7 +16,7 @@ The requirements of the phase are divided by area between this spec and five are
 - Indentation and alignment of the lines this phase produces — FMT-INDENT. Examples here show the final output, so they include its alignment.
 - How many blank lines separate statements, members, comments, and directives — FMT-BLANK. This phase keeps the blank lines it finds (FMT-BREAK-030).
 - Whether an `if`/`else` body gets braces, whether a member is expression-bodied, and whether an empty type becomes a semicolon declaration — FMT-STRUCT. Braces of switch sections — FMT-SWITCH.
-- Starting a wrap because a line is long at any construct other than a member-access chain, an argument list, a parameter list, and an `orderby` clause (FMT-BREAK-077). Everywhere else the phase only normalizes wraps the author made, apart from the shapes it always lays out over several lines (braces, object initializers, nested conditionals).
+- Starting a wrap because a line is long at any construct other than the break points FMT-BREAK-077 names. Everywhere else the phase only normalizes wraps the author made, apart from the shapes it always lays out over several lines (braces, object initializers, nested conditionals).
 
 ## Requirements
 
@@ -681,11 +681,11 @@ class C
 
 ### FMT-BREAK-077 — A line over the maximum line length is wrapped at its break points
 
-When a line of the formatted document is longer than the maximum line length of the run (FMT-PIPE-040), its length counted as FMT-BREAK-078 states, and the line has a break point, the formatter MUST break the line there, and MUST check every resulting line again, until no line over the maximum has a break point left. The break points are the member-access chains FMT-BREAK-082 names, the argument and parameter lists FMT-BREAK-083 names, and the `orderby` clauses FMT-BREAK-088 names; FMT-BREAK-084, FMT-BREAK-085, and FMT-BREAK-086 state where one of them is not broken. A chain, a list, or a clause is a break point of a line when a gap that its multi-line form breaks stands on that line without a line break; one that already has its multi-line form has none left. A gap whose line break the phases remove is never a gap of a break point: every line break the wrap writes stays in every later run of the phases, apart from those of an `orderby` clause that fits on one line again, which FMT-BREAK-088 decides and only a break in front of the clause causes. Each break therefore uses up a gap that only a break in front of it can give back, and a line waits only for lines in front of it (*A line that another break moves*), so every repetition breaks at least one line, and the wrap ends. Which break point goes first is decided by FMT-BREAK-079, FMT-BREAK-080, and FMT-BREAK-081, and the layout of the wrapped document by FMT-PIPE-042.
+When a line of the formatted document is longer than the maximum line length of the run (FMT-PIPE-040), its length counted as FMT-BREAK-078 states, and the line has a break point, the formatter MUST break the line there, and MUST check every resulting line again, until no line over the maximum has a break point left. The break points are the member-access chains FMT-BREAK-082 names, the argument and parameter lists FMT-BREAK-083 names, the `orderby` clauses FMT-BREAK-088 names, the operator chains FMT-BREAK-089 names, the conditional expressions of FMT-BREAK-091, the pattern chains of FMT-BREAK-092, the collection expressions, patterns, and element initializers FMT-BREAK-093 names, the array initializers of FMT-BREAK-095, and the tuple expressions and base lists of FMT-BREAK-096. FMT-BREAK-090, FMT-BREAK-094, and FMT-BREAK-097 state which neighbours of them are no break points, and FMT-BREAK-084 and FMT-BREAK-085 where a break point is not broken. A construct is a break point of a line when a gap that its multi-line form breaks stands on that line without a line break; one that already has its multi-line form has none left. A gap whose line break the phases remove is never a gap of a break point: every line break the wrap writes stays in every later run of the phases, apart from those of an `orderby` clause that fits on one line again, which FMT-BREAK-088 decides and only a break in front of the clause causes. Each break therefore uses up a gap that only a break in front of it can give back, and a line waits only for lines in front of it (*A line that another break moves*), so every repetition breaks at least one line, and the wrap ends. Which break point goes first is decided by FMT-BREAK-079, FMT-BREAK-080, and FMT-BREAK-081, and the layout of the wrapped document by FMT-PIPE-042.
 
 - **A line within the maximum.** A line exactly as long as the maximum, or shorter, MUST NOT be wrapped because of its length. A wrap the author wrote MUST NOT be joined because the joined line would fit; the joins of this phase look at no length.
 - **A line without a break point.** The line MUST stay as long as it is, such as one that holds a long string literal.
-- **A line that another break moves.** A line break can move the lines below it that are aligned to the code it moves, directly or through another line. A line MUST NOT be wrapped because of its length while a line in front of it that is longer than the maximum still has a break point to break whose line breaks can move it, also when the line in front breaks at another break point first, as FMT-BREAK-080 orders them. It MUST be measured in the columns it has once no such break is left, so a line that is within the maximum there MUST NOT be wrapped. A line in front that is within the maximum, or whose break points are all held back (FMT-BREAK-086), breaks nowhere and keeps no line waiting.
+- **A line that another break moves.** A line break can move the lines below it that are aligned to the code it moves, directly or through another line. A line MUST NOT be wrapped because of its length while a line in front of it that is longer than the maximum still has a break point to break whose line breaks can move it, also when the line in front breaks at another break point first, as FMT-BREAK-080 orders them. It MUST be measured in the columns it has once no such break is left, so a line that is within the maximum there MUST NOT be wrapped. A line in front that is within the maximum, or that has no break point, breaks nowhere and keeps no line waiting.
 - **A line that stays over the maximum.** A line MUST be broken at its break points also when a resulting line is still longer than the maximum.
 
 The wrap inserts line breaks only: it MUST NOT remove a line break or a blank line. A comment that stands in a gap the wrap breaks stays on the line in front of the break, as it does when this phase breaks the gap: `Register(a, /* c */ b)` becomes `Register(a, /* c */⏎b)`.
@@ -839,7 +839,7 @@ class C
 
 ### FMT-BREAK-079 — The outermost break point of a line breaks first, and fully
 
-Of the break points of a line that is longer than the maximum line length (FMT-BREAK-077), the formatter MUST break one that lies inside no other break point of that line, and MUST break it fully, into its multi-line form: every gap that form breaks, those on other lines included — never only as many as make the line fit. A break point inside it MUST NOT be broken unless a resulting line that holds it is still longer than the maximum. A chain contains the argument lists of its links and of its root, and everything inside them; an `orderby` clause contains its orderings.
+Of the break points of a line that is longer than the maximum line length (FMT-BREAK-077), the formatter MUST break one that lies inside no other break point of that line, and MUST break it fully, into its multi-line form: every gap that form breaks, those on other lines included — never only as many as make the line fit. A break point inside it MUST NOT be broken unless a resulting line that holds it is still longer than the maximum. A chain contains the argument lists of its links and of its root, and everything inside them; an `orderby` clause contains its orderings; an operator chain, a conditional expression, and a pattern chain contain their operands, branches, and patterns; and an initializer, a collection expression, a delimited pattern, a tuple expression, and a base list contain their elements.
 
 Why: The outermost construct is the one the line is about, so breaking it first shows the structure of the statement, while an inner list broken on its own leaves the line's structure hidden behind it. A partly broken chain or list hides its later parts at the end of a line, as a partly wrapped one does (FMT-BREAK-012, SHARED-CHAIN-005). The maintainer decided this order.
 
@@ -892,7 +892,7 @@ class C
 
 ### FMT-BREAK-080 — Of two break points side by side, the last one on the line breaks first
 
-When several break points of a line lie inside no other break point of that line, the formatter MUST break the last of them first, the one whose code stands furthest to the right, and MUST break one in front of it only when the line that holds it is still longer than the maximum line length. This holds, for example, for the two sides of an assignment and for a lambda's parameter list and the calls in its body. FMT-BREAK-081 states the one exception, the parameter list of a primary constructor. A construct that is not wrapped by length yet and stands behind a break point holds it back (FMT-BREAK-086).
+When several break points of a line lie inside no other break point of that line, the formatter MUST break the last of them first, the one whose code stands furthest to the right, and MUST break one in front of it only when the line that holds it is still longer than the maximum line length. This holds, for example, for the two sides of an assignment and for a lambda's parameter list and the calls in its body. FMT-BREAK-081 states the one exception, the parameter list of a primary constructor.
 
 Why: The head of the statement and a lambda's short parameter list stay readable, and the part that is wrapped is the one that runs over the limit. The maintainer decided this order.
 
@@ -943,7 +943,7 @@ class C
 
 ### FMT-BREAK-081 — The parameter list of a primary constructor breaks before its base type's arguments
 
-When the parameter list of a primary constructor and a break point inside the type's base list stand on one line that is longer than the maximum line length, the formatter MUST break the parameter list first, although it stands in front (FMT-BREAK-080). The base list then starts a line of its own (FMT-BREAK-087), and the arguments of its base type MUST be broken only when that line is still longer than the maximum. The parameter list MUST be broken also when a construct of FMT-BREAK-086, such as `first + second` in `Weight(first + second, name)`, stands in the base list or is the base list. A parameter list with fewer than two parameters is no break point (FMT-BREAK-083), so the arguments of the base type break in the line they stand on.
+When the parameter list of a primary constructor and a break point inside the type's base list stand on one line that is longer than the maximum line length, the formatter MUST break the parameter list first, although it stands in front (FMT-BREAK-080). The base list then starts a line of its own (FMT-BREAK-087), and the arguments of its base type MUST be broken only when that line is still longer than the maximum. The same holds when the break point is the base list itself (FMT-BREAK-096), which then breaks only when its own line is still longer than the maximum, and before the arguments of its base type. A parameter list with fewer than two parameters is no break point (FMT-BREAK-083), so the arguments of the base type break in the line they stand on.
 
 Why: The parameter list belongs to the type itself, and the base type's arguments then stay on one line close to it. The maintainer decided this order.
 
@@ -1287,202 +1287,7 @@ class C
 
 ### FMT-BREAK-086 — A break point inside or in front of a construct that is not wrapped by length stays on its line
 
-Some constructs have a multi-line form, but the formatter does not wrap them because of their length yet. A break point MUST NOT be broken because of its line's length while such a construct contains it, or stands behind it on the same line, and has on that line a gap without a line break that its own multi-line form breaks. The constructs, each with these gaps, are:
-
-- a binary expression with an arithmetic, shift, bitwise, logical, equality, relational comparison (`<`, `<=`, `>`, `>=`), or null-coalescing operator (FMT-BREAK-017) — the gap in front of the operator;
-- a conditional expression (FMT-BREAK-018) — the gaps in front of `?` and `:`;
-- a pattern with `or` or `and` (FMT-BREAK-017) — the gap in front of the combinator;
-- an array initializer (FMT-BREAK-046), a collection expression, or a complex element initializer (FMT-BREAK-022) with at least one element, and a property pattern clause with two or more properties — the gaps behind the opening delimiter, in front of the closing one, and between two elements;
-- a tuple expression — the gaps between two elements;
-- a base list with two or more base types — the gaps between two base types.
-
-The line then stays long, unless it has another break point that no such construct contains or stands behind. The conditions, each with both sides:
-
-- **Contains or stands behind.** A construct stands behind a break point when it starts behind the break point's last token. One inside the break point, such as an operator in an argument, and one in front of it on the line hold nothing back.
-- **On the same line.** The condition is checked on the line of the break point. A construct that is already broken at every gap on that line, or whose gaps stand on another line, holds nothing back.
-- **An `is` or an `as`.** The type test `is string`, an `is` with a pattern, and `as` are none of these constructs, so a call in front of `is not null` breaks. A call in front of an `is` whose pattern holds one of them, such as `or` or a property pattern with two properties, stays.
-- **A primary constructor.** Its parameter list breaks whatever stands in its base list, and whatever the base list holds (FMT-BREAK-081). The case types of a union stay on their line in front of a base list with two or more base types.
-- **Never wrapped at all.** A construct inside an attribute (FMT-BREAK-084) or an interpolated string (FMT-BREAK-085) holds nothing back, since no wrap by length ever breaks it.
-
-The list is complete: every other construct around or behind a break point, such as a query or a list pattern, holds nothing back, apart from a break point itself (FMT-BREAK-079, FMT-BREAK-080).
-
-Why: The outermost construct of a line breaks first, and of two that stand side by side the last one (FMT-BREAK-079, FMT-BREAK-080). Breaking a call inside or in front of a construct that is not wrapped yet would write a layout that puts them in the wrong order, and that stays in the file, because a wrap that fits is kept. It would also split a lambda's short parameter list. The maintainer decided that the line stays long instead, and that a call in front of `is` or `as` is wrapped.
-
-Example — with the maximum line length 80; the two calls of the condition stand inside the `&&`, and those of the initializer inside the `? :`; the argument list of `Register` contains the `+` and breaks; the `||` is already broken by the author, so the call behind it breaks:
-
-```csharp
-class C
-{
-    void M(dynamic access, dynamic user, dynamic module, bool isShort)
-    {
-        if (access.IsAvailable(module.Name, user) && access.Permits(user, module.Owner))
-        {
-            access.Clear();
-        }
-
-        var label = isShort ? access.Get(module.Name, 1) : access.Get(module.FullName, 2);
-
-        access.Register(module.Name, module.Priority + module.Offset, module.Owner, user);
-
-        var isPermitted = user.IsAdministrator
-                          || access.Permits(user, module.Owner, module.Priority, 1);
-    }
-}
-```
-
-```csharp
-class C
-{
-    void M(dynamic access, dynamic user, dynamic module, bool isShort)
-    {
-        if (access.IsAvailable(module.Name, user) && access.Permits(user, module.Owner))
-        {
-            access.Clear();
-        }
-
-        var label = isShort ? access.Get(module.Name, 1) : access.Get(module.FullName, 2);
-
-        access.Register(module.Name,
-                        module.Priority + module.Offset,
-                        module.Owner,
-                        user);
-
-        var isPermitted = user.IsAdministrator
-                          || access.Permits(user,
-                                            module.Owner,
-                                            module.Priority,
-                                            1);
-    }
-}
-```
-
-Example — with the maximum line length 80; the lambda's parameter list, the call on the left of `=`, and the call in front of `is` stand in front of an `&&` or an `or`; in the last statement, the `+` stands in front of the call, which breaks:
-
-```csharp
-using System;
-
-enum ModuleKind
-{
-    None,
-    Internal,
-    Published
-}
-
-class C
-{
-    void M(dynamic registry, dynamic module, dynamic section, dynamic user)
-    {
-        Subscribe((sender, message) => sender.IsActive && message.IsActive && user.IsActive);
-        registry.Find(module, section).IsActive = module.IsActive && section.IsActive && user.IsActive;
-
-        if (registry.GetKind(module, section) is ModuleKind.Published or ModuleKind.Internal)
-        {
-            registry.Clear();
-        }
-
-        registry[user.Index + 1] = registry.Load(module.Name, section.Name, user.Name, 1);
-    }
-
-    void Subscribe(Func<dynamic, dynamic, bool> handler)
-    {
-    }
-}
-```
-
-```csharp
-using System;
-
-enum ModuleKind
-{
-    None,
-    Internal,
-    Published
-}
-
-class C
-{
-    void M(dynamic registry, dynamic module, dynamic section, dynamic user)
-    {
-        Subscribe((sender, message) => sender.IsActive && message.IsActive && user.IsActive);
-        registry.Find(module, section).IsActive = module.IsActive && section.IsActive && user.IsActive;
-
-        if (registry.GetKind(module, section) is ModuleKind.Published or ModuleKind.Internal)
-        {
-            registry.Clear();
-        }
-
-        registry[user.Index + 1] = registry.Load(module.Name,
-                                                 section.Name,
-                                                 user.Name,
-                                                 1);
-    }
-
-    void Subscribe(Func<dynamic, dynamic, bool> handler)
-    {
-    }
-}
-```
-
-Example — with the maximum line length 80; a call in front of `is` or `as` breaks, one in front of a property pattern with two properties stays:
-
-```csharp
-class Section
-{
-    public int Order { get; set; }
-
-    public bool IsActive { get; set; }
-}
-
-class C
-{
-    void M(dynamic access, dynamic module, int value)
-    {
-        if (access.Find(module.Name, module.Owner, module.Priority, value) is not null)
-        {
-            access.Clear();
-        }
-
-        var isText = access.Find(module.Name, module.Owner, module.Priority) is string;
-        var text = access.Find(module.Name, module.Owner, module.Priority, 1) as string;
-        var isFirst = access.Find(module.Name, module.Owner) is Section { Order: 1 };
-        var isOpen = access.Find(module, value) is Section { Order: 1, IsActive: true };
-    }
-}
-```
-
-```csharp
-class Section
-{
-    public int Order { get; set; }
-
-    public bool IsActive { get; set; }
-}
-
-class C
-{
-    void M(dynamic access, dynamic module, int value)
-    {
-        if (access.Find(module.Name,
-                        module.Owner,
-                        module.Priority,
-                        value) is not null)
-        {
-            access.Clear();
-        }
-
-        var isText = access.Find(module.Name,
-                                 module.Owner,
-                                 module.Priority) is string;
-        var text = access.Find(module.Name,
-                               module.Owner,
-                               module.Priority,
-                               1) as string;
-        var isFirst = access.Find(module.Name,
-                                  module.Owner) is Section { Order: 1 };
-        var isOpen = access.Find(module, value) is Section { Order: 1, IsActive: true };
-    }
-}
-```
+Status: Retired — every construct it named is a break point now (FMT-BREAK-089, FMT-BREAK-091 to FMT-BREAK-093, FMT-BREAK-095, FMT-BREAK-096) or, as a comparison with a literal and a construct with a single element, never one (FMT-BREAK-090, FMT-BREAK-094), so no construct is left for a break point to wait for; FMT-BREAK-079 and FMT-BREAK-080 alone state the order.
 
 ### FMT-BREAK-088 — An `orderby` clause that is too long breaks between its orderings
 
@@ -1594,6 +1399,721 @@ class C
     List<string> Find(string repository, string module)
     {
         return null;
+    }
+}
+```
+
+### FMT-BREAK-089 — An operator chain breaks in front of every operator
+
+A chain of binary operators is a break point: the formatter MUST put every operator of the chain at the start of a line of its own, followed by its right operand, the form FMT-BREAK-017 gives a wrapped operator. A chain is a binary expression together with every binary expression of the same rank that is its left or right operand, directly and not through parentheses, and so on down. The ranks are `+` and `-`; `*`, `/`, and `%`; `<<`, `>>`, and `>>>`; `==` and `!=`; and `<`, `<=`, `>`, and `>=`; every other operator is a rank of its own: `&&`, `||`, `&`, `|`, `^`, and `??`. The `is` of a type test and `as` are no operator of a chain, so a call in front of them is wrapped instead; a comparison with a literal is FMT-BREAK-090's.
+
+- **Another rank.** An operand whose operator has another rank is a chain of its own inside the outer one: `a && b || c && d` breaks at the `||`, and a `&&` only when its line is still longer than the maximum line length (FMT-BREAK-079).
+- **Parentheses.** An operand in parentheses is no part of the chain around it, also when its operator has the same rank; the chain inside the parentheses is a break point of its own.
+- **A chain the author broke in part.** The formatter MUST break it at every operator, those on other lines included (FMT-BREAK-079), once one of its lines is longer than the maximum and holds one of its operators. A chain whose lines all fit keeps the author's line breaks.
+
+Why: The operands of one sum or one condition are peers, so each stands on its own line, and none is hidden at the end of one. Operators of one rank are read from left to right as one expression, so `-` stands with `+`; breaking only the last run of the same operator would split it at an arbitrary place. An operator that binds more tightly belongs to its operand and keeps it in one piece. The maintainer decided the ranks and that a chain breaks fully.
+
+Example — with the maximum line length 80:
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic user, dynamic module, int width, int margin)
+    {
+        if (access.IsAvailable(module.Name, user) && access.Permits(user, module.Owner))
+        {
+            access.Clear();
+        }
+
+        var size = width * 2 + margin * 2 - module.Padding * module.Scale + module.Border;
+        var isShown = module.IsActive && user.IsActive || module.IsPublic && user.IsGuest;
+        var label = module.DisplayName ?? module.FullName ?? module.Name ?? module.Owner.Name;
+        var kinds = module.PublicKinds | module.InternalKinds | module.Kinds & user.Kinds;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic user, dynamic module, int width, int margin)
+    {
+        if (access.IsAvailable(module.Name, user)
+            && access.Permits(user, module.Owner))
+        {
+            access.Clear();
+        }
+
+        var size = width * 2
+                   + margin * 2
+                   - module.Padding * module.Scale
+                   + module.Border;
+        var isShown = module.IsActive && user.IsActive
+                      || module.IsPublic && user.IsGuest;
+        var label = module.DisplayName
+                        ?? module.FullName
+                        ?? module.Name
+                        ?? module.Owner.Name;
+        var kinds = module.PublicKinds
+                    | module.InternalKinds
+                    | module.Kinds & user.Kinds;
+    }
+}
+```
+
+Example — with the maximum line length 80; the argument list of `Register` contains the `+` and breaks first; the `&&` stands behind the lambda's parameter list and breaks first; each line of `isPermitted` is too long by itself; the line break the author wrote in `hint` does not keep the other operators on their lines:
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic access, dynamic user, dynamic module, string text)
+    {
+        access.Register(module.Name, module.Priority + module.Offset, module.Owner, user);
+        Subscribe((sender, message) => sender.IsActive && message.IsActive && user.IsActive);
+
+        var isPermitted = user.IsAdministrator && module.IsActive && user.IsActive
+                          || access.Permits(user, module.Owner, module.Priority, 1);
+        var hint = text + module.Name
+                   + module.Description.Replace("the module", module.Name) + module.Owner.Name;
+    }
+
+    void Subscribe(Func<dynamic, dynamic, bool> handler)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic access, dynamic user, dynamic module, string text)
+    {
+        access.Register(module.Name,
+                        module.Priority + module.Offset,
+                        module.Owner,
+                        user);
+        Subscribe((sender, message) => sender.IsActive
+                                       && message.IsActive
+                                       && user.IsActive);
+
+        var isPermitted = user.IsAdministrator
+                          && module.IsActive
+                          && user.IsActive
+                          || access.Permits(user,
+                                            module.Owner,
+                                            module.Priority,
+                                            1);
+        var hint = text
+                   + module.Name
+                   + module.Description.Replace("the module", module.Name)
+                   + module.Owner.Name;
+    }
+
+    void Subscribe(Func<dynamic, dynamic, bool> handler)
+    {
+    }
+}
+```
+
+### FMT-BREAK-090 — A comparison with a literal is not broken because of its length
+
+A comparison with `==`, `!=`, `<`, `<=`, `>`, or `>=` whose right operand is `null`, `true`, `false`, or a numeric literal, with or without a sign, is no break point and no part of a chain (FMT-BREAK-089): the formatter MUST NOT break the line in front of its operator because of the line's length. The left operand holds break points like any other expression, and the comparison stays behind its last line; a line whose left operand has none stays long. A comparison with any other right operand is a chain of FMT-BREAK-089, one with a string literal, a constant's name, or an expression in parentheses included, and so is one with the literal on the left.
+
+Why: `== null` reads like `is not null`, behind which a call is wrapped, and a line that holds only `== false` makes the line above it hardly shorter. The maintainer decided the list of right operands, which is complete.
+
+Example — with the maximum line length 80; the first three comparisons have a literal on the right, the next two an expression and a string, and the left operand of the last one has no break point:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic access, dynamic module, List<string> names, int width)
+    {
+        var isMissing = access.Find(module.Name, module.Owner, module.Priority) == null;
+        var hasNames = names.Where(x => x.Length > 3).Select(x => x.Trim()).Distinct().Count() > 0;
+        var isWide = width * module.Scale + module.Margin * module.Scale + module.Border >= -1;
+        var isSame = access.Find(module.Name, module.Owner, 1) == access.Find(module.Id);
+        var isFirst = access.GetNameOfConfiguration(module.Name, module.Owner) == "first";
+        var isKnown = access.GetNameOfTheConfigurationOfTheModuleWithTheNumber(module) != null;
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(dynamic access, dynamic module, List<string> names, int width)
+    {
+        var isMissing = access.Find(module.Name,
+                                    module.Owner,
+                                    module.Priority) == null;
+        var hasNames = names.Where(x => x.Length > 3)
+                            .Select(x => x.Trim())
+                            .Distinct()
+                            .Count() > 0;
+        var isWide = width * module.Scale
+                     + module.Margin * module.Scale
+                     + module.Border >= -1;
+        var isSame = access.Find(module.Name, module.Owner, 1)
+                     == access.Find(module.Id);
+        var isFirst = access.GetNameOfConfiguration(module.Name, module.Owner)
+                      == "first";
+        var isKnown = access.GetNameOfTheConfigurationOfTheModuleWithTheNumber(module) != null;
+    }
+}
+```
+
+### FMT-BREAK-091 — A conditional expression that is too long breaks in front of `?` and `:`
+
+A conditional expression is a break point: the formatter MUST put its `?` and its `:` at the start of lines of their own, each followed by its branch (FMT-BREAK-018). Its condition and its branches lie inside it and MUST be broken only when their line is still longer than the maximum line length (FMT-BREAK-079).
+
+Why: The two branches are what the expression chooses between, so they stand one below the other; breaking a call inside one of them first would hide the choice.
+
+Example — with the maximum line length 80; in `title`, the line of the `:` is still too long, and the argument list on it breaks as well; the argument list of `Register` contains the conditional expression and breaks first:
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic user, dynamic module, bool isShort)
+    {
+        var label = isShort ? access.Get(module.Name, 1) : access.Get(module.FullName, 2);
+        var entry = access.Get(module.Name, user) ? module.DefaultEntryOfTheUser : module.Entry;
+        var title = isShort ? module.Name : access.GetTitleOf(module.Name, module.FullName, module.Owner, 1);
+
+        access.Register(module.Name, isShort ? module.Name : module.FullName, module.Owner);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic user, dynamic module, bool isShort)
+    {
+        var label = isShort
+                        ? access.Get(module.Name, 1)
+                        : access.Get(module.FullName, 2);
+        var entry = access.Get(module.Name, user)
+                        ? module.DefaultEntryOfTheUser
+                        : module.Entry;
+        var title = isShort
+                        ? module.Name
+                        : access.GetTitleOf(module.Name,
+                                            module.FullName,
+                                            module.Owner,
+                                            1);
+
+        access.Register(module.Name,
+                        isShort ? module.Name : module.FullName,
+                        module.Owner);
+    }
+}
+```
+
+### FMT-BREAK-092 — A pattern chain breaks in front of every combinator
+
+The chain of a binary pattern, as FMT-BREAK-017 defines it, is a break point: the formatter MUST put every `or` and every `and` of the chain at the start of a line of its own, the form FMT-BREAK-017 gives a wrapped chain. A parenthesized pattern is no break point itself; when the chain inside it breaks, the pattern gets its multi-line form (FMT-BREAK-022).
+
+Why: The alternatives of a pattern are peers like the operands of a condition, and a chain wrapped at one combinator is wrapped at all of them wherever its line breaks come from.
+
+Example — with the maximum line length 80, in an `is` expression, behind a `not` and in parentheses, in a `case` label, and in a switch-expression arm:
+
+```csharp
+enum ModuleKind
+{
+    None,
+    Internal,
+    Published
+}
+
+class C
+{
+    int M(dynamic registry, dynamic module, object item, int value)
+    {
+        if (registry.GetKind(module, value) is ModuleKind.Published or ModuleKind.Internal)
+        {
+            return 0;
+        }
+
+        var isNumber = item is not (int or long or short or byte or uint or ulong or ushort);
+
+        switch (value)
+        {
+            case > 1000000 and < 2000000 or > 3000000 and < 4000000 or 5000000 or 6000000:
+                return 1;
+        }
+
+        return value switch
+               {
+                   1000000 or 2000000 or 3000000 or 4000000 or 5000000 or 6000000 => 2,
+                   _ => 3
+               };
+    }
+}
+```
+
+```csharp
+enum ModuleKind
+{
+    None,
+    Internal,
+    Published
+}
+
+class C
+{
+    int M(dynamic registry, dynamic module, object item, int value)
+    {
+        if (registry.GetKind(module, value) is ModuleKind.Published
+                                            or ModuleKind.Internal)
+        {
+            return 0;
+        }
+
+        var isNumber = item is not
+                            (
+                                int
+                                or long
+                                or short
+                                or byte
+                                or uint
+                                or ulong
+                                or ushort
+                            );
+
+        switch (value)
+        {
+            case > 1000000
+                 and < 2000000
+                 or > 3000000
+                    and < 4000000
+                 or 5000000
+                 or 6000000:
+                return 1;
+        }
+
+        return value switch
+               {
+                   1000000
+                   or 2000000
+                   or 3000000
+                   or 4000000
+                   or 5000000
+                   or 6000000 => 2,
+                   _ => 3
+               };
+    }
+}
+```
+
+### FMT-BREAK-093 — A collection expression and a delimited pattern break into one element per line
+
+A collection expression, a list pattern, a positional pattern clause, a property pattern clause, and a complex element initializer (`{ key, value }` inside a collection initializer), each with two or more elements, are break points: the formatter MUST put every element and the closing delimiter on lines of their own, the form FMT-BREAK-022 gives each of them once it spans several lines. A spread element, a slice pattern, and a `with(…)` element count as elements. One with a single element is FMT-BREAK-094's. An object initializer, a collection initializer, an anonymous object creation, and the initializer of a `with` expression need no break point: they always stand on several lines (FMT-BREAK-021).
+
+Why: A line break anywhere inside one of these constructs already gives it one element per line, so the wrap writes no other form. The maintainer decided that list patterns and positional patterns break like a collection expression, so that no pattern is left that stays long.
+
+Example — with the maximum line length 80; the property pattern stands behind the call in front of the `is` and breaks first (FMT-BREAK-080); the second element of the dictionary fits and stays; the argument list of `Register` contains the collection expression and breaks first:
+
+```csharp
+using System.Collections.Generic;
+
+class Section
+{
+    public string Name { get; set; }
+
+    public int Order { get; set; }
+
+    public bool IsActive { get; set; }
+
+    public void Deconstruct(out string name, out int order)
+    {
+        name = Name;
+        order = Order;
+    }
+}
+
+class C
+{
+    void M(dynamic access, dynamic module, object item, string[] names)
+    {
+        string[] keys = ["configuration", "repository", "permission", "owner", .. names];
+        var isOpen = access.Find(module, item) is Section { Order: 1, IsActive: true };
+        var isKnown = names is ["configuration", "repository", "permission", "owner", ..];
+        var isFirst = item is Section("the name of the section shown first", 1000000);
+        var labels = new Dictionary<string, string>
+                     {
+                         { "configuration", "the settings that are read at the start" },
+                         { "repository", "the list of modules" }
+                     };
+
+        Register("the module", ["configuration", "repository", "permission"], names);
+    }
+
+    void Register(string name, string[] keys, string[] names)
+    {
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class Section
+{
+    public string Name { get; set; }
+
+    public int Order { get; set; }
+
+    public bool IsActive { get; set; }
+
+    public void Deconstruct(out string name, out int order)
+    {
+        name = Name;
+        order = Order;
+    }
+}
+
+class C
+{
+    void M(dynamic access, dynamic module, object item, string[] names)
+    {
+        string[] keys = [
+                            "configuration",
+                            "repository",
+                            "permission",
+                            "owner",
+                            .. names
+                        ];
+        var isOpen = access.Find(module, item) is Section
+                                               {
+                                                   Order: 1,
+                                                   IsActive: true
+                                               };
+        var isKnown = names is [
+                                   "configuration",
+                                   "repository",
+                                   "permission",
+                                   "owner",
+                                   ..
+                               ];
+        var isFirst = item is Section(
+                                         "the name of the section shown first",
+                                         1000000
+                                     );
+        var labels = new Dictionary<string, string>
+                     {
+                         {
+                             "configuration",
+                             "the settings that are read at the start"
+                         },
+                         { "repository", "the list of modules" }
+                     };
+
+        Register("the module",
+                 ["configuration", "repository", "permission"],
+                 names);
+    }
+
+    void Register(string name, string[] keys, string[] names)
+    {
+    }
+}
+```
+
+### FMT-BREAK-094 — A construct with a single element is not broken because of its length
+
+A collection expression, an array initializer, a list pattern, a positional pattern clause, a property pattern clause, or a complex element initializer with one element is no break point: the formatter MUST NOT break it because of its line's length. A break point inside the element is one like any other; when it breaks, the construct spans several lines and gets its multi-line form (FMT-BREAK-022, FMT-BREAK-046).
+
+Why: There is nothing to separate, as in an argument list with one argument (FMT-BREAK-083). The element of a collection expression would move to the right of its bracket, so its line would become no shorter, and a pattern with one property reads best on the line of its type. The maintainer decided it.
+
+Example — with the maximum line length 80; the single elements of `names`, `titles`, and `isDefault` hold no break point, those of `keys` and `isKnown` do; in `isFirst`, the call in front of the pattern with one property breaks:
+
+```csharp
+class Section
+{
+    public string Name { get; set; }
+
+    public int Order { get; set; }
+}
+
+class C
+{
+    void M(dynamic access, dynamic module, object item, int value)
+    {
+        string[] names = ["the name of the configuration that is read when the tool starts"];
+        string[] titles = { "the name of the configuration that is read when the tool starts" };
+        string[] keys = [access.GetNameOfConfiguration(module.Name, module.Owner, value)];
+        var isDefault = item is Section { Name: "the name of the configuration that is read" };
+        var isKnown = item is Section { Order: 1000000 or 2000000 or 3000000 or 4000000 };
+        var isFirst = access.Find(module.Name, module.Owner, 1) is Section { Order: 1 };
+    }
+}
+```
+
+```csharp
+class Section
+{
+    public string Name { get; set; }
+
+    public int Order { get; set; }
+}
+
+class C
+{
+    void M(dynamic access, dynamic module, object item, int value)
+    {
+        string[] names = ["the name of the configuration that is read when the tool starts"];
+        string[] titles = { "the name of the configuration that is read when the tool starts" };
+        string[] keys = [
+                            access.GetNameOfConfiguration(module.Name,
+                                                          module.Owner,
+                                                          value)
+                        ];
+        var isDefault = item is Section { Name: "the name of the configuration that is read" };
+        var isKnown = item is Section
+                           {
+                               Order: 1000000
+                                      or 2000000
+                                      or 3000000
+                                      or 4000000
+                           };
+        var isFirst = access.Find(module.Name,
+                                  module.Owner,
+                                  1) is Section { Order: 1 };
+    }
+}
+```
+
+### FMT-BREAK-095 — An array initializer that is too long gets one element per line
+
+An array initializer (FMT-BREAK-046) with two or more elements is a break point: the formatter MUST put every element of the initializer on a line of its own, also those the author wrote on other lines that fit, and its braces on the lines FMT-BREAK-046 gives them. A row of a multi-dimensional array is one element of the initializer around it, and a break point of its own inside it: a row that fits on its line stays on it. An array initializer whose lines are all within the maximum line length keeps the author's rows (FMT-BREAK-021).
+
+Why: An array over the limit is broken fully like every other construct (FMT-BREAK-079) and then looks like a collection expression with the same elements. Rows an author arranged are kept as long as they fit; one row over the limit gives up the arrangement as a whole, since a table with some rows spread and others not reads as neither. The maintainer decided this.
+
+Example — with the maximum line length 80; one row of `codes` is too long, while every row of `rows` fits:
+
+```csharp
+class C
+{
+    void M()
+    {
+        string[] names = { "configuration", "repository", "permission", "owner", "user" };
+        var keys = new[] { "configuration", "repository", "permission", "owner", "user" };
+        int[] codes = {
+                          100, 200, 300,
+                          400000001, 400000002, 400000003, 400000004, 400000005, 6, 7
+                      };
+        int[] rows = {
+                         100, 200, 300,
+                         400, 500, 600
+                     };
+        int[,] table = { { 400000001, 400000002, 400000003 }, { 400000004, 400000005, 6 } };
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M()
+    {
+        string[] names = {
+                             "configuration",
+                             "repository",
+                             "permission",
+                             "owner",
+                             "user"
+                         };
+        var keys = new[]
+                   {
+                       "configuration",
+                       "repository",
+                       "permission",
+                       "owner",
+                       "user"
+                   };
+        int[] codes = {
+                          100,
+                          200,
+                          300,
+                          400000001,
+                          400000002,
+                          400000003,
+                          400000004,
+                          400000005,
+                          6,
+                          7
+                      };
+        int[] rows = {
+                         100, 200, 300,
+                         400, 500, 600
+                     };
+        int[,] table = {
+                           { 400000001, 400000002, 400000003 },
+                           { 400000004, 400000005, 6 }
+                       };
+    }
+}
+```
+
+### FMT-BREAK-096 — A tuple expression and a base list break between their elements
+
+A tuple expression, and a base list with two or more base types, are break points: the formatter MUST put every element behind the first on a line of its own, with the first one behind the opening parenthesis or the colon. The closing parenthesis of the tuple stays behind the last element. The parameter list of a primary constructor breaks before the base list behind it (FMT-BREAK-081), which then starts a line of its own (FMT-BREAK-087) and breaks only when that line is still longer than the maximum line length.
+
+Why: Both are lists whose elements align under the first one (FMT-INDENT-012, FMT-INDENT-016), like the arguments of a call.
+
+Example — with the maximum line length 80, tuple expressions, one of them behind another that stays on its line:
+
+```csharp
+class C
+{
+    object M(dynamic access, string repository, string owner, int revision)
+    {
+        var entry = (access.GetRepository(1), access.GetOwner(1), access.Revision);
+        (repository, owner, revision) = (access.Repository, access.Owner, access.Revision);
+
+        return (access.DisplayName, access.Find(access.Owner.Name, access.Revision), 1);
+    }
+}
+```
+
+```csharp
+class C
+{
+    object M(dynamic access, string repository, string owner, int revision)
+    {
+        var entry = (access.GetRepository(1),
+                     access.GetOwner(1),
+                     access.Revision);
+        (repository, owner, revision) = (access.Repository,
+                                         access.Owner,
+                                         access.Revision);
+
+        return (access.DisplayName,
+                access.Find(access.Owner.Name, access.Revision),
+                1);
+    }
+}
+```
+
+Example — with the maximum line length 80, base lists; the line of `IOrders` has 76 characters, and the base list of `LoggedOrderService` fits on the line it gets behind the broken parameter list:
+
+```csharp
+interface IOrderRepository;
+
+interface IOrderService;
+
+interface IOrderCache;
+
+interface IOrderLog;
+
+class Service(IOrderRepository orders)
+{
+    object _orders = orders;
+}
+
+class CachedOrderService() : Service(null), IOrderRepository, IOrderService, IOrderCache;
+
+interface IOrders : IOrderRepository, IOrderService, IOrderCache, IOrderLog;
+
+interface IOrderStorage : IOrderRepository, IOrderService, IOrderCache, IOrderLog;
+
+class LoggedOrderService(IOrderRepository orders, int size) : Service(orders), IOrderLog, IOrderCache
+{
+    int _size = size;
+}
+```
+
+```csharp
+interface IOrderRepository;
+
+interface IOrderService;
+
+interface IOrderCache;
+
+interface IOrderLog;
+
+class Service(IOrderRepository orders)
+{
+    object _orders = orders;
+}
+
+class CachedOrderService() : Service(null),
+                             IOrderRepository,
+                             IOrderService,
+                             IOrderCache;
+
+interface IOrders : IOrderRepository, IOrderService, IOrderCache, IOrderLog;
+
+interface IOrderStorage : IOrderRepository,
+                          IOrderService,
+                          IOrderCache,
+                          IOrderLog;
+
+class LoggedOrderService(IOrderRepository orders,
+                         int size)
+    : Service(orders), IOrderLog, IOrderCache
+{
+    int _size = size;
+}
+```
+
+### FMT-BREAK-097 — A tuple type and a deconstruction's names are not broken because of their length
+
+A tuple type and the parenthesized names of a deconstruction with `var` (`var (first, second) = …`) are no break points: the formatter MUST NOT break them because of their line's length. A break point behind them on the line breaks like any other.
+
+Why: A type reads as one word of its declaration, and a type argument list stays on its line as well (FMT-BREAK-083); the parameter list behind a return type usually makes the line short enough. The maintainer decided it.
+
+Example — with the maximum line length 80; the argument list of `LoadLatestEntry` has one element, so the first line stays long:
+
+```csharp
+class C
+{
+    void M(dynamic access)
+    {
+        (string Repository, string Owner, int Revision) entry = access.LoadLatestEntry(1);
+        var (repository, owner, revision) = LoadLatestRevisionOfTheModule("module");
+    }
+
+    (string Repository, string Owner, int Revision) Find(dynamic access, int number)
+    {
+        return default;
+    }
+
+    (string, string, int) LoadLatestRevisionOfTheModule(string name)
+    {
+        return default;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic access)
+    {
+        (string Repository, string Owner, int Revision) entry = access.LoadLatestEntry(1);
+        var (repository, owner, revision) = LoadLatestRevisionOfTheModule("module");
+    }
+
+    (string Repository, string Owner, int Revision) Find(dynamic access,
+                                                         int number)
+    {
+        return default;
+    }
+
+    (string, string, int) LoadLatestRevisionOfTheModule(string name)
+    {
+        return default;
     }
 }
 ```
