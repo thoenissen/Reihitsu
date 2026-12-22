@@ -32,6 +32,7 @@ _None._
 | 3 | Implementer | Two comments (`scripts/lane-check.sh` header, `ExitCodes.NoLane` summary) say the lead escalates a diff no lane admits; `lead.md`, section 3, says the lead decides it | Adjacent fix: both say the lead decides it. Routed to the cleaner; no test, a departure from *Scope*, since only comments change | Same statement of the same verdict, two lines, in the components the run changes | Comments only | 3506ca8a |
 | 4 | Spec checker | A third comment says the same (`LaneCheckCommandTests.cs:163`) | Same fix, by a fresh cleaner; counted as repair round 1. The spec checker does not run again: the auditor, which runs next, reads the one changed comment word | Comment only | Comments only | 8d9caf4c |
 | 5 | Auditor (finding 1) | A `bug-fix` claim fails while the run's diff holds tooling without production. Let it cover `tooling`, or document a way out? | It covers `tooling`; repair round 2 | `bug-fix` runs every role `tooling` runs, which is the stated meaning of covering; the widening from tooling to bug fix then lies on an order instead of being an exception | Process and tooling only | 8e259954 |
+| 6 | Auditor (finding 2) | No test pins that `tests` and `docs` claims do not cover a diff that needs `tooling` | Test implementer adds the missing pairs; repair round 3. The cleaner and the spec checker do not run again: only test data rows change, the test implementer formats them, the validator's Release build fails on any warning, and no document or requirement tag is touched | Rows of an existing data-driven test | Tests only | |
 
 ## Follow-up candidates
 
@@ -39,4 +40,4 @@ _None._
 
 ## State
 
-Audited: b801ac4e (findings: 1 medium). Repair round 2 of 3 open, worklist: finding 1 by decision 5. Done: test implementer, implementer. Next: cleaner, spec checker, auditor (repair only), validator.
+Audited: 5138d460 (finding 1 closed; finding 2 medium, test gap). Repair round 3 of 3 open, worklist: finding 2 by decision 6. Next: test implementer, auditor (repair only), validator.
