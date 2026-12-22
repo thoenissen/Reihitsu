@@ -317,7 +317,7 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-038 for the documentation mode <c>None</c>: a <c>/** */</c> comment behind an
+    /// Characterizes the documentation mode <c>None</c>, which no known caller passes: a <c>/** */</c> comment behind an
     /// object-initializer comma that starts a line moves with the comma and stays behind it, and the member behind it starts
     /// its own line
     /// </summary>

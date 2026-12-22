@@ -118,7 +118,7 @@ as target formats the object creation: it holds the comment, in the leading triv
 
 ### FMT-UNSUP-004 — Comments inside a variable declaration are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — stands in the trivia of a token in the span of a variable declaration, other than in the places excepted below.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — stands in the trivia of a token in the span of a variable declaration, other than in the places excepted below.
 
 The span of a variable declaration runs from its first token through its terminator, and every token in between belongs to it — attribute lists with their arguments, modifiers, every token of the type, each declarator's name, the brackets and the size of a fixed-size buffer, each `=`, and each `,` between declarators:
 
@@ -137,7 +137,7 @@ A variable declaration inside an initializer value, such as a local declared in 
 
 The reason the formatter gives for this shape is `a comment between a variable declaration's own tokens`, and its location is the span of the comment.
 
-Why: A comment inside a declaration makes every phase that rewrites or lays out the declaration — the field split, which repeats the attributes, modifiers, and type on every field, the line break at `=`, the spacing around `=` and `,` — carry the comment along and decide where it goes, and each of them needed special cases for it. The shape is rare, and refusing it lets those special cases go. Refusing the whole declaration, not only the trivia of some of its tokens, makes the boundary one check from the first token through the terminator, with no carve-out for the attributes, their arguments, the modifiers, or the type, so no phase keeps a guard for a comment anywhere among them. The value's inside ends where its last token ends: a comment between the value and the `,` or `;` behind it is refused like one in front of the `;`, so it makes no difference whether the parser attaches it to the value or to the `;` — `int a = 1 /** c */;` is refused whether documentation comments are parsed or not. The `)` of a `using` or `fixed` statement ends its declaration as the `;` ends a local's, and a comment in front of it is refused like one in front of the `;`. A comment above or in front of the declaration, behind its `;` or `)`, or inside a value stands where the phases already handle comments for every other statement, member, and expression.
+Why: A comment inside a declaration makes every phase that rewrites or lays out the declaration — the field split, which repeats the attributes, modifiers, and type on every field, the line break at `=`, the spacing around `=` and `,` — carry the comment along and decide where it goes, and each of them needed special cases for it. The shape is rare, and refusing it lets those special cases go. Refusing the whole declaration, not only the trivia of some of its tokens, makes the boundary one check from the first token through the terminator, with no carve-out for the attributes, their arguments, the modifiers, or the type, so no phase keeps a guard for a comment anywhere among them. The value's inside ends where its last token ends: a comment between the value and the `,` or `;` behind it is refused like one in front of the `;`, so it makes no difference whether the parser attaches it to the value, as in `int a = 1 /* c */;`, or to the `;`, as in `int a = 1 /** c */;`. The `)` of a `using` or `fixed` statement ends its declaration as the `;` ends a local's, and a comment in front of it is refused like one in front of the `;`. A comment above or in front of the declaration, behind its `;` or `)`, or inside a value stands where the phases already handle comments for every other statement, member, and expression.
 
 Example — each declaration is refused, and the input that holds it is returned unchanged:
 
@@ -298,7 +298,7 @@ unsafe struct S
 
 ### FMT-UNSUP-008 — Comments and directives between a conditional operator and its branch are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between an operator of a conditional expression and the branch behind it:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between an operator of a conditional expression and the branch behind it:
 
 - between the `?` and the first token of the `true` branch, or
 - between the `:` and the first token of the `false` branch,
@@ -378,7 +378,7 @@ class C
 
 ### FMT-UNSUP-009 — Comments and directives between a list element and the comma behind it are unsupported
 
-An input MUST be refused when, for a comma token of the input, a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the comma and the token in front of it — in the trailing trivia of that token or in the leading trivia of the comma — and the comma stands on a later line of the text than the line on which that token ends.
+An input MUST be refused when, for a comma token of the input, a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between the comma and the token in front of it — in the trailing trivia of that token or in the leading trivia of the comma — and the comma stands on a later line of the text than the line on which that token ends.
 
 The conditions, each with both sides:
 
@@ -395,7 +395,7 @@ A comma inside an initializer value raises no such question: FMT-UNSUP-004 excep
 
 The reason the formatter gives for this shape is `a comment or directive between a list element and the comma behind it`, and its location is the span of the first comment, directive, or disabled text in that place.
 
-Why: A comma that a comment or a directive keeps off the line of the element in front of it cannot move behind that element without crossing the comment or the directive (FMT-BREAK-001). Every phase that places commas — the comma moves of argument, parameter, and attribute argument lists, of constraint clauses, and of initializers, collection expressions, and patterns, and the alignment of a comma that starts a line — had to find such a comma and leave it as written, each with its own guard, and the initializers needed a column of their own for it. Comma-first code with a comment or a directive in that gap is rare: in parameter, argument, attribute, base, and type lists a rule already reports the comment, and elsewhere it takes comma-first code with a comment written above the comma. Refusing it lets those guards go. The comment and the directive belong behind the element or behind the comma, where the phases already carry them. A comma at the end of its element's line, also one in front of a directive (`2,⏎#if X⏎3,⏎#endif`), is not the shape. Nor is a comment in front of a comma on the element's line, also where the parser puts it into the comma's leading trivia: in the documentation modes `Parse` and `Diagnose`, a documentation comment never trails a token, so the `/** doc */` of `B /** doc */,` is the comma's leading trivia with no line break in front of it, and the removal of a trailing comma still keeps it behind the last element (FMT-STRUCT-019). Counting the lines of the text, and not the line breaks SHARED-BLANK-008 counts, makes a comma behind a multi-line comment part of the shape, so the phase that moves commas needs no guard for it either. The comma and the token in front of it always belong to one list node, so a node-level input that holds the comma holds the whole gap (FMT-UNSUP-003), and no phase writes a comment, a directive, or disabled text into that gap when it moves a comma (FMT-UNSUP-005). Where FMT-UNSUP-004 refuses the same comment in front of a comma between two declarators, its reason stays the one the formatter gives for that declaration today; every other comma is a list comma like any other, so the reason names the comma, whichever list it stands in.
+Why: A comma that a comment or a directive keeps off the line of the element in front of it cannot move behind that element without crossing the comment or the directive (FMT-BREAK-001). Every phase that places commas — the comma moves of argument, parameter, and attribute argument lists, of constraint clauses, and of initializers, collection expressions, and patterns, and the alignment of a comma that starts a line — had to find such a comma and leave it as written, each with its own guard, and the initializers needed a column of their own for it. Comma-first code with a comment or a directive in that gap is rare: in parameter, argument, attribute, base, and type lists a rule already reports the comment, and elsewhere it takes comma-first code with a comment written above the comma. Refusing it lets those guards go. The comment and the directive belong behind the element or behind the comma, where the phases already carry them. A comma at the end of its element's line, also one in front of a directive (`2,⏎#if X⏎3,⏎#endif`), is not the shape. Nor is a comment in front of a comma on the element's line, also where the parser puts it into the comma's leading trivia: a documentation comment never trails a token, so the `/** doc */` of `B /** doc */,` is the comma's leading trivia with no line break in front of it, and the removal of a trailing comma still keeps it behind the last element (FMT-STRUCT-019). Counting the lines of the text, and not the line breaks SHARED-BLANK-008 counts, makes a comma behind a multi-line comment part of the shape, so the phase that moves commas needs no guard for it either. The comma and the token in front of it always belong to one list node, so a node-level input that holds the comma holds the whole gap (FMT-UNSUP-003), and no phase writes a comment, a directive, or disabled text into that gap when it moves a comma (FMT-UNSUP-005). Where FMT-UNSUP-004 refuses the same comment in front of a comma between two declarators, its reason stays the one the formatter gives for that declaration today; every other comma is a list comma like any other, so the reason names the comma, whichever list it stands in.
 
 Example — each list is refused, and the input that holds it is returned unchanged:
 
@@ -604,7 +604,7 @@ class C
 
 ### FMT-UNSUP-011 — Comments and directives between a binary operator and its right operand are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the operator of a binary expression and its right operand: in the trailing trivia of the operator, or in the leading trivia of the right operand's first token.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between the operator of a binary expression and its right operand: in the trailing trivia of the operator, or in the leading trivia of the right operand's first token.
 
 The conditions, each with both sides:
 
@@ -732,7 +732,7 @@ class C
 
 ### FMT-UNSUP-012 — Comments and directives between the arrow of an expression body and its expression are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `=>` of an expression body and its expression: in the trailing trivia of the `=>`, or in the leading trivia of the expression's first token.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between the `=>` of an expression body and its expression: in the trailing trivia of the `=>`, or in the leading trivia of the expression's first token.
 
 The conditions, each with both sides:
 
@@ -824,7 +824,7 @@ class C
 
 ### FMT-UNSUP-013 — Comments and directives between the arrow of an expression body and the code in front of it are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `=>` of an expression body and the token in front of the `=>`: in the trailing trivia of the token in front of the `=>`, or in the leading trivia of the `=>`.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between the `=>` of an expression body and the token in front of the `=>`: in the trailing trivia of the token in front of the `=>`, or in the leading trivia of the `=>`.
 
 The conditions, each with both sides:
 
@@ -921,7 +921,7 @@ class C
 
 ### FMT-UNSUP-014 — Comments and directives in front of an argument list, an element access, or a null-forgiving operator are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands in one of the gaps of an argument list, an element access, a conditional element access, or a null-forgiving operator of the kinds whose gap FMT-BREAK-039 or FMT-BREAK-040 joins:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands in one of the gaps of an argument list, an element access, a conditional element access, or a null-forgiving operator of the kinds whose gap FMT-BREAK-039 or FMT-BREAK-040 joins:
 
 - the gap in front of the part's first token: in the trailing trivia of the token in front of it, or in the leading trivia of that first token;
 - the gap between the `?` and the `[` of a conditional element access: in the trailing trivia of the `?`, or in the leading trivia of the `[`.
@@ -1039,7 +1039,7 @@ class C
 
 ### FMT-UNSUP-015 — Comments and directives inside a link operator are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between two tokens of a link operator `?.`, `!.`, or `!?.` (SHARED-CHAIN-001): in the trailing trivia of one of the operator's tokens other than its `.`, or in the leading trivia of one of its tokens other than its first.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between two tokens of a link operator `?.`, `!.`, or `!?.` (SHARED-CHAIN-001): in the trailing trivia of one of the operator's tokens other than its `.`, or in the leading trivia of one of its tokens other than its first.
 
 The operator's tokens are decided by the syntax tree alone:
 
@@ -1141,7 +1141,7 @@ class C
 
 ### FMT-UNSUP-016 — Comments and directives between a link's dot and its member name are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `.` of a link (SHARED-CHAIN-001) and its member name: in the trailing trivia of the `.`, or in the leading trivia of the name's first token.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between the `.` of a link (SHARED-CHAIN-001) and its member name: in the trailing trivia of the `.`, or in the leading trivia of the name's first token.
 
 The `.` and the name are decided by the syntax tree alone:
 
@@ -1235,7 +1235,7 @@ class C : System.IDisposable // c1
 
 ### FMT-UNSUP-017 — Comments and directives in a gap the line-break phase joins are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands in one of the gaps below: in the trailing trivia of the token in front of the gap, or in the leading trivia of the token behind it. These are the gaps FMT-BREAK-041 joins — the gap in front of a base list's `:` also where FMT-BREAK-087 keeps the `:` on a line of its own, since the precheck judges the gap by its two tokens and not by the lines the parameter list gets —, the gaps between a pattern combinator and its right pattern that FMT-BREAK-017 joins, the gaps around the `=` of an anonymous-object member and of a `let` clause that FMT-BREAK-016 joins, the gaps FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, and FMT-BREAK-054 join, the gaps of a declaration's head that FMT-BREAK-056 and FMT-BREAK-057 join, the gaps behind the keyword of a type declaration, a namespace, or a using declaration that FMT-BREAK-066 joins, the gap in front of the designation of a recursive or list pattern that FMT-BREAK-067 joins, the gaps between the keywords of a `yield`, a `goto`, or a directive's head, and between such a head and what follows it, that FMT-BREAK-070 joins, the gaps next to a range's `..` that FMT-BREAK-071 joins, the gap behind the `..` of a spread element or a slice pattern that FMT-BREAK-072 joins, the gaps in front of the `?` of a nullable type, the `*` of a pointer type, and the `<` of a type argument list that FMT-BREAK-076 joins, the gap in front of every `;` of a declaration or a directive that FMT-BREAK-009 joins, the gap between an indexer's `this` and the `[` of its parameter list, which FMT-BREAK-011 joins, and the gap in front of the `(` of a parameter list behind a token of the list's owner, which FMT-BREAK-011 and FMT-BREAK-045 join, with the gap in front of the `;` of an expression body that the formatter converts into a block, from which the conversion creates a statement's `;` (FMT-STRUCT-004, FMT-STRUCT-005). In the gaps in front of a `;` — a statement's, such an expression body's, and a declaration's or a directive's — only a comment refuses the input; a directive or disabled text there does not. Each gap is decided by the syntax tree alone:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands in one of the gaps below: in the trailing trivia of the token in front of the gap, or in the leading trivia of the token behind it. These are the gaps FMT-BREAK-041 joins — the gap in front of a base list's `:` also where FMT-BREAK-087 keeps the `:` on a line of its own, since the precheck judges the gap by its two tokens and not by the lines the parameter list gets —, the gaps between a pattern combinator and its right pattern that FMT-BREAK-017 joins, the gaps around the `=` of an anonymous-object member and of a `let` clause that FMT-BREAK-016 joins, the gaps FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, and FMT-BREAK-054 join, the gaps of a declaration's head that FMT-BREAK-056 and FMT-BREAK-057 join, the gaps behind the keyword of a type declaration, a namespace, or a using declaration that FMT-BREAK-066 joins, the gap in front of the designation of a recursive or list pattern that FMT-BREAK-067 joins, the gaps between the keywords of a `yield`, a `goto`, or a directive's head, and between such a head and what follows it, that FMT-BREAK-070 joins, the gaps next to a range's `..` that FMT-BREAK-071 joins, the gap behind the `..` of a spread element or a slice pattern that FMT-BREAK-072 joins, the gaps in front of the `?` of a nullable type, the `*` of a pointer type, and the `<` of a type argument list that FMT-BREAK-076 joins, the gap in front of every `;` of a declaration or a directive that FMT-BREAK-009 joins, the gap between an indexer's `this` and the `[` of its parameter list, which FMT-BREAK-011 joins, and the gap in front of the `(` of a parameter list behind a token of the list's owner, which FMT-BREAK-011 and FMT-BREAK-045 join, with the gap in front of the `;` of an expression body that the formatter converts into a block, from which the conversion creates a statement's `;` (FMT-STRUCT-004, FMT-STRUCT-005). In the gaps in front of a `;` — a statement's, such an expression body's, and a declaration's or a directive's — only a comment refuses the input; a directive or disabled text there does not. Each gap is decided by the syntax tree alone:
 
 | Gap | Token in front of it | Token behind it | Refused, for example | Reason |
 |---|---|---|---|---|
@@ -2059,7 +2059,7 @@ class C
 
 ### FMT-UNSUP-018 — Comments and directives inside a list of omitted type arguments are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands inside a type argument list whose arguments are all omitted (`Dictionary<,>`, `List<>`): in the trailing trivia of its `<` or of one of its commas, or in the leading trivia of one of its commas or of its `>`.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands inside a type argument list whose arguments are all omitted (`Dictionary<,>`, `List<>`): in the trailing trivia of its `<` or of one of its commas, or in the leading trivia of one of its commas or of its `>`.
 
 The conditions, each with both sides:
 
@@ -2111,7 +2111,7 @@ Status: Retired — the maintainer decided that a comment, a directive, or disab
 
 ### FMT-UNSUP-020 — Comments and directives behind an assignment operator or the `=` of a declaration are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands in one of these gaps:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands in one of these gaps:
 
 - between the operator of an assignment expression and its right operand;
 - between the `=` of an equals-value clause and its value: the initializer of a property or of a variable declarator, the value of an enum member, and the default value of a parameter.
@@ -2308,7 +2308,7 @@ class C
 
 ### FMT-UNSUP-021 — Comments and directives behind the arrow of a switch arm are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `=>` of a switch-expression arm and the first token of the arm's expression: in the trailing trivia of the `=>`, or in the leading trivia of the expression's first token.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between the `=>` of a switch-expression arm and the first token of the arm's expression: in the trailing trivia of the `=>`, or in the leading trivia of the expression's first token.
 
 The conditions, each with both sides:
 
@@ -2380,7 +2380,7 @@ class C
 
 ### FMT-UNSUP-022 — Comments and directives behind the `=` of an attribute argument or a using alias are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `=` of the name-equals of an attribute argument or of a using alias and the first token behind it: in the trailing trivia of the `=`, or in the leading trivia of the first token of the attribute argument's expression or of the alias's target.
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between the `=` of the name-equals of an attribute argument or of a using alias and the first token behind it: in the trailing trivia of the `=`, or in the leading trivia of the first token of the attribute argument's expression or of the alias's target.
 
 The conditions, each with both sides:
 
@@ -2617,7 +2617,7 @@ The location is the span of `#region Setup`, which starts in line 3, column 1.
 
 ### FMT-UNSUP-024 — Comments and directives inside a declaration's type or a `ref` type are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between two tokens of one of these types: in the trailing trivia of a token of the type other than its last token, or in the leading trivia of a token of the type other than its first token. The types — called a declaration's type in this requirement — are:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between two tokens of one of these types: in the trailing trivia of a token of the type other than its last token, or in the leading trivia of a token of the type other than its first token. The types — called a declaration's type in this requirement — are:
 
 - the type of a declaration that FMT-BREAK-056 names: a variable declaration, a property, an indexer, an event declared with an accessor list, a method, a local function, a delegate, an operator, a `foreach` statement that declares one loop variable, a `catch` declaration that has a name, a declaration expression, a declaration pattern, and a range variable that has a type, of a `from` or a `join` clause — the return type of a method, a local function, a delegate, and an operator, and the declared type of every other one;
 - the type of a parameter, of every parameter list — of a method, a constructor, a finalizer, an operator, a conversion operator, a delegate, a local function, an indexer, an anonymous method, a lambda, a type with a primary constructor, a union, and an extension block;
@@ -2739,7 +2739,7 @@ The location is the span of `// c1`, which starts in line 1, column 15.
 
 ### FMT-UNSUP-025 — Comments and directives in front of an accessor list's opening brace are unsupported
 
-An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */`, in every documentation mode — a preprocessor directive, or disabled text stands between the `{` of an accessor list that FMT-BREAK-024 joins onto its declaration's line and the token in front of that `{`: in the trailing trivia of the token in front of it, or in the leading trivia of the `{`. Such a list is the accessor list of a property or an indexer in which every accessor has neither a block body nor an expression body, no accessor carries an attribute, and no comment, directive, or disabled text stands between the list's `{` and its `}`. The token in front of the `{` is the property's name or the `]` of the indexer's parameter list. The conditions, each with both sides:
+An input MUST be refused when a comment — `//`, `/* */`, `///`, or `/** */` — a preprocessor directive, or disabled text stands between the `{` of an accessor list that FMT-BREAK-024 joins onto its declaration's line and the token in front of that `{`: in the trailing trivia of the token in front of it, or in the leading trivia of the `{`. Such a list is the accessor list of a property or an indexer in which every accessor has neither a block body nor an expression body, no accessor carries an attribute, and no comment, directive, or disabled text stands between the list's `{` and its `}`. The token in front of the `{` is the property's name or the `]` of the indexer's parameter list. The conditions, each with both sides:
 
 - **Between the token in front of the `{` and the `{`.** Trivia in any other gap of the declaration is not this requirement's. A comment above the declaration is supported (`// c⏎int P { get; set; }`), and so is one behind the `{` or elsewhere inside the list, which keeps the list over several lines (`int P⏎{ // c⏎get;⏎set;⏎}`, FMT-BREAK-025), and one behind the declaration's last token (`int P { get; set; } // c`). The gaps of the declaration's head in front of its name are other requirements' (FMT-UNSUP-017, FMT-UNSUP-024).
 - **Every accessor without a body.** A list of auto accessors is refused, also the list of an interface member or of an abstract member, whose accessors are written the same way (`int P /* p */ { get; }`), and an initializer behind the list does not matter (`int V /* v */ { get; set; } = 5;`). A list in which one accessor has a block body or an expression body is not this requirement's, and the input is formatted: in `int B /* b */ { get { return _r; } set { _r = value; } }` and in `int G /* g */ { get { return _r; } }` the list is laid out over several lines behind the comment (FMT-BREAK-025).
