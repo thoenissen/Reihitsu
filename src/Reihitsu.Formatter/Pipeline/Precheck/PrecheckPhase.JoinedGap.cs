@@ -22,8 +22,8 @@ internal sealed partial class PrecheckPhase
     /// walked once in text order
     /// </summary>
     /// <param name="node">The node the precheck decides on</param>
-    /// <returns>The first such trivia and the reason of its gap, or <see langword="null"/></returns>
-    private static (SyntaxTrivia? Trivia, string Reason) FindTriviaInJoinedGap(SyntaxNode node)
+    /// <returns>The first such trivia and its gap, or <see langword="null"/></returns>
+    private static (SyntaxTrivia? Trivia, JoinedGap Gap) FindTriviaInJoinedGap(SyntaxNode node)
     {
         SyntaxToken previousToken = default;
 
@@ -37,15 +37,14 @@ internal sealed partial class PrecheckPhase
             if (previousToken != default)
             {
                 var gap = JoinedGapUtilities.GetGap(previousToken, token);
-                var reason = GetJoinedGapReason(gap);
 
-                if (reason != null)
+                if (GetJoinedGapReason(gap) != null)
                 {
                     var trivia = FindTriviaInJoinedGap(gap, previousToken, token);
 
                     if (trivia != null)
                     {
-                        return (trivia, reason);
+                        return (trivia, gap);
                     }
                 }
             }
@@ -53,7 +52,7 @@ internal sealed partial class PrecheckPhase
             previousToken = token;
         }
 
-        return (null, null);
+        return (null, JoinedGap.None);
     }
 
     /// <summary>
@@ -70,6 +69,22 @@ internal sealed partial class PrecheckPhase
         return gap is JoinedGap.StatementSemicolon or JoinedGap.ExpressionBodySemicolon or JoinedGap.DeclarationSemicolon
                    ? FindFirstComment(previousToken.TrailingTrivia) ?? FindFirstComment(token.LeadingTrivia)
                    : FindFirstUnsupportedOperatorTrivia(previousToken.TrailingTrivia) ?? FindFirstUnsupportedOperatorTrivia(token.LeadingTrivia);
+    }
+
+    /// <summary>
+    /// Gets the reason the precheck gives for a trivia in a joined gap that may also be one inside a declaration's type: in
+    /// front of a nullable type's <c>?</c>, a pointer type's <c>*</c>, or a type argument list's <c>&lt;</c>, the reason of the
+    /// declaration's type goes first (FMT-UNSUP-024); in every other gap, the reason of the gap does (FMT-UNSUP-017)
+    /// </summary>
+    /// <param name="gap">The gap</param>
+    /// <param name="isInsideDeclarationType">Whether FMT-UNSUP-024 refuses the same trivia</param>
+    /// <returns>The reason, or <see langword="null"/> for a gap FMT-UNSUP-017 does not refuse</returns>
+    private static string GetJoinedGapReason(JoinedGap gap, bool isInsideDeclarationType)
+    {
+        return isInsideDeclarationType
+               && gap is JoinedGap.NullableType or JoinedGap.PointerType or JoinedGap.TypeArgumentList
+                   ? DeclarationTypeCommentReason
+                   : GetJoinedGapReason(gap);
     }
 
     /// <summary>
@@ -115,6 +130,9 @@ internal sealed partial class PrecheckPhase
                    JoinedGap.SpreadOrSlice => SpreadOrSliceCommentReason,
                    JoinedGap.NameSeparator => NameSeparatorCommentReason,
                    JoinedGap.ArrayRankSpecifier => ArrayRankSpecifierCommentReason,
+                   JoinedGap.NullableType => NullableTypeCommentReason,
+                   JoinedGap.PointerType => PointerTypeCommentReason,
+                   JoinedGap.TypeArgumentList => TypeArgumentListCommentReason,
                    JoinedGap.DeclarationTypeName => DeclarationTypeNameCommentReason,
                    JoinedGap.DeclarationHeadKeyword => DeclarationHeadKeywordCommentReason,
                    JoinedGap.TypeDeclarationKeyword => TypeDeclarationKeywordCommentReason,
