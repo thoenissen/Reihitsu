@@ -21,6 +21,8 @@ _None._
 | 4 | Start | Wait for thoenissen/Reihitsu#2431, as the triage comment proposes? | No; `origin/main` is merged when it moves, and the PR names the overlap | The maintainer started this run while that PR was an early draft, and the overlap is a few clauses in two spec files | Order of work only | – |
 | 5 | Spec author | Which formatter clauses are corrected? | Every one that decides or qualifies by `None`, also in the three spec files the issue does not name | The goal names the formatter specs, not only its list of files | Output in `Parse` and `Diagnose` is unchanged | 23d87d6 |
 | 6 | Spec author | Clauses of analyzer and shared specs on what a code fix does under `None`? | Kept, no follow-up | The issue keeps those specs; the case is one no known host reaches | No text or output changes | - |
+| 7 | Spec checker | Two kept `None` tests call their input a spec example that is gone | Left as they are | The issue keeps them as characterization tests; a rename would add test paths for no behavior | Test names only | - |
+| 8 | Audit | Reduced or full audit? | Full | The diff changes `squad/failure-classes.md`, which the audit works from | Internal | - |
 
 ## Follow-up candidates
 
