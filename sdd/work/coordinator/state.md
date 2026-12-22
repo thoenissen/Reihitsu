@@ -51,6 +51,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (x): triage asked — #2439 (timing log counts) → Backlog (internal tooling, not needed for 1.9.0; shares scripts/lib/timing.sh / scripts/README.md with #2433); 1A apply / 1B change (e.g. → 1.9.0 after #2433), recommended 1A. #2434 (#2397) merged.
 Status 2026-12-22 (w): 1.10.0 planned ahead (roadmap.md; inventory/plan-1.10.0.md, graph-1.10.0.md): 22 runs, wave 1 nine runs at the v1.9.0 tag.
 Status 2026-12-22 (v): given #2436 #2130 now beside #2431 #2433 #2434; #2429 as soon as #2431 merges, merged last.
 Status 2026-12-22 (u): batch — no merge since (t); nothing new to start; #2164 moved to 1.9.0 (in #2433).
@@ -103,4 +104,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch`; when #2431 merges, give `/squad #2429` (merged last, re-format after rebase). When all 1.9.0 issues are closed: `/coordinator finish`. An issue from another milestone moves to 1.9.0 when its run is given.
+Apply the triage answer (Status 2026-12-22 x). Then On merges `/coordinator batch`; when #2431 merges, give `/squad #2429` (merged last, re-format after rebase). When all 1.9.0 issues are closed: `/coordinator finish`. An issue from another milestone moves to 1.9.0 when its run is given.
