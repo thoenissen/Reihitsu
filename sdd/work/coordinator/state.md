@@ -47,6 +47,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (l): maintainer asks how to work more in parallel (large budget). Asked: A start 1.10.0 runs now, PRs merge only after the v1.9.0 tag (recommended) / B allow docs-only overlaps (READMEs, spec text) between open runs / C fill the Backlog with maintenance: /process-review plus a findings sweep / D keep as is; combinable.
 Status 2026-12-22 (k): batch — 3 merges; start-now #2370; #2421 now after #2228 (scripts/README.md).
 Status 2026-12-22 (j): batch — 3 merges; start-now #2422 #2417; RS and #2228 in progress.
 Status 2026-12-22 (i): triage answered 1A, applied.
