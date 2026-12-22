@@ -32,6 +32,10 @@ Batch 1 (blocks in `01-spec-author.md`), answered in the chat "as recommended": 
 4. Q2 (#2357), A: the `[` of a fixed-size buffer and of a function pointer's calling convention are tight: `_b[4]`, `unmanaged[Cdecl]`. The list of additions is complete.
 5. Q3 (#2358), A: the spread of a range with a left operand gets one space like every other spread: `[.. 1..n]`, `[.. ^3..^1]`; the range itself stays tight.
 
+Batch 2, open, asked in the chat:
+
+- Q4 (#2357, audit finding 1): `interface I (int a)`: A tight as implemented (recommended), B kept as written. Decision 3 extended lists recorded as complete, so it does not count; the maintainer decides.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -54,4 +58,4 @@ Batch 1 (blocks in `01-spec-author.md`), answered in the chat "as recommended": 
 
 ## State
 
-Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Clean. Spec checker: two findings (missing IDs in the change docs' headers), repair round 1. origin/main merged. Headers repaired. Next: spec recheck and auditor, in parallel.
+Last step: spec author, shape question. Batch 1 answered. Full draft written, skeptic: proceed on both. Amendment written, change docs accepted. Tests written. Implemented. Clean. Spec checker: two findings (missing IDs in the change docs' headers), repair round 1. origin/main merged. Headers repaired. Spec recheck: consistent. Audit of d599b88: #2358 pass, #2357 one finding, the undecided output Q4. Next: the answer to Q4. A: spec author records it in the change doc, then validator. B: repair round 2.
