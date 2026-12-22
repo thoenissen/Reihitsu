@@ -21,7 +21,7 @@ None.
 | 4 | Implementation | Two `verify-text-only.sh` runs at once can collide on the build record file (2 of 24) | Accept and document, no lock | The failure is loud (exit 2, names the file), a rerun works, and every test that starts such a script is `[DoNotParallelize]`; a portable lock needs stale-lock handling | Scripts are internal tooling, not a visible surface | 2a764fa |
 | 5 | Implementation | Building on every run costs about 1.5 s for a cached `verify-text-only.sh`, and `format.sh` prints a build summary on standard error | Accept | Same pattern as `trace.sh`; standard output stays clean | Scripts are internal tooling, not a visible surface | 2a764fa |
 | 6 | Implementation | One helper `reihitsu_build_app` owns the stream, `trace.sh` included | Accept (adjacent) | One owner instead of eight copies | Scripts are internal tooling, not a visible surface | 2a764fa |
-| 7 | Spec check | README overstates `lane-check.sh` when the build of its inner proof app fails | Correct the README, keep the script | The verdict still comes from the paths and the output says that the proof is not available; this handling existed before the run | Scripts are internal tooling, not a visible surface | repair round 1 |
+| 7 | Spec check | README overstates `lane-check.sh` when the build of its inner proof app fails | Correct the README, keep the script | The verdict still comes from the paths and the output says that the proof is not available; this handling existed before the run | Scripts are internal tooling, not a visible surface | 807d922 |
 
 ## Follow-up candidates
 
@@ -30,4 +30,4 @@ None.
 ## State
 
 - Done: test implementer (01, reproduced; 30 red cases). Implementer (02, tests pass; code 2a764fa). Do not run roles that call the scripts in parallel. Cleaner (03, clean). Spec checker (04, 1 finding).
-- Repair round 1, worklist: finding 1 of 04 (README wording), owner implementer. The cleaner is skipped in this round when only Markdown changes. Then: spec checker, auditor, validator.
+- Repair round 1 (05; only `scripts/README.md`, so the cleaner was skipped), re-check consistent (06). Next: auditor, validator, publish.
