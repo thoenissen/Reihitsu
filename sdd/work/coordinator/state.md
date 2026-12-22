@@ -48,6 +48,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (o): triage asked — #2430 → 1.9.0 own run, start now (create-rule-doc.md) · #2429 → 1.9.0 after `#2229 #2230`, runs alone (repo-wide rewrite at default max line length; also the 'default limit tried on own code' agreement); 1A apply / 1B change, recommended 1A.
 Status 2026-12-22 (n): answered D and yes to combining; `#2229 #2230` planned as one run.
 Status 2026-12-22 (m): maintainer asks whether runs can be combined. Answered: combining shortens serial chains, does not add parallelism; proposed `#2229 #2230` as one run after #2228 (same wrap engine, lane, decided outputs); #1564+#2130 only if both docs lane; #2421+#2164 no shared mechanism. Pending: ok for `#2229 #2230`, and the A–D choice of Status l.
 Status 2026-12-22 (l): maintainer asks how to work more in parallel (large budget). Asked: A start 1.10.0 runs now, PRs merge only after the v1.9.0 tag (recommended) / B allow docs-only overlaps (READMEs, spec text) between open runs / C fill the Backlog with maintenance: /process-review plus a findings sweep / D keep as is; combinable.
@@ -91,4 +92,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch` (in progress: #2423; to start: #2370). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the triage answer (Status 2026-12-22 o). Then On merges `/coordinator batch` (in progress: #2423; to start: #2370). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
