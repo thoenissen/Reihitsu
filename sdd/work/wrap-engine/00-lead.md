@@ -52,7 +52,8 @@ Question 12: A. A code fix joins the orderings of an `orderby` clause as today, 
 | 12 | Implementer | A line waits while a line in front that can move it still has a break point | State it in FMT-BREAK-077 and pin it with a test | FMT-PIPE-004 fails otherwise; it is the general form of "a line that another break moves" | It decides only which breaks are unnecessary; no answered output changes | ecc1e3e, ce5f8ef |
 | 13 | Test implementer | No test pins the line ending the wrap writes in a document without a line break | Accepted; the auditor judges the gap | FMT-PIPE-007 owns the fallback and the wrap writes the detected ending | Test coverage only | - |
 | 14 | Spec checker | Four findings (10-spec-checker.md), all text | Repair round 1. README and change doc: spec author. The two doc comments: the cleaner instead of the implementer, proven text-only | The cleaner runs after the repair anyway; no compiled code changes | Object initializers are always laid out over several lines (FMT-BREAK-021), so the wrap of a call inside one agrees with answer 3A; only the README wording was wrong | 57c9c1e, d632ad3 |
-| 15 | Before the auditor | Merging main (#2425) puts the RH3202 test class at 3,066 lines, over RH2111's 3,000; the Release build fails | The tests this run added there move to a test class of their own | Both sides added tests to one class; no suppression, no test dropped | Tests only | (merge repair) |
+| 15 | Before the auditor | Merging main (#2425) puts the RH3202 test class at 3,066 lines, over RH2111's 3,000; the Release build fails | The tests this run added there move to a test class of their own | Both sides added tests to one class; no suppression, no test dropped | Tests only | d30335f |
+| 16 | Before the auditor | Cleaner after the merge and decision 15 | Not run again: format check over all changed C# files (0 of 49 to format) after the merge, the new and restored file formatted, `scripts/build.sh` 0 warnings and 0 errors at d30335f | It would repeat both checks | No code changes | - |
 
 ## Follow-up candidates
 
@@ -61,4 +62,4 @@ Question 12: A. A code fix joins the orderings of an `orderby` clause as today, 
 ## State
 
 - Fact for question 2, run through `scripts/format.sh --max-line-length 80`: today a base list on its own line behind a multi-line parameter list is joined back to `) : Service(...)` (FMT-BREAK-041), while a constructor initializer starts its own line, indented by one level (FMT-BREAK-010). The maintainer's rule therefore changes FMT-BREAK-041 for a primary constructor.
-- Last step finished: spec checker on the repair (13), consistent; main merged at beb8063, build red until decision 15 is done. Next: test implementer (14), cleaner (15), auditor (16), validator (17). The auditor repeats the idempotency run over a copy of `src/` and `tests/` on the final engine, which now includes the bracket and `..` spacing of main.
+- Last step finished: test implementer (14), d30335f, build green. Next: auditor (15), full audit, with the idempotency run over a copy of `src/` and `tests/` on the final engine; then validator (16).
