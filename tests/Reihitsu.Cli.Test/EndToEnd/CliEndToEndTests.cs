@@ -1021,7 +1021,8 @@ public class CliEndToEndTests
     }
 
     /// <summary>
-    /// Verifies that an invalid --lang-version value is rejected before any file is processed
+    /// Verifies that an invalid --lang-version value is rejected before any file is processed, with its message and then the
+    /// usage text on standard error
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous test</returns>
     [TestMethod]
@@ -1033,19 +1034,29 @@ public class CliEndToEndTests
         {
             var filePath = tempDir.CreateFile("Types.cs", EmptyClassWithControlFlowSource);
             int exitCode;
+            string output;
             string errorOutput;
+            string usageText;
 
             using (var capture = new ConsoleCapture())
             {
-                exitCode = await Program.Main(["--lang-version", "foo", filePath]);
+                exitCode = await Program.Main(["--lang-version", "99", filePath]);
 
+                output = capture.StandardOutput;
                 errorOutput = capture.StandardError;
             }
 
+            using (var capture = new ConsoleCapture())
+            {
+                await Program.Main(["--help"]);
+
+                usageText = capture.StandardOutput;
+            }
+
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.Contains("--lang-version", errorOutput);
-            Assert.Contains("'foo'", errorOutput);
-            Assert.Contains("reihitsu-format", errorOutput);
+            Assert.AreEqual(string.Empty, output);
+            Assert.StartsWith("reihitsu-format", usageText);
+            Assert.AreEqual($"Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.{System.Environment.NewLine}{usageText}", errorOutput);
             Assert.AreEqual(EmptyClassWithControlFlowSource, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
