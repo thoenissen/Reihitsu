@@ -23,5 +23,5 @@ None.
 
 ## State
 
-- Audited SHA: 1026652aec801839e710f2a651fb9edfda2eeb1e (03-auditor.md, pass with one text finding).
-- Next: repair round 1 (implementer, spec checker, auditor on the repair only), then validator, publish.
+- Audited SHA: 46961cfef6ca4d8fcafbc089787e128edee275f2 (06-auditor.md, pass, no findings).
+- Next: validator, then publish.
