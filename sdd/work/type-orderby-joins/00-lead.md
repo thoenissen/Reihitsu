@@ -54,7 +54,7 @@ Third batch:
 | 11 | Implementer | RH5419 test applies one fix to three diagnostics | The test uses the wrong helper | the specified example holds | test only | 007929e |
 | 12 | Implementer | `LineBreakTriviaUtilities.JoinGaps`, a shared helper, rewrites in one walk | Accepted in scope | the cost bound needs it; same result, three lines | internal | c821fe7 |
 | 13 | Repair 1 | Order of the spec checker's second read and the audit | Both run at once on the same commit | the repair is three sentences of text; both roles only read | process only | - |
-| 14 | Audit 2 | Architecture finding, #4 of `19-auditor.md`: a one-line ordering or index that holds a line break the attribute-list rewriter would write | Refuse the class by its cause: the clause or the list keeps its line break as written, as the code does today. FMT-PIPE-035 and the change doc state it, one test pins it; no code change | a rare class (`sdd/policy.md`, *Code-fix coverage*): an attributed local function inside a one-line lambda inside a part; joining it needs a prediction of another rewriter | withholding a join for a rare class opens no output question; name it under the PR's Review notes | see 20, 21 |
+| 14 | Audit 2 | Architecture finding, #4 of `19-auditor.md`: a one-line ordering or index that holds a line break the attribute-list rewriter would write | Refuse the class by its cause: the clause or the list keeps its line break as written, as the code does today. FMT-PIPE-035 and the change doc state it, one test pins it; no code change | a rare class (`sdd/policy.md`, *Code-fix coverage*): an attributed local function inside a one-line lambda inside a part; joining it needs a prediction of another rewriter | withholding a join for a rare class opens no output question; name it under the PR's Review notes | e2120fb, 097389a |
 | 15 | Audit 2 | The structure behind #4: `SpansLinesAfterThisPass` predicts the attribute rewriter's break, `KeptParts` takes it back in a part | Not changed in this run; a cleanup for the deferred register | older than the run; refusing the class is enough | internal | note commit |
 
 ## Follow-up candidates
@@ -73,4 +73,4 @@ Audited: b868647 (findings, repaired), 0ab0ddb (findings #4 and #5 of `19-audito
 
 Open worklist, repair round 3: spec author (`20`): decision 14 in the texts, the change doc's *Affected requirements* row, FMT-BREAK-014's pointer. Test implementer (`21`): one test for decision 14, both sides of the index list (#5).
 
-Last step: round 3 started. Next: cleaner (`22`), spec checker (`23`), audit of the repair (`24`), validator (`25`). A block after this round is resolved by narrowing.
+Last step: round 3 written (`20` e2120fb, `21` 097389a). The exception reads "judged as one that spans several lines", which is more exact than decision 14 and is accepted. Next: cleaner (`22`), spec checker (`23`), audit of the repair (`24`), validator (`25`). A block after this round is resolved by narrowing.
