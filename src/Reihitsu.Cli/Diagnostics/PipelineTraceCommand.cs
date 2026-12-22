@@ -515,9 +515,9 @@ internal static class PipelineTraceCommand
             return TryParsePasses(args, ref argumentIndex, ref passes, ref state, out error);
         }
 
-        if (state.PathsOnly == false && argument == "--lang-version")
+        if (state.PathsOnly == false && argument == LanguageVersionValue.OptionName)
         {
-            return TryParseLanguageVersion(args, ref argumentIndex, ref languageVersion, ref state, out error);
+            return ToolLanguageVersionOption.TryParse(args, ref argumentIndex, ref state.LanguageVersionSpecified, out languageVersion, out error);
         }
 
         if (state.PathsOnly == false && argument.StartsWith('-'))
@@ -573,54 +573,6 @@ internal static class PipelineTraceCommand
         }
 
         state.PassesSpecified = true;
-
-        return true;
-    }
-
-    /// <summary>
-    /// Parses the value of the <c>--lang-version</c> option, which is always the argument behind it, and resolves it as
-    /// <c>reihitsu-format</c> does
-    /// </summary>
-    /// <param name="args">Complete argument array</param>
-    /// <param name="argumentIndex">Index of the option value</param>
-    /// <param name="languageVersion">Resolved language version and the value when it names a version newer than the newest supported one</param>
-    /// <param name="state">Mutable option parsing state</param>
-    /// <param name="error">Argument error when parsing fails</param>
-    /// <returns><see langword="true"/> when the option is valid; otherwise, <see langword="false"/></returns>
-    private static bool TryParseLanguageVersion(string[] args,
-                                                ref int argumentIndex,
-                                                ref (LanguageVersion Resolved, string ExceedingValue) languageVersion,
-                                                ref (bool PassesSpecified, bool LanguageVersionSpecified, bool PathsOnly, bool ShowHelp) state,
-                                                out string error)
-    {
-        error = null;
-
-        if (state.LanguageVersionSpecified)
-        {
-            error = "--lang-version may only be specified once.";
-
-            return false;
-        }
-
-        // LanguageVersionFacts.TryParse would accept a missing value as the default version, which is why it never sees one.
-        if (argumentIndex >= args.Length)
-        {
-            error = "missing value for --lang-version.";
-
-            return false;
-        }
-
-        var value = args[argumentIndex++];
-
-        if (LanguageVersionFacts.TryParse(value, out var requestedVersion) == false)
-        {
-            error = $"invalid value for --lang-version: '{value}'. Expected a C# language version such as 12, 12.0, latest, or preview.";
-
-            return false;
-        }
-
-        languageVersion = (LanguageVersionResolver.Resolve(requestedVersion), LanguageVersionResolver.ExceedsMaximum(requestedVersion) ? value : null);
-        state.LanguageVersionSpecified = true;
 
         return true;
     }
