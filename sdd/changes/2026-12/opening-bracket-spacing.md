@@ -196,6 +196,28 @@ unsafe struct F
 }
 ```
 
+### Formatter — an interface's parameter list (FMT-SPACE-043)
+
+The input parses but does not compile (CS9122):
+
+```csharp
+interface I (int a)
+{
+    void M();
+}
+```
+
+Before: unchanged.
+
+After:
+
+```csharp
+interface I(int a)
+{
+    void M();
+}
+```
+
 ### Formatter — a comment in front of an attribute's argument list (FMT-SPACE-013, FMT-SPACE-043)
 
 ```csharp
@@ -284,7 +306,7 @@ The maintainer added both to the list, since they are written like a class's and
 
 ### An interface's parameter list
 
-`interface I (int a)` parses but does not compile (CS9122). It follows the maintainer's answer on structs and unions: the list is written like a class's and a record's, so it is tight too, and `interface I (int a)` becomes `interface I(int a)`. FMT-SPACE-043 therefore names the parameter list of a type declaration, whatever its keyword, and holds no exception for an interface.
+The maintainer added it to the list, as the only further addition (question 4, answer A, of the run's second question round): `interface I (int a)` becomes `interface I(int a)`, although it parses but does not compile (CS9122). FMT-SPACE-043 therefore names the parameter list of a type declaration, whatever its keyword.
 
 ### A fixed-size buffer and a calling convention
 
@@ -297,4 +319,5 @@ The requirement is stated by the list that the bracket opens in the syntax tree,
 ## Alternatives considered
 
 - **Keep each gap as the author wrote it** — rejected by the maintainer.
+- **Keep the gap of an interface's parameter list as written** — rejected by the maintainer.
 - **Leave out structs, unions, fixed-size buffers, and calling conventions** — rejected by the maintainer; `struct S (int a)` would have stayed apart next to `class K(int a)`.
