@@ -52,7 +52,7 @@ Spawn durations are in the `Duration` column above. From the timing log:
 | spec-checker | 0, 0 | 1, 132 | ArchitectureTests 1 | – |
 | validator | 1, 59 | 12, 1595 | Analyzer, Formatter, Core, Cli (2 each), ArchitectureTests, Tooling, Playground (1 each) | SelfHosting.Test 1 |
 
-The run the validator's time limit stopped has no line in the log, so its duration is missing above. The skeptic and the auditor have no line in the log.
+The `Reihitsu.ArchitectureTests` run that the validator's time limit stopped has no line in the log, so its duration is missing above. The skeptic and the auditor have no line in the log.
 
 ## Decisions taken
 
