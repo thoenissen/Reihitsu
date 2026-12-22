@@ -20,18 +20,20 @@
 
 ## Maintainer answers
 
-_None yet._
+- Output questions of 01-spec-author: question 1 (whitespace behind every directive, message text included) is resolved by maintainer answer 7 in `sdd/changes/2026-11/region-directive-separator.md` (trailing whitespace is always removed; other directives are the follow-up): option A. It is not asked, only stated in the batch.
+- First batch, asked, answer open: 2 (comment on a directive line; chat number 1) and 3 (directive lines inside a construct a code fix formats; chat number 2).
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Lane of #960 | behavior-change, shared with #1579 | It replaces a non-goal by a requirement; both issues share the mechanism | Lane is internal | claim |
+| 2 | Spec author | Internal choices of 01-spec-author (requirement by cause, region lines stay with the region phase, `#!`/`#:`/active `#error` undecided, FMT-CLEAN-007 worded as the formatter behaves, one change doc, no rule page) | As recommended | FMT-PIPE-028 is unchanged; refusal by cause | No output changes beyond the asked ones | spec draft |
 
 ## Follow-up candidates
 
-_None yet._
+- 01-spec-author: RH5602's spec does not say that directive lines are reported. No damage, `src/` has no hit, Scruffy not checked: spec clarification — undecided.
 
 ## State
 
-Last step: claim and intake check. Next: spec author.
+Last step: spec author handed over `shape question`; first batch asked in the chat. Next: continue or respawn the spec author with the answers for the full draft.
