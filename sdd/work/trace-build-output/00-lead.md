@@ -22,7 +22,8 @@ _None._
 |---|---|---|---|---|---|---|
 | 1 | Test implementer | Fix only `trace.sh`, or the seven other wrappers that print build diagnostics on standard output too? | Only `trace.sh`; the others become a follow-up | The issue and its Done-when need only `trace.sh`; seven more scripts each need their own tests, which is not a small adjacent fix | Repository scripts are tooling, not a visible surface | - |
 | 2 | Test implementer | Where does the error of a failed build go? | Standard error, exit code 2, standard output empty, as `BuildErrorIsReportedOnStandardError` asserts | Standard output carries the trace report; `scripts/README.md` states exit code 2 for execution failures and names no stream | As above | bb4f8d2 |
-| 3 | Spec checker | The README says standard output carries only the trace, but an SDK installation also prints there: narrow the sentence or redirect the installer? | Narrow the sentence; the installer output becomes part of the follow-up | The installer output comes from `scripts/lib/dotnet-env.sh`, which every wrapper shares, and does not occur where an SDK is present | Scripts are not a visible surface | - |
+| 3 | Spec checker | The README says standard output carries only the trace, but an SDK installation also prints there: narrow the sentence or redirect the installer? | Narrow the sentence; the installer output becomes part of the follow-up | The installer output comes from `scripts/lib/dotnet-env.sh`, which every wrapper shares, and does not occur where an SDK is present | Scripts are not a visible surface | 4f18d20 |
+| 4 | Repair 1 | Run the cleaner again after the README correction? | No | No C# or build file changed since `03-cleaner.md` | Process only | - |
 
 ## Follow-up candidates
 
@@ -30,5 +31,5 @@ _None._
 
 ## State
 
-- Last finished: spec checker (one README finding, repair round 1). Next: implementer corrects it, spec checker again, auditor.
+- Last finished: repair round 1 by the implementer (4f18d20). Next: fresh spec checker, then auditor.
 - Audited SHA: none.
