@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · #2176 1A: close at finish, after the release check's trivia-free measurement shows no line over the limit where a break point exists; else findings, stays open. Comment on #2176.
 - 2026-12-22 · triage 1A: #2439 → Backlog (maintenance run of its own, after #2433). Comment on #2439.
 - 2026-12-22 · maintainer wants 1.9.0 done today: start all open runs now and resolve overlaps at merge (exception to 'no shared file'). #2436 and #2130 given now (text-only overlaps with #2431 in spec files); #2429 stays after #2431 (it must rewrite with the finished wrap) and merges last with a fresh format run after rebase.
 - 2026-12-22 · triage 1A: #2436 → 1.9.0 after `#2229 #2230`; #2130 after #2436. Comment on #2436.
@@ -45,13 +46,14 @@ Runs in progress: #2431 (`#2229 #2230`), #2433 (`#2421 #2164`, #2164 moved to 1.
 Start-now set (given 2026-12-22 (q), origin/main 3073d748): `#2229 #2230` (wrap engine, line-breaks-lists-expressions.md, rewriters) · #2430 (create-rule-doc.md) · #2421 (scripts/*, dotnet-env.sh, scripts/README.md, Analyzer.Package csproj) · #1564 (moved to 1.9.0; line-breaks.md FMT-BREAK-033) · #2397 (moved to 1.9.0; ArchitectureTests, FluentChain.cs, fluent-chain-layout.md, spec index)
 
 After-merge list:
-- `#2229 #2230` → close umbrella #2176
+- `#2229 #2230` → #2176 closed by the coordinator at finish (after the trivia-free measurement)
 - `#2229 #2230` (#2431) → #2436 (policy.md, failure-classes.md, test-implementer.md, line-breaks-lists-expressions.md, structural-transforms.md, pipeline.md) → #2130 (line-breaks.md, structural-transforms.md; move to 1.9.0 when given); #1564 closed not planned
 - `#2421 #2164` run together (#2433); #2431 and #2433 both touch scripts/README.md
 - every other run → #2429 (runs alone; repo-wide rewrite at the default max line length; last run of 1.9.0)
 
 ## Status
 
+Status 2026-12-22 (aa): #2176 answered 1A, applied. Merge order given: #2438 → #2437; #2433 any time; #2431 after the spec PRs; #2429 after #2431, merged last.
 Status 2026-12-22 (z): asked — close umbrella #2176 by hand: 1A at finish, after the release check's trivia-free measurement shows no line over the limit where a break point exists (its last done-when) / 1B right after #2431 merges; recommended 1A. No PR closes #2176 (#2431 closes only #2229 #2230).
 Status 2026-12-22 (y): triage answered 1A, applied.
 Status 2026-12-22 (x): triage asked — #2439 (timing log counts) → Backlog (internal tooling, not needed for 1.9.0; shares scripts/lib/timing.sh / scripts/README.md with #2433); 1A apply / 1B change (e.g. → 1.9.0 after #2433), recommended 1A. #2434 (#2397) merged.
