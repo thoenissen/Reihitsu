@@ -37,6 +37,8 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Does `AGENTS.md`'s one-time rewrite of the repository's files belong to this run? | Yes, as a step of its own after the implementer: production and test code whose methods or types the rewrite pushes over RH2008 or RH2111 is split by its owning role, never suppressed | `AGENTS.md` names this change as the one that does it; without it the format rule and the self-hosting test disagree | The files are the repository's own; no output of the tool changes | – |
+| 2 | Spec author | Do list patterns, positional patterns, and `{ value }` elements with a single element follow answer 4A? | Yes, they do not break by themselves | Answered pattern 4A: its reason (one element is no reason to break) gives one output. Listed in the PR | Covered by answer 4A | – |
 
 ## Follow-up candidates
 
@@ -45,4 +47,5 @@ _None yet._
 ## State
 
 - Spec author 01: `shape question`. Six output questions (labels as in `01-spec-author.md`) asked as batch 1 and answered.
-- Next: full spec draft (02-spec-author.md), then the skeptic.
+- Spec author 02 (d1ccfe6): change doc written; one open output question (comparison as the whole condition of a `for` header) for batch 2.
+- Next: skeptic (03-skeptic.md), then batch 2.
