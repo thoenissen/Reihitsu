@@ -93,6 +93,9 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
     ```
   - Example 6, answer A: a header the author wrapped, between the parts or inside one, is joined onto one line when it fits there.
   - `foreach`, `while`, and `if` headers wrap as before, and the tuple answers stay as they are.
+- Batch 5 (questions 1 and 2 of `05-spec-author.md`, asked as 10 and 11), answered `10C 11A`:
+  - 10: C, not as recommended. In a header that does not stand on one line, every part gets its own line, an empty one too; option C of `05-spec-author.md` shows the outputs of all shapes. A header with empty parts that fits stays on one line.
+  - 11: A. A method chain around a line that is too long is stacked too; when every line fits, it stays as written.
 
 ## Decisions taken
 
@@ -116,5 +119,5 @@ _None yet._
 - Spec author 02 (d1ccfe6): change doc written; one open output question (comparison as the whole condition of a `for` header) for batch 2.
 - Skeptic 03 (a860c8a): both premises real. Batch 2 asked: 1 constructs the author broke in part, 2 comparison in a `for` header, 3 `case` pattern before its `when` guard, 4 deconstruction with declared types. 1 and 3 answered; 2 and 4 answered with rules of the maintainer's own, asked back in two rounds and confirmed. Nothing is open with the maintainer.
 - Spec author 04 (20ccef8): amended; change doc still Draft. Batch 3 asked, numbered 5 to 8 (= questions 1 to 4 of 04): 5 right side of a deconstruction, 6 tuple that cannot stand on one line, 7 code inside a block or initializer in a tuple or `for` header, 8 a long line inside such a block in an operator chain or array. All answered; the rule for `for` headers confirmed as batch 4. Nothing is open with the maintainer.
-- Spec author 05 (7667fb9): answers of batches 3 and 4 written; change doc still Draft. Batch 5 asked, numbered 10 (a `for` header with an empty part) and 11 (a method chain around a line that is too long), questions 1 and 2 of 05. Waiting for the maintainer.
-- Next: record the answers, a fresh spec author writes them and sets `Status: Accepted` (06-spec-author.md), then the test implementer.
+- Spec author 05 (7667fb9): answers of batches 3 and 4 written; change doc still Draft. Batch 5 asked, numbered 10 (a `for` header with an empty part) and 11 (a method chain around a line that is too long), questions 1 and 2 of 05; answered.
+- Next: 06-spec-author.md (batch 5, `Status: Accepted`), then the test implementer (07).
