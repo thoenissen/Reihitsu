@@ -208,7 +208,7 @@ class PlainCache : IOrderCache, IOrderService;
 
 Every `where` clause of a type — a union declaration included —, extension block, method, local function, or delegate MUST start its own line, also on a member without a body and on a type declared with a semicolon.
 
-Why: Constraints are part of the signature but not of its name or parameters; on their own lines they stay readable when there are several. RH5110 reports the same shape.
+Why: Constraints are part of the signature but not of its name or parameters; on their own lines they stay readable when there are several. RH5110 reports a `where` on the line of the token in front of it for a class, a struct, an interface, a record class, a union, an extension block, a method, a delegate, and a local function; it also reports one that starts a line in another column than one level deeper than the declaration, which is the indentation phase's to correct, not this requirement's. It does not report the clauses of a record struct, nor those of a declaration that stands directly behind comment text or behind its own label on its line; the formatter starts a line for each of them nonetheless, as it may do more than the rule ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example:
 
