@@ -29,5 +29,5 @@ _None._
 
 ## State
 
-- Last finished: test implementer (reproduced, bb4f8d2). Next: implementer.
+- Last finished: implementer (52e7bec, tests pass). Next: cleaner, spec checker, auditor.
 - Audited SHA: none.
