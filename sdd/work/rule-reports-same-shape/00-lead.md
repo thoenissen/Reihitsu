@@ -1,0 +1,34 @@
+# 00 — Lead
+
+Slug: `rule-reports-same-shape` — Lane: docs — Branch: `claude/epic-franklin-c23txb`
+
+## Issue
+
+- thoenissen/Reihitsu#2130 — `agent-filed`; its goals are proposals. The maintainer's triage comment carries the agent footer and only assigns a milestone; there is no maintainer clarification.
+- Intake check (text goal, read on `main` at 709b14e): the goal does not hold yet. `sdd/specs/formatter/line-breaks.md`, which the issue names, has since been split; the requirements now stand in:
+  - `line-breaks-joins.md`: FMT-BREAK-009 — its `Why:` already lists constructs RH5113 reports; the listing is still to be verified
+  - `line-breaks-lists-expressions.md`: FMT-BREAK-011, FMT-BREAK-016, FMT-BREAK-017
+  - `line-breaks-declarations.md`: FMT-BREAK-023
+  - `line-breaks-attributes-accessors.md`: FMT-BREAK-024, FMT-BREAK-026, FMT-BREAK-027
+  - `structural-transforms.md`: FMT-STRUCT-001
+
+Lane reason: only Markdown spec wording changes; no output and no requirement changes.
+
+Roles run: spec author, spec checker. Skipped: skeptic, test implementer, implementer, cleaner, auditor (docs lane); validator (docs lane, build-free diff that touches no rule page).
+
+## Maintainer answers
+
+_None._
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+_None._
+
+## State
+
+Last step: claim. Next: spec author.
