@@ -20,6 +20,9 @@ _None yet._
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Lane | Bug fix (issue) or behavior change? | Behavior change | RH5022-001 states "a line that ends with an opening brace" | The lane is internal; the output change is asked as an output question | claim |
+| 2 | Skeptic | Architecture finding: which line lies directly below an opening brace is decided by RH5022 and, differently, by `RegionDirectiveBlankLineUtilities.IsLastTokenOfLine` (RH7303, RH7310 fixes) | Change the structure in this run: one shared decision in `Reihitsu.Core`, read by both, once question 1 is answered with A. It must stay separate from the SHARED-BLANK-005 decision (RH5031) | The change exposes the difference: the fixes would leave a line RH5022 reports. A narrow fix would add a second statement of the rule; no new reasoning, only one cheap check in one place | SHARED-FIX-007, *Removed directive line*, already demands that the line behind an opening brace goes | pending |
+| 3 | Skeptic | RH5022-001 is ambiguous for `{ /// a` followed by `/// b` and a blank line | Restate: only a line break inside a delimited comment does not end the line; a `///` line below the brace's line is a line of its own. Add the shape to the not-reported example | Makes the rule independent of the documentation mode | Shown in question 1 (method `O`; `///` named) | pending |
+| 4 | Skeptic | RH5022-005 as its own requirement; rule page unchanged | Accept both | The exception has its own cause, SHARED-BLANK-005 | Shown in question 1 | 2eeefa2 |
 
 ## Follow-up candidates
 
@@ -27,4 +30,4 @@ _None yet._
 
 ## Next step
 
-Spec author.
+Waiting for the maintainer's answer to output question 1 (`02-skeptic.md`, *Output questions*; posted in the chat). On A: a fresh or continued spec author carries out decisions 2 and 3 and sets the change doc to Accepted; then the test implementer.
