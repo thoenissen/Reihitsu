@@ -55,7 +55,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     /// <param name="element">The first ordering of the clause</param>
     [TestMethod]
     [Requirement("FMT-BREAK-044")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow(Element, DisplayName = "Lambda")]
     [DataRow($"$\"{{{AnonymousMethodCall}}}\".Length", DisplayName = "Anonymous method")]
     [DataRow($"$\"{{{VerbatimElement}}}\".Length", DisplayName = "Verbatim string nested in a non-verbatim interpolation")]
@@ -73,7 +73,7 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     /// <param name="expected">The orderings as laid out</param>
     [TestMethod]
     [Requirement("FMT-BREAK-044")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow($"{Element},{InputBreak}-y", $"{Element}, -y", DisplayName = "Behind the comma")]
     [DataRow($"{Element}{InputBreak}, -y", $"{Element}, -y", DisplayName = "In front of the comma")]
     [DataRow($"y,{InputBreak}{Element},{InputBreak}-y", $"y, {Element}, -y", DisplayName = "Middle ordering")]

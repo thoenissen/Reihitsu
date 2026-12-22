@@ -7,7 +7,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
-/// Full-pipeline tests for the layout of an <c>orderby</c> clause (FMT-BREAK-073, FMT-INDENT-041): its orderings stand on one
+/// Full-pipeline tests for the layout of an <c>orderby</c> clause (FMT-BREAK-075, FMT-INDENT-041): its orderings stand on one
 /// line, or on one line each under the first when an ordering spans several lines or when a comment, a directive, or disabled
 /// text keeps a line break behind a comma
 /// </summary>
@@ -35,7 +35,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// included, and a comment on the line of both orderings changes nothing
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     public void SpecExampleOrderingsThatFitOnOneLineEachAreJoined()
     {
         // Arrange
@@ -100,7 +100,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// a clause written on one line
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-INDENT-041")]
     public void SpecExampleAnOrderingOverSeveralLinesWrapsTheClause()
     {
@@ -166,7 +166,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// line of its own, in a build that does not define <c>DEBUG</c>
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-INDENT-041")]
     public void SpecExampleACommentOrADirectiveThatKeepsALineBreakWrapsTheClause()
     {
@@ -225,7 +225,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// the clause
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-INDENT-041")]
     public void SpecExampleADocumentationCommentBehindACommaWrapsTheClause()
     {
@@ -268,7 +268,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// Verifies the specification example: the length of the joined line does not matter
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     public void SpecExampleTheLengthOfTheJoinedLineDoesNotMatter()
     {
         // Arrange
@@ -310,7 +310,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// argument list
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-BREAK-063")]
     public void SpecExampleAQueryInsideAnArgumentIsJoined()
     {
@@ -406,7 +406,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// <param name="orderings">The orderings of the clause as written</param>
     /// <param name="expected">The orderings as laid out</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-BREAK-063")]
     [DataRow($"y, -y,{InputBreak}y + 2", "y, -y, y + 2", DisplayName = "Behind the last comma of three orderings")]
     [DataRow($"y,{InputBreak}-y, y + 2", "y, -y, y + 2", DisplayName = "Behind the first comma of three orderings")]
@@ -430,7 +430,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// </summary>
     /// <param name="orderings">The orderings of the clause</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("y /* c */, -y", DisplayName = "Block comment in front of a comma")]
     [DataRow("y, /* a\n                           b */ -y", DisplayName = "Line break inside the text of a comment behind a comma")]
     [DataRow($"y{AlignedBreak}+ 1", DisplayName = "Single ordering over several lines")]
@@ -448,7 +448,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// <param name="orderings">The orderings of the clause as written</param>
     /// <param name="expected">The orderings as laid out</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-INDENT-034")]
     [Requirement("FMT-INDENT-041")]
     [DataRow($"y{InputBreak}+ 1, -y, y + 2", $"y{AlignedBreak}+ 1,{AlignedBreak}-y,{AlignedBreak}y + 2", DisplayName = "Binary operator wrap in the first ordering")]
@@ -482,7 +482,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// <param name="orderings">The orderings of the clause as written</param>
     /// <param name="expected">The orderings as laid out</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-INDENT-041")]
     [DataRow($"y{InputBreak}, // c{InputBreak}-y", $"y, // c{AlignedBreak}-y", DisplayName = "Line comment behind a comma on a later line")]
     [DataRow($"y,{InputBreak}// c{InputBreak}-y", $"y,\n{AlignedBreak}// c{AlignedBreak}-y", DisplayName = "Comment line in front of an ordering")]
@@ -503,7 +503,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// the others and starts in their column
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-INDENT-041")]
     public void OrderingInsideAnActiveConditionalGroupAlignsLikeTheOthers()
     {
@@ -523,7 +523,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// <param name="expected">The orderings as laid out</param>
     /// <param name="documentationMode">The documentation mode of the parse</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("y, /** c */ -y", $"y,\n{AlignedBreak}/** c */ -y", DocumentationMode.Diagnose, DisplayName = "Delimited comment, parsed and diagnosed")]
     [DataRow("y, /** c */ -y", "y, /** c */ -y", DocumentationMode.None, DisplayName = "Delimited comment, not parsed")]
     [DataRow($"y, /// c{InputBreak}-y", $"y,\n{AlignedBreak}/// c{AlignedBreak}-y", DocumentationMode.Parse, DisplayName = "Single-line comment, parsed")]
@@ -539,7 +539,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// <param name="orderings">The orderings of the clause</param>
     /// <param name="reported">The text that is reported</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-UNSUP-009")]
     [DataRow($"y // c{InputBreak}, -y", "// c", DisplayName = "Line comment")]
     [DataRow("y /* a\n   b */, -y", "/* a\n   b */", DisplayName = "Multi-line comment")]
@@ -556,7 +556,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-BREAK-063")]
     [DataRow("        var r = b ? (from y in xs orderby y,\n            -y select y).Count() : 2;", "        var r = b ? (from y in xs orderby y, -y select y).Count() : 2;", DisplayName = "Conditional expression")]
     [DataRow("        var r = (from y in xs orderby y,\n            -y select y).Where(z => z > 1).ToList();", "        var r = (from y in xs orderby y, -y select y).Where(z => z > 1).ToList();", DisplayName = "Chain")]

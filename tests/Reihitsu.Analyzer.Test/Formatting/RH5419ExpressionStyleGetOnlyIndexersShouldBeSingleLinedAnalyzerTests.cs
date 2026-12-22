@@ -2788,7 +2788,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5419-004")]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifySpecificationExampleLineBreakInFrontOfAPartOfATypeDoesNotWithholdTheFix(string endOfLine)

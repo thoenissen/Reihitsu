@@ -41,7 +41,7 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// and of an array rank specifier, in front of a nullable type's <c>?</c>, a pointer type's <c>*</c>, and a type argument list's
 /// <c>&lt;</c>, and between the type of a declaration expression or a declaration pattern and its designation, which
 /// <see cref="ContinuationJoinRewriter"/> joins (FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057,
-/// FMT-BREAK-074) -, multi-line literals, attribute-list placement, and every line inside a
+/// FMT-BREAK-076) -, multi-line literals, attribute-list placement, and every line inside a
 /// construct that lays out its own lines (<see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>) - brace scopes,
 /// initializers, anonymous objects, switch expressions, patterns, collection expression interiors, accessor lists,
 /// interpolation holes, and the clauses after a query's first <c>from</c>. When a new rewriter takes ownership of a gap inside a list element, that gap has to be excluded here as
@@ -172,7 +172,7 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
         }
 
         // The gaps JoinedGapUtilities states have their own owners: ContinuationJoinRewriter joins those of FMT-BREAK-041,
-        // FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, and FMT-BREAK-074, inside a list element as anywhere else, among them the gaps behind a
+        // FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, and FMT-BREAK-076, inside a list element as anywhere else, among them the gaps behind a
         // lambda's modifier, in front of a lambda's =>, and behind it, behind a relational pattern's or a prefix operator, next
         // to a name's separator, in front of a postfix increment or decrement and of an array rank specifier, in front of a
         // nullable type's ?, a pointer type's *, and a type argument list's <, and between the

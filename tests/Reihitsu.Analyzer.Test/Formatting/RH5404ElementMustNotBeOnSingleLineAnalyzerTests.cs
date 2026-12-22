@@ -3574,7 +3574,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifyFixJoinsThePartsOfTheTypesOfTheMembers(string endOfLine)

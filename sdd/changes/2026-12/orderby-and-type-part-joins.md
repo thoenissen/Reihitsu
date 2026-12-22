@@ -4,15 +4,15 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-073, FMT-BREAK-074, FMT-INDENT-041, FMT-UNSUP-017 (three rows), FMT-UNSUP-024 (keeps its reason where both refuse), FMT-UNSUP-018 (clarified), FMT-BREAK-014 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-041 (clarified), FMT-BREAK-048 (clarified), FMT-BREAK-054 (clarified), FMT-BREAK-056 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-INDENT-035 (clarified), FMT-PIPE-035 (clarified), RH3005-009 (clarified), RH5101-003 (clarified), RH5102-003 (clarified), RH5107-003 (clarified), RH5108-003 (clarified), RH5109-003 (clarified), RH5303-005 (clarified), RH5304-004 (clarified), RH5305-004 (clarified), RH5306-004 (clarified), RH5308-004 (clarified), RH5403-003 (clarified), RH5404-003 (clarified), RH5417-003 (clarified), RH5419-004 (clarified), RH6011-001 (reason only), RH6015-001 (reason only) |
+| Affected requirements | FMT-BREAK-075, FMT-BREAK-076, FMT-INDENT-041, FMT-UNSUP-017 (three rows), FMT-UNSUP-024 (keeps its reason where both refuse), FMT-UNSUP-018 (clarified), FMT-BREAK-014 (clarified), FMT-BREAK-015 (clarified), FMT-BREAK-031 (clarified), FMT-BREAK-037 (clarified), FMT-BREAK-041 (clarified), FMT-BREAK-048 (clarified), FMT-BREAK-054 (clarified), FMT-BREAK-056 (clarified), FMT-BREAK-063 (clarified), FMT-INDENT-013 (clarified), FMT-INDENT-034 (clarified), FMT-INDENT-035 (clarified), FMT-PIPE-035 (clarified), RH3005-009 (clarified), RH5101-003 (clarified), RH5102-003 (clarified), RH5107-003 (clarified), RH5108-003 (clarified), RH5109-003 (clarified), RH5303-005 (clarified), RH5304-004 (clarified), RH5305-004 (clarified), RH5306-004 (clarified), RH5308-004 (clarified), RH5403-003 (clarified), RH5404-003 (clarified), RH5417-003 (clarified), RH5419-004 (clarified), RH6011-001 (reason only), RH6015-001 (reason only) |
 | Depends on | [unowned-gap-joins.md](unowned-gap-joins.md), [unsupported-declaration-head-trivia.md](unsupported-declaration-head-trivia.md) |
 
 ## What
 
 Two families of gaps that the line-break phase left as written are now laid out:
 
-- **The orderings of an `orderby` clause** stand on one line or on one line each (FMT-BREAK-073). A clause whose orderings each fit on one line becomes one line, on whichever side of a comma its line breaks stand and whatever its length. A clause becomes one ordering per line when an ordering itself spans several lines, or when a comment, a directive, or disabled text keeps a line break behind a comma; its later orderings align under the first (FMT-INDENT-041).
-- **The `?` of a nullable type, the `*` of a pointer type, and the `<` of a type argument list** join the token in front of them wherever the type stands, and the type arguments of a generic method call join its name alike (FMT-BREAK-074).
+- **The orderings of an `orderby` clause** stand on one line or on one line each (FMT-BREAK-075). A clause whose orderings each fit on one line becomes one line, on whichever side of a comma its line breaks stand and whatever its length. A clause becomes one ordering per line when an ordering itself spans several lines, or when a comment, a directive, or disabled text keeps a line break behind a comma; its later orderings align under the first (FMT-INDENT-041).
+- **The `?` of a nullable type, the `*` of a pointer type, and the `<` of a type argument list** join the token in front of them wherever the type stands, and the type arguments of a generic method call join its name alike (FMT-BREAK-076).
 
 A comment, a directive, or disabled text in one of the three gaps of the second family is declared unsupported, also on one line (three rows of FMT-UNSUP-017). A comment behind the comma of an `orderby` clause stays supported.
 
@@ -986,7 +986,7 @@ No diagnostic and no rule page changes. The fixes lose their action only for the
 
 ## Special cases
 
-The declaration is measured against the change without it: the joins of FMT-BREAK-074 with a comment, a directive, or disabled text in their gaps left supported.
+The declaration is measured against the change without it: the joins of FMT-BREAK-076 with a comment, a directive, or disabled text in their gaps left supported.
 
 ### Deleted
 
@@ -1002,7 +1002,7 @@ No code that exists on `main` serves only these gaps, so none is deleted; the ma
 - The alignment of a wrapped type argument list under its first argument (FMT-INDENT-015): a comment inside the list, behind its `<`, stays supported outside a declaration's type, as in `new List</* c */ int>()`.
 - FMT-UNSUP-024, FMT-UNSUP-004, and FMT-UNSUP-010: they refuse a comment or a directive anywhere in a declaration's type or a variable declaration, a shape larger than the three gaps, and keep their reasons where both meet.
 - The spacing of the `?` and the `<` (FMT-SPACE-005) and the place of a comment in a gap on one line (FMT-SPACE-013): they serve the gaps without a comment, the `<` of a type parameter list, and every other token pair.
-- The check for a comment, a directive, or disabled text behind the comma of an `orderby` clause (FMT-BREAK-073): such a comment stays supported, and the check decides the clause's layout.
+- The check for a comment, a directive, or disabled text behind the comma of an `orderby` clause (FMT-BREAK-075): such a comment stays supported, and the check decides the clause's layout.
 
 ## Decisions
 
@@ -1054,7 +1054,7 @@ Declared in this change, with the three reasons above; the list is complete. Whe
 
 ### Where the requirements live
 
-The two families are two requirements, FMT-BREAK-073 with the lists and FMT-BREAK-074 with the joins, since each has its own reason and boundary. The column of the later orderings is a requirement of its own, FMT-INDENT-041, instead of an exception inside FMT-INDENT-034. Each gap of FMT-BREAK-074 is decided by the node that owns the token, not by the kind of the token or by where the type stands. The refusals are rows of FMT-UNSUP-017, the requirement of the gaps the line-break phase joins.
+The two families are two requirements, FMT-BREAK-075 with the lists and FMT-BREAK-076 with the joins, since each has its own reason and boundary. The column of the later orderings is a requirement of its own, FMT-INDENT-041, instead of an exception inside FMT-INDENT-034. Each gap of FMT-BREAK-076 is decided by the node that owns the token, not by the kind of the token or by where the type stands. The refusals are rows of FMT-UNSUP-017, the requirement of the gaps the line-break phase joins.
 
 ## Alternatives considered
 

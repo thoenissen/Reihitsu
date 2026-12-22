@@ -2903,7 +2903,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-BREAK-063")]
     [DataRow("\n")]
     [DataRow("\r\n")]
@@ -2955,7 +2955,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     [Requirement("RH5102-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-035")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("xs.Count(z => { return true; })", "\n", DisplayName = "Block of a lambda, LF")]
     [DataRow("xs.Count(z => { return true; })", "\r\n", DisplayName = "Block of a lambda, CRLF")]
     [DataRow("xs.Count(delegate(int z) { return true; })", "\n", DisplayName = "Block of an anonymous method, LF")]
@@ -3025,7 +3025,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     [Requirement("RH5102-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-035")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifyFixKeepsAnOrderByClauseInAnArgumentWithAnOrderingWrittenOverSeveralLines(string endOfLine)

@@ -119,7 +119,7 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
     /// <c>where</c> keyword, together with the blank lines in that gap, the colon onto the line of the type parameter,
     /// and every line break inside one constraint outside its type argument lists and outside the gaps
     /// <see cref="JoinedGapUtilities.GetGap"/> states, such as those next to the <c>.</c> or <c>::</c> of a name (FMT-BREAK-052) and
-    /// in front of a nullable type's <c>?</c> or a type argument list's <c>&lt;</c> (FMT-BREAK-074), which
+    /// in front of a nullable type's <c>?</c> or a type argument list's <c>&lt;</c> (FMT-BREAK-076), which
     /// <see cref="ContinuationJoinRewriter"/> joins wherever the type stands. A gap that no line break separates is
     /// left as it is, also where a multi-line comment puts its tokens on different lines of the text, and a gap that
     /// holds a comment, a directive, or disabled text is not joined. The joins go through the shared batch join

@@ -12,7 +12,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit.Precheck;
 
 /// <summary>
-/// Tests for the gaps FMT-UNSUP-017 refuses for the joins of FMT-BREAK-074: in front of a nullable type's <c>?</c>, a pointer
+/// Tests for the gaps FMT-UNSUP-017 refuses for the joins of FMT-BREAK-076: in front of a nullable type's <c>?</c>, a pointer
 /// type's <c>*</c>, and a type argument list's <c>&lt;</c> — each gap with its reason, every kind of trivia, directives in every
 /// build, documentation comments in every documentation mode, the places next to the same tokens that are no such gap, the
 /// shapes that keep another requirement's reason, every entry point, node-level inputs that hold only one token of a gap, and the

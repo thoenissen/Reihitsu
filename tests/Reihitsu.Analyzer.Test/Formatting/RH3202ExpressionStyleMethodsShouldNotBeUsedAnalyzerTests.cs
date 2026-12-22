@@ -3768,8 +3768,8 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BODY-003")]
-    [Requirement("FMT-BREAK-073")]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-075")]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifyFixJoinsAnOrderByClauseAndAPartOfATypeInTheBodyOnly(string endOfLine)
@@ -3816,7 +3816,7 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BODY-003")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-INDENT-041")]
     [DataRow("\n")]
     [DataRow("\r\n")]

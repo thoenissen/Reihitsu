@@ -2661,7 +2661,7 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     [TestMethod]
     [Requirement("RH5401-003")]
     [Requirement("RH5401-004")]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifyFixJoinsALineBreakInFrontOfTheTypeArgumentList(string endOfLine)

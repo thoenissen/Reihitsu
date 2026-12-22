@@ -3,7 +3,7 @@
 /// <summary>
 /// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-009, FMT-BREAK-016, FMT-BREAK-017,
 /// FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070 to
-/// FMT-BREAK-072, FMT-BREAK-074), and the gaps in front of the opening delimiter of a parameter list that the line-break phase joins onto the
+/// FMT-BREAK-072, FMT-BREAK-076), and the gaps in front of the opening delimiter of a parameter list that the line-break phase joins onto the
 /// declaration's line (FMT-BREAK-011, FMT-BREAK-045). The precheck refuses each of them when it holds a comment, a directive,
 /// or disabled text (FMT-UNSUP-017) — in front of a statement's, a declaration's, or a directive's <c>;</c> and of the <c>;</c>
 /// of an expression body only a comment —, except the gaps inside a <c>ref</c> or <c>scoped</c> type, which it refuses wherever
@@ -205,18 +205,18 @@ internal enum JoinedGap
     ArrayRankSpecifier,
 
     /// <summary>
-    /// In front of the <c>?</c> of a nullable type; joined by FMT-BREAK-074
+    /// In front of the <c>?</c> of a nullable type; joined by FMT-BREAK-076
     /// </summary>
     NullableType,
 
     /// <summary>
-    /// In front of the <c>*</c> of a pointer type; joined by FMT-BREAK-074
+    /// In front of the <c>*</c> of a pointer type; joined by FMT-BREAK-076
     /// </summary>
     PointerType,
 
     /// <summary>
     /// In front of the <c>&lt;</c> of a type argument list, whether its type arguments are written or omitted; joined by
-    /// FMT-BREAK-074
+    /// FMT-BREAK-076
     /// </summary>
     TypeArgumentList,
 

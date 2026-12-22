@@ -6,7 +6,7 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
 /// Full-pipeline tests for the join of a nullable type's <c>?</c>, a pointer type's <c>*</c>, and a type argument list's
-/// <c>&lt;</c> onto the token in front of them (FMT-BREAK-074), wherever the type or the generic name stands
+/// <c>&lt;</c> onto the token in front of them (FMT-BREAK-076), wherever the type or the generic name stands
 /// </summary>
 [TestClass]
 public class TypePartJoinTests : FormatterTestsBase
@@ -17,7 +17,7 @@ public class TypePartJoinTests : FormatterTestsBase
     /// Verifies the specification example: the three parts join the token in front of them
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     public void SpecExampleThePartsOfATypeJoinTheTokenInFrontOfThem()
     {
         // Arrange
@@ -93,7 +93,7 @@ public class TypePartJoinTests : FormatterTestsBase
     /// and a function-pointer type's <c>*</c> are not joined
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     public void SpecExampleTheSameTokensOfOtherNodesAreNotJoined()
     {
         // Arrange
@@ -136,7 +136,7 @@ public class TypePartJoinTests : FormatterTestsBase
     /// <param name="statement">The statement as written</param>
     /// <param name="expected">The statement as laid out</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("        foreach (int\n            ? v in xs)\n        {\n        }", "        foreach (int? v in xs)\n        {\n        }", DisplayName = "Foreach variable")]
     [DataRow("        for (int\n            ? i = 0; i < 3; i++)\n        {\n        }", "        for (int? i = 0; i < 3; i++)\n        {\n        }", DisplayName = "For variable")]
     [DataRow("        using (IEnumerator\n            <int> e = null)\n        {\n        }", "        using (IEnumerator<int> e = null)\n        {\n        }", DisplayName = "Using variable")]
@@ -184,7 +184,7 @@ public class TypePartJoinTests : FormatterTestsBase
     /// <param name="member">The member as written</param>
     /// <param name="expected">The member as laid out</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("    event Action\n        <int> E;", "    event Action<int> E;", DisplayName = "Event")]
     [DataRow("    int\n        ? N()\n    {\n        return null;\n    }", "    int? N()\n    {\n        return null;\n    }", DisplayName = "Return type of a method")]
     [DataRow("    void N(List\n        <int> a, int\n        ? b)\n    {\n    }", "    void N(List<int> a, int? b)\n    {\n    }", DisplayName = "Parameters")]
@@ -203,7 +203,7 @@ public class TypePartJoinTests : FormatterTestsBase
     /// Verifies the generic names of using directives: each joins, and the directives are ordered as with joined names
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     public void GenericNameOfAUsingDirectiveJoins()
     {
         // Arrange
@@ -239,7 +239,7 @@ public class TypePartJoinTests : FormatterTestsBase
     /// <param name="front">The text at the end of the line in front of the line break</param>
     /// <param name="behind">The text at the start of the line behind the line break</param>
     [TestMethod]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     [DataRow("        var r = n\n            * n;", "var r = n", "* n;", DisplayName = "Multiplication")]
     [DataRow("        void N\n            <T>()\n        {\n        }", "void N", "<T>()", DisplayName = "Type parameter list of a local function")]
     [DataRow("        delegate*\n            <int, void> r = null;", "delegate*", "<int, void> r = null;", DisplayName = "Parameter list of a function-pointer type")]
@@ -252,7 +252,7 @@ public class TypePartJoinTests : FormatterTestsBase
     /// Verifies that none of the three gaps is joined or refused inside a documentation comment
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BREAK-074")]
+    [Requirement("FMT-BREAK-076")]
     public void PartOfATypeInsideADocumentationCommentIsUnchanged()
     {
         // Arrange

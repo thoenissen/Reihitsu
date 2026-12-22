@@ -561,7 +561,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifyFixJoinsAnOrderByClauseInTheHeader(string endOfLine)
@@ -651,7 +651,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [Requirement("RH5403-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-035")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("xs.Count(z => { return true; })", "\n", DisplayName = "Block of a lambda, LF")]
     [DataRow("xs.Count(z => { return true; })", "\r\n", DisplayName = "Block of a lambda, CRLF")]
     [DataRow("xs.Count(delegate(int z) { return true; })", "\n", DisplayName = "Block of an anonymous method, LF")]
@@ -718,7 +718,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [Requirement("RH5403-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-035")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("y,\n            xs.Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\n", DisplayName = "Behind both commas, LF")]
     [DataRow("y,\n            xs.Count(z => { return true; }),\n            -y", "y, xs.Count(z => { return true; }), -y", "\r\n", DisplayName = "Behind both commas, CRLF")]
     [DataRow("xs.Count(z => { return true; }),\n            y, -y", "xs.Count(z => { return true; }), y, -y", "\n", DisplayName = "Ordering that formatting would break first, LF")]
@@ -775,7 +775,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [Requirement("RH5403-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-035")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("y, xs.Count(z =>\n            {\n                return true;\n            }),\n            -y", "\n", DisplayName = "Lambda written over several lines, LF")]
     [DataRow("y, xs.Count(z =>\n            {\n                return true;\n            }),\n            -y", "\r\n", DisplayName = "Lambda written over several lines, CRLF")]
     [DataRow("xs.Count(z => { return true; }),\n            y\n            + 1, -y", "\n", DisplayName = "Ordering over several lines next to one that formatting would break, LF")]
@@ -823,7 +823,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [Requirement("RH5403-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-035")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifyFixKeepsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnOrdering(string endOfLine)
@@ -872,7 +872,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-035")]
     [Requirement("FMT-BREAK-044")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifyFixJoinsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnInterpolationInCSharp10(string endOfLine)
@@ -921,7 +921,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [Requirement("RH5403-003")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-035")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     public async Task VerifyFixKeepsAnOrderByClauseInTheHeaderWithAnAttributedLocalFunctionInAnInterpolationInCSharp11(string endOfLine)
@@ -1180,7 +1180,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-035")]
-    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-075")]
     [Requirement("FMT-INDENT-041")]
     [DataRow("\n")]
     [DataRow("\r\n")]
