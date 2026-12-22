@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-22 · triage 1A: #2421 → 1.9.0 after #2418 and #2417. Comment on #2421.
 - 2026-12-22 · triage 1A: #2418 #2416 → 1.9.0 own runs; #2417 → 1.9.0 after #2410; #2412 → vNext. Comment on #2417.
 - 2026-12-22 · maintainer: extra capacity only for maintenance tasks, no new thematic areas; questions an issue carries are asked by its squad run, not prepared by the coordinator.
 - 2026-12-21 · standing rule: every issue from another milestone that is given as a run moves to the active milestone when it is given (no question).
@@ -37,6 +38,7 @@ Runs in progress: #2383 (R15 `#2250 #2232`), #2402 (R9 `#2105 #2106`; #2097 clos
 Start-now set (given 2026-12-22 (a)+(b)+(d), origin/main c4d9a26b): #2418 (Reihitsu.Cli.csproj) · #2416 (sdd/README.md, squad/lanes.md, scripts/README.md lane-check section, LaneClassifier) · #2216 (Playground only; squad asks the AOT trade-off) · #1053 (rule pages RH8001–RH8018; squad asks) · #2015 (Program.cs, PipelineTraceCommand.cs, CodeFixRunCommand.cs, a shared owner, language-version tests; no file of #2383 #2402)
 
 After-merge list:
+- #2418 (#2419) and #2417 → #2421 (scripts/lib/dotnet-env.sh, scripts/README.md, Analyzer.Package csproj)
 - #2411 (#2410) → #2417 (script wrappers, dotnet-env.sh, scripts/README.md; check overlap with #2418 and #2416 at batch)
 - #2015 → #2164 (1.11.0; `CodeFixRunCommand.cs`; move to 1.9.0 when given)
 - R15 → `#2357 #2358` (RS; `horizontal-spacing.md`)
@@ -49,6 +51,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-22 (f): triage answered 1A, applied.
 Status 2026-12-22 (e): triage asked — #2421 → 1.9.0 after #2418 (#2419) and #2417 (shared scripts/lib/dotnet-env.sh, scripts/README.md); 1A apply / 1B change, recommended 1A.
 Status 2026-12-22 (d): triage answered 1A, applied (4 milestones, 1 comment).
 Status 2026-12-22 (c): triage asked — 4 issues. Question 1, 1A apply / 1B change rows, recommended 1A: #2418 → 1.9.0 own run (Reihitsu.Cli.csproj package on build) · #2417 → 1.9.0 after #2410 (#2411; same build-output-on-stdout cause) · #2416 → 1.9.0 own run (squad asks which rule gives way) · #2412 (OQ) → vNext (new formatter feature, bracing loop bodies; maintainer wants no new thematic area now).
@@ -83,4 +86,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Apply the triage answer (Status 2026-12-22 e). Then On merges `/coordinator batch` (in progress: #2383 #2402 #2411; to start: #2015 #2216 #1053 #2418 #2416). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+`/coordinator batch` now (#2383 #2402 #2411 #2413 #2414 #2420 merged). Then On merges `/coordinator batch` (in progress: #2383 #2402 #2411; to start: #2015 #2216 #1053 #2418 #2416). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
