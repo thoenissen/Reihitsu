@@ -27,30 +27,30 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Plan
 
-Open issues: 19 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
+Open issues: 13 on milestone 17 (2026-12-22). Inventory restored from history: inventory/survey-1.9.0.md, runs-1.9.0.md, line-breaks-split.md.
 
 Claim PRs #2307 #2308 #2309 #2310 merged 2026-12-20.
 
-Merged since Status 2026-12-21 (o): #2400 (#2399) #2401 (#2398) #2404 (#1460) #2405 (#1477) #2406 (#1615) #2407 (#1394) #2408 (#1819) #2409 (#2209); #1562 closed (claim #2403 closed, test already present).
+Merged since Status 2026-12-22 (a): #2383 (R15) #2402 (R9) #2411 (#2410) #2413 (#2015) #2414 (#2216, AOT measured, build kept without AOT) #2420 (#2416).
 
-Runs in progress: #2383 (R15 `#2250 #2232`), #2402 (R9 `#2105 #2106`; #2097 closed as decided), #2411 (#2410, sonarcloud trace deep-nesting test; filed and claimed outside the coordinator, in 1.9.0).
+Runs in progress: #2415 (#1053; rule pages RH8001–RH8018), #2419 (#2418; scripts/*.sh, scripts/lib/dotnet-env.sh, scripts/README.md, Cli.csproj, Tooling.Test helpers).
 
-Start-now set (given 2026-12-22 (a)+(b)+(d), origin/main c4d9a26b): #2418 (Reihitsu.Cli.csproj) · #2416 (sdd/README.md, squad/lanes.md, scripts/README.md lane-check section, LaneClassifier) · #2216 (Playground only; squad asks the AOT trade-off) · #1053 (rule pages RH8001–RH8018; squad asks) · #2015 (Program.cs, PipelineTraceCommand.cs, CodeFixRunCommand.cs, a shared owner, language-version tests; no file of #2383 #2402)
+Start-now set (given 2026-12-22 (g), origin/main 277d685e): `#2357 #2358` (RS; horizontal-spacing.md, SpacingPolicy, spacing rules) · #2228 (R7a; wrap engine, line-breaks.md, line-breaks-lists-expressions.md, fluent-chain-layout.md, indentation.md) · #1641 (moved to 1.9.0; TokenGapUtilities.cs summary)
+
+Unplaced: #2422 (RH8020–RH8036 rule pages, follow-up of #1053) — triage.
 
 After-merge list:
-- #2418 (#2419) and #2417 → #2421 (scripts/lib/dotnet-env.sh, scripts/README.md, Analyzer.Package csproj)
-- #2411 (#2410) → #2417 (script wrappers, dotnet-env.sh, scripts/README.md; check overlap with #2418 and #2416 at batch)
-- #2015 → #2164 (1.11.0; `CodeFixRunCommand.cs`; move to 1.9.0 when given)
-- R15 → `#2357 #2358` (RS; `horizontal-spacing.md`)
-- R15, R9 and #1053 → #2370 (rule pages and analyzer specs; beside no run that changes a rule page or analyzer spec — R9 also changes RH5419/RH6011/RH6015 specs, so also after R9)
-- R15 → #1641 (1.10.0; move when given)
-- R9 → #1564, #2130 (`line-breaks.md`; move when given)
-- R15 → #2397 (Backlog; Core; not beside #2015; move when given)
-- R9 and R15 → #2228 → #2229 → #2230 → close umbrella #2176
+- #2228 → #2229 → #2230 → close umbrella #2176
+- #2228 → #1564 → #2130 (`line-breaks.md`; #2130 also structural-transforms.md; move to 1.9.0 when given)
+- #2228 → #2397 (Backlog; fluent-chain-layout.md, Core, spec index; move when given)
+- #2418 (#2419) → #2417 (script wrappers, dotnet-env.sh, README) → #2421
+- #2418 (#2419) → #2164 (scripts/README.md, apply-fix.sh, CodeFixRunCommand.cs; move when given; not beside #2417 — shared apply-fix.sh/README)
+- #1053 (#2415) → #2370 (rule pages and analyzer specs)
 - #2340 only when a stable .NET SDK ships Roslyn 5.13 (2026-12-22: latest still 11.0.101 / Roslyn 5.12.0); else to 1.10.0 at finish
 
 ## Status
 
+Status 2026-12-22 (g): batch — 6 merges; start-now RS, #2228, #1641; #2422 unplaced.
 Status 2026-12-22 (f): triage answered 1A, applied.
 Status 2026-12-22 (e): triage asked — #2421 → 1.9.0 after #2418 (#2419) and #2417 (shared scripts/lib/dotnet-env.sh, scripts/README.md); 1A apply / 1B change, recommended 1A.
 Status 2026-12-22 (d): triage answered 1A, applied (4 milestones, 1 comment).
@@ -86,4 +86,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-`/coordinator batch` now (#2383 #2402 #2411 #2413 #2414 #2420 merged). Then On merges `/coordinator batch` (in progress: #2383 #2402 #2411; to start: #2015 #2216 #1053 #2418 #2416). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+`/coordinator triage` for #2422; on merges `/coordinator batch` (in progress: #2415 #2419; to start: RS, #2228, #1641). An issue from another milestone moves to 1.9.0 when its run is given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
