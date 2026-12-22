@@ -24,11 +24,15 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | FMT-BREAK-069 makes the same claim but the issue does not name it. Correct it here? | Yes, adjacent fix | Same defect, same file, one clause | Only a `Why:` changes | 00fce25 |
+| 2 | Spec author | Name the rules' requirement IDs in each `Why:`? | No, describe the reports in words | Keeps the `Uses` rows small; the rule's spec states the detail | Spec wording | 00fce25 |
+| 3 | Spec author | The `Why:` of SHARED-ATTR-005 makes a claim about the formatter that FMT-BREAK-069 contradicts. Correct it here? | Yes, adjacent fix, by a fresh spec author (the first one is large) | One sentence in the counterpart of FMT-BREAK-027; cheaper than a run of its own | Only a `Why:` changes; what the rules report stays | follows |
+| 4 | Spec author | RH5111-001 names fewer assignments than the rule reports | Register, not an issue | Damages no user code; a search of `src/` found no such shape; `thoenissen/Scruffy` is not reachable from this session | Not part of this run | follows |
 
 ## Follow-up candidates
 
-_None._
+- RH5111-001 is narrower than what RH5111 reports (nested simple assignments) — `01-spec-author.md` — `register` (rare shape, no corpus file known, no damage).
 
 ## State
 
-Last step: claim. Next: spec author.
+Last step: spec author (`01`). Next: spec author for SHARED-ATTR-005 (`02`), then spec checker (`03`).
