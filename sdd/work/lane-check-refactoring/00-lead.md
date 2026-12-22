@@ -1,0 +1,39 @@
+# Lead — lane-check-refactoring
+
+- Issue: thoenissen/Reihitsu#2416 (`agent-filed`; no comments, no maintainer clarifications)
+- Branch: `claude/clever-feynman-mjprac`; PR #2420 (draft claim)
+- Lane: `tooling` — every path the issue names is tooling or test; `sdd/README.md` is text.
+- Intake check (text goal, read on `main`): does not hold. `sdd/README.md`, *When a change doc is required*, exempts a refactoring that keeps every output; rule 2 of `scripts/README.md`, *The lane check*, and `LaneClassifier.TryGetProductionLane` give production next to tooling without a change doc no lane. No accepted change doc decides the case: `sdd/changes/2026-11/squad-wording-lane-and-ci-only-watch.md` decides only wording next to tooling.
+- Roles run: test implementer, implementer, cleaner, spec checker, auditor, validator. Skipped: spec author and skeptic (the tooling lane runs neither).
+
+## Required result
+
+Decision 1 below, stated as behavior:
+
+| Categories in the diff | Lane needed |
+|---|---|
+| production + tooling, no change doc (with or without text, tests, wording) | `bug-fix` (today: no lane) |
+| production + tooling, change doc | `behavior-change` (unchanged) |
+| wording + tooling, no production, no change doc | no lane (unchanged) |
+| any unknown path | no lane (unchanged) |
+
+Which claims cover which required lane is unchanged. `scripts/README.md`, `squad/lanes.md`, `squad/lead.md`, `sdd/README.md`, and every comment or message that states the old answer agree with the table.
+
+## Maintainer answers
+
+_None._
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Start | Which rule gives way for production next to tooling without a change doc? | The lane check: the diff needs `bug-fix`. The change-doc rule stays as it is | A change doc records changed intended behavior; one that records "nothing changes" is noise. `bug-fix` runs every role `tooling` runs, plus the skeptic, so no check is lost. The lane check reads paths and cannot tell whether an output changes; whether a change doc is required stays the decision `sdd/README.md` gives the lead | Process and tooling only | |
+| 2 | Start | Does wording next to tooling without a change doc get a lane too? | No, unchanged | An accepted change doc decided it, for its own reason: no spec author would write the visible text | Process and tooling only | – |
+
+## Follow-up candidates
+
+_None._
+
+## State
+
+Next: test implementer.
