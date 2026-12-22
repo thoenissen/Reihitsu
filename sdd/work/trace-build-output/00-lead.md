@@ -20,12 +20,14 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Test implementer | Fix only `trace.sh`, or the seven other wrappers that print build diagnostics on standard output too? | Only `trace.sh`; the others become a follow-up | The issue and its Done-when need only `trace.sh`; seven more scripts each need their own tests, which is not a small adjacent fix | Repository scripts are tooling, not a visible surface | - |
+| 2 | Test implementer | Where does the error of a failed build go? | Standard error, exit code 2, standard output empty, as `BuildErrorIsReportedOnStandardError` asserts | Standard output carries the trace report; `scripts/README.md` states exit code 2 for execution failures and names no stream | As above | bb4f8d2 |
 
 ## Follow-up candidates
 
-_None._
+- `issue` (tooling, not filtered): `apply-fix.sh`, `compile-fixture.sh`, `trivia-free.sh`, `lane-check.sh`, `format.sh`, `benchmark.sh`, and `verify-text-only.sh` print the build diagnostics of `dotnet run` on standard output; `lane-check.sh` reads that output as `--exclude` arguments. Named in `01-test-implementer.md`.
 
 ## State
 
-- Last finished: claim. Next: test implementer.
+- Last finished: test implementer (reproduced, bb4f8d2). Next: implementer.
 - Audited SHA: none.
