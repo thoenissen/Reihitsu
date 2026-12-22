@@ -83,7 +83,7 @@ public class CliTokenAloneGapEndToEndTests
     /// The specification's example of the other side, formatted: comments in front of a spread's <c>..</c> behind the list's
     /// comma, inside a range's operand, behind a range, behind a <c>goto</c> statement, and behind a declaration's <c>;</c>
     /// </summary>
-    private const string NeighboursSource = "using System;\n\nclass C\n{\n    void M(int[] xs, int a, int b, int c)\n    {\n        int[] g = [1, /* c1 */ ..xs];\n        Range r = (a /* c2 */ + b)..c;\n        Range s = a..b; // c3\n\n        goto L; // c4\n        L:\n        return;\n    }\n\n    public abstract void N(); // c5\n}";
+    private const string NeighboursSource = "using System;\n\nclass C\n{\n    void M(int[] xs, int a, int b, int c)\n    {\n        int[] g = [1, /* c1 */ .. xs];\n        Range r = (a /* c2 */ + b)..c;\n        Range s = a..b; // c3\n\n        goto L; // c4\n        L:\n        return;\n    }\n\n    public abstract void N(); // c5\n}";
 
     /// <summary>
     /// The reason the formatter gives for a comment or directive between the keywords of a <c>yield</c> or a <c>goto</c> statement
