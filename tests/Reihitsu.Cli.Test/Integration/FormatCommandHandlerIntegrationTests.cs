@@ -877,7 +877,11 @@ public class FormatCommandHandlerIntegrationTests
     /// <param name="verbose">Whether to enable verbose output</param>
     /// <param name="utf8Bom">Whether to normalize processed files to UTF-8 with a byte order mark</param>
     /// <returns>A configured <see cref="FormatCommandHandler"/> instance</returns>
-    private static FormatCommandHandler CreateHandler(string[] paths, bool checkOnly = false, bool dryRun = false, bool verbose = false, bool utf8Bom = false)
+    private static FormatCommandHandler CreateHandler(string[] paths,
+                                                      bool checkOnly = false,
+                                                      bool dryRun = false,
+                                                      bool verbose = false,
+                                                      bool utf8Bom = false)
     {
         return CreateHandler(paths, checkOnly, dryRun, verbose, out _, utf8Bom);
     }
@@ -903,7 +907,12 @@ public class FormatCommandHandlerIntegrationTests
     /// <param name="console">The captured console output</param>
     /// <param name="utf8Bom">Whether to normalize processed files to UTF-8 with a byte order mark</param>
     /// <returns>A configured <see cref="FormatCommandHandler"/> instance</returns>
-    private static FormatCommandHandler CreateHandler(string[] paths, bool checkOnly, bool dryRun, bool verbose, out CapturedConsoleOutput console, bool utf8Bom = false)
+    private static FormatCommandHandler CreateHandler(string[] paths,
+                                                      bool checkOnly,
+                                                      bool dryRun,
+                                                      bool verbose,
+                                                      out CapturedConsoleOutput console,
+                                                      bool utf8Bom = false)
     {
         console = new CapturedConsoleOutput();
 
@@ -914,7 +923,16 @@ public class FormatCommandHandlerIntegrationTests
                                                          new DefaultDiffGenerator());
 
         // Above one, so every integration test also holds when files are processed in parallel (CLI-022)
-        return new FormatCommandHandler(paths, checkOnly, dryRun, verbose, force: false, utf8Bom, LanguageVersionResolver.MaxSupportedLanguageVersion, dependencies, suppressUnsupported: false, maxParallelism: 4);
+        return new FormatCommandHandler(paths,
+                                        checkOnly,
+                                        dryRun,
+                                        verbose,
+                                        force: false,
+                                        utf8Bom,
+                                        LanguageVersionResolver.MaxSupportedLanguageVersion,
+                                        dependencies,
+                                        suppressUnsupported: false,
+                                        maxParallelism: 4);
     }
 
     /// <summary>
@@ -944,7 +962,10 @@ public class FormatCommandHandlerIntegrationTests
     /// <param name="expectedPreamble">The expected encoding preamble</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous assertion operation</returns>
-    private static async Task AssertFileEncodingAndContentAsync(string filePath, string expectedContent, byte[] expectedPreamble, CancellationToken cancellationToken)
+    private static async Task AssertFileEncodingAndContentAsync(string filePath,
+                                                                string expectedContent,
+                                                                byte[] expectedPreamble,
+                                                                CancellationToken cancellationToken)
     {
         var fileSystem = new DefaultFileSystem();
         var fileRead = await fileSystem.ReadFileAsync(filePath, cancellationToken).ConfigureAwait(false);

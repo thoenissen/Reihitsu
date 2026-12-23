@@ -361,7 +361,7 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the node-level entry points do not check for a hiding carrier: the method that holds one is formatted when it
-    /// is the target, by <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> and by <see cref="ReihitsuFormatter.FormatNode"/>
+    /// is the target, by <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and by <see cref="ReihitsuFormatter.FormatNode"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -399,11 +399,15 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
             var text = NormalizeLineEndings(input, endOfLine);
             var tree = CSharpSyntaxTree.ParseText(text, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-            Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, tree.GetDiagnostics(TestContext.CancellationToken), "The fixture must parse without an error.");
+            Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error,
+                                  tree.GetDiagnostics(TestContext.CancellationToken),
+                                  "The fixture must parse without an error.");
 
             var treeResult = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
-            Assert.AreEqual(text, (await treeResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), $"FormatSyntaxTree must return the document unchanged under {endingName} line endings.");
+            Assert.AreEqual(text,
+                            (await treeResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                            $"FormatSyntaxTree must return the document unchanged under {endingName} line endings.");
             Assert.IsNull(treeResult.Unsupported, $"FormatSyntaxTree must not report the document as unsupported under {endingName} line endings.");
 
             using (var workspace = new AdhocWorkspace())
@@ -419,8 +423,11 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
 
                 var documentResult = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
 
-                Assert.AreEqual(text, (await documentResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), $"FormatDocumentAsync must return the document unchanged under {endingName} line endings.");
-                Assert.IsNull(documentResult.Unsupported, $"FormatDocumentAsync must not report the document as unsupported under {endingName} line endings.");
+                Assert.AreEqual(text,
+                                (await documentResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                $"FormatDocumentAsync must return the document unchanged under {endingName} line endings.");
+                Assert.IsNull(documentResult.Unsupported,
+                              $"FormatDocumentAsync must not report the document as unsupported under {endingName} line endings.");
             }
         }
     }
@@ -440,7 +447,9 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), result.Output.ToString(), $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            result.Output.ToString(),
+                            $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
 
         AssertRuleResult(input, expected);
@@ -464,7 +473,9 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
             var output = result.Output.ToString();
 
             Assert.IsNull(result.Unsupported);
-            Assert.Contains(formattedLine + endOfLine, output, $"The document must be formatted under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.Contains(formattedLine + endOfLine,
+                            output,
+                            $"The document must be formatted under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
         }
     }
 

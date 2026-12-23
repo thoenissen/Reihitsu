@@ -62,6 +62,41 @@ internal static class LineBreakTriviaUtilities
     }
 
     /// <summary>
+    /// Inserts a line break at the end of a gap that holds none, behind every comment in it, so the comment stays on the line in
+    /// front of the break (FMT-BREAK-077). The edits of a gap are applied on top of those of the gaps next to it
+    /// </summary>
+    /// <param name="left">The token in front of the gap</param>
+    /// <param name="right">The token behind the gap</param>
+    /// <param name="endOfLine">The end-of-line sequence</param>
+    /// <param name="startsWithSpace">
+    /// Whether the code behind the break starts with a space, for which the indentation phase writes the column. The wrap by width
+    /// needs it: several nested constructs can break in one run, and a rewriter that has laid out the inner one only finds out from
+    /// this space that the outer one's line starts there
+    /// </param>
+    /// <param name="edits">The edited tokens, by original token; receives the edits of the gap</param>
+    public static void EndLineInGap(SyntaxToken left,
+                                    SyntaxToken right,
+                                    string endOfLine,
+                                    bool startsWithSpace,
+                                    Dictionary<SyntaxToken, SyntaxToken> edits)
+    {
+        var editedRight = edits.TryGetValue(right, out var earlierRight) ? earlierRight : right;
+        var lineStart = startsWithSpace ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : default;
+
+        if (right.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia))
+        {
+            edits[right] = editedRight.WithLeadingTrivia(AppendEndOfLine(right.LeadingTrivia, endOfLine).AddRange(lineStart));
+        }
+        else
+        {
+            var editedLeft = edits.TryGetValue(left, out var earlierLeft) ? earlierLeft : left;
+
+            edits[left] = editedLeft.WithTrailingTrivia(AppendEndOfLine(left.TrailingTrivia, endOfLine));
+            edits[right] = editedRight.WithLeadingTrivia(right.LeadingTrivia.InsertRange(0, lineStart));
+        }
+    }
+
+    /// <summary>
     /// Moves a token to a new line by prepending an end-of-line trivia to its leading trivia. The trailing trivia of the
     /// previous token stays as it is, whitespace at its end included; the cleanup phase removes whitespace in front of every
     /// line break (FMT-BREAK-029)
@@ -206,8 +241,9 @@ internal static class LineBreakTriviaUtilities
     /// <summary>
     /// Creates the separator a join writes between two tokens it places on one line (FMT-BREAK-031): no whitespace,
     /// unless the two tokens written without whitespace would not read back as the same two tokens — one token, another
-    /// pair of tokens, or the start of a comment, as <see cref="TokenSeparationUtilities.WouldMergeIntoOneToken(SyntaxToken, SyntaxToken)"/>
-    /// decides — where it is one space. Every other space of a gap on one line is the horizontal-spacing phase's
+    /// pair of tokens, the start of a comment, or dots the parser would compose across the gap, as
+    /// <see cref="TokenSeparationUtilities.WouldMergeIntoOneToken(SyntaxToken, SyntaxToken)"/> decides — where it is one
+    /// space. Every other space of a gap on one line is the horizontal-spacing phase's
     /// </summary>
     /// <param name="previousToken">The token in front of the joined gap</param>
     /// <param name="token">The token behind the joined gap</param>
@@ -232,7 +268,8 @@ internal static class LineBreakTriviaUtilities
     public static SyntaxTriviaList CreateJoinedTrailingTrivia(SyntaxToken previousToken,
                                                               SyntaxToken token)
     {
-        return RemoveTrailingWhitespace(RemoveTrailingEndOfLineTrivia(previousToken.TrailingTrivia)).AddRange(CreateJoinSeparator(previousToken, token));
+        return RemoveTrailingWhitespace(RemoveTrailingEndOfLineTrivia(previousToken.TrailingTrivia)).AddRange(CreateJoinSeparator(previousToken,
+                                                                                                                                  token));
     }
 
     /// <summary>
@@ -285,7 +322,9 @@ internal static class LineBreakTriviaUtilities
             return node;
         }
 
-        return node.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]);
+        // One walk with a lookup per token, as in CollapseSeparatorsToPreviousElementLine, so the cost of the rewrite grows in
+        // proportion to the node, however many gaps it joins
+        return (TNode)TokenRewriter.RewriteTokens(node, token => replacements.TryGetValue(token, out var replacement) ? replacement : token);
     }
 
     /// <summary>
@@ -319,16 +358,36 @@ internal static class LineBreakTriviaUtilities
     }
 
     /// <summary>
-    /// Determines whether two tokens sit on different lines
+    /// Determines whether two tokens sit on different lines. The search ends at the first line break behind the opening token,
+    /// so constructs nested over several lines are not read once per level
     /// </summary>
     /// <param name="openToken">The opening token</param>
-    /// <param name="closeToken">The closing token</param>
+    /// <param name="closeToken">The closing token, which belongs to the same node as the opening one</param>
     /// <returns><see langword="true"/> if the tokens span multiple lines; otherwise, <see langword="false"/></returns>
     public static bool SpansMultipleLines(SyntaxToken openToken,
                                           SyntaxToken closeToken)
     {
-        return openToken.GetLocation().GetLineSpan().StartLinePosition.Line
-               != closeToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+        foreach (var token in openToken.Parent.DescendantTokens())
+        {
+            if (token.SpanStart > openToken.SpanStart
+                && HoldsLineTerminator(token.LeadingTrivia))
+            {
+                return true;
+            }
+
+            if (token == closeToken)
+            {
+                return false;
+            }
+
+            if (token.SpanStart >= openToken.SpanStart
+                && (LineEndingUtilities.ContainsLineTerminator(token.Text) || HoldsLineTerminator(token.TrailingTrivia)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -409,6 +468,17 @@ internal static class LineBreakTriviaUtilities
                                                        SyntaxToken movedToken)
     {
         return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(anchorToken, movedToken);
+    }
+
+    /// <summary>
+    /// Determines whether a trivia list holds a line terminator, one inside a comment, a directive, or disabled text included
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <returns><see langword="true"/> if the list holds a line terminator; otherwise, <see langword="false"/></returns>
+    private static bool HoldsLineTerminator(SyntaxTriviaList triviaList)
+    {
+        return triviaList.Any(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                               && LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString()));
     }
 
     #endregion // Methods

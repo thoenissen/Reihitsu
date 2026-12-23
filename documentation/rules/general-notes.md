@@ -16,6 +16,8 @@ Process(first, // the primary input
         second, third);
 ```
 
+The text inside a string or a comment is your content. Apart from the documentation rules (`RH8###`), rules about blank lines, tabs, and spaces do not report anything in it.
+
 ## Code excluded by `#if`
 
 Only the code that is active for the current build configuration is analyzed. Code inside an `#if` branch whose condition is false is not checked, because it is not part of the compilation. It is checked when you build the configuration that includes it. The `#region` and `#endregion` directives inside such a branch are an exception: the compiler still reads them, so several of the region rules check them there as well.
@@ -28,7 +30,7 @@ Generated code is not analyzed. This covers files with names such as `*.g.cs` or
 
 ## A diagnostic without a code fix
 
-Some violations can only be corrected by hand. A diagnostic that is reported without a code fix is intended behavior, not an error in the rule.
+Some violations can only be corrected by hand. A code fix is offered only where it can change the code safely; where the change could alter what the code does, or the corrected name would collide with a name that already exists, the diagnostic is reported without a code fix. This is intended behavior, not an error in the rule.
 
 ## Turning a rule off
 

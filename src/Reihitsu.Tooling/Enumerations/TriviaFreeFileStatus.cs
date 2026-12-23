@@ -36,12 +36,14 @@ internal enum TriviaFreeFileStatus
     MeasurementError,
 
     /// <summary>
-    /// Formatting the trivia-free form gives the same text as formatting the file without comments
+    /// Formatting the trivia-free form gives the same text as formatting the file without comments, apart from line endings,
+    /// the end of the file, and accepted gaps
     /// </summary>
     Passed,
 
     /// <summary>
-    /// Formatting the trivia-free form gives a different text than formatting the file without comments
+    /// Formatting the trivia-free form gives a different text than formatting the file without comments in at least one gap
+    /// that is not accepted
     /// </summary>
     Differs,
 

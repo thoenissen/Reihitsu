@@ -123,7 +123,6 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                                         }
 
                                         var (a, b) = t;
-
                                         var q = from int w in xs
                                                 select w;
                                         int Local()
@@ -834,6 +833,7 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                                     void M((int, int) t)
                                     {
                                         N(out int x);
+
                                         (int c, int d) = t;
                                     }
 
@@ -1240,12 +1240,13 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that only the first declarator of an event field, of a <c>for</c> initializer, and of a
-    /// <c>using</c> statement joins the type, and that the later declarator keeps its line
+    /// Verifies that only the first declarator of an event field and of a <c>using</c> statement joins the type, and
+    /// that the later declarator keeps its line, while a <c>for</c> header joins every line break
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-099")]
     [Requirement("FMT-BREAK-056")]
-    public void LaterDeclaratorsOfAnEventFieldAForInitializerAndAUsingStatementKeepTheirLines()
+    public void LaterDeclaratorsOfAnEventFieldAndAUsingStatementKeepTheirLinesAndThoseOfAForInitializerDoNot()
     {
         // Arrange
         const string input = """
@@ -1285,8 +1286,7 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
 
                                     void M(Stream x, Stream y)
                                     {
-                                        for (int i = 0,
-                                            j = 0; i < 3; i++)
+                                        for (int i = 0, j = 0; i < 3; i++)
                                         {
                                         }
 
@@ -1661,17 +1661,20 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    int\n        P\n        => 1;\n}", endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    int\n        P\n        => 1;\n}", endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<PropertyDeclarationSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual("    int P => 1;", result.ToFullString().TrimEnd('\r', '\n'), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("    int P => 1;",
+                            result.ToFullString().TrimEnd('\r', '\n'),
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> joins the name of the target method onto the line of
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> joins the name of the target method onto the line of
     /// its type, and leaves the same gap of the method behind the target as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1725,7 +1728,9 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), resultText, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                resultText,
+                                $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

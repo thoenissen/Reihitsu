@@ -161,6 +161,46 @@ public abstract class FormatterTestsBase
     protected const string ExpressionBodySemicolonCommentReason = "a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator";
 
     /// <summary>
+    /// The reason the formatter gives for a comment in front of the <c>;</c> of a declaration or a directive (FMT-UNSUP-017)
+    /// </summary>
+    protected const string DeclarationSemicolonCommentReason = "a comment in front of the ; of a declaration or a directive";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive between the keywords of a <c>yield</c> or a <c>goto</c> statement
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string StatementHeadKeywordCommentReason = "a comment or directive between the keywords of yield return, yield break, goto case, or goto default";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the label or the value of a <c>goto</c> statement
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string GotoTargetCommentReason = "a comment or directive in front of the label or the value of a goto statement";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive between the keywords of a directive's head, or in front of the
+    /// name of a using alias (FMT-UNSUP-017)
+    /// </summary>
+    protected const string DirectiveHeadKeywordCommentReason = "a comment or directive between the keywords of extern alias, global using, using static, or using unsafe, or in front of the name of a using alias";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the name of an extern alias or a using directive
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string DirectiveNameCommentReason = "a comment or directive in front of the name of an extern alias or a using directive";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive next to the <c>..</c> of a range (FMT-UNSUP-017)
+    /// </summary>
+    protected const string RangeOperatorCommentReason = "a comment or directive next to the .. of a range";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive behind the <c>..</c> of a spread element or a slice pattern
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    protected const string SpreadOrSliceCommentReason = "a comment or directive behind the .. of a spread element or a slice pattern";
+
+    /// <summary>
     /// The reason the formatter gives for a comment or directive next to the <c>.</c> or <c>::</c> of a name (FMT-UNSUP-017)
     /// </summary>
     protected const string NameSeparatorCommentReason = "a comment or directive next to the . or :: of a name";
@@ -170,6 +210,21 @@ public abstract class FormatterTestsBase
     /// (FMT-UNSUP-017)
     /// </summary>
     protected const string ArrayRankSpecifierCommentReason = "a comment or directive in front of the [ of an array rank specifier";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>?</c> of a nullable type (FMT-UNSUP-017)
+    /// </summary>
+    protected const string NullableTypeQuestionMarkCommentReason = "a comment or directive in front of the ? of a nullable type";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>*</c> of a pointer type (FMT-UNSUP-017)
+    /// </summary>
+    protected const string PointerTypeAsteriskCommentReason = "a comment or directive in front of the * of a pointer type";
+
+    /// <summary>
+    /// The reason the formatter gives for a comment or directive in front of the <c>&lt;</c> of a type argument list (FMT-UNSUP-017)
+    /// </summary>
+    protected const string TypeArgumentListOpenBracketCommentReason = "a comment or directive in front of the < of a type argument list";
 
     /// <summary>
     /// The reason the formatter gives for a comment or directive between a cast and its operand (FMT-UNSUP-017)
@@ -310,11 +365,15 @@ public abstract class FormatterTestsBase
     /// <param name="input">The input source text</param>
     /// <param name="expected">The expected formatted output, or <see langword="null"/> when the input is already formatted</param>
     /// <param name="parseOptions">The parse options to use, or <see langword="null"/> for the defaults</param>
-    protected static void AssertRuleResult(string input, string expected = null, CSharpParseOptions parseOptions = null)
+    /// <param name="maximumLineLength">The maximum line length the input is formatted with</param>
+    protected static void AssertRuleResult(string input,
+                                           string expected = null,
+                                           CSharpParseOptions parseOptions = null,
+                                           int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
     {
         foreach (var endOfLine in _lineEndings)
         {
-            AssertRuleResult(input, expected, endOfLine, parseOptions);
+            AssertRuleResult(input, expected, endOfLine, parseOptions, maximumLineLength);
         }
     }
 
@@ -361,8 +420,12 @@ public abstract class FormatterTestsBase
             {
                 var index = Array.FindIndex(lines, line => line.TrimStart().StartsWith(lineStart, StringComparison.Ordinal));
 
-                Assert.IsGreaterThan(0, index, $"The output under {endingName} line endings has no line starting with '{lineStart}' below its first line:{Environment.NewLine}{output}");
-                Assert.AreEqual(isBlankAbove, string.IsNullOrWhiteSpace(lines[index - 1]), $"Unexpected blank line state above '{lineStart}' under {endingName} line endings:{Environment.NewLine}{output}");
+                Assert.IsGreaterThan(0,
+                                     index,
+                                     $"The output under {endingName} line endings has no line starting with '{lineStart}' below its first line:{Environment.NewLine}{output}");
+                Assert.AreEqual(isBlankAbove,
+                                string.IsNullOrWhiteSpace(lines[index - 1]),
+                                $"Unexpected blank line state above '{lineStart}' under {endingName} line endings:{Environment.NewLine}{output}");
             }
         }
 
@@ -373,7 +436,7 @@ public abstract class FormatterTestsBase
     /// Formats the input once through the formatting pipeline exactly as every assertion of this base does: the input is
     /// normalized to the requested line ending and parsed with the given parse options, the formatter must not refuse it as
     /// unsupported, and every phase's tree has to parse back to itself (FMT-PIPE-021). Used where a test asserts only a property of the output rather than its exact text;
-    /// a test that knows the exact output uses <see cref="AssertRuleResult(string, string, CSharpParseOptions)"/>, and one
+    /// a test that knows the exact output uses <see cref="AssertRuleResult(string, string, CSharpParseOptions, int)"/>, and one
     /// that needs only a fixed point uses <see cref="AssertSecondPassIsStable"/>
     /// </summary>
     /// <param name="input">The input source text</param>
@@ -402,9 +465,12 @@ public abstract class FormatterTestsBase
             var lines = output.Split(endOfLine);
             var index = Array.FindIndex(lines, line => line.TrimEnd().EndsWith(front, StringComparison.Ordinal));
 
-            Assert.IsGreaterThanOrEqualTo(0, index, $"A line must end with '{front}' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsGreaterThanOrEqualTo(0,
+                                          index,
+                                          $"A line must end with '{front}' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
             Assert.IsLessThan(lines.Length - 1, index);
-            Assert.IsTrue(lines[index + 1].TrimStart().StartsWith(behind, StringComparison.Ordinal), $"The line behind '{front}' must start with '{behind}' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsTrue(lines[index + 1].TrimStart().StartsWith(behind, StringComparison.Ordinal),
+                          $"The line behind '{front}' must start with '{behind}' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
         }
 
         AssertSecondPassIsStable(input, parseOptions);
@@ -444,8 +510,12 @@ public abstract class FormatterTestsBase
     {
         var expected = GetShapeSpan(text, shapeText, occurrence);
 
-        Assert.AreEqual(expected.Start, location.SourceSpan.Start, $"The location must start where the shape starts under {endingName} line endings.");
-        Assert.AreEqual(shapeText, text.Substring(location.SourceSpan.Start, location.SourceSpan.Length).TrimEnd('\r', '\n'), $"The location must cover the shape under {endingName} line endings.");
+        Assert.AreEqual(expected.Start,
+                        location.SourceSpan.Start,
+                        $"The location must start where the shape starts under {endingName} line endings.");
+        Assert.AreEqual(shapeText,
+                        text.Substring(location.SourceSpan.Start, location.SourceSpan.Length).TrimEnd('\r', '\n'),
+                        $"The location must cover the shape under {endingName} line endings.");
     }
 
     /// <summary>
@@ -524,7 +594,9 @@ public abstract class FormatterTestsBase
 
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
-            Assert.AreEqual(text, result.Output.GetText(TestContext.CancellationToken).ToString(), $"The formatter must return a refused input unchanged under {endingName} line endings.");
+            Assert.AreEqual(text,
+                            result.Output.GetText(TestContext.CancellationToken).ToString(),
+                            $"The formatter must return a refused input unchanged under {endingName} line endings.");
             Assert.IsNotNull(result.Unsupported, $"The formatter must report the input as unsupported under {endingName} line endings.");
             Assert.AreEqual(reason, result.Unsupported.Reason);
             Assert.AreSame(tree, result.Unsupported.Location.SourceTree, "The location must be in the caller's syntax tree.");
@@ -536,7 +608,7 @@ public abstract class FormatterTestsBase
     /// Formats the input with <see cref="ReihitsuFormatter.FormatSyntaxTree"/> under LF and CRLF line endings and verifies that
     /// the formatter does not refuse it as unsupported, and that its output is a fixed point of the formatter as
     /// <see cref="AssertSecondPassIsStable"/> verifies. A test that knows the exact output asserts it with
-    /// <see cref="AssertRuleResult(string, string, CSharpParseOptions)"/> in addition
+    /// <see cref="AssertRuleResult(string, string, CSharpParseOptions, int)"/> in addition
     /// </summary>
     /// <param name="input">The input source text</param>
     /// <param name="parseOptions">The parse options to use, or <see langword="null"/> for the defaults</param>
@@ -544,11 +616,14 @@ public abstract class FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                  parseOptions,
+                                                  cancellationToken: TestContext.CancellationToken);
 
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
-            Assert.IsNull(result.Unsupported, $"The formatter must not refuse the input under {DescribeLineEnding(endOfLine)} line endings: {result.Unsupported?.Reason}");
+            Assert.IsNull(result.Unsupported,
+                          $"The formatter must not refuse the input under {DescribeLineEnding(endOfLine)} line endings: {result.Unsupported?.Reason}");
         }
 
         AssertSecondPassIsStable(input, parseOptions);
@@ -563,33 +638,34 @@ public abstract class FormatterTestsBase
     /// <param name="expected">The expected formatted output, or <see langword="null"/> when the input is already formatted</param>
     /// <param name="endOfLine">The end-of-line sequence to format with</param>
     /// <param name="parseOptions">The parse options to use, or <see langword="null"/> for the defaults</param>
-    private static void AssertRuleResult(string input, string expected, string endOfLine, CSharpParseOptions parseOptions)
+    /// <param name="maximumLineLength">The maximum line length the input is formatted with</param>
+    private static void AssertRuleResult(string input, string expected, string endOfLine, CSharpParseOptions parseOptions, int maximumLineLength)
     {
         var normalizedInput = NormalizeLineEndings(input, endOfLine);
         var endingName = DescribeLineEnding(endOfLine);
 
         if (string.IsNullOrEmpty(expected))
         {
-            var actual = FormatterPass.Format(normalizedInput, endOfLine, parseOptions);
+            var actual = FormatterPass.Format(normalizedInput, endOfLine, parseOptions, maximumLineLength);
 
             Assert.AreEqual(normalizedInput, actual, $"Formatter changed already-formatted source under {endingName} line endings.");
             AssertUsesLineEnding(actual, endOfLine);
 
-            PhaseStabilityCheck.Verify(actual, endOfLine, parseOptions);
+            PhaseStabilityCheck.Verify(actual, endOfLine, parseOptions, maximumLineLength);
         }
         else
         {
             var normalizedExpected = NormalizeLineEndings(expected, endOfLine);
-            var actual = FormatterPass.Format(normalizedInput, endOfLine, parseOptions);
+            var actual = FormatterPass.Format(normalizedInput, endOfLine, parseOptions, maximumLineLength);
 
             Assert.AreEqual(normalizedExpected, actual, $"Formatter output mismatch under {endingName} line endings.");
             AssertUsesLineEnding(actual, endOfLine);
 
-            var actualSecondPass = FormatterPass.Format(actual, endOfLine, parseOptions);
+            var actualSecondPass = FormatterPass.Format(actual, endOfLine, parseOptions, maximumLineLength);
 
             Assert.AreEqual(normalizedExpected, actualSecondPass, $"Formatter is not idempotent under {endingName} line endings.");
 
-            PhaseStabilityCheck.Verify(actualSecondPass, endOfLine, parseOptions);
+            PhaseStabilityCheck.Verify(actualSecondPass, endOfLine, parseOptions, maximumLineLength);
         }
     }
 

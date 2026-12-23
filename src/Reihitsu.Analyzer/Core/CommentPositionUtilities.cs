@@ -49,60 +49,77 @@ internal static class CommentPositionUtilities
 
     /// <summary>
     /// Determines whether the trivia is a documentation comment that documents a declaration, as the compiler reads it
-    /// (SHARED-COMMENT-001): it stands in the leading trivia of the first token of a type, a delegate, a member, or an enum
-    /// member, and no later documentation comment follows it there with an ordinary comment or a directive between the
-    /// two
+    /// (SHARED-COMMENT-001): it is one of the comments that start at <see cref="GetDocumentingCommentsStart"/>. A caller
+    /// that checks every comment in front of a token gets that position once instead
     /// </summary>
     /// <param name="trivia">Trivia</param>
     /// <returns><see langword="true"/> if the trivia documents a declaration</returns>
     internal static bool IsDocumentingComment(SyntaxTrivia trivia)
     {
-        if (IsDocumentationComment(trivia) == false
-            || GetDeclarationStartingWith(trivia.Token) == null)
+        return IsDocumentationComment(trivia)
+               && trivia.FullSpan.Start < trivia.Token.SpanStart
+               && GetDocumentingCommentsStart(trivia.Token) is int start
+               && trivia.FullSpan.Start >= start;
+    }
+
+    /// <summary>
+    /// Gets the position the documentation of a declaration starts at, as the compiler reads it (SHARED-COMMENT-001). Every
+    /// documentation comment from this position up to the token documents the declaration: it stands in the leading trivia of
+    /// the first token of a type, a delegate, a member, or an enum member, and no later documentation comment follows it there
+    /// with an ordinary comment or a directive between the two
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns>
+    /// The start of the first documentation comment that documents the declaration, or <see langword="null"/> if the token
+    /// does not start a documentable declaration or no documentation comment stands in front of it
+    /// </returns>
+    internal static int? GetDocumentingCommentsStart(SyntaxToken token)
+    {
+        // Checked first, so that a token that starts no declaration costs no scan of the comments in front of it
+        if (GetDeclarationStartingWith(token) == null)
         {
-            return false;
+            return null;
         }
 
-        var leadingTrivia = trivia.Token.LeadingTrivia;
-        var commentIndex = leadingTrivia.IndexOf(trivia);
-        var isSeparated = false;
+        int? start = null;
+        var leadingTrivia = token.LeadingTrivia;
 
-        if (commentIndex < 0)
+        for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
         {
-            return false;
-        }
+            var trivia = leadingTrivia[triviaIndex];
 
-        for (var triviaIndex = commentIndex + 1; triviaIndex < leadingTrivia.Count; triviaIndex++)
-        {
-            var followingTrivia = leadingTrivia[triviaIndex];
-
-            if (IsDocumentationComment(followingTrivia))
+            if (IsDocumentationComment(trivia))
             {
-                if (isSeparated)
-                {
-                    return false;
-                }
+                start = trivia.FullSpan.Start;
             }
-            else
+            else if (start != null
+                     && (SyntaxTriviaUtilities.IsCommentTrivia(trivia) || trivia.IsDirective))
             {
-                isSeparated |= SyntaxTriviaUtilities.IsCommentTrivia(followingTrivia) || followingTrivia.IsDirective;
+                break;
             }
         }
 
-        return true;
+        return start;
     }
 
     /// <summary>
     /// Gets the documentable declaration that starts with the given token: a type, a delegate, a member, or an enum
-    /// member, ahead of its attribute lists and modifiers
+    /// member, ahead of its attribute lists and modifiers. A token without text, such as a missing one, starts none
     /// </summary>
     /// <param name="token">Token</param>
     /// <returns>The declaration, or <see langword="null"/> if the token does not start one</returns>
     internal static MemberDeclarationSyntax GetDeclarationStartingWith(SyntaxToken token)
     {
+        if (token.Span.IsEmpty)
+        {
+            return null;
+        }
+
+        // A node starts with the token exactly when both start at the same position. Looking up the first token of each
+        // node instead would descend through the whole nesting again on every level
         for (var node = token.Parent; node != null; node = node.Parent)
         {
-            if (node.GetFirstToken() != token)
+            if (node.FullSpan.Start != token.FullSpan.Start)
             {
                 return null;
             }
@@ -363,7 +380,10 @@ internal static class CommentPositionUtilities
     /// <param name="closeParenToken">Closing parenthesis of the header</param>
     /// <param name="body">Embedded statement</param>
     /// <returns><see langword="true"/> if the node is one of these statements</returns>
-    internal static bool TryGetStatementHeader(SyntaxNode node, out SyntaxToken headerStart, out SyntaxToken closeParenToken, out StatementSyntax body)
+    internal static bool TryGetStatementHeader(SyntaxNode node,
+                                               out SyntaxToken headerStart,
+                                               out SyntaxToken closeParenToken,
+                                               out StatementSyntax body)
     {
         (headerStart, closeParenToken, body) = node switch
                                                {

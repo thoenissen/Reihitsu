@@ -47,14 +47,20 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyCodeFixProvider : Com
     #region CommentSafeSpanReplacementCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetReplacement(SyntaxNode root, SourceText sourceText, TextSpan diagnosticSpan, out TextSpan guardSpan, out TextSpan replacementSpan, out string replacementText)
+    protected override bool TryGetReplacement(SyntaxNode root,
+                                              SourceText sourceText,
+                                              TextSpan diagnosticSpan,
+                                              out TextSpan guardSpan,
+                                              out TextSpan replacementSpan,
+                                              out string replacementText)
     {
         var token = root.FindToken(diagnosticSpan.Start);
         var previousToken = token.GetPreviousToken();
         var nextToken = token.GetNextToken();
 
         // Mirrors RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzer: only a same-line side can carry the
-        // flagged unwanted space, so the fix must never reach across a line break into the other side.
+        // flagged unwanted space, so the fix must never reach across a line break or into a side that touches a
+        // comment (SHARED-SPACING-002).
         var (hasLeadingSpace, hasTrailingSpace) = AdjacentTokenSpacingUtilities.DetermineSameLineAdjacentSpacing(token, sourceText);
 
         if (hasLeadingSpace == false && hasTrailingSpace == false)

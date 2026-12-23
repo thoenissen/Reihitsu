@@ -1810,7 +1810,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1844,7 +1845,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -2255,6 +2257,136 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                                          }
                                                  };
                                      }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an assignment whose object creation is assigned by an assignment statement lays out
+    /// the assignment, with a complex element behind a comment that leads its line, and leaves the unformatted code of the
+    /// statement around it as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-004")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-INIT-002")]
+    public async Task VerifyFixLeavesTheAssignmentStatementAroundTheObjectCreationAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    Dictionary<int, int> D { get; } = new Dictionary<int, int>();
+
+                                    int X { get; set; }
+
+                                    void M(C a)
+                                    {
+                                        a=new C
+                                          {
+                                              X=1,
+                                              {|RH5304:D =
+                                              {
+                                                  /* e */ {
+                                                      1,
+                                                      2
+                                                  }
+                                              }|}
+                                          };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     Dictionary<int, int> D { get; } = new Dictionary<int, int>();
+
+                                     int X { get; set; }
+
+                                     void M(C a)
+                                     {
+                                         a=new C
+                                           {
+                                               X=1,
+                                               D = {
+                                                       /* e */ {
+                                                                   1,
+                                                                   2
+                                                               }
+                                                   }
+                                           };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an assignment whose object creation is the expression body of a property lays out
+    /// the assignment, with a complex element behind a comment that leads its line, and leaves the unformatted code of the
+    /// expression body around it as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5304-004")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-INIT-002")]
+    public async Task VerifyFixLeavesTheExpressionBodyAroundTheObjectCreationAsWritten(string endOfLine)
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    Dictionary<int, int> D { get; } = new Dictionary<int, int>();
+
+                                    int X { get; set; }
+
+                                    C P=>new C
+                                         {
+                                             X=1,
+                                             {|RH5304:D =
+                                             {
+                                                 /* e */ {
+                                                     1,
+                                                     2
+                                                 }
+                                             }|}
+                                         };
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     Dictionary<int, int> D { get; } = new Dictionary<int, int>();
+
+                                     int X { get; set; }
+
+                                     C P=>new C
+                                          {
+                                              X=1,
+                                              D = {
+                                                      /* e */ {
+                                                                  1,
+                                                                  2
+                                                              }
+                                                  }
+                                          };
                                  }
                                  """;
 
@@ -2715,7 +2847,9 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
         // Verifies that Fix All converges in one iteration for multiple assignment-owned complex elements
         return new FixAllScenario(testData,
                                   fixedData,
-                                  Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2),
+                                  Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                              MessageFormat,
+                                              2),
                                   static config => config.NumberOfFixAllIterations = 1);
     }
 

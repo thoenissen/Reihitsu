@@ -76,6 +76,12 @@ internal sealed class FormatCommandHandler
     private readonly int _maxParallelism;
 
     /// <summary>
+    /// The maximum line length of every file given with --max-line-length, or <see langword="null"/> when each file takes the
+    /// one of its nearest configuration file (CLI-025, CLI-026)
+    /// </summary>
+    private readonly int? _maxLineLength;
+
+    /// <summary>
     /// Parse options carrying the resolved C# language version, so parsing and formatting target the same version
     /// </summary>
     private readonly CSharpParseOptions _parseOptions;
@@ -122,7 +128,18 @@ internal sealed class FormatCommandHandler
     /// <param name="dependencies">The command dependencies</param>
     /// <param name="suppressUnsupported">If <see langword="true"/>, report a file the formatter refuses as unsupported as a warning that does not change the exit code</param>
     /// <param name="maxParallelism">Maximum number of files processed at the same time; <c>1</c> processes one file after another</param>
-    public FormatCommandHandler(string[] paths, bool checkOnly, bool dryRun, bool verbose, bool force, bool utf8Bom, LanguageVersion languageVersion, FormatCommandDependencies dependencies, bool suppressUnsupported, int maxParallelism)
+    /// <param name="maxLineLength">The maximum line length of every file, or <see langword="null"/> to take each file's from its nearest configuration file</param>
+    public FormatCommandHandler(string[] paths,
+                                bool checkOnly,
+                                bool dryRun,
+                                bool verbose,
+                                bool force,
+                                bool utf8Bom,
+                                LanguageVersion languageVersion,
+                                FormatCommandDependencies dependencies,
+                                bool suppressUnsupported,
+                                int maxParallelism,
+                                int? maxLineLength = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxParallelism, 1);
         ArgumentNullException.ThrowIfNull(paths);
@@ -141,6 +158,7 @@ internal sealed class FormatCommandHandler
         _utf8Bom = utf8Bom;
         _suppressUnsupported = suppressUnsupported;
         _maxParallelism = maxParallelism;
+        _maxLineLength = maxLineLength;
         _parseOptions = CSharpParseOptions.Default.WithLanguageVersion(languageVersion);
         _fileSystem = dependencies.FileSystem;
         _console = dependencies.Console;
@@ -169,13 +187,20 @@ internal sealed class FormatCommandHandler
             return ExitCodes.Error;
         }
 
-        var files = CollectFiles();
+        var files = FileSelection.CollectFiles(_paths, _fileSystem);
 
         if (files.Count == 0)
         {
             _console.WriteLine("No .cs files found.");
 
             return ExitCodes.Success;
+        }
+
+        var lengths = await GetMaximumLineLengthsAsync(files, cancellationToken).ConfigureAwait(false);
+
+        if (lengths == null)
+        {
+            return ExitCodes.Error;
         }
 
         var confirmationExitCode = await ConfirmLargeRunIfRequiredAsync(files, cancellationToken).ConfigureAwait(false);
@@ -185,9 +210,18 @@ internal sealed class FormatCommandHandler
             return confirmationExitCode.Value;
         }
 
-        var (totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode) = await ProcessFilesAsync(files, cancellationToken).ConfigureAwait(false);
+        var (totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode) = await ProcessFilesAsync(files,
+                                                                                                                                                                            lengths,
+                                                                                                                                                                            cancellationToken).ConfigureAwait(false);
 
-        PrintSummary(totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode);
+        PrintSummary(totalFiles,
+                     changedFiles,
+                     skippedSyntaxErrors,
+                     skippedEncoding,
+                     skippedGenerated,
+                     errorFiles,
+                     skippedUnsupported,
+                     skippedHiddenCode);
 
         // A file the formatter refuses is one the tool could not do its job on, unless the run reports it as a warning (CLI-017)
         if (errorFiles > 0
@@ -205,32 +239,6 @@ internal sealed class FormatCommandHandler
     }
 
     /// <summary>
-    /// Determines whether a recursively discovered file is within a build output directory below the explicit
-    /// directory target
-    /// </summary>
-    /// <param name="filePath">The file path to check</param>
-    /// <param name="selectionRoot">The explicitly selected directory path</param>
-    /// <param name="pathComparer">The platform-specific path comparer</param>
-    /// <returns><see langword="true"/> if the file is in a build output directory; otherwise, <see langword="false"/></returns>
-    private static bool IsInBuildOutputDirectory(string filePath, string selectionRoot, StringComparer pathComparer)
-    {
-        var relativePath = Path.GetRelativePath(selectionRoot, filePath);
-        var segments = relativePath.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries);
-
-        // The final segment is the file name. Only recursively discovered directory segments are exclusions; the
-        // explicitly selected root is absent from the relative path and therefore always remains eligible.
-        for (var index = 0; index < segments.Length - 1; index++)
-        {
-            if (pathComparer.Equals(segments[index], "bin") || pathComparer.Equals(segments[index], "obj"))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Determines whether an encoding represents UTF-8 with a byte order mark
     /// </summary>
     /// <param name="encoding">The encoding to inspect</param>
@@ -242,17 +250,34 @@ internal sealed class FormatCommandHandler
     }
 
     /// <summary>
-    /// Adds a file to the collection if it has not already been added
+    /// Gets the maximum line length of every selected file: the one --max-line-length gives, without reading any configuration
+    /// file (CLI-025), or the one of each file's nearest configuration file (CLI-026). When RH0001 reports a problem in such a
+    /// configuration file, or one cannot be read, the problems are written to standard error and the run stops before any
+    /// selected file is read (CLI-027)
     /// </summary>
-    /// <param name="fullPath">The full path of the file</param>
-    /// <param name="files">The collection of files being built</param>
-    /// <param name="seen">The set of full paths already added</param>
-    private static void AddFile(string fullPath, List<string> files, HashSet<string> seen)
+    /// <param name="files">The selected files</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
+    /// <returns>The maximum line length of each file, <see langword="null"/> where the formatter is passed none, or <see langword="null"/> when the run stops</returns>
+    private async Task<IReadOnlyDictionary<string, int?>> GetMaximumLineLengthsAsync(List<string> files, CancellationToken cancellationToken)
     {
-        if (seen.Add(fullPath))
+        if (_maxLineLength != null)
         {
-            files.Add(fullPath);
+            return files.ToDictionary(file => file, _ => _maxLineLength, PathComparison.Comparer);
         }
+
+        var (errorLines, lengths) = await ConfigurationFileLookup.CheckAsync(files, _fileSystem, cancellationToken).ConfigureAwait(false);
+
+        if (errorLines.Count == 0)
+        {
+            return lengths;
+        }
+
+        foreach (var errorLine in errorLines)
+        {
+            _console.WriteErrorLine(errorLine);
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -261,6 +286,7 @@ internal sealed class FormatCommandHandler
     /// (CLI-022)
     /// </summary>
     /// <param name="files">Files to process</param>
+    /// <param name="lengths">The maximum line length of each file, <see langword="null"/> where the formatter is passed none</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The aggregate file-processing counters</returns>
     /// <remarks>
@@ -271,6 +297,7 @@ internal sealed class FormatCommandHandler
     /// stays parallel
     /// </remarks>
     private async Task<(int TotalFiles, int ChangedFiles, int SkippedSyntaxErrors, int SkippedEncoding, int SkippedGenerated, int ErrorFiles, int SkippedUnsupported, int SkippedHiddenCode)> ProcessFilesAsync(IReadOnlyList<string> files,
+                                                                                                                                                                                                                IReadOnlyDictionary<string, int?> lengths,
                                                                                                                                                                                                                 CancellationToken cancellationToken)
     {
         var outputs = new BufferedConsoleOutput[files.Count];
@@ -309,7 +336,11 @@ internal sealed class FormatCommandHandler
                                    {
                                        try
                                        {
-                                           var result = await ProcessSelectedFileAsync(files[fileIndex], outputs[fileIndex], fileAccess, cancellationToken).ConfigureAwait(false);
+                                           var result = await ProcessSelectedFileAsync(files[fileIndex],
+                                                                                       lengths[files[fileIndex]],
+                                                                                       outputs[fileIndex],
+                                                                                       fileAccess,
+                                                                                       cancellationToken).ConfigureAwait(false);
 
                                            lock (outputGate)
                                            {
@@ -405,13 +436,18 @@ internal sealed class FormatCommandHandler
     /// by <see cref="ProcessFileAsync"/>
     /// </summary>
     /// <param name="filePath">The file path to process</param>
+    /// <param name="maximumLineLength">The maximum line length of the file, or <see langword="null"/> to pass the formatter none</param>
     /// <param name="console">The output that collects the file's lines</param>
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters for the file</returns>
-    private async Task<FileProcessResult> ProcessSelectedFileAsync(string filePath, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
+    private async Task<FileProcessResult> ProcessSelectedFileAsync(string filePath,
+                                                                   int? maximumLineLength,
+                                                                   IConsoleOutput console,
+                                                                   SemaphoreSlim fileAccess,
+                                                                   CancellationToken cancellationToken)
     {
-        if (GeneratedFileUtilities.IsGeneratedFile(filePath))
+        if (FileSelection.IsGeneratedFile(filePath))
         {
             if (_verbose)
             {
@@ -421,7 +457,7 @@ internal sealed class FormatCommandHandler
             return FileProcessResult.SkippedGenerated;
         }
 
-        return await ProcessFileAsync(filePath, console, fileAccess, cancellationToken).ConfigureAwait(false);
+        return await ProcessFileAsync(filePath, maximumLineLength, console, fileAccess, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -483,11 +519,16 @@ internal sealed class FormatCommandHandler
     /// Processes a single file and returns aggregate counters for summary reporting
     /// </summary>
     /// <param name="filePath">The file path to process</param>
+    /// <param name="maximumLineLength">The maximum line length of the file, or <see langword="null"/> to pass the formatter none</param>
     /// <param name="console">The output that collects the file's lines</param>
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters for the file</returns>
-    private async Task<FileProcessResult> ProcessFileAsync(string filePath, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
+    private async Task<FileProcessResult> ProcessFileAsync(string filePath,
+                                                           int? maximumLineLength,
+                                                           IConsoleOutput console,
+                                                           SemaphoreSlim fileAccess,
+                                                           CancellationToken cancellationToken)
     {
         try
         {
@@ -501,7 +542,7 @@ internal sealed class FormatCommandHandler
                 return skipResult.Value;
             }
 
-            var formattingResult = _formatter.FormatSyntaxTree(syntaxTree, cancellationToken);
+            var formattingResult = _formatter.FormatSyntaxTree(syntaxTree, maximumLineLength, cancellationToken);
 
             if (formattingResult.Unsupported != null)
             {
@@ -524,7 +565,13 @@ internal sealed class FormatCommandHandler
                 return FileProcessResult.NoChange;
             }
 
-            await HandleChangedFileAsync(filePath, originalContent, formattedContent, fileRead.Encoding, console, fileAccess, cancellationToken).ConfigureAwait(false);
+            await HandleChangedFileAsync(filePath,
+                                         originalContent,
+                                         formattedContent,
+                                         fileRead.Encoding,
+                                         console,
+                                         fileAccess,
+                                         cancellationToken).ConfigureAwait(false);
 
             return FileProcessResult.Changed;
         }
@@ -602,7 +649,13 @@ internal sealed class FormatCommandHandler
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests before the write starts</param>
     /// <returns>A task that completes when file handling is finished</returns>
-    private async Task HandleChangedFileAsync(string filePath, string originalContent, string formattedContent, Encoding originalEncoding, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
+    private async Task HandleChangedFileAsync(string filePath,
+                                              string originalContent,
+                                              string formattedContent,
+                                              Encoding originalEncoding,
+                                              IConsoleOutput console,
+                                              SemaphoreSlim fileAccess,
+                                              CancellationToken cancellationToken)
     {
         if (_checkOnly)
         {
@@ -683,7 +736,7 @@ internal sealed class FormatCommandHandler
             return null;
         }
 
-        var candidateFiles = files.Where(filePath => GeneratedFileUtilities.IsGeneratedFile(filePath) == false).ToArray();
+        var candidateFiles = files.Where(filePath => FileSelection.IsGeneratedFile(filePath) == false).ToArray();
 
         if (candidateFiles.Length <= LargeRunConfirmationThreshold)
         {
@@ -728,49 +781,6 @@ internal sealed class FormatCommandHandler
     }
 
     /// <summary>
-    /// Collects all C# source files from the configured paths
-    /// </summary>
-    /// <returns>A list of file paths to process</returns>
-    private List<string> CollectFiles()
-    {
-        var files = new List<string>();
-
-        // Normalize to full paths and track what has already been added so a file passed both directly and via a
-        // parent directory (overlapping inputs) is formatted and counted only once. Path case sensitivity is
-        // platform-dependent, so dedupe with the CLI's one path comparer.
-        var comparer = PathComparison.Comparer;
-        var seen = new HashSet<string>(comparer);
-
-        foreach (var path in _paths)
-        {
-            if (_fileSystem.FileExists(path))
-            {
-                if (path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
-                {
-                    AddFile(_fileSystem.GetFullPath(path), files, seen);
-                }
-            }
-            else if (_fileSystem.DirectoryExists(path))
-            {
-                var selectionRoot = _fileSystem.GetFullPath(path);
-                var directoryFiles = _fileSystem.EnumerateFiles(path, "*.cs", SearchOption.AllDirectories);
-
-                foreach (var directoryFile in directoryFiles)
-                {
-                    var fullPath = _fileSystem.GetFullPath(directoryFile);
-
-                    if (IsInBuildOutputDirectory(fullPath, selectionRoot, comparer) == false)
-                    {
-                        AddFile(fullPath, files, seen);
-                    }
-                }
-            }
-        }
-
-        return files;
-    }
-
-    /// <summary>
     /// Prints a summary of the formatting operation to the console
     /// </summary>
     /// <param name="totalFiles">The total number of files processed</param>
@@ -781,7 +791,14 @@ internal sealed class FormatCommandHandler
     /// <param name="errorFiles">The number of files that encountered errors during processing</param>
     /// <param name="skippedUnsupported">The number of files skipped because the formatter refuses them as unsupported</param>
     /// <param name="skippedHiddenCode">The number of files skipped because they hold code that another build configuration hides</param>
-    private void PrintSummary(int totalFiles, int changedFiles, int skippedSyntaxErrors, int skippedEncoding, int skippedGenerated, int errorFiles, int skippedUnsupported, int skippedHiddenCode)
+    private void PrintSummary(int totalFiles,
+                              int changedFiles,
+                              int skippedSyntaxErrors,
+                              int skippedEncoding,
+                              int skippedGenerated,
+                              int errorFiles,
+                              int skippedUnsupported,
+                              int skippedHiddenCode)
     {
         _console.WriteLine(string.Empty);
 

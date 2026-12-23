@@ -4,14 +4,15 @@
 |---|---|
 | ID prefix | SHARED-CHAIN |
 | Status | Active |
-| Code owners | `FluentChain`, `FluentChainLink`, `FluentChainAttachedPart`, `FluentChainUtilities`, `FluentChainAnalyzerBase`, `FluentChainCodeFixHelper` |
-| Uses | FMT-PIPE-002, FMT-PIPE-017, SHARED-BLANK-008, SHARED-COMMENT-012, SHARED-FIX-006, SHARED-FIX-007 |
+| Code owners | `FluentChain`, `FluentChainLink`, `FluentChainUtilities`, `FluentChainAnalyzerBase`, `FluentChainCodeFixHelper` |
+| Uses | FMT-BREAK-077, FMT-BREAK-099, FMT-PIPE-002, FMT-PIPE-017, SHARED-BLANK-008, SHARED-COMMENT-012, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-014, SHARED-LIMIT-003 |
 
 This spec covers the layout of member-access chains (`items.Where(…).Select(…)`) that the analyzer and the formatter must agree on: what a chain is, when it counts as wrapped, which links must start a line, and the column wrapped links align to. The analyzer rules RH5112, RH5201, and RH5048 report against this policy, and the code fixes of RH5112, RH5201, RH5115, and RH5116 lay a chain out by it; the formatter's line-break phase (FMT-BREAK) and indentation phase (FMT-INDENT) produce it.
 
 ## Non-goals
 
-- Deciding when a chain is too long. Neither surface wraps a chain the author wrote on one line.
+- Reporting a chain because its line is long. No analyzer rule does.
+- Which chains the formatter wraps because their line is long, and in which order with other constructs — FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-082.
 - Comments between later links of a wrapped chain — only a comment in front of the first link has a rule.
 - How the formatter rejoins a member name split from its dot or an attached part split from its element — specified in FMT-BREAK; RH5115 reports an element access or a conditional element access split from its element, and RH5116 a null-forgiving operator.
 
@@ -48,11 +49,11 @@ class C
 }
 ```
 
-### SHARED-CHAIN-002 — Only the author wraps a chain
+### SHARED-CHAIN-002 — A chain is wrapped by its author, or by the formatter when its line is too long
 
-A chain MUST count as wrapped only when one of its link operators starts a line (SHARED-BLANK-008) or holds a line break. Analyzer and formatter MUST NOT require or introduce a wrap in a chain the author wrote on one line, however long it is.
+A chain MUST count as wrapped only when one of its link operators starts a line (SHARED-BLANK-008) or holds a line break. An analyzer MUST NOT report a chain the author wrote on one line for not being wrapped, however long the line is. The formatter MUST NOT introduce a wrap in such a chain unless one of its lines is longer than the maximum line length (SHARED-LIMIT-003) and FMT-BREAK-077 wraps it, or the chain stands in the header of a `for` statement and FMT-BREAK-099 wraps it because it cannot stand on one line; the chain then counts as wrapped, like one its author wrapped.
 
-Why: Whether a chain is long enough to wrap depends on the reader, the screen, and the surrounding code; the policy only governs how a chain is wrapped once its author decided to wrap it.
+Why: Within the limit a project sets, whether a chain is worth wrapping depends on the reader and the surrounding code, so it is the author's decision, and the policy only governs how a wrapped chain is laid out. A chain with a line over the limit is wrapped by the formatter, as the maintainer decided; no rule reports it, because the author has nothing to decide there.
 
 Example:
 
@@ -66,7 +67,22 @@ class C
 }
 ```
 
-is left unchanged.
+is left unchanged by the formatter with the default maximum line length of 150 and is not reported. With the maximum line length 80, the formatter wraps it:
+
+```csharp
+class C
+{
+    void M()
+    {
+        var a = items.Where(x => x.A)
+                     .Select(x => x.B)
+                     .OrderBy(x => x)
+                     .ThenBy(x => x)
+                     .ToList()
+                     .AsReadOnly();
+    }
+}
+```
 
 ### SHARED-CHAIN-003 — The first link stays on the root's line
 
@@ -354,7 +370,7 @@ class C
 
 ### SHARED-CHAIN-008 — A chain fix gives the chain its formatted layout
 
-A code fix that lays out a chain MUST give the whole chain — every link, not only the reported one — the line breaks that formatting the document gives it, and the columns the formatter gives it from the column its first token keeps (SHARED-CHAIN-009), and MUST NOT split a link operator.
+A code fix that lays out a chain MUST give the whole chain — every link, not only the reported one — the line breaks that formatting the document without a maximum line length gives it (SHARED-FIX-014), and the columns the formatter gives it from the column its first token keeps (SHARED-CHAIN-009), and MUST NOT split a link operator.
 
 Why: One diagnostic of a chain is usually one of several, and fixing one link at a time could leave the chain in a layout the formatter would change again. Taking the layout the formatter gives the whole chain, instead of a layout of its own, clears every diagnostic the chain had in one application.
 

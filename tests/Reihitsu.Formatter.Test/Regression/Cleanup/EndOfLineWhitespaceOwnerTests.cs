@@ -1278,6 +1278,7 @@ public class EndOfLineWhitespaceOwnerTests : FormatterTestsBase
 
                                                     return;
                                                 }
+
                                             case 3:
                                                 {
                                                     K(7);
@@ -1451,7 +1452,9 @@ public class EndOfLineWhitespaceOwnerTests : FormatterTestsBase
 
             var line = ShowSpaces(expectedLine);
 
-            Assert.IsGreaterThanOrEqualTo(0, Array.IndexOf(lines, line), $"The output of {phaseName} under {DescribeLineEnding(endOfLine)} line endings holds no line '{line}':{Environment.NewLine}{Escape(output)}");
+            Assert.IsGreaterThanOrEqualTo(0,
+                                          Array.IndexOf(lines, line),
+                                          $"The output of {phaseName} under {DescribeLineEnding(endOfLine)} line endings holds no line '{line}':{Environment.NewLine}{Escape(output)}");
         }
     }
 
@@ -1471,11 +1474,15 @@ public class EndOfLineWhitespaceOwnerTests : FormatterTestsBase
 
             var index = Array.FindIndex(lines, line => line.TrimEnd().EndsWith(lineText, StringComparison.Ordinal));
 
-            Assert.IsGreaterThanOrEqualTo(0, index, $"The output of {phaseName} under {DescribeLineEnding(endOfLine)} line endings holds no line ending in '{lineText}':{Environment.NewLine}{Escape(output)}");
+            Assert.IsGreaterThanOrEqualTo(0,
+                                          index,
+                                          $"The output of {phaseName} under {DescribeLineEnding(endOfLine)} line endings holds no line ending in '{lineText}':{Environment.NewLine}{Escape(output)}");
 
             var line = lines[index];
 
-            Assert.AreEqual(ShowSpaces(expectedWhitespace), line[line.TrimEnd().Length..], $"Unexpected whitespace at the end of the line '{line.TrimEnd()}' in the output of {phaseName} under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{Escape(output)}");
+            Assert.AreEqual(ShowSpaces(expectedWhitespace),
+                            line[line.TrimEnd().Length..],
+                            $"Unexpected whitespace at the end of the line '{line.TrimEnd()}' in the output of {phaseName} under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{Escape(output)}");
         }
     }
 
@@ -1491,7 +1498,9 @@ public class EndOfLineWhitespaceOwnerTests : FormatterTestsBase
         {
             var (output, _) = GetPhaseLines(inputWithLf, endOfLine, phaseName);
 
-            Assert.AreEqual(Escape(NormalizeLineEndings(ShowSpaces(expectedWithLf), endOfLine)), Escape(output), $"Unexpected output of {phaseName} under {DescribeLineEnding(endOfLine)} line endings");
+            Assert.AreEqual(Escape(NormalizeLineEndings(ShowSpaces(expectedWithLf), endOfLine)),
+                            Escape(output),
+                            $"Unexpected output of {phaseName} under {DescribeLineEnding(endOfLine)} line endings");
         }
     }
 

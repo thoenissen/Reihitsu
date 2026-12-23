@@ -227,39 +227,29 @@ public class RH6001KeywordsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment alone between the keyword and its parenthesis does not separate them, and that the
-    /// fix inserts the space directly after the keyword, in front of the comment
+    /// Verifies that a space missing between a keyword, a comment, and the parenthesis is not reported, while a keyword
+    /// directly in front of its parenthesis is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6001-001")]
-    [Requirement("RH6001-004")]
-    public async Task VerifyCommentAloneDoesNotSeparateKeywordAndFixInsertsSpaceBeforeComment()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyKeywordGluedToACommentIsNotReported()
     {
         const string testData = """
                                 internal class TestClass
                                 {
                                     void Method(int a)
                                     {
-                                        {|#0:if|}/* note */(a > 1)
+                                        if/* note */(a > 1)
                                         {
+                                            {|RH6001:throw|}(new System.Exception());
                                         }
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     void Method(int a)
-                                     {
-                                         if /* note */(a > 1)
-                                         {
-                                         }
-                                     }
-                                 }
-                                 """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6001KeywordsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>

@@ -456,7 +456,9 @@ public class CollectionExpressionAlignmentTests : FormatterTestsBase
                                 sealed class ActionOption<T>
                                 {
                                     public string Caption { get; set; }
+
                                     public object Symbol { get; set; }
+
                                     public System.Func<Task<T>> Resolver { get; set; }
                                 }
 
@@ -474,6 +476,7 @@ public class CollectionExpressionAlignmentTests : FormatterTestsBase
                                     {
                                         return null;
                                     }
+
                                     public static object GetDeclineSymbol(object engine)
                                     {
                                         return null;
@@ -705,7 +708,9 @@ public class CollectionExpressionAlignmentTests : FormatterTestsBase
                              }
 
                              class HealthCheckJob;
+
                              class IndexSyncJob;
+
                              class ReportAggregationJob;
                              """;
 

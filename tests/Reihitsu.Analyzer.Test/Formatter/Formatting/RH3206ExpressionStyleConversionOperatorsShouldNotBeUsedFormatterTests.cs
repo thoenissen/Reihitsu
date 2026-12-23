@@ -40,7 +40,12 @@ public class RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedFormatterTes
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, 3, 56, 3, 61, MessageFormat));
+                              ExpectedDiagnostic(RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzer.DiagnosticId,
+                                                 3,
+                                                 56,
+                                                 3,
+                                                 61,
+                                                 MessageFormat));
     }
 
     #endregion // Tests

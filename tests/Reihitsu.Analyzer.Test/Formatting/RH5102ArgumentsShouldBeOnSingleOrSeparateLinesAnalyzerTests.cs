@@ -546,7 +546,9 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                   }
                                   """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData), Diagnostics(RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(resultData),
+                     Diagnostics(RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -2894,6 +2896,228 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                  """";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change example: a line break behind an ordering's comma, which the formatter joins, leaves the argument list on
+    /// one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-075")]
+    [Requirement("FMT-BREAK-063")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnArgumentListOnOneLineWhoseOrderByClauseIsJoined(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        N{|RH5102:(1, from y in xs orderby y,
+                                             -y select y)|};
+                                    }
+
+                                    void N(int a, object b)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         N(1, from y in xs orderby y, -y select y);
+                                     }
+
+                                     void N(int a, object b)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix puts the argument list on one line when an <c>orderby</c> clause in an argument has only orderings on one
+    /// line each, also when formatting would break one of them over several lines: the ordering keeps its line, so it wraps nothing
+    /// </summary>
+    /// <param name="ordering">Ordering that formatting would break over several lines</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("xs.Count(z => { return true; })", "\n", DisplayName = "Block of a lambda, LF")]
+    [DataRow("xs.Count(z => { return true; })", "\r\n", DisplayName = "Block of a lambda, CRLF")]
+    [DataRow("xs.Count(delegate(int z) { return true; })", "\n", DisplayName = "Block of an anonymous method, LF")]
+    [DataRow("xs.Count(delegate(int z) { return true; })", "\r\n", DisplayName = "Block of an anonymous method, CRLF")]
+    [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3", "\n", DisplayName = "Nested conditional expression, LF")]
+    [DataRow("y > 1 ? y > 2 ? 1 : 2 : 3", "\r\n", DisplayName = "Nested conditional expression, CRLF")]
+    [DataRow("y switch { 1 => 2, _ => 3 }", "\n", DisplayName = "Switch expression, LF")]
+    [DataRow("y switch { 1 => 2, _ => 3 }", "\r\n", DisplayName = "Switch expression, CRLF")]
+    [DataRow("new R { A = y }.A", "\n", DisplayName = "Object initializer, LF")]
+    [DataRow("new R { A = y }.A", "\r\n", DisplayName = "Object initializer, CRLF")]
+    [DataRow("(new R() with { A = y }).A", "\n", DisplayName = "With expression, LF")]
+    [DataRow("(new R() with { A = y }).A", "\r\n", DisplayName = "With expression, CRLF")]
+    public async Task VerifyFixJoinsAnOrderByClauseInAnArgumentWithAOneLineOrderingThatFormattingWouldBreak(string ordering, string endOfLine)
+    {
+        var testCode = $$"""
+                         using System.Linq;
+
+                         class C
+                         {
+                             void M(int[] xs)
+                             {
+                                 N{|RH5102:(1, from y in xs orderby y, {{ordering}},
+                                             -y select y)|};
+                             }
+
+                             void N(int a, object b)
+                             {
+                             }
+                         }
+
+                         struct R
+                         {
+                             public int A;
+                         }
+                         """;
+        var fixedCode = $$"""
+                          using System.Linq;
+
+                          class C
+                          {
+                              void M(int[] xs)
+                              {
+                                  N(1, from y in xs orderby y, {{ordering}}, -y select y);
+                              }
+
+                              void N(int a, object b)
+                              {
+                              }
+                          }
+
+                          struct R
+                          {
+                              public int A;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: an ordering written over several lines keeps the line break behind the comma of an <c>orderby</c> clause in
+    /// an argument, so the argument spans several lines and starts its own line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-075")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAnOrderByClauseInAnArgumentWithAnOrderingWrittenOverSeveralLines(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Linq;
+
+                                class C
+                                {
+                                    void M(int[] xs)
+                                    {
+                                        N{|RH5102:(1, from y in xs orderby xs.Count(z => { return true; }),
+                                                    y
+                                                    + 1, -y select y)|};
+                                    }
+
+                                    void N(int a, object b)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     void M(int[] xs)
+                                     {
+                                         N(1,
+                                           from y in xs orderby xs.Count(z => { return true; }),
+                                                  y
+                                                  + 1, -y select y);
+                                     }
+
+                                     void N(int a, object b)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix puts the arguments of a call inside a tuple on one line, as formatting the document does, in every tuple a Fix
+    /// All reaches
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-BREAK-100")]
+    public async Task VerifyArgumentsInsideATupleAreJoined(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int first, int second, bool isActive)
+                                    {
+                                        var sums = (Sum{|RH5102:(first, second,
+                                                        3)|}, 1);
+                                        var more = (2, Sum{|RH5102:(first, second,
+                                                           4)|});
+                                    }
+
+                                    int Sum(int first, int second, int third)
+                                    {
+                                        return first;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int first, int second, bool isActive)
+                                     {
+                                         var sums = (Sum(first, second, 3), 1);
+                                         var more = (2, Sum(first, second, 4));
+                                     }
+
+                                     int Sum(int first, int second, int third)
+                                     {
+                                         return first;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
     #endregion // Tests

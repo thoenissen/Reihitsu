@@ -123,29 +123,22 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that an opening brace directly after a block comment is reported, and that the fix inserts the space
-    /// between the comment and the brace
+    /// Verifies that a space missing between a comment and an opening brace is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6009-001")]
-    [Requirement("RH6009-004")]
-    public async Task VerifyOpeningBraceAfterBlockCommentIsDetectedAndFixed()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyOpeningBraceGluedToACommentIsNotReported()
     {
         const string testData = """
                                 internal class TestClass
                                 {
-                                    int Property/* note */{|#0:{|} get; set; }
+                                    int Property/* note */{ get; set; }
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     int Property/* note */ { get; set; }
-                                 }
-                                 """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>
@@ -167,7 +160,7 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that every brace of the requirement's example is reported, the opening brace of an array initializer in an
+    /// Verifies that every glued brace of the requirement's example that follows no comment is reported, the opening brace of an array initializer in an
     /// interpolation hole included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -181,7 +174,7 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                 {
                                     int P{|RH6009:{|} get; set; }
                                     int Q  { get; set; }
-                                    int R/* note */{|RH6009:{|} get; set; }
+                                    int R/* note */{ get; set; }
 
                                     void M(object o, int a){|RH6009:{|}
                                         var x = new int[]{|RH6009:{|}1 };
@@ -208,7 +201,6 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                 class C
                                 {
                                     int P{|RH6009:{|} get; set; }
-                                    int R/* note */{|RH6009:{|} get; set; }
 
                                     void M(object o){|RH6009:{|}
                                         var x = new int[]{|RH6009:{|}1 };
@@ -220,7 +212,6 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                  class C
                                  {
                                      int P { get; set; }
-                                     int R/* note */ { get; set; }
 
                                      void M(object o) {
                                          var x = new int[] {1 };
@@ -281,7 +272,9 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

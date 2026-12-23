@@ -191,7 +191,6 @@ public class RH5025OpeningBraceMustNotBePrecededByBlankLineFormatterTests : Form
 
                                                    // d
                                                };
-
                                      int[,] H = {
                                                     { 1 },
 

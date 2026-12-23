@@ -117,9 +117,13 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
     {
         var actual = await ApplyCodeFixesAtInOrderAsync(ConvertEndOfLine(ChainedMethods, endOfLine),
                                                         RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId,
-                                                        order.Select(name => (System.Func<SyntaxNode, Location>)(root => FindArrow(root, name.ToString()).GetLocation())).ToArray());
+                                                        order.Select(name => (System.Func<SyntaxNode, Location>)(root => FindArrow(root,
+                                                                                                                                   name.ToString()).GetLocation()))
+                                                             .ToArray());
 
-        Assert.AreEqual(ConvertEndOfLine(ChainedMethodsFixed, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+        Assert.AreEqual(ConvertEndOfLine(ChainedMethodsFixed, endOfLine),
+                        actual,
+                        $"The fixes applied in the order {order} must give the result of Fix All.");
 
         await Verify(actual);
     }
@@ -829,7 +833,11 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
                                  }
                                  """;
 
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -863,7 +871,9 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
                                  }
                                  """;
 
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(testCode, endOfLine),
+                     ConvertEndOfLine(fixedCode, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>

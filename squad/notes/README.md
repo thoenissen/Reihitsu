@@ -4,7 +4,7 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 
 ## Rules
 
-- **Every run's note carries its time.** Under `Time`, the lead records where the run's wall-clock time went: each spawn's duration from `scripts/usage.sh`, and the builds and test runs from the timing log the roles write to `sdd/work/<slug>/timing.log` ([`../../scripts/README.md`](../../scripts/README.md#the-timing-log)).
+- **Every run's note carries its time.** Under `Time`, the lead records where the run's wall-clock time went: each spawn's duration from `scripts/usage.sh`, and the builds and test runs from the timing log the roles write to `sdd/work/<slug>/timing.log`, full and focused runs counted apart per role ([`../../scripts/README.md`](../../scripts/README.md#the-timing-log)).
 - **Every run's note carries its usage.** The lead pastes the output of `scripts/usage.sh` under `Usage`, so tokens are recorded per spawn and per model tier. The script names tiers (large, medium, small, as `.claude/agents/README.md` assigns them), never a model identifier, so its output can be pushed from every session unchanged. Prices are not recorded; a process review applies current prices per tier when it evaluates the notes.
 - **One note per run**, `yyyy-mm-dd-<slug>.md`, dated by the day the run publishes its pull request. The lead writes it before publishing ([`../lead.md`](../lead.md), *Publish*) and commits it with the PR, so it survives the deletion of `sdd/work/`. One file per run keeps parallel PRs from conflicting.
 - **Other sessions may add one.** A session that works on the agent process, or that hits a process problem worth keeping, may write a note in the same form, named after its topic.
@@ -32,7 +32,7 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 
 ## Cost
 
-<stops (output-question batches and escalations), repair rounds, roles spawned more than once and why, and where the run got expensive>
+<stops (output-question batches and escalations), repair rounds, roles spawned more than once and why, and where the run got expensive. For every repair round a validator failure caused: the failing project and test, and whether the implementer's or the test implementer's focused runs would have been expected to catch it>
 
 ## Usage
 
@@ -40,7 +40,7 @@ Notes are the squad's feedback loop: what a run cost, which questions reached th
 
 ## Time
 
-<the duration of every spawn, from the `Duration` column of `scripts/usage.sh`, which sums each prompt's span and leaves out the waits between a continued spawn's prompts; then, from the run's timing log, the number of full and of focused runs per test project, and the summed duration of builds and of test runs per role. A run continued in a fresh session has only the log lines written since, and says so>
+<the duration of every spawn, from the `Duration` column of `scripts/usage.sh`, which sums each prompt's span and leaves out the waits between a continued spawn's prompts; then, from the run's timing log, the number of full and of focused runs per test project and role, and the summed duration of builds and of test runs per role. A run continued in a fresh session has only the log lines written since, and says so>
 
 ## Decisions taken
 

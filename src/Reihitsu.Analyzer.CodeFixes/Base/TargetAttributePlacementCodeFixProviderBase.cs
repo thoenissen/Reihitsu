@@ -83,10 +83,17 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <param name="placementMode">Placement mode</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, AttributeListSyntax attributeList, TargetAttributePlacementMode placementMode, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          AttributeListSyntax attributeList,
+                                                          TargetAttributePlacementMode placementMode,
+                                                          CancellationToken cancellationToken)
     {
         var listAnnotation = new SyntaxAnnotation();
-        var placedDocument = await PlaceAttributeListAsync(document, attributeList, placementMode, listAnnotation, cancellationToken).ConfigureAwait(false);
+        var placedDocument = await PlaceAttributeListAsync(document,
+                                                           attributeList,
+                                                           placementMode,
+                                                           listAnnotation,
+                                                           cancellationToken).ConfigureAwait(false);
 
         if (placementMode != TargetAttributePlacementMode.SeparateLine
             || attributeList.Parent is not MemberDeclarationSyntax)
@@ -97,7 +104,11 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
         var placedRoot = await placedDocument.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
         return placedRoot?.GetAnnotatedTokens(listAnnotation).FirstOrDefault().Parent?.Parent is MemberDeclarationSyntax placedMember
-                   ? await BlankLineCodeFixUtilities.SeparateMemberAsync(placedDocument, placedMember, GetDeclarationIndentation(attributeList), cancellationToken).ConfigureAwait(false)
+                   ? await BlankLineCodeFixUtilities.SeparateMemberAsync(placedDocument,
+                                                                         placedMember,
+                                                                         GetDeclarationIndentation(attributeList),
+                                                                         cancellationToken)
+                                                    .ConfigureAwait(false)
                    : placedDocument;
     }
 
@@ -110,7 +121,11 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <param name="listAnnotation">The annotation the closing bracket of the placed list carries in the result</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Updated document</returns>
-    private static async Task<Document> PlaceAttributeListAsync(Document document, AttributeListSyntax attributeList, TargetAttributePlacementMode placementMode, SyntaxAnnotation listAnnotation, CancellationToken cancellationToken)
+    private static async Task<Document> PlaceAttributeListAsync(Document document,
+                                                                AttributeListSyntax attributeList,
+                                                                TargetAttributePlacementMode placementMode,
+                                                                SyntaxAnnotation listAnnotation,
+                                                                CancellationToken cancellationToken)
     {
         if (AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
         {
@@ -144,7 +159,9 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <param name="attributeList">Attribute list</param>
     /// <param name="placementMode">Placement mode</param>
     /// <returns>The trailing trivia of the closing bracket</returns>
-    private static SyntaxTriviaList CreateCloseBracketTrailingTrivia(SyntaxNode root, AttributeListSyntax attributeList, TargetAttributePlacementMode placementMode)
+    private static SyntaxTriviaList CreateCloseBracketTrailingTrivia(SyntaxNode root,
+                                                                     AttributeListSyntax attributeList,
+                                                                     TargetAttributePlacementMode placementMode)
     {
         if (placementMode != TargetAttributePlacementMode.SeparateLine)
         {
@@ -244,7 +261,8 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     {
         var line = openBrace.SyntaxTree.GetText().Lines.GetLineFromPosition(openBrace.SpanStart).ToString();
 
-        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(line).Sum(obj => obj == '\t' ? SyntaxIndentationUtilities.IndentSize : 1) != SyntaxIndentationUtilities.ComputeBaseIndentLevel(scope) * SyntaxIndentationUtilities.IndentSize;
+        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(line).Sum(obj => obj == '\t' ? SyntaxIndentationUtilities.IndentSize : 1)
+               != SyntaxIndentationUtilities.ComputeBaseIndentLevel(scope) * SyntaxIndentationUtilities.IndentSize;
     }
 
     /// <summary>
@@ -255,7 +273,10 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <param name="attributeList">Resolved attribute list</param>
     /// <param name="placementMode">Resolved placement mode</param>
     /// <returns><see langword="true"/> when fix can be offered</returns>
-    private bool TryGetFixableAttributeList(SyntaxNode root, Diagnostic diagnostic, out AttributeListSyntax attributeList, out TargetAttributePlacementMode placementMode)
+    private bool TryGetFixableAttributeList(SyntaxNode root,
+                                            Diagnostic diagnostic,
+                                            out AttributeListSyntax attributeList,
+                                            out TargetAttributePlacementMode placementMode)
     {
         var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
 

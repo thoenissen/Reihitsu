@@ -3,6 +3,7 @@ using System.Globalization;
 
 using Microsoft.CodeAnalysis.CSharp;
 
+using Reihitsu.Cli;
 using Reihitsu.Formatter.Utilities;
 using Reihitsu.Tooling.Enumerations;
 
@@ -10,7 +11,8 @@ namespace Reihitsu.Tooling;
 
 /// <summary>
 /// Measures how completely the formatter decides the gaps between tokens by itself: every C# file of a corpus is formatted
-/// once without its comments and once from its tokens alone, and the report gives the pass rate and the differing gaps
+/// once without its comments and once from its tokens alone, and the report gives the pass rate, the differing gaps, and the
+/// accepted gaps
 /// </summary>
 public static class TriviaFreeCommand
 {
@@ -42,15 +44,6 @@ public static class TriviaFreeCommand
     private const string MessagePrefix = "trivia-free: ";
 
     #endregion // Constants
-
-    #region Fields
-
-    /// <summary>
-    /// File-name endings by which the command-line tool skips a file as generated
-    /// </summary>
-    private static readonly string[] _generatedFileSuffixes = [".Designer.cs", ".g.cs", ".g.i.cs"];
-
-    #endregion // Fields
 
     #region Methods
 
@@ -156,7 +149,8 @@ public static class TriviaFreeCommand
 
                 if (clone.ErrorMessage != null)
                 {
-                    await error.WriteLineAsync($"{MessagePrefix}could not clone {location}: {clone.ErrorMessage}".AsMemory(), cancellationToken).ConfigureAwait(false);
+                    await error.WriteLineAsync($"{MessagePrefix}could not clone {location}: {clone.ErrorMessage}".AsMemory(), cancellationToken)
+                               .ConfigureAwait(false);
 
                     return ExitCodes.Error;
                 }
@@ -182,6 +176,7 @@ public static class TriviaFreeCommand
         var options = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersionResolver.MaxSupportedLanguageVersion);
         var measured = 0;
         var passed = 0;
+        var accepted = 0;
 
         foreach (var (name, commit, root, files) in selections)
         {
@@ -189,44 +184,31 @@ public static class TriviaFreeCommand
 
             measured += results.Count(result => result.IsMeasured);
             passed += results.Count(result => result.Status == TriviaFreeFileStatus.Passed);
+            accepted += results.Sum(result => result.Differences.Count(difference => difference.IsAccepted));
 
             await WriteCorpusReportAsync(name, commit, results, output, cancellationToken).ConfigureAwait(false);
         }
 
-        await output.WriteLineAsync($"TRIVIA-FREE: {passed} / {measured} passed ({FormatRate(passed, measured)})".AsMemory(), cancellationToken).ConfigureAwait(false);
+        await output.WriteLineAsync($"TRIVIA-FREE: {passed} / {measured} passed ({FormatRate(passed, measured)}), {accepted} accepted gaps".AsMemory(),
+                                    cancellationToken)
+                    .ConfigureAwait(false);
 
         return ExitCodes.Success;
     }
 
     /// <summary>
-    /// Selects the C# files of a corpus the command-line tool would format from a directory argument: below the root, outside a
-    /// <c>bin</c> or <c>obj</c> directory below it, and without a generated-file name (<c>.Designer.cs</c>, <c>.g.cs</c>,
-    /// <c>.g.i.cs</c>). The tool's own checks are internal to <c>Reihitsu.Cli</c>, so these restate them
+    /// Selects the C# files of a corpus the command-line tool would format from a directory argument, by the tool's own
+    /// file-selection rule (<see cref="FileSelection"/>)
     /// </summary>
     /// <param name="root">Full path of the corpus</param>
     /// <returns>The full paths of the files, ordered by their path</returns>
     private static List<string> SelectFiles(string root)
     {
-        var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
-
         return Directory.EnumerateFiles(root, "*.cs", SearchOption.AllDirectories)
-                        .Where(file => IsInBuildOutputDirectory(Path.GetRelativePath(root, file), comparer) == false
-                                       && _generatedFileSuffixes.Any(suffix => file.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) == false)
+                        .Where(file => FileSelection.IsInBuildOutputDirectory(file, root) == false
+                                       && FileSelection.IsGeneratedFile(file) == false)
                         .Order(StringComparer.Ordinal)
                         .ToList();
-    }
-
-    /// <summary>
-    /// Determines whether a file lies in a <c>bin</c> or <c>obj</c> directory below the corpus root
-    /// </summary>
-    /// <param name="relativePath">Path of the file relative to the corpus root</param>
-    /// <param name="comparer">The platform's path comparer</param>
-    /// <returns><see langword="true"/> when it does; otherwise, <see langword="false"/></returns>
-    private static bool IsInBuildOutputDirectory(string relativePath, StringComparer comparer)
-    {
-        var segments = relativePath.Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries);
-
-        return segments.SkipLast(1).Any(segment => comparer.Equals(segment, "bin") || comparer.Equals(segment, "obj"));
     }
 
     /// <summary>
@@ -263,7 +245,10 @@ public static class TriviaFreeCommand
                          }
                          catch (Exception exception)
                          {
-                             results[index] = new TriviaFreeFileResult(path, TriviaFreeFileStatus.MeasurementError, $"{exception.GetType().Name}: {exception.Message}", []);
+                             results[index] = new TriviaFreeFileResult(path,
+                                                                       TriviaFreeFileStatus.MeasurementError,
+                                                                       $"{exception.GetType().Name}: {exception.Message}",
+                                                                       []);
                          }
                      });
 
@@ -271,8 +256,8 @@ public static class TriviaFreeCommand
     }
 
     /// <summary>
-    /// Writes the report of one corpus: the counts, the files not measured or not formatted with their reason, and the
-    /// differing gaps per class
+    /// Writes the report of one corpus: the counts, the files not measured or not formatted with their reason, the differing
+    /// gaps per class, and the accepted gaps per class
     /// </summary>
     /// <param name="name">Name of the corpus</param>
     /// <param name="commit">Commit of a cloned corpus; otherwise, <see langword="null"/></param>
@@ -280,7 +265,11 @@ public static class TriviaFreeCommand
     /// <param name="output">Standard output writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A task representing the asynchronous operation</returns>
-    private static async Task WriteCorpusReportAsync(string name, string commit, TriviaFreeFileResult[] results, TextWriter output, CancellationToken cancellationToken)
+    private static async Task WriteCorpusReportAsync(string name,
+                                                     string commit,
+                                                     TriviaFreeFileResult[] results,
+                                                     TextWriter output,
+                                                     CancellationToken cancellationToken)
     {
         var measured = results.Count(result => result.IsMeasured);
         var passed = Count(results, TriviaFreeFileStatus.Passed);
@@ -304,7 +293,8 @@ public static class TriviaFreeCommand
         AddFileList(lines, "formatter errors", results, TriviaFreeFileStatus.FormatterError, int.MaxValue);
         AddFileList(lines, "minifier failures", results, TriviaFreeFileStatus.MinifierFailed, int.MaxValue);
         AddFileList(lines, "invalid output", results, TriviaFreeFileStatus.InvalidOutput, int.MaxValue);
-        AddGapClasses(lines, results);
+        AddGapClasses(lines, "differing gap classes", results, false);
+        AddGapClasses(lines, "accepted gap classes", results, true);
 
         lines.Add(string.Empty);
 
@@ -335,20 +325,25 @@ public static class TriviaFreeCommand
     }
 
     /// <summary>
-    /// Adds the differing gaps, grouped into classes by the kind of the difference and the kind of the node that owns the gap,
-    /// the most frequent first: per class the number of occurrences and files, the first files, and one example
+    /// Adds either the differing gaps that are not accepted or the accepted ones, grouped into classes by the kind of the
+    /// difference and the kind of the node that owns the gap, the most frequent first: per class the number of occurrences
+    /// and files, the first files, and one example
     /// </summary>
     /// <param name="lines">The report lines</param>
+    /// <param name="label">Label of the number of classes</param>
     /// <param name="results">Results of the corpus</param>
-    private static void AddGapClasses(List<string> lines, TriviaFreeFileResult[] results)
+    /// <param name="isAccepted">Whether the accepted gaps are added rather than the ones that are not accepted</param>
+    private static void AddGapClasses(List<string> lines, string label, TriviaFreeFileResult[] results, bool isAccepted)
     {
-        var classes = results.SelectMany(result => result.Differences.Select(difference => (result.Path, Difference: difference)))
-                             .GroupBy(occurrence => $"{GetKindName(occurrence.Difference.Kind)} in {occurrence.Difference.OwnerKind}", StringComparer.Ordinal)
+        var classes = results.SelectMany(result => result.Differences.Where(difference => difference.IsAccepted == isAccepted)
+                                                                     .Select(difference => (result.Path, Difference: difference)))
+                             .GroupBy(occurrence => $"{GetKindName(occurrence.Difference.Kind)} in {occurrence.Difference.OwnerKind}",
+                                      StringComparer.Ordinal)
                              .OrderByDescending(group => group.Count())
                              .ThenBy(group => group.Key, StringComparer.Ordinal)
                              .ToList();
 
-        lines.Add($"differing gap classes: {classes.Count}");
+        lines.Add($"{label}: {classes.Count}");
 
         foreach (var gapClass in classes)
         {
@@ -480,13 +475,17 @@ public static class TriviaFreeCommand
     /// <param name="clones">Receives the temporary directory, which the caller deletes</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The directory and the commit of the clone, or the reason it failed</returns>
-    private static async Task<(string Directory, string Commit, string ErrorMessage)> CloneAsync(string url, List<string> clones, CancellationToken cancellationToken)
+    private static async Task<(string Directory, string Commit, string ErrorMessage)> CloneAsync(string url,
+                                                                                                 List<string> clones,
+                                                                                                 CancellationToken cancellationToken)
     {
         var directory = Path.Combine(Path.GetTempPath(), "reihitsu-trivia-free-" + Guid.NewGuid().ToString("N"));
 
         clones.Add(directory);
 
-        var clone = await RunGitAsync(Path.GetTempPath(), ["clone", "--depth", "1", "--quiet", "--", url, directory], cancellationToken).ConfigureAwait(false);
+        var clone = await RunGitAsync(Path.GetTempPath(),
+                                      ["clone", "--depth", "1", "--quiet", "--", url, directory],
+                                      cancellationToken).ConfigureAwait(false);
 
         if (clone.ExitCode != 0)
         {
@@ -506,7 +505,8 @@ public static class TriviaFreeCommand
     {
         var executableName = OperatingSystem.IsWindows() ? "git.exe" : "git";
 
-        foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator,
+                                                                                                     StringSplitOptions.RemoveEmptyEntries))
         {
             var candidate = Path.Combine(directory, executableName);
 
@@ -526,7 +526,9 @@ public static class TriviaFreeCommand
     /// <param name="arguments">Arguments passed to git</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The exit code, the trimmed standard output, and the last line of standard error or why git did not start</returns>
-    private static async Task<(int ExitCode, string Output, string Error)> RunGitAsync(string workingDirectory, string[] arguments, CancellationToken cancellationToken)
+    private static async Task<(int ExitCode, string Output, string Error)> RunGitAsync(string workingDirectory,
+                                                                                       string[] arguments,
+                                                                                       CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo(ResolveGitExecutable())
                         {

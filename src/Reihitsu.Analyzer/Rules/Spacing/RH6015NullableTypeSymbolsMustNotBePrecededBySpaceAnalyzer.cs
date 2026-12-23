@@ -52,10 +52,10 @@ public class RH6015NullableTypeSymbolsMustNotBePrecededBySpaceAnalyzer : Diagnos
             return;
         }
 
-        var tokenStart = ((NullableTypeSyntax)context.Node).QuestionToken.SpanStart;
+        var token = ((NullableTypeSyntax)context.Node).QuestionToken;
         var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
 
-        if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, tokenStart) is { } whitespaceSpan)
+        if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, token) is { } whitespaceSpan)
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Node.SyntaxTree, whitespaceSpan)));
         }

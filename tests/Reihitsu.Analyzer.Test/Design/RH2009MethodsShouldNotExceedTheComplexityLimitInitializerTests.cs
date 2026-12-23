@@ -808,8 +808,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitInitializerTests : An
     /// <returns>Expected diagnostic</returns>
     private static DiagnosticResult Complexity(int markupKey, int complexity, int limit)
     {
-        return Diagnostic(RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer.DiagnosticId).WithLocation(markupKey, DiagnosticLocationOptions.InterpretAsMarkupKey)
-                                                                                              .WithMessage(string.Format(MessageFormat, complexity, limit));
+        return Diagnostic(RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer.DiagnosticId).WithLocation(markupKey,
+                                                                                                            DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                              .WithMessage(string.Format(MessageFormat,
+                                                                                                                         complexity,
+                                                                                                                         limit));
     }
 
     /// <summary>
@@ -867,9 +870,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitInitializerTests : An
     /// <returns>Configuration of the test</returns>
     private static Action<CSharpAnalyzerVerifierTest<RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer>> DefineSymbols(params string[] symbols)
     {
-        return test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                ? solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols(symbols))
-                                                                                : solution);
+        return test => test.SolutionTransforms.Add((solution,
+                                                    projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                      ? solution.WithProjectParseOptions(projectId,
+                                                                                                         parseOptions.WithPreprocessorSymbols(symbols))
+                                                                      : solution);
     }
 
     /// <summary>

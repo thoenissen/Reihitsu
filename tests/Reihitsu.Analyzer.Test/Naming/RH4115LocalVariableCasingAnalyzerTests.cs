@@ -718,7 +718,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                          """;
 
         var (fixedSources, initialAnalyzerDiagnostics, postFixAnalyzerDiagnostics, compilerErrors) = await ApplyFixAllAcrossSolutionAsync(FixAllScope.Project,
-                                                                                                                                          [firstSource, secondSource]);
+                                                                                                                                          [
+                                                                                                                                              firstSource,
+                                                                                                                                              secondSource
+                                                                                                                                          ]);
 
         Assert.HasCount(2, initialAnalyzerDiagnostics);
         Assert.AreSequenceEqual(new[] { firstFixedSource, secondFixedSource }, fixedSources);
@@ -2206,8 +2209,14 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
         // The source holds two diagnostics, so each single action is checked on its own, line endings included
         var plainSource = ConvertEndOfLine(RemoveMarkup(testCode), endOfLine);
 
-        Assert.AreEqual(ConvertEndOfLine(totalFixedCode, endOfLine), await TryApplyCodeFixAtAsync(plainSource, RH4115LocalVariableCasingAnalyzer.DiagnosticId, static root => GetLocalIdentifierLocation(root, "Total")));
-        Assert.AreEqual(ConvertEndOfLine(countFixedCode, endOfLine), await TryApplyCodeFixAtAsync(plainSource, RH4115LocalVariableCasingAnalyzer.DiagnosticId, static root => GetLocalIdentifierLocation(root, "Count")));
+        Assert.AreEqual(ConvertEndOfLine(totalFixedCode, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH4115LocalVariableCasingAnalyzer.DiagnosticId,
+                                                     static root => GetLocalIdentifierLocation(root, "Total")));
+        Assert.AreEqual(ConvertEndOfLine(countFixedCode, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH4115LocalVariableCasingAnalyzer.DiagnosticId,
+                                                     static root => GetLocalIdentifierLocation(root, "Count")));
     }
 
     /// <summary>
@@ -2396,7 +2405,8 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
     private static async Task<(ImmutableArray<string> FixedSources,
                                ImmutableArray<Diagnostic> InitialAnalyzerDiagnostics,
                                ImmutableArray<Diagnostic> PostFixAnalyzerDiagnostics,
-                               ImmutableArray<Diagnostic> CompilerErrors)> ApplyFixAllAcrossSolutionAsync(FixAllScope scope, params string[][] projectSources)
+                               ImmutableArray<Diagnostic> CompilerErrors)> ApplyFixAllAcrossSolutionAsync(FixAllScope scope,
+                                                                                                          params string[][] projectSources)
     {
         using (var workspace = new AdhocWorkspace())
         {
@@ -2484,10 +2494,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                                                           .ConfigureAwait(false));
             }
 
-            return (fixedSources.ToImmutable(),
-                    initialAnalyzerDiagnostics.ToImmutable(),
-                    postFixAnalyzerDiagnostics.ToImmutable(),
-                    compilerErrors.ToImmutable());
+            return (fixedSources.ToImmutable(), initialAnalyzerDiagnostics.ToImmutable(), postFixAnalyzerDiagnostics.ToImmutable(), compilerErrors.ToImmutable());
         }
     }
 
@@ -2674,6 +2681,7 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
     #region Types
 
 #pragma warning disable RH2101 // The provider is a focused test adapter owned by this fixture
+
     /// <summary>
     /// Supplies the document diagnostics used by the focused Fix All tests
     /// </summary>

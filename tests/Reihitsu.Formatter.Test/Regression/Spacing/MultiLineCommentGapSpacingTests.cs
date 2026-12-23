@@ -70,13 +70,13 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the space behind a multi-line comment in front of a type argument is removed, as it is behind a
+    /// Verifies that the space behind a multi-line comment in front of a type argument stays one space, as it is behind a
     /// single-line comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
-    [Requirement("FMT-SPACE-013")]
-    public void SpaceBehindMultiLineCommentInFrontOfTypeArgumentIsRemovedAsBehindSingleLineComment()
+    [Requirement("FMT-SPACE-045")]
+    public void SpaceBehindMultiLineCommentInFrontOfTypeArgumentStaysAsBehindSingleLineComment()
     {
         // Arrange
         const string input = """
@@ -103,7 +103,7 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
                                 using System;
 
                                 class D<T> : IComparable</* a
-                                    b */T>
+                                    b */ T>
                                 {
                                     public int CompareTo(T other)
                                     {
@@ -111,7 +111,7 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
                                     }
                                 }
 
-                                class E<T> : IComparable</* a b */T>
+                                class E<T> : IComparable</* a b */ T>
                                 {
                                     public int CompareTo(T other)
                                     {
@@ -148,7 +148,6 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
                                 {
                                     int y = 1 /* a
                                         b */ + 2;
-
                                     int z = 1 /* a b */ + 2;
                                 }
                                 """;
@@ -181,7 +180,6 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
                                 {
                                     int y = 1/* a
                                         b */ + 2;
-
                                     int z = 1/* a b */ + 2;
                                 }
                                 """;

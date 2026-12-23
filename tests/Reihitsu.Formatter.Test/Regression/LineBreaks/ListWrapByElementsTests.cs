@@ -1121,7 +1121,7 @@ public class ListWrapByElementsTests : FormatterTestsBase
                                  void M()
                                  {
                                      Foo(/* a
-                                         b */1, 2);
+                                         b */ 1, 2);
                                  }
                              }
                              """;

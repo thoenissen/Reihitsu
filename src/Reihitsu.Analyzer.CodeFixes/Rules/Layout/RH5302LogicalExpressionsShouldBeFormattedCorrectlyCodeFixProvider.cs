@@ -10,6 +10,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Formatter;
 
@@ -31,9 +32,11 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyCodeFixProvider :
     /// <param name="formattingNode">The outermost logical expression of the chain to reformat</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, BinaryExpressionSyntax formattingNode, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          BinaryExpressionSyntax formattingNode,
+                                                          CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formattingNode, cancellationToken)
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formattingNode, cancellationToken, CodeFixLineLength.NoLimit)
                                        .ConfigureAwait(false)).Output;
     }
 

@@ -94,7 +94,7 @@ public class CliDeclarationHeadCommentEndToEndTests
     /// base type and a constraint's type, between a parameter's type and its name, in front of a lambda, inside the type of an
     /// object creation, a <c>typeof</c>, and a cast, and behind the <c>(</c> of a parameter list, in a formatted file
     /// </summary>
-    private const string NeighboursSource = "using System;\nusing System.Collections.Generic;\n\nclass C : List<int /* c1 */>\n{\n    // c2\n    public int P { get; set; } // c3\n\n    void M<T>(int /* c4 */ a, Func<int, int> f)\n        where T : IComparable<int /* c5 */>\n    {\n        Use(/* c6 */(int x) => x);\n\n        var b = new List<int /* c7 */>();\n        var t = typeof(List<int /* c8 */>);\n        var d = (List<int /* c9 */>)null;\n    }\n\n    void N(/* c10 */int a)\n    {\n    }\n\n    void Use(Func<int, int> f)\n    {\n    }\n}";
+    private const string NeighboursSource = "using System;\nusing System.Collections.Generic;\n\nclass C : List<int /* c1 */>\n{\n    // c2\n    public int P { get; set; } // c3\n\n    void M<T>(int /* c4 */ a, Func<int, int> f)\n        where T : IComparable<int /* c5 */>\n    {\n        Use(/* c6 */ (int x) => x);\n\n        var b = new List<int /* c7 */>();\n        var t = typeof(List<int /* c8 */>);\n        var d = (List<int /* c9 */>)null;\n    }\n\n    void N(/* c10 */ int a)\n    {\n    }\n\n    void Use(Func<int, int> f)\n    {\n    }\n}";
 
     /// <summary>
     /// The reason the formatter gives for a comment, a directive, or disabled text between a declaration's type and its name
@@ -247,7 +247,8 @@ public class CliDeclarationHeadCommentEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: {reason}. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: {reason}. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }

@@ -432,7 +432,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -515,7 +517,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1740,45 +1744,39 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment on a line of its own in front of the semicolon of a class without braces does not withhold the fix,
-    /// which moves the constraint and keeps the comment and the semicolon, placing the gap in front of them as the formatter places
-    /// it
+    /// Verifies that no fix is offered for a class without braces with a comment on a line of its own in front of its semicolon,
+    /// because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-003")]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixIsOfferedForAClassWithoutBracesWithACommentInFrontOfItsSemicolon(string endOfLine)
+    public async Task VerifyNoFixIsOfferedForAClassWithoutBracesWithACommentInFrontOfItsSemicolon(string endOfLine)
     {
         const string testData = """
                                 class C<T> {|RH5110:where|} T : class
                                 // c
                                 ;
                                 """;
-        const string fixedData = """
-                                 class C<T>
-                                     where T : class
 
-                                     // c
-                                     ;
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
-    /// Verifies inside a namespace that a class without braces with a comment on a line of its own in front of its semicolon is
-    /// fixed
+    /// Verifies inside a namespace that no fix is offered for a class without braces with a comment on a line of its own in front
+    /// of its semicolon, because the formatter refuses a comment in front of the <c>;</c> of a declaration
     /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-003")]
+    [Requirement("FMT-UNSUP-017")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixIsOfferedForANestedClassWithoutBracesWithACommentInFrontOfItsSemicolon(string endOfLine)
+    public async Task VerifyNoFixIsOfferedForANestedClassWithoutBracesWithACommentInFrontOfItsSemicolon(string endOfLine)
     {
         const string testData = """
                                 namespace N
@@ -1788,18 +1786,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                     ;
                                 }
                                 """;
-        const string fixedData = """
-                                 namespace N
-                                 {
-                                     class C<T>
-                                         where T : class
 
-                                         // c
-                                         ;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>

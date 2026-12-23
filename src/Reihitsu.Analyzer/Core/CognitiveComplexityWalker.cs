@@ -97,7 +97,11 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <param name="cancellationToken">Cancellation token</param>
     /// <param name="hasNestedStructure">Whether a structure with a nesting increment lies in the nested part of a nesting construct other than a lambda expression or an anonymous method (RH2009-004)</param>
     /// <returns>Cognitive complexity</returns>
-    internal static int Compute(SyntaxNode body, SemanticModel semanticModel, IMethodSymbol member, CancellationToken cancellationToken, out bool hasNestedStructure)
+    internal static int Compute(SyntaxNode body,
+                                SemanticModel semanticModel,
+                                IMethodSymbol member,
+                                CancellationToken cancellationToken,
+                                out bool hasNestedStructure)
     {
         var walker = new CognitiveComplexityWalker(semanticModel, member, cancellationToken);
 
@@ -276,7 +280,8 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
             case SyntaxKind.BitwiseAndExpression:
             case SyntaxKind.BitwiseOrExpression:
             case SyntaxKind.ExclusiveOrExpression:
-                return _semanticModel.GetSymbolInfo(expression, _cancellationToken).Symbol is IMethodSymbol { MethodKind: MethodKind.BuiltinOperator } method
+                return _semanticModel.GetSymbolInfo(expression,
+                                                    _cancellationToken).Symbol is IMethodSymbol { MethodKind: MethodKind.BuiltinOperator } method
                        && IsBooleanOrNullableBoolean(method.ReturnType);
 
             default:

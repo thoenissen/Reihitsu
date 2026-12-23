@@ -65,18 +65,6 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
-    /// Determines whether any comment trivia intersects the given span
-    /// </summary>
-    /// <param name="root">Syntax root</param>
-    /// <param name="span">Span</param>
-    /// <returns><see langword="true"/> if a comment is present in the span; otherwise <see langword="false"/></returns>
-    public static bool SpanContainsComment(SyntaxNode root, TextSpan span)
-    {
-        return root.DescendantTrivia(span, descendIntoTrivia: true)
-                   .Any(SyntaxTriviaUtilities.IsCommentTrivia);
-    }
-
-    /// <summary>
     /// Determines whether a node contains a comment or a preprocessor directive. This is the node-scoped form
     /// of <see cref="IsCommentOrDirective"/>, next to the span-scoped <see cref="SpanContainsCommentOrDirective"/>.
     /// The comment set includes documentation comments, which is what every guard protecting a reshape needs: the
@@ -432,7 +420,8 @@ public static class SyntaxNodeUtilities
                                                || descendant.IsKind(SyntaxKind.Utf8StringLiteralExpression))
                    .Select(static descendant => descendant.Span)
                    .Concat(node.DescendantTrivia(span)
-                               .Where(static trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+                               .Where(static trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                                                       || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
                                .Select(static trivia => trivia.Span))
                    .Where(carrierSpan => carrierSpan.OverlapsWith(span)
                                          && IsSingleLineSpan(syntaxTree, carrierSpan) == false);

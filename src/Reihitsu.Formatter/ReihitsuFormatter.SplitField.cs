@@ -44,7 +44,10 @@ public static partial class ReihitsuFormatter
     /// <param name="contextNode">The containing node</param>
     /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy</param>
     /// <returns>The copy, as the root of a tree of its own</returns>
-    private static SyntaxNode CreatePhaseInput(SyntaxNode targetNode, SyntaxNode replacementTarget, SyntaxNode contextNode, out IReadOnlyList<TextSpan> leftOutSpans)
+    private static SyntaxNode CreatePhaseInput(SyntaxNode targetNode,
+                                               SyntaxNode replacementTarget,
+                                               SyntaxNode contextNode,
+                                               out IReadOnlyList<TextSpan> leftOutSpans)
     {
         if (IsSplitFieldInContext(targetNode, contextNode) == false)
         {
@@ -121,6 +124,52 @@ public static partial class ReihitsuFormatter
     }
 
     /// <summary>
+    /// Gets the token behind the last of the split fields in the layout of their context
+    /// </summary>
+    /// <param name="formattedFields">The fields as the phases lay them out in their context, in their order</param>
+    /// <returns>The token behind the last field</returns>
+    private static SyntaxToken GetTokenBehind(IReadOnlyList<MemberDeclarationSyntax> formattedFields)
+    {
+        var lastField = formattedFields[formattedFields.Count - 1];
+
+        return SyntaxTokenNavigationUtilities.GetNextToken(lastField.GetLastToken());
+    }
+
+    /// <summary>
+    /// Writes the split fields back into the document in place of the field declaration they were split from
+    /// </summary>
+    /// <param name="document">The Roslyn Document containing the field declaration</param>
+    /// <param name="root">The document's root</param>
+    /// <param name="targetField">The field declaration the split splits</param>
+    /// <param name="formattedFields">The fields as the phases lay them out in their context, in their order</param>
+    /// <param name="sharesLineWithPrecedingMember">Whether the first field gets a line break in front of it, because another member shares its line</param>
+    /// <param name="sharesLineWithFollowingMember">Whether the last field gets a line break behind it, because another member shares its line</param>
+    /// <param name="targetTokenAnnotation">The annotation of the first field's first token</param>
+    /// <param name="targetFieldAnnotation">The annotation of every split field</param>
+    /// <returns>A new document with the split fields</returns>
+    private static Document ReplaceTargetField(Document document,
+                                               SyntaxNode root,
+                                               FieldDeclarationSyntax targetField,
+                                               List<FieldDeclarationSyntax> formattedFields,
+                                               bool sharesLineWithPrecedingMember,
+                                               bool sharesLineWithFollowingMember,
+                                               SyntaxAnnotation targetTokenAnnotation,
+                                               SyntaxAnnotation targetFieldAnnotation)
+    {
+        var declaringType = (TypeDeclarationSyntax)targetField.Parent;
+        var updatedMembers = TargetWriteBackUtilities.ReplaceTargetBySplitFields(declaringType.Members,
+                                                                                 declaringType.Members.IndexOf(targetField),
+                                                                                 formattedFields,
+                                                                                 sharesLineWithPrecedingMember,
+                                                                                 sharesLineWithFollowingMember,
+                                                                                 ReihitsuFormatterHelpers.DetectEndOfLine(root),
+                                                                                 targetTokenAnnotation,
+                                                                                 targetFieldAnnotation);
+
+        return document.WithSyntaxRoot(root.ReplaceNode(declaringType, declaringType.WithMembers(SyntaxFactory.List(updatedMembers))));
+    }
+
+    /// <summary>
     /// Formats the type that declares a field declaration the structural phase splits, and writes back in place of the
     /// declaration every field the split makes of it, and nothing else of the context (FMT-PIPE-029)
     /// </summary>
@@ -128,6 +177,7 @@ public static partial class ReihitsuFormatter
     /// <param name="root">The document's root</param>
     /// <param name="targetField">The field declaration the split splits</param>
     /// <param name="contextNode">A containing syntax node used while formatting the target</param>
+    /// <param name="maximumLineLength">The maximum line length the caller passes (FMT-PIPE-040)</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// A result whose output is a new Document with the split fields written back, or the unchanged document when the fields
@@ -150,12 +200,11 @@ public static partial class ReihitsuFormatter
                                                                         SyntaxNode root,
                                                                         FieldDeclarationSyntax targetField,
                                                                         SyntaxNode contextNode,
+                                                                        int maximumLineLength,
                                                                         CancellationToken cancellationToken)
     {
         // SplitsFieldDeclaration admits only a member of a class, struct, record, interface, or union
-        var declaringType = (TypeDeclarationSyntax)targetField.Parent;
-        var members = declaringType.Members;
-        var targetIndex = members.IndexOf(targetField);
+        var targetIndex = ((TypeDeclarationSyntax)targetField.Parent).Members.IndexOf(targetField);
         var originalFirstToken = targetField.GetFirstToken();
 
         var targetTokenAnnotation = new SyntaxAnnotation();
@@ -183,6 +232,7 @@ public static partial class ReihitsuFormatter
                                           mayShareLineWithPrecedingMember ? null : documentColumn,
                                           targetTokenAnnotation,
                                           targetFieldAnnotation,
+                                          maximumLineLength,
                                           cancellationToken);
 
         if (contextResult.Unsupported != null)
@@ -209,27 +259,30 @@ public static partial class ReihitsuFormatter
                                                     documentColumn,
                                                     targetTokenAnnotation,
                                                     targetFieldAnnotation,
+                                                    maximumLineLength,
                                                     cancellationToken);
 
-            if (TargetWriteBackUtilities.TryGetSplitFields(secondContextResult.Output, targetField, targetFieldAnnotation, out formattedFields) == false)
+            if (TargetWriteBackUtilities.TryGetSplitFields(secondContextResult.Output,
+                                                           targetField,
+                                                           targetFieldAnnotation,
+                                                           out formattedFields) == false)
             {
                 return new FormattingResult<Document>(document, null);
             }
         }
 
         var sharesLineWithFollowingMember = mayShareLineWithFollowingMember
-                                            && TargetWriteBackUtilities.StartsLineInLayout(SyntaxTokenNavigationUtilities.GetNextToken(formattedFields[formattedFields.Count - 1].GetLastToken()));
+                                            && TargetWriteBackUtilities.StartsLineInLayout(GetTokenBehind(formattedFields));
 
-        var updatedMembers = TargetWriteBackUtilities.ReplaceTargetBySplitFields(members,
-                                                                                 targetIndex,
-                                                                                 formattedFields,
-                                                                                 sharesLineWithPrecedingMember,
-                                                                                 sharesLineWithFollowingMember,
-                                                                                 ReihitsuFormatterHelpers.DetectEndOfLine(root),
-                                                                                 targetTokenAnnotation,
-                                                                                 targetFieldAnnotation);
-
-        return new FormattingResult<Document>(document.WithSyntaxRoot(root.ReplaceNode(declaringType, declaringType.WithMembers(SyntaxFactory.List(updatedMembers)))), null);
+        return new FormattingResult<Document>(ReplaceTargetField(document,
+                                                                 root,
+                                                                 targetField,
+                                                                 formattedFields,
+                                                                 sharesLineWithPrecedingMember,
+                                                                 sharesLineWithFollowingMember,
+                                                                 targetTokenAnnotation,
+                                                                 targetFieldAnnotation),
+                                              null);
     }
 
     #endregion // Methods

@@ -28,13 +28,13 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// <item><description>A link operator is never split: a line break inside it moves in front of its first token.</description></item>
 /// <item>
 /// <description>
-/// The formatter never starts a wrap. A chain counts as wrapped when the user put a line break in
-/// front of or inside any link operator.
+/// This rewriter never starts a wrap. A chain counts as wrapped when a line break stands in front of or inside any
+/// link operator, whether the author wrote it or the wrap by width did (FMT-BREAK-077).
 /// </description>
 /// </item>
 /// <item>
 /// <description>
-/// In a wrapped chain the first link joins the root line; later prefix links keep the user's
+/// In a wrapped chain the first link joins the root line; later prefix links keep their
 /// layout; the first invoked link stays on the root line only while that line is intact; every later link starts its own
 /// line.
 /// </description>
@@ -94,14 +94,14 @@ internal sealed class ChainLineBreakRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Decides, per link of a chain, whether the layout of a wrapped chain breaks the line in front of it: the first link
-    /// joins the root line, later prefix links keep the user's layout, the first invoked link stays on the root line only
+    /// joins the root line, later prefix links keep their layout, the first invoked link stays on the root line only
     /// while that line reaches it (<see cref="FluentChain.IsRootLineShortOfFirstInvokedLink"/>), and every later link
-    /// starts its own line. A chain the user did not wrap gets no line break
+    /// starts its own line. A chain that is not wrapped gets no line break
     /// </summary>
     /// <param name="chain">The chain</param>
     /// <returns>Per link, whether a line break is ensured in front of its operator</returns>
     /// <remarks>
-    /// The decision reads only the line breaks the user put in front of and inside the link operators and the trivia in
+    /// The decision reads only the line breaks that stand in front of and inside the link operators and the trivia in
     /// front of the first link. The blank-line phase runs after this phase, so it sees the line breaks this layout writes
     /// and reads no prediction of them (FMT-PIPE-025)
     /// </remarks>
@@ -203,7 +203,9 @@ internal sealed class ChainLineBreakRewriter : CSharpSyntaxRewriter
             return;
         }
 
-        edits[previousToken] = previousToken.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(previousToken, nextToken, _context.EndOfLine));
+        edits[previousToken] = previousToken.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(previousToken,
+                                                                                                          nextToken,
+                                                                                                          _context.EndOfLine));
     }
 
     /// <summary>
@@ -237,7 +239,7 @@ internal sealed class ChainLineBreakRewriter : CSharpSyntaxRewriter
             }
         }
 
-        // Link operators are never split. A line break in front of or inside an operator is the user's wrap.
+        // Link operators are never split. A line break in front of or inside an operator wraps the chain.
         foreach (var link in chain.Links)
         {
             CloseInnerGaps(link.OperatorTokens, gaps);

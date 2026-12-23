@@ -46,7 +46,10 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// syntax tree no longer carries the source's parse options
     /// </param>
     /// <returns><see langword="true"/> if the declaration should report a diagnostic; otherwise, <see langword="false"/></returns>
-    public static bool ShouldReport(TypeDeclarationSyntax typeDeclaration, SyntaxKind declarationKind, LanguageVersion minimumLanguageVersion, LanguageVersion languageVersion)
+    public static bool ShouldReport(TypeDeclarationSyntax typeDeclaration,
+                                    SyntaxKind declarationKind,
+                                    LanguageVersion minimumLanguageVersion,
+                                    LanguageVersion languageVersion)
     {
         if (typeDeclaration.IsKind(declarationKind) == false)
         {
@@ -94,7 +97,10 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// <param name="minimumLanguageVersion">Minimum supported language version</param>
     /// <param name="languageVersion">The concrete language version the source targets, never a symbolic value such as <see cref="LanguageVersion.Default"/></param>
     /// <returns><see langword="true"/> if the declaration can be converted safely; otherwise, <see langword="false"/></returns>
-    public static bool CanConvertSafely(TypeDeclarationSyntax typeDeclaration, SyntaxKind declarationKind, LanguageVersion minimumLanguageVersion, LanguageVersion languageVersion)
+    public static bool CanConvertSafely(TypeDeclarationSyntax typeDeclaration,
+                                        SyntaxKind declarationKind,
+                                        LanguageVersion minimumLanguageVersion,
+                                        LanguageVersion languageVersion)
     {
         return CanConvertSafely(typeDeclaration, declarationKind, minimumLanguageVersion, languageVersion, isRootFollowedByDisabledText: false);
     }
@@ -115,7 +121,11 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// outside that tree, as it does when a node-level entry point formats the declaration itself
     /// </param>
     /// <returns><see langword="true"/> if the declaration can be converted safely; otherwise, <see langword="false"/></returns>
-    public static bool CanConvertSafely(TypeDeclarationSyntax typeDeclaration, SyntaxKind declarationKind, LanguageVersion minimumLanguageVersion, LanguageVersion languageVersion, bool isRootFollowedByDisabledText)
+    public static bool CanConvertSafely(TypeDeclarationSyntax typeDeclaration,
+                                        SyntaxKind declarationKind,
+                                        LanguageVersion minimumLanguageVersion,
+                                        LanguageVersion languageVersion,
+                                        bool isRootFollowedByDisabledText)
     {
         return ShouldReport(typeDeclaration, declarationKind, minimumLanguageVersion, languageVersion)
                && HasMeaningfulBodyTrivia(typeDeclaration) == false
@@ -293,7 +303,8 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// <param name="closeBrace">The closing brace</param>
     /// <param name="semicolon">The semicolon behind it (<see cref="IsSemicolonBehindClosingBrace"/>)</param>
     /// <returns>The brace's new trailing trivia, and the trivia that goes in front of the next token's leading trivia</returns>
-    public static (SyntaxTriviaList CloseBraceTrailingTrivia, SyntaxTriviaList NextTokenLeadingTrivia) SplitTriviaAroundRemovedSemicolon(SyntaxToken closeBrace, SyntaxToken semicolon)
+    public static (SyntaxTriviaList CloseBraceTrailingTrivia, SyntaxTriviaList NextTokenLeadingTrivia) SplitTriviaAroundRemovedSemicolon(SyntaxToken closeBrace,
+                                                                                                                                         SyntaxToken semicolon)
     {
         return SplitTriviaAroundRemovedSemicolon(closeBrace, semicolon, null);
     }
@@ -312,13 +323,14 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// to keep the whitespace behind the semicolon as written
     /// </param>
     /// <returns>The brace's new trailing trivia, and the trivia that goes in front of the next token's leading trivia</returns>
-    public static (SyntaxTriviaList CloseBraceTrailingTrivia, SyntaxTriviaList NextTokenLeadingTrivia) SplitTriviaAroundRemovedSemicolon(SyntaxToken closeBrace, SyntaxToken semicolon, string lineStartIndentation)
+    public static (SyntaxTriviaList CloseBraceTrailingTrivia, SyntaxTriviaList NextTokenLeadingTrivia) SplitTriviaAroundRemovedSemicolon(SyntaxToken closeBrace,
+                                                                                                                                         SyntaxToken semicolon,
+                                                                                                                                         string lineStartIndentation)
     {
         var remainingTrivia = BuildTriviaBehindRemovedSemicolon(closeBrace, semicolon, lineStartIndentation);
         var trailingCount = CountTrailingTrivia(remainingTrivia);
 
-        return (SyntaxFactory.TriviaList(remainingTrivia.GetRange(0, trailingCount)),
-                SyntaxFactory.TriviaList(remainingTrivia.GetRange(trailingCount, remainingTrivia.Count - trailingCount)));
+        return (SyntaxFactory.TriviaList(remainingTrivia.GetRange(0, trailingCount)), SyntaxFactory.TriviaList(remainingTrivia.GetRange(trailingCount, remainingTrivia.Count - trailingCount)));
     }
 
     /// <summary>

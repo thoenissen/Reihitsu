@@ -226,10 +226,10 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
                                                Console.WriteLine();
                                            };
 
-                                      var q = new List<int>().Select(delegate (int b)
+                                      var q = new List<int>().Select(delegate(int b)
                                                                      {
                                                                          return b;
-                                                                     }).Where(delegate (int b)
+                                                                     }).Where(delegate(int b)
                                                                               {
                                                                                   return b > 0;
                                                                               });
@@ -296,6 +296,52 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
                               """";
 
         await VerifyFormatter(source);
+    }
+
+    /// <summary>
+    /// Verifies that the layout the formatter writes for unbraced embedded statements is stable and not reported: the embedded
+    /// statement one level deeper than its owner, also behind a label, the <c>while</c> of a <c>do</c> in the column of its
+    /// <c>do</c>, a nested <c>using</c> indented with its block, an empty statement as a body, and nested loops
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task VerifyFormatterKeepsEmbeddedStatementsOnTheirOwnLinesUnreported()
+    {
+        const string input = """
+                             using System.IO;
+
+                             internal class Example
+                             {
+                                 internal void Method(bool a)
+                                 {
+                                     W: while (a)
+                                         a = false;
+                                     D: do
+                                         a = false;
+                                     while (a);
+
+                                     using (var m = new MemoryStream())
+                                         using (var n = new MemoryStream())
+                                         {
+                                         }
+
+                                     while (a)
+                                         ;
+
+                                     while (a)
+                                         while (a)
+                                             a = false;
+
+                                     do
+                                         a = false; /* d */
+                                     while (a);
+
+                                     goto W;
+                                 }
+                             }
+                             """;
+
+        await VerifyFormatter(input);
     }
 
     #endregion // Tests

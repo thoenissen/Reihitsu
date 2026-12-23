@@ -8,7 +8,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Reihitsu.Tooling.Test.Helpers;
 
 /// <summary>
-/// Runs a repository Bash script under <c>scripts/</c> as a separate process, with a controlled environment
+/// Runs a repository Bash script under <c>scripts/</c>, or another executable, as a separate process, with a controlled
+/// environment
 /// </summary>
 internal static class RepositoryScriptRunner
 {
@@ -42,6 +43,27 @@ internal static class RepositoryScriptRunner
     }
 
     /// <summary>
+    /// Locates the <c>dotnet</c> host: the host the test run names, otherwise the one on <c>PATH</c>
+    /// </summary>
+    /// <returns>The full path of <c>dotnet</c></returns>
+    internal static string FindDotnet()
+    {
+        var hostPath = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
+
+        if (string.IsNullOrEmpty(hostPath) == false
+            && File.Exists(hostPath))
+        {
+            return hostPath;
+        }
+
+        var dotnet = FindExecutable(OperatingSystem.IsWindows() ? "dotnet.exe" : "dotnet");
+
+        Assert.IsNotNull(dotnet, "dotnet is neither named by DOTNET_HOST_PATH nor on PATH.");
+
+        return dotnet;
+    }
+
+    /// <summary>
     /// Returns the Bash executable, or ends the test as inconclusive where none is available
     /// </summary>
     /// <returns>The full path of Bash</returns>
@@ -67,17 +89,43 @@ internal static class RepositoryScriptRunner
     /// <param name="environment">Environment variables to set; a <see langword="null"/> value removes the variable</param>
     /// <param name="cancellationToken">Token that cancels waiting for the script</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    internal static async Task<(int ExitCode, string Output, string Error)> RunAsync(string bash, string scriptName, IEnumerable<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string> environment, CancellationToken cancellationToken)
+    internal static Task<(int ExitCode, string Output, string Error)> RunAsync(string bash,
+                                                                               string scriptName,
+                                                                               IEnumerable<string> arguments,
+                                                                               string workingDirectory,
+                                                                               IReadOnlyDictionary<string, string> environment,
+                                                                               CancellationToken cancellationToken)
     {
-        var startInfo = new ProcessStartInfo(bash)
+        return RunProcessAsync(bash,
+                               [Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", scriptName), .. arguments],
+                               workingDirectory,
+                               environment,
+                               cancellationToken);
+    }
+
+    /// <summary>
+    /// Runs an executable and captures its exit code and both streams. A canceled run ends the executable together with the
+    /// processes it started
+    /// </summary>
+    /// <param name="executable">Full path of the executable</param>
+    /// <param name="arguments">Arguments passed to the executable</param>
+    /// <param name="workingDirectory">Working directory the executable is started in</param>
+    /// <param name="environment">Environment variables to set; a <see langword="null"/> value removes the variable</param>
+    /// <param name="cancellationToken">Token that cancels waiting for the executable</param>
+    /// <returns>The exit code and the captured output and error text</returns>
+    internal static async Task<(int ExitCode, string Output, string Error)> RunProcessAsync(string executable,
+                                                                                            IEnumerable<string> arguments,
+                                                                                            string workingDirectory,
+                                                                                            IReadOnlyDictionary<string, string> environment,
+                                                                                            CancellationToken cancellationToken)
+    {
+        var startInfo = new ProcessStartInfo(executable)
                         {
                             WorkingDirectory = workingDirectory,
                             RedirectStandardOutput = true,
                             RedirectStandardError = true,
                             UseShellExecute = false
                         };
-
-        startInfo.ArgumentList.Add(Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", scriptName));
 
         foreach (var argument in arguments)
         {
@@ -106,7 +154,16 @@ internal static class RepositoryScriptRunner
             var outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
             var errorTask = process.StandardError.ReadToEndAsync(cancellationToken);
 
-            await process.WaitForExitAsync(cancellationToken);
+            try
+            {
+                await process.WaitForExitAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                process.Kill(entireProcessTree: true);
+
+                throw;
+            }
 
             return (process.ExitCode, await outputTask, await errorTask);
         }

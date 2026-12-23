@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -10,7 +11,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> writes back the leading trivia of its target as it
+/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> writes back the leading trivia of its target as it
 /// stands in the document — its blank lines, comments, directives, and documentation comments, also one written behind the
 /// code in front of the target — whatever the token in front of the target or the sibling in front of it in its list, both
 /// for an unchanged target and when a phase before the blank-line phase replaced the target with a detached node
@@ -44,7 +45,11 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
                              }
                              """;
 
-        await AssertFormatsTarget(input, input, root => root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(type => type.Identifier.ValueText == "Inner"));
+        await AssertFormatsTarget(input,
+                                  input,
+                                  root => root.DescendantNodes()
+                                              .OfType<ClassDeclarationSyntax>()
+                                              .Single(type => type.Identifier.ValueText == "Inner"));
     }
 
     /// <summary>
@@ -118,7 +123,11 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
                               }
                               """;
 
-        await AssertFormatsTarget(source, source, root => root.DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single(namespaceDeclaration => namespaceDeclaration.Name.ToString() == "Inner"));
+        await AssertFormatsTarget(source,
+                                  source,
+                                  root => root.DescendantNodes()
+                                              .OfType<NamespaceDeclarationSyntax>()
+                                              .Single(namespaceDeclaration => namespaceDeclaration.Name.ToString() == "Inner"));
     }
 
     /// <summary>
@@ -568,10 +577,12 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     {
         var expected = BracedPropertyAfterField("    /** doc */\n").Replace("private string _d;\n    /** doc */", "private string _d; /** doc */");
 
-        await AssertFormatsTarget(UnbracedPropertyAfterField("    /** doc */\n").Replace("private string _d;\n    /** doc */", "private string _d; /** doc */"),
+        await AssertFormatsTarget(UnbracedPropertyAfterField("    /** doc */\n").Replace("private string _d;\n    /** doc */",
+                                                                                         "private string _d; /** doc */"),
                                   expected,
                                   SelectSingle<PropertyDeclarationSyntax>);
-        await AssertFormatsTarget(BracedPropertyAfterField("    /** doc */\n").Replace("private string _d;\n    /** doc */", "private string _d; /** doc */"),
+        await AssertFormatsTarget(BracedPropertyAfterField("    /** doc */\n").Replace("private string _d;\n    /** doc */",
+                                                                                       "private string _d; /** doc */"),
                                   expected,
                                   SelectSingle<PropertyDeclarationSyntax>);
     }
@@ -609,7 +620,9 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
                 var document = project.AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
                 var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
 
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), (await result.GetTextAsync(TestContext.CancellationToken)).ToString(), $"Unexpected document-level output under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                (await result.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                $"Unexpected document-level output under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -2873,7 +2886,9 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
         const string expected = "class C\n{\n    void M(int a)\n    {\n        a = 1;\n        // c\n        if (a > 0)\n        {\n            a++;\n        }\n    }\n}";
 
         await AssertFormatsTarget(input, expected, SelectSingle<IfStatementSyntax>);
-        await AssertFormatsTarget(input.Replace("        // c\n", string.Empty), expected.Replace("        // c\n", string.Empty), SelectSingle<IfStatementSyntax>);
+        await AssertFormatsTarget(input.Replace("        // c\n", string.Empty),
+                                  expected.Replace("        // c\n", string.Empty),
+                                  SelectSingle<IfStatementSyntax>);
     }
 
     /// <summary>
@@ -2918,10 +2933,14 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var input = NormalizeLineEndings("class C\n{\n    void M(int a)\n    {\n        a = 1;\n    \n        if (a > 0) { a++; }\n    }\n}", endOfLine);
-            var expected = NormalizeLineEndings("class C\n{\n    void M(int a)\n    {\n        a = 1;\n    \n        if (a > 0)\n        {\n            a++;\n        }\n    }\n}", endOfLine);
+            var input = NormalizeLineEndings("class C\n{\n    void M(int a)\n    {\n        a = 1;\n    \n        if (a > 0) { a++; }\n    }\n}",
+                                             endOfLine);
+            var expected = NormalizeLineEndings("class C\n{\n    void M(int a)\n    {\n        a = 1;\n    \n        if (a > 0)\n        {\n            a++;\n        }\n    }\n}",
+                                                endOfLine);
 
-            Assert.AreEqual(expected, await FormatTarget(input, SelectSingle<IfStatementSyntax>), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(expected,
+                            await FormatTarget(input, SelectSingle<IfStatementSyntax>),
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -2937,11 +2956,197 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var foreignLineBreak = endOfLine == "\n" ? "\r\n" : "\n";
-            var input = NormalizeLineEndings("class C\n{\n    void M(int a)\n    {\n        a = 1;\n        // c¶        if (a > 0) { a++; }\n    }\n}", endOfLine).Replace("¶", foreignLineBreak);
-            var expected = NormalizeLineEndings("class C\n{\n    void M(int a)\n    {\n        a = 1;\n        // c¶        if (a > 0)\n        {\n            a++;\n        }\n    }\n}", endOfLine).Replace("¶", foreignLineBreak);
+            var input = NormalizeLineEndings("class C\n{\n    void M(int a)\n    {\n        a = 1;\n        // c¶        if (a > 0) { a++; }\n    }\n}",
+                                             endOfLine).Replace("¶",
+                                                                foreignLineBreak);
+            var expected = NormalizeLineEndings("class C\n{\n    void M(int a)\n    {\n        a = 1;\n        // c¶        if (a > 0)\n        {\n            a++;\n        }\n    }\n}",
+                                                endOfLine).Replace("¶",
+                                                                   foreignLineBreak);
 
-            Assert.AreEqual(expected, await FormatTarget(input, SelectSingle<IfStatementSyntax>), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(expected,
+                            await FormatTarget(input, SelectSingle<IfStatementSyntax>),
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
+    }
+
+    /// <summary>
+    /// Verifies that a type target gets the blank line between its members, while no blank line is written in front of or
+    /// behind the target, between it and the types around it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task SeparatesMembersInsideTypeTargetButNotTheTargetFromItsNeighbours()
+    {
+        const string input = """
+                             class A
+                             {
+                             }
+                             class B
+                             {
+                                 void M()
+                                 {
+                                 }
+                                 void N()
+                                 {
+                                 }
+                             }
+                             class D
+                             {
+                             }
+                             """;
+        const string expected = """
+                                class A
+                                {
+                                }
+                                class B
+                                {
+                                    void M()
+                                    {
+                                    }
+
+                                    void N()
+                                    {
+                                    }
+                                }
+                                class D
+                                {
+                                }
+                                """;
+
+        await AssertFormatsTarget(input, expected, root => FindType(root, "B"));
+    }
+
+    /// <summary>
+    /// Verifies that formatting a type through <see cref="ReihitsuFormatter.FormatNode"/> gives the same interior, with the
+    /// blank line between its members, as formatting it in its document
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-021")]
+    public void FormatNodeSeparatesMembersOfTypeTargetAsInItsDocument()
+    {
+        const string input = "class A\n{\n}\nclass B\n{\n    void M()\n    {\n    }\n    void N()\n    {\n    }\n}";
+        const string expected = "class B\n{\n    void M()\n    {\n    }\n\n    void N()\n    {\n    }\n}";
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
+            var target = FindType(tree.GetRoot(TestContext.CancellationToken), "B");
+
+            var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
+
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            result.ToFullString().TrimEnd('\r', '\n'),
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a member target behind a member without a blank line between them gets no blank line in front of it,
+    /// and the member behind it none behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    public async Task WritesNoBlankLineAroundMemberTarget()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                 }
+                                 void N(){int x=1;}
+                                 void O()
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                    }
+                                    void N()
+                                    {
+                                        int x = 1;
+                                    }
+                                    void O()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsTarget(input,
+                                  expected,
+                                  root => root.DescendantNodes()
+                                              .OfType<MethodDeclarationSyntax>()
+                                              .Single(method => method.Identifier.ValueText == "N"));
+    }
+
+    /// <summary>
+    /// Verifies that a method target gets the blank line in front of a switch section behind a section that ends with a
+    /// closing brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-025")]
+    public async Task SeparatesSwitchSectionsInsideMethodTarget()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int x)
+                                 {
+                                     switch (x)
+                                     {
+                                         case 1:
+                                             {
+                                                 return;
+                                             }
+                                         default:
+                                             {
+                                                 return;
+                                             }
+                                     }
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    return;
+                                                }
+
+                                            default:
+                                                {
+                                                    return;
+                                                }
+                                        }
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsTarget(input, expected, SelectSingle<MethodDeclarationSyntax>);
+    }
+
+    /// <summary>
+    /// Finds the type declaration with the given name
+    /// </summary>
+    /// <param name="root">The root to search</param>
+    /// <param name="name">The declared name</param>
+    /// <returns>The type declaration</returns>
+    private static SyntaxNode FindType(SyntaxNode root, string name)
+    {
+        return root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().Single(type => type.Identifier.ValueText == name);
     }
 
     /// <summary>
@@ -2975,7 +3180,9 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     /// <returns>The selector</returns>
     private static Func<SyntaxNode, SyntaxNode> SelectStatement(string prefix)
     {
-        return root => root.DescendantNodes().OfType<StatementSyntax>().First(statement => statement.ToString().StartsWith(prefix, StringComparison.Ordinal));
+        return root => root.DescendantNodes()
+                           .OfType<StatementSyntax>()
+                           .First(statement => statement.ToString().StartsWith(prefix, StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -3011,7 +3218,7 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target of the given source through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// Formats the selected target of the given source through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
     /// </summary>
     /// <param name="source">The source text</param>
     /// <param name="selectTarget">Selects the target node from the document root</param>
@@ -3028,7 +3235,8 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
 
             var formattingResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, selectTarget(root), TestContext.CancellationToken);
 
-            Assert.IsNull(formattingResult.Unsupported, $"The formatter must not refuse the target as unsupported: {formattingResult.Unsupported?.Reason}");
+            Assert.IsNull(formattingResult.Unsupported,
+                          $"The formatter must not refuse the target as unsupported: {formattingResult.Unsupported?.Reason}");
 
             return (await formattingResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

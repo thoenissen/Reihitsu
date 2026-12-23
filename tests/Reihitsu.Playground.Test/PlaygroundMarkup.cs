@@ -293,7 +293,9 @@ internal static class PlaygroundMarkup
     /// <param name="texts">The input's text after each event, in order</param>
     /// <param name="afterBurst">An action run in the same work item after the last event, such as pressing "Format"; or <see langword="null"/></param>
     /// <returns>For each event, the text area's <c>value</c>, the output's text, and the page's render count directly after it</returns>
-    internal static List<(string Value, string Output, int Renders)> InputBurst<TComponent>(IRenderedComponent<TComponent> page, IReadOnlyList<string> texts, System.Action afterBurst = null)
+    internal static List<(string Value, string Output, int Renders)> InputBurst<TComponent>(IRenderedComponent<TComponent> page,
+                                                                                            IReadOnlyList<string> texts,
+                                                                                            System.Action afterBurst = null)
         where TComponent : IComponent
     {
         var states = new List<(string Value, string Output, int Renders)>();

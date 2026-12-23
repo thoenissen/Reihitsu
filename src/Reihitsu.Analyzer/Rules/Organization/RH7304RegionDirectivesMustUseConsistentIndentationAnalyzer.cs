@@ -48,7 +48,10 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationAnalyzer : Diagno
     /// <param name="regionTrivia">Region trivia</param>
     /// <param name="endRegionTrivia">Endregion trivia</param>
     /// <returns>Indentation text, or <see langword="null"/> if no containing code can be determined</returns>
-    internal static string GetExpectedIndentation(SyntaxNode syntaxRoot, SourceText sourceText, SyntaxTrivia regionTrivia, SyntaxTrivia endRegionTrivia)
+    internal static string GetExpectedIndentation(SyntaxNode syntaxRoot,
+                                                  SourceText sourceText,
+                                                  SyntaxTrivia regionTrivia,
+                                                  SyntaxTrivia endRegionTrivia)
     {
         // FindToken performs an O(log n) tree descent to the token at or after the region directive, avoiding a
         // full DescendantTokens() scan for every region pair.
@@ -97,7 +100,11 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationAnalyzer : Diagno
     /// <param name="sourceText">Source text</param>
     /// <param name="regionTrivia">Region trivia</param>
     /// <param name="endRegionTrivia">Endregion trivia</param>
-    private void AnalyzeRegionPair(SyntaxTreeAnalysisContext context, SyntaxNode syntaxRoot, SourceText sourceText, SyntaxTrivia regionTrivia, SyntaxTrivia endRegionTrivia)
+    private void AnalyzeRegionPair(SyntaxTreeAnalysisContext context,
+                                   SyntaxNode syntaxRoot,
+                                   SourceText sourceText,
+                                   SyntaxTrivia regionTrivia,
+                                   SyntaxTrivia endRegionTrivia)
     {
         var expectedIndentation = GetExpectedIndentation(syntaxRoot, sourceText, regionTrivia, endRegionTrivia);
 

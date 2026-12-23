@@ -429,7 +429,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     [Requirement("RH2001-007")]
     public async Task VerifyFixIsOfferedForASemicolonOnItsOwnLineWithoutCommentOrDirectiveCarriageReturnLineFeed()
     {
-        await Verify(NormalizeToCarriageReturnLineFeed(SemicolonOnItsOwnLineSource), NormalizeToCarriageReturnLineFeed(SemicolonOnItsOwnLineFixedSource));
+        await Verify(NormalizeToCarriageReturnLineFeed(SemicolonOnItsOwnLineSource),
+                     NormalizeToCarriageReturnLineFeed(SemicolonOnItsOwnLineFixedSource));
     }
 
     /// <summary>
@@ -686,7 +687,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
         const string resultData = """
                                   class C
                                   {
-                                      private int _value = 2 /* two */ + Offset(/* three */3);
+                                      private int _value = 2 /* two */ + Offset(/* three */ 3);
 
                                       private static int Offset(int value)
                                       {
@@ -3263,7 +3264,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                   }
                                   """;
 
-        return new FixAllScenario(testData, resultData, Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(testData,
+                                  resultData,
+                                  Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

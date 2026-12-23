@@ -45,6 +45,44 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that the fix puts the base list behind a primary constructor's parameter list over several lines on a line of its
+    /// own, as formatting does, and leaves one behind a parameter list on one line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-003")]
+    [Requirement("FMT-BREAK-087")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifyFixPutsTheBaseListBehindAWrappedParameterListOnItsOwnLine(string endOfLine)
+    {
+        const string testData = """
+                                interface IOrderCache;
+
+                                struct {|RH5413:OrderCache|}(int orders,
+                                                  int logger) : IOrderCache
+                                {
+                                }
+
+                                struct {|RH5413:PlainCache|}(int orders, int logger) : IOrderCache
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 interface IOrderCache;
+
+                                 struct OrderCache(int orders,
+                                                   int logger)
+                                     : IOrderCache;
+
+                                 struct PlainCache(int orders, int logger) : IOrderCache;
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifying that semicolon struct declarations are not flagged
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -77,7 +115,8 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         await Verify(testData,
                      test => test.SolutionTransforms.Add(ApplyCSharp11ToTestProject));
 
-        static Microsoft.CodeAnalysis.Solution ApplyCSharp11ToTestProject(Microsoft.CodeAnalysis.Solution solution, Microsoft.CodeAnalysis.ProjectId projectId)
+        static Microsoft.CodeAnalysis.Solution ApplyCSharp11ToTestProject(Microsoft.CodeAnalysis.Solution solution,
+                                                                          Microsoft.CodeAnalysis.ProjectId projectId)
         {
             var project = solution.GetProject(projectId);
 
@@ -186,7 +225,10 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 }
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp11)));
     }
 
     /// <summary>
@@ -204,7 +246,9 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await Verify(testData,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp12)),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp12)),
                      Diagnostics(RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
     }
 

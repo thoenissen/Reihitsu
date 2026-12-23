@@ -6,6 +6,7 @@ using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.BlankLines;
 using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
+using Reihitsu.Formatter.Pipeline.Core.WidthWrap;
 using Reihitsu.Formatter.Pipeline.DocumentationComments;
 using Reihitsu.Formatter.Pipeline.HorizontalSpacing;
 using Reihitsu.Formatter.Pipeline.Indentation;
@@ -25,6 +26,16 @@ namespace Reihitsu.Formatter.Pipeline;
 /// </summary>
 internal static class FormattingPipeline
 {
+    #region Fields
+
+    /// <summary>
+    /// The observer of the contexts the phases receive in the current asynchronous flow, or <see langword="null"/> when none
+    /// is open (<see cref="ObserveContexts"/>)
+    /// </summary>
+    private static readonly AsyncLocal<Action<FormattingContext>> _contextObserver = new();
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -37,6 +48,22 @@ internal static class FormattingPipeline
     public static FormattingResult<SyntaxNode> Execute(SyntaxNode node, FormattingContext context, CancellationToken cancellationToken)
     {
         return Execute(node, context, phaseObserver: null, cancellationToken: cancellationToken);
+    }
+
+    /// <summary>
+    /// Passes the context every phase receives to an observer, for every run that starts in the current asynchronous flow while
+    /// the returned scope is open, so a test can check what each entry point passes its phases (FMT-PIPE-040). The scope is
+    /// bound to the asynchronous flow, so runs in other flows are not observed
+    /// </summary>
+    /// <param name="observer">The observer</param>
+    /// <returns>The scope; disposing it restores the observer that was open before</returns>
+    internal static IDisposable ObserveContexts(Action<FormattingContext> observer)
+    {
+        var previous = _contextObserver.Value;
+
+        _contextObserver.Value = observer;
+
+        return new FormattingContextObserverScope(() => _contextObserver.Value = previous);
     }
 
     /// <summary>
@@ -53,6 +80,35 @@ internal static class FormattingPipeline
                                                          CancellationToken cancellationToken)
     {
         return ExecutePhases(node, context, CreatePhases(), phaseObserver, cancellationToken);
+    }
+
+    /// <summary>
+    /// Applies the full formatting pipeline to a whole document and wraps its lines over the maximum line length: behind each
+    /// complete run of the phases, the wrap by width breaks such lines, and the phases lay the wrapped document out again,
+    /// until no such line has a break point left (FMT-PIPE-042). A later run may keep the line breaks of an <c>orderby</c>
+    /// clause or a <c>for</c> header through a mark on the construct, which the output no longer carries
+    /// </summary>
+    /// <param name="node">The root of the document</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="phaseObserver">Observer that receives the phase name and its input and output nodes, in every run of the phases, or <see langword="null"/></param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The formatted document, or the document unchanged with the unsupported shape it is refused for</returns>
+    internal static FormattingResult<SyntaxNode> ExecuteDocument(SyntaxNode node,
+                                                                 FormattingContext context,
+                                                                 Action<string, SyntaxNode, SyntaxNode> phaseObserver,
+                                                                 CancellationToken cancellationToken)
+    {
+        var result = Execute(node, context, phaseObserver, cancellationToken);
+
+        while (result.Unsupported == null
+               && WidthWrapper.Wrap(result.Output, context, cancellationToken) is { } wrapped)
+        {
+            result = Execute(wrapped, context, phaseObserver, cancellationToken);
+        }
+
+        return result.Unsupported == null
+                   ? new FormattingResult<SyntaxNode>(WidthWrapMarks.UnmarkAll(result.Output), null)
+                   : new FormattingResult<SyntaxNode>(node, result.Unsupported);
     }
 
     /// <summary>
@@ -120,6 +176,8 @@ internal static class FormattingPipeline
 
         var phaseName = PreparationPhase.GetSubPhaseName(phase) ?? phase.GetType().Name;
         SyntaxNode output;
+
+        _contextObserver.Value?.Invoke(context);
 
         try
         {

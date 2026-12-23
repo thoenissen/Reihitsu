@@ -104,12 +104,14 @@ public class NodeLevelStructuralTransformTests : FormatterTestsBase
             var result = ReihitsuFormatter.FormatNode(classDeclaration, cancellationToken: TestContext.CancellationToken).Output;
 
             // Assert
-            Assert.AreEqual(expected, result.ToFullString(), $"Node-level formatting must apply the other structural transforms under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(expected,
+                            result.ToFullString(),
+                            $"Node-level formatting must apply the other structural transforms under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> applies the brace, expression-body,
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> applies the brace, expression-body,
     /// empty-type, trailing-comma, and field-split transforms to the node it formats
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -137,7 +139,9 @@ public class NodeLevelStructuralTransformTests : FormatterTestsBase
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 // Assert
-                Assert.AreEqual(expected, resultText, $"Node-level formatting must apply the other structural transforms under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(expected,
+                                resultText,
+                                $"Node-level formatting must apply the other structural transforms under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

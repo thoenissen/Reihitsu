@@ -414,7 +414,9 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 class C
                                 {
                                     private int? _f;
+
                                     private static readonly int[] _g = null;
+
                                     private List<int> _h;
                                     private (int, int) _i;
                                     private int _j;
@@ -772,7 +774,9 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
                                 unsafe struct C
                                 {
                                     private int? _f;
+
                                     private event Action? E;
+
                                     private fixed int _buf[4];
 
                                     void M(int[] xs)

@@ -85,7 +85,8 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(6, 29), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(6, 29),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -135,7 +136,8 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(10, 12), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(10, 12),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -170,7 +172,10 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
     {
         foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
         {
-            AssertUnsupportedFor(LambdaParameterListCommentReason, WrapInMethod(statement), reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
+            AssertUnsupportedFor(LambdaParameterListCommentReason,
+                                 WrapInMethod(statement),
+                                 reported,
+                                 parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
         }
     }
 
@@ -188,7 +193,10 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
     {
         var parseOptions = defineDebug ? CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG") : CSharpParseOptions.Default;
 
-        AssertUnsupportedFor(LambdaParameterListCommentReason, WrapInMethod("        Func<int, int> e = (int x)\n#if DEBUG\n            => x;\n#else\n            => -x;\n#endif"), "#if DEBUG", parseOptions: parseOptions);
+        AssertUnsupportedFor(LambdaParameterListCommentReason,
+                             WrapInMethod("        Func<int, int> e = (int x)\n#if DEBUG\n            => x;\n#else\n            => -x;\n#endif"),
+                             "#if DEBUG",
+                             parseOptions: parseOptions);
     }
 
     /// <summary>
@@ -312,7 +320,10 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -320,7 +331,9 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -337,7 +350,8 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var text = NormalizeLineEndings("using System;\n\nclass C\n{\n    void M()\n    {\n        Func<int, int> f = x // c1\n            => x + 1;\n        Func<int, int> g = (int y) /* c2 */ => y;\n    }\n}", endOfLine);
+            var text = NormalizeLineEndings("using System;\n\nclass C\n{\n    void M()\n    {\n        Func<int, int> f = x // c1\n            => x + 1;\n        Func<int, int> g = (int y) /* c2 */ => y;\n    }\n}",
+                                            endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var simple = root.DescendantNodes().OfType<SimpleLambdaExpressionSyntax>().Single();
             var parenthesized = root.DescendantNodes().OfType<ParenthesizedLambdaExpressionSyntax>().Single();
@@ -390,16 +404,21 @@ public class UnsupportedLambdaArrowLeadingCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(WrapInMethod(statement), endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(WrapInMethod(statement), endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
-            Assert.DoesNotContain(line => line.TrimStart().StartsWith("=>", System.StringComparison.Ordinal), output.Split(endOfLine), $"The arrow must join the parameter's line under {endingName} line endings:{endOfLine}{output}");
+            Assert.DoesNotContain(line => line.TrimStart().StartsWith("=>", System.StringComparison.Ordinal),
+                                  output.Split(endOfLine),
+                                  $"The arrow must join the parameter's line under {endingName} line endings:{endOfLine}{output}");
         }
     }
 

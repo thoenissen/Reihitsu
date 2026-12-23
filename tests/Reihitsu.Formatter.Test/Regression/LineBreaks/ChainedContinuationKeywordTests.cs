@@ -265,12 +265,13 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>do</c> statement whose body is a single unbraced statement is left
-    /// completely unchanged, including its glued <c>while</c> keyword — splitting only <c>while</c>
-    /// would half-format a statement the formatter otherwise leaves alone
+    /// Verifies that a <c>do</c> statement whose body is a single unbraced statement gets the body on a line of its own, one
+    /// level deeper, and its glued <c>while</c> keyword on a line of its own in the column of the <c>do</c>
     /// </summary>
     [TestMethod]
-    public void UnbracedDoWhileBodyStaysUnchanged()
+    [Requirement("FMT-BREAK-073")]
+    [Requirement("FMT-BREAK-074")]
+    public void UnbracedDoWhileBodyAndWhileStartTheirOwnLines()
     {
         // Arrange
         const string input = """
@@ -282,9 +283,20 @@ public class ChainedContinuationKeywordTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(bool x)
+                                    {
+                                        do
+                                            Foo();
+                                        while (x);
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

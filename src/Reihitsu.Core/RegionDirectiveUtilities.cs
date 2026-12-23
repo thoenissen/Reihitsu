@@ -183,7 +183,9 @@ public static class RegionDirectiveUtilities
     /// <param name="regions">Region pairs of the member's type with their nesting depth (<see cref="GetTypeRegions"/>)</param>
     /// <param name="region">Innermost enclosing region pair</param>
     /// <returns><see langword="true"/> if the member lies in a top-level region</returns>
-    public static bool TryFindInnermostContainingRegion(MemberDeclarationSyntax memberDeclaration, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions, out (SyntaxTrivia Region, SyntaxTrivia EndRegion) region)
+    public static bool TryFindInnermostContainingRegion(MemberDeclarationSyntax memberDeclaration,
+                                                        IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions,
+                                                        out (SyntaxTrivia Region, SyntaxTrivia EndRegion) region)
     {
         region = default;
 
@@ -211,7 +213,8 @@ public static class RegionDirectiveUtilities
     /// <param name="memberDeclaration">Member declaration</param>
     /// <param name="regions">Region pairs</param>
     /// <returns>Index of the containing region, or <c>-1</c> if the member is outside any region</returns>
-    public static int GetContainingRegionIndex(MemberDeclarationSyntax memberDeclaration, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions)
+    public static int GetContainingRegionIndex(MemberDeclarationSyntax memberDeclaration,
+                                               IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions)
     {
         for (var index = 0; index < regions.Count; index++)
         {
@@ -279,7 +282,8 @@ public static class RegionDirectiveUtilities
     /// <param name="syntaxRoot">Syntax root whose directives should be paired</param>
     /// <param name="includeDirective">Optional policy applied to each directive before pairing</param>
     /// <returns>Matched pairs with their opening depth in closing-directive traversal order</returns>
-    private static List<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> GetRegionPairsWithDepth(SyntaxNode syntaxRoot, Func<SyntaxTrivia, bool> includeDirective)
+    private static List<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> GetRegionPairsWithDepth(SyntaxNode syntaxRoot,
+                                                                                                                 Func<SyntaxTrivia, bool> includeDirective)
     {
         var pairs = new List<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)>();
 

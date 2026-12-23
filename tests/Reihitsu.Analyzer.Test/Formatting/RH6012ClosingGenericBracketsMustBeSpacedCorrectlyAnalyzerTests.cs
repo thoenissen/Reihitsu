@@ -1,9 +1,5 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
@@ -133,154 +129,113 @@ public class RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that a comment before a same-line closing generic bracket still reports the diagnostic but
-    /// withholds the fix, because deleting the whitespace run would glue the comment to the bracket
+    /// Verifies that the space in front of a closing generic bracket is not reported behind a block comment on the same
+    /// line, because the whitespace touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6012-001")]
-    [Requirement("RH6012-003")]
-    [Requirement("RH6012-004")]
-    [Requirement("SHARED-WS-002")]
-    public async Task VerifyFixIsNotOfferedForSameLineClosingGenericBracketWithPrecedingComment()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingGenericBracketBehindSameLineCommentIsNotReported()
     {
         const string testData = """
                                 using System.Collections.Generic;
                                 internal class TestClass
                                 {
-                                    List<int /* Keep. */{|#0: |}> Method() => new();
+                                    List<int /* Keep. */ > Method() => new();
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0: |}", " "),
-                                                   RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var typeArgumentList = root.DescendantNodes().OfType<TypeArgumentListSyntax>().First();
-                                                       var lastTrailingTrivia = typeArgumentList.GreaterThanToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Repeats <see cref="VerifyFixIsNotOfferedForSameLineClosingGenericBracketWithPrecedingComment"/> with the
-    /// source normalized to CRLF line endings
+    /// Repeats <see cref="VerifyClosingGenericBracketBehindSameLineCommentIsNotReported"/> with the source normalized to CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6012-001")]
-    [Requirement("RH6012-003")]
-    [Requirement("RH6012-004")]
-    [Requirement("SHARED-WS-002")]
-    public async Task VerifyFixIsNotOfferedForSameLineClosingGenericBracketWithPrecedingCommentCarriageReturnLineFeed()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingGenericBracketBehindSameLineCommentIsNotReportedCarriageReturnLineFeed()
     {
         const string testData = """
                                 using System.Collections.Generic;
                                 internal class TestClass
                                 {
-                                    List<int /* Keep. */{|#0: |}> Method() => new();
+                                    List<int /* Keep. */ > Method() => new();
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
-                                                   RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var typeArgumentList = root.DescendantNodes().OfType<TypeArgumentListSyntax>().First();
-                                                       var lastTrailingTrivia = typeArgumentList.GreaterThanToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     /// <summary>
-    /// Verifies that a continuation-line closing generic bracket preceded by a block comment still reports the
-    /// diagnostic on the same-line whitespace run between the comment and the bracket, and that the fix is
-    /// withheld rather than offered, because the guard must inspect the gap the whitespace run actually sits in
+    /// Verifies that a space in front of a closing generic bracket is reported when a form feed stands between it and the code
+    /// on its line, because no comment touches the whitespace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForContinuationLineClosingGenericBracketWithPrecedingComment()
+    [Requirement("RH6012-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySpaceBehindAFormFeedInFrontOfAClosingGenericBracketIsReported()
+    {
+        const string testData = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M(List<int¤{|RH6012: |}> a)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData.Replace('¤', '\f'));
+    }
+
+    /// <summary>
+    /// Verifies that the space in front of a closing generic bracket is not reported behind a block comment that starts the
+    /// line, because the whitespace touches the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6012-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingGenericBracketBehindLineStartingCommentIsNotReported()
     {
         const string testData = """
                                 using System.Collections.Generic;
                                 internal class TestClass
                                 {
                                     List<int
-                                        /* keep */{|#0: |}> Method() => new();
+                                        /* keep */ > Method() => new();
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0: |}", " "),
-                                                   RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var typeArgumentList = root.DescendantNodes().OfType<TypeArgumentListSyntax>().First();
-                                                       var lastLeadingTrivia = typeArgumentList.GreaterThanToken.LeadingTrivia.Last();
-
-                                                       Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The bracket's leading trivia must end with the whitespace run immediately preceding it.");
-
-                                                       return Location.Create(root.SyntaxTree, lastLeadingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits between the previous token and the reported whitespace run; the fix must be withheld.");
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Repeats <see cref="VerifyFixIsNotOfferedForContinuationLineClosingGenericBracketWithPrecedingComment"/>
-    /// with the source normalized to CRLF line endings
+    /// Repeats <see cref="VerifyClosingGenericBracketBehindLineStartingCommentIsNotReported"/> with the source normalized to CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForContinuationLineClosingGenericBracketWithPrecedingCommentCarriageReturnLineFeed()
+    [Requirement("RH6012-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingGenericBracketBehindLineStartingCommentIsNotReportedCarriageReturnLineFeed()
     {
         const string testData = """
                                 using System.Collections.Generic;
                                 internal class TestClass
                                 {
                                     List<int
-                                        /* keep */{|#0: |}> Method() => new();
+                                        /* keep */ > Method() => new();
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
-                                                   RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var typeArgumentList = root.DescendantNodes().OfType<TypeArgumentListSyntax>().First();
-                                                       var lastLeadingTrivia = typeArgumentList.GreaterThanToken.LeadingTrivia.Last();
-
-                                                       Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The bracket's leading trivia must end with the whitespace run immediately preceding it.");
-
-                                                       return Location.Create(root.SyntaxTree, lastLeadingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits between the previous token and the reported whitespace run; the fix must be withheld.");
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     /// <summary>

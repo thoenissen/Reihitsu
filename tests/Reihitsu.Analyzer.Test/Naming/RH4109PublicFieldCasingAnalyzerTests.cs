@@ -428,7 +428,8 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
                                                               TargetWithoutSymbol,
                                                               fixAll: true).ConfigureAwait(false);
 
-        Assert.IsTrue(result.FixedSources.Where(static source => source.Path == HolderPath).All(static source => source.Text.Contains("public int key;", StringComparison.Ordinal)),
+        Assert.IsTrue(result.FixedSources.Where(static source => source.Path == HolderPath)
+                                         .All(static source => source.Text.Contains("public int key;", StringComparison.Ordinal)),
                       "Fix All may not rename the field while a linked document names it in code excluded from this target.");
         AssertWithheldOrRenamedEverywhere(result);
     }
@@ -605,7 +606,9 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
     /// The number of offered actions, or zero for a Fix All that changes no document, the texts after the fix, and the
     /// compile errors before and after it
     /// </returns>
-    private static async Task<(int ActionCount, ImmutableArray<(string Project, string Path, string Text)> FixedSources, ImmutableArray<string> InitialErrors, ImmutableArray<string> FixedErrors)> ApplyFixInMultiTargetSolutionAsync((string Name, string[] Symbols, (string Path, string Text)[] Documents, int[] References)[] projects, string initiatingProject, bool fixAll = false)
+    private static async Task<(int ActionCount, ImmutableArray<(string Project, string Path, string Text)> FixedSources, ImmutableArray<string> InitialErrors, ImmutableArray<string> FixedErrors)> ApplyFixInMultiTargetSolutionAsync((string Name, string[] Symbols, (string Path, string Text)[] Documents, int[] References)[] projects,
+                                                                                                                                                                                                                                       string initiatingProject,
+                                                                                                                                                                                                                                       bool fixAll = false)
     {
         using (var workspace = new AdhocWorkspace())
         {
@@ -624,7 +627,8 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
                                                      LanguageNames.CSharp,
                                                      filePath: $"/src/{project.Name}/Lib.csproj",
                                                      compilationOptions: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary),
-                                                     parseOptions: new CSharpParseOptions(LanguageVersion.Latest, preprocessorSymbols: project.Symbols),
+                                                     parseOptions: new CSharpParseOptions(LanguageVersion.Latest,
+                                                                                          preprocessorSymbols: project.Symbols),
                                                      metadataReferences: references,
                                                      projectReferences: project.References.Select(referenceIndex => new ProjectReference(projectIds[referenceIndex])));
 
@@ -637,7 +641,8 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
                     documentIds.Add((project.Name, path, documentId));
                     solution = solution.AddDocument(DocumentInfo.Create(documentId,
                                                                         Path.GetFileName(path),
-                                                                        loader: TextLoader.From(TextAndVersion.Create(SourceText.From(text), VersionStamp.Create())),
+                                                                        loader: TextLoader.From(TextAndVersion.Create(SourceText.From(text),
+                                                                                                                      VersionStamp.Create())),
                                                                         filePath: path));
                 }
             }
@@ -661,7 +666,8 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
                 Assert.AreSequenceEqual(expectedLinkedIds, linkedIds, $"The copies of {path} in {project} must be linked documents of each other.");
             }
 
-            Assert.IsNotEmpty(initiatingDocument.GetLinkedDocumentIds(), "The holder file of the initiating project must be a linked document of another project's copy.");
+            Assert.IsNotEmpty(initiatingDocument.GetLinkedDocumentIds(),
+                              "The holder file of the initiating project must be a linked document of another project's copy.");
 
             var initialErrors = await GetCompileErrorsAsync(solution).ConfigureAwait(false);
             var compilation = await initiatingDocument.Project.GetCompilationAsync(CancellationToken.None).ConfigureAwait(false);
@@ -762,6 +768,7 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
     #region Types
 
 #pragma warning disable RH2101 // The provider is a focused test adapter owned by this fixture
+
     /// <summary>
     /// Supplies the diagnostics of the multi-targeted Fix All test
     /// </summary>
@@ -865,7 +872,9 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
                                       // "amount" cannot be corrected because the correctly cased sibling already owns the target name,
                                       // so its diagnostic survives. Both paths refuse it through the same conflict check, so the batch
                                       // result needs no separate expectation
-                                      config.FixedState.ExpectedDiagnostics.Add(Diagnostic(RH4109PublicFieldCasingAnalyzer.DiagnosticId).WithLocation(0, DiagnosticLocationOptions.InterpretAsMarkupKey).WithMessage(MessageFormat));
+                                      config.FixedState.ExpectedDiagnostics.Add(Diagnostic(RH4109PublicFieldCasingAnalyzer.DiagnosticId).WithLocation(0,
+                                                                                                                                                      DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                                                                        .WithMessage(MessageFormat));
 
                                       // The refused candidate keeps the batch loop running for a second, no-op pass
                                       config.NumberOfFixAllIterations = -2;

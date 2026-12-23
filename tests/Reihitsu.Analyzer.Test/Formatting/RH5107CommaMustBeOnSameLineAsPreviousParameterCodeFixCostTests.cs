@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -16,6 +15,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Analyzer.Test.Base;
 
 using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
 
@@ -33,14 +33,10 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
 {
     #region Constants
-
-    /// <summary>
-    /// The factor between the length of the long list and the length of the base list
-    /// </summary>
-    private const int GrowthFactor = 8;
 
     /// <summary>
     /// The largest accepted ratio between the cost of the long list and the cost of the base list
@@ -48,12 +44,8 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     private const double MaximumCostRatio = 20;
 
     /// <summary>
-    /// The number of rounds that always run; a round takes one sample of each length
-    /// </summary>
-    private const int MinimumRounds = 3;
-
-    /// <summary>
-    /// The largest number of rounds; after <see cref="MinimumRounds"/>, the rounds stop once the time is within the bound
+    /// The largest number of rounds; after <see cref="LinearCostVerifier.MinimumRounds"/>, the rounds stop once the time
+    /// is within the bound
     /// </summary>
     private const int MaximumRounds = 7;
 
@@ -70,20 +62,12 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
 
     /// <summary>
     /// The number of applications to the long list in one sample; a sample of the base list applies the fix
-    /// <see cref="GrowthFactor"/> times as often, so both samples cover about the same number of parameters
+    /// <see cref="LinearCostVerifier.GrowthFactor"/> times as often, so both samples cover about the same number of
+    /// parameters
     /// </summary>
     private const int LongRepetitions = 1;
 
     #endregion // Constants
-
-    #region Fields
-
-    /// <summary>
-    /// The line endings each input is measured with
-    /// </summary>
-    private static readonly string[] _lineEndings = ["\n", "\r\n"];
-
-    #endregion // Fields
 
     #region Properties
 
@@ -171,7 +155,9 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     /// <param name="length">The number of parameters</param>
     /// <param name="endOfLine">Line ending</param>
     /// <returns>The input</returns>
-    private static async Task<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey)> CreateInputAsync(AdhocWorkspace workspace, int length, string endOfLine)
+    private static async Task<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey)> CreateInputAsync(AdhocWorkspace workspace,
+                                                                                                                                   int length,
+                                                                                                                                   string endOfLine)
     {
         var projectId = ProjectId.CreateNewId();
         var documentId = DocumentId.CreateNewId(projectId);
@@ -281,7 +267,8 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     /// <param name="input">The input</param>
     /// <param name="action">The action</param>
     /// <returns>The text of the changed document</returns>
-    private static async Task<string> GetChangedTextAsync((Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey) input, CodeAction action)
+    private static async Task<string> GetChangedTextAsync((Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey) input,
+                                                          CodeAction action)
     {
         var operations = await action.GetOperationsAsync(CancellationToken.None).ConfigureAwait(false);
         var changedDocument = operations.OfType<ApplyChangesOperation>()
@@ -295,39 +282,6 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     }
 
     /// <summary>
-    /// Applies the application to the input the given number of times and measures the processor time and the wall-clock time
-    /// </summary>
-    /// <param name="apply">The application</param>
-    /// <param name="input">The input</param>
-    /// <param name="repetitions">The number of applications</param>
-    /// <returns>The processor time and the wall-clock time of all applications</returns>
-    private static async Task<(TimeSpan ProcessorTime, TimeSpan Elapsed)> MeasureAsync(Func<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey), Task<string>> apply, (Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey) input, int repetitions)
-    {
-        var processorTimeBefore = Environment.CpuUsage.TotalTime;
-        var stopwatch = Stopwatch.StartNew();
-
-        for (var repetition = 0; repetition < repetitions; repetition++)
-        {
-            await apply(input).ConfigureAwait(false);
-        }
-
-        stopwatch.Stop();
-
-        return (Environment.CpuUsage.TotalTime - processorTimeBefore, stopwatch.Elapsed);
-    }
-
-    /// <summary>
-    /// Returns the shorter of two durations
-    /// </summary>
-    /// <param name="first">First duration</param>
-    /// <param name="second">Second duration</param>
-    /// <returns>The shorter duration</returns>
-    private static TimeSpan Min(TimeSpan first, TimeSpan second)
-    {
-        return first < second ? first : second;
-    }
-
-    /// <summary>
     /// Verifies the result of the application on a list of the base length and of the long length, under LF and CRLF line
     /// endings, and that the time it takes grows in proportion to the number of parameters
     /// </summary>
@@ -335,56 +289,37 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     /// <param name="baseLength">The number of parameters of the base list</param>
     /// <param name="apply">The application, which returns the text of the changed document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyLinearCostAsync(string applicationName, int baseLength, Func<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey), Task<string>> apply)
+    private async Task VerifyLinearCostAsync(string applicationName,
+                                             int baseLength,
+                                             Func<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey), Task<string>> apply)
     {
-        foreach (var endOfLine in _lineEndings)
+        foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
-            var endingName = endOfLine == "\n" ? "LF" : "CRLF";
+            var endingName = LinearCostVerifier.GetLineEndingName(endOfLine);
 
             using (var workspace = new AdhocWorkspace())
             {
                 var baseInput = await CreateInputAsync(workspace, baseLength, endOfLine).ConfigureAwait(false);
-                var longInput = await CreateInputAsync(workspace, baseLength * GrowthFactor, endOfLine).ConfigureAwait(false);
+                var longInput = await CreateInputAsync(workspace, baseLength * LinearCostVerifier.GrowthFactor, endOfLine).ConfigureAwait(false);
 
-                Assert.AreEqual(CreateSource(baseLength, endOfLine, true), await apply(baseInput).ConfigureAwait(false), $"{applicationName} must lay out the list of {baseLength} parameters under {endingName} line endings.");
-                Assert.AreEqual(CreateSource(baseLength * GrowthFactor, endOfLine, true), await apply(longInput).ConfigureAwait(false), $"{applicationName} must lay out the list of {baseLength * GrowthFactor} parameters under {endingName} line endings.");
+                Assert.AreEqual(CreateSource(baseLength, endOfLine, true),
+                                await apply(baseInput).ConfigureAwait(false),
+                                $"{applicationName} must lay out the list of {baseLength} parameters under {endingName} line endings.");
+                Assert.AreEqual(CreateSource(baseLength * LinearCostVerifier.GrowthFactor, endOfLine, true),
+                                await apply(longInput).ConfigureAwait(false),
+                                $"{applicationName} must lay out the list of {baseLength * LinearCostVerifier.GrowthFactor} parameters under {endingName} line endings.");
 
-                await MeasureAsync(apply, baseInput, LongRepetitions * GrowthFactor).ConfigureAwait(false);
-
-                var baseProcessorTime = TimeSpan.MaxValue;
-                var longProcessorTime = TimeSpan.MaxValue;
-                var baseElapsed = TimeSpan.MaxValue;
-                var longElapsed = TimeSpan.MaxValue;
-                var processorTimeRatio = double.MaxValue;
-                var elapsedRatio = double.MaxValue;
-
-                for (var round = 1; round <= MaximumRounds; round++)
-                {
-                    var baseCost = await MeasureAsync(apply, baseInput, LongRepetitions * GrowthFactor).ConfigureAwait(false);
-                    var longCost = await MeasureAsync(apply, longInput, LongRepetitions).ConfigureAwait(false);
-
-                    baseProcessorTime = Min(baseProcessorTime, baseCost.ProcessorTime);
-                    longProcessorTime = Min(longProcessorTime, longCost.ProcessorTime);
-                    baseElapsed = Min(baseElapsed, baseCost.Elapsed);
-                    longElapsed = Min(longElapsed, longCost.Elapsed);
-
-                    // A sample of the base list applies the fix GrowthFactor times as often as a sample of the long list, so
-                    // the ratio of the cost of one application is the ratio of the samples times GrowthFactor
-                    processorTimeRatio = (double)longProcessorTime.Ticks * GrowthFactor / Math.Max(1, baseProcessorTime.Ticks);
-                    elapsedRatio = (double)longElapsed.Ticks * GrowthFactor / Math.Max(1, baseElapsed.Ticks);
-
-                    if (round >= MinimumRounds
-                        && Math.Min(processorTimeRatio, elapsedRatio) <= MaximumCostRatio)
-                    {
-                        break;
-                    }
-                }
-
-                var times = $"processor time {baseProcessorTime.TotalMilliseconds:F1} ms and {longProcessorTime.TotalMilliseconds:F1} ms (ratio per application {processorTimeRatio:F1}), wall-clock time {baseElapsed.TotalMilliseconds:F1} ms and {longElapsed.TotalMilliseconds:F1} ms (ratio per application {elapsedRatio:F1})";
-
-                TestContext.WriteLine($"{applicationName}, {endingName}: {times}");
-
-                Assert.IsLessThanOrEqualTo(MaximumCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"{applicationName} on lists of {baseLength} and {baseLength * GrowthFactor} parameters under {endingName} line endings must take time in proportion to the number of parameters: {times}.");
+                await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
+                                                                  $"{applicationName}, {endingName}",
+                                                                  $"{applicationName} on lists of {baseLength} and {baseLength * LinearCostVerifier.GrowthFactor} parameters under {endingName} line endings must take time in proportion to the number of parameters",
+                                                                  "application",
+                                                                  MaximumCostRatio,
+                                                                  MaximumRounds,
+                                                                  LongRepetitions,
+                                                                  true,
+                                                                  () => apply(baseInput),
+                                                                  () => apply(longInput))
+                                        .ConfigureAwait(false);
             }
         }
     }
@@ -394,6 +329,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     #region Types
 
 #pragma warning disable RH2101 // The provider is a focused test adapter owned by this fixture
+
     /// <summary>
     /// Provides the diagnostics of the input's document to a Fix All application, as the analyzer reports them, without running
     /// the analyzer, so its cost is not measured

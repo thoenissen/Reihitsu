@@ -33,7 +33,11 @@ internal static class ConstructPartsCodeFixUtilities
     /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part (FMT-PIPE-037); <see langword="false"/> only for a rule whose spec has the formatter lay them out</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The document with the construct laid out</returns>
-    public static Task<Document> FormatAroundPartsAsync(Document document, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts, CancellationToken cancellationToken)
+    public static Task<Document> FormatAroundPartsAsync(Document document,
+                                                        SyntaxNode construct,
+                                                        Func<SyntaxNode, IEnumerable<TextSpan>> getParts,
+                                                        bool keepsLinesAboveParts,
+                                                        CancellationToken cancellationToken)
     {
         return FormatAroundPartsAsync(document, construct, getParts, keepsLinesAboveParts, keepsLineBreaksInParts: false, cancellationToken);
     }
@@ -49,9 +53,21 @@ internal static class ConstructPartsCodeFixUtilities
     /// <param name="keepsLineBreaksInParts">Whether every line break inside a part stays in its gap (FMT-PIPE-038); <see langword="true"/> only for a rule whose parts are the code around what it lays out</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The document with the construct laid out</returns>
-    public static async Task<Document> FormatAroundPartsAsync(Document document, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts, bool keepsLineBreaksInParts, CancellationToken cancellationToken)
+    public static async Task<Document> FormatAroundPartsAsync(Document document,
+                                                              SyntaxNode construct,
+                                                              Func<SyntaxNode, IEnumerable<TextSpan>> getParts,
+                                                              bool keepsLinesAboveParts,
+                                                              bool keepsLineBreaksInParts,
+                                                              CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, construct, getParts(construct).ToList(), keepsLinesAboveParts, keepsLineBreaksInParts, cancellationToken).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                  construct,
+                                                                  getParts(construct).ToList(),
+                                                                  keepsLinesAboveParts,
+                                                                  keepsLineBreaksInParts,
+                                                                  cancellationToken,
+                                                                  CodeFixLineLength.NoLimit)
+                                       .ConfigureAwait(false)).Output;
     }
 
     /// <summary>
@@ -72,7 +88,11 @@ internal static class ConstructPartsCodeFixUtilities
     /// <param name="getParts">Gets the parts of the construct</param>
     /// <param name="keepsLinesAboveParts">Whether the lines above each part stay with the part (FMT-PIPE-037), as the fix passes it to <see cref="FormatAroundPartsAsync(Document, SyntaxNode, Func{SyntaxNode, IEnumerable{TextSpan}}, bool, CancellationToken)"/></param>
     /// <returns><see langword="true"/> if a part that spans lines has a tab in front of one of its lines, or a moving line above a part has one</returns>
-    public static bool HoldsTabInFrontOfALineOfAPart(SyntaxNode root, SourceText text, SyntaxNode construct, Func<SyntaxNode, IEnumerable<TextSpan>> getParts, bool keepsLinesAboveParts)
+    public static bool HoldsTabInFrontOfALineOfAPart(SyntaxNode root,
+                                                     SourceText text,
+                                                     SyntaxNode construct,
+                                                     Func<SyntaxNode, IEnumerable<TextSpan>> getParts,
+                                                     bool keepsLinesAboveParts)
     {
         var constructFirstToken = construct.GetFirstToken();
 

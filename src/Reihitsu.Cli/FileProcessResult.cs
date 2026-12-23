@@ -10,7 +10,13 @@
 /// <param name="ErrorFileCount">Number of files that encountered an error</param>
 /// <param name="SkippedUnsupportedCount">Number of files skipped because the formatter refuses them as unsupported</param>
 /// <param name="SkippedHiddenCodeCount">Number of files skipped because they hold code that another build configuration hides</param>
-internal readonly record struct FileProcessResult(int ChangedFileCount, int SkippedSyntaxErrorCount, int SkippedEncodingCount, int SkippedGeneratedCount, int ErrorFileCount, int SkippedUnsupportedCount, int SkippedHiddenCodeCount)
+internal readonly record struct FileProcessResult(int ChangedFileCount,
+                                                  int SkippedSyntaxErrorCount,
+                                                  int SkippedEncodingCount,
+                                                  int SkippedGeneratedCount,
+                                                  int ErrorFileCount,
+                                                  int SkippedUnsupportedCount,
+                                                  int SkippedHiddenCodeCount)
 {
     #region Constants
 

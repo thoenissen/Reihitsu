@@ -58,7 +58,8 @@ internal static class InterfaceImplementationUtilities
         return containingType.AllInterfaces
                              .Where(interfaceType => interfaceType.GetMembers()
                                                                   .Any(interfaceMember => interfaceMember.Kind == memberSymbol.Kind
-                                                                                          && SymbolEqualityComparer.Default.Equals(containingType.FindImplementationForInterfaceMember(interfaceMember), memberSymbol)))
+                                                                                          && SymbolEqualityComparer.Default.Equals(containingType.FindImplementationForInterfaceMember(interfaceMember),
+                                                                                                                                   memberSymbol)))
                              .Select(interfaceType => interfaceType.Name)
                              .Distinct(StringComparer.Ordinal)
                              .ToList();

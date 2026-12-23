@@ -4,10 +4,10 @@
 |---|---|
 | ID prefix | FMT-BREAK |
 | Status | Active |
-| Code owners | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter` |
-| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-USING-003, SHARED-BLANK-008 |
+| Code owners | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `PrimaryConstructorBaseListRewriter` |
+| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-017, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-UNSUP-017, FMT-USING-003, SHARED-BLANK-008 |
 
-This spec covers the line breaks of declarations: one member per line, one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, constructor initializers, and generic constraints. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
+This spec covers the line breaks of declarations: one member per line, one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, constructor initializers, the base list behind a primary constructor, and generic constraints. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
 ## Non-goals
 
@@ -41,9 +41,11 @@ class C
 {
     int _a; /* c */
     int _b;
+
     void M()
     {
     }
+
     void N()
     {
     }
@@ -63,6 +65,7 @@ union U(int, string)
 union U(int, string)
 {
     public int X => 1;
+
     public int Y => 2;
 }
 ```
@@ -104,11 +107,108 @@ class C
 }
 ```
 
+### FMT-BREAK-087 — The base list behind a primary constructor's multi-line parameter list starts its own line
+
+When a class, struct, or record has a primary constructor — a record's positional parameter list included — whose parameter list spans several lines, the `:` of its base list MUST start its own line, indented as a constructor initializer's is (FMT-INDENT-017). The parameter list spans several lines when its `)` stands on a later line of the text than its `(`, judged as this phase leaves the list: a line break that a join of this phase removes does not count, and any other does, whoever wrote it — the author, or the wrap by width (FMT-BREAK-077) — and whatever it stands in, a multi-line literal and the text of a comment included. What the base list holds does not matter: a base class, interfaces, or both.
+
+- **The base types.** The first base type stands on the colon's line (FMT-BREAK-042). Base types the author wrote on one line stay together on it, and a line break the author wrote in front of a later base type stays (FMT-INDENT-016), unless one of the base list's lines is longer than the maximum line length and the wrap by width breaks the list (FMT-BREAK-096).
+- **A parameter list on one line.** The base list MUST stand on the line of the `)` (FMT-BREAK-041).
+- **A type without a primary constructor.** This requirement does not apply: its base list stands on the line of the code in front of it (FMT-BREAK-041).
+
+A line break that already separates the `:` from the `)` stays, with its blank lines (FMT-BREAK-030). Where the gap holds none, the phase inserts one. A comment, a directive, or disabled text in the gap is refused (FMT-UNSUP-017).
+
+Why: Behind a parameter list over several lines, the base list stands at the end of the last parameter's line, where it reads like a part of that parameter. A constructor's initializer has its own line for the same reason (FMT-BREAK-010), and a base type's arguments are passed in the same way. The maintainer decided the layout for primary constructors only: without a parameter list, the base list follows the type's name directly.
+
+Example — a parameter list the author wrapped, one the phase completes to one parameter per line, a colon at the end of the line with wrapped base types, and a record with a constraint clause; a parameter list on one line and a type without a primary constructor keep the base list on their line:
+
+```csharp
+interface IOrderRepository;
+
+interface ILogger;
+
+class Service(IOrderRepository orders, ILogger logger)
+{
+    object _orders = orders;
+    object _logger = logger;
+}
+
+interface IOrderService;
+
+interface IOrderCache;
+
+class OrderService(IOrderRepository orders,
+                   ILogger logger) : Service(orders, logger), IOrderService;
+
+class OrderCache(IOrderRepository orders, ILogger logger,
+                 int size) : IOrderCache
+{
+    object[] _values = [orders, logger, size];
+}
+
+class CachedOrderService(IOrderRepository orders,
+                         ILogger logger) :
+    Service(orders, logger),
+    IOrderService,
+    IOrderCache;
+
+record OrderKey<T>(T Order,
+                   int Revision) : IOrderCache where T : class;
+
+class LoggedService(ILogger logger)
+    : Service(null, logger);
+
+class PlainCache
+    : IOrderCache, IOrderService;
+```
+
+```csharp
+interface IOrderRepository;
+
+interface ILogger;
+
+class Service(IOrderRepository orders, ILogger logger)
+{
+    object _orders = orders;
+    object _logger = logger;
+}
+
+interface IOrderService;
+
+interface IOrderCache;
+
+class OrderService(IOrderRepository orders,
+                   ILogger logger)
+    : Service(orders, logger), IOrderService;
+
+class OrderCache(IOrderRepository orders,
+                 ILogger logger,
+                 int size)
+    : IOrderCache
+{
+    object[] _values = [orders, logger, size];
+}
+
+class CachedOrderService(IOrderRepository orders,
+                         ILogger logger)
+    : Service(orders, logger),
+      IOrderService,
+      IOrderCache;
+
+record OrderKey<T>(T Order,
+                   int Revision)
+    : IOrderCache
+    where T : class;
+
+class LoggedService(ILogger logger) : Service(null, logger);
+
+class PlainCache : IOrderCache, IOrderService;
+```
+
 ### FMT-BREAK-023 — Each generic constraint starts its own line
 
 Every `where` clause of a type — a union declaration included —, extension block, method, local function, or delegate MUST start its own line, also on a member without a body and on a type declared with a semicolon.
 
-Why: Constraints are part of the signature but not of its name or parameters; on their own lines they stay readable when there are several. RH5110 reports the same shape.
+Why: Constraints are part of the signature but not of its name or parameters; on their own lines they stay readable when there are several. RH5110 reports a `where` on the line of the token in front of it for a class, a struct, an interface, a record class, a union, an extension block, a method, a delegate, and a local function; it also reports one that starts a line in another column than one level deeper than the declaration, which is the indentation phase's to correct, not this requirement's. It does not report the clauses of a record struct, nor those of a declaration that stands directly behind comment text or behind its own label on its line; the formatter starts a line for each of them nonetheless, as it may do more than the rule ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example:
 
@@ -205,9 +305,9 @@ This requirement applies to every `where` clause, whichever declaration owns it 
 
 In this requirement, a line break is one that SHARED-BLANK-008 counts: an end-of-line trivia, or the line break that ends a single-line comment, a `///` comment, or a directive. A line break inside the text of a multi-line comment (`/* … */`) is not one: two tokens that only such a comment puts on different lines of the text are not separated by a line break, for the joins, for whether the clause is wrapped, and for whether the type parameter, a constraint, or the colon starts a line. A comma behind such a comment on a later line of the text is refused (FMT-UNSUP-009).
 
-The phase MUST first join the line breaks inside a clause that structure nothing: the line breaks between the clause's `where` keyword and its type parameter MUST be removed, and the blank lines with them, so that the type parameter stands on the `where` keyword's line, a line break between the clause's type parameter and its colon MUST be joined, so that the colon stands on the type parameter's line, and a line break between two tokens of one constraint MUST be joined — in front of the `<` of a type argument list, in `new()`, `class?`, or `allows ref struct`. The gaps of a type argument list, from its `<` to its `>`, are not this requirement's: FMT-BREAK-014 and FMT-BREAK-015 join them; nor are the gaps next to the `.` or `::` of a qualified or alias-qualified name, which FMT-BREAK-052 joins wherever the name stands. A line break that those requirements, and the requirements of a type argument's own construct, keep — for example one inside a tuple type argument wrapped over two lines (`IEquatable<(int,⏎ string)>`) — stays, and the constraint then spans two lines.
+The phase MUST first join the line breaks inside a clause that structure nothing: the line breaks between the clause's `where` keyword and its type parameter MUST be removed, and the blank lines with them, so that the type parameter stands on the `where` keyword's line, a line break between the clause's type parameter and its colon MUST be joined, so that the colon stands on the type parameter's line, and a line break between two tokens of one constraint MUST be joined — in `new()`, `class?`, or `allows ref struct`. The gaps of a type argument list, from its `<` to its `>`, are not this requirement's: FMT-BREAK-014 and FMT-BREAK-015 join them; nor are the gaps next to the `.` or `::` of a qualified or alias-qualified name, which FMT-BREAK-052 joins wherever the name stands, nor the gap in front of the `<` of a type argument list or of the `?` of a nullable type, which FMT-BREAK-076 joins. A line break that those requirements, and the requirements of a type argument's own construct, keep — for example one inside a tuple type argument wrapped over two lines (`IEquatable<(int,⏎ string)>`) — stays, and the constraint then spans two lines.
 
-The clause MUST then be judged as these joins and the other joins of this phase inside it, such as those of FMT-BREAK-014 and FMT-BREAK-052, leave it (FMT-BREAK-063). It is wrapped when a line break separates its colon from its first constraint, when a line break separates its colon from its type parameter because a comment, a directive, or disabled text keeps the join from happening, or when a line break separates two tokens of its constraints, from the first token of the first constraint to the last token of the last one — in front of or behind a comma between two constraints, or inside one constraint where the joins leave it. A line break between the `where` keyword and the type parameter that a comment, a directive, or disabled text keeps does not wrap the clause: the type parameter then starts a continuation line (FMT-INDENT-034), and the clause behind it is judged by the conditions above, as if it stood on the `where` keyword's line. A wrapped clause MUST become one constraint per line: its first constraint MUST move onto the line of the colon, every later constraint MUST start a line — a line break MUST separate it from the token in front of it — that no other constraint of the clause shares, and every comma between two constraints MUST stand at the end of the line of the constraint in front of it. Where a multi-line comment stands behind a comma, the later constraint behind the comment's closing line does not start a line, and the line break goes behind the comment, which stays behind the comma (FMT-BREAK-001). In a clause that is not wrapped, this requirement changes nothing beyond the joins of the first step, also where multi-line comments put its colon or its constraints on different lines of the text.
+The clause MUST then be judged as these joins and the other joins of this phase inside it, such as those of FMT-BREAK-014, FMT-BREAK-052, and FMT-BREAK-076, leave it (FMT-BREAK-063). It is wrapped when a line break separates its colon from its first constraint, when a line break separates its colon from its type parameter because a comment, a directive, or disabled text keeps the join from happening, or when a line break separates two tokens of its constraints, from the first token of the first constraint to the last token of the last one — in front of or behind a comma between two constraints, or inside one constraint where the joins leave it. A line break between the `where` keyword and the type parameter that a comment, a directive, or disabled text keeps does not wrap the clause: the type parameter then starts a continuation line (FMT-INDENT-034), and the clause behind it is judged by the conditions above, as if it stood on the `where` keyword's line. A wrapped clause MUST become one constraint per line: its first constraint MUST move onto the line of the colon, every later constraint MUST start a line — a line break MUST separate it from the token in front of it — that no other constraint of the clause shares, and every comma between two constraints MUST stand at the end of the line of the constraint in front of it. Where a multi-line comment stands behind a comma, the later constraint behind the comment's closing line does not start a line, and the line break goes behind the comment, which stays behind the comma (FMT-BREAK-001). In a clause that is not wrapped, this requirement changes nothing beyond the joins of the first step, also where multi-line comments put its colon or its constraints on different lines of the text.
 
 A join MUST NOT cross a comment, a directive, or disabled text (FMT-BREAK-001). Where one stands in a gap, the line break stays: a type parameter kept off the `where` keyword's line starts its own line, a colon kept off the type parameter's line starts its own line and wraps the clause, a first constraint kept off the colon's line starts its own line, and a line break inside a constraint that one keeps wraps the clause. A comment, a directive, or disabled text between a constraint and a comma on a later line is a shape the formatter refuses (FMT-UNSUP-009), so no comma is kept off the previous line. The phase keeps the blank lines of every gap it does not join (FMT-BREAK-030).
 
@@ -786,6 +886,7 @@ class C
 extern alias X;
 extern alias Y;
 using System;
+
 [assembly: CLSCompliant(true)]
 class C
 {
@@ -807,6 +908,7 @@ class C
 
 ```csharp
 using System; /* c */
+
 [assembly: CLSCompliant(true)]
 class C
 {
@@ -826,7 +928,9 @@ class C
 
 ```csharp
 namespace N;
+
 using System;
+
 class C
 {
     int x;
@@ -851,6 +955,7 @@ namespace N
 {
     extern alias X;
     using System;
+
     class C
     {
         int x;
@@ -871,6 +976,7 @@ class C
 ```csharp
 using System;
 using System.Text;
+
 [assembly: CLSCompliant(true)]
 class C
 {
@@ -884,7 +990,7 @@ Every member of an enum MUST start its own line: the gap between the first token
 
 The comma behind a member that stands on the line on which the member ends MUST stay there, and the line break goes behind the comma and behind every comment that trails the comma on its line (FMT-BREAK-001): `A, /* c */ B` becomes `A, /* c */⏎B`. A comment in front of the comma on the member's line stays in front of it: `A /* c */, B` becomes `A /* c */,⏎B`. A line break inside the text of a multi-line comment does not count. A multi-line comment that starts on the line of the comma in front of the member trails that comma, so the gap holds no line break outside comment text, and the member behind its `*/` gets a line break behind that comment: `A, /* x⏎y */ B` becomes `A, /* x⏎y */⏎B`. A multi-line comment that starts its own line stands behind the line break that ends the comma's line, so the member behind its `*/` already starts behind a line break and keeps its line: `A,⏎/* x⏎y */ B` stays as written. A comma that starts a line between two members is moved behind the member in front of it by FMT-BREAK-038.
 
-A member whose gap already holds such a line break keeps its line, also behind a single-line or multi-line comment that starts the line in front of it (`/* c */ B`, `/* x⏎y */ B`). The line breaks inside a member are not this requirement's: an attribute list's own line is FMT-BREAK-027's, and the value behind `=` is FMT-BREAK-016's. The line break this requirement inserts writes no blank line, and the blank lines between members stay as written (FMT-BREAK-030). A blank line another phase writes between members is not this requirement's: in the documentation modes `Parse` and `Diagnose`, a documentation comment written behind the comma in front of a member is a documentation comment written behind code, which the documentation-comment phase moves onto a new line before this phase runs (FMT-PIPE-001, FMT-DOC-001), and the blank line above it is FMT-BLANK-012's. The member behind that comment on its line then already starts behind a line break and keeps its line. The text of an inactive conditional branch is disabled text, not members, and stays as written; only the members of the code the input is parsed into are laid out.
+A member whose gap already holds such a line break keeps its line, also behind a single-line or multi-line comment that starts the line in front of it (`/* c */ B`, `/* x⏎y */ B`). The line breaks inside a member are not this requirement's: an attribute list's own line is FMT-BREAK-027's, and the value behind `=` is FMT-BREAK-016's. The line break this requirement inserts writes no blank line, and the blank lines between members stay as written (FMT-BREAK-030). A blank line another phase writes between members is not this requirement's: a documentation comment written behind the comma in front of a member is a documentation comment written behind code, which the documentation-comment phase moves onto a new line before this phase runs (FMT-PIPE-001, FMT-DOC-001), and the blank line above it is FMT-BLANK-012's. The member behind that comment on its line then already starts behind a line break and keeps its line. The text of an inactive conditional branch is disabled text, not members, and stays as written; only the members of the code the input is parsed into are laid out.
 
 Why: The braces of an enum already start their own lines (FMT-BREAK-002), and the other lists laid out between braces on lines of their own — the members of a type (FMT-BREAK-007) and the arms of a switch expression (FMT-BREAK-060) — get one element per line. A member behind another one is hidden at the end of a line, and adding, removing, or documenting one member rewrites a line that holds others. The formatter decides the gap itself instead of keeping what the author wrote, so code written without line breaks, such as `enum E{A,B,C}`, is formatted completely ([*Formatter completeness*](../../policy.md#formatter-completeness)). No rule reports enum members that share a line; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
@@ -975,7 +1081,7 @@ enum E
 }
 ```
 
-Example — the other side: in the documentation mode `Parse`, the documentation comment behind the comma is moved onto a line of its own with a blank line above it (FMT-DOC-001, FMT-BLANK-012), and `B` behind it keeps its line:
+Example — the other side: the documentation comment behind the comma is moved onto a line of its own with a blank line above it (FMT-DOC-001, FMT-BLANK-012), and `B` behind it keeps its line:
 
 ```csharp
 enum E

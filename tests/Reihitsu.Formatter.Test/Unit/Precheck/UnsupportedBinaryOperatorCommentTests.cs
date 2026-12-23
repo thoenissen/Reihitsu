@@ -77,7 +77,8 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(4, 21), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(4, 21),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -159,7 +160,8 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(9, 20), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(9, 20),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -239,9 +241,14 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        var r = a && /// c\n            b;", "/// c", DocumentationMode.Parse)]
     [DataRow("        var r = a && /// c\n            b;", "/// c", DocumentationMode.None)]
     [DataRow("        var r = a && /// c\n            b;", "/// c", DocumentationMode.Diagnose)]
-    public void DocumentationCommentBehindAnOperatorIsUnsupportedInEveryDocumentationMode(string statement, string comment, DocumentationMode documentationMode)
+    public void DocumentationCommentBehindAnOperatorIsUnsupportedInEveryDocumentationMode(string statement,
+                                                                                          string comment,
+                                                                                          DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod(statement), comment, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(BinaryOperatorCommentReason,
+                             WrapInMethod(statement),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -304,7 +311,10 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow(true, DisplayName = "X defined")]
     public void DisabledTextBehindAnOperatorIsUnsupportedInEveryBuild(bool defineX)
     {
-        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod("        var r = a &&\n#if X\n            b &&\n#endif\n            c;"), "#if X", parseOptions: CreateOptions(defineX, "X"));
+        AssertUnsupportedFor(BinaryOperatorCommentReason,
+                             WrapInMethod("        var r = a &&\n#if X\n            b &&\n#endif\n            c;"),
+                             "#if X",
+                             parseOptions: CreateOptions(defineX, "X"));
     }
 
     /// <summary>
@@ -402,7 +412,7 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the excepted places and the tokens that are no binary operator do not refuse the input: a comment in front of
-    /// the operator, inside the right operand behind its first token, behind the right operand, and behind a range
+    /// the operator, inside the right operand behind its first token, and behind the right operand
     /// </summary>
     /// <param name="statement">The statement</param>
     [TestMethod]
@@ -415,10 +425,21 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [DataRow("        var r = a && (/* c */ b);", DisplayName = "Inside parentheses of the right operand")]
     [DataRow("        var r = i + F(/* c */ 1);", DisplayName = "Inside the right operand behind its first token")]
     [DataRow("        F(i + j /* c */);", DisplayName = "Behind the right operand")]
-    [DataRow("        var r = xs[1.. /* c */ 2];", DisplayName = "Behind a range operator")]
     public void CommentOutsideTheShapeIsSupported(string statement)
     {
         AssertSupported(WrapInMethod(statement));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>..</c> of a range is no binary operator: a comment behind one is not this shape, and the input is
+    /// refused with the reason of the gap the line-break phase joins
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-011")]
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentBehindARangeOperatorGivesTheReasonOfTheJoinedGap()
+    {
+        AssertUnsupportedFor(RangeOperatorCommentReason, WrapInMethod("        var r = xs[1.. /* c */ 2];"), "/* c */");
     }
 
     /// <summary>
@@ -530,7 +551,9 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-011")]
     public void CommentInTheTrailingTriviaOfTheOperatorIsReportedBeforeOneInFrontOfTheOperand()
     {
-        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod("        var x = i + // first\n                // second\n                j;"), "// first");
+        AssertUnsupportedFor(BinaryOperatorCommentReason,
+                             WrapInMethod("        var x = i + // first\n                // second\n                j;"),
+                             "// first");
     }
 
     /// <summary>
@@ -541,10 +564,18 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-011")]
     public void FirstShapeInTheTextIsReported()
     {
-        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod("        var x = i + /* first */ j;\n        int /* second */ y = 1;"), "/* first */");
-        AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInMethod("        int /* first */ y = 1;\n        var x = i + /* second */ j;"), "/* first */");
-        AssertUnsupportedFor(ConditionalOperatorCommentReason, WrapInMethod("        var x = a ? /* first */ 1 : 2;\n        var y = i + /* second */ j;"), "/* first */");
-        AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod("        var x = i + /* first */ j;\n        var y = i + /* second */ j;"), "/* first */");
+        AssertUnsupportedFor(BinaryOperatorCommentReason,
+                             WrapInMethod("        var x = i + /* first */ j;\n        int /* second */ y = 1;"),
+                             "/* first */");
+        AssertUnsupportedFor(VariableDeclarationCommentReason,
+                             WrapInMethod("        int /* first */ y = 1;\n        var x = i + /* second */ j;"),
+                             "/* first */");
+        AssertUnsupportedFor(ConditionalOperatorCommentReason,
+                             WrapInMethod("        var x = a ? /* first */ 1 : 2;\n        var y = i + /* second */ j;"),
+                             "/* first */");
+        AssertUnsupportedFor(BinaryOperatorCommentReason,
+                             WrapInMethod("        var x = i + /* first */ j;\n        var y = i + /* second */ j;"),
+                             "/* first */");
     }
 
     /// <summary>
@@ -601,12 +632,17 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var binaryResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root.DescendantNodes().OfType<BinaryExpressionSyntax>().Single(), TestContext.CancellationToken);
+                var binaryResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     root.DescendantNodes().OfType<BinaryExpressionSyntax>().Single(),
+                                                                                     TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await binaryResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(binaryResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -614,7 +650,9 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -692,12 +730,18 @@ public class UnsupportedBinaryOperatorCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      parseOptions,
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
+                                                                                       parseOptions,
+                                                                                       cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

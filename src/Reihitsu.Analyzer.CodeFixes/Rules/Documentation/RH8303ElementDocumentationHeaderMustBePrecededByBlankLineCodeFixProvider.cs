@@ -54,9 +54,11 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineCodeFixPro
         // A comment written behind code moves onto a line of its own, with one empty line above it, in the column of
         // the declaration it documents; the white space between the code and the comment goes away
         var declarationLine = sourceText.Lines.GetLineFromPosition(root.FindTrivia(diagnosticSpan.Start).Token.SpanStart);
-        var indentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, declarationLine));
+        var indentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText,
+                                                                                                                           declarationLine));
 
-        return document.WithText(sourceText.Replace(TextSpan.FromBounds(whiteSpaceStart, diagnosticSpan.Start), $"{endOfLine}{endOfLine}{indentation}"));
+        return document.WithText(sourceText.Replace(TextSpan.FromBounds(whiteSpaceStart, diagnosticSpan.Start),
+                                                    $"{endOfLine}{endOfLine}{indentation}"));
     }
 
     #endregion // Methods

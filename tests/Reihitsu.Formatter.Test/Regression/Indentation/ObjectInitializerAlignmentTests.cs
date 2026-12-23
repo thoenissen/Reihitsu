@@ -109,7 +109,9 @@ public class ObjectInitializerAlignmentTests : FormatterTestsBase
                                                                                internal sealed class DispatchDescriptor
                                                                                {
                                                                                    public DispatchGroup Group { get; set; }
+
                                                                                    public DispatchZone Zone { get; set; }
+
                                                                                    public DispatchTarget Target { get; set; }
                                                                                }
 
@@ -441,7 +443,9 @@ public class ObjectInitializerAlignmentTests : FormatterTestsBase
                              internal sealed class EncounterDescriptor
                              {
                                  public EncounterCategory Category { get; set; }
+
                                  public EncounterSegment Segment { get; set; }
+
                                  public EncounterTarget Target { get; set; }
                              }
 
@@ -646,7 +650,9 @@ public class ObjectInitializerAlignmentTests : FormatterTestsBase
                              class MessageCommandBuilder
                              {
                                  public string Name { get; set; }
+
                                  public bool IsEnabled { get; set; }
+
                                  public int[] ContextTypes { get; set; }
 
                                  public object Build()
@@ -658,7 +664,9 @@ public class ObjectInitializerAlignmentTests : FormatterTestsBase
                              class UserCommandBuilder
                              {
                                  public string Name { get; set; }
+
                                  public bool IsEnabled { get; set; }
+
                                  public int[] ContextTypes { get; set; }
 
                                  public object Build()

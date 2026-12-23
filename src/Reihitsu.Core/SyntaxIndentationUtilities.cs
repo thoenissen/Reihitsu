@@ -51,25 +51,12 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Computes the indentation level of a statement using the same direct-child scope transitions as full-tree
-    /// layout. This model recognizes only brace-owning scopes and switch sections - see
-    /// <see cref="GetIndentingScopeRange"/> for why <see cref="InitializerExpressionSyntax"/> and
-    /// <see cref="AnonymousObjectCreationExpressionSyntax"/> are deliberately absent - and answers a different
-    /// question from <see cref="ComputeBaseIndentLevel"/>, which recognizes those two kinds in addition
-    /// </summary>
-    /// <param name="statement">Statement whose indentation level should be computed</param>
-    /// <returns>Number of indentation levels owned by the statement's syntax ancestors</returns>
-    public static int ComputeStatementIndentLevel(StatementSyntax statement)
-    {
-        return ComputeIndentLevel(statement);
-    }
-
-    /// <summary>
     /// Computes the indentation level the full-tree layout gives a node at its position: the sum of
     /// <see cref="GetChildIndentLevel"/> over the node and each of its ancestors. That is one level per enclosing brace
     /// scope or switch section and one per unbraced embedded statement the node is or lies in, none for an <c>else if</c>,
-    /// and none for an initializer or anonymous object (see <see cref="ComputeStatementIndentLevel"/>). A node without a
-    /// parent has level 0. The formatter takes this as the depth of a node-level formatting root
+    /// and none for an initializer or anonymous object (see <see cref="GetIndentingScopeRange"/> for why). This answers
+    /// a different question from <see cref="ComputeBaseIndentLevel"/>, which recognizes those two kinds in addition.
+    /// A node without a parent has level 0. The formatter takes this as the depth of a node-level formatting root
     /// </summary>
     /// <param name="node">Node whose indentation level should be computed</param>
     /// <returns>Number of indentation levels owned by the node's syntax ancestors</returns>
@@ -208,7 +195,7 @@ public static class SyntaxIndentationUtilities
     /// anonymous object - not only the nearest one. Both are anchor-derived rather than level-derived: their
     /// members align to a token's own column plus one indentation size, not to a multiple of
     /// <see cref="IndentSize"/> counted from ancestry, so no caller of <see cref="ComputeBaseIndentLevel"/> or
-    /// <see cref="ComputeStatementIndentLevel"/> can turn "one more initializer" into the column the formatter's
+    /// <see cref="ComputeIndentLevel"/> can turn "one more initializer" into the column the formatter's
     /// own alignment contributors would place it at. The search cannot stop at the first brace scope it meets:
     /// a block nested inside an initializer is itself anchor-positioned, even though the block itself is a
     /// recognized brace scope. A caller that needs that column when this returns <see langword="true"/> has to
@@ -658,7 +645,12 @@ public static class SyntaxIndentationUtilities
     /// <param name="classifiesStringsAndComments">Whether a line inside a string or a comment that spans lines is classified (<see cref="MovesWithWrappedCode"/>) instead of refusing the shift</param>
     /// <param name="shiftedText">The lines of the span, moved</param>
     /// <returns><see langword="true"/> if every line of the span can be written</returns>
-    private static bool TryShiftLines(SyntaxNode root, SourceText text, TextSpan span, int shift, bool classifiesStringsAndComments, out string shiftedText)
+    private static bool TryShiftLines(SyntaxNode root,
+                                      SourceText text,
+                                      TextSpan span,
+                                      int shift,
+                                      bool classifiesStringsAndComments,
+                                      out string shiftedText)
     {
         shiftedText = null;
 
@@ -667,7 +659,9 @@ public static class SyntaxIndentationUtilities
                                   ? null
                                   : SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(root, span).ToList();
 
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber;
+             lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End;
+             lineNumber++)
         {
             if (TryAppendShiftedLine(root, text, span, text.Lines[lineNumber], shift, spanningContent, builder) == false)
             {
@@ -722,7 +716,13 @@ public static class SyntaxIndentationUtilities
     /// <param name="spanningContent">Spans of the strings and comments that span lines, whose lines cannot move; <see langword="null"/> when such lines are classified (<see cref="MovesWithWrappedCode"/>)</param>
     /// <param name="builder">Builder the line is written to</param>
     /// <returns><see langword="true"/> if the line can be written</returns>
-    private static bool TryAppendShiftedLine(SyntaxNode root, SourceText text, TextSpan span, TextLine line, int shift, List<TextSpan> spanningContent, StringBuilder builder)
+    private static bool TryAppendShiftedLine(SyntaxNode root,
+                                             SourceText text,
+                                             TextSpan span,
+                                             TextLine line,
+                                             int shift,
+                                             List<TextSpan> spanningContent,
+                                             StringBuilder builder)
     {
         var lineText = text.ToString(TextSpan.FromBounds(line.Start, System.Math.Min(line.EndIncludingLineBreak, span.End)));
         var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
@@ -782,7 +782,9 @@ public static class SyntaxIndentationUtilities
     /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
     private static bool HoldsTabInFrontOfLine(SyntaxNode root, SourceText text, TextSpan span, bool classifiesStringsAndComments)
     {
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber;
+             lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End;
+             lineNumber++)
         {
             var line = text.Lines[lineNumber];
             var textEnd = System.Math.Min(line.End, span.End);
@@ -924,7 +926,8 @@ public static class SyntaxIndentationUtilities
             yield break;
         }
 
-        foreach (var exterior in structure.DescendantTrivia().Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
+        foreach (var exterior in structure.DescendantTrivia()
+                                          .Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
         {
             var index = exterior.ToString().IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
 

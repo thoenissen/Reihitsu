@@ -48,6 +48,59 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
+    /// Collapses a leading run of blank-line trivia to zero or one line break. When the token starts the text, a byte
+    /// order mark that starts the run is kept at the start of what remains, because the parser reads it as white space
+    /// although it is the encoding signature of the text. It is joined with the indentation that follows it into one
+    /// white-space trivia, the shape the parser gives the same text, so the indentation phase sees one line-start white
+    /// space and the next run reads the same trivia
+    /// </summary>
+    /// <param name="token">The token to update</param>
+    /// <param name="endOfLine">The detected line ending, written for the line break that is kept</param>
+    /// <param name="keepSingleLineBreak">Whether one line break should be preserved</param>
+    /// <param name="startsText">Whether the token starts the text, the only place where a byte order mark is kept</param>
+    /// <returns>The updated token</returns>
+    internal static SyntaxToken CollapseLeadingBlankLines(SyntaxToken token, string endOfLine, bool keepSingleLineBreak, bool startsText = false)
+    {
+        var trivia = token.LeadingTrivia;
+        var indentationTrivia = new List<SyntaxTrivia>();
+        var runEnd = FindLeadingBlankLineRunEnd(trivia, indentationTrivia, out var endOfLineCount);
+
+        if (endOfLineCount == 0 || (keepSingleLineBreak && endOfLineCount == 1))
+        {
+            return token;
+        }
+
+        var newTrivia = new List<SyntaxTrivia>(trivia.Count - runEnd + indentationTrivia.Count + 2);
+        var keepByteOrderMark = startsText && ByteOrderMarkUtilities.StartsWithByteOrderMark(trivia[0]);
+
+        if (keepByteOrderMark && keepSingleLineBreak)
+        {
+            newTrivia.Add(ByteOrderMarkUtilities.CreateByteOrderMarkTrivia());
+        }
+
+        if (keepSingleLineBreak)
+        {
+            newTrivia.Add(SyntaxFactory.EndOfLine(endOfLine));
+        }
+
+        if (keepByteOrderMark && keepSingleLineBreak == false)
+        {
+            newTrivia.Add(ByteOrderMarkUtilities.CreateByteOrderMarkTrivia(indentationTrivia));
+        }
+        else
+        {
+            newTrivia.AddRange(indentationTrivia);
+        }
+
+        for (var triviaIndex = runEnd; triviaIndex < trivia.Count; triviaIndex++)
+        {
+            newTrivia.Add(trivia[triviaIndex]);
+        }
+
+        return token.WithLeadingTrivia(SyntaxFactory.TriviaList(newTrivia));
+    }
+
+    /// <summary>
     /// Determines whether the leading trivia contains documentation comments
     /// </summary>
     /// <param name="token">The token to inspect</param>
@@ -87,47 +140,43 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Removes all leading blank lines from the specified token's leading trivia
+    /// Removes the blank lines directly below the opening brace in front of a token (FMT-BLANK-007). The line directly below
+    /// the brace is the one <see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/> finds, so the line break that ends the
+    /// brace's line and every comment behind the brace stay. Blank lines of which a directive below may need one stay as well
+    /// (SHARED-BLANK-011)
     /// </summary>
-    /// <param name="token">The token whose leading blank lines should be removed</param>
-    /// <returns>The token with leading blank lines removed</returns>
-    private static SyntaxToken RemoveLeadingBlankLines(SyntaxToken token)
+    /// <param name="token">The token behind the brace</param>
+    /// <param name="openBrace">The facts about the brace</param>
+    /// <returns>The token without the blank lines, or the original if none is removed</returns>
+    private static SyntaxToken RemoveBlankLinesBelowOpeningBrace(SyntaxToken token, PrecedingTokenFacts openBrace)
     {
         var trivia = token.LeadingTrivia;
 
-        var removeUntil = -1;
+        TokenGapAnalysis.TryFindOpeningBraceLineEnd(openBrace.TrailingTrivia, trivia, out _, out var lineBelowStartIndex);
 
-        for (var triviaIndex = 0; triviaIndex < trivia.Count; triviaIndex++)
+        if (lineBelowStartIndex < 0)
         {
-            var kind = trivia[triviaIndex].Kind();
+            return token;
+        }
 
-            if (kind == SyntaxKind.EndOfLineTrivia)
+        var contentLineStartIndex = lineBelowStartIndex;
+
+        for (var triviaIndex = lineBelowStartIndex; triviaIndex < trivia.Count; triviaIndex++)
+        {
+            if (trivia[triviaIndex].IsKind(SyntaxKind.EndOfLineTrivia))
             {
-                removeUntil = triviaIndex;
+                contentLineStartIndex = triviaIndex + 1;
             }
-            else if (kind == SyntaxKind.WhitespaceTrivia)
-            {
-                // Whitespace on blank lines is OK — continue scanning
-            }
-            else
+            else if (trivia[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia) == false)
             {
                 break;
             }
         }
 
-        if (removeUntil < 0)
-        {
-            return token;
-        }
-
-        var newTrivia = new List<SyntaxTrivia>();
-
-        for (var triviaIndex = removeUntil + 1; triviaIndex < trivia.Count; triviaIndex++)
-        {
-            newTrivia.Add(trivia[triviaIndex]);
-        }
-
-        return token.WithLeadingTrivia(SyntaxFactory.TriviaList(newTrivia));
+        return contentLineStartIndex == lineBelowStartIndex
+               || TokenGapAnalysis.IsBlankLineRequiredForDirective(trivia, lineBelowStartIndex, contentLineStartIndex)
+                   ? token
+                   : token.WithLeadingTrivia(trivia.Take(lineBelowStartIndex).Concat(trivia.Skip(contentLineStartIndex)));
     }
 
     /// <summary>
@@ -163,59 +212,6 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
         }
 
         return runEnd;
-    }
-
-    /// <summary>
-    /// Collapses a leading run of blank-line trivia to zero or one line break. When the token starts the text, a byte
-    /// order mark that starts the run is kept at the start of what remains, because the parser reads it as white space
-    /// although it is the encoding signature of the text. It is joined with the indentation that follows it into one
-    /// white-space trivia, the shape the parser gives the same text, so the indentation phase sees one line-start white
-    /// space and the next run reads the same trivia
-    /// </summary>
-    /// <param name="token">The token to update</param>
-    /// <param name="endOfLine">The detected line ending, written for the line break that is kept</param>
-    /// <param name="keepSingleLineBreak">Whether one line break should be preserved</param>
-    /// <param name="startsText">Whether the token starts the text, the only place where a byte order mark is kept</param>
-    /// <returns>The updated token</returns>
-    private static SyntaxToken CollapseLeadingBlankLines(SyntaxToken token, string endOfLine, bool keepSingleLineBreak, bool startsText = false)
-    {
-        var trivia = token.LeadingTrivia;
-        var indentationTrivia = new List<SyntaxTrivia>();
-        var runEnd = FindLeadingBlankLineRunEnd(trivia, indentationTrivia, out var endOfLineCount);
-
-        if (endOfLineCount == 0 || (keepSingleLineBreak && endOfLineCount == 1))
-        {
-            return token;
-        }
-
-        var newTrivia = new List<SyntaxTrivia>(trivia.Count - runEnd + indentationTrivia.Count + 2);
-        var keepByteOrderMark = startsText && ByteOrderMarkUtilities.StartsWithByteOrderMark(trivia[0]);
-
-        if (keepByteOrderMark && keepSingleLineBreak)
-        {
-            newTrivia.Add(ByteOrderMarkUtilities.CreateByteOrderMarkTrivia());
-        }
-
-        if (keepSingleLineBreak)
-        {
-            newTrivia.Add(SyntaxFactory.EndOfLine(endOfLine));
-        }
-
-        if (keepByteOrderMark && keepSingleLineBreak == false)
-        {
-            newTrivia.Add(ByteOrderMarkUtilities.CreateByteOrderMarkTrivia(indentationTrivia));
-        }
-        else
-        {
-            newTrivia.AddRange(indentationTrivia);
-        }
-
-        for (var triviaIndex = runEnd; triviaIndex < trivia.Count; triviaIndex++)
-        {
-            newTrivia.Add(trivia[triviaIndex]);
-        }
-
-        return token.WithLeadingTrivia(SyntaxFactory.TriviaList(newTrivia));
     }
 
     /// <summary>
@@ -415,7 +411,9 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     /// <param name="previousToken">The facts about the token that precedes <paramref name="token"/></param>
     /// <param name="context">The formatting context, which carries the detected line ending and the facts about the formatting root</param>
     /// <returns>The updated token</returns>
-    private static SyntaxToken RemoveBlankLinesBehindLastOwnLineComment(SyntaxToken token, PrecedingTokenFacts previousToken, FormattingContext context)
+    private static SyntaxToken RemoveBlankLinesBehindLastOwnLineComment(SyntaxToken token,
+                                                                        PrecedingTokenFacts previousToken,
+                                                                        FormattingContext context)
     {
         var trivia = token.LeadingTrivia;
         var lastContentIndex = FindLastContentIndexBefore(trivia, trivia.Count);
@@ -423,7 +421,10 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
         if (lastContentIndex < 0
             || TriviaListUtilities.IsOrdinaryComment(trivia[lastContentIndex]) == false
             || BraceBlankLinePolicy.FindTokenLineStartIndex(token) >= 0
-            || TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, TriviaListUtilities.FindFirstContentIndexOnLine(trivia, lastContentIndex + 1), previousToken.Exists, previousToken.TrailingTrivia) == false)
+            || TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token,
+                                                               TriviaListUtilities.FindFirstContentIndexOnLine(trivia, lastContentIndex + 1),
+                                                               previousToken.Exists,
+                                                               previousToken.TrailingTrivia) == false)
         {
             return token;
         }
@@ -432,7 +433,8 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Removes blank lines that appear after a documentation comment in leading trivia
+    /// Removes blank lines that appear after a documentation comment in leading trivia, except where a directive below may
+    /// need one (SHARED-BLANK-011)
     /// </summary>
     /// <param name="trivia">The leading trivia to update</param>
     /// <param name="documentationCommentIndex">The documentation comment index</param>
@@ -452,7 +454,8 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
                                             documentationCommentEndsWithLineBreak,
                                             out var firstEndOfLineIndex,
                                             out var removeUntil,
-                                            out var indentationTrivia) == false)
+                                            out var indentationTrivia) == false
+            || TokenGapAnalysis.IsBlankLineRequiredForDirective(trivia, documentationCommentIndex + 1, removeUntil + 1))
         {
             return trivia;
         }
@@ -482,6 +485,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Removes blank lines that appear after every documentation comment in a token's leading trivia
+    /// (<see cref="RemoveBlankLinesAfterDocumentationComment"/>)
     /// </summary>
     /// <param name="token">The token to update</param>
     /// <returns>The updated token</returns>
@@ -638,13 +642,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
 
         if (previousToken.Kind == SyntaxKind.OpenBraceToken)
         {
-            // A leading line break is a blank line only when the brace already ended its line. When it did not, the
-            // first line break is the one that ends the brace's line and is kept: an earlier phase moved content off the
-            // brace's line, such as a documentation comment written behind the brace, or created the brace without a
-            // trailing line break, as the conversion of an expression body into a block does
-            token = previousToken.EndsLine
-                        ? RemoveLeadingBlankLines(token)
-                        : CollapseLeadingBlankLines(token, _context.EndOfLine, keepSingleLineBreak: true);
+            token = RemoveBlankLinesBelowOpeningBrace(token, previousToken);
         }
 
         // The opening brace of a block statement that follows a statement starts a statement; the statement rules decide the

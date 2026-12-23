@@ -416,7 +416,8 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<EnumDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<EnumDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                            scope => scope.CloseBraceToken);
     }
 
     /// <summary>

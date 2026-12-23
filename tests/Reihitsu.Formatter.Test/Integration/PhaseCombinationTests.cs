@@ -46,6 +46,7 @@ public class PhaseCombinationTests
                                 class C
                                 {
                                     int M() {return 42;}
+
                                     int N() {return 99;}
                                 }
 
@@ -212,6 +213,7 @@ public class PhaseCombinationTests
                                     {
                                         return 1 + 2;
                                     }
+
                                     void N()
                                     {
                                         var x = 1;

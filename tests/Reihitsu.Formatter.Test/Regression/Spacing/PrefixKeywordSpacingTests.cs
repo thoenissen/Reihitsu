@@ -1051,11 +1051,12 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side of the rule: a modifier of a member keeps the gap in front of a tuple type as written
+    /// Verifies that a modifier of a member is not this rule's: in front of a tuple type it gets the space from FMT-SPACE-038,
+    /// whether the author wrote it or not
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-024")]
-    public void MemberModifiersInFrontOfATupleTypeKeepTheirGap()
+    [Requirement("FMT-SPACE-038")]
+    public void MemberModifiersInFrontOfATupleTypeGetOneSpace()
     {
         // Arrange
         const string input = """
@@ -1074,18 +1075,35 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    public (int, int) G;
+
+                                    static (int, int) F()
+                                    {
+                                        return default;
+                                    }
+
+                                    static (int, int) H()
+                                    {
+                                        return default;
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that the <c>ref</c> and the <c>readonly</c> of a type outside a parameter and a lambda's return type are outside
-    /// the rule and keep the gap as written: a local's, a <c>foreach</c> variable's, a field's, and a return type's
+    /// Verifies that the <c>ref</c> and the <c>readonly</c> of a declaration's <c>ref</c> type get one space in front of a tuple
+    /// type, whether the author wrote none or one: a field's, a property's, an indexer's, a method's return type, a local's, a
+    /// <c>foreach</c> variable's, a local function's, and a delegate's return type
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
-    public void RefTypesOfDeclarationsKeepTheirGap()
+    public void RefTypesOfDeclarationsGetOneSpaceInFrontOfATupleType()
     {
         // Arrange
         const string input = """
@@ -1095,6 +1113,7 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                              {
                                  static (int, int) s_t;
                                  static (int, int)[] s_a;
+
                                  ref(int, int) _f;
                                  ref readonly(int, int) _g;
                                  ref (int, int) _h;
@@ -1128,18 +1147,271 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
 
                              delegate ref(int, int) D();
                              """;
+        const string expected = """
+                                using System;
+
+                                ref struct S
+                                {
+                                    static (int, int) s_t;
+                                    static (int, int)[] s_a;
+
+                                    ref (int, int) _f;
+                                    ref readonly (int, int) _g;
+                                    ref (int, int) _h;
+
+                                    ref (int, int) P => ref s_t;
+
+                                    ref (int, int) this[int i] => ref s_t;
+
+                                    ref readonly (int, int) M()
+                                    {
+                                        ref (int, int) r = ref s_t;
+                                        ref readonly (int, int) q = ref s_t;
+                                        ref (int, int) u = ref s_t;
+
+                                        foreach (ref (int, int) e in s_a.AsSpan())
+                                        {
+                                        }
+
+                                        foreach (ref readonly (int, int) e in s_a.AsSpan())
+                                        {
+                                        }
+
+                                        static ref (int, int) L()
+                                        {
+                                            return ref s_t;
+                                        }
+
+                                        return ref r;
+                                    }
+                                }
+
+                                delegate ref (int, int) D();
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that the modifier of a local function is a modifier of a declaration and keeps the gap in front of a tuple type
-    /// as written
+    /// Verifies that the <c>ref</c> and the <c>readonly</c> of the <c>ref</c> type of an interface property and method and of
+    /// their explicit implementations get one space in front of a tuple type
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
-    public void LocalFunctionModifierInFrontOfATupleTypeKeepsItsGap()
+    public void RefTypesOfInterfaceMembersAndExplicitImplementationsGetOneSpaceInFrontOfATupleType()
+    {
+        // Arrange
+        const string input = """
+                             interface I
+                             {
+                                 ref(int, int) P { get; }
+
+                                 ref readonly(int, int) M();
+                             }
+
+                             class C : I
+                             {
+                                 static (int, int) s_t;
+
+                                 ref(int, int) I.P => ref s_t;
+
+                                 ref readonly(int, int) I.M()
+                                 {
+                                     return ref s_t;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                interface I
+                                {
+                                    ref (int, int) P { get; }
+
+                                    ref readonly (int, int) M();
+                                }
+
+                                class C : I
+                                {
+                                    static (int, int) s_t;
+
+                                    ref (int, int) I.P => ref s_t;
+
+                                    ref readonly (int, int) I.M()
+                                    {
+                                        return ref s_t;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>ref</c> and the <c>readonly</c> of a <c>ref</c> type get one space in front of a tuple type built into
+    /// an array or a nullable type, and in a <c>for</c> initializer and a switch section, while a <c>ref</c> type in front of a
+    /// word keeps its one space and a tuple type inside a type argument is not the token behind <c>ref</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    public void RefTypesBuiltOnATupleTypeAndInEveryStatementGetOneSpaceInFrontOfTheTupleType()
+    {
+        // Arrange
+        const string input = """
+                             using System.Collections.Generic;
+
+                             class C
+                             {
+                                 static (int, int) s_t;
+                                 static (int, int)? s_n;
+                                 static (int, int)[] s_a = new (int, int)[1];
+                                 static List<(int, int)> s_l;
+
+                                 ref readonly(int, int)[] N()
+                                 {
+                                     return ref s_a;
+                                 }
+
+                                 void O(int x)
+                                 {
+                                     for (ref(int, int) r = ref s_t; x > 0; x--)
+                                     {
+                                     }
+
+                                     switch (x)
+                                     {
+                                         case 1:
+                                             ref readonly(int, int) q = ref s_t;
+                                             break;
+                                     }
+
+                                     ref(int, int)? n = ref s_n;
+                                     ref int k = ref x;
+                                     ref List<(int, int)> l = ref s_l;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    static (int, int) s_t;
+                                    static (int, int)? s_n;
+                                    static (int, int)[] s_a = new (int, int)[1];
+                                    static List<(int, int)> s_l;
+
+                                    ref readonly (int, int)[] N()
+                                    {
+                                        return ref s_a;
+                                    }
+
+                                    void O(int x)
+                                    {
+                                        for (ref (int, int) r = ref s_t; x > 0; x--)
+                                        {
+                                        }
+
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                ref readonly (int, int) q = ref s_t;
+                                                break;
+                                        }
+
+                                        ref (int, int)? n = ref s_n;
+                                        ref int k = ref x;
+                                        ref List<(int, int)> l = ref s_l;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>ref</c> and the <c>readonly</c> of a <c>ref</c> type among top-level statements get one space in
+    /// front of a tuple type
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    public void RefTypesOfTopLevelLocalsGetOneSpaceInFrontOfATupleType()
+    {
+        // Arrange
+        const string input = """
+                             (int, int) t = (1, 2);
+                             ref(int, int) r = ref t;
+                             ref readonly(int, int) q = ref t;
+                             """;
+        const string expected = """
+                                (int, int) t = (1, 2);
+                                ref (int, int) r = ref t;
+                                ref readonly (int, int) q = ref t;
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a line break behind the <c>readonly</c> of a field's <c>ref readonly</c> type and behind the <c>ref</c> of a
+    /// <c>foreach</c> variable's <c>ref</c> type is joined, and the joined gap in front of the tuple type gets one space
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-024")]
+    [Requirement("FMT-BREAK-066")]
+    public void JoinedRefTypeOfAFieldAndAForEachVariableGetsOneSpaceInFrontOfATupleType()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+
+                             ref struct S
+                             {
+                                 static (int, int)[] s_a = new (int, int)[1];
+
+                                 ref readonly
+                                     (int, int) _g;
+
+                                 void M()
+                                 {
+                                     foreach (ref
+                                                  (int, int) e in s_a.AsSpan())
+                                     {
+                                     }
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                ref struct S
+                                {
+                                    static (int, int)[] s_a = new (int, int)[1];
+
+                                    ref readonly (int, int) _g;
+
+                                    void M()
+                                    {
+                                        foreach (ref (int, int) e in s_a.AsSpan())
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the modifier of a local function is a modifier of a declaration and gets the space in front of a tuple type
+    /// from FMT-SPACE-038, whether the author wrote it or not
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-038")]
+    public void LocalFunctionModifierInFrontOfATupleTypeGetsOneSpace()
     {
         // Arrange
         const string input = """
@@ -1159,18 +1431,35 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        static (int, int) K()
+                                        {
+                                            return default;
+                                        }
+
+                                        static (int, int) L()
+                                        {
+                                            return default;
+                                        }
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that the <c>readonly</c> of a member is a modifier of a declaration and keeps the gap in front of a tuple type as
-    /// written
+    /// Verifies that the <c>readonly</c> of a member is a modifier of a declaration and gets the space in front of a tuple type
+    /// from FMT-SPACE-038, whether the author wrote it or not
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-024")]
-    public void MemberReadonlyInFrontOfATupleTypeKeepsItsGap()
+    [Requirement("FMT-SPACE-038")]
+    public void MemberReadonlyInFrontOfATupleTypeGetsOneSpace()
     {
         // Arrange
         const string input = """
@@ -1187,18 +1476,35 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                struct S
+                                {
+                                    public readonly (int, int) M()
+                                    {
+                                        return default;
+                                    }
+
+                                    public readonly (int, int) N()
+                                    {
+                                        return default;
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
     /// Verifies that the <c>this</c> and <c>base</c> of a constructor initializer and the <c>this</c> of an indexer declaration are
-    /// not modifiers: the rule does not decide their gap, and it is kept as written
+    /// not modifiers: the rule does not decide their gap, so a constructor initializer's argument list gets FMT-SPACE-034's tight
+    /// gap, and an indexer declaration's parameter list FMT-SPACE-043's
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
-    public void ConstructorInitializersAndIndexerDeclarationsKeepTheirGap()
+    [Requirement("FMT-SPACE-034")]
+    [Requirement("FMT-SPACE-043")]
+    public void ConstructorInitializersAndIndexerDeclarationsAreTight()
     {
         // Arrange
         const string input = """
@@ -1236,9 +1542,44 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                  int this [int i, int j] => i;
                              }
                              """;
+        const string expected = """
+                                class B
+                                {
+                                    public B(int a)
+                                    {
+                                    }
+
+                                    int this[int i] => i;
+                                }
+
+                                class E : B
+                                {
+                                    public E(int a)
+                                        : base(a)
+                                    {
+                                    }
+
+                                    public E()
+                                        : base(1)
+                                    {
+                                    }
+
+                                    public E(int a, int b)
+                                        : this(a)
+                                    {
+                                    }
+
+                                    public E(string s)
+                                        : this(1)
+                                    {
+                                    }
+
+                                    int this[int i, int j] => i;
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

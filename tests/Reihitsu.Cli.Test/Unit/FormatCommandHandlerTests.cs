@@ -83,13 +83,35 @@ public sealed class FormatCommandHandlerTests
     /// <param name="suppressUnsupported">Whether to report a file the formatter refuses as unsupported as a warning</param>
     /// <param name="maxParallelism">The maximum number of files processed at the same time; above one by default, so every test also holds when files are processed in parallel (CLI-022)</param>
     /// <returns>A configured <see cref="FormatCommandHandler"/> instance</returns>
-    private static FormatCommandHandler CreateHandler(string[] paths, bool checkOnly, bool dryRun, bool verbose, IFileSystem fileSystem, CapturedConsoleOutput console, ISourceFormatter formatter, IDiffGenerator diffGenerator, bool force = false, IConsoleInput consoleInput = null, bool utf8Bom = false, LanguageVersion? languageVersion = null, bool suppressUnsupported = false, int maxParallelism = 4)
+    private static FormatCommandHandler CreateHandler(string[] paths,
+                                                      bool checkOnly,
+                                                      bool dryRun,
+                                                      bool verbose,
+                                                      IFileSystem fileSystem,
+                                                      CapturedConsoleOutput console,
+                                                      ISourceFormatter formatter,
+                                                      IDiffGenerator diffGenerator,
+                                                      bool force = false,
+                                                      IConsoleInput consoleInput = null,
+                                                      bool utf8Bom = false,
+                                                      LanguageVersion? languageVersion = null,
+                                                      bool suppressUnsupported = false,
+                                                      int maxParallelism = 4)
     {
         consoleInput ??= Substitute.For<IConsoleInput>();
 
         var dependencies = new FormatCommandDependencies(fileSystem, console, consoleInput, formatter, diffGenerator);
 
-        return new FormatCommandHandler(paths, checkOnly, dryRun, verbose, force, utf8Bom, languageVersion ?? LanguageVersionResolver.MaxSupportedLanguageVersion, dependencies, suppressUnsupported, maxParallelism: maxParallelism);
+        return new FormatCommandHandler(paths,
+                                        checkOnly,
+                                        dryRun,
+                                        verbose,
+                                        force,
+                                        utf8Bom,
+                                        languageVersion ?? LanguageVersionResolver.MaxSupportedLanguageVersion,
+                                        dependencies,
+                                        suppressUnsupported,
+                                        maxParallelism: maxParallelism);
     }
 
     /// <summary>
@@ -116,7 +138,8 @@ public sealed class FormatCommandHandlerTests
     {
         var formattedTree = CSharpSyntaxTree.ParseText(formattedContent);
 
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>()).Returns(new FormattingResult<SyntaxTree>(formattedTree, null));
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
+                 .Returns(new FormattingResult<SyntaxTree>(formattedTree, null));
     }
 
     /// <summary>
@@ -128,7 +151,7 @@ public sealed class FormatCommandHandlerTests
     /// <param name="start">The offset of the first character of the shape in the received tree</param>
     private static void SetupRefusingFormatter(ISourceFormatter formatter, string reason, int start)
     {
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(callInfo =>
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();
@@ -229,10 +252,18 @@ public sealed class FormatCommandHandlerTests
         SyntaxTree parsedTree = null;
 
         SetupSingleFile(fileSystem, filePath, ValidCsContent);
-        formatter.FormatSyntaxTree(Arg.Do<SyntaxTree>(tree => parsedTree = tree), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Do<SyntaxTree>(tree => parsedTree = tree), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(new FormattingResult<SyntaxTree>(CSharpSyntaxTree.ParseText(ValidCsContent), null));
 
-        var handler = CreateHandler([filePath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, languageVersion: languageVersion);
+        var handler = CreateHandler([filePath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    languageVersion: languageVersion);
 
         await handler.ExecuteAsync(CancellationToken.None);
 
@@ -440,11 +471,85 @@ public sealed class FormatCommandHandlerTests
         SetupFileContent(fileSystem, filePath, ValidCsContent);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([filePath, directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+        var handler = CreateHandler([filePath, directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator);
 
         await handler.ExecuteAsync(CancellationToken.None);
 
         await fileSystem.Received(1).ReadFileAsync(filePath, Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> selects the files below a directory target that itself
+    /// lies inside a bin or obj directory, because only directories below the target are exclusions
+    /// </summary>
+    /// <param name="directoryPath">The directory target below a build-output directory</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("/test/bin/dir")]
+    [DataRow("/test/obj/dir")]
+    [DataRow("/bin/obj/dir")]
+    [Requirement("CLI-006")]
+    public async Task ExecuteAsyncSelectsFilesOfDirectoryTargetBelowBuildOutputDirectory(string directoryPath)
+    {
+        var fileSystem = Substitute.For<IFileSystem>();
+        var console = new CapturedConsoleOutput();
+        var formatter = Substitute.For<ISourceFormatter>();
+        var diffGenerator = Substitute.For<IDiffGenerator>();
+        var directFile = $"{directoryPath}/file.cs";
+        var nestedFile = $"{directoryPath}/src/other.cs";
+
+        SetupDirectory(fileSystem, directoryPath, [directFile, nestedFile]);
+        SetupFileContent(fileSystem, directFile, ValidCsContent);
+        SetupFileContent(fileSystem, nestedFile, ValidCsContent);
+        SetupFormatter(formatter, FormattedCsContent);
+
+        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+
+        await handler.ExecuteAsync(CancellationToken.None);
+
+        await fileSystem.Received(1).ReadFileAsync(directFile, Arg.Any<CancellationToken>());
+        await fileSystem.Received(1).ReadFileAsync(nestedFile, Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> selects files below directories whose names only
+    /// contain, start with, or end with bin or obj, because only a directory named exactly bin or obj is an exclusion
+    /// </summary>
+    /// <param name="directoryName">The ordinary directory name below the directory target</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("cabin")]
+    [DataRow("_obj")]
+    [DataRow("bin.old")]
+    [DataRow("objects")]
+    [Requirement("CLI-006")]
+    public async Task ExecuteAsyncSelectsFilesBelowDirectoriesThatOnlyResembleBuildOutputNames(string directoryName)
+    {
+        var fileSystem = Substitute.For<IFileSystem>();
+        var console = new CapturedConsoleOutput();
+        var formatter = Substitute.For<ISourceFormatter>();
+        var diffGenerator = Substitute.For<IDiffGenerator>();
+        var directoryPath = "/test/dir";
+        var file = $"/test/dir/{directoryName}/Debug/file.cs";
+        var excludedFile = "/test/dir/bin/Debug/file.cs";
+
+        SetupDirectory(fileSystem, directoryPath, [file, excludedFile]);
+        SetupFileContent(fileSystem, file, ValidCsContent);
+        SetupFormatter(formatter, FormattedCsContent);
+
+        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+
+        await handler.ExecuteAsync(CancellationToken.None);
+
+        await fileSystem.Received(1).ReadFileAsync(file, Arg.Any<CancellationToken>());
+        await fileSystem.DidNotReceive().ReadFileAsync(excludedFile, Arg.Any<CancellationToken>());
     }
 
     #endregion // File Collection
@@ -573,6 +678,76 @@ public sealed class FormatCommandHandlerTests
         Assert.Contains(line => line.Contains("Skipped (generated)"), console.StandardOutput);
     }
 
+    /// <summary>
+    /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> skips generated-file names in any casing, because the
+    /// generated-name endings are compared case-insensitively
+    /// </summary>
+    /// <param name="fileName">The generated-file name in another casing</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("Resources.designer.cs")]
+    [DataRow("Resources.DESIGNER.cs")]
+    [DataRow("file.G.cs")]
+    [DataRow("file.G.I.cs")]
+    [DataRow("file.g.I.cs")]
+    [Requirement("CLI-007")]
+    public async Task ExecuteAsyncSkipsGeneratedFileNamesInOtherCasing(string fileName)
+    {
+        var fileSystem = Substitute.For<IFileSystem>();
+        var console = new CapturedConsoleOutput();
+        var formatter = Substitute.For<ISourceFormatter>();
+        var diffGenerator = Substitute.For<IDiffGenerator>();
+        var directoryPath = "/test/dir";
+        var generatedFile = $"/test/dir/{fileName}";
+        var normalFile = "/test/dir/file.cs";
+
+        SetupDirectory(fileSystem, directoryPath, [generatedFile, normalFile]);
+        SetupFileContent(fileSystem, normalFile, ValidCsContent);
+        SetupFormatter(formatter, FormattedCsContent);
+
+        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+
+        await handler.ExecuteAsync(CancellationToken.None);
+
+        await fileSystem.DidNotReceive().ReadFileAsync(generatedFile, Arg.Any<CancellationToken>());
+        await fileSystem.Received(1).ReadFileAsync(normalFile, Arg.Any<CancellationToken>());
+        Assert.Contains(line => line.Contains("Skipped 1 generated file(s)."), console.StandardOutput);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> formats files whose names end like a generated-file name
+    /// without its leading dot, because only the endings <c>.Designer.cs</c>, <c>.g.cs</c>, and <c>.g.i.cs</c> mark a file
+    /// as generated
+    /// </summary>
+    /// <param name="fileName">The ordinary file name</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [DataRow("Designer.cs")]
+    [DataRow("FormDesigner.cs")]
+    [DataRow("Log.cs")]
+    [DataRow("Big.i.cs")]
+    [Requirement("CLI-007")]
+    public async Task ExecuteAsyncFormatsFileNamesThatOnlyResembleGeneratedNames(string fileName)
+    {
+        var fileSystem = Substitute.For<IFileSystem>();
+        var console = new CapturedConsoleOutput();
+        var formatter = Substitute.For<ISourceFormatter>();
+        var diffGenerator = Substitute.For<IDiffGenerator>();
+        var directoryPath = "/test/dir";
+        var file = $"/test/dir/{fileName}";
+
+        SetupDirectory(fileSystem, directoryPath, [file]);
+        SetupFileContent(fileSystem, file, ValidCsContent);
+        SetupFormatter(formatter, FormattedCsContent);
+
+        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator);
+
+        await handler.ExecuteAsync(CancellationToken.None);
+
+        await fileSystem.Received(1).ReadFileAsync(file, Arg.Any<CancellationToken>());
+        Assert.DoesNotContain(line => line.Contains("generated file(s)"), console.StandardOutput);
+    }
+
     #endregion // Generated File Detection
 
     #region Syntax Error Handling
@@ -598,7 +773,7 @@ public sealed class FormatCommandHandlerTests
 
         await handler.ExecuteAsync(CancellationToken.None);
 
-        formatter.DidNotReceive().FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>());
+        formatter.DidNotReceive().FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>());
         Assert.Contains(line => line.Contains("Skipped 1 file(s) with syntax errors."), console.StandardOutput);
     }
 
@@ -656,8 +831,10 @@ public sealed class FormatCommandHandlerTests
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
         Assert.AreEqual(ExitCodes.Error, exitCode);
-        Assert.AreSequenceEqual(new[] { "error: /test/file.cs(3,11): unsupported syntax: a shape a phase refuses. The file was left unchanged." }, console.ErrorOutput.ToArray());
-        Assert.AreSequenceEqual(new[] { string.Empty, "Formatted 0 of 1 file(s).", "Skipped 1 file(s) with unsupported syntax." }, console.StandardOutput.ToArray());
+        Assert.AreSequenceEqual(new[] { "error: /test/file.cs(3,11): unsupported syntax: a shape a phase refuses. The file was left unchanged." },
+                                console.ErrorOutput.ToArray());
+        Assert.AreSequenceEqual(new[] { string.Empty, "Formatted 0 of 1 file(s).", "Skipped 1 file(s) with unsupported syntax." },
+                                console.StandardOutput.ToArray());
         await fileSystem.DidNotReceive().WriteAllTextAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Encoding>());
     }
 
@@ -680,12 +857,21 @@ public sealed class FormatCommandHandlerTests
         SetupSingleFile(fileSystem, filePath, ValidCsContent);
         SetupRefusingFormatter(formatter, "a shape a phase refuses", 0);
 
-        var handler = CreateHandler([filePath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, utf8Bom: true);
+        var handler = CreateHandler([filePath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    utf8Bom: true);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
         Assert.AreEqual(ExitCodes.Error, exitCode);
-        Assert.AreSequenceEqual(new[] { "error: /test/file.cs(1,1): unsupported syntax: a shape a phase refuses. The file was left unchanged." }, console.ErrorOutput.ToArray());
+        Assert.AreSequenceEqual(new[] { "error: /test/file.cs(1,1): unsupported syntax: a shape a phase refuses. The file was left unchanged." },
+                                console.ErrorOutput.ToArray());
         await fileSystem.DidNotReceive().WriteAllTextAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Encoding>());
     }
 
@@ -713,8 +899,10 @@ public sealed class FormatCommandHandlerTests
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
         Assert.AreEqual(ExitCodes.Error, exitCode);
-        Assert.AreSequenceEqual(new[] { "error: /test/file.cs(3,11): unsupported syntax: a shape a phase refuses. The file was left unchanged." }, console.ErrorOutput.ToArray());
-        Assert.AreSequenceEqual(new[] { string.Empty, "0 of 1 file(s) need formatting.", "Skipped 1 file(s) with unsupported syntax." }, console.StandardOutput.ToArray());
+        Assert.AreSequenceEqual(new[] { "error: /test/file.cs(3,11): unsupported syntax: a shape a phase refuses. The file was left unchanged." },
+                                console.ErrorOutput.ToArray());
+        Assert.AreSequenceEqual(new[] { string.Empty, "0 of 1 file(s) need formatting.", "Skipped 1 file(s) with unsupported syntax." },
+                                console.StandardOutput.ToArray());
     }
 
     /// <summary>
@@ -736,13 +924,23 @@ public sealed class FormatCommandHandlerTests
         SetupSingleFile(fileSystem, filePath, UnformattedCsContent);
         SetupRefusingFormatter(formatter, "a shape a phase refuses", UnformattedCsContent.IndexOf("class", StringComparison.Ordinal));
 
-        var handler = CreateHandler([filePath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, suppressUnsupported: true);
+        var handler = CreateHandler([filePath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    suppressUnsupported: true);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
         Assert.AreEqual(ExitCodes.Success, exitCode);
-        Assert.AreSequenceEqual(new[] { "warning: /test/file.cs(3,11): unsupported syntax: a shape a phase refuses. The file was left unchanged." }, console.ErrorOutput.ToArray());
-        Assert.AreSequenceEqual(new[] { string.Empty, "Formatted 0 of 1 file(s).", "Skipped 1 file(s) with unsupported syntax." }, console.StandardOutput.ToArray());
+        Assert.AreSequenceEqual(new[] { "warning: /test/file.cs(3,11): unsupported syntax: a shape a phase refuses. The file was left unchanged." },
+                                console.ErrorOutput.ToArray());
+        Assert.AreSequenceEqual(new[] { string.Empty, "Formatted 0 of 1 file(s).", "Skipped 1 file(s) with unsupported syntax." },
+                                console.StandardOutput.ToArray());
         await fileSystem.DidNotReceive().WriteAllTextAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<Encoding>());
     }
 
@@ -1118,7 +1316,15 @@ public sealed class FormatCommandHandlerTests
         SetupSingleFile(fileSystem, filePath, ValidCsContent);
         SetupFormatter(formatter, ValidCsContent);
 
-        var handler = CreateHandler([filePath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, utf8Bom: true);
+        var handler = CreateHandler([filePath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    utf8Bom: true);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1149,7 +1355,15 @@ public sealed class FormatCommandHandlerTests
         fileSystem.ReadFileAsync(filePath, Arg.Any<CancellationToken>()).Returns(new FileReadResult(ValidCsContent, _utf8Bom));
         SetupFormatter(formatter, ValidCsContent);
 
-        var handler = CreateHandler([filePath], checkOnly: false, dryRun: false, verbose: true, fileSystem, console, formatter, diffGenerator, utf8Bom: true);
+        var handler = CreateHandler([filePath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: true,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    utf8Bom: true);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1179,7 +1393,15 @@ public sealed class FormatCommandHandlerTests
         SetupSingleFile(fileSystem, filePath, ValidCsContent);
         SetupFormatter(formatter, ValidCsContent);
 
-        var handler = CreateHandler([filePath], checkOnly: true, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, utf8Bom: true);
+        var handler = CreateHandler([filePath],
+                                    checkOnly: true,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    utf8Bom: true);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1209,7 +1431,15 @@ public sealed class FormatCommandHandlerTests
         SetupSingleFile(fileSystem, filePath, ValidCsContent);
         SetupFormatter(formatter, ValidCsContent);
 
-        var handler = CreateHandler([filePath], checkOnly: false, dryRun: true, verbose: false, fileSystem, console, formatter, diffGenerator, utf8Bom: true);
+        var handler = CreateHandler([filePath],
+                                    checkOnly: false,
+                                    dryRun: true,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    utf8Bom: true);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1240,7 +1470,15 @@ public sealed class FormatCommandHandlerTests
 
         SetupSingleFile(fileSystem, filePath, SyntaxErrorContent);
 
-        var handler = CreateHandler([filePath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, utf8Bom: true);
+        var handler = CreateHandler([filePath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    utf8Bom: true);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1275,7 +1513,15 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, fileCount);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1302,7 +1548,15 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, fileCount);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1340,16 +1594,18 @@ public sealed class FormatCommandHandlerTests
 
         fileSystem.ReadFileAsync(editedFile, Arg.Any<CancellationToken>())
                   .Returns(_ => new FileReadResult(currentContent, _utf8NoBom));
-        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<CancellationToken>())
+        formatter.FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), Arg.Any<CancellationToken>())
                  .Returns(callInfo =>
                           {
                               var syntaxTree = callInfo.Arg<SyntaxTree>();
-                              var cancellationToken = callInfo.ArgAt<CancellationToken>(1);
+                              var cancellationToken = callInfo.ArgAt<CancellationToken>(2);
                               var formattedContent = syntaxTree.GetText(cancellationToken).ToString() == editedContent
                                                          ? formattedEditedContent
                                                          : FormattedCsContent;
 
-                              return new FormattingResult<SyntaxTree>(CSharpSyntaxTree.ParseText(formattedContent, cancellationToken: cancellationToken), null);
+                              return new FormattingResult<SyntaxTree>(CSharpSyntaxTree.ParseText(formattedContent,
+                                                                                                 cancellationToken: cancellationToken),
+                                                                      null);
                           });
         consoleInput.IsInteractive.Returns(true);
         consoleInput.ReadLine()
@@ -1400,7 +1656,15 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, fileCount);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1427,7 +1691,15 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, FormatCommandHandler.LargeRunConfirmationThreshold + 1);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1456,7 +1728,15 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, FormatCommandHandler.LargeRunConfirmationThreshold + 1);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1483,7 +1763,16 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, fileCount);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, force: true, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    force: true,
+                                    consoleInput: consoleInput);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1514,7 +1803,15 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, FormatCommandHandler.LargeRunConfirmationThreshold + 1);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1601,7 +1898,15 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, FormatCommandHandler.LargeRunConfirmationThreshold + 1);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: true, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: true,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1631,7 +1936,15 @@ public sealed class FormatCommandHandlerTests
 
         diffGenerator.Generate(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>()).Returns("diff");
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: true, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: true,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1660,7 +1973,15 @@ public sealed class FormatCommandHandlerTests
         SetupDirectoryWithUnformattedFiles(fileSystem, directoryPath, fileCount);
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -1702,7 +2023,15 @@ public sealed class FormatCommandHandlerTests
 
         SetupFormatter(formatter, FormattedCsContent);
 
-        var handler = CreateHandler([directoryPath], checkOnly: false, dryRun: false, verbose: false, fileSystem, console, formatter, diffGenerator, consoleInput: consoleInput);
+        var handler = CreateHandler([directoryPath],
+                                    checkOnly: false,
+                                    dryRun: false,
+                                    verbose: false,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator,
+                                    consoleInput: consoleInput);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -2252,7 +2581,7 @@ public sealed class FormatCommandHandlerTests
 
             await handler.ExecuteAsync(cts.Token);
 
-            formatter.Received(1).FormatSyntaxTree(Arg.Any<SyntaxTree>(), cts.Token);
+            formatter.Received(1).FormatSyntaxTree(Arg.Any<SyntaxTree>(), Arg.Any<int?>(), cts.Token);
         }
     }
 

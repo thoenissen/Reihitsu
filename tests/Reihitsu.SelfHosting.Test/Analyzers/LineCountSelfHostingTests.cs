@@ -78,11 +78,14 @@ public sealed class LineCountSelfHostingTests
     public void ProjectModelMarksExactlyTheTestProjectsAsTestProjects()
     {
         // Arrange
-        var projectDirectories = RepositoryRoot.GetProjectContainerDirectories(RepositoryRoot.Find());
+        var repositoryRoot = RepositoryRoot.Find();
+        var projectDirectories = RepositoryRoot.GetProjectContainerDirectories(repositoryRoot);
 
         // Act
-        var testProjectNames = projectDirectories.SelectMany(directory => Directory.EnumerateFiles(directory, "*.csproj", SearchOption.AllDirectories))
-                                                 .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
+        var testProjectNames = projectDirectories.SelectMany(directory => Directory.EnumerateFiles(directory,
+                                                                                                   "*.csproj",
+                                                                                                   SearchOption.AllDirectories))
+                                                 .Where(path => RepositoryRoot.IsInBuildOutputPath(repositoryRoot, path) == false)
                                                  .Select(SelfHostingProject.Load)
                                                  .Where(project => project.IsTestProject)
                                                  .Select(project => project.ProjectName)
@@ -108,7 +111,8 @@ public sealed class LineCountSelfHostingTests
 
         // Assert
         Assert.HasCount(1, violations, string.Join("\n", violations));
-        Assert.EndsWith($"[RH2008] (RH2008MethodsShouldNotExceedTheLineLimitAnalyzer) {string.Format(analyzer.MessageFormat, 121, 120)}", violations[0]);
+        Assert.EndsWith($"[RH2008] (RH2008MethodsShouldNotExceedTheLineLimitAnalyzer) {string.Format(analyzer.MessageFormat, 121, 120)}",
+                        violations[0]);
     }
 
     /// <summary>
@@ -126,7 +130,8 @@ public sealed class LineCountSelfHostingTests
 
         // Assert
         Assert.HasCount(1, violations, string.Join("\n", violations));
-        Assert.EndsWith($"[RH2008] (RH2008MethodsShouldNotExceedTheLineLimitAnalyzer) {string.Format(analyzer.MessageFormat, 61, 60)}", violations[0]);
+        Assert.EndsWith($"[RH2008] (RH2008MethodsShouldNotExceedTheLineLimitAnalyzer) {string.Format(analyzer.MessageFormat, 61, 60)}",
+                        violations[0]);
     }
 
     /// <summary>
@@ -144,7 +149,8 @@ public sealed class LineCountSelfHostingTests
 
         // Assert
         Assert.HasCount(1, violations, string.Join("\n", violations));
-        Assert.EndsWith($"[RH2111] (RH2111TypesShouldNotExceedTheLineLimitAnalyzer) {string.Format(analyzer.MessageFormat, 3001, 3000)}", violations[0]);
+        Assert.EndsWith($"[RH2111] (RH2111TypesShouldNotExceedTheLineLimitAnalyzer) {string.Format(analyzer.MessageFormat, 3001, 3000)}",
+                        violations[0]);
     }
 
     /// <summary>
@@ -162,7 +168,8 @@ public sealed class LineCountSelfHostingTests
 
         // Assert
         Assert.HasCount(1, violations, string.Join("\n", violations));
-        Assert.EndsWith($"[RH2111] (RH2111TypesShouldNotExceedTheLineLimitAnalyzer) {string.Format(analyzer.MessageFormat, 501, 500)}", violations[0]);
+        Assert.EndsWith($"[RH2111] (RH2111TypesShouldNotExceedTheLineLimitAnalyzer) {string.Format(analyzer.MessageFormat, 501, 500)}",
+                        violations[0]);
     }
 
     /// <summary>
@@ -179,10 +186,15 @@ public sealed class LineCountSelfHostingTests
 
         // Act
         var configurationFiles = options.AdditionalFiles
-                                        .Where(file => string.Equals(Path.GetFileName(file.Path), "reihitsu.json", StringComparison.OrdinalIgnoreCase))
+                                        .Where(file => string.Equals(Path.GetFileName(file.Path),
+                                                                     "reihitsu.json",
+                                                                     StringComparison.OrdinalIgnoreCase))
                                         .Select(file => Path.GetFullPath(file.Path))
                                         .ToList();
-        var analysisOptions = new CompilationWithAnalyzersOptions(options, onAnalyzerException: null, concurrentAnalysis: true, logAnalyzerExecutionTime: false);
+        var analysisOptions = new CompilationWithAnalyzersOptions(options,
+                                                                  onAnalyzerException: null,
+                                                                  concurrentAnalysis: true,
+                                                                  logAnalyzerExecutionTime: false);
         var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation, [new RH0001ConfigurationFileMustBeValidAnalyzer()], analysisOptions);
         var diagnostics = compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(TestContext.CancellationToken)
                                                   .GetAwaiter()
@@ -284,7 +296,10 @@ public sealed class LineCountSelfHostingTests
         var solution = SelfHostingSolution.Instance;
         var compilation = solution.Compilations.Single(obj => obj.AssemblyName == assemblyName);
         var filePath = Path.Combine(RepositoryRoot.FindProjectDirectory(solution.SolutionRoot, assemblyName), SampleFileName);
-        var syntaxTree = CSharpSyntaxTree.ParseText(source, (CSharpParseOptions)compilation.SyntaxTrees.First().Options, filePath, cancellationToken: TestContext.CancellationToken);
+        var syntaxTree = CSharpSyntaxTree.ParseText(source,
+                                                    (CSharpParseOptions)compilation.SyntaxTrees.First().Options,
+                                                    filePath,
+                                                    cancellationToken: TestContext.CancellationToken);
         var violations = AnalyzerViolationReport.Collect(analyzer,
                                                          [compilation.AddSyntaxTrees(syntaxTree)],
                                                          obj => solution.GetAnalyzerOptions(obj.AssemblyName),

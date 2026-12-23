@@ -57,20 +57,25 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
             var phases = ObservedPipeline.Run(normalizedInput, endOfLine);
 
             Assert.IsNull(PhaseTreeRoundTrip.FindElasticTrivia(phases[0].Input), "The parsed input must carry no elastic trivia.");
-            Assert.Contains(ObservedPipeline.TabReplacementPhaseName, phases.Select(phase => phase.Name), "The pipeline should report the TabReplacement sub-phase.");
-            Assert.Contains(ObservedPipeline.LineEndingsPhaseName, phases.Select(phase => phase.Name), "The pipeline should report the LineEndings sub-phase.");
+            Assert.Contains(ObservedPipeline.TabReplacementPhaseName,
+                            phases.Select(phase => phase.Name),
+                            "The pipeline should report the TabReplacement sub-phase.");
+            Assert.Contains(ObservedPipeline.LineEndingsPhaseName,
+                            phases.Select(phase => phase.Name),
+                            "The pipeline should report the LineEndings sub-phase.");
 
             foreach (var phase in phases)
             {
                 var elastic = PhaseTreeRoundTrip.FindElasticTrivia(phase.Output);
 
-                Assert.IsNull(elastic, $"The output of {phase.Name} carries elastic trivia under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{elastic}{Environment.NewLine}{phase.Output.ToFullString()}");
+                Assert.IsNull(elastic,
+                              $"The output of {phase.Name} carries elastic trivia under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{elastic}{Environment.NewLine}{phase.Output.ToFullString()}");
             }
         }
     }
 
     /// <summary>
-    /// Formats the first property of the input with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, as a code fix
+    /// Formats the first property of the input with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, as a code fix
     /// passes it, under LF and CRLF line endings, and asserts the formatted text and that the returned document carries no
     /// elastic trivia
     /// </summary>
@@ -97,7 +102,8 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
                 var elastic = PhaseTreeRoundTrip.FindElasticTrivia(resultRoot);
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), resultText, $"Under {DescribeLineEnding(endOfLine)} line endings.");
-                Assert.IsNull(elastic, $"The returned document carries elastic trivia under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{elastic}");
+                Assert.IsNull(elastic,
+                              $"The returned document carries elastic trivia under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{elastic}");
             }
         }
     }
@@ -361,12 +367,14 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
 
         foreach (var phaseName in expectedChanges)
         {
-            Assert.Contains(phaseName, changedPhases, $"The fixture should make {phaseName} change the file; changed: {string.Join(", ", changedPhases)}");
+            Assert.Contains(phaseName,
+                            changedPhases,
+                            $"The fixture should make {phaseName} change the file; changed: {string.Join(", ", changedPhases)}");
         }
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, given a property parsed from text whose
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, given a property parsed from text whose
     /// setter carries two <c>param:</c> lists, as the RH5111 code fix passes it, returns a document that carries no elastic
     /// trivia, with the lists merged and the initializer joined
     /// </summary>
@@ -393,7 +401,7 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, given a property parsed from text whose
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, given a property parsed from text whose
     /// accessor list it lays out over several lines and whose setter carries <c>param:</c> lists, the first holding a comma,
     /// returns a document that carries no elastic trivia, with the lists split and not merged
     /// </summary>
@@ -444,14 +452,16 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
 
         foreach (var endOfLine in _lineEndings)
         {
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
             var target = root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
             var elastic = PhaseTreeRoundTrip.FindElasticTrivia(result);
 
             Assert.Contains("[param: A, B] set;", result.ToFullString(), $"Under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.IsNull(elastic, $"The returned node carries elastic trivia under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{elastic}");
+            Assert.IsNull(elastic,
+                          $"The returned node carries elastic trivia under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{elastic}");
         }
     }
 

@@ -94,7 +94,9 @@ public class DeclarationTypePrecheckCostTests : FormatterTestsBase
     {
         var parameters = string.Join(", ", Enumerable.Range(0, ParameterCount).Select(index => $"List<List<Dictionary<int, string>>> p{index}"));
 
-        AssertCheckedWithinBudget($"void M({parameters}, List<int> last)\n    {{\n    }}", $"void M({parameters}, List<int {ShapeComment}> last)\n    {{\n    }}", "a long parameter list of generic types");
+        AssertCheckedWithinBudget($"void M({parameters}, List<int> last)\n    {{\n    }}",
+                                  $"void M({parameters}, List<int {ShapeComment}> last)\n    {{\n    }}",
+                                  "a long parameter list of generic types");
     }
 
     /// <summary>
@@ -109,7 +111,9 @@ public class DeclarationTypePrecheckCostTests : FormatterTestsBase
         var open = string.Concat(Enumerable.Repeat("List<", GenericDepth));
         var close = new string('>', GenericDepth);
 
-        AssertCheckedWithinBudget($"public {open}int{close} P {{ get; set; }}", $"public {open}int {ShapeComment}{close} P {{ get; set; }}", "a deeply nested generic property type");
+        AssertCheckedWithinBudget($"public {open}int{close} P {{ get; set; }}",
+                                  $"public {open}int {ShapeComment}{close} P {{ get; set; }}",
+                                  "a deeply nested generic property type");
     }
 
     /// <summary>
@@ -177,7 +181,9 @@ public class DeclarationTypePrecheckCostTests : FormatterTestsBase
     /// <param name="what">What was measured, for the message</param>
     private static void AssertWithinBudget(TimeSpan elapsed, string what)
     {
-        Assert.IsLessThanOrEqualTo(_budget, elapsed, $"The time of {what} must stay within {_budget.TotalSeconds} s; it took {elapsed.TotalSeconds:F2} s.");
+        Assert.IsLessThanOrEqualTo(_budget,
+                                   elapsed,
+                                   $"The time of {what} must stay within {_budget.TotalSeconds} s; it took {elapsed.TotalSeconds:F2} s.");
     }
 
     /// <summary>
@@ -193,8 +199,14 @@ public class DeclarationTypePrecheckCostTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var withoutShape = CSharpSyntaxTree.ParseText(NormalizeLineEndings(CreateDocument(memberWithoutShape), endOfLine), cancellationToken: TestContext.CancellationToken);
-            var member = withoutShape.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<ClassDeclarationSyntax>().Single().Members.Single();
+            var withoutShape = CSharpSyntaxTree.ParseText(NormalizeLineEndings(CreateDocument(memberWithoutShape), endOfLine),
+                                                          cancellationToken: TestContext.CancellationToken);
+            var member = withoutShape.GetRoot(TestContext.CancellationToken)
+                                     .DescendantNodes()
+                                     .OfType<ClassDeclarationSyntax>()
+                                     .Single()
+                                     .Members
+                                     .Single();
 
             var stopwatch = Stopwatch.StartNew();
             var unsupported = ReihitsuFormatter.FindUnsupportedSyntax(member);
@@ -216,7 +228,9 @@ public class DeclarationTypePrecheckCostTests : FormatterTestsBase
             Assert.IsNotNull(result.Unsupported, $"The document with {what} must be refused under {endingName} line endings.");
             Assert.AreEqual(DeclarationTypeCommentReason, result.Unsupported.Reason);
             AssertLocationIsShape(result.Unsupported.Location, text, ShapeComment, 0, endingName);
-            Assert.AreEqual(text, result.Output.GetText(TestContext.CancellationToken).ToString(), $"The refused document must be returned unchanged under {endingName} line endings.");
+            Assert.AreEqual(text,
+                            result.Output.GetText(TestContext.CancellationToken).ToString(),
+                            $"The refused document must be returned unchanged under {endingName} line endings.");
             AssertWithinBudget(stopwatch.Elapsed, $"whole-document formatting of {what} under {endingName} line endings");
         }
     }

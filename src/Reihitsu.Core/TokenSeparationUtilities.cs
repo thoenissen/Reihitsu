@@ -8,17 +8,19 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Reihitsu.Core;
 
 /// <summary>
-/// Decides whether two tokens written without any separation would be read as other tokens. The C# lexer decides it, so
-/// formatter phases and code fixes that place two tokens next to each other share one exact answer
+/// Decides whether two tokens written without any separation would not read back as themselves. The C# lexer's
+/// tokens decide it, together with the parser's composition of touching dot tokens, so formatter phases and code fixes
+/// that place two tokens next to each other share one exact answer
 /// </summary>
 public static class TokenSeparationUtilities
 {
     #region Methods
 
     /// <summary>
-    /// Determines whether two tokens written without any separation would be lexed differently than as the left token
-    /// followed by the right one, for example <c>return</c> and <c>42</c> as <c>return42</c>, <c>-</c> and <c>-x</c> as
-    /// <c>--x</c>, or <c>/</c> and <c>/</c> as a comment. <c>return</c> and <c>@a</c> or <c>(</c> stay two tokens
+    /// Determines whether two tokens written without any separation would not read back as the left token followed by
+    /// the right one, for example <c>return</c> and <c>42</c> as <c>return42</c>, <c>-</c> and <c>-x</c> as <c>--x</c>,
+    /// <c>/</c> and <c>/</c> as a comment, or <c>..</c> and <c>..</c> as <c>....</c>, which does not parse.
+    /// <c>return</c> and <c>@a</c> or <c>(</c> stay two tokens
     /// </summary>
     /// <param name="left">The left token</param>
     /// <param name="right">The right token</param>
@@ -29,12 +31,14 @@ public static class TokenSeparationUtilities
     }
 
     /// <summary>
-    /// Determines whether two texts written without any separation would be lexed differently than as the left text
-    /// followed by the right one. Each text is one lexical unit, as provided by <see cref="GetLexicalUnitText"/>. The C#
-    /// lexer decides this: the texts merge when the lexer reads their concatenation as other tokens or other trivia than
-    /// it reads each text alone. That covers <c>return</c> + <c>value</c>, an identifier that starts with a Unicode escape,
-    /// a comment start such as <c>/</c> + <c>/</c>, and a token the parser composes of several lexer tokens, such as
-    /// <c>..</c>, in front of a token that does not change them. Pairs the parser rather than the lexer composes, such as
+    /// Determines whether two texts written without any separation would not read back as the left text followed by the
+    /// right one. Each text is one lexical unit, as provided by <see cref="GetLexicalUnitText"/>. The lexer's tokens
+    /// decide this, with one clause for the parser: the texts merge when the lexer reads their concatenation as other tokens or other trivia than it reads each
+    /// text alone. That covers <c>return</c> + <c>value</c>, an identifier that starts with a Unicode escape, a comment
+    /// start such as <c>/</c> + <c>/</c>, and <c>..</c> in front of a token that changes its dots. The lexer reads
+    /// <c>..</c> as two dot tokens that the parser composes, so the texts also merge when a dot token ends the left text
+    /// and another starts the right one: the parser would compose them across the boundary, and it rejects
+    /// <c>..</c> + <c>..</c> written together. Other pairs the parser rather than the lexer composes, such as
     /// <c>&gt;</c> + <c>&gt;</c>, are not covered
     /// </summary>
     /// <param name="left">Text of the left lexical unit</param>
@@ -42,9 +46,18 @@ public static class TokenSeparationUtilities
     /// <returns><see langword="true"/> if the texts need a separating space; otherwise, <see langword="false"/></returns>
     public static bool WouldMergeIntoOneToken(string left, string right)
     {
-        var separateTokens = Lex(left).Concat(Lex(right));
+        var leftElements = Lex(left);
+        var rightElements = Lex(right);
 
-        return separateTokens.SequenceEqual(Lex(left + right)) == false;
+        if (leftElements.Concat(rightElements).SequenceEqual(Lex(left + right)) == false)
+        {
+            return true;
+        }
+
+        return leftElements.Count > 0
+               && rightElements.Count > 0
+               && leftElements[leftElements.Count - 1].Kind == SyntaxKind.DotToken
+               && rightElements[0].Kind == SyntaxKind.DotToken;
     }
 
     /// <summary>

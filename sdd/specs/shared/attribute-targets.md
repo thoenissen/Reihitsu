@@ -264,7 +264,7 @@ class C
 
 A rule MUST NOT report an attribute list when a comment, a preprocessor directive, or disabled text lies between its closing bracket and the first token after it, and the code fix MUST NOT be offered for such a list.
 
-Why: Both placements rewrite exactly that gap, so a fix would have to drop the comment or directive or move the token into it. The formatter does not join or split across them either (FMT-BREAK-001), so a diagnostic there could never be cleared.
+Why: The fix of either placement replaces that whole gap (SHARED-ATTR-008, SHARED-ATTR-010), so it would drop the comment, directive, or disabled text in it. For a list that belongs on the line of what follows, the formatter does not join across them either (FMT-BREAK-001), so neither the fix nor the formatter could clear a diagnostic there. For a list that belongs on its own line, only a comment can share the line with both the closing bracket and the token after it. There the formatter does more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)): it keeps the comment behind the bracket and starts a new line behind it, so `[A] /* c */ class C` becomes `[A] /* c */⏎class C` (FMT-BREAK-001, FMT-BREAK-027), except on a field or an event field, where it refuses the input (FMT-UNSUP-004).
 
 Example:
 

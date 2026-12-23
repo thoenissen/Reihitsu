@@ -90,7 +90,9 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     /// <param name="context">Context</param>
     /// <param name="assignment">The assignment expression</param>
     /// <param name="collectionInitializer">The collection initializer</param>
-    private void CheckNestedCollectionInitializerAssignment(SyntaxNodeAnalysisContext context, AssignmentExpressionSyntax assignment, InitializerExpressionSyntax collectionInitializer)
+    private void CheckNestedCollectionInitializerAssignment(SyntaxNodeAnalysisContext context,
+                                                            AssignmentExpressionSyntax assignment,
+                                                            InitializerExpressionSyntax collectionInitializer)
     {
         var assignmentTargetPosition = assignment.Left.GetLocation().GetLineSpan().StartLinePosition;
         var equalsTokenPosition = assignment.OperatorToken.GetLocation().GetLineSpan().StartLinePosition;
@@ -113,7 +115,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
             return;
         }
 
-        var expressionLinePositions = collectionInitializer.Expressions.Select(expression => expression.GetLocation().GetLineSpan().StartLinePosition).ToArray();
+        var expressionLinePositions = collectionInitializer.Expressions.Select(expression => expression.GetLocation().GetLineSpan().StartLinePosition)
+                                                                       .ToArray();
         var isSingleLineCollection = openBracePosition.Line == closeBracePosition.Line;
 
         // Rule 3: Single-line nested collection initializers are always allowed, because every item is
@@ -143,7 +146,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         foreach (var expression in collectionInitializer.Expressions)
         {
-            if (InitializerLayoutAnalysisUtilities.IsAlignedAt(expression.GetFirstToken(), openBracePosition.Character + SyntaxIndentationUtilities.IndentSize) == false)
+            if (InitializerLayoutAnalysisUtilities.IsAlignedAt(expression.GetFirstToken(),
+                                                               openBracePosition.Character + SyntaxIndentationUtilities.IndentSize) == false)
             {
                 context.ReportDiagnostic(CreateDiagnostic(assignment.GetLocation()));
 
@@ -152,7 +156,9 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
             if (expression is InitializerExpressionSyntax complexElement
                 && complexElement.IsKind(SyntaxKind.ComplexElementInitializerExpression)
-                && InitializerLayoutAnalysisUtilities.FindFirstComplexElementMisalignment(complexElement, openBracePosition.Character + SyntaxIndentationUtilities.IndentSize) != null)
+                && InitializerLayoutAnalysisUtilities.FindFirstComplexElementMisalignment(complexElement,
+                                                                                          openBracePosition.Character
+                                                                                          + SyntaxIndentationUtilities.IndentSize) != null)
             {
                 context.ReportDiagnostic(CreateDiagnostic(assignment.GetLocation()));
 

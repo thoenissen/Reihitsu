@@ -1129,6 +1129,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
 
                                                     break;
                                                 }
+
                                             case 2:
                                                 {
                                                     B();
@@ -1172,7 +1173,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                         switch (x)
                                         {
                                             case 2:
-                                            case 3:; break;
+                                            case 3: ; break;
                                         }
                                     }
                                 }
@@ -1267,6 +1268,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             case 2:
                                                 {
                                                     return 2;
@@ -1371,6 +1373,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                                             return 2;
                                                     }
                                                 }
+
                                             case 2:
                                                 {
                                                     return 0;
@@ -1843,6 +1846,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
 
                                                     return 1; /* c */
                                                 }
+
                                             case 2:
                                                 {
                                                     return 2;
@@ -1898,6 +1902,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                                     return 1; /* a
                                             b */
                                                 }
+
                                             case 2:
                                                 {
                                                     return 2;

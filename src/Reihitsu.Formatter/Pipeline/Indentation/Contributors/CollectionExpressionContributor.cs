@@ -22,7 +22,11 @@ internal sealed class CollectionExpressionContributor : ILayoutContributor
             return;
         }
 
-        LayoutComputer.AlignDelimitedList(collection.OpenBracketToken, collection.CloseBracketToken, collection.Elements, "CollectionExpression", model);
+        LayoutComputer.AlignDelimitedList(collection.OpenBracketToken,
+                                          collection.CloseBracketToken,
+                                          collection.Elements,
+                                          "CollectionExpression",
+                                          model);
     }
 
     #endregion // ILayoutContributor

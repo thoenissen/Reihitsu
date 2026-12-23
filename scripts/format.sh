@@ -8,6 +8,10 @@
 #
 # Run this over every changed C# path before running tests, as AGENTS.md
 # requires.
+#
+# Exit codes: those of reihitsu-format (1 with --check when a file needs
+# formatting), and 2 when the script itself could not run, for example because
+# the build of the CLI failed.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,4 +53,8 @@ fi
 
 reihitsu_ensure_dotnet "${install_arguments[@]+"${install_arguments[@]}"}" --quiet
 
-dotnet run --project "$(reihitsu_repo_root)/src/Reihitsu.Cli" -- "${formatter_arguments[@]}"
+cli_project="$(reihitsu_repo_root)/src/Reihitsu.Cli"
+
+reihitsu_build_app "$cli_project" "${REIHITSU_BUILD_PROPERTIES[@]}" || exit 2
+
+dotnet run --project "$cli_project" "${REIHITSU_BUILD_PROPERTIES[@]}" --no-build -- "${formatter_arguments[@]}"

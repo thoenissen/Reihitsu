@@ -114,6 +114,7 @@ public class EmptyTypeDeclarationAnotherBuildTests : FormatterTestsBase
                              """;
         const string expected = """
                                 class A;
+
                                 #if !X
                                 #endif
 
@@ -278,8 +279,10 @@ public class EmptyTypeDeclarationAnotherBuildTests : FormatterTestsBase
                              """;
         const string expected = """
                                 class E;
+
                                 #if X
                                 #endif
+
                                 class G;
                                 """;
 

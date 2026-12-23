@@ -1,4 +1,6 @@
-﻿using Microsoft.CodeAnalysis.CSharp;
+﻿using System.Globalization;
+
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Cli.Test.Helpers;
@@ -500,32 +502,79 @@ public class ProgramTests
     }
 
     /// <summary>
-    /// Verifies that an unrecognized version produces an argument error naming the option and the value
+    /// Verifies the whole argument error of a value that is not a C# language version. The value is always the argument behind
+    /// the option, also when it is empty or spells another option, and is quoted as written
     /// </summary>
+    /// <param name="value">The language version value</param>
+    /// <param name="expectedError">The expected argument error</param>
     [TestMethod]
     [Requirement("CLI-002")]
-    [Requirement("CLI-004")]
-    public void ParseArgumentsLangVersionInvalidValueReturnsArgumentError()
+    [DataRow("foo", "Invalid value for --lang-version: 'foo'. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    [DataRow("99", "Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    [DataRow("", "Invalid value for --lang-version: ''. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    [DataRow("--check", "Invalid value for --lang-version: '--check'. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    [DataRow("{0}", "Invalid value for --lang-version: '{0}'. Expected a C# language version such as 12, 12.0, latest, or preview.")]
+    public void ParseArgumentsLangVersionInvalidValueReturnsArgumentError(string value, string expectedError)
     {
-        var result = Program.ParseArguments(["--lang-version", "foo"]);
+        var result = Program.ParseArguments(["--lang-version", value]);
 
-        Assert.IsNotNull(result.ArgumentError);
-        Assert.Contains("--lang-version", result.ArgumentError);
-        Assert.Contains("'foo'", result.ArgumentError);
+        Assert.AreEqual(expectedError, result.ArgumentError);
+        Assert.IsFalse(result.CheckOnly);
     }
 
     /// <summary>
-    /// Verifies that a version Roslyn does not know produces an argument error
+    /// Verifies that the argument error of an invalid value does not depend on the current culture: Turkish pairs <c>i</c> with
+    /// a dotted capital letter
     /// </summary>
     [TestMethod]
     [Requirement("CLI-002")]
-    [Requirement("CLI-004")]
-    public void ParseArgumentsLangVersionUnknownNumberReturnsArgumentError()
+    public void ParseArgumentsLangVersionInvalidValueIsReportedAlikeUnderTurkishCulture()
     {
-        var result = Program.ParseArguments(["--lang-version", "99"]);
+        var culture = CultureInfo.CurrentCulture;
 
-        Assert.IsNotNull(result.ArgumentError);
-        Assert.Contains("'99'", result.ArgumentError);
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+
+            Assert.AreEqual('\u0130', char.ToUpper('i', CultureInfo.CurrentCulture), "The runtime must provide the Turkish casing rules.");
+
+            var result = Program.ParseArguments(["--lang-version", "99"]);
+
+            Assert.AreEqual("Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.",
+                            result.ArgumentError);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a valid value behind an invalid one does not clear the argument error
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-002")]
+    public void ParseArgumentsValidLangVersionAfterInvalidOneKeepsArgumentError()
+    {
+        var result = Program.ParseArguments(["--lang-version", "foo", "--lang-version", "10"]);
+
+        Assert.AreEqual("Invalid value for --lang-version: 'foo'. Expected a C# language version such as 12, 12.0, latest, or preview.",
+                        result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that a version newer than the newest supported one is accepted in any letter case and kept as written for the
+    /// warning
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-004")]
+    public void ParseArgumentsLangVersionUpperCasePreviewIsClampedAndKeptAsWritten()
+    {
+        var result = Program.ParseArguments(["--lang-version", "PREVIEW"]);
+
+        Assert.AreEqual(LanguageVersion.CSharp15, result.LanguageVersion);
+        Assert.AreEqual("PREVIEW", result.ExceedingLanguageVersion);
+        Assert.IsNull(result.ArgumentError);
     }
 
     /// <summary>
@@ -716,6 +765,171 @@ public class ProgramTests
 
         Assert.AreEqual(Environment.ProcessorCount, result.MaxParallelism);
         Assert.AreSequenceEqual(new[] { "--max-parallelism", "2" }, result.Paths.ToArray());
+        Assert.IsNull(result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that without <c>--max-line-length</c> no maximum line length is selected, so each file takes the one of its
+    /// nearest configuration file
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-025")]
+    public void ParseArgumentsWithoutMaxLineLengthSelectsNoLength()
+    {
+        var result = Program.ParseArguments(["--check", "src"]);
+
+        Assert.IsNull(result.MaxLineLength);
+        Assert.IsNull(result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that <c>--max-line-length</c> is accepted among options and paths and sets the maximum line length
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-001")]
+    [Requirement("CLI-025")]
+    public void ParseArgumentsMaxLineLengthMixesWithPathsAndOptions()
+    {
+        var result = Program.ParseArguments(["src", "--max-line-length", "120", "--check", "tests"]);
+
+        Assert.AreEqual(120, result.MaxLineLength);
+        Assert.IsTrue(result.CheckOnly);
+        Assert.AreSequenceEqual(new[] { "src", "tests" }, result.Paths.ToArray());
+        Assert.IsNull(result.UnknownOption);
+        Assert.IsNull(result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that the accepted lengths of the specification are used as given: <c>1</c>, <c>120</c>, the largest 32-bit
+    /// integer, and <c>0120</c> as 120
+    /// </summary>
+    /// <param name="value">The value given to the option</param>
+    /// <param name="expected">The maximum line length the value selects</param>
+    [TestMethod]
+    [Requirement("CLI-025")]
+    [DataRow("1", 1)]
+    [DataRow("120", 120)]
+    [DataRow("2147483647", int.MaxValue)]
+    [DataRow("0120", 120)]
+    public void ParseArgumentsMaxLineLengthAcceptsDecimalLength(string value, int expected)
+    {
+        var result = Program.ParseArguments(["--max-line-length", value]);
+
+        Assert.AreEqual(expected, result.MaxLineLength);
+        Assert.IsNull(result.ArgumentError);
+        Assert.IsNull(result.UnknownOption);
+        Assert.IsEmpty(result.Paths);
+    }
+
+    /// <summary>
+    /// Verifies that every value that is not decimal digits from 1 to 2147483647 is invalid and gives the error message of the
+    /// specification; <c>\u0663</c> is ARABIC-INDIC DIGIT THREE, a digit to <see cref="char.IsDigit(char)"/> but not a decimal digit
+    /// <c>0</c>-<c>9</c>
+    /// </summary>
+    /// <param name="value">The value given to the option</param>
+    [TestMethod]
+    [Requirement("CLI-002")]
+    [Requirement("CLI-025")]
+    [DataRow("0")]
+    [DataRow("0000")]
+    [DataRow("-1")]
+    [DataRow("+120")]
+    [DataRow(" 120")]
+    [DataRow("120 ")]
+    [DataRow("wide")]
+    [DataRow("120.5")]
+    [DataRow("1,000")]
+    [DataRow("1e3")]
+    [DataRow("0x10")]
+    [DataRow("99999999999")]
+    [DataRow("2147483648")]
+    [DataRow("\u0663")]
+    [DataRow("")]
+    public void ParseArgumentsMaxLineLengthInvalidValueReturnsArgumentError(string value)
+    {
+        var result = Program.ParseArguments(["--max-line-length", value, "src"]);
+
+        Assert.AreEqual($"Invalid value for --max-line-length: '{value}'. Expected a whole number of 1 or more.", result.ArgumentError);
+        Assert.IsNull(result.UnknownOption);
+    }
+
+    /// <summary>
+    /// Verifies that <c>--max-line-length</c> as the last argument gives the missing-value error
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-002")]
+    public void ParseArgumentsMaxLineLengthWithoutValueReturnsArgumentError()
+    {
+        var result = Program.ParseArguments(["--check", "src", "--max-line-length"]);
+
+        Assert.AreEqual("Missing value for --max-line-length.", result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that the argument after <c>--max-line-length</c> is its value even when it looks like an option, so
+    /// <c>--max-line-length --check</c> is an invalid length and does not select check mode
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-002")]
+    [Requirement("CLI-025")]
+    public void ParseArgumentsMaxLineLengthConsumesFollowingOptionAsValue()
+    {
+        var result = Program.ParseArguments(["--max-line-length", "--check", "src"]);
+
+        Assert.AreEqual("Invalid value for --max-line-length: '--check'. Expected a whole number of 1 or more.", result.ArgumentError);
+        Assert.IsFalse(result.CheckOnly);
+    }
+
+    /// <summary>
+    /// Verifies the specification example that the last valid length wins when <c>--max-line-length</c> is repeated
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-025")]
+    public void ParseArgumentsRepeatedMaxLineLengthUsesLastValue()
+    {
+        var result = Program.ParseArguments(["--max-line-length", "100", "--max-line-length", "120"]);
+
+        Assert.AreEqual(120, result.MaxLineLength);
+        Assert.IsNull(result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that an invalid length stays an error when a valid length follows it
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-002")]
+    public void ParseArgumentsInvalidMaxLineLengthFollowedByValidLengthReturnsArgumentError()
+    {
+        var result = Program.ParseArguments(["--max-line-length", "0", "--max-line-length", "120"]);
+
+        Assert.AreEqual("Invalid value for --max-line-length: '0'. Expected a whole number of 1 or more.", result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that <c>--max-line-length</c> after the <c>--</c> separator is a path
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-001")]
+    public void ParseArgumentsMaxLineLengthAfterSeparatorIsPath()
+    {
+        var result = Program.ParseArguments(["--", "--max-line-length", "120"]);
+
+        Assert.IsNull(result.MaxLineLength);
+        Assert.AreSequenceEqual(new[] { "--max-line-length", "120" }, result.Paths.ToArray());
+        Assert.IsNull(result.ArgumentError);
+    }
+
+    /// <summary>
+    /// Verifies that the maximum line length and the degree of parallelism are parsed independently of each other
+    /// </summary>
+    [TestMethod]
+    [Requirement("CLI-025")]
+    public void ParseArgumentsMaxLineLengthAndMaxParallelismAreIndependent()
+    {
+        var result = Program.ParseArguments(["--max-parallelism", "3", "--max-line-length", "120"]);
+
+        Assert.AreEqual(120, result.MaxLineLength);
+        Assert.AreEqual(3, result.MaxParallelism);
         Assert.IsNull(result.ArgumentError);
     }
 

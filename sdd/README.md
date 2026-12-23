@@ -52,7 +52,9 @@ Start from [`templates/spec.md`](templates/spec.md), or from [`templates/analyze
 - **Claim only what is verified.** A requirement states the inputs it decides. It does not claim that no other input behaves otherwise — "only", "no other", "every form", "adds no parentheses anywhere else" — unless the code that dispatches on the input shows the list is complete. Where the set of inputs is open-ended, the requirement names the decided ones and states its reach in a coverage sentence, such as "This requirement specifies the outcome only for the forms it names and leaves every other form unspecified."; a form left out that looks wrong is an open question for the maintainer (see [Open questions](#open-questions)).
 - The **normative sentence comes first** and uses MUST, MUST NOT, or SHOULD.
 - **`Why:`** follows — short, but always present. It is what decides an edge case the requirement does not spell out.
-- **`Example:`** gives concrete before/after C# blocks where behavior is visible. Examples are the seed for tests.
+- **`Example:`** gives concrete cases where behavior is visible, in the shape of the surface the behavior is on. Examples are the seed for tests.
+  - Where the behavior is code, the example is before/after C# blocks. An input in another language that the code works with — a `reihitsu.json`, an XML file an `<include>` names, a Razor file — is a block in that language, and code whose whitespace a `csharp` block cannot show, such as a tab, is a `text` block whose sentence names the character that stands for it.
+  - Where the behavior is a CLI option, exit code, or message, or a Playground control or display state, the example takes the shape that [*Surfaces that are not code*](asking-the-maintainer.md#surfaces-that-are-not-code) gives: a command line in a `shell` block, or in the sentence when it is short; text the user sees verbatim quoted exactly, in a `text` block when it spans lines; an exit code and a control's state in words; and code the case starts from or ends in still in a `csharp` block.
 - A rule that a shared policy already states is referenced by its ID, never restated.
 - **Examples** are minimal and neutral: `class C`, `void M()`, no namespaces or names taken from test projects. When one block mixes diagnostics that get a fix with diagnostics that do not, the second block shows the result.
 
@@ -91,6 +93,7 @@ A change doc is required **only when intended behavior changes**: a requirement 
 Not required:
 
 - a PR that touches no spec;
+- a change with no observable behavior — removing unused `using` directives, a comment edit, a documentation edit that changes no requirement, a refactoring that keeps every output, even one that changes production and tooling paths together — since no intended behavior changes;
 - a bug fix — the code is brought back to the spec;
 - a clarification — the spec gains a requirement that writes down behavior that already exists, for example a gap a bug fix exposed. Add it in the same PR.
 

@@ -123,7 +123,12 @@ internal static class RoslynVersionOwnership
                 continue;
             }
 
-            ReadBuildFile(path, string.Equals(Path.GetFullPath(path), rootProps, StringComparison.Ordinal) ? null : file, file, items, violations, definitions);
+            ReadBuildFile(path,
+                          string.Equals(Path.GetFullPath(path), rootProps, StringComparison.Ordinal) ? null : file,
+                          file,
+                          items,
+                          violations,
+                          definitions);
         }
 
         CheckDefinitions(definitions, violations);
@@ -141,7 +146,12 @@ internal static class RoslynVersionOwnership
     /// <param name="items">Roslyn package items read so far</param>
     /// <param name="violations">Violations found so far</param>
     /// <param name="definitions">Definitions of the version property read so far</param>
-    private static void ReadBuildFile(string path, string definitionFile, string file, List<(string File, string Package)> items, List<string> violations, List<(string File, XElement Property)> definitions)
+    private static void ReadBuildFile(string path,
+                                      string definitionFile,
+                                      string file,
+                                      List<(string File, string Package)> items,
+                                      List<string> violations,
+                                      List<(string File, XElement Property)> definitions)
     {
         var document = XDocument.Load(path, LoadOptions.SetLineInfo);
 
@@ -167,7 +177,10 @@ internal static class RoslynVersionOwnership
     /// <param name="text">Text of the C# file</param>
     /// <param name="items">Roslyn package items read so far</param>
     /// <param name="directives">Location, package, and version of every Roslyn <c>#:package</c> directive read so far; the version is <see langword="null"/> when the directive states none</param>
-    private static void ReadPackageDirectives(string file, string text, List<(string File, string Package)> items, List<(string Location, string Package, string Version)> directives)
+    private static void ReadPackageDirectives(string file,
+                                              string text,
+                                              List<(string File, string Package)> items,
+                                              List<(string Location, string Package, string Version)> directives)
     {
         // Only a file that holds the directive prefix somewhere can carry a directive, so every other file is not parsed
         if (text.Contains(FileBasedDirectivePrefix, StringComparison.Ordinal) == false)
@@ -212,7 +225,9 @@ internal static class RoslynVersionOwnership
     /// <param name="definitions">Every definition found; the file is <see langword="null"/> for the root props file</param>
     /// <param name="directives">Every Roslyn <c>#:package</c> directive read</param>
     /// <param name="violations">Violations found so far</param>
-    private static void CheckPackageDirectives(List<(string File, XElement Property)> definitions, List<(string Location, string Package, string Version)> directives, List<string> violations)
+    private static void CheckPackageDirectives(List<(string File, XElement Property)> definitions,
+                                               List<(string Location, string Package, string Version)> directives,
+                                               List<string> violations)
     {
         var rootDefinitions = definitions.Where(definition => definition.File == null).ToList();
 

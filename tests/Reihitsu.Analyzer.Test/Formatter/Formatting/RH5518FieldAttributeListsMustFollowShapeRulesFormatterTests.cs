@@ -43,7 +43,9 @@ public class RH5518FieldAttributeListsMustFollowShapeRulesFormatterTests : Forma
                                      [Second]
                                      internal int value;
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

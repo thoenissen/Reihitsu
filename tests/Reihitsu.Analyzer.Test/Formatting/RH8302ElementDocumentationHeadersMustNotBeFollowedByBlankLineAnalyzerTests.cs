@@ -122,7 +122,9 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -159,7 +161,9 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -466,7 +470,9 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -505,7 +511,9 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -777,6 +785,37 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
                                 #endif
 
                                     #endregion // R
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line between a documentation comment behind an opening brace and a region directive is not reported,
+    /// while the one in front of code is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8302-001")]
+    [Requirement("RH8302-002")]
+    public async Task VerifyBlankLineBetweenCommentBehindBraceAndRegionDirectiveDoesNotProduceDiagnostics()
+    {
+        const string testData = """
+                                class C
+                                { /** a */
+
+                                    #region R
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+
+                                class D
+                                { /** a */
+                                {|RH8302:
+                                |}    int _x;
                                 }
                                 """;
 

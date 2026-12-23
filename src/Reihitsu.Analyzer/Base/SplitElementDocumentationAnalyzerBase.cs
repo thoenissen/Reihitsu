@@ -36,7 +36,9 @@ public abstract class SplitElementDocumentationAnalyzerBase : DiagnosticAnalyzer
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="accessibilityGroup">Accessibility group</param>
     /// <param name="syntaxKinds">Syntax kinds to analyze</param>
-    protected SplitElementDocumentationAnalyzerBase(string diagnosticId, DocumentationAccessibilityGroup accessibilityGroup, params SyntaxKind[] syntaxKinds)
+    protected SplitElementDocumentationAnalyzerBase(string diagnosticId,
+                                                    DocumentationAccessibilityGroup accessibilityGroup,
+                                                    params SyntaxKind[] syntaxKinds)
         : base(diagnosticId, DiagnosticCategory.Documentation)
     {
         _accessibilityGroup = accessibilityGroup;

@@ -54,7 +54,9 @@ internal sealed class SelfHostingSolution
     /// <param name="solutionRoot">Solution root path</param>
     /// <param name="compilations">Project compilations, in project-path order</param>
     /// <param name="analyzerOptions">The analyzer options of each project, by assembly name</param>
-    private SelfHostingSolution(string solutionRoot, ImmutableArray<CSharpCompilation> compilations, ImmutableDictionary<string, AnalyzerOptions> analyzerOptions)
+    private SelfHostingSolution(string solutionRoot,
+                                ImmutableArray<CSharpCompilation> compilations,
+                                ImmutableDictionary<string, AnalyzerOptions> analyzerOptions)
     {
         SolutionRoot = solutionRoot;
         Compilations = compilations;
@@ -118,7 +120,11 @@ internal sealed class SelfHostingSolution
         var projectsByFilePath = projects.ToDictionary(project => project.ProjectFilePath, StringComparer.OrdinalIgnoreCase);
         var compilationCache = new Dictionary<string, CSharpCompilation>(StringComparer.OrdinalIgnoreCase);
         var compilationStack = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var compilations = projects.Select(project => CreateCompilation(project, projectsByFilePath, compilationCache, compilationStack, solutionRoot))
+        var compilations = projects.Select(project => CreateCompilation(project,
+                                                                        projectsByFilePath,
+                                                                        compilationCache,
+                                                                        compilationStack,
+                                                                        solutionRoot))
                                    .ToImmutableArray();
         var configurationFile = new SelfHostingAdditionalText(Path.Combine(solutionRoot, ConfigurationFileName));
         var analyzerOptions = projects.ToImmutableDictionary(project => project.AssemblyName,
@@ -139,11 +145,13 @@ internal sealed class SelfHostingSolution
     {
         var globalOptions = ImmutableDictionary.CreateRange(StringComparer.Ordinal,
                                                             [
-                                                                KeyValuePair.Create("build_property.IsTestProject", project.IsTestProject ? "true" : string.Empty),
+                                                                KeyValuePair.Create("build_property.IsTestProject",
+                                                                                    project.IsTestProject ? "true" : string.Empty),
                                                                 KeyValuePair.Create("build_property.IsTestingPlatformApplication", string.Empty)
                                                             ]);
 
-        return new AnalyzerOptions([configurationFile], new SelfHostingAnalyzerConfigOptionsProvider(new SelfHostingAnalyzerConfigOptions(globalOptions)));
+        return new AnalyzerOptions([configurationFile],
+                                   new SelfHostingAnalyzerConfigOptionsProvider(new SelfHostingAnalyzerConfigOptions(globalOptions)));
     }
 
     /// <summary>
@@ -154,7 +162,7 @@ internal sealed class SelfHostingSolution
     private static IEnumerable<SelfHostingProject> DiscoverProjects(string solutionRoot)
     {
         var candidateProjects = Directory.EnumerateFiles(solutionRoot, "*.csproj", SearchOption.AllDirectories)
-                                         .Where(path => RepositoryRoot.IsInBuildOutputPath(path) == false)
+                                         .Where(path => RepositoryRoot.IsInBuildOutputPath(solutionRoot, path) == false)
                                          .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
                                          .Select(SelfHostingProject.Load)
                                          .ToArray();
@@ -228,7 +236,11 @@ internal sealed class SelfHostingSolution
 
             var compilation = CSharpCompilation.Create(project.AssemblyName)
                                                .WithOptions(new CSharpCompilationOptions(project.OutputKind))
-                                               .AddReferences(GetCompilationReferences(project, projectsByFilePath, compilationCache, compilationStack, solutionRoot))
+                                               .AddReferences(GetCompilationReferences(project,
+                                                                                       projectsByFilePath,
+                                                                                       compilationCache,
+                                                                                       compilationStack,
+                                                                                       solutionRoot))
                                                .AddSyntaxTrees(syntaxTrees);
 
             AssertNoCompilationErrors(compilation, project, solutionRoot);
@@ -253,10 +265,8 @@ internal sealed class SelfHostingSolution
     {
         foreach (var file in Directory.EnumerateFiles(projectDirectoryPath, "*.cs", SearchOption.AllDirectories))
         {
-            var relativePath = Path.GetRelativePath(solutionRoot, file);
-
-            if (RepositoryRoot.IsInBuildOutputPath(relativePath)
-                || RepositoryRoot.IsGeneratedSourceFile(relativePath))
+            if (RepositoryRoot.IsInBuildOutputPath(solutionRoot, file)
+                || RepositoryRoot.IsGeneratedSourceFile(file))
             {
                 continue;
             }
@@ -309,7 +319,8 @@ internal sealed class SelfHostingSolution
         AddPackageReferencesFromAssets(project, referencePaths);
         referencePaths.RemoveWhere(referencePath => projectsByFilePath.Values
                                                                       .Select(projectMetadata => projectMetadata.AssemblyName)
-                                                                      .Contains(Path.GetFileNameWithoutExtension(referencePath), StringComparer.OrdinalIgnoreCase));
+                                                                      .Contains(Path.GetFileNameWithoutExtension(referencePath),
+                                                                                StringComparer.OrdinalIgnoreCase));
 
         var references = referencePaths.Select(path => MetadataReference.CreateFromFile(path))
                                        .Cast<MetadataReference>()
@@ -317,7 +328,11 @@ internal sealed class SelfHostingSolution
 
         foreach (var referencedProject in GetTransitiveProjectReferences(project, projectsByFilePath))
         {
-            references.Add(CreateCompilation(referencedProject, projectsByFilePath, compilationCache, compilationStack, solutionRoot).ToMetadataReference());
+            references.Add(CreateCompilation(referencedProject,
+                                             projectsByFilePath,
+                                             compilationCache,
+                                             compilationStack,
+                                             solutionRoot).ToMetadataReference());
         }
 
         return references;
@@ -331,7 +346,8 @@ internal sealed class SelfHostingSolution
     /// <param name="project">Project metadata</param>
     /// <param name="projectsByFilePath">All discovered projects keyed by project file path</param>
     /// <returns>The referenced projects, each once, in the order they are reached</returns>
-    private static List<SelfHostingProject> GetTransitiveProjectReferences(SelfHostingProject project, IReadOnlyDictionary<string, SelfHostingProject> projectsByFilePath)
+    private static List<SelfHostingProject> GetTransitiveProjectReferences(SelfHostingProject project,
+                                                                           IReadOnlyDictionary<string, SelfHostingProject> projectsByFilePath)
     {
         var referencedProjects = new List<SelfHostingProject>();
         var visitedProjectFilePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -454,7 +470,9 @@ internal sealed class SelfHostingSolution
     {
         var candidateAssemblyName = Path.GetFileNameWithoutExtension(candidatePath);
 
-        return referencePaths.Any(referencePath => string.Equals(Path.GetFileNameWithoutExtension(referencePath), candidateAssemblyName, StringComparison.OrdinalIgnoreCase));
+        return referencePaths.Any(referencePath => string.Equals(Path.GetFileNameWithoutExtension(referencePath),
+                                                                 candidateAssemblyName,
+                                                                 StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

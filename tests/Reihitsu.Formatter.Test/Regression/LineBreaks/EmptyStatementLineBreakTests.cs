@@ -30,6 +30,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                                   throw null;
                                                               }
+
                                                           default:
                                                               {
                                                                   return 0;
@@ -107,6 +108,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             default:
                                                 {
                                                     return 0;
@@ -155,6 +157,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             default:
                                                 {
                                                     return 0;
@@ -260,6 +263,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                     return 1;
                                                 }
+
                                             case 2:
                                                 {
                                                     A();
@@ -357,6 +361,7 @@ public class EmptyStatementLineBreakTests : FormatterTestsBase
 
                                                     continue;
                                                 }
+
                                             default:
                                                 {
                                                     return;

@@ -31,6 +31,7 @@ public class ExpressionBodiedConstructorTests : FormatterTestsBase
                        class C
                        {
                            private int _x;
+
                            C()
                            {
                                _x = 1;
@@ -53,6 +54,7 @@ public class ExpressionBodiedConstructorTests : FormatterTestsBase
                     class C
                     {
                         private int _x;
+
                         C()
                         {
                             _x = 1;
@@ -82,6 +84,7 @@ public class ExpressionBodiedConstructorTests : FormatterTestsBase
                        class C
                        {
                            private int _x;
+
                            C(int x)
                            {
                                _x = x;
@@ -112,6 +115,7 @@ public class ExpressionBodiedConstructorTests : FormatterTestsBase
                        class C
                        {
                            private int _x;
+
                            C(int x)
                                : this()
                            {
@@ -143,10 +147,12 @@ public class ExpressionBodiedConstructorTests : FormatterTestsBase
                        class C
                        {
                            private int _x;
+
                            C()
                            {
                                _x = 0;
                            }
+
                            C(int x)
                            {
                                _x = x;

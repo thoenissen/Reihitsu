@@ -1,9 +1,5 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
@@ -92,143 +88,85 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a comment before a same-line closing attribute bracket still reports the diagnostic but
-    /// withholds the fix, because deleting the whitespace run would glue the comment to the bracket
+    /// Verifies that the space in front of a closing attribute bracket is not reported behind a block comment on the same
+    /// line, because the whitespace touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForSameLineClosingAttributeBracketWithPrecedingComment()
+    [Requirement("RH6014-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingAttributeBracketBehindSameLineCommentIsNotReported()
     {
         const string testData = """
-                                [System.Obsolete /* Keep. */{|#0: |}]
+                                [System.Obsolete /* Keep. */ ]
                                 internal class TestClass
                                 {
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0: |}", " "),
-                                                   RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var attributeList = root.DescendantNodes().OfType<AttributeListSyntax>().First();
-                                                       var lastTrailingTrivia = attributeList.CloseBracketToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Repeats <see cref="VerifyFixIsNotOfferedForSameLineClosingAttributeBracketWithPrecedingComment"/> with
-    /// the source normalized to CRLF line endings
+    /// Repeats <see cref="VerifyClosingAttributeBracketBehindSameLineCommentIsNotReported"/> with the source normalized to CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForSameLineClosingAttributeBracketWithPrecedingCommentCarriageReturnLineFeed()
+    [Requirement("RH6014-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingAttributeBracketBehindSameLineCommentIsNotReportedCarriageReturnLineFeed()
     {
         const string testData = """
-                                [System.Obsolete /* Keep. */{|#0: |}]
+                                [System.Obsolete /* Keep. */ ]
                                 internal class TestClass
                                 {
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
-                                                   RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var attributeList = root.DescendantNodes().OfType<AttributeListSyntax>().First();
-                                                       var lastTrailingTrivia = attributeList.CloseBracketToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     /// <summary>
-    /// Verifies that a continuation-line closing attribute bracket preceded by a block comment still reports
-    /// the diagnostic on the same-line whitespace run between the comment and the bracket, and that the fix is
-    /// withheld rather than offered, because the guard must inspect the gap the whitespace run actually sits in
+    /// Verifies that the space in front of a closing attribute bracket is not reported behind a block comment that starts
+    /// the line, because the whitespace touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForContinuationLineClosingAttributeBracketWithPrecedingComment()
+    [Requirement("RH6014-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingAttributeBracketBehindLineStartingCommentIsNotReported()
     {
         const string testData = """
                                 [System.Obsolete
-                                    /* keep */{|#0: |}]
+                                    /* keep */ ]
                                 internal class TestClass
                                 {
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0: |}", " "),
-                                                   RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var attributeList = root.DescendantNodes().OfType<AttributeListSyntax>().First();
-                                                       var lastLeadingTrivia = attributeList.CloseBracketToken.LeadingTrivia.Last();
-
-                                                       Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The bracket's leading trivia must end with the whitespace run immediately preceding it.");
-
-                                                       return Location.Create(root.SyntaxTree, lastLeadingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits between the previous token and the reported whitespace run; the fix must be withheld.");
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Repeats
-    /// <see cref="VerifyFixIsNotOfferedForContinuationLineClosingAttributeBracketWithPrecedingComment"/> with
-    /// the source normalized to CRLF line endings
+    /// Repeats <see cref="VerifyClosingAttributeBracketBehindLineStartingCommentIsNotReported"/> with the source normalized to CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForContinuationLineClosingAttributeBracketWithPrecedingCommentCarriageReturnLineFeed()
+    [Requirement("RH6014-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingAttributeBracketBehindLineStartingCommentIsNotReportedCarriageReturnLineFeed()
     {
         const string testData = """
                                 [System.Obsolete
-                                    /* keep */{|#0: |}]
+                                    /* keep */ ]
                                 internal class TestClass
                                 {
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
-                                                   RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var attributeList = root.DescendantNodes().OfType<AttributeListSyntax>().First();
-                                                       var lastLeadingTrivia = attributeList.CloseBracketToken.LeadingTrivia.Last();
-
-                                                       Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The bracket's leading trivia must end with the whitespace run immediately preceding it.");
-
-                                                       return Location.Create(root.SyntaxTree, lastLeadingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits between the previous token and the reported whitespace run; the fix must be withheld.");
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     /// <summary>

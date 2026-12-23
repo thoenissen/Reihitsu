@@ -53,13 +53,33 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     /// </summary>
     private static readonly string[][] _gaps = [
                                                    ["        Span<int> s = stackalloc", "int[3];", StackallocCommentReason, "stackalloc"],
-                                                   ["        foreach (var x", "in xs)\n        {\n        }", ForEachInCommentReason, "loop variable of a foreach statement"],
-                                                   ["        var q = from y in xs where", "y > 0 select y;", QueryKeywordCommentReason, "where of a query clause"],
-                                                   ["        var k = o is >", "1;", RelationalPatternCommentReason, "operator of a relational pattern"],
+                                                   [
+                                                       "        foreach (var x",
+                                                       "in xs)\n        {\n        }",
+                                                       ForEachInCommentReason,
+                                                       "loop variable of a foreach statement"
+                                                   ],
+                                                   [
+                                                       "        var q = from y in xs where",
+                                                       "y > 0 select y;",
+                                                       QueryKeywordCommentReason,
+                                                       "where of a query clause"
+                                                   ],
+                                                   [
+                                                       "        var k = o is >",
+                                                       "1;",
+                                                       RelationalPatternCommentReason,
+                                                       "operator of a relational pattern"
+                                                   ],
                                                    ["        var n = -", "i;", PrefixOperatorCommentReason, "prefix operator"],
                                                    ["        i", "++;", PostfixOperatorCommentReason, "operand of a postfix operator"],
                                                    ["        Use(typeof(System.", "String));", NameSeparatorCommentReason, "dot of a qualified name"],
-                                                   ["        Use(new int", "[3]);", ArrayRankSpecifierCommentReason, "element type of an array creation"]
+                                                   [
+                                                       "        Use(new int",
+                                                       "[3]);",
+                                                       ArrayRankSpecifierCommentReason,
+                                                       "element type of an array creation"
+                                                   ]
                                                ];
 
     /// <summary>
@@ -71,16 +91,32 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
                                                        [" // c\n            ", "// c", "line comment at the end of the line"],
                                                        ["\n            // c\n            ", "// c", "comment line"],
                                                        ["\n\n            // c\n            ", "// c", "comment line behind a blank line"],
-                                                       [" /* c\n               d */\n            ", "/* c\n               d */", "multi-line block comment"]
+                                                       [
+                                                           " /* c\n               d */\n            ",
+                                                           "/* c\n               d */",
+                                                           "multi-line block comment"
+                                                       ]
                                                    ];
 
     /// <summary>
     /// The directives placed into a gap, each as the text that replaces the gap, the text that is reported, and a name
     /// </summary>
     private static readonly string[][] _directives = [
-                                                         ["\n#pragma warning disable CS0168\n            ", "#pragma warning disable CS0168", "pragma directive"],
-                                                         ["\n            #region R\n            #endregion\n            ", "#region R", "region directives"],
-                                                         ["\n#if false\n            junk\n#endif\n            ", "#if false", "fully inactive group with disabled text"],
+                                                         [
+                                                             "\n#pragma warning disable CS0168\n            ",
+                                                             "#pragma warning disable CS0168",
+                                                             "pragma directive"
+                                                         ],
+                                                         [
+                                                             "\n            #region R\n            #endregion\n            ",
+                                                             "#region R",
+                                                             "region directives"
+                                                         ],
+                                                         [
+                                                             "\n#if false\n            junk\n#endif\n            ",
+                                                             "#if false",
+                                                             "fully inactive group with disabled text"
+                                                         ],
                                                          ["\n#nullable disable\n            ", "#nullable disable", "nullable directive"]
                                                      ];
 
@@ -90,7 +126,10 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     private static readonly string[][] _documentationComments = [
                                                                     [" /** c */ ", "/** c */"],
                                                                     [" /// x\n            ", "/// x"],
-                                                                    ["\n            /// <summary>x</summary>\n            ", "/// <summary>x</summary>"]
+                                                                    [
+                                                                        "\n            /// <summary>x</summary>\n            ",
+                                                                        "/// <summary>x</summary>"
+                                                                    ]
                                                                 ];
 
     #endregion // Fields
@@ -221,7 +260,8 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(3, 18), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(3, 18),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -332,9 +372,17 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-UNSUP-017")]
     [DynamicData(nameof(DocumentationCommentCases))]
-    public void DocumentationCommentInEachGapIsUnsupportedInEveryDocumentationMode(string left, string right, string reason, string gap, string reported, DocumentationMode documentationMode)
+    public void DocumentationCommentInEachGapIsUnsupportedInEveryDocumentationMode(string left,
+                                                                                   string right,
+                                                                                   string reason,
+                                                                                   string gap,
+                                                                                   string reported,
+                                                                                   DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(reason, WrapInMethod($"{left}{gap}{right}"), reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(reason,
+                             WrapInMethod($"{left}{gap}{right}"),
+                             reported,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -384,7 +432,8 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(1, 0), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(1, 0),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -419,7 +468,10 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
 
         foreach (var comment in _documentationComments)
         {
-            AssertUnsupportedFor(StatementSemicolonCommentReason, WrapInMethod($"        Use(i){comment[0]};"), comment[1], parseOptions: parseOptions);
+            AssertUnsupportedFor(StatementSemicolonCommentReason,
+                                 WrapInMethod($"        Use(i){comment[0]};"),
+                                 comment[1],
+                                 parseOptions: parseOptions);
         }
     }
 
@@ -462,7 +514,8 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(2, 17), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(2, 17),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -501,7 +554,10 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
 
         foreach (var comment in _documentationComments)
         {
-            AssertUnsupportedFor(ExpressionBodySemicolonCommentReason, WrapInClass($"    int M() => 1{comment[0]};"), comment[1], parseOptions: parseOptions);
+            AssertUnsupportedFor(ExpressionBodySemicolonCommentReason,
+                                 WrapInClass($"    int M() => 1{comment[0]};"),
+                                 comment[1],
+                                 parseOptions: parseOptions);
         }
     }
 
@@ -517,52 +573,44 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: a comment in front of the <c>;</c> of a property's, an indexer's, or
-    /// an accessor's expression body is kept, and a conditional group that closes in front of the <c>;</c> of a method's
-    /// expression body travels into the created statement
+    /// Verifies the specification example of the other side: a conditional group that closes in front of the <c>;</c> of a
+    /// method's expression body travels into the created statement, the <c>;</c> of a method without a body and of a property's
+    /// expression body keeps its line below the group, and a comment behind a declaration's <c>;</c> does not refuse the input
     /// </summary>
     [TestMethod]
     [Requirement("FMT-UNSUP-017")]
     [Requirement("FMT-STRUCT-007")]
-    public void SpecExampleKeptBodiesAndADirectiveInFrontOfTheSemicolonAreSupported()
+    [Requirement("FMT-BREAK-009")]
+    public void SpecExampleADirectiveInFrontOfTheSemicolonIsSupported()
     {
         const string input = """
-                             class C
+                             abstract class C
                              {
-                                 private int _v;
-
-                                 int P => 1 /* c */;
-
-                                 int this[int i] => i /* c */;
-
-                                 int Q
-                                 {
-                                     get => _v /* c */;
-                                     set => _v = value /* c */;
-                                 }
-
                                  int Get() => 42
                              #if DEBUG
                                      + 1
                              #endif
                                      ;
+
+                                 public abstract void M()
+                             #if DEBUG
+                                     ;
+                             #else
+                                     ;
+                             #endif
+
+                                 int P => 42
+                             #if DEBUG
+                                     + 1
+                             #endif
+                                     ;
+
+                                 public abstract void N(); // c
                              }
                              """;
         const string expected = """
-                                class C
+                                abstract class C
                                 {
-                                    private int _v;
-
-                                    int P => 1 /* c */;
-
-                                    int this[int i] => i /* c */;
-
-                                    int Q
-                                    {
-                                        get => _v /* c */;
-                                        set => _v = value /* c */;
-                                    }
-
                                     int Get()
                                     {
                                         return 42
@@ -571,6 +619,21 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
                                 #endif
                                             ;
                                     }
+
+                                    public abstract void M()
+                                #if DEBUG
+                                        ;
+                                #else
+                                        ;
+                                #endif
+
+                                    int P => 42
+                                #if DEBUG
+                                        + 1
+                                #endif
+                                        ;
+
+                                    public abstract void N(); // c
                                 }
                                 """;
 
@@ -621,11 +684,11 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
                                              orderby y, /* c5 */ -y
                                              select y;
                                      var k = o is > 1 /* c6 */ and < 9;
-                                     var n = -(/* c7 */i);
+                                     var n = -(/* c7 */ i);
 
                                      i++; // c8
 
-                                     var a = new int[/* c9 */3];
+                                     var a = new int[/* c9 */ 3];
 
                                      return n; // c10
                                  }
@@ -749,7 +812,10 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -757,7 +823,9 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -774,7 +842,8 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var text = NormalizeLineEndings("class C\n{\n    void M(int i)\n    {\n        var n = - /* c1 */ i;\n        Use(n) /* c2 */;\n        Use(typeof(System. /* c3 */ String));\n    }\n\n    void Use(object value)\n    {\n    }\n}", endOfLine);
+            var text = NormalizeLineEndings("class C\n{\n    void M(int i)\n    {\n        var n = - /* c1 */ i;\n        Use(n) /* c2 */;\n        Use(typeof(System. /* c3 */ String));\n    }\n\n    void Use(object value)\n    {\n    }\n}",
+                                            endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var prefix = root.DescendantNodes().OfType<PrefixUnaryExpressionSyntax>().Single();
             var statement = root.DescendantNodes().OfType<ExpressionStatementSyntax>().First();
@@ -896,12 +965,15 @@ public class UnsupportedUnownedGapCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

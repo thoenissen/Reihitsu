@@ -178,6 +178,46 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     internal const string ExpressionBodySemicolonCommentReason = "a comment in front of the ; of the expression body of a method, a constructor, a finalizer, or an operator";
 
     /// <summary>
+    /// The reason given for a comment in front of the <c>;</c> that ends a declaration or a directive (FMT-UNSUP-017)
+    /// </summary>
+    internal const string DeclarationSemicolonCommentReason = "a comment in front of the ; of a declaration or a directive";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between the keywords of a <c>yield return</c>, a
+    /// <c>yield break</c>, a <c>goto case</c>, or a <c>goto default</c> statement (FMT-UNSUP-017)
+    /// </summary>
+    internal const string StatementHeadKeywordCommentReason = "a comment or directive between the keywords of yield return, yield break, goto case, or goto default";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the label or the value of a <c>goto</c>
+    /// statement (FMT-UNSUP-017)
+    /// </summary>
+    internal const string GotoTargetCommentReason = "a comment or directive in front of the label or the value of a goto statement";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text between the keywords of an extern alias directive's or a
+    /// using directive's head, or in front of the name of a using alias (FMT-UNSUP-017)
+    /// </summary>
+    internal const string DirectiveHeadKeywordCommentReason = "a comment or directive between the keywords of extern alias, global using, using static, or using unsafe, or in front of the name of a using alias";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the name of an extern alias directive or of the
+    /// name a using directive imports (FMT-UNSUP-017)
+    /// </summary>
+    internal const string DirectiveNameCommentReason = "a comment or directive in front of the name of an extern alias or a using directive";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text next to the <c>..</c> of a range (FMT-UNSUP-017)
+    /// </summary>
+    internal const string RangeOperatorCommentReason = "a comment or directive next to the .. of a range";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text behind the <c>..</c> of a spread element or a slice pattern
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string SpreadOrSliceCommentReason = "a comment or directive behind the .. of a spread element or a slice pattern";
+
+    /// <summary>
     /// The reason given for a comment, a directive, or disabled text next to the <c>.</c> or <c>::</c> of a name (FMT-UNSUP-017)
     /// </summary>
     internal const string NameSeparatorCommentReason = "a comment or directive next to the . or :: of a name";
@@ -187,6 +227,22 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     /// (FMT-UNSUP-017)
     /// </summary>
     internal const string ArrayRankSpecifierCommentReason = "a comment or directive in front of the [ of an array rank specifier";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>?</c> of a nullable type (FMT-UNSUP-017)
+    /// </summary>
+    internal const string NullableTypeCommentReason = "a comment or directive in front of the ? of a nullable type";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>*</c> of a pointer type (FMT-UNSUP-017)
+    /// </summary>
+    internal const string PointerTypeCommentReason = "a comment or directive in front of the * of a pointer type";
+
+    /// <summary>
+    /// The reason given for a comment, a directive, or disabled text in front of the <c>&lt;</c> of a type argument list
+    /// (FMT-UNSUP-017)
+    /// </summary>
+    internal const string TypeArgumentListCommentReason = "a comment or directive in front of the < of a type argument list";
 
     /// <summary>
     /// The reason given for a comment, a directive, or disabled text between a declaration's type and its name (FMT-UNSUP-017)
@@ -362,7 +418,8 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
                 case ArrowExpressionClauseSyntax arrowExpressionClause:
                     {
                         firstArrowTrivia = SelectFirst(firstArrowTrivia, FindTriviaBehindExpressionBodyArrow(arrowExpressionClause));
-                        firstArrowLeadingTrivia = SelectFirst(firstArrowLeadingTrivia, FindTriviaInFrontOfExpressionBodyArrow(node, arrowExpressionClause));
+                        firstArrowLeadingTrivia = SelectFirst(firstArrowLeadingTrivia,
+                                                              FindTriviaInFrontOfExpressionBodyArrow(node, arrowExpressionClause));
                     }
                     break;
 
@@ -374,10 +431,6 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
                     break;
             }
         }
-
-        var (firstSeparatorTrivia, isDeclaratorComma) = FindTriviaInFrontOfComma(node);
-
-        var firstAttachedPartTrivia = FindTriviaInAttachedPartGap(node);
 
         // Of two shapes that start at the same trivia, the one listed first wins: FMT-UNSUP-004 keeps its reason for a comment,
         // and FMT-UNSUP-009 for a directive, in front of a comma between two declarators; FMT-UNSUP-009 gives its own for a
@@ -391,15 +444,15 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
         // member name that they refuse as well. FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022,
         // FMT-UNSUP-024, FMT-UNSUP-025, and FMT-UNSUP-023 are listed after every other shape, in this order, so FMT-UNSUP-004,
         // FMT-UNSUP-009, and FMT-UNSUP-010 keep their reason for a comment or directive they refuse as well, every other shape keeps
-        // its reason for one inside a declaration's type, and a region directive gives the reason of every other shape it stands in
-        var candidates = CreateDeclarationCandidates(isDeclaratorComma, firstComment, firstSeparatorTrivia, firstFieldDirective);
+        // its reason for one inside a declaration's type, except in the gaps for which GetJoinedGapReason gives that type's, and a region directive gives the reason of every other shape it stands in
+        var candidates = CreateDeclarationCandidates(node, firstComment, firstFieldDirective);
 
         candidates.AddRange([
                                 (firstOperatorTrivia, ConditionalOperatorCommentReason),
                                 (firstBinaryOperatorTrivia, BinaryOperatorCommentReason),
                                 (firstArrowTrivia, ExpressionBodyArrowCommentReason),
                                 (firstArrowLeadingTrivia, ExpressionBodyArrowLeadingCommentReason),
-                                (firstAttachedPartTrivia, AttachedPartCommentReason),
+                                (FindTriviaInAttachedPartGap(node), AttachedPartCommentReason),
                                 (firstLinkOperatorTrivia, LinkOperatorCommentReason),
                                 (firstLinkDotNameTrivia, LinkDotNameCommentReason)
                             ]);
@@ -414,13 +467,16 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     /// order that decides which reason wins: FMT-UNSUP-004 before FMT-UNSUP-009 before FMT-UNSUP-010 when the trivia stands in
     /// front of a comma between two declarators, and the reverse order otherwise
     /// </summary>
-    /// <param name="isDeclaratorComma">Whether the first trivia in front of a comma stands in front of a comma between two declarators</param>
+    /// <param name="node">The node the precheck decides on</param>
     /// <param name="firstComment">The first comment inside a variable declaration (FMT-UNSUP-004)</param>
-    /// <param name="firstSeparatorTrivia">The first trivia between a list element and a comma on a later line (FMT-UNSUP-009)</param>
     /// <param name="firstFieldDirective">The first directive inside a field declaration with several declarators (FMT-UNSUP-010)</param>
     /// <returns>The candidates in their order of precedence</returns>
-    private static List<(SyntaxTrivia? Trivia, string Reason)> CreateDeclarationCandidates(bool isDeclaratorComma, SyntaxTrivia? firstComment, SyntaxTrivia? firstSeparatorTrivia, SyntaxTrivia? firstFieldDirective)
+    private static List<(SyntaxTrivia? Trivia, string Reason)> CreateDeclarationCandidates(SyntaxNode node,
+                                                                                           SyntaxTrivia? firstComment,
+                                                                                           SyntaxTrivia? firstFieldDirective)
     {
+        var (firstSeparatorTrivia, isDeclaratorComma) = FindTriviaInFrontOfComma(node);
+
         return isDeclaratorComma
                    ? [
                          (firstComment, VariableDeclarationCommentReason),
@@ -732,19 +788,39 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     }
 
     /// <summary>
+    /// Finds the first comment, directive, or disabled text behind the <c>=</c> of an attribute argument or a using alias
+    /// (FMT-UNSUP-022)
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <returns>The first such trivia, or <see langword="null"/> when there is none or the node is neither of the two</returns>
+    private static SyntaxTrivia? FindTriviaBehindNameEquals(SyntaxNode node)
+    {
+        return node switch
+               {
+                   AttributeArgumentSyntax { NameEquals: { } nameEquals } attributeArgument => FindTriviaBehindToken(nameEquals.EqualsToken,
+                                                                                                                     attributeArgument.Expression),
+                   UsingDirectiveSyntax { Alias: { } alias } usingDirective => FindTriviaBehindToken(alias.EqualsToken,
+                                                                                                     usingDirective.NamespaceOrType),
+                   _ => null
+               };
+    }
+
+    /// <summary>
     /// Adds the candidates of the shapes listed after every other shape, in this order: a gap the line-break phase joins
     /// (FMT-UNSUP-017), a list of omitted type arguments (FMT-UNSUP-018), the gap behind an assignment operator or the
     /// <c>=</c> of an equals-value clause (FMT-UNSUP-020), the gap behind the <c>=&gt;</c> of a switch-expression arm
     /// (FMT-UNSUP-021), the gap behind the <c>=</c> of an attribute argument or a using alias (FMT-UNSUP-022), the inside of a
     /// declaration's type or a <c>ref</c> or <c>scoped</c> type (FMT-UNSUP-024), the gap in front of the <c>{</c> of an accessor list (FMT-UNSUP-025), and a region
     /// directive inside a member (FMT-UNSUP-023), which is listed after every other shape, so a region directive in front of
-    /// the <c>{</c> of an accessor list FMT-UNSUP-025 refuses gives that shape's reason
+    /// the <c>{</c> of an accessor list FMT-UNSUP-025 refuses gives that shape's reason. In front of a nullable type's
+    /// <c>?</c>, a pointer type's <c>*</c>, or a type argument list's <c>&lt;</c>, a trivia that is also one inside a
+    /// declaration's type gives FMT-UNSUP-024's reason instead of FMT-UNSUP-017's
     /// </summary>
     /// <param name="node">The node the precheck decides on</param>
     /// <param name="candidates">The candidates in their order of precedence</param>
     private static void AddLastCandidates(SyntaxNode node, List<(SyntaxTrivia? Trivia, string Reason)> candidates)
     {
-        var (firstJoinedGapTrivia, joinedGapReason) = FindTriviaInJoinedGap(node);
+        var (firstJoinedGapTrivia, joinedGap) = FindTriviaInJoinedGap(node);
 
         SyntaxTrivia? firstOmittedTypeArgumentTrivia = null;
         SyntaxTrivia? firstAssignmentTrivia = null;
@@ -756,12 +832,14 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
         foreach (var descendant in node.DescendantNodesAndSelf())
         {
             firstDeclarationTypeTrivia = SelectFirst(firstDeclarationTypeTrivia, FindTriviaInsideDeclarationType(descendant));
+            firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindNameEquals(descendant));
 
             switch (descendant)
             {
                 case TypeArgumentListSyntax typeArgumentList:
                     {
-                        firstOmittedTypeArgumentTrivia = SelectFirst(firstOmittedTypeArgumentTrivia, FindTriviaInOmittedTypeArgumentList(typeArgumentList));
+                        firstOmittedTypeArgumentTrivia = SelectFirst(firstOmittedTypeArgumentTrivia,
+                                                                     FindTriviaInOmittedTypeArgumentList(typeArgumentList));
                     }
                     break;
 
@@ -773,25 +851,14 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
 
                 case EqualsValueClauseSyntax equalsValueClause:
                     {
-                        firstAssignmentTrivia = SelectFirst(firstAssignmentTrivia, FindTriviaBehindToken(equalsValueClause.EqualsToken, equalsValueClause.Value));
+                        firstAssignmentTrivia = SelectFirst(firstAssignmentTrivia,
+                                                            FindTriviaBehindToken(equalsValueClause.EqualsToken, equalsValueClause.Value));
                     }
                     break;
 
                 case SwitchExpressionArmSyntax arm:
                     {
                         firstSwitchArmTrivia = SelectFirst(firstSwitchArmTrivia, FindTriviaBehindToken(arm.EqualsGreaterThanToken, arm.Expression));
-                    }
-                    break;
-
-                case AttributeArgumentSyntax { NameEquals: not null } attributeArgument:
-                    {
-                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindToken(attributeArgument.NameEquals.EqualsToken, attributeArgument.Expression));
-                    }
-                    break;
-
-                case UsingDirectiveSyntax { Alias: not null } usingDirective:
-                    {
-                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindToken(usingDirective.Alias.EqualsToken, usingDirective.NamespaceOrType));
                     }
                     break;
 
@@ -804,7 +871,7 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
         }
 
         candidates.AddRange([
-                                (firstJoinedGapTrivia, joinedGapReason),
+                                (firstJoinedGapTrivia, GetJoinedGapReason(joinedGap, firstJoinedGapTrivia == firstDeclarationTypeTrivia)),
                                 (firstOmittedTypeArgumentTrivia, OmittedTypeArgumentCommentReason),
                                 (firstAssignmentTrivia, AssignmentCommentReason),
                                 (firstSwitchArmTrivia, SwitchArmExpressionCommentReason),

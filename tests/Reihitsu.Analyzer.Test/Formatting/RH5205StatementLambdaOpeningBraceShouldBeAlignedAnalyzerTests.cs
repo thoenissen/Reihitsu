@@ -335,7 +335,9 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -711,6 +713,127 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
                                                                         break;
                                                                 }
                                                             };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change example: the fix lays out the lambda as the formatter does, so a switch section behind a section
+    /// that ends with a closing brace gets the blank line in front of it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5205-003")]
+    [Requirement("FMT-BLANK-025")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixSeparatesSwitchSectionBehindClosingBraceInLambda(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action<int> a = x =>
+                                            {|#0:{|}
+                                                switch (x)
+                                                {
+                                                    case 1:
+                                                        {
+                                                            x++;
+
+                                                            break;
+                                                        }
+                                                    default:
+                                                        {
+                                                            x--;
+
+                                                            break;
+                                                        }
+                                                }
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> a = x =>
+                                                         {
+                                                             switch (x)
+                                                             {
+                                                                 case 1:
+                                                                     {
+                                                                         x++;
+
+                                                                         break;
+                                                                     }
+
+                                                                 default:
+                                                                     {
+                                                                         x--;
+
+                                                                         break;
+                                                                     }
+                                                             }
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     Diagnostics(RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the misaligned lambda, lays out an unbraced embedded statement in the lambda's block as
+    /// whole-document formatting does: the loop's body starts its own line, one level deeper than the loop
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-BREAK-073")]
+    public async Task VerifyFixMovesTheEmbeddedStatementOfALoopInTheLambdaBlockOntoItsOwnLine(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(bool a)
+                                    {
+                                        Action f = () =>
+                                            {|RH5205:{|}
+                                                while (a) a = false;
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M(bool a)
+                                     {
+                                         Action f = () =>
+                                                    {
+                                                        while (a)
+                                                            a = false;
+                                                    };
                                      }
                                  }
                                  """;

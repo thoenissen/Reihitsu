@@ -649,7 +649,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.NumberOfFixAllIterations = 1, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.NumberOfFixAllIterations = 1,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -685,7 +688,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -725,7 +731,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -874,7 +883,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.NumberOfFixAllIterations = 1, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.NumberOfFixAllIterations = 1,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -988,7 +1000,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1022,7 +1037,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1058,7 +1076,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1169,7 +1190,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1209,7 +1233,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1271,7 +1298,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1309,7 +1339,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1343,7 +1376,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1379,7 +1415,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1417,7 +1456,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1453,7 +1495,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1489,7 +1534,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1525,7 +1573,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1559,7 +1610,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1643,7 +1697,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAssignmentTargetTest
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static config => config.CompilerDiagnostics = CompilerDiagnostics.None, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     static config => config.CompilerDiagnostics = CompilerDiagnostics.None,
+                     Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
 
         AssertParseIsPreserved(testCode, fixedCode);
     }

@@ -39,17 +39,17 @@ public class RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzer : Diagnos
     #region Methods
 
     /// <summary>
-    /// Gets the start position of the opening generic bracket for type argument and type parameter lists
+    /// Gets the opening generic bracket for type argument and type parameter lists
     /// </summary>
     /// <param name="node">Node to inspect</param>
-    /// <returns>The span start of the <c>&lt;</c> token, or <c>-1</c> if the node is not a generic list</returns>
-    private static int GetLessThanTokenStart(SyntaxNode node)
+    /// <returns>The <c>&lt;</c> token, or <see langword="default"/> if the node is not a generic list</returns>
+    private static SyntaxToken GetLessThanToken(SyntaxNode node)
     {
         return node switch
                {
-                   TypeArgumentListSyntax typeArgumentList => typeArgumentList.LessThanToken.SpanStart,
-                   TypeParameterListSyntax typeParameterList => typeParameterList.LessThanToken.SpanStart,
-                   _ => -1
+                   TypeArgumentListSyntax typeArgumentList => typeArgumentList.LessThanToken,
+                   TypeParameterListSyntax typeParameterList => typeParameterList.LessThanToken,
+                   _ => default
                };
     }
 
@@ -67,16 +67,16 @@ public class RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzer : Diagnos
             return;
         }
 
-        var tokenStart = GetLessThanTokenStart(context.Node);
+        var token = GetLessThanToken(context.Node);
 
-        if (tokenStart < 0)
+        if (token == default)
         {
             return;
         }
 
         var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
 
-        if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, tokenStart) is { } whitespaceSpan)
+        if (SameLinePrecedingWhitespaceAnalysis.GetSpan(sourceText, token) is { } whitespaceSpan)
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Node.SyntaxTree, whitespaceSpan)));
         }

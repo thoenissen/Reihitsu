@@ -774,8 +774,8 @@ public class RH5404ElementMustNotBeOnSingleLineNestedTypeSemicolonTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the member behind the removed semicolon of a laid-out nested type keeps its code, and that no blank line is
-    /// inserted between the nested type and that member
+    /// Verifies that the member behind the removed semicolon of a laid-out nested type keeps its code, and that the gap between
+    /// the nested type and that member gets the blank line formatting the document gives between two members
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -801,11 +801,67 @@ public class RH5404ElementMustNotBeOnSingleLineNestedTypeSemicolonTests : BatchC
                                      {
                                          int _x;
                                      }
+
                                      int  _y;
                                  }
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a member behind a nested type: behind a laid-out nested type that loses its
+    /// semicolon, the member gets the blank line formatting the document gives; behind a nested type that keeps its code, the
+    /// gap stays as written and no blank line is inserted
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfAMemberBehindNestedTypesThatLoseAndKeepTheirCodeIsFixed(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:H|} { class I
+                                    {
+                                        int _x;
+                                    }
+                                    ;
+                                    int  _y;
+                                }
+
+                                class {|RH5404:J|} { class K
+                                          {
+                                              int _x;
+                                          }
+                                          ;
+                                          int  _y;
+                                }
+                                """;
+        const string fixedData = """
+                                 class H
+                                 {
+                                     class I
+                                     {
+                                         int _x;
+                                     }
+
+                                     int  _y;
+                                 }
+
+                                 class J
+                                 {
+                                     class K
+                                     {
+                                         int _x;
+                                     }
+                                     ;
+                                     int  _y;
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>

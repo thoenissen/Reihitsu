@@ -1,0 +1,420 @@
+﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Formatter.Test.Helpers;
+
+namespace Reihitsu.Formatter.Test.Regression.BlankLines;
+
+/// <summary>
+/// Full-pipeline tests for the blank lines below an opening brace with a comment behind it: the comment belongs
+/// to the brace's line, so no blank line stands below it, and a comment on a line of its own does not
+/// </summary>
+[TestClass]
+public class CommentBehindOpeningBraceTests : FormatterTestsBase
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies that no blank line stands between a comment behind an opening brace and the region or end-region
+    /// directive below it, whether the input holds none, one, or two, in a class, an enum, and a namespace
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="blankLines">Blank lines above the directive in the input</param>
+    [TestMethod]
+    [DataRow("// a", "")]
+    [DataRow("// a", "\n")]
+    [DataRow("// a", "\n\n")]
+    [DataRow("/* a */", "")]
+    [DataRow("/* a */", "\n")]
+    [DataRow("/* a */", "\n\n")]
+    [DataRow("/* a\n     b */", "")]
+    [DataRow("/* a\n     b */", "\n")]
+    [DataRow("/* a\n     b */", "\n\n")]
+    [DataRow("/** a */", "")]
+    [DataRow("/** a */", "\n")]
+    [DataRow("/** a */", "\n\n")]
+    [DataRow("/** a\n     b */", "")]
+    [DataRow("/** a\n     b */", "\n")]
+    [DataRow("/** a\n     b */", "\n\n")]
+    [DataRow("/** a */ // b", "")]
+    [DataRow("/** a */ // b", "\n")]
+    [DataRow("/** a */ // b", "\n\n")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public void NoBlankLineStandsBetweenCommentBehindBraceAndRegionDirective(string comment, string blankLines)
+    {
+        // Arrange
+        var input = $$"""
+                      namespace N
+                      { {{comment}}
+                      {{blankLines}}    #region N
+
+                          class C
+                          { {{comment}}
+                      {{blankLines}}        #region R
+
+                              int _x;
+
+                              #endregion // R
+                          }
+
+                          enum E
+                          { {{comment}}
+                      {{blankLines}}        #region R
+
+                              A
+
+                              #endregion // R
+                          }
+
+                          class D
+                          { {{comment}}
+                      {{blankLines}}        #endregion // N
+
+                              int _x;
+                          }
+                      }
+                      """;
+        var expected = $$"""
+                         namespace N
+                         { {{comment}}
+                             #region N
+
+                             class C
+                             { {{comment}}
+                                 #region R
+
+                                 int _x;
+
+                                 #endregion // R
+                             }
+
+                             enum E
+                             { {{comment}}
+                                 #region R
+
+                                 A
+
+                                 #endregion // R
+                             }
+
+                             class D
+                             { {{comment}}
+                                 #endregion // N
+
+                                 int _x;
+                             }
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line between a delimited documentation comment behind the brace and a region directive
+    /// goes, because the comment stays on the brace's line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-010")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public void BlankLineBetweenDelimitedDocumentationCommentBehindBraceAndRegionDirectiveIsRemoved()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             { /** Doc */
+
+                                 #region A
+
+                                 int _a;
+
+                                 #endregion // A
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                { /** Doc */
+                                    #region A
+
+                                    int _a;
+
+                                    #endregion // A
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line below several comments behind the brace goes also when an ordinary comment
+    /// follows a documentation comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("SHARED-BLANK-010")]
+    public void BlankLineBelowOrdinaryCommentBehindDocumentationCommentIsRemoved()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             { /** a */ // b
+
+                                 int _x;
+
+                                 void M(int a)
+                                 { /** a */ /* b */
+
+                                     a++;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                { /** a */ // b
+                                    int _x;
+
+                                    void M(int a)
+                                    { /** a */ /* b */
+                                        a++;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line stands between the comments behind the brace and a comment on a line of its own
+    /// below them, whether or not the input holds one
+    /// </summary>
+    /// <param name="blankLine">Blank line above the own-line comment in the input</param>
+    [TestMethod]
+    [DataRow("", DisplayName = "No blank line")]
+    [DataRow("\n", DisplayName = "One blank line")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("SHARED-BLANK-010")]
+    public void NoBlankLineStandsBetweenCommentsBehindBraceAndOwnLineComment(string blankLine)
+    {
+        // Arrange
+        var input = $$"""
+                      class C
+                      { /** a */ // b
+                      {{blankLine}}    // own line
+                          int _x;
+                      }
+                      """;
+        const string expected = """
+                                class C
+                                { /** a */ // b
+                                    // own line
+                                    int _x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that exactly one blank line stands between a comment on a line of its own below the brace's line and
+    /// a region directive, whether the input holds none, one, or two
+    /// </summary>
+    /// <param name="comment">Comment on the line below the brace's line</param>
+    /// <param name="blankLines">Blank lines above the directive in the input</param>
+    [TestMethod]
+    [DataRow("// own line", "")]
+    [DataRow("// own line", "\n")]
+    [DataRow("// own line", "\n\n")]
+    [DataRow("/** own */", "")]
+    [DataRow("/** own */", "\n")]
+    [DataRow("/** own */", "\n\n")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public void OneBlankLineStandsBetweenOwnLineCommentBelowBraceLineAndRegionDirective(string comment, string blankLines)
+    {
+        // Arrange
+        var input = $$"""
+                      class C
+                      { // note
+                          {{comment}}
+                      {{blankLines}}    #region R
+
+                          int _x;
+
+                          #endregion // R
+                      }
+                      """;
+        var expected = $$"""
+                         class C
+                         { // note
+                             {{comment}}
+
+                             #region R
+
+                             int _x;
+
+                             #endregion // R
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line below a comment on a line of its own stays, with and without a comment behind the
+    /// brace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public void BlankLineBelowOwnLineCommentStays()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             { // note
+                                 // own line
+
+                                 #region R
+
+                                 int _x;
+
+                                 #endregion // R
+
+                                 void M(int a)
+                                 { // note
+                                     // own line
+
+                                     a++;
+                                 }
+
+                                 void N(int a)
+                                 {
+                                     // own line
+
+                                     a++;
+                                 }
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line stands above a region directive below a brace that moves to a line of its own
+    /// together with the comment behind it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("SHARED-BLANK-005")]
+    public void RegionDirectiveBelowBraceMovedToItsOwnLineHasNoBlankLine()
+    {
+        // Arrange
+        const string input = """
+                             class C { // note
+
+                                 #region R
+
+                                 int _x;
+
+                                 #endregion // R
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                { // note
+                                    #region R
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that moves from behind the brace onto a line of its own has one blank line
+    /// between it and the region directive, whether or not the input holds one
+    /// </summary>
+    /// <param name="blankLine">Blank line above the directive in the input</param>
+    [TestMethod]
+    [DataRow("", DisplayName = "No blank line")]
+    [DataRow("\n", DisplayName = "One blank line")]
+    [Requirement("FMT-BLANK-010")]
+    public void DocumentationCommentMovedToItsOwnLineIsSeparatedFromRegionDirective(string blankLine)
+    {
+        // Arrange
+        var input = $$"""
+                      class C
+                      { /// a
+                      {{blankLine}}    #region R
+
+                          int _x;
+
+                          #endregion // R
+                      }
+                      """;
+        const string expected = """
+                                class C
+                                {
+                                    /// a
+
+                                    #region R
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that stays behind the brace, because no declaration follows it, has no
+    /// blank line between it and the region directive below the brace's line
+    /// </summary>
+    /// <param name="blankLine">Blank line above the directive in the input</param>
+    [TestMethod]
+    [DataRow("", DisplayName = "No blank line")]
+    [DataRow("\n", DisplayName = "One blank line")]
+    [Requirement("FMT-BLANK-010")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public void DocumentationCommentThatStaysBehindBraceIsNotSeparatedFromRegionDirective(string blankLine)
+    {
+        // Arrange
+        var input = $$"""
+                      class C
+                      { /// a
+                      {{blankLine}}    #region R
+
+                          #endregion // R
+                      }
+                      """;
+        const string expected = """
+                                class C
+                                { /// a
+                                    #region R
+
+                                    #endregion // R
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    #endregion // Tests
+}

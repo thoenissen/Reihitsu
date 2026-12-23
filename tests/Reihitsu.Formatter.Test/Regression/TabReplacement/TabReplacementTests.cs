@@ -222,7 +222,9 @@ public class TabReplacementTests : FormatterTestsBase
 
             var actual = ReihitsuFormatter.FormatNode(root, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            actual,
+                            $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -255,7 +257,9 @@ public class TabReplacementTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
                 var actual = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                actual,
+                                $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

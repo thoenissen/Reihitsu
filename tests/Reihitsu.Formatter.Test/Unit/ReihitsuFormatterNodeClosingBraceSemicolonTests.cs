@@ -20,7 +20,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies that a nested class given as target loses the semicolon on a line of its own behind its closing brace, through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> and through <see cref="ReihitsuFormatter.FormatNode"/>
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and through <see cref="ReihitsuFormatter.FormatNode"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -30,7 +30,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
         const string expectedDocument = "class O\n{\n    class I\n    {\n        int _x;\n    }\n}";
 
         await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}", "I", expectedDocument);
-        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}", "I", "    class I\n    {\n        int _x;\n    }");
+        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}",
+                                "I",
+                                "    class I\n    {\n        int _x;\n    }");
     }
 
     /// <summary>
@@ -60,7 +62,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     {
         const string input = "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n        ;\n    }\n}";
 
-        await AssertFormatsTarget(input, "O", "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n    }\n}");
+        await AssertFormatsTarget(input,
+                                  "O",
+                                  "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n    }\n}");
         await AssertFormatsNode(input, "O", "    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n    }");
     }
 
@@ -76,7 +80,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     {
         const string input = "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        }\n        // c\n        ;\n    }\n}";
 
-        await AssertFormatsTarget(input, "O", "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }\n}");
+        await AssertFormatsTarget(input,
+                                  "O",
+                                  "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }\n}");
         await AssertFormatsNode(input, "O", "    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }");
     }
 
@@ -116,7 +122,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies that a nested class given as target to
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
     /// keeps its own semicolon, the target's last token, where a conditional directive stands inside it and only a line break
     /// lies between the closing brace and the semicolon
     /// </summary>
@@ -132,7 +138,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies the example of FMT-STRUCT-018 for an empty class given as target to
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, parsed without a symbol <c>X</c>: the
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, parsed without a symbol <c>X</c>: the
     /// disabled text behind its closing brace lies outside the target and keeps the braces
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -208,7 +214,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Formats the class with the given name under LF and CRLF line endings through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, asserting the document's text after one pass and that a
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, asserting the document's text after one pass and that a
     /// second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -246,12 +252,14 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
             var root = await CreateDocument(NormalizeLineEndings(inputWithLf, endOfLine)).GetSyntaxRootAsync(TestContext.CancellationToken);
             var formattedNode = ReihitsuFormatter.FormatNode(SelectClass(root, className), cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine), formattedNode.ToFullString(), $"Unexpected result of FormatNode on the attached target under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine),
+                            formattedNode.ToFullString(),
+                            $"Unexpected result of FormatNode on the attached target under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
     /// <summary>
-    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="className">Name of the target class</param>
@@ -260,7 +268,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     {
         var document = CreateDocument(text);
         var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
-        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, SelectClass(root, className), TestContext.CancellationToken)).Output;
+        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                        SelectClass(root, className),
+                                                                        TestContext.CancellationToken)).Output;
 
         return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
     }

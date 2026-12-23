@@ -49,6 +49,37 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     }
 
     /// <summary>
+    /// Verifies the specification example: a <c>;</c> on a line of its own joins the line of the expression, as the formatter
+    /// joins it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5401-003")]
+    [Requirement("FMT-BREAK-009")]
+    public async Task VerifySpecificationExampleSemicolonOnALineOfItsOwnJoinsTheExpressionsLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5401:int A
+                                        => 1
+                                        ;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int A => 1;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifying that multi-line expression-bodied get-only properties are detected
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -326,11 +357,12 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     /// <summary>
     /// Verifies the specification example: the fix is withheld, while the diagnostic stays, when the expression stays wrapped,
     /// also behind an attribute list, when a comment in front of the arrow keeps it on a later line, and when a comment behind
-    /// the arrow or behind a modifier makes the formatter refuse the property
+    /// the arrow, behind a modifier, or in front of the semicolon makes the formatter refuse the property
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5401-004")]
+    [Requirement("FMT-UNSUP-017")]
     public async Task VerifyFixIsWithheldWhenPropertyStaysOnSeveralLines()
     {
         const string testCode = """
@@ -350,6 +382,9 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
                                     {|RH5401:public /* note */ int Commented
                                         => 1;|}
+
+                                    {|RH5401:int Tail
+                                        => 1 /* note */;|}
 
                                     {|RH5401:[Obsolete]
                                     int E =>
@@ -2615,6 +2650,42 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the change example: a line break in front of the <c>&lt;</c> of the property's type, which the formatter joins, does
+    /// not withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5401-003")]
+    [Requirement("RH5401-004")]
+    [Requirement("FMT-BREAK-076")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsALineBreakInFrontOfTheTypeArgumentList(string endOfLine)
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    {|RH5401:List
+                                        <int> B
+                                        => null;|}
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     List<int> B => null;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

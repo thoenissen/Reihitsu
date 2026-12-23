@@ -24,6 +24,12 @@ internal record FormattingContext
     /// </summary>
     public const int IndentSize = SyntaxIndentationUtilities.IndentSize;
 
+    /// <summary>
+    /// The maximum line length a run takes when its caller passes none: the default of the setting
+    /// <c>formatting.maximumLineLength</c> (SHARED-LIMIT-003, FMT-PIPE-040)
+    /// </summary>
+    public const int DefaultMaximumLineLength = 150;
+
     #endregion // Constants
 
     #region Constructor
@@ -61,9 +67,9 @@ internal record FormattingContext
     /// The column, in its document, of the first token or comment on the line on which the formatting root's first token
     /// stands, or <see langword="null"/> when the caller supplies none
     /// </param>
-    /// <param name="rootElseIfLine">
-    /// Whether the formatting root is the <c>if</c> statement of an <c>else</c> clause whose <c>else</c> keyword stands on the
-    /// line on which the root's first token stands (FMT-PIPE-036)
+    /// <param name="rootDepthAnchorColumn">
+    /// The column, in its document, from which the indentation phase lays out the lines it places by the depth instead of
+    /// from the root's first token (FMT-PIPE-036, FMT-PIPE-041), or <see langword="null"/> when the caller supplies none
     /// </param>
     /// <param name="isRootFollowedByDisabledText">
     /// Whether disabled text lies, in the document, in front of the token behind the formatting root's last token (FMT-STRUCT-018)
@@ -71,6 +77,9 @@ internal record FormattingContext
     /// <param name="keptParts">
     /// The parts of the target that keep their code in the layout-only mode (FMT-PIPE-035), or <see langword="null"/> when the
     /// run lays out the whole root
+    /// </param>
+    /// <param name="maximumLineLength">
+    /// The maximum line length the caller passes, or <see cref="DefaultMaximumLineLength"/> when it passes none (FMT-PIPE-040)
     /// </param>
     public FormattingContext(string endOfLine,
                              int baseIndentLevel = 0,
@@ -84,9 +93,10 @@ internal record FormattingContext
                              SyntaxAnnotation targetAnnotation = null,
                              int? targetFirstTokenColumn = null,
                              int? rootLineStartColumn = null,
-                             bool rootElseIfLine = false,
+                             int? rootDepthAnchorColumn = null,
                              bool isRootFollowedByDisabledText = false,
-                             KeptParts keptParts = null)
+                             KeptParts keptParts = null,
+                             int maximumLineLength = DefaultMaximumLineLength)
     {
         EndOfLine = endOfLine;
         BaseIndentLevel = baseIndentLevel;
@@ -100,9 +110,10 @@ internal record FormattingContext
         TargetAnnotation = targetAnnotation;
         TargetFirstTokenColumn = targetFirstTokenColumn;
         RootLineStartColumn = rootLineStartColumn;
-        RootElseIfLine = rootElseIfLine;
+        RootDepthAnchorColumn = rootDepthAnchorColumn;
         IsRootFollowedByDisabledText = isRootFollowedByDisabledText;
         KeptParts = keptParts;
+        MaximumLineLength = maximumLineLength;
     }
 
     #endregion // Constructor
@@ -141,7 +152,7 @@ internal record FormattingContext
     /// <summary>
     /// The column of the formatting root's first token in its document (FMT-PIPE-017). The indentation phase lays out the
     /// root with the columns it gives the root at its depth, shifted so that the first token keeps this column, and nothing
-    /// moves a line after the last phase. Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/> and
+    /// moves a line after the last phase. Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/> and
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> supply it. Every other entry point leaves it at
     /// <see langword="null"/>, which lays out the root at its depth
     /// </summary>
@@ -151,7 +162,7 @@ internal record FormattingContext
     /// The fact about the code above the formatting root that the member-access chain rule reads (FMT-PIPE-024): whether
     /// the root's parent continues the root's chain. The rule
     /// (<see cref="FluentChain.IsOutermostChainNode(Microsoft.CodeAnalysis.SyntaxNode, FluentChainBoundary)"/>) reads it for
-    /// the root itself only. Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/> supplies it. Every other entry
+    /// the root itself only. Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/> supplies it. Every other entry
     /// point leaves it at <see langword="default"/>, which decides the root as a chain of its own
     /// </summary>
     public FluentChainBoundary RootChainBoundary { get; }
@@ -159,7 +170,8 @@ internal record FormattingContext
     /// <summary>
     /// The facts about the construct the formatting root stands in in its document (FMT-PIPE-024): one flag for each decision
     /// of the line-break phase that reads the root's ancestors, which a root without a parent does not reach. Only
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/> supplies them. Every other entry point leaves them at
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/> and
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> supply them. Every other entry point leaves them at
     /// <see cref="RootConstruct.None"/>, which decides the root as a construct of its own
     /// </summary>
     public RootConstruct RootConstruct { get; }
@@ -191,25 +203,26 @@ internal record FormattingContext
     /// <summary>
     /// The line-start column (FMT-PIPE-024): the column, in its document, of the first token or comment on the line on which
     /// the formatting root's first token stands. The indentation phase measures a continuation line whose construct starts on
-    /// that line from it (FMT-INDENT-034). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/>, for its target, and
+    /// that line from it (FMT-INDENT-034). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/>, for its target, and
     /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/>, for its context, supply it; every other entry
     /// point leaves it at <see langword="null"/>, which measures that line from the root's first token
     /// </summary>
     public int? RootLineStartColumn { get; }
 
     /// <summary>
-    /// The else-if-line fact (FMT-PIPE-024): whether the formatting root is the <c>if</c> statement of an <c>else</c> clause
-    /// whose <c>else</c> keyword stands on the line on which the root's first token stands. When it holds, the indentation
-    /// phase lays out the lines it places by the depth from <see cref="RootLineStartColumn"/> instead of from
-    /// <see cref="RootFirstTokenColumn"/> (FMT-PIPE-036). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/>
-    /// supplies it, for its target; every other entry point leaves it at <see langword="false"/>
+    /// The depth-anchor fact (FMT-PIPE-024): the column, in its document, from which the indentation phase lays out the lines
+    /// it places by the depth instead of from <see cref="RootFirstTokenColumn"/>. It is the line-start column when the
+    /// formatting root is the <c>if</c> statement of an <c>else</c> clause whose <c>else</c> keyword stands on the line on
+    /// which the root's first token stands (FMT-PIPE-036), and the column of the first label on that line when the root is
+    /// the statement of a labeled statement whose label's colon stands on that line (FMT-PIPE-041). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/>
+    /// supplies it, for its target; every other entry point leaves it at <see langword="null"/>
     /// </summary>
-    public bool RootElseIfLine { get; }
+    public int? RootDepthAnchorColumn { get; }
 
     /// <summary>
     /// Whether disabled text lies, in the document, in front of the token behind the formatting root's last token. The empty-type
     /// conversion reads it for an empty type whose next token lies outside the root, so such a type keeps its braces where the
-    /// whole document keeps them (FMT-STRUCT-018). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken)"/>,
+    /// whole document keeps them (FMT-STRUCT-018). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/>,
     /// for its target, and <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/>, for its context, supply it;
     /// every other entry point leaves it at <see langword="false"/>
     /// </summary>
@@ -217,18 +230,26 @@ internal record FormattingContext
 
     /// <summary>
     /// The parts of the target that keep their code in the layout-only mode of
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, SyntaxNode, IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, CancellationToken)"/>
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, SyntaxNode, IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, CancellationToken, int)"/>
     /// (FMT-PIPE-035). The pipeline puts them back behind every phase that may change them, and the indentation phase moves
     /// their later lines. Every other entry point leaves it at <see langword="null"/>, which lays out the whole root
     /// </summary>
     public KeptParts KeptParts { get; }
+
+    /// <summary>
+    /// The maximum line length the caller of the entry point passes, or <see cref="DefaultMaximumLineLength"/> when it passes
+    /// none. Every copy of the context carries it. No phase reads it: the wrap by width does, between two runs of the phases, when
+    /// a whole document is formatted (FMT-PIPE-040, FMT-PIPE-042)
+    /// </summary>
+    public int MaximumLineLength { get; }
 
     #endregion // Properties
 
     #region Methods
 
     /// <summary>
-    /// Creates a copy of this context that formats around the given parts (FMT-PIPE-035)
+    /// Creates a copy of this context that formats around the given parts (FMT-PIPE-035) and carries every other value of this
+    /// context, the maximum line length included (FMT-PIPE-040)
     /// </summary>
     /// <param name="keptParts">The parts that keep their code, or <see langword="null"/> to lay out the whole root</param>
     /// <returns>The copy</returns>
@@ -246,9 +267,10 @@ internal record FormattingContext
                                      TargetAnnotation,
                                      TargetFirstTokenColumn,
                                      RootLineStartColumn,
-                                     RootElseIfLine,
+                                     RootDepthAnchorColumn,
                                      IsRootFollowedByDisabledText,
-                                     keptParts);
+                                     keptParts,
+                                     MaximumLineLength);
     }
 
     /// <summary>

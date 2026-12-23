@@ -313,11 +313,13 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
                                 """;
 
         // Act & Assert
-        AssertRuleResult($"class C\n{{\n    void M()\n    {{\n        var b = {initializer}\n        int[] d = {collection}\n    }}\n}}", expected, CreateParseOptions(DocumentationMode.Parse));
+        AssertRuleResult($"class C\n{{\n    void M()\n    {{\n        var b = {initializer}\n        int[] d = {collection}\n    }}\n}}",
+                         expected,
+                         CreateParseOptions(DocumentationMode.Parse));
     }
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-038 for the documentation mode <c>None</c>: a <c>/** */</c> comment behind an
+    /// Characterizes the documentation mode <c>None</c>, which no known caller passes: a <c>/** */</c> comment behind an
     /// object-initializer comma that starts a line moves with the comma and stays behind it, and the member behind it starts
     /// its own line
     /// </summary>

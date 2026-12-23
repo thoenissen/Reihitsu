@@ -26,7 +26,12 @@ internal static class RH3002ReadingChangeUtilities
     /// <returns><see langword="true"/> if the parentheses keep the element from becoming a spread or a <see langword="with"/> element</returns>
     internal static bool StartsElementAsSpreadOrWithElement(ParenthesizedExpressionSyntax parenthesizedExpression)
     {
-        if (SyntaxTokenNavigationUtilities.GetPreviousToken(parenthesizedExpression.OpenParenToken) is not { RawKind: (int)SyntaxKind.OpenBracketToken or (int)SyntaxKind.CommaToken, Parent: CollectionExpressionSyntax })
+        if (SyntaxTokenNavigationUtilities.GetPreviousToken(parenthesizedExpression.OpenParenToken) is not
+                                                                                                    {
+                                                                                                        RawKind: (int)SyntaxKind.OpenBracketToken
+                                                                                                                 or (int)SyntaxKind.CommaToken,
+                                                                                                        Parent: CollectionExpressionSyntax
+                                                                                                    })
         {
             return false;
         }
@@ -58,7 +63,12 @@ internal static class RH3002ReadingChangeUtilities
     /// <returns><see langword="true"/> if the parentheses keep a query from taking in the <see langword="into"/></returns>
     internal static bool KeepsQueryFromTakingInInto(ParenthesizedExpressionSyntax parenthesizedExpression)
     {
-        if (SyntaxTokenNavigationUtilities.GetNextToken(parenthesizedExpression.CloseParenToken) is not { RawKind: (int)SyntaxKind.IntoKeyword, Parent: QueryContinuationSyntax or JoinIntoClauseSyntax })
+        if (SyntaxTokenNavigationUtilities.GetNextToken(parenthesizedExpression.CloseParenToken) is not
+                                                                                                 {
+                                                                                                     RawKind: (int)SyntaxKind.IntoKeyword,
+                                                                                                     Parent: QueryContinuationSyntax
+                                                                                                             or JoinIntoClauseSyntax
+                                                                                                 })
         {
             return false;
         }

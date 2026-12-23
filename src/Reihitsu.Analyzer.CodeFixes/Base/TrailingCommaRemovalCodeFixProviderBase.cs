@@ -78,7 +78,9 @@ public abstract class TrailingCommaRemovalCodeFixProviderBase : ReihitsuCodeFixP
             }
 
             context.RegisterCodeFix(CodeAction.Create(_title,
-                                                      token => TrailingCommaCodeFixHelper.RemoveTrailingCommaAsync(context.Document, diagnostic.Location.SourceSpan, token),
+                                                      token => TrailingCommaCodeFixHelper.RemoveTrailingCommaAsync(context.Document,
+                                                                                                                   diagnostic.Location.SourceSpan,
+                                                                                                                   token),
                                                       GetType().Name),
                                     diagnostic);
         }

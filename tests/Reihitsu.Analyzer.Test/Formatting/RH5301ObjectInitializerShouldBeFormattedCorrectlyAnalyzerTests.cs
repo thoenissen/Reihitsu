@@ -931,7 +931,8 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1850,6 +1851,56 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix removes the blank line below the initializer's opening brace when an ordinary comment follows a
+    /// documentation comment behind the brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-BLANK-007")]
+    public async Task VerifyFixRemovesBlankLineBelowOrdinaryCommentThatFollowsDocumentationCommentBehindBrace()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int X { get; set; }
+
+                                    int Y { get; set; }
+
+                                    void M()
+                                    {
+                                        var c = {|RH5301:new C
+                                           { /** a */ // b
+
+                                              X = 1,
+                                              Y = 2
+                                           }|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int X { get; set; }
+
+                                     int Y { get; set; }
+
+                                     void M()
+                                     {
+                                         var c = new C
+                                                 { /** a */ // b
+                                                     X = 1,
+                                                     Y = 2
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
     }
 
     #endregion // Tests

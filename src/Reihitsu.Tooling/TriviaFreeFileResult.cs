@@ -45,7 +45,8 @@ internal sealed class TriviaFreeFileResult
     public string Detail { get; }
 
     /// <summary>
-    /// Gaps in which the two formatted outputs differ; empty unless the file <see cref="TriviaFreeFileStatus.Differs"/>
+    /// Gaps in which the two formatted outputs differ; empty unless the file <see cref="TriviaFreeFileStatus.Differs"/>, or
+    /// <see cref="TriviaFreeFileStatus.Passed"/> with accepted gaps only
     /// </summary>
     public IReadOnlyList<TriviaFreeGapDifference> Differences { get; }
 

@@ -172,6 +172,31 @@ public class RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that the whitespace between an opening square bracket and a comment on its line is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6007-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyWhitespaceBehindAnOpeningBracketInFrontOfACommentIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int[] arr)
+                                    {
+                                        var t = arr[ /* c */ 0];
+                                        var s = arr[ // c
+                                            0];
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that a directive in the token gap withholds the fix while the diagnostic is still reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

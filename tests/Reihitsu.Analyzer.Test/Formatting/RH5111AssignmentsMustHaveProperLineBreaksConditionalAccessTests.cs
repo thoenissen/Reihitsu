@@ -1270,7 +1270,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                  """;
 
         await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat, 6));
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat, 6));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat, 6));
     }
 
     /// <summary>
@@ -1330,7 +1332,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                  """;
 
         await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat, 2));
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -1532,8 +1536,11 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                 class A
                                 {
                                     public A B;
+
                                     public A this[int i] => null;
+
                                     public int C;
+
                                     public A N()
                                     {
                                         return null;
@@ -1568,8 +1575,11 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                 class A
                                 {
                                     public A B;
+
                                     public A this[int i] => null;
+
                                     public int C;
+
                                     public A N()
                                     {
                                         return null;
@@ -1604,8 +1614,11 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                 class A
                                 {
                                     public A B;
+
                                     public A this[int i] => null;
+
                                     public int C;
+
                                     public A N()
                                     {
                                         return null;
@@ -1640,8 +1653,11 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                 class A
                                 {
                                     public A B;
+
                                     public A this[int i] => null;
+
                                     public int C;
+
                                     public A N()
                                     {
                                         return null;
@@ -1677,8 +1693,11 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                 class A
                                 {
                                     public A B;
+
                                     public A this[int i] => null;
+
                                     public int C;
+
                                     public A N()
                                     {
                                         return null;
@@ -1709,7 +1728,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
     {
         await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }
 
     #endregion // Tests

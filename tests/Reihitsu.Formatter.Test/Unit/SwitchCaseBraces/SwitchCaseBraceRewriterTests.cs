@@ -143,7 +143,7 @@ public class SwitchCaseBraceRewriterTests
     /// that spans multiple lines, even if the body contains only a single statement
     /// </summary>
     [TestMethod]
-    public void RemovesBracesFromSingleLineSection()
+    public void PreservesMultiLineBlocksOfSingleStatementSections()
     {
         // Arrange
         const string input = """
@@ -732,45 +732,11 @@ public class SwitchCaseBraceRewriterTests
     }
 
     /// <summary>
-    /// Verifies that braces are kept (not removed) when a brace token carries a comment, so the
-    /// comment is not silently deleted
+    /// Verifies that the phase leaves a switch without a multi-line section unchanged, also when a section
+    /// holds an existing block whose braces share one line, so the phase never removes braces
     /// </summary>
     [TestMethod]
-    public void RemoveBracesKeepsBracesWhenBraceCarriesComment()
-    {
-        // Arrange — the comment after the open brace attaches to the open-brace trailing trivia
-        const string input = """
-                             class C
-                             {
-                                 void M(int x)
-                                 {
-                                     switch (x)
-                                     {
-                                         case 1:
-                                             { /* note */ DoWork(); }
-                                             break;
-                                         case 2:
-                                             Other();
-                                             break;
-                                     }
-                                 }
-                             }
-                             """;
-
-        // Act
-        var actual = ApplyPhase(input);
-        var firstSection = GetSwitchStatement(actual).Sections[0];
-
-        // Assert
-        Assert.Contains("/* note */", actual, "The brace comment must not be deleted.");
-        Assert.IsInstanceOfType<BlockSyntax>(firstSection.Statements[0], "The braces should be kept because a brace carries a comment.");
-    }
-
-    /// <summary>
-    /// Verifies that braces are removed from a single-line section when no comments are at risk
-    /// </summary>
-    [TestMethod]
-    public void RemoveBracesRemovesBracesWhenNoCommentsAtRisk()
+    public void LeavesSingleLineBlockUnchangedWhenNoSectionIsMultiLine()
     {
         // Arrange
         const string input = """
@@ -793,44 +759,9 @@ public class SwitchCaseBraceRewriterTests
 
         // Act
         var actual = ApplyPhase(input);
-        var firstSection = GetSwitchStatement(actual).Sections[0];
 
         // Assert
-        Assert.IsNotInstanceOfType<BlockSyntax>(firstSection.Statements[0], "The braces should be removed when no comment is at risk.");
-    }
-
-    /// <summary>
-    /// Verifies that a statement comment is preserved even when the braces around it are removed
-    /// </summary>
-    [TestMethod]
-    public void RemoveBracesPreservesStatementComment()
-    {
-        // Arrange — the comment after the statement attaches to the statement trailing trivia
-        const string input = """
-                             class C
-                             {
-                                 void M(int x)
-                                 {
-                                     switch (x)
-                                     {
-                                         case 1:
-                                             { DoWork(); /* note */ }
-                                             break;
-                                         case 2:
-                                             Other();
-                                             break;
-                                     }
-                                 }
-                             }
-                             """;
-
-        // Act
-        var actual = ApplyPhase(input);
-        var firstSection = GetSwitchStatement(actual).Sections[0];
-
-        // Assert
-        Assert.Contains("/* note */", actual, "The statement comment must not be deleted when removing braces.");
-        Assert.IsNotInstanceOfType<BlockSyntax>(firstSection.Statements[0], "The braces should be removed because the comment is on the statement, not a brace.");
+        Assert.AreEqual(input, actual, "A switch without a multi-line section should be left unchanged.");
     }
 
     /// <summary>

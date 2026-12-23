@@ -51,19 +51,14 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     private const string TypeNamedUnionSource = "class union { }\n\nclass C\n{\n    union M(int a) => null;\n}\n";
 
     /// <summary>
-    /// The warning for a value newer than the newest supported version
-    /// </summary>
-    private const string PreviewWarning = "apply-fix: Warning: C# language version 'preview' is newer than the newest supported version 15.0; formatting for 15.0.";
-
-    /// <summary>
     /// The first line of the usage text
     /// </summary>
-    private const string UsageLine = "usage: apply-fix <diagnostic-id> <fixture-directory> [--max-iterations <positive-integer>] [--lang-version <version>]";
+    private const string UsageLine = "usage: apply-fix <diagnostic-id> <fixture-directory> [--max-iterations <positive-integer>] [--lang-version <version>] [--config <file>]";
 
     /// <summary>
     /// The second line of the usage text, which names the diagnostics-only mode
     /// </summary>
-    private const string DiagnosticsOnlyUsageLine = "       apply-fix --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>]";
+    private const string DiagnosticsOnlyUsageLine = "       apply-fix --diagnostics-only <diagnostic-id> <fixture-directory> [--lang-version <version>] [--config <file>]";
 
     /// <summary>
     /// The third line of the usage text
@@ -213,7 +208,7 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             var (exitCode, output, error) = await RunAsync(arguments);
 
             // Assert
-            var lines = SplitLines(output);
+            var lines = CapturedOutput.SplitLines(output);
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.Contains($"== L.cs [LF] == {expectedOutcome}", lines);
@@ -240,8 +235,8 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             var (defaultExitCode, defaultOutput, defaultError) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path]);
 
             // Assert
-            var lines = SplitLines(output);
-            var defaultLines = SplitLines(defaultOutput);
+            var lines = CapturedOutput.SplitLines(output);
+            var defaultLines = CapturedOutput.SplitLines(defaultOutput);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.Contains("== Pet.cs [LF] == parse-error", lines);
@@ -274,8 +269,8 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             var (defaultExitCode, defaultOutput, defaultError) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path]);
 
             // Assert
-            var lines = SplitLines(output);
-            var defaultLines = SplitLines(defaultOutput);
+            var lines = CapturedOutput.SplitLines(output);
+            var defaultLines = CapturedOutput.SplitLines(defaultOutput);
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.Contains("== C.cs [LF] == fixed (1 action(s), 1 iteration(s))", lines);
@@ -294,9 +289,12 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     /// Verifies that a value newer than the newest supported version is lowered to it with one warning on standard error, and
     /// that the run is the same as without the option
     /// </summary>
+    /// <param name="value">The language version value, which the warning quotes as written</param>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
-    public async Task ExecuteAsyncPreviewWarnsAndRunsAsWithoutTheOption()
+    [DataRow("preview")]
+    [DataRow("PREVIEW")]
+    public async Task ExecuteAsyncPreviewWarnsAndRunsAsWithoutTheOption(string value)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -306,19 +304,21 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             var (defaultExitCode, defaultOutput, _) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path]);
 
             // Act
-            var (exitCode, output, error) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path, "--lang-version", "preview"]);
+            var (exitCode, output, error) = await RunAsync([ExpressionBodiedMethodDiagnosticId, fixture.Path, "--lang-version", value]);
 
             // Assert
             Assert.AreEqual(defaultExitCode, exitCode);
             Assert.AreEqual(defaultOutput, output);
-            Assert.AreEqual(PreviewWarning + Environment.NewLine, error);
+            Assert.AreEqual($"apply-fix: Warning: C# language version '{value}' is newer than the newest supported version 15.0; formatting for 15.0.{Environment.NewLine}",
+                            error);
         }
     }
 
     /// <summary>
     /// Verifies the argument errors of the option: each fails before the fixture directory is read, with its message and the
     /// usage text on standard error and the error exit code. The value is always the argument behind the option, also when it
-    /// starts with <c>-</c>, and an empty value is not a language version
+    /// starts with <c>-</c>, and an empty value is not a language version.
+    /// A repeated option is reported before its missing or invalid value
     /// </summary>
     /// <param name="first">The first argument behind the fixture directory</param>
     /// <param name="second">The second argument behind the fixture directory, or <see langword="null"/> for none</param>
@@ -332,13 +332,28 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     [DataRow("--lang-version", "--max-iterations", "1", null, "apply-fix: invalid value for --lang-version: '--max-iterations'. " + ExpectedVersionHint)]
     [DataRow("--lang-version", null, null, null, "apply-fix: missing value for --lang-version.")]
     [DataRow("--lang-version", "10", "--lang-version", "10", "apply-fix: --lang-version may only be specified once.")]
-    public async Task ExecuteAsyncInvalidLangVersionArgumentsReturnError(string first, string second, string third, string fourth, string expectedMessage)
+    [DataRow("--lang-version", "10", "--lang-version", "99", "apply-fix: --lang-version may only be specified once.")]
+    [DataRow("--lang-version", "10", "--lang-version", null, "apply-fix: --lang-version may only be specified once.")]
+    public async Task ExecuteAsyncInvalidLangVersionArgumentsReturnError(string first,
+                                                                         string second,
+                                                                         string third,
+                                                                         string fourth,
+                                                                         string expectedMessage)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
             var missingDirectory = Path.Combine(fixture.Path, "does-not-exist");
-            var arguments = new[] { ExpressionBodiedMethodDiagnosticId, missingDirectory, first, second, third, fourth }.Where(argument => argument != null).ToArray();
+            var arguments = new[]
+                            {
+                                ExpressionBodiedMethodDiagnosticId,
+                                missingDirectory,
+                                first,
+                                second,
+                                third,
+                                fourth
+                            }.Where(argument => argument != null)
+                             .ToArray();
 
             // Act
             var output = new StringWriter();
@@ -367,7 +382,10 @@ public sealed class CodeFixRunCommandLanguageVersionTests
         var error = new StringWriter();
 
         // Act
-        var exitCode = await CodeFixRunCommand.ExecuteAsync([ExpressionBodiedMethodDiagnosticId, "--", "--lang-version"], output, error, TestContext.CancellationToken);
+        var exitCode = await CodeFixRunCommand.ExecuteAsync([ExpressionBodiedMethodDiagnosticId, "--", "--lang-version"],
+                                                            output,
+                                                            error,
+                                                            TestContext.CancellationToken);
 
         // Assert
         Assert.AreEqual(ExitCodes.Error, exitCode);
@@ -395,16 +413,6 @@ public sealed class CodeFixRunCommandLanguageVersionTests
         Assert.AreEqual(ExitCodes.Success, exitCode);
         Assert.AreEqual(expectedOutput, output.ToString());
         Assert.AreEqual(string.Empty, error.ToString());
-    }
-
-    /// <summary>
-    /// Splits captured output into its lines, whichever line terminator the writer or the diff used
-    /// </summary>
-    /// <param name="text">The captured output</param>
-    /// <returns>The lines</returns>
-    private static string[] SplitLines(string text)
-    {
-        return text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
     }
 
     /// <summary>

@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Formatter;
 
@@ -30,9 +31,12 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider : 
     /// <param name="objectCreationExpression">Object creation expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, ExpressionSyntax objectCreationExpression, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          ExpressionSyntax objectCreationExpression,
+                                                          CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, objectCreationExpression, cancellationToken).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, objectCreationExpression, cancellationToken, CodeFixLineLength.NoLimit)
+                                       .ConfigureAwait(false)).Output;
     }
 
     /// <summary>
@@ -43,7 +47,11 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider : 
     /// <returns>The object creation expression</returns>
     private static ExpressionSyntax TryGetObjectCreationExpression(SyntaxNode root, Diagnostic diagnostic)
     {
-        return root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<ExpressionSyntax>().FirstOrDefault(node => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax);
+        return root.FindToken(diagnostic.Location.SourceSpan.Start)
+                   .Parent
+                   ?.AncestorsAndSelf()
+                   .OfType<ExpressionSyntax>()
+                   .FirstOrDefault(node => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax);
     }
 
     #endregion // Methods
@@ -82,7 +90,9 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider : 
                     && ReihitsuFormatter.FindUnsupportedSyntax(objectCreationExpression) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5301Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, objectCreationExpression, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     objectCreationExpression,
+                                                                                                     cancellationToken),
                                                               nameof(RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider)),
                                             diagnostic);
                 }

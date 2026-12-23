@@ -81,7 +81,10 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <param name="propertyAnnotation">Annotation tracking the property declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The solution after the optional rename</returns>
-    private static async Task<Solution> RenamePropertyToFieldNameAsync(Document document, PropertyDeclarationSyntax node, SyntaxAnnotation propertyAnnotation, CancellationToken cancellationToken)
+    private static async Task<Solution> RenamePropertyToFieldNameAsync(Document document,
+                                                                       PropertyDeclarationSyntax node,
+                                                                       SyntaxAnnotation propertyAnnotation,
+                                                                       CancellationToken cancellationToken)
     {
         var solution = document.Project.Solution;
 
@@ -97,11 +100,14 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
             return solution;
         }
 
-        var namedSolution = await CasingAnonymousMemberUtilities.NameAnonymousObjectMembersAsync(solution, symbol, cancellationToken).ConfigureAwait(false);
+        var namedSolution = await CasingAnonymousMemberUtilities.NameAnonymousObjectMembersAsync(solution, symbol, cancellationToken)
+                                                                .ConfigureAwait(false);
 
         if (namedSolution != solution)
         {
-            symbol = await GetAnnotatedPropertySymbolAsync(namedSolution.GetDocument(document.Id), propertyAnnotation, cancellationToken).ConfigureAwait(false);
+            symbol = await GetAnnotatedPropertySymbolAsync(namedSolution.GetDocument(document.Id),
+                                                           propertyAnnotation,
+                                                           cancellationToken).ConfigureAwait(false);
 
             if (symbol == null)
             {
@@ -119,7 +125,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <param name="propertyAnnotation">Annotation tracking the property declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The property symbol, or <see langword="null"/> when the document holds no annotated property</returns>
-    private static async Task<IPropertySymbol> GetAnnotatedPropertySymbolAsync(Document document, SyntaxAnnotation propertyAnnotation, CancellationToken cancellationToken)
+    private static async Task<IPropertySymbol> GetAnnotatedPropertySymbolAsync(Document document,
+                                                                               SyntaxAnnotation propertyAnnotation,
+                                                                               CancellationToken cancellationToken)
     {
         if (document == null)
         {
@@ -176,9 +184,14 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
         var propertyAnnotation = new SyntaxAnnotation();
         var annotatedDocument = document.WithSyntaxRoot(root.ReplaceNode(node, node.WithAdditionalAnnotations(propertyAnnotation)));
         var originalSolution = annotatedDocument.Project.Solution;
-        var renamedSolution = await RenamePropertyToFieldNameAsync(annotatedDocument, node, propertyAnnotation, cancellationToken).ConfigureAwait(false);
+        var renamedSolution = await RenamePropertyToFieldNameAsync(annotatedDocument,
+                                                                   node,
+                                                                   propertyAnnotation,
+                                                                   cancellationToken).ConfigureAwait(false);
         var originalSymbol = await GetAnnotatedPropertySymbolAsync(annotatedDocument, propertyAnnotation, cancellationToken).ConfigureAwait(false);
-        var renamedSymbol = await GetAnnotatedPropertySymbolAsync(renamedSolution.GetDocument(document.Id), propertyAnnotation, cancellationToken).ConfigureAwait(false);
+        var renamedSymbol = await GetAnnotatedPropertySymbolAsync(renamedSolution.GetDocument(document.Id),
+                                                                  propertyAnnotation,
+                                                                  cancellationToken).ConfigureAwait(false);
 
         if (originalSymbol == null
             || renamedSymbol == null)
@@ -186,15 +199,24 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
             return true;
         }
 
-        foreach (var documentId in ExcludedCodeUtilities.GetReferringDocuments(renamedSolution, renamedSymbol).Select(static referringDocument => referringDocument.Id))
+        foreach (var documentId in ExcludedCodeUtilities.GetReferringDocuments(renamedSolution, renamedSymbol)
+                                                        .Select(static referringDocument => referringDocument.Id))
         {
-            if (await GivesInferredTupleElementNameAsync(originalSolution.GetDocument(documentId), originalSymbol, cancellationToken).ConfigureAwait(false))
+            if (await GivesInferredTupleElementNameAsync(originalSolution.GetDocument(documentId),
+                                                         originalSymbol,
+                                                         cancellationToken).ConfigureAwait(false))
             {
                 return true;
             }
 
-            var originalReferences = await GetOtherSymbolReferencesAsync(originalSolution.GetDocument(documentId), fieldName, originalSymbol, cancellationToken).ConfigureAwait(false);
-            var renamedReferences = await GetOtherSymbolReferencesAsync(renamedSolution.GetDocument(documentId), fieldName, renamedSymbol, cancellationToken).ConfigureAwait(false);
+            var originalReferences = await GetOtherSymbolReferencesAsync(originalSolution.GetDocument(documentId),
+                                                                         fieldName,
+                                                                         originalSymbol,
+                                                                         cancellationToken).ConfigureAwait(false);
+            var renamedReferences = await GetOtherSymbolReferencesAsync(renamedSolution.GetDocument(documentId),
+                                                                        fieldName,
+                                                                        renamedSymbol,
+                                                                        cancellationToken).ConfigureAwait(false);
 
             if (originalReferences.SequenceEqual(renamedReferences, StringComparer.Ordinal) == false)
             {
@@ -213,7 +235,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <param name="property">Property before the rename</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if an element takes its inferred name from a reference to the property</returns>
-    private static async Task<bool> GivesInferredTupleElementNameAsync(Document document, IPropertySymbol property, CancellationToken cancellationToken)
+    private static async Task<bool> GivesInferredTupleElementNameAsync(Document document,
+                                                                       IPropertySymbol property,
+                                                                       CancellationToken cancellationToken)
     {
         var root = document == null
                        ? null
@@ -226,7 +250,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
 
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
 
-        foreach (var argument in root.DescendantNodes().OfType<ArgumentSyntax>().Where(static argument => argument is { NameColon: null, Parent: TupleExpressionSyntax }))
+        foreach (var argument in root.DescendantNodes()
+                                     .OfType<ArgumentSyntax>()
+                                     .Where(static argument => argument is { NameColon: null, Parent: TupleExpressionSyntax }))
         {
             if (SyntaxFacts.TryGetInferredMemberName(argument.Expression) == property.Name
                 && argument.Expression.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().LastOrDefault() is { } name
@@ -253,7 +279,10 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// conversion of the tuple itself gives its element at that position no name or another name; <see langword="true"/>
     /// in every other position, where the fix is withheld
     /// </returns>
-    private static bool TupleTypeKeepsElementName(SemanticModel semanticModel, ArgumentSyntax argument, string elementName, CancellationToken cancellationToken)
+    private static bool TupleTypeKeepsElementName(SemanticModel semanticModel,
+                                                  ArgumentSyntax argument,
+                                                  string elementName,
+                                                  CancellationToken cancellationToken)
     {
         var tuple = (TupleExpressionSyntax)argument.Parent;
         ExpressionSyntax outermostTuple = tuple;
@@ -285,7 +314,10 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <param name="property">Property whose references are skipped and marked in qualifiers</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The sorted descriptions</returns>
-    private static async Task<List<string>> GetOtherSymbolReferencesAsync(Document document, string fieldName, IPropertySymbol property, CancellationToken cancellationToken)
+    private static async Task<List<string>> GetOtherSymbolReferencesAsync(Document document,
+                                                                          string fieldName,
+                                                                          IPropertySymbol property,
+                                                                          CancellationToken cancellationToken)
     {
         var references = new List<string>();
         var root = document == null
@@ -301,7 +333,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
             return references;
         }
 
-        foreach (var identifierName in root.DescendantNodes(descendIntoTrivia: true).OfType<IdentifierNameSyntax>().Where(identifierName => identifierName.Identifier.ValueText == fieldName))
+        foreach (var identifierName in root.DescendantNodes(descendIntoTrivia: true)
+                                           .OfType<IdentifierNameSyntax>()
+                                           .Where(identifierName => identifierName.Identifier.ValueText == fieldName))
         {
             var symbolInfo = semanticModel.GetSymbolInfo(identifierName, cancellationToken);
 
@@ -315,13 +349,21 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
                               : symbolInfo.CandidateSymbols;
             var qualifier = identifierName.Parent switch
                             {
-                                MemberAccessExpressionSyntax memberAccess when memberAccess.Name == identifierName => DescribeQualifier(memberAccess.Expression, semanticModel, property, cancellationToken),
-                                QualifiedNameSyntax qualifiedName when qualifiedName.Right == identifierName => DescribeQualifier(qualifiedName.Left, semanticModel, property, cancellationToken),
+                                MemberAccessExpressionSyntax memberAccess when memberAccess.Name
+                                                                               == identifierName => DescribeQualifier(memberAccess.Expression,
+                                                                                                                      semanticModel,
+                                                                                                                      property,
+                                                                                                                      cancellationToken),
+                                QualifiedNameSyntax qualifiedName when qualifiedName.Right == identifierName => DescribeQualifier(qualifiedName.Left,
+                                                                                                                                  semanticModel,
+                                                                                                                                  property,
+                                                                                                                                  cancellationToken),
                                 MemberBindingExpressionSyntax => "?",
                                 _ => string.Empty
                             };
 
-            var boundSymbols = string.Join("|", symbols.Select(static symbol => $"{symbol.Kind} {symbol.ContainingSymbol?.ToDisplayString()} {symbol.ToDisplayString()}"));
+            var boundSymbols = string.Join("|",
+                                           symbols.Select(static symbol => $"{symbol.Kind} {symbol.ContainingSymbol?.ToDisplayString()} {symbol.ToDisplayString()}"));
 
             references.Add($"{boundSymbols} {symbolInfo.CandidateReason} {qualifier}");
         }
@@ -340,12 +382,17 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <param name="property">Property</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The description</returns>
-    private static string DescribeQualifier(SyntaxNode qualifier, SemanticModel semanticModel, IPropertySymbol property, CancellationToken cancellationToken)
+    private static string DescribeQualifier(SyntaxNode qualifier,
+                                            SemanticModel semanticModel,
+                                            IPropertySymbol property,
+                                            CancellationToken cancellationToken)
     {
         return string.Join(" ",
                            qualifier.DescendantTokens()
                                     .Select(token => token.Parent is IdentifierNameSyntax name
-                                                     && SymbolEqualityComparer.Default.Equals(semanticModel.GetSymbolInfo(name, cancellationToken).Symbol, property)
+                                                     && SymbolEqualityComparer.Default.Equals(semanticModel.GetSymbolInfo(name,
+                                                                                                                          cancellationToken).Symbol,
+                                                                                              property)
                                                          ? "\u0001"
                                                          : token.Text));
     }
@@ -359,7 +406,10 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <param name="solution">Solution to fall back to when the replacement cannot be applied</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The solution after replacing the property with the field declaration</returns>
-    private static async Task<Solution> ReplaceAnnotatedPropertyWithFieldAsync(Document document, SyntaxAnnotation propertyAnnotation, Solution solution, CancellationToken cancellationToken)
+    private static async Task<Solution> ReplaceAnnotatedPropertyWithFieldAsync(Document document,
+                                                                               SyntaxAnnotation propertyAnnotation,
+                                                                               Solution solution,
+                                                                               CancellationToken cancellationToken)
     {
         var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         var node = syntaxRoot?.GetAnnotatedNodes(propertyAnnotation).OfType<PropertyDeclarationSyntax>().FirstOrDefault();
@@ -378,7 +428,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
 
         return formattedFieldDeclaration == null
                    ? updatedDocument.Project.Solution
-                   : (await BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(updatedDocument, formattedFieldDeclaration, cancellationToken).ConfigureAwait(false)).Project.Solution;
+                   : (await BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(updatedDocument, formattedFieldDeclaration, cancellationToken)
+                                                     .ConfigureAwait(false)).Project.Solution;
     }
 
     /// <summary>
@@ -393,8 +444,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     private static FieldDeclarationSyntax RemoveElasticTrivia(FieldDeclarationSyntax fieldDeclaration)
     {
         return fieldDeclaration.ReplaceTokens(fieldDeclaration.DescendantTokens(),
-                                              (_, token) => token.WithLeadingTrivia(token.LeadingTrivia.Where(static trivia => trivia.HasAnnotation(SyntaxAnnotation.ElasticAnnotation) == false))
-                                                                 .WithTrailingTrivia(token.TrailingTrivia.Where(static trivia => trivia.HasAnnotation(SyntaxAnnotation.ElasticAnnotation) == false)));
+                                              (_,
+                                               token) => token.WithLeadingTrivia(token.LeadingTrivia.Where(static trivia => trivia.HasAnnotation(SyntaxAnnotation.ElasticAnnotation) == false))
+                                                              .WithTrailingTrivia(token.TrailingTrivia.Where(static trivia => trivia.HasAnnotation(SyntaxAnnotation.ElasticAnnotation) == false)));
     }
 
     /// <summary>
@@ -482,7 +534,11 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
         {
             var orderedModifiers = ModifierOrderingUtilities.OrderModifiersForRh7105(modifiers.Add(SyntaxFactory.Token(SyntaxKind.ReadOnlyKeyword)));
 
-            if (ModifierOrderingUtilities.TryWriteModifiersInOrder(modifiers, type.GetFirstToken(), orderedModifiers, out modifiers, out var typeLeadingTrivia) == false)
+            if (ModifierOrderingUtilities.TryWriteModifiersInOrder(modifiers,
+                                                                   type.GetFirstToken(),
+                                                                   orderedModifiers,
+                                                                   out modifiers,
+                                                                   out var typeLeadingTrivia) == false)
             {
                 return false;
             }
@@ -679,11 +735,16 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// The property is private and neither overrides nor implements a member, so the rename reaches only the property
     /// itself, and code can only refer to it in the declarations of its containing type
     /// </remarks>
-    private static Task<bool> HasExcludedCodeOccurrenceAsync(Document document, IPropertySymbol symbol, PropertyDeclarationSyntax node, CancellationToken cancellationToken)
+    private static Task<bool> HasExcludedCodeOccurrenceAsync(Document document,
+                                                             IPropertySymbol symbol,
+                                                             PropertyDeclarationSyntax node,
+                                                             CancellationToken cancellationToken)
     {
         return ExcludedCodeUtilities.HasExcludedCodeOccurrenceAsync(document.Project.Solution,
                                                                     [symbol],
-                                                                    ImmutableHashSet.Create(StringComparer.Ordinal, node.Identifier.ValueText, GetFieldName(node)),
+                                                                    ImmutableHashSet.Create(StringComparer.Ordinal,
+                                                                                            node.Identifier.ValueText,
+                                                                                            GetFieldName(node)),
                                                                     cancellationToken);
     }
 
@@ -698,7 +759,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <remarks>
     /// The property is private, so the rename reaches only the documents that declare a part of its containing type
     /// </remarks>
-    private static async Task<bool> HasHidingCarrierInReferringDocumentAsync(Document document, IPropertySymbol symbol, CancellationToken cancellationToken)
+    private static async Task<bool> HasHidingCarrierInReferringDocumentAsync(Document document,
+                                                                             IPropertySymbol symbol,
+                                                                             CancellationToken cancellationToken)
     {
         foreach (var referringDocument in ExcludedCodeUtilities.GetReferringDocuments(document.Project.Solution, symbol))
         {
@@ -731,7 +794,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return DocumentOrderFixAllProvider.CreateSolutionScoped(new RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer(), CodeFixResources.RH2001Title);
+        return DocumentOrderFixAllProvider.CreateSolutionScoped(new RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer(),
+                                                                CodeFixResources.RH2001Title);
     }
 
     #endregion // CodeFixProvider

@@ -16,7 +16,7 @@ This file is the core of the process: every role reads it. The lead's playbook i
 | [Cleaner](roles/cleaner.md) | Runs `reihitsu-format`, makes the Release build warning-free | Change behavior, add suppressions or ruleset changes, change assertions |
 | [Spec checker](roles/spec-checker.md) | Verifies specs, change doc, user documentation, and the requirement tags of new tests against the diff | Change anything |
 | [Auditor](roles/auditor.md) | Final quality check of the finished tree against specs and the failure-class catalog | Change anything |
-| [Validator](roles/validator.md) | Builds the solution and runs the default test set ([`scripts/README.md`](../scripts/README.md#the-default-test-run)) | Diagnose or fix |
+| [Validator](roles/validator.md) | Builds the solution and runs the default test set ([`scripts/README.md`](../scripts/README.md#the-default-test-run)), or, in its build-free case ([`roles/validator.md`](roles/validator.md#run)), the architecture tests and the tests that read the documents it touches | Diagnose or fix |
 | [Issue manager](roles/issue-manager.md) | Manages issues: searches duplicates, creates and extends follow-up issues, labels them `agent-filed`, attaches sub-issues | Touch the repository or the pull request |
 
 Roles are strictly separated. A role that has to re-read everything was given a poor handover; a lead that knows everything has done too much itself.
@@ -76,7 +76,7 @@ Most issues are written by agents, not by the maintainer. An issue an agent writ
 - Use the repository scripts (`scripts/README.md`), not hand-written `dotnet` commands; use focused `--filter` runs while working.
 - Record every `scripts/build.sh` and `scripts/test.sh` run in the run's timing log: put `SQUAD_ROLE=<your role> REIHITSU_TIMING_LOG=<repository root>/sdd/work/<slug>/timing.log` in front of the command, with the absolute path ([`scripts/README.md`](../scripts/README.md#the-timing-log)). The log is never staged; the lead reads it for the run's note.
 - Never silence, skip, or `[Ignore]` a test, and never change `TargetFramework` or add a `global.json`.
-- Edit nothing outside the run's scope; an out-of-scope find goes into your handover as a follow-up candidate, unless no caller of the repository reaches it (`sdd/policy.md`, *Supported inputs*). A candidate about code behavior, and an output question, state the facts the follow-up filter reads (`sdd/policy.md`, [*Follow-up filter*](../sdd/policy.md#follow-up-filter)).
+- Edit nothing outside the run's scope; an out-of-scope find goes into your handover as a follow-up candidate, unless no caller of the repository reaches it (`sdd/policy.md`, *Supported inputs*). A candidate about code behavior states the facts the follow-up filter reads (`sdd/policy.md`, [*Follow-up filter*](../sdd/policy.md#follow-up-filter)).
 - Source carries no `TODO` and no reference to this repository's issue or PR numbers (`AGENTS.md`).
 - Work frugally: `rg` instead of browsing, batch independent reads, read a file once, keep build and test output minimal, send large output to a file and quote the actionable tail, do not narrate unchanged state. Never trim a failing result.
 - Never use `git stash` in the shared tree: another role's uncommitted work lands in your stash, or yours in its. Commit, or use a separate worktree.

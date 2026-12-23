@@ -512,7 +512,7 @@ public class RawStringMovedLineStartTests : FormatterTestsBase
     /// Asserts under LF and CRLF line endings, in this order so a failure names the first invariant that breaks: every phase
     /// keeping the annotations on every node and token of the code (FMT-PIPE-022); the final output of
     /// <see cref="ReihitsuFormatter.FormatSyntaxTree"/>, which does not compare the phases' trees; and, through
-    /// <see cref="FormatterTestsBase.AssertRuleResult(string, string, CSharpParseOptions)"/>, the same output with a stable
+    /// <see cref="FormatterTestsBase.AssertRuleResult(string, string, CSharpParseOptions, int)"/>, the same output with a stable
     /// second pass and every phase's tree parsing back to itself with token values (FMT-PIPE-021)
     /// </summary>
     /// <param name="input">The input with LF line endings</param>
@@ -528,7 +528,10 @@ public class RawStringMovedLineStartTests : FormatterTestsBase
             AssertAnnotationsKept(normalizedInput, endOfLine);
 
             var tree = CSharpSyntaxTree.ParseText(normalizedInput, cancellationToken: TestContext.CancellationToken);
-            var output = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output.GetText(TestContext.CancellationToken).ToString();
+            var output = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                                          .Output
+                                          .GetText(TestContext.CancellationToken)
+                                          .ToString();
 
             Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), output, $"Final output under {DescribeLineEnding(endOfLine)} line endings.");
         }
@@ -579,7 +582,8 @@ public class RawStringMovedLineStartTests : FormatterTestsBase
                                                              .Select(entry => entry.Value.Data)
                                                              .ToList();
 
-                                       Assert.IsEmpty(lost, $"{phaseName} dropped annotations (FMT-PIPE-022) under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{string.Join(Environment.NewLine, lost)}{Environment.NewLine}{after.ToFullString()}");
+                                       Assert.IsEmpty(lost,
+                                                      $"{phaseName} dropped annotations (FMT-PIPE-022) under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{string.Join(Environment.NewLine, lost)}{Environment.NewLine}{after.ToFullString()}");
                                    },
                                    CancellationToken.None);
     }

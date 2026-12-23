@@ -21,7 +21,9 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineCodeFixProvider 
     /// Constructor
     /// </summary>
     public RH5029LocalDeclarationsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5029Title, new RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer())
+        : base(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+               CodeFixResources.RH5029Title,
+               new RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

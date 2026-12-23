@@ -71,7 +71,9 @@ public sealed class FixtureRunnerCompilationTests
     {
         // Arrange
         var expectedSource = FixtureLineEndings.Normalize(MultiLineHoleSource, lineEnding);
-        var parseErrors = CSharpSyntaxTree.ParseText(expectedSource, new CSharpParseOptions(LanguageVersion.CSharp10), cancellationToken: TestContext.CancellationToken)
+        var parseErrors = CSharpSyntaxTree.ParseText(expectedSource,
+                                                     new CSharpParseOptions(LanguageVersion.CSharp10),
+                                                     cancellationToken: TestContext.CancellationToken)
                                           .GetDiagnostics(TestContext.CancellationToken)
                                           .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
@@ -156,6 +158,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -201,6 +204,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -309,6 +313,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   10,
                                                   "Fixture.cs",
                                                   LanguageVersion.Latest,
+                                                  null,
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -345,7 +350,11 @@ public sealed class FixtureRunnerCompilationTests
     {
         var target = new CodeFixTarget(FakeDiagnostic.Id,
                                        [new TextReportingFakeAnalyzer(source => source.Contains("{ A = 1, B = 2 }", StringComparison.Ordinal))],
-                                       new SourceTransformingFakeCodeFix(source => FixtureLineEndings.Normalize(MultiLineHoleSource, source.Contains('\r', StringComparison.Ordinal) ? FixtureLineEndings.CarriageReturnLineFeed : FixtureLineEndings.LineFeed)));
+                                       new SourceTransformingFakeCodeFix(source => FixtureLineEndings.Normalize(MultiLineHoleSource,
+                                                                                                                source.Contains('\r',
+                                                                                                                                StringComparison.Ordinal)
+                                                                                                                    ? FixtureLineEndings.CarriageReturnLineFeed
+                                                                                                                    : FixtureLineEndings.LineFeed)));
 
         return await FixtureRunner.RunAsync(target,
                                             OneLineHoleSource,
@@ -353,6 +362,7 @@ public sealed class FixtureRunnerCompilationTests
                                             10,
                                             "Fixture.cs",
                                             languageVersion,
+                                            null,
                                             TestContext.CancellationToken);
     }
 
@@ -377,6 +387,7 @@ public sealed class FixtureRunnerCompilationTests
                                             10,
                                             "Fixture.cs",
                                             LanguageVersion.Latest,
+                                            null,
                                             TestContext.CancellationToken);
     }
 
@@ -400,6 +411,7 @@ public sealed class FixtureRunnerCompilationTests
                                             10,
                                             "Fixture.cs",
                                             LanguageVersion.Latest,
+                                            null,
                                             TestContext.CancellationToken);
     }
 

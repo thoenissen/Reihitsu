@@ -145,6 +145,7 @@ public class BracedSwitchSectionBlankLineTests : FormatterTestsBase
 
                                                  break;
                                              }
+
                                          case 2:
                                              {
                                                  M(1);

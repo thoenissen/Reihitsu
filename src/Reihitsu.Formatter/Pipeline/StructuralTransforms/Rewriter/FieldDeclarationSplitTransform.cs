@@ -51,17 +51,22 @@ internal sealed class FieldDeclarationSplitTransform : KeptPartSkippingRewriter
     internal static bool Splits(FieldDeclarationSyntax fieldDeclaration)
     {
         return fieldDeclaration.Declaration.Variables.Count > 1
-               && fieldDeclaration.Parent is ClassDeclarationSyntax or StructDeclarationSyntax or RecordDeclarationSyntax or InterfaceDeclarationSyntax or UnionDeclarationSyntax
+               && fieldDeclaration.Parent is ClassDeclarationSyntax
+                                          or StructDeclarationSyntax
+                                          or RecordDeclarationSyntax
+                                          or InterfaceDeclarationSyntax
+                                          or UnionDeclarationSyntax
                && HasDisabledTextInLeadingTrivia(fieldDeclaration) == false
                && IsDocumented(fieldDeclaration) == false
                && KeptParts.IsKeptNode(fieldDeclaration) == false;
     }
 
     /// <summary>
-    /// Determines whether a field declaration has a documentation comment in its leading trivia. The split keeps that trivia
-    /// on the first generated field only, so every other field would lose the documentation that applied to it. The parser
-    /// produces documentation comment trivia only in the documentation modes <c>Parse</c> and <c>Diagnose</c>; in the mode
-    /// <c>None</c>, a <c>///</c> or <c>/** */</c> comment is an ordinary comment and does not count (FMT-STRUCT-030)
+    /// Determines whether a field declaration has a documentation comment in its leading trivia (FMT-STRUCT-030). The split
+    /// keeps that trivia on the first generated field only, so every other field would lose the documentation that applied to
+    /// it. The parser produces documentation comment trivia only in the documentation modes <c>Parse</c> and <c>Diagnose</c>; in
+    /// the mode <c>None</c>, which no known caller passes, a <c>///</c> or <c>/** */</c> comment is an ordinary comment and does
+    /// not count
     /// </summary>
     /// <param name="fieldDeclaration">The field declaration to inspect</param>
     /// <returns><see langword="true"/> if the declaration is documented; otherwise, <see langword="false"/></returns>

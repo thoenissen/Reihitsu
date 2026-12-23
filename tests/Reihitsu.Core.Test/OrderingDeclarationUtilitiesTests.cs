@@ -1,5 +1,7 @@
 ﻿using System.Linq;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -70,10 +72,10 @@ public class OrderingDeclarationUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that diagnostic-based lookup helpers find the expected member and containing type
+    /// Verifies that the diagnostic-based lookup finds the expected member and containing type, and that the diagnostic location is the member's name
     /// </summary>
     [TestMethod]
-    public void DiagnosticLookupHelpersFindContainingDeclarations()
+    public void DiagnosticLookupFindsContainingTypeAndMember()
     {
         var root = CoreSyntaxTestHelper.ParseCompilationUnit("""
                                                              internal class Sample
@@ -91,16 +93,13 @@ public class OrderingDeclarationUtilitiesTests
                                                                                                     diagnostic,
                                                                                                     out var resolvedTypeDeclaration,
                                                                                                     out var resolvedMemberDeclaration);
-        var hasMember = OrderingDeclarationUtilities.TryGetMemberDeclaration(root, diagnostic, out var resolvedMemberDeclarationOnly);
         var diagnosticLocation = OrderingDeclarationUtilities.GetDiagnosticLocation(methodDeclaration);
         var diagnosticLocationText = diagnosticLocation.SourceTree.GetText(TestContext.CancellationToken)
                                                                   .ToString(diagnosticLocation.SourceSpan);
 
         Assert.IsTrue(hasContainingTypeAndMember);
-        Assert.IsTrue(hasMember);
         Assert.AreSame(typeDeclaration, resolvedTypeDeclaration);
         Assert.AreSame(methodDeclaration, resolvedMemberDeclaration);
-        Assert.AreSame(methodDeclaration, resolvedMemberDeclarationOnly);
         Assert.AreEqual("Run", diagnosticLocationText);
     }
 
@@ -468,7 +467,8 @@ public class OrderingDeclarationUtilitiesTests
     /// Verifies that moving a static member past a static event field initializer is flagged as changing initializer execution order
     /// </summary>
     [TestMethod]
-    public void ChangesInitializerExecutionOrderReturnsTrueWhenMemberIsMovedPastStaticEventFieldInitializer()
+    [Requirement("SHARED-ORDER-007")]
+    public void ChangesMemberOrderReturnsTrueWhenMemberIsMovedPastStaticEventFieldInitializer()
     {
         var typeDeclaration = CoreSyntaxTestHelper.GetSingleTypeDeclaration("""
                                                                             internal class Sample
@@ -488,7 +488,7 @@ public class OrderingDeclarationUtilitiesTests
         var eventField = typeDeclaration.Members.OfType<EventFieldDeclarationSyntax>().Single();
         var orderField = typeDeclaration.Members.OfType<FieldDeclarationSyntax>().Single();
 
-        var changesOrder = OrderingDeclarationUtilities.ChangesInitializerExecutionOrder(typeDeclaration, orderField, eventField);
+        var changesOrder = OrderingDeclarationUtilities.ChangesMemberOrder(typeDeclaration, GetTypeSymbol(typeDeclaration), orderField, eventField);
 
         Assert.IsTrue(changesOrder);
     }
@@ -497,7 +497,8 @@ public class OrderingDeclarationUtilitiesTests
     /// Verifies that moving an instance member past an instance event field initializer is flagged as changing initializer execution order
     /// </summary>
     [TestMethod]
-    public void ChangesInitializerExecutionOrderReturnsTrueWhenMemberIsMovedPastInstanceEventFieldInitializer()
+    [Requirement("SHARED-ORDER-007")]
+    public void ChangesMemberOrderReturnsTrueWhenMemberIsMovedPastInstanceEventFieldInitializer()
     {
         var typeDeclaration = CoreSyntaxTestHelper.GetSingleTypeDeclaration("""
                                                                             internal class Sample
@@ -517,7 +518,7 @@ public class OrderingDeclarationUtilitiesTests
         var eventField = typeDeclaration.Members.OfType<EventFieldDeclarationSyntax>().Single();
         var orderField = typeDeclaration.Members.OfType<FieldDeclarationSyntax>().Single();
 
-        var changesOrder = OrderingDeclarationUtilities.ChangesInitializerExecutionOrder(typeDeclaration, orderField, eventField);
+        var changesOrder = OrderingDeclarationUtilities.ChangesMemberOrder(typeDeclaration, GetTypeSymbol(typeDeclaration), orderField, eventField);
 
         Assert.IsTrue(changesOrder);
     }
@@ -526,7 +527,8 @@ public class OrderingDeclarationUtilitiesTests
     /// Verifies that moving an event field that carries an initializer past another initialized member is itself flagged as changing initializer execution order
     /// </summary>
     [TestMethod]
-    public void ChangesInitializerExecutionOrderReturnsTrueWhenEventFieldWithInitializerIsMovedPastInitializedMember()
+    [Requirement("SHARED-ORDER-007")]
+    public void ChangesMemberOrderReturnsTrueWhenEventFieldWithInitializerIsMovedPastInitializedMember()
     {
         var typeDeclaration = CoreSyntaxTestHelper.GetSingleTypeDeclaration("""
                                                                             internal class Sample
@@ -546,7 +548,7 @@ public class OrderingDeclarationUtilitiesTests
         var orderField = typeDeclaration.Members.OfType<FieldDeclarationSyntax>().Single();
         var eventField = typeDeclaration.Members.OfType<EventFieldDeclarationSyntax>().Single();
 
-        var changesOrder = OrderingDeclarationUtilities.ChangesInitializerExecutionOrder(typeDeclaration, eventField, orderField);
+        var changesOrder = OrderingDeclarationUtilities.ChangesMemberOrder(typeDeclaration, GetTypeSymbol(typeDeclaration), eventField, orderField);
 
         Assert.IsTrue(changesOrder);
     }
@@ -555,7 +557,8 @@ public class OrderingDeclarationUtilitiesTests
     /// Verifies that an event field without an initializer does not block a move, since it carries no runtime side effect
     /// </summary>
     [TestMethod]
-    public void ChangesInitializerExecutionOrderReturnsFalseWhenPassedOverEventFieldHasNoInitializer()
+    [Requirement("SHARED-ORDER-007")]
+    public void ChangesMemberOrderReturnsFalseWhenPassedOverEventFieldHasNoInitializer()
     {
         var typeDeclaration = CoreSyntaxTestHelper.GetSingleTypeDeclaration("""
                                                                             internal class Sample
@@ -573,7 +576,7 @@ public class OrderingDeclarationUtilitiesTests
         var eventField = typeDeclaration.Members.OfType<EventFieldDeclarationSyntax>().Single();
         var orderField = typeDeclaration.Members.OfType<FieldDeclarationSyntax>().Single();
 
-        var changesOrder = OrderingDeclarationUtilities.ChangesInitializerExecutionOrder(typeDeclaration, orderField, eventField);
+        var changesOrder = OrderingDeclarationUtilities.ChangesMemberOrder(typeDeclaration, GetTypeSymbol(typeDeclaration), orderField, eventField);
 
         Assert.IsFalse(changesOrder);
     }
@@ -604,4 +607,20 @@ public class OrderingDeclarationUtilitiesTests
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Gets the symbol a type declaration declares
+    /// </summary>
+    /// <param name="typeDeclaration">Type declaration</param>
+    /// <returns>The declared type</returns>
+    private static INamedTypeSymbol GetTypeSymbol(TypeDeclarationSyntax typeDeclaration)
+    {
+        return CSharpCompilation.Create("Test", [typeDeclaration.SyntaxTree])
+                                .GetSemanticModel(typeDeclaration.SyntaxTree)
+                                .GetDeclaredSymbol(typeDeclaration);
+    }
+
+    #endregion // Methods
 }

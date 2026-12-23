@@ -1,8 +1,5 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
@@ -76,15 +73,14 @@ public class RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a comment before a same-line closing bracket still reports the diagnostic but withholds
-    /// the fix, because deleting the whitespace run would glue the comment to the bracket
+    /// Verifies that the space in front of a closing square bracket is not reported behind a block comment on the same line,
+    /// because the whitespace touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6008-001")]
-    [Requirement("RH6008-003")]
-    [Requirement("SHARED-WS-002")]
-    public async Task VerifyFixIsNotOfferedForSameLineClosingBracketWithPrecedingComment()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingBracketBehindSameLineCommentIsNotReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -92,40 +88,23 @@ public class RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
                                     void Method()
                                     {
                                         int[] values = [0];
-                                        _ = values[0 /* keep me */{|#0: |}];
+                                        _ = values[0 /* keep me */ ];
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0: |}", " "),
-                                                   RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var closeBracketToken = root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.CloseBracketToken));
-                                                       var lastTrailingTrivia = closeBracketToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Repeats <see cref="VerifyFixIsNotOfferedForSameLineClosingBracketWithPrecedingComment"/> with the source
-    /// normalized to CRLF line endings
+    /// Repeats <see cref="VerifyClosingBracketBehindSameLineCommentIsNotReported"/> with the source normalized to CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6008-001")]
-    [Requirement("RH6008-003")]
-    [Requirement("SHARED-WS-002")]
-    public async Task VerifyFixIsNotOfferedForSameLineClosingBracketWithPrecedingCommentCarriageReturnLineFeed()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingBracketBehindSameLineCommentIsNotReportedCarriageReturnLineFeed()
     {
         const string testData = """
                                 internal class TestClass
@@ -133,36 +112,18 @@ public class RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
                                     void Method()
                                     {
                                         int[] values = [0];
-                                        _ = values[0 /* keep me */{|#0: |}];
+                                        _ = values[0 /* keep me */ ];
                                     }
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
-                                                   RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var closeBracketToken = root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.CloseBracketToken));
-                                                       var lastTrailingTrivia = closeBracketToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     /// <summary>
-    /// Verifies that a continuation-line closing bracket preceded by a block comment, with a real whitespace
-    /// run between the comment and the bracket, still does not produce a diagnostic. RH6008's analyzer
-    /// requires the immediately preceding token, not merely a preceding comment, to share the bracket's line,
-    /// so this run never enters the reported span here even though it would be reported by the shared
-    /// <c>SameLinePrecedingWhitespaceAnalysis</c> a sibling rule such as RH6012 uses
+    /// Verifies that a closing bracket on a continuation line does not produce a diagnostic for the whitespace between a
+    /// block comment and the bracket, because the token before the bracket ends on another line and the whitespace
+    /// touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -204,6 +165,29 @@ public class RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
                                 """;
 
         await Verify(NormalizeToCarriageReturnLineFeed(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a space in front of a closing square bracket is reported when a form feed stands between it and the code
+    /// on its line, because no comment touches the whitespace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6008-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySpaceBehindAFormFeedInFrontOfAClosingBracketIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int[] v)
+                                    {
+                                        var x = v[0¤{|RH6008: |}];
+                                    }
+                                }
+                                """;
+
+        await Verify(testData.Replace('¤', '\f'));
     }
 
     /// <summary>

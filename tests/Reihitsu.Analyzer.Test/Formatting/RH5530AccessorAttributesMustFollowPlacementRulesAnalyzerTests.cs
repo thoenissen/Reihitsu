@@ -504,7 +504,8 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<AccessorListSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<AccessorListSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                         scope => scope.CloseBraceToken);
     }
 
     /// <summary>

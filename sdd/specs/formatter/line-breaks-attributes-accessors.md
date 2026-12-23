@@ -5,9 +5,9 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `PropertyLayoutLineBreakRewriter`, `AttributeTargetFormattingRewriter`, `AttributeTargetFormattingShared`, `AccessorListLayout` |
-| Uses | FMT-INDENT-028, FMT-PIPE-034, FMT-SPACE-008, FMT-SPACE-017, FMT-SPACE-022, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-025, SHARED-ATTR-003, SHARED-ATTR-004, SHARED-ATTR-006, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-ATTR-027, SHARED-ATTR-028, SHARED-ATTR-029 |
+| Uses | FMT-INDENT-017, FMT-INDENT-028, FMT-INDENT-034, FMT-PIPE-002, FMT-PIPE-014, FMT-PIPE-034, FMT-PIPE-035, FMT-SPACE-008, FMT-SPACE-017, FMT-SPACE-022, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-014, FMT-STRUCT-025, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-025, SHARED-ATTR-002, SHARED-ATTR-003, SHARED-ATTR-004, SHARED-ATTR-005, SHARED-ATTR-006, SHARED-ATTR-014, SHARED-ATTR-018, SHARED-ATTR-027, SHARED-ATTR-028, SHARED-ATTR-029 |
 
-This spec covers the line breaks of accessor lists, expression-bodied properties, indexers, and accessors, and attribute lists. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
+This spec covers the line breaks of accessor lists, the arrow of every expression-bodied member, and attribute lists. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
 ## Non-goals
 
@@ -19,7 +19,7 @@ This spec covers the line breaks of accessor lists, expression-bodied properties
 
 The accessor list of a property or indexer whose accessors are all auto accessors without bodies, comments, or directives MUST be on one line, starting on the line the declaration ends on — the line of the token in front of the list's opening brace (`int P { get; set; }`) —, also when an initializer follows. An accessor list with an attribute on an accessor MUST stay on its line when the declaration, judged as stated below, is on one line and MUST otherwise be laid out over several lines; the spaces inside a list on one line are decided by FMT-SPACE-022.
 
-An accessor without a body or an expression body counts as an auto accessor here wherever the member is declared: the `get;` and `set;` of an interface member and of an abstract member are laid out as those of an auto-property.
+The gap in front of an accessor's `;` is FMT-BREAK-009's, which joins the `;` onto the accessor's last token in either layout; this requirement lays out the gaps between the list's braces and its accessors. An accessor without a body or an expression body counts as an auto accessor here wherever the member is declared: the `get;` and `set;` of an interface member and of an abstract member are laid out as those of an auto-property.
 
 For the requirement's first sentence, which covers a list of auto accessors none of which carries an attribute, only the line the declaration ends on counts, never the lines in front of it, and the list joins that line whether it was written on it or over several lines:
 
@@ -28,13 +28,13 @@ For the requirement's first sentence, which covers a list of auto accessors none
 
 This holds for that sentence only. For the requirement's second sentence, on an accessor list with an attribute on an accessor, the declaration is judged from its first token behind its own attribute lists through the list's closing brace, on the lines this phase gives it before it shapes and places the attribute lists of the declaration's accessors (FMT-BREAK-032, FMT-BREAK-027), which follow the layout judged here:
 
-- **A line break the phase joins before that point does not count.** Such a line break, in the declaration in front of the list or inside the list — such as one in front of an indexer's opening bracket (FMT-BREAK-011), one between two parameters of an indexer (FMT-BREAK-058), one behind a parameter's attribute list (FMT-BREAK-027), one between the declaration's type and its name (FMT-BREAK-056), one behind an accessor's modifier (FMT-BREAK-041), one in a member access, in a parameter's default value or in an attribute's argument, a parameter's or an accessor's (FMT-BREAK-019, FMT-BREAK-061), or one inside a parameter's or an accessor's attribute list behind its `[`, around its specifier's colon, or in front of its `]` (FMT-BREAK-068) — no longer shows in the output, and a declaration the phase joins onto one line keeps the list on that line: `int this[[A]⏎long a] { [B] get; }` becomes `int this[[A] long a] { [B] get; }`, `int P { [A(int.⏎MaxValue)] get; set; }` becomes `int P { [A(int.MaxValue)] get; set; }`, and `int S { [return:⏎A] get; set; }` becomes `int S { [return: A] get; set; }`.
+- **A line break the phase joins before that point does not count.** Such a line break, in the declaration in front of the list or inside the list — such as one in front of an indexer's opening bracket (FMT-BREAK-011), one between two parameters of an indexer (FMT-BREAK-058), one behind a parameter's attribute list (FMT-BREAK-027), one between the declaration's type and its name (FMT-BREAK-056), one behind an accessor's modifier (FMT-BREAK-041), one in front of an accessor's `;` (FMT-BREAK-009), one in a member access, in a parameter's default value or in an attribute's argument, a parameter's or an accessor's (FMT-BREAK-019, FMT-BREAK-061), or one inside a parameter's or an accessor's attribute list behind its `[`, around its specifier's colon, or in front of its `]` (FMT-BREAK-068) — no longer shows in the output, and a declaration the phase joins onto one line keeps the list on that line: `int this[[A]⏎long a] { [B] get; }` becomes `int this[[A] long a] { [B] get; }`, `int P { [A(int.⏎MaxValue)] get; set; }` becomes `int P { [A(int.MaxValue)] get; set; }`, `int S { [return:⏎A] get; set; }` becomes `int S { [return: A] get; set; }`, and `int T { [A] get⏎; set; }` becomes `int T { [A] get; set; }`.
 - **A line break the declaration still holds at that point counts.** Such a line break, from the declaration's first token judged through the list's closing brace, in front of the list or inside it, keeps the declaration over several lines, and the list is laid out over several lines. Examples are a line break behind a comment (FMT-BREAK-001); a wrap another requirement lays out over several lines, in front of the list (FMT-BREAK-012, FMT-BREAK-058) or in an accessor attribute's argument (`[A(1⏎+ 2)]`, FMT-BREAK-017); and a line break the phase does not join before that point: one directly in front of the list's opening brace, and one between the list's braces, its accessors, and their attribute lists, a line break between an accessor's attribute list and the accessor or between two of an accessor's attribute lists included. So `int this[short a, // a⏎short b] { [A] get; }`, `int S { [A]⏎get; set; }`, `int U { get; [param: A]⏎set; }`, `int V { get; [param: A]⏎[param: B] set; }`, and `int W⏎{⏎[A] get; set;⏎}` are laid out over several lines; in that layout, each `param:` list of `U` and `V` starts its own line, and `set` starts its own line behind the last of them (FMT-BREAK-027, FMT-BREAK-032): `[param: A]⏎set;` and `[param: A]⏎[param: B]⏎set;`.
 - **The initializer does not count.** What follows the list's closing brace — a property's initializer, from its `=` through its value, and the `;` — is not part of the declaration judged here, however many lines it spans and whatever makes it span them: a value the formatter lays out over several lines, such as an object creation's initializer or a lambda's block, a literal or an argument list written over several lines, or a line break in front of the `=` that a comment keeps. The list stays on its line, and the initializer is laid out as it is without the attribute: `X P { [A] get; set; } = new X { A = 1 };` keeps `X P { [A] get; set; } = new X` on its line, as `X P { get; set; } = new X { A = 1 };` does.
 
 A list of the first sentence never joins across a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap between the token in front of such a list's opening brace and the brace, whether that trivia keeps the brace off the token's line (`int R // r⏎{ get; set; }`) or not (`int Q /* q */ { get; set; }`) (FMT-UNSUP-025).
 
-Why: An auto-property is a single declaration; spreading `get;` and `set;` over four lines adds height without information. RH5408 reports the same shape. An interface or abstract member's accessors are written exactly like an auto-property's and read the same way. The list belongs to the end of the declaration, not to its whole height: a wrap in front of it, whether the phase removes it or keeps it, says nothing about the accessors, so it must not change how a list of auto accessors without attributes is laid out — the same declaration written without the wrap gets the one-line list, and so does the same list written over several lines. The maintainer decided that the list joins the line the declaration ends on also behind a declaration that stays over several lines, however the list was written. A list with an attribute on an accessor is more than a plain list of auto accessors: whether its declaration spans lines decides its layout, as it decides where RH5530 and RH5531 want its attributes. The maintainer decided which lines count: the initializer follows the list and says nothing about its accessors, and a line break the phase joins no longer shows in the output, so neither decides the layout — the same property with and without the attribute differs only by the attribute, and a reader never sees the line break that would have decided it. The accessors' attribute lists are shaped and placed on the layout this requirement decides (FMT-BREAK-032), so the layout is judged before that shaping and placement, and a line break only they remove is judged as it stands in front of them.
+Why: An auto-property is a single declaration; spreading `get;` and `set;` over four lines adds height without information. RH5408 reports a property, never an indexer, whose accessors are all auto accessors without attributes when its declaration spans several lines, unless its signature or its initializer's value spans several lines or a comment or a directive in the declaration keeps the rule silent. The declaration it judges leaves out the property's attribute lists and includes the initializer and the `;`, so it also reports line breaks this requirement does not join, such as one in front of the initializer's `=` (FMT-BREAK-016) or of a `;` (FMT-BREAK-009). Where the formatter puts a list of auto accessors on one line and the rule is silent, the formatter does more than the rule ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). An interface or abstract member's accessors are written exactly like an auto-property's and read the same way. The list belongs to the end of the declaration, not to its whole height: a wrap in front of it, whether the phase removes it or keeps it, says nothing about the accessors, so it must not change how a list of auto accessors without attributes is laid out — the same declaration written without the wrap gets the one-line list, and so does the same list written over several lines. The maintainer decided that the list joins the line the declaration ends on also behind a declaration that stays over several lines, however the list was written. A list with an attribute on an accessor is more than a plain list of auto accessors: whether its declaration spans lines decides its layout, as it decides where RH5530 and RH5531 want its attributes. The maintainer decided which lines count: the initializer follows the list and says nothing about its accessors, and a line break the phase joins no longer shows in the output, so neither decides the layout — the same property with and without the attribute differs only by the attribute, and a reader never sees the line break that would have decided it. The maintainer confirmed this for the line break in front of an accessor's `;`, which FMT-BREAK-009 joins: `int S { [Obsolete] get⏎; set; }` keeps its list on one line. The accessors' attribute lists are shaped and placed on the layout this requirement decides (FMT-BREAK-032), so the layout is judged before that shaping and placement, and a line break only they remove is judged as it stands in front of them.
 
 Example:
 
@@ -262,13 +262,18 @@ class C
 
 The accessor bodies of `R` become expression bodies by FMT-STRUCT-009.
 
-### FMT-BREAK-026 — Expression-bodied properties, indexers, and accessors are on one line with their arrow
+### FMT-BREAK-026 — The arrow of an expression-bodied member is on one line with its expression, and starts a line only behind a constraint clause or a constructor initializer
 
-The `=>` of an expression-bodied property or indexer and the start of its expression MUST be on the line of the declaration, and the `=>` of an expression-bodied accessor and the start of its expression MUST be on the line of the accessor's keyword. An accessor is every `get`, `set`, `init`, `add`, or `remove` accessor, of a property, an indexer, or an event. Both gaps count: the one in front of the `=>` and the one behind it. The phase joins them with the separator of FMT-BREAK-031 and writes no other whitespace around the arrow, also where it joins nothing; the arrow is spaced by FMT-SPACE-017. An accessor with a block body has no arrow and is not laid out by this requirement; its braces start their own lines (FMT-BREAK-002).
+The start of the expression of a member's expression body MUST stand on the line of its `=>`. The `=>` MUST start a line of its own where the token in front of it is the last token of a constraint clause or of a constructor initializer, and MUST stand on the line of the token in front of it otherwise. A member here is every declaration that can hold an expression body: a method, a local function, a constructor, a finalizer, an operator, a conversion operator, a property, an indexer, and an accessor — every `get`, `set`, `init`, `add`, or `remove` accessor, of a property, an indexer, or an event. Both gaps count: the one in front of the `=>` and the one behind it, also where a blank line stands in it. The phase joins a gap with the separator of FMT-BREAK-031 and writes no other whitespace around the arrow, also where it joins nothing; the arrow is spaced by FMT-SPACE-017. Where the `=>` starts a line, the gap in front of it holds one line break and no blank line, and the indentation phase places the `=>` one level deeper than the line on which the member starts (FMT-INDENT-034), which is the column of the clause or the initializer in front of it (FMT-INDENT-017). A member with a block body has no arrow and is not laid out by this requirement; the braces of an accessor's block start their own lines (FMT-BREAK-002).
+
+- **Whatever kept the body.** The requirement is decided by the `=>` of a member's expression body that this phase receives, not by the reason the member still has one. The reasons are named here only as explanation: a property, an indexer, and an accessor keep their expression body (FMT-STRUCT-008), and a member that FMT-STRUCT-004 or FMT-STRUCT-005 converts keeps it where the conversion is not applied — an `async` method or local function whose return type is not written as a task type (FMT-STRUCT-025), a conditional group that the conversion would split (FMT-STRUCT-007), or a part whose code the layout-only mode keeps (FMT-PIPE-035). A body kept for any other reason is laid out alike.
+- **The token in front of the `=>`.** It is the last token of the member's head: a property's name, the `]` of an indexer's parameter list, an accessor's keyword, and the `)` of the parameter list of every other member, or, where a constraint clause or a constructor initializer follows that list, the last token of the last clause or of the initializer. Which of the two placements the `=>` gets is decided by the node that token ends, not by the lines of the head: behind the last token of a constraint clause (`TypeParameterConstraintClauseSyntax`) of a method or a local function, or of a constructor initializer (`ConstructorInitializerSyntax`), `: this(…)` or `: base(…)`, the `=>` starts a line of its own, also where it was written on the clause's or the initializer's line; behind every other token — a name, an accessor keyword, a `]`, or the `)` of a parameter list, also one that spans lines — the `=>` joins that token's line. The line breaks in front of that token are not this requirement's: a constraint clause and a constructor initializer start their own lines (FMT-BREAK-023, FMT-BREAK-010), and a parameter list keeps the lines the other requirements of the phase give it.
+- **Only the two gaps.** A line break inside the expression, behind its first token, is not this requirement's: it stays or is joined as the other requirements of the phase decide, and the line it starts is placed by the indentation phase.
+- **Code the build compiles.** A member in a branch of a conditional group that the build does not compile is disabled text, which no phase changes (FMT-PIPE-002): its arrow stays as written, while the arrow of the member in the branch the build compiles is joined.
 
 The joins never meet a comment, a directive, or disabled text: the formatter refuses an input that holds one in front of or behind the `=>` of an expression body (FMT-UNSUP-012, FMT-UNSUP-013), the arrow of an accessor included.
 
-Why: An expression-bodied property is a one-line declaration by intent (FMT-STRUCT-014 creates them from get-only properties); a wrapped arrow makes it look like a statement. RH5401 reports the same shape for properties, RH5419 for indexers. An expression-bodied accessor is a one-line accessor by the same intent — FMT-STRUCT-009 writes `get => _v;` on one line when it converts an accessor body —, so its arrow is laid out as a property's is, as the maintainer decided; no rule reports a wrapped accessor arrow, which the formatter may do (P11). The arrow of a property is spaced like every other arrow, so its spacing is not this phase's.
+Why: An expression-bodied property is a one-line declaration by intent (FMT-STRUCT-014 creates them from get-only properties); a wrapped arrow makes it look like a statement. RH5401 reports a property whose `=>` or the start of whose expression is not on the line of the property's name, and RH5419 an indexer whose `=>` or the start of whose expression is not on the line of the `]` that closes its parameter list; RH5419 also reports an indexer whose parameter list spans several lines, which FMT-BREAK-058 lays out, not this requirement. An expression-bodied accessor is a one-line accessor by the same intent — FMT-STRUCT-009 writes `get => _v;` on one line when it converts an accessor body —, so its arrow is laid out as a property's is, as the maintainer decided. A method, a local function, a constructor, a finalizer, an operator, and a conversion operator reach this phase with an arrow only where the formatter could not convert their body, and the maintainer decided that their arrow is laid out as a property's is, whatever kept it: an `async` method behind an alias or a custom task type keeps its arrow only because the formatter cannot see what its task type is, and a member kept for a conditional group or by a code fix's kept part is no different; a rule keyed on the reasons would leave the next reason out, while every arrow is one family (FMT-PIPE-014). The maintainer decided that no `=>` stands on the line of a constraint clause or a constructor initializer, where it would hang behind code that is not the member's signature, but on a line of its own below it, in the formatter and in the RH5110 fix alike, while behind a parameter list that spans lines the `=>` follows the `)`. The clause and the initializer start their own lines (FMT-BREAK-023, FMT-BREAK-010), so the `=>` behind them always starts a line too, and the expression behind it joins the arrow's line as everywhere else. The joined gaps are the ones directly at the arrow, so the line breaks inside a head that spans lines stay. No rule reports a wrapped arrow of an accessor or of a member the formatter could not convert, which the formatter may do (P11). The arrow of a property is spaced like every other arrow, so its spacing is not this phase's.
 
 Example:
 
@@ -369,11 +374,308 @@ class C
 }
 ```
 
+Example — an `async` method and an `async` local function whose return type is an alias keep their expression body (FMT-STRUCT-025), and their arrow and expression join the line of the parameter list's `)`, also across a blank line:
+
+```csharp
+using T = System.Threading.Tasks.Task;
+
+class C
+{
+    async T RunAsync()
+        => await T.Delay(1);
+
+    async T StartAsync() =>
+        await T.Delay(1);
+
+    async T GoAsync()
+
+        => await T.Delay(1);
+
+    void M()
+    {
+        async T LocalAsync()
+            => await T.Delay(1);
+    }
+}
+```
+
+```csharp
+using T = System.Threading.Tasks.Task;
+
+class C
+{
+    async T RunAsync() => await T.Delay(1);
+
+    async T StartAsync() => await T.Delay(1);
+
+    async T GoAsync() => await T.Delay(1);
+
+    void M()
+    {
+        async T LocalAsync() => await T.Delay(1);
+    }
+}
+```
+
+Example — only the two gaps at the arrow are joined: the line break inside the expression stays, and the line it starts is placed from the joined arrow's line:
+
+```csharp
+using T = System.Threading.Tasks.Task;
+
+class C
+{
+    T _first;
+    T _second;
+
+    async T RunAsync()
+        => await (_first
+                  ?? _second);
+}
+```
+
+```csharp
+using T = System.Threading.Tasks.Task;
+
+class C
+{
+    T _first;
+    T _second;
+
+    async T RunAsync() => await (_first
+                                     ?? _second);
+}
+```
+
+Example — a method, a constructor, a finalizer, an operator, and a conversion operator keep their expression body because a conditional group crosses the span from the arrow to the semicolon (FMT-STRUCT-007); the arrow of the branch the build compiles joins, and the branch the build does not compile — here the `#if DEBUG` branches, with `DEBUG` undefined — stays as written:
+
+```csharp
+class C
+{
+    int _x;
+
+#if DEBUG
+    int M()
+        => 1
+#else
+    int M() =>
+        0
+#endif
+        ;
+
+#if DEBUG
+    C()
+        => _x = 1
+#else
+    C() =>
+        _x = 0
+#endif
+        ;
+
+#if DEBUG
+    ~C()
+        => _x = 1
+#else
+    ~C() =>
+        _x = 0
+#endif
+        ;
+
+#if DEBUG
+    public static C operator +(C a, C b)
+        => a
+#else
+    public static C operator +(C a, C b) =>
+        b
+#endif
+        ;
+
+#if DEBUG
+    public static explicit operator int(C c)
+        => 1
+#else
+    public static explicit operator int(C c)
+        => 0
+#endif
+        ;
+}
+```
+
+```csharp
+class C
+{
+    int _x;
+
+#if DEBUG
+    int M()
+        => 1
+#else
+    int M() => 0
+#endif
+        ;
+
+#if DEBUG
+    C()
+        => _x = 1
+#else
+    C() => _x = 0
+#endif
+        ;
+
+#if DEBUG
+    ~C()
+        => _x = 1
+#else
+    ~C() => _x = 0
+#endif
+        ;
+
+#if DEBUG
+    public static C operator +(C a, C b)
+        => a
+#else
+    public static C operator +(C a, C b) => b
+#endif
+        ;
+
+#if DEBUG
+    public static explicit operator int(C c)
+        => 1
+#else
+    public static explicit operator int(C c) => 0
+#endif
+        ;
+}
+```
+
+Example — where the head spans lines, the `=>` starts a line of its own behind the last constraint clause and behind a constructor initializer, `: this(…)` or `: base(…)`, also where it was written on the clause's or the initializer's line, and without a blank line in front of it, and the expression joins the arrow's line; behind the `)` of a parameter list over several lines the `=>` joins the `)`; the line breaks inside the head stay:
+
+```csharp
+using T = System.Threading.Tasks.Task;
+
+class B
+{
+    protected B(int x)
+    {
+    }
+}
+
+class C : B
+{
+    int _x;
+
+    C(int x)
+        : base(x)
+    {
+        _x = x;
+    }
+
+    async T RunAsync<U>(U u) where U : class => await T.Delay(1);
+
+    async T StartAsync<U>(U u)
+        where U : class
+
+        =>
+        await T.Delay(1);
+
+    async T GoAsync(int a,
+                    int b)
+        => await T.Delay(a + b);
+
+    void M()
+    {
+        async T LocalAsync<U>(U u) where U : class
+            => await T.Delay(1);
+    }
+
+#if DEBUG
+    C()
+        : this(1)
+        => _x = 1
+#else
+    C() : this(0) =>
+        _x = 0
+#endif
+        ;
+
+#if DEBUG
+    C(string s)
+        : base(1)
+        => _x = 1
+#else
+    C(string s)
+        : base(0) => _x = 0
+#endif
+        ;
+}
+```
+
+```csharp
+using T = System.Threading.Tasks.Task;
+
+class B
+{
+    protected B(int x)
+    {
+    }
+}
+
+class C : B
+{
+    int _x;
+
+    C(int x)
+        : base(x)
+    {
+        _x = x;
+    }
+
+    async T RunAsync<U>(U u)
+        where U : class
+        => await T.Delay(1);
+
+    async T StartAsync<U>(U u)
+        where U : class
+        => await T.Delay(1);
+
+    async T GoAsync(int a,
+                    int b) => await T.Delay(a + b);
+
+    void M()
+    {
+        async T LocalAsync<U>(U u)
+            where U : class
+            => await T.Delay(1);
+    }
+
+#if DEBUG
+    C()
+        : this(1)
+        => _x = 1
+#else
+    C()
+        : this(0)
+        => _x = 0
+#endif
+        ;
+
+#if DEBUG
+    C(string s)
+        : base(1)
+        => _x = 1
+#else
+    C(string s)
+        : base(0)
+        => _x = 0
+#endif
+        ;
+}
+```
+
 ### FMT-BREAK-027 — Attribute lists of declarations start their own line
 
 Each attribute list of a type, member, accessor, or other declaration MUST start its own line, and the declaration MUST start its own line behind its last list. What a list's specifier names does not change this: on a type, a delegate, a member, an enum member, a local function, and an accessor in an accessor list this phase lays out over several lines, a list with the specifier `param:` or `typevar:` starts its own line like a list without a specifier or with `return:`, and the declaration starts its own line behind it — `[typevar: A] class D<T>;` becomes `[typevar: A]⏎class D<T>;`, `[param: A] [B] void U()` becomes `[param: A]⏎[B]⏎void U()`, and in an accessor list over several lines `[param: A] set;` becomes `[param: A]⏎set;`. Attribute lists of parameters and type parameters MUST stay on the parameter's line, whatever their specifier; a line break this removes does not wrap a parameter list (FMT-BREAK-062). Which of the two placements a list gets is decided by the node it is attached to, not by its specifier: `[param: A] void M([param: B]⏎int a)` becomes `[param: A]⏎void M([param: B] int a)`. Every attribute list of a parenthesized lambda itself, in front of its parameter list — an `AttributeListSyntax` whose parent is the lambda expression —, MUST likewise stay on the lambda's line, whatever its specifier — none, a known target such as `method:`, `return:`, `param:`, `typevar:`, or `field:`, or one the compiler does not know — and whatever the lambda's body, an expression or a block: `Func<int, int> f = [A]⏎(int a) => a;` becomes `Func<int, int> f = [A] (int a) => a;`, and a line break this removes does not wrap a list around the lambda (FMT-BREAK-062). The line break this removes is the one behind such a list, in front of the token behind it: another of the lambda's lists, a modifier such as `static` or `async`, the lambda's return type, or its parameter list's `(`. The attribute lists of the lambda's parameters are a parameter's lists, and those of a local function, also one inside a lambda's block, are a declaration's. The attribute lists of an accessor whose accessor list stays on the declaration's line (FMT-BREAK-024) MUST stay on that line, whatever their specifier: `int P { get; [param: A] set; }` keeps its list on its line. How many attributes a list holds is decided before this phase (FMT-STRUCT-028, FMT-STRUCT-029), and for the lists of an accessor by FMT-BREAK-032. What stands between a list's brackets does not change its placement either (FMT-BREAK-069).
 
-Why: A list on its own line keeps each attribute visible and diffable on declarations, while parameter attributes stay inline so that a parameter list keeps one parameter per line. The maintainer decided that the target a list names does not matter for its place: on a declaration a `param:` or `typevar:` list is laid out like every other list of the declaration, as a `return:` list is, and on a parameter or a type parameter every list stays inline, so the node the list is attached to decides alone. The attribute placement rules report the same shapes: they compare each list's closing bracket with the token behind it (SHARED-ATTR-004), check the lists of a parameter by the parameter target (SHARED-ATTR-003), leave a `param:` or `typevar:` list on any other owner unchecked (SHARED-ATTR-028), and do not ask for an accessor's list on a line of its own while its property stands on one line (SHARED-ATTR-006). A lambda is no declaration: it is an expression inside a statement or an argument, and its attribute lists are part of it. On a line of their own they left the lambda at a continuation column, split a short lambda over two lines, and made an argument list one argument per line for a single marker, which an index list then had to except again. The lists of every target stay on the lambda's line alike, as its `param:` and `typevar:` lists already did, so one rule covers every list the lambda carries; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
+Why: A list on its own line keeps each attribute visible and diffable on declarations, while parameter attributes stay inline so that a parameter list keeps one parameter per line. The maintainer decided that the target a list names does not matter for its place: on a declaration a `param:` or `typevar:` list is laid out like every other list of the declaration, as a `return:` list is, and on a parameter or a type parameter every list stays inline, so the node the list is attached to decides alone. The attribute placement rules check the lists of declarations, accessors, and parameters against these placements, each rule the lists of one target: they compare each list's closing bracket with the token behind it (SHARED-ATTR-004), check the lists of a parameter by the parameter target (SHARED-ATTR-003), leave a `param:` or `typevar:` list on any other owner unchecked (SHARED-ATTR-028), and do not ask for an accessor's list on a line of its own while its property stands on one line (SHARED-ATTR-006). SHARED-ATTR-006 judges the property as written, so a property that the author wrapped in front of its accessor list does not get this exemption, also where the formatter joins the property and keeps the accessor's list on its line. No placement rule checks a type parameter's list, a list whose specifier is not a C# attribute target (SHARED-ATTR-002), or a list with a comment or a directive between its closing bracket and the token behind it (SHARED-ATTR-005). The formatter places the first two like every other list of their owner, as it may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). A lambda is no declaration: it is an expression inside a statement or an argument, and its attribute lists are part of it. On a line of their own they left the lambda at a continuation column, split a short lambda over two lines, and made an argument list one argument per line for a single marker, which an index list then had to except again. The lists of every target stay on the lambda's line alike, as its `param:` and `typevar:` lists already did, so one rule covers every list the lambda carries; no attribute rule reports a lambda's own lists (SHARED-ATTR-027).
 
 Example:
 
@@ -526,7 +828,9 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
+
 class R : Attribute;
 
 [typevar: A]
@@ -590,7 +894,7 @@ An attribute list that holds a comment, a directive, or disabled text between it
 
 Trivia in front of the `[` or behind the `]` is not between the brackets, and this requirement does not decide it: `/* c */ [A] void Q()` becomes `/* c */ [A]⏎void Q()`, and `[A] /* c */ void R()` becomes `[A] /* c */⏎void R()`, as without this requirement. A comment between an accessor's brackets lies inside its accessor list, so that list is laid out over several lines (FMT-BREAK-024), and the accessor's list then starts its own line: `int P { get; [A /* c */] set; }` becomes `int P⏎{⏎get;⏎[A /* c */]⏎set;⏎}`. A comment between the brackets of a field's or an event field's list lies in the span of a variable declaration, so the formatter refuses the input before this phase runs (FMT-UNSUP-004), and such a list is not placed: `[A /* c */] int _a;` is left as written. A directive or disabled text there is no comment, and such a field's list is placed like the others: `[A⏎#if DEBUG⏎, B⏎#endif⏎] int _b;` becomes `[A⏎#if DEBUG⏎, B⏎#endif⏎]⏎int _b;`.
 
-Why: The maintainer decided that such a list is placed like every other list, in both directions. The comment or directive stays inside the brackets, between the tokens it was written between, and only the gap behind the `]` changes, which a placement may rewrite only where it holds no comment, directive, or disabled text (FMT-BREAK-001). The list then sits where every other list of its owner sits, and the attribute placement rules, which report the same placements (SHARED-ATTR-004), have nothing left to report on the output it formats; their fixes write the same layout (SHARED-ATTR-029). Before, the phase left such a list where it was written, and on a declaration the formatted output kept a diagnostic no fix could clear. A comment inside an attribute list is rare: RH5044 reports it.
+Why: The maintainer decided that such a list is placed like every other list, in both directions. The comment or directive stays inside the brackets, between the tokens it was written between, and only the gap behind the `]` changes, which a placement may rewrite only where it holds no comment, directive, or disabled text (FMT-BREAK-001). The list then sits where every other list of its owner sits, and the attribute placement rules, which compare the line of the list's `]` with that of the token behind it (SHARED-ATTR-004), have nothing left to report on the output it formats; their fixes write the same layout (SHARED-ATTR-029). Before, the phase left such a list where it was written, and on a declaration the formatted output kept a diagnostic no fix could clear. A comment inside an attribute list is rare: RH5044 reports it.
 
 Example — a declaration's lists start their own line, a parameter's and a lambda's list are joined onto the line of what follows them, and an accessor's list starts its own line in the accessor list its comment lays out over several lines (the input compiles). The input is parsed with no `DEBUG` symbol defined, as the CLI parses it, so the `, Obsolete` of `O` is disabled text; with `DEBUG` defined, that comma would stand behind a directive on a later line than `A`, and the formatter would refuse the input (FMT-UNSUP-009):
 
@@ -852,6 +1156,7 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
 
 class C
@@ -924,6 +1229,7 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
 
 class C
@@ -1030,7 +1336,9 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
+
 class F : Attribute;
 
 class C

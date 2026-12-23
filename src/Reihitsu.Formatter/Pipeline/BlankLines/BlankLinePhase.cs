@@ -12,7 +12,8 @@ namespace Reihitsu.Formatter.Pipeline.BlankLines;
 
 /// <summary>
 /// Blank line management — inserts required blank lines before and after
-/// statements and comments, removes blank lines after opening braces, and
+/// statements and comments, between members and switch sections, and behind the using block and the head of a file-scoped
+/// namespace, removes blank lines after opening braces and between fields of one group, and
 /// collapses excessive consecutive blank lines. Before C# 11, the phase leaves every interpolation of a
 /// non-verbatim interpolated string as written, because such an interpolation cannot hold a line break there (CS8967)
 /// </summary>
@@ -35,6 +36,7 @@ internal sealed class BlankLinePhase : IFormattingPhase
                    new BlankLineTokenCleanupRewriter(context, cancellationToken),
                    new BlankLineTriviaBoundaryRewriter(context, editor, cancellationToken),
                    new BlankLineRegionDirectiveRewriter(context, editor, cancellationToken),
+                   new BlankLineMemberSpacingRewriter(context, editor, cancellationToken),
                    new BlankLineStatementSpacingRewriter(editor, cancellationToken),
                    new BlankLineBreakSpacingRewriter(editor, cancellationToken),
                    new BlankLineCollapser(cancellationToken),
@@ -48,7 +50,10 @@ internal sealed class BlankLinePhase : IFormattingPhase
     /// <inheritdoc/>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root, context.LanguageVersion, CreateRewriters(context, cancellationToken), cancellationToken);
+        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root,
+                                                                                   context.LanguageVersion,
+                                                                                   CreateRewriters(context, cancellationToken),
+                                                                                   cancellationToken);
     }
 
     #endregion // IFormattingPhase

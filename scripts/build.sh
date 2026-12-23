@@ -3,6 +3,9 @@
 #
 #   scripts/build.sh [--configuration <Release|Debug>] [--no-install] [<extra dotnet build arguments>...]
 #
+# The build waits while another script of the same checkout builds, and it writes
+# no NuGet package; scripts/README.md, "Scripts that run at the same time".
+#
 # With REIHITSU_TIMING_LOG set, every build appends one line to that log;
 # scripts/README.md, "The timing log", states the format.
 #
@@ -45,7 +48,7 @@ done
 
 reihitsu_ensure_dotnet "${install_arguments[@]+"${install_arguments[@]}"}" --quiet
 
-build_command=(dotnet build "$(reihitsu_repo_root)/Reihitsu.sln" -c "$configuration" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}")
+build_command=(reihitsu_run_build dotnet build "$(reihitsu_repo_root)/Reihitsu.sln" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}")
 
 if ! reihitsu_timing_enabled; then
     "${build_command[@]}"

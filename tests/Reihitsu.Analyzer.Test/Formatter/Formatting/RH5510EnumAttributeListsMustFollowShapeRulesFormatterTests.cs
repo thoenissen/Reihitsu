@@ -40,7 +40,9 @@ public class RH5510EnumAttributeListsMustFollowShapeRulesFormatterTests : Format
                                  {
                                      Value
                                  }
+
                                  sealed class FirstAttribute : System.Attribute;
+
                                  sealed class SecondAttribute : System.Attribute;
                                  """;
 

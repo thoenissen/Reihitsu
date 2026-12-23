@@ -34,9 +34,7 @@ public class MemberAccessInsideListElementTests : FormatterTestsBase
                  class E
                  {
                      public int B;
-
                      public E F;
-
                      public int[] L;
 
                      public E G()
@@ -335,7 +333,6 @@ public class MemberAccessInsideListElementTests : FormatterTestsBase
                                 class E
                                 {
                                     public int B;
-
                                     public E F;
 
                                     public E G()

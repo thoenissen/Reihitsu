@@ -49,6 +49,7 @@ public class FormattingPipelineTests : FormatterTestsBase
                            {
                                return 42;
                            }
+
                            public void Run()
                            {
                                var x = 1;
@@ -83,7 +84,9 @@ public class FormattingPipelineTests : FormatterTestsBase
         {
             cts.Cancel();
 
-            Assert.ThrowsExactly<OperationCanceledException>(() => FormattingPipeline.Execute(tree.GetRoot(TestContext.CancellationToken), context, cts.Token).Output);
+            Assert.ThrowsExactly<OperationCanceledException>(() => FormattingPipeline.Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                                                              context,
+                                                                                              cts.Token).Output);
         }
     }
 
@@ -244,15 +247,26 @@ public class FormattingPipelineTests : FormatterTestsBase
         var result = FormattingPipeline.ExecutePhases(tree.GetRoot(TestContext.CancellationToken),
                                                       new FormattingContext("\n"),
                                                       [preparationPhase],
-                                                      (phaseName, before, after) => observedPhases.Add((phaseName, before.ToFullString(), after.ToFullString())),
+                                                      (phaseName,
+                                                       before,
+                                                       after) => observedPhases.Add((phaseName, before.ToFullString(), after.ToFullString())),
                                                       TestContext.CancellationToken);
 
         // Assert
-        Assert.AreSequenceEqual(new[] { "PreparationPhase/TabReplacement", "PreparationPhase/LineEndings" }, observedPhases.Select(phase => phase.Name).ToList());
-        Assert.AreEqual("class C\r\n{\n\tint x;\r}", observedPhases[0].Input, "The TabReplacement sub-phase should receive the input of the preparation phase.");
-        Assert.AreEqual("class C\r\n{\n    int x;\r}", observedPhases[0].Output, "The TabReplacement sub-phase should replace the tab and keep every line break.");
-        Assert.AreEqual(observedPhases[0].Output, observedPhases[1].Input, "The LineEndings sub-phase should receive the output of the TabReplacement sub-phase.");
-        Assert.AreEqual("class C\n{\n    int x;\n}", observedPhases[1].Output, "The LineEndings sub-phase should rewrite every line break to the detected line ending.");
+        Assert.AreSequenceEqual(new[] { "PreparationPhase/TabReplacement", "PreparationPhase/LineEndings" },
+                                observedPhases.Select(phase => phase.Name).ToList());
+        Assert.AreEqual("class C\r\n{\n\tint x;\r}",
+                        observedPhases[0].Input,
+                        "The TabReplacement sub-phase should receive the input of the preparation phase.");
+        Assert.AreEqual("class C\r\n{\n    int x;\r}",
+                        observedPhases[0].Output,
+                        "The TabReplacement sub-phase should replace the tab and keep every line break.");
+        Assert.AreEqual(observedPhases[0].Output,
+                        observedPhases[1].Input,
+                        "The LineEndings sub-phase should receive the output of the TabReplacement sub-phase.");
+        Assert.AreEqual("class C\n{\n    int x;\n}",
+                        observedPhases[1].Output,
+                        "The LineEndings sub-phase should rewrite every line break to the detected line ending.");
         Assert.AreEqual(observedPhases[1].Output, result.Output.ToFullString());
     }
 
@@ -273,7 +287,9 @@ public class FormattingPipelineTests : FormatterTestsBase
 
         // Act
         var executed = new PreparationPhase().Execute(root, context, TestContext.CancellationToken).ToFullString();
-        var pipelined = FormattingPipeline.ExecutePhases(root, context, [new PreparationPhase()], phaseObserver: null, TestContext.CancellationToken).Output.ToFullString();
+        var pipelined = FormattingPipeline.ExecutePhases(root, context, [new PreparationPhase()], phaseObserver: null, TestContext.CancellationToken)
+                                          .Output
+                                          .ToFullString();
 
         // Assert
         Assert.AreEqual(expected, executed);
@@ -288,7 +304,8 @@ public class FormattingPipelineTests : FormatterTestsBase
     public void PreparationPhaseExecutedDirectlyWithCancelledTokenThrowsOperationCanceled()
     {
         // Arrange
-        var root = CSharpSyntaxTree.ParseText("class C\r\n{\n\tint x;\r}", cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText("class C\r\n{\n\tint x;\r}", cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         using (var cts = new CancellationTokenSource())
         {
@@ -395,7 +412,9 @@ public class FormattingPipelineTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText("internal class Sample{void M(){int x=1; /* c */}}", cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = FormattingPipeline.Execute(tree.GetRoot(TestContext.CancellationToken), new FormattingContext("\n"), TestContext.CancellationToken);
+        var result = FormattingPipeline.Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
 
         // Assert
         Assert.IsNull(result.Unsupported);

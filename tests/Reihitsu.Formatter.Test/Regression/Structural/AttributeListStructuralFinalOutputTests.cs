@@ -559,7 +559,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 [/* c */A, B]
+                                 [/* c */ A, B]
                                  void M()
                                  {
                                  }
@@ -1752,7 +1752,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, which a code fix calls on the member it
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which a code fix calls on the member it
     /// rewrites, splits the member's attribute list and merges its parameter's lists
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1781,7 +1781,8 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
         {
             using (var workspace = new AdhocWorkspace())
             {
-                var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
+                var document = workspace.AddProject("TestProject", LanguageNames.CSharp)
+                                        .AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var method = root?.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
@@ -1796,7 +1797,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, which a code fix calls on the member it
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which a code fix calls on the member it
     /// rewrites, splits and places the method's <c>param:</c> and <c>typevar:</c> lists like its other lists, without merging
     /// them, and merges its parameter's <c>param:</c> lists
     /// </summary>
@@ -1830,7 +1831,8 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
         {
             using (var workspace = new AdhocWorkspace())
             {
-                var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
+                var document = workspace.AddProject("TestProject", LanguageNames.CSharp)
+                                        .AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var method = root?.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
@@ -1863,10 +1865,18 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
         foreach (var endOfLine in _lineEndings)
         {
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
             var text = ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
-            var expected = string.Join(endOfLine, "[param: A]", "    [param: B]", "    [typevar: F]", "    [typevar: A]", "    void M<T>([param: A, B] int x)", "    {", "    }");
+            var expected = string.Join(endOfLine,
+                                       "[param: A]",
+                                       "    [param: B]",
+                                       "    [typevar: F]",
+                                       "    [typevar: A]",
+                                       "    void M<T>([param: A, B] int x)",
+                                       "    {",
+                                       "    }");
 
             Assert.Contains(expected, text, $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{text}");
         }

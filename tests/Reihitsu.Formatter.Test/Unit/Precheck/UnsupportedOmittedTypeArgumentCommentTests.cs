@@ -43,7 +43,8 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(4, 63), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(4, 63),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -91,20 +92,22 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
     {
         foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
         {
-            AssertUnsupportedFor(OmittedTypeArgumentCommentReason, WrapInMethod($"        var t = {expression};"), reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
+            AssertUnsupportedFor(OmittedTypeArgumentCommentReason,
+                                 WrapInMethod($"        var t = {expression};"),
+                                 reported,
+                                 parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
         }
     }
 
     /// <summary>
-    /// Verifies the other side: a comment in a type argument list that holds a type, in front of the <c>&lt;</c>, and behind the
-    /// <c>&gt;</c> does not refuse the input under this shape
+    /// Verifies the other side: a comment in a type argument list that holds a type and one behind the <c>&gt;</c> do not refuse the
+    /// input
     /// </summary>
     /// <param name="expression">The expression</param>
     [TestMethod]
     [Requirement("FMT-UNSUP-018")]
     [DataRow("typeof(List<int /* c */>)", DisplayName = "Comment in a list with a type")]
     [DataRow("typeof(Dictionary<int, // c\n            string>)", DisplayName = "Line comment behind the comma of a list with types")]
-    [DataRow("typeof(Dictionary /* c */ <,>)", DisplayName = "In front of the opening angle bracket")]
     [DataRow("typeof(Dictionary<,> /* c */)", DisplayName = "Behind the closing angle bracket")]
     public void CommentOutsideAListOfOmittedTypeArgumentsIsSupported(string expression)
     {
@@ -147,7 +150,9 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
     public void OverlapWithOtherShapesGivesTheirReason()
     {
         AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod("        var t = typeof(Dictionary<\n// c\n,>);"), "// c");
-        AssertUnsupportedFor(VariableDeclarationCommentReason, "using System;\nusing System.Collections.Generic;\n\nclass C\n{\n    [Obsolete(nameof(Dictionary</* c */,>))]\n    private int _f;\n}", "/* c */");
+        AssertUnsupportedFor(VariableDeclarationCommentReason,
+                             "using System;\nusing System.Collections.Generic;\n\nclass C\n{\n    [Obsolete(nameof(Dictionary</* c */,>))]\n    private int _f;\n}",
+                             "/* c */");
     }
 
     /// <summary>
@@ -167,7 +172,8 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
 
             Assert.AreEqual(OmittedTypeArgumentCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(list)?.Reason);
             Assert.AreEqual(OmittedTypeArgumentCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(list.Parent)?.Reason);
-            Assert.AreEqual(OmittedTypeArgumentCommentReason, ReihitsuFormatter.FormatNode(list.Parent, cancellationToken: TestContext.CancellationToken).Unsupported?.Reason);
+            Assert.AreEqual(OmittedTypeArgumentCommentReason,
+                            ReihitsuFormatter.FormatNode(list.Parent, cancellationToken: TestContext.CancellationToken).Unsupported?.Reason);
             Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(list.Arguments[0]));
         }
     }
@@ -181,7 +187,8 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-018")]
     public void OutputOfAJoinedListIsNotUnsupported()
     {
-        AssertRuleResult(WrapInMethod("        var t = typeof(Dictionary<,\n            >); // c"), WrapInMethod("        var t = typeof(Dictionary<,>); // c"));
+        AssertRuleResult(WrapInMethod("        var t = typeof(Dictionary<,\n            >); // c"),
+                         WrapInMethod("        var t = typeof(Dictionary<,>); // c"));
     }
 
     /// <summary>

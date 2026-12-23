@@ -1768,7 +1768,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     /// <summary>
     /// Verifies the specification example: a comment inside an initializer value does not withhold the fix, and stays in
     /// that value. The space between the comment and the argument is the one the formatter writes behind a comment that
-    /// <c>(</c> carries (FMT-SPACE-013)
+    /// <c>(</c> carries (FMT-SPACE-045)
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1788,7 +1788,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         const string fixedSource = """
                                    class C
                                    {
-                                       private static int _first = Offset(/* c */1);
+                                       private static int _first = Offset(/* c */ 1);
                                        private static int _second;
 
                                        private static int Offset(int value) => value;
@@ -1802,7 +1802,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     /// Verifies the specification example: a comment in front of the declaration stays on the first field, a comment inside
     /// an initializer value stays in that value, and a comment behind the semicolon stays behind the last field. The space
     /// between the comment and the argument is the one the formatter writes behind a comment that <c>(</c> carries
-    /// (FMT-SPACE-013)
+    /// (FMT-SPACE-045)
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1823,7 +1823,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                    class C
                                    {
                                        // The coordinates
-                                       private static int _x = Offset(/* horizontal */1);
+                                       private static int _x = Offset(/* horizontal */ 1);
                                        private static int _y; // vertical
 
                                        private static int Offset(int value) => value;
@@ -3164,12 +3164,19 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     /// <param name="reportedDeclaratorName">Name of the declarator the diagnostic is reported on</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task AssertSingleFixUnderBothLineEndings(string source, string fixedSource, string reportedDeclaratorName, DocumentationMode documentationMode)
+    private static async Task AssertSingleFixUnderBothLineEndings(string source,
+                                                                  string fixedSource,
+                                                                  string reportedDeclaratorName,
+                                                                  DocumentationMode documentationMode)
     {
         TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-        Assert.AreEqual(fixedSource, await ApplyFixOfDeclarationAsync(plainSource, reportedDeclaratorName, documentationMode), "Unexpected fix result under LF line endings.");
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource), await ApplyFixOfDeclarationAsync(NormalizeToCarriageReturnLineFeed(plainSource), reportedDeclaratorName, documentationMode), "Unexpected fix result under CRLF line endings.");
+        Assert.AreEqual(fixedSource,
+                        await ApplyFixOfDeclarationAsync(plainSource, reportedDeclaratorName, documentationMode),
+                        "Unexpected fix result under LF line endings.");
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource),
+                        await ApplyFixOfDeclarationAsync(NormalizeToCarriageReturnLineFeed(plainSource), reportedDeclaratorName, documentationMode),
+                        "Unexpected fix result under CRLF line endings.");
     }
 
     /// <summary>
@@ -3218,7 +3225,9 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
 
         Assert.AreEqual(formattedSource, Format(plainSource), "Formatting the source must give the formatted source.");
         Assert.AreEqual(formattedSource, Format(fixedSource), "Formatting the fix result must give the formatted source.");
-        Assert.AreEqual(fixedSource, string.Join("\n", formattedSource.Split('\n').Where(line => line.Trim().Length > 0)), "The fix result must differ from the formatted source only by blank lines.");
+        Assert.AreEqual(fixedSource,
+                        string.Join("\n", formattedSource.Split('\n').Where(line => line.Trim().Length > 0)),
+                        "The fix result must differ from the formatted source only by blank lines.");
     }
 
     #endregion // Methods

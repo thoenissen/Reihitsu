@@ -143,7 +143,9 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
             var actual = TabReplacementPhase.Execute(node, TestContext.CancellationToken).ToFullString();
 
             // Assert
-            Assert.AreEqual(NormalizeLineEndings(GenerateClass(_ => FourSpaces, "\t"), endOfLine), actual, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(GenerateClass(_ => FourSpaces, "\t"), endOfLine),
+                            actual,
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -155,7 +157,8 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
     public void ThrowsWhenCancellationIsRequested()
     {
         // Arrange
-        var root = CSharpSyntaxTree.ParseText(GenerateFile(_ => "\t", "\t"), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText(GenerateFile(_ => "\t", "\t"), cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         using (var cancellationTokenSource = new CancellationTokenSource())
         {
@@ -297,12 +300,16 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken)
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                  parseOptions,
+                                                  cancellationToken: TestContext.CancellationToken)
                                        .GetRoot(TestContext.CancellationToken);
 
             var actual = TabReplacementPhase.Execute(root, TestContext.CancellationToken).ToFullString();
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            actual,
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

@@ -147,16 +147,14 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side: a gap next to no keyword of the clause that holds it — between an ordering's comma and the next
-    /// ordering, and between a clause and a query continuation's <c>into</c> — keeps its line break
+    /// Verifies the other side: a gap between a clause and a query continuation's <c>into</c>, which lies next to no keyword of
+    /// the clause that holds it, keeps its line break
     /// </summary>
     /// <param name="clauses">The clauses behind the query's <c>from</c> clause, with the line break</param>
     /// <param name="front">The text at the end of the line in front of the line break</param>
     /// <param name="behind">The text at the start of the line behind the line break</param>
     [TestMethod]
     [Requirement("FMT-BREAK-048")]
-    [DataRow("from v in a\n                orderby v,\n                    -v\n                select v;", "orderby v,", "-v", DisplayName = "Behind an ordering's comma")]
-    [DataRow("from v in a\n                orderby v\n                    , -v\n                select v;", "orderby v", ", -v", DisplayName = "In front of an ordering's comma")]
     [DataRow("from v in a\n                group v by v\n                into g\n                select g;", "group v by v", "into g", DisplayName = "In front of the into of a query continuation")]
     public void GapsNextToNoKeywordOfTheirClauseKeepTheirLineBreak(string clauses, string front, string behind)
     {
@@ -172,7 +170,9 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     [Requirement("FMT-BREAK-048")]
     public void GapBetweenTwoClausesOfANestedQueryKeepsItsLineBreak()
     {
-        AssertLineBreakIsKept(WrapInMethod("        var q = from v in a\n                where (from w in b\n                       select w).Any()\n                select v;"), "where (from w in b", "select w).Any()");
+        AssertLineBreakIsKept(WrapInMethod("        var q = from v in a\n                where (from w in b\n                       select w).Any()\n                select v;"),
+                              "where (from w in b",
+                              "select w).Any()");
     }
 
     /// <summary>

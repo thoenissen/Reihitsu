@@ -63,7 +63,9 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
 
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
-            Assert.AreEqual(new LinePosition(2, 12), result.Unsupported.Location.GetLineSpan().StartLinePosition, $"The comment starts in line 3, column 13 under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(new LinePosition(2, 12),
+                            result.Unsupported.Location.GetLineSpan().StartLinePosition,
+                            $"The comment starts in line 3, column 13 under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -227,7 +229,9 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var text = NormalizeLineEndings(RefusedMethodBesideFormattableMethod, endOfLine);
-            var method = FindMethod(CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken), "M");
+            var method = FindMethod(CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken)
+                                                    .GetRoot(TestContext.CancellationToken),
+                                    "M");
 
             var result = ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken);
 
@@ -245,7 +249,9 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-003")]
     public void FormatNodeFormatsANodeBesideAnUnsupportedShape()
     {
-        var method = FindMethod(CSharpSyntaxTree.ParseText(RefusedMethodBesideFormattableMethod, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken), "N");
+        var method = FindMethod(CSharpSyntaxTree.ParseText(RefusedMethodBesideFormattableMethod, cancellationToken: TestContext.CancellationToken)
+                                                .GetRoot(TestContext.CancellationToken),
+                                "N");
 
         var result = ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken);
 
@@ -254,7 +260,7 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with the method <c>N</c> as
+    /// Verifies the specification example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> with the method <c>N</c> as
     /// target formats <c>N</c>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -286,13 +292,14 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
                 var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(result.Unsupported);
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
             }
         }
     }
 
     /// <summary>
-    /// Verifies the specification example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with the method <c>M</c> as
+    /// Verifies the specification example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> with the method <c>M</c> as
     /// target returns the document unchanged and reports the comment's span in the document's syntax tree
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -339,7 +346,10 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                          FindMethod(root, "N"),
+                                                                                          type,
+                                                                                          TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(result.Unsupported, text);
@@ -390,10 +400,16 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, root.DescendantNodes().OfType<FieldDeclarationSyntax>().Single(), type, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                          root.DescendantNodes()
+                                                                                              .OfType<FieldDeclarationSyntax>()
+                                                                                              .Single(),
+                                                                                          type,
+                                                                                          TestContext.CancellationToken);
 
                 Assert.IsNull(result.Unsupported);
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
             }
         }
     }
@@ -445,7 +461,10 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
             var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
             var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(candidate => candidate.Identifier.ValueText == "D");
 
-            var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+            var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                      FindMethod(root, "N"),
+                                                                                      type,
+                                                                                      TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
             Assert.AreEqual(expected, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
@@ -484,17 +503,29 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
                 var document = CreateDocument(workspace, text);
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
 
-                var creationResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root.DescendantNodes().OfType<ObjectCreationExpressionSyntax>().Single(), TestContext.CancellationToken);
+                var creationResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                       root.DescendantNodes()
+                                                                                           .OfType<ObjectCreationExpressionSyntax>()
+                                                                                           .Single(),
+                                                                                       TestContext.CancellationToken);
 
                 Assert.IsNull(creationResult.Unsupported, "The object creation holds neither the variable declaration nor the =.");
 
-                var clauseResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root.DescendantNodes().OfType<EqualsValueClauseSyntax>().Single(), TestContext.CancellationToken);
+                var clauseResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     root.DescendantNodes()
+                                                                                         .OfType<EqualsValueClauseSyntax>()
+                                                                                         .Single(),
+                                                                                     TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await clauseResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 Assert.AreEqual(AssignmentCommentReason, clauseResult.Unsupported?.Reason);
                 AssertLocationIsShape(clauseResult.Unsupported.Location, text, "/* a */", 0, "the document's");
 
-                var statementResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Single(), TestContext.CancellationToken);
+                var statementResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                        root.DescendantNodes()
+                                                                                            .OfType<LocalDeclarationStatementSyntax>()
+                                                                                            .Single(),
+                                                                                        TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await statementResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(statementResult.Unsupported, text, "/* a */");
@@ -613,7 +644,9 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
                 var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, context, TestContext.CancellationToken);
 
                 Assert.AreEqual(result.Unsupported?.Reason, found?.Reason, "The query and the entry point must give the same reason.");
-                Assert.AreEqual(result.Unsupported?.Location.SourceSpan, found?.Location.SourceSpan, "The query and the entry point must give the same location.");
+                Assert.AreEqual(result.Unsupported?.Location.SourceSpan,
+                                found?.Location.SourceSpan,
+                                "The query and the entry point must give the same location.");
 
                 if (shape == null)
                 {
@@ -623,7 +656,9 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
                 }
 
                 Assert.IsNotNull(found);
-                Assert.AreEqual(text, (await found.Location.SourceTree.GetTextAsync(TestContext.CancellationToken)).ToString(), "The location must be in the caller's syntax tree.");
+                Assert.AreEqual(text,
+                                (await found.Location.SourceTree.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                "The location must be in the caller's syntax tree.");
                 Assert.AreEqual(new TextSpan(text.IndexOf(shape, StringComparison.Ordinal), shape.Length), found.Location.SourceSpan);
             }
         }
@@ -671,7 +706,9 @@ public class UnsupportedSyntaxEntryPointTests : FormatterTestsBase
 
         Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(clause.Value));
         Assert.AreEqual(AssignmentCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(clause)?.Reason);
-        AssertReportsComment(ReihitsuFormatter.FindUnsupportedSyntax(root.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Single()), input, "/* a */");
+        AssertReportsComment(ReihitsuFormatter.FindUnsupportedSyntax(root.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Single()),
+                             input,
+                             "/* a */");
     }
 
     /// <summary>

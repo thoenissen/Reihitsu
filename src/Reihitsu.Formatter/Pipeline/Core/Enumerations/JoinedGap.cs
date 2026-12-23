@@ -1,12 +1,13 @@
 ﻿namespace Reihitsu.Formatter.Pipeline.Core.Enumerations;
 
 /// <summary>
-/// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041,
-/// FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067), and the gaps in front of the
-/// opening delimiter of a parameter list that the line-break phase joins onto the declaration's line (FMT-BREAK-011,
-/// FMT-BREAK-045). The precheck refuses each of them when it holds a comment, a directive, or disabled text (FMT-UNSUP-017) —
-/// in front of a statement's <c>;</c> and of the <c>;</c> of a converted expression body only a comment —, except the gaps
-/// inside a <c>ref</c> or <c>scoped</c> type, which it refuses wherever the type stands (FMT-UNSUP-024)
+/// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-009, FMT-BREAK-016, FMT-BREAK-017,
+/// FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070 to
+/// FMT-BREAK-072, FMT-BREAK-076), and the gaps in front of the opening delimiter of a parameter list that the line-break phase joins onto the
+/// declaration's line (FMT-BREAK-011, FMT-BREAK-045). The precheck refuses each of them when it holds a comment, a directive,
+/// or disabled text (FMT-UNSUP-017) — in front of a statement's, a declaration's, or a directive's <c>;</c> and of the <c>;</c>
+/// of an expression body only a comment —, except the gaps inside a <c>ref</c> or <c>scoped</c> type, which it refuses wherever
+/// the type stands (FMT-UNSUP-024)
 /// </summary>
 internal enum JoinedGap
 {
@@ -139,9 +140,53 @@ internal enum JoinedGap
     /// <summary>
     /// In front of the <c>;</c> of the expression body of a method, a constructor, a finalizer, an operator, or a conversion
     /// operator, which the conversion into a block turns into a statement's <c>;</c>; refused by FMT-UNSUP-017 for a comment
-    /// only, joined by no requirement
+    /// only, and joined by FMT-BREAK-009 where the formatter keeps the expression body, which refuses the join across a
+    /// directive or disabled text
     /// </summary>
     ExpressionBodySemicolon,
+
+    /// <summary>
+    /// In front of the <c>;</c> that ends a declaration or a directive and is no statement's: of a using directive, an extern
+    /// alias directive, a file-scoped namespace's head, a field, an event field, a delegate, a property behind its initializer
+    /// or its expression body, an indexer's expression body, a method, a constructor, a finalizer, an operator, or a conversion
+    /// operator without a body, an accessor without a body or with an expression body, and a type declared with a <c>;</c>;
+    /// joined by FMT-BREAK-009, which refuses the join across a directive or disabled text, and refused by FMT-UNSUP-017 for a
+    /// comment only (FMT-UNSUP-004 refuses it first in a field and an event field)
+    /// </summary>
+    DeclarationSemicolon,
+
+    /// <summary>
+    /// Between the <c>yield</c> of a <c>yield return</c> or <c>yield break</c> statement and its second keyword, and between the
+    /// <c>goto</c> of a <c>goto case</c> or <c>goto default</c> statement and its second keyword (FMT-BREAK-070)
+    /// </summary>
+    StatementHeadKeyword,
+
+    /// <summary>
+    /// In front of the label of a <c>goto</c> statement or the value of a <c>goto case</c> statement (FMT-BREAK-070)
+    /// </summary>
+    GotoTarget,
+
+    /// <summary>
+    /// Between the keywords of an extern alias directive's or a using directive's head — <c>extern alias</c>, <c>global using</c>, <c>using static</c>, <c>using unsafe</c> — and in front of the name of a
+    /// using alias (FMT-BREAK-070)
+    /// </summary>
+    DirectiveHeadKeyword,
+
+    /// <summary>
+    /// In front of the name of an extern alias directive, and in front of the name a using directive without an alias imports
+    /// (FMT-BREAK-070)
+    /// </summary>
+    DirectiveName,
+
+    /// <summary>
+    /// On either side of the <c>..</c> of a range expression (FMT-BREAK-071)
+    /// </summary>
+    RangeOperator,
+
+    /// <summary>
+    /// Behind the <c>..</c> of a spread element or a slice pattern, in front of its expression or its pattern (FMT-BREAK-072)
+    /// </summary>
+    SpreadOrSlice,
 
     /// <summary>
     /// On either side of the <c>.</c> of a qualified name, the <c>::</c> of an alias-qualified name, or the <c>.</c> that ends
@@ -158,6 +203,22 @@ internal enum JoinedGap
     /// In front of the <c>[</c> of an array rank specifier; joined by FMT-BREAK-054
     /// </summary>
     ArrayRankSpecifier,
+
+    /// <summary>
+    /// In front of the <c>?</c> of a nullable type; joined by FMT-BREAK-076
+    /// </summary>
+    NullableType,
+
+    /// <summary>
+    /// In front of the <c>*</c> of a pointer type; joined by FMT-BREAK-076
+    /// </summary>
+    PointerType,
+
+    /// <summary>
+    /// In front of the <c>&lt;</c> of a type argument list, whether its type arguments are written or omitted; joined by
+    /// FMT-BREAK-076
+    /// </summary>
+    TypeArgumentList,
 
     /// <summary>
     /// Between the last token of a declaration's type, or the <c>var</c> of a <c>var</c> pattern, and the token behind it that

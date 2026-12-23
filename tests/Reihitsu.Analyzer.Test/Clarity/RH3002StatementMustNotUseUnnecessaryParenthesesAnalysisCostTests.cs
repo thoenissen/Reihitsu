@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics;
 using System.Linq;
 using System.Runtime.ExceptionServices;
 using System.Threading;
@@ -13,6 +12,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Rules.Clarity;
+using Reihitsu.Analyzer.Test.Base;
 
 namespace Reihitsu.Analyzer.Test.Clarity;
 
@@ -29,14 +29,10 @@ namespace Reihitsu.Analyzer.Test.Clarity;
 /// </summary>
 [TestClass]
 [DoNotParallelize]
+[TestCategory("Cost")]
 public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
 {
     #region Constants
-
-    /// <summary>
-    /// The factor between the size of the large input and the size of the base input
-    /// </summary>
-    private const int GrowthFactor = 8;
 
     /// <summary>
     /// The largest accepted ratio between the time of the large input and the time of the base input
@@ -44,12 +40,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     private const double MaximumCostRatio = 20;
 
     /// <summary>
-    /// The number of rounds that always run; a round takes one sample of each size
-    /// </summary>
-    private const int MinimumRounds = 3;
-
-    /// <summary>
-    /// The largest number of rounds; after <see cref="MinimumRounds"/>, the rounds stop once the time is within the bound
+    /// The largest number of rounds; after <see cref="LinearCostVerifier.MinimumRounds"/>, the rounds stop once the time
+    /// is within the bound
     /// </summary>
     private const int MaximumRounds = 7;
 
@@ -62,15 +54,6 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     private const int ParserStackSize = 64 * 1024 * 1024;
 
     #endregion // Constants
-
-    #region Fields
-
-    /// <summary>
-    /// The line endings each input is measured with
-    /// </summary>
-    private static readonly string[] _lineEndings = ["\n", "\r\n"];
-
-    #endregion // Fields
 
     #region Properties
 
@@ -637,43 +620,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     }
 
     /// <summary>
-    /// Analyzes the compilation the given number of times and measures the processor time and the wall-clock time
-    /// </summary>
-    /// <param name="compilation">The compilation</param>
-    /// <param name="repetitions">The number of analyses</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The processor time and the wall-clock time of all analyses</returns>
-    private static async Task<(TimeSpan ProcessorTime, TimeSpan Elapsed)> MeasureAsync(CSharpCompilation compilation, int repetitions, CancellationToken cancellationToken)
-    {
-        var processorTimeBefore = Environment.CpuUsage.TotalTime;
-        var stopwatch = Stopwatch.StartNew();
-
-        for (var repetition = 0; repetition < repetitions; repetition++)
-        {
-            await AnalyzeAsync(compilation, cancellationToken).ConfigureAwait(false);
-        }
-
-        stopwatch.Stop();
-
-        return (Environment.CpuUsage.TotalTime - processorTimeBefore, stopwatch.Elapsed);
-    }
-
-    /// <summary>
-    /// Returns the shorter of two durations
-    /// </summary>
-    /// <param name="first">First duration</param>
-    /// <param name="second">Second duration</param>
-    /// <returns>The shorter duration</returns>
-    private static TimeSpan Min(TimeSpan first, TimeSpan second)
-    {
-        return first < second ? first : second;
-    }
-
-    /// <summary>
-    /// Asserts, under each line ending, that the input of the base size and the input <see cref="GrowthFactor"/> times as
-    /// large report the expected number of RH3002 diagnostics and no other diagnostic, such as the AD0001 that reports an
-    /// analyzer exception, and that the analysis of the large input takes no more than <see cref="MaximumCostRatio"/> times
-    /// as long as the analysis of the base input
+    /// Asserts, under each line ending, that the input of the base size and the input
+    /// <see cref="LinearCostVerifier.GrowthFactor"/> times as large report the expected number of RH3002 diagnostics and no
+    /// other diagnostic, such as the AD0001 that reports an analyzer exception, and that the analysis of the large input takes
+    /// no more than <see cref="MaximumCostRatio"/> times as long as the analysis of the base input
     /// </summary>
     /// <param name="createSource">Creates the source of an input of the given size</param>
     /// <param name="baseSize">The size of the base input</param>
@@ -682,55 +632,36 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
     private async Task AssertAnalysisGrowsLinearlyAsync(Func<int, string> createSource, int baseSize, Func<int, int> getExpectedCount)
     {
         var cancellationToken = TestContext.CancellationToken;
-        var largeSize = baseSize * GrowthFactor;
+        var largeSize = baseSize * LinearCostVerifier.GrowthFactor;
 
-        foreach (var endOfLine in _lineEndings)
+        foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
-            var endingName = endOfLine == "\n" ? "LF" : "CRLF";
+            var endingName = LinearCostVerifier.GetLineEndingName(endOfLine);
             var baseInput = Parse(createSource(baseSize), endOfLine);
             var largeInput = Parse(createSource(largeSize), endOfLine);
 
-            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, getExpectedCount(baseSize)).ToList(),
+            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId,
+                                                      getExpectedCount(baseSize))
+                                              .ToList(),
                                     await AnalyzeAsync(baseInput, cancellationToken).ConfigureAwait(false),
                                     $"The diagnostics of the base input under {endingName} line endings.");
-            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, getExpectedCount(largeSize)).ToList(),
+            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId,
+                                                      getExpectedCount(largeSize))
+                                              .ToList(),
                                     await AnalyzeAsync(largeInput, cancellationToken).ConfigureAwait(false),
                                     $"The diagnostics of the large input under {endingName} line endings.");
 
-            var baseProcessorTime = TimeSpan.MaxValue;
-            var largeProcessorTime = TimeSpan.MaxValue;
-            var baseElapsed = TimeSpan.MaxValue;
-            var largeElapsed = TimeSpan.MaxValue;
-            var processorTimeRatio = double.MaxValue;
-            var elapsedRatio = double.MaxValue;
-
-            for (var round = 1; round <= MaximumRounds; round++)
-            {
-                var baseCost = await MeasureAsync(baseInput, GrowthFactor, cancellationToken).ConfigureAwait(false);
-                var largeCost = await MeasureAsync(largeInput, 1, cancellationToken).ConfigureAwait(false);
-
-                baseProcessorTime = Min(baseProcessorTime, baseCost.ProcessorTime);
-                largeProcessorTime = Min(largeProcessorTime, largeCost.ProcessorTime);
-                baseElapsed = Min(baseElapsed, baseCost.Elapsed);
-                largeElapsed = Min(largeElapsed, largeCost.Elapsed);
-
-                // A sample of the base input analyzes it GrowthFactor times, so the ratio of the time of one analysis is the
-                // ratio of the samples times GrowthFactor
-                processorTimeRatio = (double)largeProcessorTime.Ticks * GrowthFactor / Math.Max(1, baseProcessorTime.Ticks);
-                elapsedRatio = (double)largeElapsed.Ticks * GrowthFactor / Math.Max(1, baseElapsed.Ticks);
-
-                if (round >= MinimumRounds
-                    && Math.Min(processorTimeRatio, elapsedRatio) <= MaximumCostRatio)
-                {
-                    break;
-                }
-            }
-
-            var times = $"processor time {baseProcessorTime.TotalMilliseconds:F1} ms and {largeProcessorTime.TotalMilliseconds:F1} ms (ratio per analysis {processorTimeRatio:F1}), wall-clock time {baseElapsed.TotalMilliseconds:F1} ms and {largeElapsed.TotalMilliseconds:F1} ms (ratio per analysis {elapsedRatio:F1})";
-
-            TestContext.WriteLine($"{endingName}: {times}");
-
-            Assert.IsLessThanOrEqualTo(MaximumCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"Analyzing inputs of size {baseSize} and {largeSize} under {endingName} line endings must take time in proportion to the size: {times}.");
+            await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
+                                                              endingName,
+                                                              $"Analyzing inputs of size {baseSize} and {largeSize} under {endingName} line endings must take time in proportion to the size",
+                                                              "analysis",
+                                                              MaximumCostRatio,
+                                                              MaximumRounds,
+                                                              1,
+                                                              false,
+                                                              () => AnalyzeAsync(baseInput, cancellationToken),
+                                                              () => AnalyzeAsync(largeInput, cancellationToken))
+                                    .ConfigureAwait(false);
         }
     }
 

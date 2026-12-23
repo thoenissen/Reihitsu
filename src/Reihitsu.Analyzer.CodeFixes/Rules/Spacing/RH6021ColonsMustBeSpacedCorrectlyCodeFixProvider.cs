@@ -32,14 +32,19 @@ public class RH6021ColonsMustBeSpacedCorrectlyCodeFixProvider : CommentSafeSpanR
     #region CommentSafeSpanReplacementCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetReplacement(SyntaxNode root, SourceText sourceText, TextSpan diagnosticSpan, out TextSpan guardSpan, out TextSpan replacementSpan, out string replacementText)
+    protected override bool TryGetReplacement(SyntaxNode root,
+                                              SourceText sourceText,
+                                              TextSpan diagnosticSpan,
+                                              out TextSpan guardSpan,
+                                              out TextSpan replacementSpan,
+                                              out string replacementText)
     {
         var token = root.FindToken(diagnosticSpan.Start);
         var previousToken = token.GetPreviousToken();
         var nextToken = token.GetNextToken();
 
-        // Mirrors RH6021ColonsMustBeSpacedCorrectlyAnalyzer: a line-broken side already counts as spaced, so the
-        // fix must never touch it - only the flagged same-line side(s) may be rewritten.
+        // Mirrors RH6021ColonsMustBeSpacedCorrectlyAnalyzer: a line-broken side and a side that touches a comment
+        // already count as spaced, so the fix must never touch them - only the flagged side(s) may be rewritten.
         var (hasLeadingSpace, hasTrailingSpace) = AdjacentTokenSpacingUtilities.DetermineLineBreakTolerantSpacing(token, sourceText);
 
         if (hasLeadingSpace && hasTrailingSpace)

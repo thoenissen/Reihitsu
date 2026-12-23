@@ -135,7 +135,16 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer : 
     /// <summary>
     /// Canonical member kinds in the order used to build diagnostic messages
     /// </summary>
-    private static readonly string[] _canonicalKindOrder = [FieldKind, PropertyKind, ConstructorKind, FinalizerKind, EventKind, IndexerKind, OperatorKind, MethodKind];
+    private static readonly string[] _canonicalKindOrder = [
+                                                               FieldKind,
+                                                               PropertyKind,
+                                                               ConstructorKind,
+                                                               FinalizerKind,
+                                                               EventKind,
+                                                               IndexerKind,
+                                                               OperatorKind,
+                                                               MethodKind
+                                                           ];
 
     #endregion // Fields
 
@@ -221,7 +230,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer : 
     /// <param name="regions">Regions of the type with their nesting depth</param>
     /// <param name="regionName">Name of the innermost enclosing region</param>
     /// <returns><see langword="true"/> if the member lies in a top-level region and its innermost region has a name</returns>
-    private static bool TryGetContainingRegionName(MemberDeclarationSyntax memberDeclaration, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions, out string regionName)
+    private static bool TryGetContainingRegionName(MemberDeclarationSyntax memberDeclaration,
+                                                   IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions,
+                                                   out string regionName)
     {
         regionName = string.Empty;
 
@@ -266,7 +277,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer : 
                 continue;
             }
 
-            context.ReportDiagnostic(CreateDiagnostic(OrderingDeclarationUtilities.GetDiagnosticLocation(memberDeclaration), regionName, BuildExpectedKindDescription(expectedKinds)));
+            context.ReportDiagnostic(CreateDiagnostic(OrderingDeclarationUtilities.GetDiagnosticLocation(memberDeclaration),
+                                                      regionName,
+                                                      BuildExpectedKindDescription(expectedKinds)));
         }
     }
 

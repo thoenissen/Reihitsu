@@ -94,7 +94,11 @@ public abstract class ModifierOrderingCodeFixProviderBase : ReihitsuCodeFixProvi
         var originalModifiers = DeclarationModifierUtilities.GetModifiers(declaration);
 
         if (originalModifiers.Count == 0
-            || ModifierOrderingUtilities.TryWriteModifiersInOrder(originalModifiers, originalModifiers[originalModifiers.Count - 1].GetNextToken(), GetUpdatedModifiers(originalModifiers), out var updatedModifiers, out _) == false)
+            || ModifierOrderingUtilities.TryWriteModifiersInOrder(originalModifiers,
+                                                                  originalModifiers[originalModifiers.Count - 1].GetNextToken(),
+                                                                  GetUpdatedModifiers(originalModifiers),
+                                                                  out var updatedModifiers,
+                                                                  out _) == false)
         {
             updatedDeclaration = null;
 

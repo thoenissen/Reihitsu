@@ -34,7 +34,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     private static bool IsCanonicalElement(XmlNodeSyntax node)
     {
         return node is XmlElementSyntax or XmlEmptyElementSyntax
-               && XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node)) != XmlDocumentationElementOrderingUtilities.UnknownElementRank;
+               && XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node))
+                  != XmlDocumentationElementOrderingUtilities.UnknownElementRank;
     }
 
     /// <summary>
@@ -82,7 +83,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     {
         var diagnosticNode = root.FindNode(diagnosticSpan, findInsideTrivia: true, getInnermostNodeForTie: true);
         var reportedComment = diagnosticNode.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>();
-        var declaration = diagnosticNode.AncestorsAndSelf().FirstOrDefault(static node => node is MemberDeclarationSyntax or EnumMemberDeclarationSyntax);
+        var declaration = diagnosticNode.AncestorsAndSelf()
+                                        .FirstOrDefault(static node => node is MemberDeclarationSyntax or EnumMemberDeclarationSyntax);
 
         if (reportedComment == null
             || declaration == null)
@@ -108,9 +110,9 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     /// <returns>The text changes</returns>
     private static List<TextChange> CreateReorderChanges(DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText)
     {
-        // Only canonical elements participate in the reordering. Unknown or custom elements (such as
-        // <inheritdoc>, <seealso> or <include>) are tolerated by the analyzer and must keep their original
-        // positions, so they are pinned in place while the canonical elements are sorted around them
+        // Only the elements that CanonicalElementOrder lists participate in the reordering. Every other element,
+        // such as a custom one, is tolerated by the analyzer and must keep its original position, so it is pinned
+        // in place while the canonical elements are sorted around it
         var canonicalElements = documentationComment.Content
                                                     .Where(IsCanonicalElement)
                                                     .ToList();

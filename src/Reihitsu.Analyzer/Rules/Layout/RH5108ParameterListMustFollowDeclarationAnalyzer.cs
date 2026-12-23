@@ -52,7 +52,8 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzer : DiagnosticAnalyz
 
         var firstParameterFirstToken = parameterList.Parameters[0].GetFirstToken();
 
-        if (parameterList.OpenParenToken.GetLocation().GetLineSpan().StartLinePosition.Line == firstParameterFirstToken.GetLocation().GetLineSpan().StartLinePosition.Line)
+        if (parameterList.OpenParenToken.GetLocation().GetLineSpan().StartLinePosition.Line
+            == firstParameterFirstToken.GetLocation().GetLineSpan().StartLinePosition.Line)
         {
             return;
         }

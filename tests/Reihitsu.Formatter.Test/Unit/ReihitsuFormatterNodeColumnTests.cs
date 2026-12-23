@@ -11,7 +11,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that the node-level entry points <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> and
+/// Tests that the node-level entry points <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and
 /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> lay out the node they format at its own column, with
 /// every line in the column the indentation phase gives it and no line moved after the last phase, apart from the leading
 /// trivia <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> writes back as in the document
@@ -40,7 +40,8 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
         await AssertFormatsTarget(input, expected, SelectSingle<ObjectCreationExpressionSyntax>);
         AssertUnsupported(input, "/* a\n                   b */");
 
-        var root = await CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken).GetRootAsync(TestContext.CancellationToken);
+        var root = await CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken)
+                                         .GetRootAsync(TestContext.CancellationToken);
         var clause = root.DescendantNodes().OfType<EqualsValueClauseSyntax>().Single();
 
         Assert.AreEqual(AssignmentCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(clause)?.Reason);
@@ -105,12 +106,15 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    void M()\n    {\n        var s = \"\"\"\n\t\ta\n\t\t\"\"\";\n    }\n}", endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    void M()\n    {\n        var s = \"\"\"\n\t\ta\n\t\t\"\"\";\n    }\n}",
+                                                                       endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings("    void M()\n    {\n        var s = \"\"\"\n                a\n                \"\"\";\n    }", endOfLine),
+            Assert.AreEqual(NormalizeLineEndings("    void M()\n    {\n        var s = \"\"\"\n                a\n                \"\"\";\n    }",
+                                                 endOfLine),
                             result.ToFullString().TrimEnd('\r', '\n'),
                             $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
@@ -615,7 +619,9 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
 
         await AssertFormatsTargetWithContext(input,
                                              expected,
-                                             root => root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(type => type.Identifier.Text == "D"),
+                                             root => root.DescendantNodes()
+                                                         .OfType<ClassDeclarationSyntax>()
+                                                         .Single(type => type.Identifier.Text == "D"),
                                              root => root);
     }
 
@@ -704,9 +710,14 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
 
             var firstPass = ReihitsuFormatter.FormatNode(detachedRoot, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), firstPass, $"Unexpected first pass under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            firstPass,
+                            $"Unexpected first pass under {DescribeLineEnding(endOfLine)} line endings.");
 
-            var secondPass = ReihitsuFormatter.FormatNode(SyntaxFactory.ParseCompilationUnit(firstPass), cancellationToken: TestContext.CancellationToken).Output.ToFullString();
+            var secondPass = ReihitsuFormatter.FormatNode(SyntaxFactory.ParseCompilationUnit(firstPass),
+                                                          cancellationToken: TestContext.CancellationToken)
+                                              .Output
+                                              .ToFullString();
 
             Assert.AreEqual(firstPass, secondPass, $"The second pass must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
         }
@@ -763,7 +774,9 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
 
         await AssertFormatsTargetWithContext(input,
                                              expected,
-                                             root => root.DescendantNodes().OfType<VariableDeclaratorSyntax>().Single(declarator => declarator.Identifier.Text == "b"),
+                                             root => root.DescendantNodes()
+                                                         .OfType<VariableDeclaratorSyntax>()
+                                                         .Single(declarator => declarator.Identifier.Text == "b"),
                                              SelectSingle<LocalDeclarationStatementSyntax>);
     }
 
@@ -898,7 +911,9 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
 
         await AssertFormatsTargetWithContext(input,
                                              expected,
-                                             root => root.DescendantNodes().OfType<VariableDeclaratorSyntax>().Single(declarator => declarator.Identifier.Text == "b"),
+                                             root => root.DescendantNodes()
+                                                         .OfType<VariableDeclaratorSyntax>()
+                                                         .Single(declarator => declarator.Identifier.Text == "b"),
                                              SelectSingle<LocalDeclarationStatementSyntax>);
     }
 
@@ -1108,7 +1123,7 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> under LF and CRLF and
+    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> under LF and CRLF and
     /// asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -1139,7 +1154,10 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     /// <param name="selectTarget">Selects the target in the document's root</param>
     /// <param name="selectContext">Selects the context node in the document's root</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertFormatsTargetWithContext(string inputWithLf, string expectedWithLf, Func<SyntaxNode, SyntaxNode> selectTarget, Func<SyntaxNode, SyntaxNode> selectContext)
+    private async Task AssertFormatsTargetWithContext(string inputWithLf,
+                                                      string expectedWithLf,
+                                                      Func<SyntaxNode, SyntaxNode> selectTarget,
+                                                      Func<SyntaxNode, SyntaxNode> selectContext)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -1163,7 +1181,10 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     /// <param name="selectTarget">Selects the target in the document's root</param>
     /// <param name="selectContext">Selects the context node, or <see langword="null"/> to format without a context</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertFormatsTargetWithForeignLineBreaks(string inputWithLf, string expectedWithLf, Func<SyntaxNode, SyntaxNode> selectTarget, Func<SyntaxNode, SyntaxNode> selectContext)
+    private async Task AssertFormatsTargetWithForeignLineBreaks(string inputWithLf,
+                                                                string expectedWithLf,
+                                                                Func<SyntaxNode, SyntaxNode> selectTarget,
+                                                                Func<SyntaxNode, SyntaxNode> selectContext)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -1173,7 +1194,9 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
             foreach (var foreignLineBreak in foreignLineBreaks)
             {
                 var description = $"{DescribeLineEnding(endOfLine)} line endings with {string.Join(" ", foreignLineBreak.Select(character => $"U+{(int)character:X4}"))} as the foreign line break";
-                var firstPass = await Format(NormalizeLineEndings(inputWithLf, endOfLine).Replace("¶", foreignLineBreak), selectTarget, selectContext);
+                var firstPass = await Format(NormalizeLineEndings(inputWithLf, endOfLine).Replace("¶", foreignLineBreak),
+                                             selectTarget,
+                                             selectContext);
 
                 Assert.AreEqual(expected, firstPass, $"Unexpected first pass under {description}.");
 
@@ -1207,7 +1230,10 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
             var target = selectTarget(root);
             var result = selectContext == null
                              ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
-                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, selectContext(root), TestContext.CancellationToken)).Output;
+                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                             target,
+                                                                                             selectContext(root),
+                                                                                             TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

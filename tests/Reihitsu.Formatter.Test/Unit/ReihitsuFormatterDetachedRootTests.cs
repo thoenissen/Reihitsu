@@ -69,7 +69,7 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> with a statement behind a blank line
+    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> with a statement behind a blank line
     /// keeps the blank line and returns the document as it is, the tab replaced by one space
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -336,9 +336,15 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             var withSpace = await Format(NormalizeLineEndings(input, endOfLine).Replace(WhitespaceMarker, " "), SelectAssignedInitializer, null);
             var withTab = await Format(NormalizeLineEndings(input, endOfLine).Replace(WhitespaceMarker, "\t"), SelectAssignedInitializer, null);
 
-            Assert.AreEqual(withSpace, withTab, $"A tab in the target must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.Contains(NormalizeLineEndings("        {\n            L = {", endOfLine), withSpace, $"The opening brace must stay on the assignment's line under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(withSpace, await Format(withSpace, SelectAssignedInitializer, null), $"The second pass must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(withSpace,
+                            withTab,
+                            $"A tab in the target must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains(NormalizeLineEndings("        {\n            L = {", endOfLine),
+                            withSpace,
+                            $"The opening brace must stay on the assignment's line under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(withSpace,
+                            await Format(withSpace, SelectAssignedInitializer, null),
+                            $"The second pass must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -391,7 +397,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
                 var firstPass = await Format(NormalizeLineEndings(input, endOfLine).Replace(WhitespaceMarker, whitespace), SelectInnerIf, null);
 
                 Assert.EndsWith(NormalizeLineEndings(expectedEnd, endOfLine), firstPass, $"Unexpected braces and body under {description}.");
-                Assert.AreEqual(firstPass, await Format(firstPass, SelectInnerIf, null), $"The second pass must not change the output under {description}.");
+                Assert.AreEqual(firstPass,
+                                await Format(firstPass, SelectInnerIf, null),
+                                $"The second pass must not change the output under {description}.");
             }
         }
     }
@@ -585,6 +593,285 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the first FMT-PIPE-041 example for the <c>if</c>: the statement of a labeled statement on the label's line gets
+    /// its braces and its <c>else</c> under the label, and its body one level deeper, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task LabeledIfTargetGetsItsBracesAndItsElseUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        L: if⇥(a) { c++; } else { c--; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        L: if (a)\n        {\n            c++;\n        }\n        else\n        {\n            c--;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the first FMT-PIPE-041 example for the <c>do</c>: its braces and its <c>while</c> stand under the label, with and
+    /// without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task LabeledDoTargetGetsItsBracesAndItsWhileUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a)\n    {\n        D: do⇥{ a = false; } while (a);\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a)\n    {\n        D: do\n        {\n            a = false;\n        }\n        while (a);\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<DoStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the first FMT-PIPE-041 example behind two labels on one line: the braces stand under the first label, with and
+    /// without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindTwoLabelsOnOneLineGetsItsBracesUnderTheFirstLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        A: B: if⇥(a) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        A: B: if (a)\n        {\n            c++;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the third FMT-PIPE-041 example behind a <c>case</c> label: the braces stand under the label <c>K</c> in column 20,
+    /// not where the line starts, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindACaseLabelAndALabelGetsItsBracesUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        switch (c)\n        {\n            case 1: K: if⇥(a) { c++; }\n                break;\n        }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        switch (c)\n        {\n            case 1: K: if (a)\n                    {\n                        c++;\n                    }\n                break;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the third FMT-PIPE-041 example behind another statement: the braces stand under the label <c>L</c> in column 13,
+    /// not where the line starts, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindAnotherStatementAndALabelGetsItsBracesUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        c++; L: if⇥(a) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        c++; L: if (a)\n             {\n                 c++;\n             }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> with the statement behind a <c>case</c>
+    /// label and a label as target and the labeled statement of that label as context gives the columns of
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>,
+    /// with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindALabelWithTheLabeledStatementAsContextGetsItsBracesUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        switch (c)\n        {\n            case 1: K: if⇥(a) { c++; }\n                break;\n        }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        switch (c)\n        {\n            case 1: K: if (a)\n                    {\n                        c++;\n                    }\n                break;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input,
+                                  expected,
+                                  SelectLabeledStatementsStatement<IfStatementSyntax>,
+                                  root => SelectLabeledStatementsStatement<IfStatementSyntax>(root).Parent);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 condition of the first label on the line on the side of a label on an earlier line: below an
+    /// outdented label on a line of its own, the braces stand under the label on the target's line, with and without a tab in the
+    /// target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindALabelBelowALabelOnALineOfItsOwnGetsItsBracesUnderTheLabelOnItsLine()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n    A:\n        B: if⇥(a) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n    A:\n        B: if (a)\n        {\n            c++;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 condition of the colon's line on the side of a target on a line of its own below its outdented
+    /// label: the target starts its line, and its braces stand under it, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetOnALineOfItsOwnBelowItsLabelGetsItsBracesUnderItself()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n    L:\n        if⇥(a) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n    L:\n        if (a)\n        {\n            c++;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 condition of the colon's line on the side of a target behind the last line of a multi-line
+    /// comment that began behind the colon: its braces stand under its <c>if</c> keyword, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindAMultiLineCommentBehindTheLabelGetsItsBracesUnderItsKeyword()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        L: /* a\n           b */ if⇥(a) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        L: /* a\n           b */ if (a)\n                {\n                    c++;\n                }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 condition of the labeled statement's statement on the side of the embedded statement of a loop
+    /// behind a label: the <c>if</c> is no statement of a labeled statement, and its braces stand under its <c>if</c> keyword, with
+    /// and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task EmbeddedIfOfALoopBehindALabelGetsItsBracesUnderItsKeyword()
+    {
+        const string input = "class C\n{\n    void M(bool a, bool b, int c)\n    {\n        W: while (b) if⇥(a) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, bool b, int c)\n    {\n        W: while (b) if (a)\n                     {\n                         c++;\n                     }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, Select<IfStatementSyntax>(statement => statement.Parent is WhileStatementSyntax));
+    }
+
+    /// <summary>
+    /// Verifies that the <c>if</c> of an <c>else if</c> whose chain stands behind another statement and a label is FMT-PIPE-036's
+    /// target, laid out from the start of the line, not from the label, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-036")]
+    [Requirement("FMT-PIPE-041")]
+    public async Task ElseIfTargetOnTheLineOfALabelGetsItsBracesWhereTheLineStarts()
+    {
+        const string input = "class C\n{\n    void M(bool a, bool b, int c)\n    {\n        c++; L: if (a) { } else if⇥(b) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, bool b, int c)\n    {\n        c++; L: if (a) { } else if (b)\n        {\n            c++;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectElseIf);
+    }
+
+    /// <summary>
+    /// Verifies that a labeled <c>if</c> with an <c>else if</c> as target gets every brace, the <c>else</c>, and the inner
+    /// <c>if</c>'s braces under the label behind another statement, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task LabeledIfWithAnElseIfTargetGetsEveryBraceUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, bool b, int c)\n    {\n        c++; L: if⇥(a) { c++; } else if (b) { c--; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, bool b, int c)\n    {\n        c++; L: if (a)\n             {\n                 c++;\n             }\n             else if (b)\n             {\n                 c--;\n             }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that a labeled <c>try</c> as target, a kind other than <c>if</c> and <c>do</c>, gets its braces and its
+    /// <c>finally</c> under the label, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task LabeledTryTargetGetsItsBracesAndItsFinallyUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(int c)\n    {\n        c++; L: try⇥{ c++; } finally { c--; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(int c)\n    {\n        c++; L: try\n             {\n                 c++;\n             }\n             finally\n             {\n                 c--;\n             }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<TryStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that a labeled <c>if</c> whose condition spans lines, as target, keeps the line aligned to an anchor on the
+    /// condition's line under that anchor, while its braces and its body stand under the label, with and without a tab in the
+    /// target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task LabeledIfTargetWithAWrappedConditionKeepsTheAnchoredLineUnderItsAnchor()
+    {
+        const string input = "class C\n{\n    void M(int a)\n    {\n        L: if⇥(N(1,\n                2)) { a--; }\n    }\n\n    bool N(int x, int y)\n    {\n        return x > y;\n    }\n}";
+        const string expected = "class C\n{\n    void M(int a)\n    {\n        L: if (N(1,\n                 2))\n        {\n            a--;\n        }\n    }\n\n    bool N(int x, int y)\n    {\n        return x > y;\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 condition of the first label on the line on the side of a <c>/* */</c> comment in front of the
+    /// label: the braces stand under the label in column 16, not where the line starts, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindACommentAndALabelGetsItsBracesUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        /* x */ L: if⇥(a) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        /* x */ L: if (a)\n                {\n                    c++;\n                }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 condition of the first label on the line on the side of the opening brace of an enclosing block
+    /// whose header stands on the same line: the braces stand under the label in column 17, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindAnEnclosingOpeningBraceAndALabelGetsItsBracesUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, bool b, int c)\n    {\n        if (b) { L: if⇥(a) { c++; }\n        }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, bool b, int c)\n    {\n        if (b) { L: if (a)\n                 {\n                     c++;\n                 }\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 condition of the first label on the line on the side of the opening brace of a lambda block on
+    /// the same line: the braces stand under the label in column 20, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindALambdasOpeningBraceAndALabelGetsItsBracesUnderTheLabel()
+    {
+        const string input = "using System;\n\nclass C\n{\n    void M(bool a, int c)\n    {\n        Run(() => { L: if⇥(a) { c++; }\n        });\n    }\n\n    void Run(Action f)\n    {\n    }\n}";
+        const string expected = "using System;\n\nclass C\n{\n    void M(bool a, int c)\n    {\n        Run(() => { L: if (a)\n                    {\n                        c++;\n                    }\n        });\n    }\n\n    void Run(Action f)\n    {\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies the FMT-PIPE-041 condition of the colon's line with a <c>/** */</c> comment between the colon and the statement:
+    /// they stay on one line, and the braces stand under the label, with and without a tab in the target
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-041")]
+    public async Task TargetBehindALabelAndADocumentationCommentGetsItsBracesUnderTheLabel()
+    {
+        const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        K: /** k */ if⇥(a) { c++; }\n    }\n}";
+        const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        K: /** k */ if (a)\n        {\n            c++;\n        }\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>);
+    }
+
+    /// <summary>
     /// Returns a selector of the first node of the given type that matches the predicate
     /// </summary>
     /// <typeparam name="TNode">Type of the node</typeparam>
@@ -597,13 +884,27 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Selects the first statement of the given type that is the statement of a labeled statement
+    /// </summary>
+    /// <typeparam name="TStatement">Type of the statement</typeparam>
+    /// <param name="root">Syntax root</param>
+    /// <returns>The statement</returns>
+    private static SyntaxNode SelectLabeledStatementsStatement<TStatement>(SyntaxNode root)
+        where TStatement : StatementSyntax
+    {
+        return root.DescendantNodes().OfType<TStatement>().First(statement => statement.Parent is LabeledStatementSyntax);
+    }
+
+    /// <summary>
     /// Selects the statement that calls <c>Call</c>
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <returns>The statement</returns>
     private static SyntaxNode SelectCall(SyntaxNode root)
     {
-        return root.DescendantNodes().OfType<ExpressionStatementSyntax>().Single(statement => statement.Expression is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "Call" } });
+        return root.DescendantNodes()
+                   .OfType<ExpressionStatementSyntax>()
+                   .Single(statement => statement.Expression is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "Call" } });
     }
 
     /// <summary>
@@ -633,7 +934,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     /// <returns>The invocation</returns>
     private static SyntaxNode SelectSelectInvocation(SyntaxNode root)
     {
-        return root.DescendantNodes().OfType<InvocationExpressionSyntax>().Single(invocation => invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "Select" });
+        return root.DescendantNodes()
+                   .OfType<InvocationExpressionSyntax>()
+                   .Single(invocation => invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "Select" });
     }
 
     /// <summary>
@@ -768,16 +1071,21 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             foreach (var whitespace in _markedWhitespace)
             {
                 var description = Describe(endOfLine, whitespace);
-                var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace), cancellationToken: TestContext.CancellationToken);
+                var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace),
+                                                      cancellationToken: TestContext.CancellationToken);
                 var node = selectNode(tree.GetRoot(TestContext.CancellationToken));
 
                 var firstPass = ReihitsuFormatter.FormatNode(node, indentLevel, TestContext.CancellationToken).Output;
 
-                Assert.AreEqual(NormalizeLineEndings(expectedWithLf, endOfLine), firstPass.ToFullString(), $"Unexpected first pass under {description}.");
+                Assert.AreEqual(NormalizeLineEndings(expectedWithLf, endOfLine),
+                                firstPass.ToFullString(),
+                                $"Unexpected first pass under {description}.");
 
                 var secondPass = ReihitsuFormatter.FormatNode(firstPass, depth, TestContext.CancellationToken).Output;
 
-                Assert.AreEqual(firstPass.ToFullString(), secondPass.ToFullString(), $"The second pass must not change the result under {description}.");
+                Assert.AreEqual(firstPass.ToFullString(),
+                                secondPass.ToFullString(),
+                                $"The second pass must not change the result under {description}.");
             }
         }
     }
@@ -796,7 +1104,8 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             foreach (var whitespace in _markedWhitespace)
             {
                 var description = Describe(endOfLine, whitespace);
-                var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace), cancellationToken: TestContext.CancellationToken);
+                var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace),
+                                                      cancellationToken: TestContext.CancellationToken);
                 var node = selectNode(tree.GetRoot(TestContext.CancellationToken));
                 var nodeWithoutParent = CSharpSyntaxTree.Create((CSharpSyntaxNode)node).GetRoot(TestContext.CancellationToken);
 
@@ -805,7 +1114,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
                 var attached = ReihitsuFormatter.FormatNode(node, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
                 var detached = ReihitsuFormatter.FormatNode(nodeWithoutParent, depth, TestContext.CancellationToken).Output.ToFullString();
 
-                Assert.AreEqual(detached, attached, $"The node that is part of a tree must get the result of the node without a parent under {description}.");
+                Assert.AreEqual(detached,
+                                attached,
+                                $"The node that is part of a tree must get the result of the node without a parent under {description}.");
             }
         }
     }
@@ -819,7 +1130,10 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     /// <param name="selectTarget">Selects the target in the document's root</param>
     /// <param name="selectContext">Selects the context node, or <see langword="null"/> to format without a context</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertFormatsTarget(string inputWithLf, string expectedWithLf, Func<SyntaxNode, SyntaxNode> selectTarget, Func<SyntaxNode, SyntaxNode> selectContext = null)
+    private async Task AssertFormatsTarget(string inputWithLf,
+                                           string expectedWithLf,
+                                           Func<SyntaxNode, SyntaxNode> selectTarget,
+                                           Func<SyntaxNode, SyntaxNode> selectContext = null)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -827,7 +1141,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             {
                 var description = Describe(endOfLine, whitespace);
                 var expected = NormalizeLineEndings(expectedWithLf, endOfLine);
-                var firstPass = await Format(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace), selectTarget, selectContext);
+                var firstPass = await Format(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace),
+                                             selectTarget,
+                                             selectContext);
 
                 Assert.AreEqual(expected, firstPass, $"Unexpected first pass under {description}.");
 
@@ -861,7 +1177,10 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             var target = selectTarget(root);
             var result = selectContext == null
                              ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
-                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, selectContext(root), TestContext.CancellationToken)).Output;
+                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                             target,
+                                                                                             selectContext(root),
+                                                                                             TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

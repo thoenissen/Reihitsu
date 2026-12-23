@@ -10,7 +10,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> and
+/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and
 /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> end the target's last line as document formatting does:
 /// the line break that ends the target's trailing trivia in the detected line ending, without whitespace in front of it
 /// </summary>
@@ -443,7 +443,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> leaves no whitespace at the end of a line inside
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> leaves no whitespace at the end of a line inside
     /// its target when a run of spaces stood in front of a single-line documentation comment that the documentation-comment
     /// phase moves onto a line of its own
     /// </summary>
@@ -476,7 +476,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/> leaves no whitespace at the end of a line inside
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> leaves no whitespace at the end of a line inside
     /// its target when a run of spaces stood behind the parameter list of a converted method, in front of <c>=&gt;</c>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -527,7 +527,8 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
                                       PropertyDeclarationSyntax property => property.Identifier.ValueText == name,
                                       BaseTypeDeclarationSyntax type => type.Identifier.ValueText == name,
                                       EnumMemberDeclarationSyntax enumMember => enumMember.Identifier.ValueText == name,
-                                      FieldDeclarationSyntax field => field.Declaration.Variables.Any(variable => variable.Identifier.ValueText == name),
+                                      FieldDeclarationSyntax field => field.Declaration.Variables.Any(variable => variable.Identifier.ValueText
+                                                                                                                  == name),
                                       _ => false
                                   });
     }
@@ -558,7 +559,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// </summary>
     /// <param name="inputWithLf">The document text with LF line endings, <c>·</c> marking a space</param>
     /// <param name="targetName">The name the target declares</param>
-    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/></param>
+    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/></param>
     /// <param name="expectedWithLf">The expected text with LF line endings, <c>·</c> marking a space</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private async Task AssertFormatsUnderEveryLineEnding(string inputWithLf, string targetName, string contextName, string expectedWithLf)
@@ -578,7 +579,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// </summary>
     /// <param name="input">The exact document text</param>
     /// <param name="targetName">The name the target declares</param>
-    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/></param>
+    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/></param>
     /// <param name="expected">The exact expected text</param>
     /// <param name="assertsSecondPass">Whether a second pass is asserted to change nothing</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -586,13 +587,17 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     {
         var firstPass = await Format(input, targetName, contextName);
 
-        Assert.AreEqual(Escape(expected), Escape(firstPass), $"Unexpected first pass.{Environment.NewLine}Expected: {Escape(expected)}{Environment.NewLine}Actual:   {Escape(firstPass)}");
+        Assert.AreEqual(Escape(expected),
+                        Escape(firstPass),
+                        $"Unexpected first pass.{Environment.NewLine}Expected: {Escape(expected)}{Environment.NewLine}Actual:   {Escape(firstPass)}");
 
         if (assertsSecondPass)
         {
             var secondPass = await Format(firstPass, targetName, contextName);
 
-            Assert.AreEqual(Escape(expected), Escape(secondPass), $"The second pass must not change the output.{Environment.NewLine}Expected: {Escape(expected)}{Environment.NewLine}Actual:   {Escape(secondPass)}");
+            Assert.AreEqual(Escape(expected),
+                            Escape(secondPass),
+                            $"The second pass must not change the output.{Environment.NewLine}Expected: {Escape(expected)}{Environment.NewLine}Actual:   {Escape(secondPass)}");
         }
     }
 
@@ -601,7 +606,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// </summary>
     /// <param name="text">The exact document text</param>
     /// <param name="targetName">The name the target declares</param>
-    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/></param>
+    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/></param>
     /// <returns>The document's text after formatting</returns>
     private async Task<string> Format(string text, string targetName, string contextName)
     {
@@ -619,7 +624,10 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
             var target = FindDeclaration(root, targetName);
             var result = contextName == null
                              ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
-                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, FindDeclaration(root, contextName), TestContext.CancellationToken)).Output;
+                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                             target,
+                                                                                             FindDeclaration(root, contextName),
+                                                                                             TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

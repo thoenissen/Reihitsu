@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -214,97 +213,65 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
 
         Assert.AreEqual(TextSpan.FromBounds(5, 7), SameLinePrecedingWhitespaceAnalysis.GetSpan(sameLineText, sameLine.Length - 1));
         Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(continuationText, continuation.LastIndexOf(';')));
-        Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(carriageReturnLineFeedText, carriageReturnLineFeedText.ToString().LastIndexOf(';')));
+        Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(carriageReturnLineFeedText,
+                                                                  carriageReturnLineFeedText.ToString().LastIndexOf(';')));
     }
 
     /// <summary>
-    /// Verifies that a comment before a same-line semicolon still reports the diagnostic but withholds the fix,
-    /// because deleting the whitespace run would glue the comment to the semicolon
+    /// Verifies that the space in front of a semicolon is not reported behind a block comment on the same line, because the
+    /// whitespace touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6003-001")]
-    [Requirement("RH6003-004")]
-    [Requirement("SHARED-WS-002")]
-    public async Task VerifyFixIsNotOfferedForSameLineSemicolonWithPrecedingComment()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySemicolonBehindSameLineCommentIsNotReported()
     {
         const string testData = """
                                 internal class TestClass
                                 {
                                     void Method()
                                     {
-                                        int value = 1 /* Keep. */{|#0: |};
+                                        int value = 1 /* Keep. */ ;
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0: |}", " "),
-                                                   RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var semicolonToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.SemicolonToken));
-                                                       var lastTrailingTrivia = semicolonToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the semicolon.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Repeats <see cref="VerifyFixIsNotOfferedForSameLineSemicolonWithPrecedingComment"/> with the source
-    /// normalized to CRLF line endings
+    /// Repeats <see cref="VerifySemicolonBehindSameLineCommentIsNotReported"/> with the source normalized to CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6003-001")]
-    [Requirement("RH6003-004")]
-    [Requirement("SHARED-WS-002")]
-    public async Task VerifyFixIsNotOfferedForSameLineSemicolonWithPrecedingCommentCarriageReturnLineFeed()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySemicolonBehindSameLineCommentIsNotReportedCarriageReturnLineFeed()
     {
         const string testData = """
                                 internal class TestClass
                                 {
                                     void Method()
                                     {
-                                        int value = 1 /* Keep. */{|#0: |};
+                                        int value = 1 /* Keep. */ ;
                                     }
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
-                                                   RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var semicolonToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.SemicolonToken));
-                                                       var lastTrailingTrivia = semicolonToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the semicolon.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     /// <summary>
-    /// Verifies that a continuation-line semicolon preceded by a block comment still reports the diagnostic on
-    /// the same-line whitespace run between the comment and the semicolon, and that the fix is withheld rather
-    /// than offered, because the guard must inspect the gap the whitespace run actually sits in
+    /// Verifies that the space in front of a semicolon is not reported behind a block comment that starts the line, because
+    /// the whitespace touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForContinuationLineSemicolonWithPrecedingComment()
+    [Requirement("RH6003-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySemicolonBehindLineStartingCommentIsNotReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -312,37 +279,23 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
                                     void Method()
                                     {
                                         int value = 1
-                                            /* keep */{|#0: |};
+                                            /* keep */ ;
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0: |}", " "),
-                                                   RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var semicolonToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.SemicolonToken));
-                                                       var lastLeadingTrivia = semicolonToken.LeadingTrivia.Last();
-
-                                                       Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The semicolon's leading trivia must end with the whitespace run immediately preceding it.");
-
-                                                       return Location.Create(root.SyntaxTree, lastLeadingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits between the previous token and the reported whitespace run; the fix must be withheld.");
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Repeats <see cref="VerifyFixIsNotOfferedForContinuationLineSemicolonWithPrecedingComment"/> with the
-    /// source normalized to CRLF line endings
+    /// Repeats <see cref="VerifySemicolonBehindLineStartingCommentIsNotReported"/> with the source normalized to CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForContinuationLineSemicolonWithPrecedingCommentCarriageReturnLineFeed()
+    [Requirement("RH6003-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySemicolonBehindLineStartingCommentIsNotReportedCarriageReturnLineFeed()
     {
         const string testData = """
                                 internal class TestClass
@@ -350,28 +303,12 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
                                     void Method()
                                     {
                                         int value = 1
-                                            /* keep */{|#0: |};
+                                            /* keep */ ;
                                     }
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
-                                                   RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var semicolonToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.SemicolonToken));
-                                                       var lastLeadingTrivia = semicolonToken.LeadingTrivia.Last();
-
-                                                       Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The semicolon's leading trivia must end with the whitespace run immediately preceding it.");
-
-                                                       return Location.Create(root.SyntaxTree, lastLeadingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits between the previous token and the reported whitespace run; the fix must be withheld.");
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     /// <summary>
@@ -513,7 +450,6 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
     [TestMethod]
     [Requirement("RH6003-004")]
     [Requirement("SHARED-WS-001")]
-    [Requirement("SHARED-WS-002")]
     public async Task VerifyFixIsOfferedWhenACommentFollowsTheSemicolon()
     {
         const string testData = """
@@ -539,6 +475,29 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
+    /// Verifies that a space in front of a semicolon is reported when a form feed stands between it and the code
+    /// on its line, because no comment touches the whitespace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySpaceBehindAFormFeedInFrontOfASemicolonIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        M(a)¤{|RH6003: |};
+                                    }
+                                }
+                                """;
+
+        await Verify(testData.Replace('¤', '\f'));
+    }
+
+    /// <summary>
     /// Verifies the space after a literal is reported as code, while the <c> ;</c> inside the literal's text is content
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -554,6 +513,211 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
                                 """;
 
         await Verify(testData, Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the first example of RH6003-005: the whitespace between the colon of a <c>case</c> label, a pattern label with
+    /// <c>when</c>, a <c>default</c> label with a comment, a labeled statement's label, and stacked labels and an empty statement
+    /// is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifySpaceBetweenALabelsColonAndAnEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1: ;
+                                                break;
+                                            case int n when n > 9:  ;
+                                                break;
+                                            default: /* c */ ;
+                                                break;
+                                        }
+
+                                        L: ;
+                                        K: J: ;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that one space between a <c>case</c> label's colon and an empty statement is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifySpaceBehindACaseLabelInFrontOfAnEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1: ; break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that one space between a pattern label's colon, without <c>when</c>, and an empty statement is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifySpaceBehindAPatternLabelInFrontOfAnEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(object o)
+                                    {
+                                        switch (o)
+                                        {
+                                            case int n: ; break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a tab between a <c>default</c> label's colon and an empty statement is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifyTabBehindADefaultLabelInFrontOfAnEmptyStatementIsNotReported()
+    {
+        const string testData = "class C\n{\n    void M(int x)\n    {\n        switch (x)\n        {\n            default:\t; break;\n        }\n    }\n}";
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that several spaces between a labeled statement's colon and an empty statement are not reported, under CRLF line
+    /// endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifySpacesBehindALabeledStatementsColonInFrontOfAnEmptyStatementAreNotReportedCarriageReturnLineFeed()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        goto L;
+                                        L:   ;
+                                    }
+                                }
+                                """;
+
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace on both sides of a comment between a labeled statement's colon and an empty statement is not
+    /// reported, also with a <c>/** */</c> comment the semicolon carries behind a switch label
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-005")]
+    public async Task VerifyWhitespaceAroundACommentBehindALabelsColonInFrontOfAnEmptyStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        switch (x)
+                                        {
+                                            case 2: /** d */ ; break;
+                                        }
+
+                                        goto L;
+                                        L: /* c */  ;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the second example of RH6003-005: the whitespace in front of the semicolon of a statement that is not empty behind
+    /// a label, and in front of an empty statement behind a statement's semicolon and behind a <c>)</c>, is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-001")]
+    [Requirement("RH6003-005")]
+    public async Task VerifySemicolonThatDoesNotEndAnEmptyStatementBehindALabelsColonIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        L: M(x){|RH6003: |};
+                                        M(x);{|RH6003: |};
+                                        while (x > 0){|RH6003: |};
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace in front of the semicolon of an invocation behind a labeled statement's label is reported and
+    /// fixed, while the space behind the label's colon stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6003-001")]
+    [Requirement("RH6003-005")]
+    public async Task VerifySemicolonOfAStatementBehindALabelIsReportedAndFixed()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        goto L;
+                                        L: M(x){|#0: |};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int x)
+                                     {
+                                         goto L;
+                                         L: M(x);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     #endregion // Tests

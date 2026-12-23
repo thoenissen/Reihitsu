@@ -85,11 +85,14 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
         return pattern switch
                {
                    RecursivePatternSyntax recursive => (recursive.PositionalPatternClause is { } positionalClause
-                                                        && LineBreakTriviaUtilities.SpansMultipleLines(positionalClause.OpenParenToken, positionalClause.CloseParenToken))
+                                                        && LineBreakTriviaUtilities.SpansMultipleLines(positionalClause.OpenParenToken,
+                                                                                                       positionalClause.CloseParenToken))
                                                        || (recursive.PropertyPatternClause is { } propertyClause
-                                                           && LineBreakTriviaUtilities.SpansMultipleLines(propertyClause.OpenBraceToken, propertyClause.CloseBraceToken)),
+                                                           && LineBreakTriviaUtilities.SpansMultipleLines(propertyClause.OpenBraceToken,
+                                                                                                          propertyClause.CloseBraceToken)),
                    ListPatternSyntax list => LineBreakTriviaUtilities.SpansMultipleLines(list.OpenBracketToken, list.CloseBracketToken),
-                   ParenthesizedPatternSyntax parenthesized => LineBreakTriviaUtilities.SpansMultipleLines(parenthesized.OpenParenToken, parenthesized.CloseParenToken),
+                   ParenthesizedPatternSyntax parenthesized => LineBreakTriviaUtilities.SpansMultipleLines(parenthesized.OpenParenToken,
+                                                                                                           parenthesized.CloseParenToken),
                    _ => false
                };
     }
@@ -216,7 +219,9 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
             {
                 var currentLeft = GetCurrent(replacements, leftLastToken);
 
-                replacements[leftLastToken] = currentLeft.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(currentLeft, operatorToken, _context.EndOfLine));
+                replacements[leftLastToken] = currentLeft.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(currentLeft,
+                                                                                                                       operatorToken,
+                                                                                                                       _context.EndOfLine));
             }
 
             if (PatternLineStartUtilities.StartsOwnLine(rightFirstToken, chainConstruct) == false
@@ -224,8 +229,10 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
             {
                 var currentOperator = GetCurrent(replacements, operatorToken);
 
-                replacements[operatorToken] = currentOperator.WithTrailingTrivia(LineBreakTriviaUtilities.CreateJoinedTrailingTrivia(currentOperator, rightFirstToken));
-                replacements[rightFirstToken] = LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(GetCurrent(replacements, rightFirstToken));
+                replacements[operatorToken] = currentOperator.WithTrailingTrivia(LineBreakTriviaUtilities.CreateJoinedTrailingTrivia(currentOperator,
+                                                                                                                                     rightFirstToken));
+                replacements[rightFirstToken] = LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(GetCurrent(replacements,
+                                                                                                                        rightFirstToken));
             }
         }
 

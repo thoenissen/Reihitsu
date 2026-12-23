@@ -39,7 +39,8 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     public void BlockCommentHoldingLineTerminatorTakesColumnOfFollowingCode(string terminator)
     {
         // Arrange
-        var input = "class C\n{\n    void M()\n    {\n            /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
+        var input = "class C\n{\n    void M()\n    {\n            /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                    terminator);
         var expected = "class C\n{\n    void M()\n    {\n        /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
 
         // Act & Assert
@@ -61,8 +62,10 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     public void OwnLineCommentAndBlockCommentHoldingLineTerminatorTakeColumnOfFollowingCode(string terminator)
     {
         // Arrange
-        var input = "class C\n{\n    void M()\n    {\n            // first\n            /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
-        var expected = "class C\n{\n    void M()\n    {\n        // first\n        /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
+        var input = "class C\n{\n    void M()\n    {\n            // first\n            /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                                          terminator);
+        var expected = "class C\n{\n    void M()\n    {\n        // first\n        /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                                     terminator);
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -83,8 +86,10 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     public void OwnLineCommentBeforeDisabledTextHoldingLineTerminatorTakesColumnOfFollowingCode(string terminator)
     {
         // Arrange
-        var input = "class C\n{\n    void M()\n    {\n            // first\n#if NEVER\n        a¤ b\n#endif\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
-        var expected = "class C\n{\n    void M()\n    {\n        // first\n#if NEVER\n        a¤ b\n#endif\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
+        var input = "class C\n{\n    void M()\n    {\n            // first\n#if NEVER\n        a¤ b\n#endif\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                                                   terminator);
+        var expected = "class C\n{\n    void M()\n    {\n        // first\n#if NEVER\n        a¤ b\n#endif\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                                                  terminator);
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -105,8 +110,10 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     public void OwnLineCommentBehindDisabledTextHoldingLineTerminatorTakesColumnOfFollowingCode(string terminator)
     {
         // Arrange
-        var input = "class C\n{\n    void M()\n    {\n#if NEVER\n        a¤ b\n#endif\n            // after\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
-        var expected = "class C\n{\n    void M()\n    {\n#if NEVER\n        a¤ b\n#endif\n        // after\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
+        var input = "class C\n{\n    void M()\n    {\n#if NEVER\n        a¤ b\n#endif\n            // after\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                                                   terminator);
+        var expected = "class C\n{\n    void M()\n    {\n#if NEVER\n        a¤ b\n#endif\n        // after\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                                                  terminator);
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -127,8 +134,10 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     public void CommentsBeforeClosingBraceWithBlockCommentHoldingLineTerminatorTakeStatementColumn(string terminator)
     {
         // Arrange
-        var input = "class C\n{\n    void M()\n    {\n        var x = 1;\n\n            // first\n    /* a¤ b */\n    }\n}".Replace(TerminatorPlaceholder, terminator);
-        var expected = "class C\n{\n    void M()\n    {\n        var x = 1;\n\n        // first\n        /* a¤ b */\n    }\n}".Replace(TerminatorPlaceholder, terminator);
+        var input = "class C\n{\n    void M()\n    {\n        var x = 1;\n\n            // first\n    /* a¤ b */\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                                    terminator);
+        var expected = "class C\n{\n    void M()\n    {\n        var x = 1;\n\n        // first\n        /* a¤ b */\n    }\n}".Replace(TerminatorPlaceholder,
+                                                                                                                                       terminator);
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -184,8 +193,12 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
             var normalizedExpected = NormalizeLineEndings(expected, endOfLine);
             var firstPass = Format(NormalizeLineEndings(input, endOfLine));
 
-            Assert.AreEqual(Escape(normalizedExpected), Escape(firstPass), $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(Escape(firstPass), Escape(Format(firstPass)), $"Formatter is not idempotent under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(Escape(normalizedExpected),
+                            Escape(firstPass),
+                            $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(Escape(firstPass),
+                            Escape(Format(firstPass)),
+                            $"Formatter is not idempotent under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -196,7 +209,8 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     /// <returns>The formatted text</returns>
     private string Format(string text)
     {
-        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken)
+        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken),
+                                                  TestContext.CancellationToken)
                                 .Output
                                 .GetText(TestContext.CancellationToken)
                                 .ToString();

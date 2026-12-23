@@ -39,7 +39,10 @@ internal static class DocCommentElementNormalizer
     public static string BuildReplacement(XmlElementSyntax element, SourceText sourceText, string endOfLine)
     {
         return CanCollapseToSingleLine(element, sourceText)
-                   ? BuildCollapsedElement(element, sourceText, DocumentationCommentUtilities.GetContinuationPrefix(sourceText, sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start)))
+                   ? BuildCollapsedElement(element,
+                                           sourceText,
+                                           DocumentationCommentUtilities.GetContinuationPrefix(sourceText,
+                                                                                               sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start)))
                    : BuildExpandedElement(element, sourceText, endOfLine);
     }
 
@@ -66,7 +69,8 @@ internal static class DocCommentElementNormalizer
     /// <returns>The normalized multi-line element text</returns>
     private static string BuildExpandedElement(XmlElementSyntax element, SourceText sourceText, string lineBreak)
     {
-        var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText, sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
+        var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText,
+                                                                                      sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
         var contentLines = GetElementContentLines(element, sourceText, documentationPrefix);
         var formattedContentLines = contentLines.Select(obj => string.IsNullOrWhiteSpace(obj) && contentLines.Count > 1
                                                                    ? documentationPrefix.TrimEnd()
@@ -88,7 +92,8 @@ internal static class DocCommentElementNormalizer
             return false;
         }
 
-        var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText, sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
+        var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText,
+                                                                                      sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
         var contentLines = GetElementContentLines(element, sourceText, documentationPrefix);
 
         return contentLines.Count == 1;

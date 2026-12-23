@@ -8,7 +8,11 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>reihitsu-format</ToolCommandName>
     <PackageId>Reihitsu.Cli</PackageId>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <!--
+      A build writes the package, as the release workflow needs it. The repository scripts turn that off
+      (scripts/lib/dotnet-env.sh): a build that writes the package file fails while another process has it open.
+    -->
+    <GeneratePackageOnBuild Condition="'$(GenerateNuGetPackagesOnBuild)' != 'false'">true</GeneratePackageOnBuild>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -29,6 +33,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Reihitsu.Analyzer\Reihitsu.Analyzer.csproj" />
     <ProjectReference Include="..\Reihitsu.Core\Reihitsu.Core.csproj" />
     <ProjectReference Include="..\Reihitsu.Formatter\Reihitsu.Formatter.csproj" />
   </ItemGroup>

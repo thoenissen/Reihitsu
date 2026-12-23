@@ -159,7 +159,9 @@ public class RH6001KeywordsMustBeSpacedCorrectlyFormatterTests : FormatterTestsB
             var firstPass = Format(plainSource.Replace("\r\n", "\n").Replace("\n", endOfLine));
 
             Assert.AreEqual(expected, firstPass, $"Unexpected formatter output under {(endOfLine == "\n" ? "LF" : "CRLF")} line endings.");
-            Assert.AreEqual(firstPass, Format(firstPass), $"The second pass must not change the output under {(endOfLine == "\n" ? "LF" : "CRLF")} line endings.");
+            Assert.AreEqual(firstPass,
+                            Format(firstPass),
+                            $"The second pass must not change the output under {(endOfLine == "\n" ? "LF" : "CRLF")} line endings.");
 
             PhaseStabilityCheck.AssertNoPhaseChanges(firstPass, endOfLine, CSharpParseOptions.Default);
 

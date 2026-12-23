@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
 
@@ -12,7 +13,7 @@ namespace Reihitsu.Analyzer.Rules.Layout;
 /// RH5029: Local declarations should be preceded by a blank line
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer : StatementShouldBePrecededByABlankLineAnalyzerBase<LocalDeclarationStatementSyntax>
+public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer : StatementShouldBePrecededByABlankLineAnalyzerBase<StatementSyntax>
 {
     #region Constants
 
@@ -29,7 +30,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer : State
     /// Constructor
     /// </summary>
     public RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer()
-        : base(DiagnosticId, DiagnosticCategory.Layout, SyntaxKind.LocalDeclarationStatement)
+        : base(DiagnosticId, DiagnosticCategory.Layout, SyntaxKind.LocalDeclarationStatement, SyntaxKind.ExpressionStatement)
     {
     }
 
@@ -42,7 +43,7 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer : State
     /// </summary>
     /// <param name="statement">Current statement</param>
     /// <returns>The previous statement, if available</returns>
-    private static StatementSyntax GetPreviousStatement(LocalDeclarationStatementSyntax statement)
+    private static StatementSyntax GetPreviousStatement(StatementSyntax statement)
     {
         return statement.Parent switch
                {
@@ -70,21 +71,23 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer : State
     #region StatementShouldBePrecededByABlankLineAnalyzerBase
 
     /// <inheritdoc />
-    protected override Location GetLocation(LocalDeclarationStatementSyntax statement)
+    protected override Location GetLocation(StatementSyntax statement)
     {
         return statement.GetFirstToken().GetLocation();
     }
 
     /// <inheritdoc />
-    protected override SyntaxToken GetPreviousToken(LocalDeclarationStatementSyntax statement)
+    protected override SyntaxToken GetPreviousToken(StatementSyntax statement)
     {
         return statement.GetFirstToken().GetPreviousToken();
     }
 
     /// <inheritdoc />
-    protected override bool IsRelevant(LocalDeclarationStatementSyntax statement)
+    protected override bool IsRelevant(StatementSyntax statement)
     {
-        return GetPreviousStatement(statement) is not null and not LocalDeclarationStatementSyntax;
+        return BlankLineSpacingPolicy.IsLocalDeclaration(statement)
+               && GetPreviousStatement(statement) is { } previousStatement
+               && BlankLineSpacingPolicy.RequiresBlankLineForStatementKind(statement, previousStatement, false);
     }
 
     #endregion // StatementShouldBePrecededByABlankLineAnalyzerBase

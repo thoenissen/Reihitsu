@@ -209,6 +209,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 class B
                                 {
                                     int _x;
@@ -296,6 +297,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 #if X
                                 #endif
 
@@ -308,6 +310,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 #if !X
                                 #endif
 
@@ -640,17 +643,27 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a declaration without braces keeps its semicolon, which has no closing brace in front of it, when a
-    /// comment, a directive, or disabled text stands in front of that semicolon
+    /// directive or disabled text stands in front of that semicolon
     /// </summary>
     /// <param name="input">The formatted declaration without braces</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
-    [DataRow("class C<T>\n    where T : class\n\n    // c\n    ;", DisplayName = "comment")]
     [DataRow("record R<T>(T A)\n    where T : class\n#if X\n#endif\n    ;", DisplayName = "directive")]
     [DataRow("class C<T>\n    where T : class\n#if X\nclass G { }\n#endif\n    ;", DisplayName = "disabled text")]
-    public void SemicolonOfDeclarationWithoutBodyStaysBehindACommentOrDirective(string input)
+    public void SemicolonOfDeclarationWithoutBodyStaysBehindADirective(string input)
     {
         AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the semicolon of a declaration without braces is refused, because a comment in front
+    /// of the <c>;</c> of a declaration is unsupported, and that the input is returned unchanged
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-017")]
+    public void CommentInFrontOfTheSemicolonOfADeclarationWithoutBodyIsRefused()
+    {
+        AssertUnsupportedFor(DeclarationSemicolonCommentReason, "class C<T>\n    where T : class\n\n    // c\n    ;", "// c");
     }
 
     /// <summary>
@@ -671,6 +684,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                     {
                                         int _x;
                                     }
+
                                     enum E
                                     {
                                         A,
@@ -697,6 +711,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 class B
                                 {
                                     int _y;
@@ -723,6 +738,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 class D
                                 {
                                     int _y;
@@ -754,6 +770,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 } /* a */
+
                                 class D
                                 {
                                     int _y;
@@ -844,8 +861,10 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 #if X
                                 #endif
+
                                 class D
                                 {
                                     int _y;
@@ -976,6 +995,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 } /** c */
+
                                 class D
                                 {
                                     int _y;
@@ -1171,6 +1191,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                     int _x;
                                 }
                                 #pragma warning disable CS0169
+
                                 // f
 
                                 class D
@@ -1242,7 +1263,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
              "class C\n{\n    int _x;\n}\n\n// c\nclass D\n{\n    int _y;\n}",
              DisplayName = "blank line in front of the semicolon behind a comment")]
     [DataRow("class C\n{\n    int _x;\n}\n#if X\n#endif\n\n;\nclass D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n#if X\n#endif\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n#if X\n#endif\n\nclass D\n{\n    int _y;\n}",
              DisplayName = "blank line in front of the semicolon behind a directive")]
     [DataRow("class C\n{\n    int _x;\n}\n// c\n;   \n\nclass D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n\n// c\n\nclass D\n{\n    int _y;\n}",
@@ -1251,7 +1272,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
              "class C\n{\n    int _x;\n}\n\n// c\nclass D\n{\n    int _y;\n}",
              DisplayName = "whitespace behind the semicolon behind a comment")]
     [DataRow("class C\n{\n    int _x;\n}\n#if X\n#endif\n;   \nclass D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n#if X\n#endif\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n#if X\n#endif\n\nclass D\n{\n    int _y;\n}",
              DisplayName = "whitespace behind the semicolon behind a directive")]
     [DataRow("class C\n{\n    int _x;\n}\n#warning w\n; class D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n#warning w\nclass D\n{\n    int _y;\n}",
@@ -1410,7 +1431,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
     [DataRow("class C\n{\n    int _x;\n}\n/* a\n   b */ ; class D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n/* a\n   b */ class D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n/* a\n   b */ class D\n{\n    int _y;\n}",
              DisplayName = "comment on several lines ending on the semicolon's line")]
     [DataRow("class C\n{\n    int _x;\n}\n/* g */ ; // h\nclass D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n\n/* g */ // h\nclass D\n{\n    int _y;\n}",
@@ -1558,6 +1579,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 } /* d */
+
                                 class D
                                 {
                                     int _x;
@@ -1569,6 +1591,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 /* g */ class F
                                 {
                                     int _x;

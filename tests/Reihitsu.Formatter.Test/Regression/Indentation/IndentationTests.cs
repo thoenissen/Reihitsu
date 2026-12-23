@@ -401,6 +401,7 @@ public class IndentationTests : FormatterTestsBase
         // Arrange
         const string input = """
                              namespace X;
+
                              class C;
                              """;
 
@@ -434,6 +435,7 @@ public class IndentationTests : FormatterTestsBase
                                     void M()
                                     {
                                     }
+
                                     void N()
                                     {
                                     }
@@ -1042,12 +1044,12 @@ public class IndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that switch expression arms remain aligned with the switch expression block style
+    /// Verifies that the braces and arms of a switch expression remain aligned with the first token of its governing expression
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-027")]
     [Requirement("FMT-INDENT-019")]
-    public void SwitchExpressionArmsRemainAlignedWithSwitchKeyword()
+    public void SwitchExpressionArmsRemainAlignedWithGoverningExpression()
     {
         // Arrange
         const string input = """
@@ -1388,7 +1390,7 @@ public class IndentationTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, maximumLineLength: int.MaxValue);
     }
 
     /// <summary>
@@ -1509,6 +1511,7 @@ public class IndentationTests : FormatterTestsBase
                                 class Data
                                 {
                                     public string Category { get; set; }
+
                                     public string Group { get; set; }
                                 }
                                 """;
@@ -2387,6 +2390,7 @@ public class IndentationTests : FormatterTestsBase
                                 class AssignmentData
                                 {
                                     public ulong RoleId { get; set; }
+
                                     public int Points { get; set; }
                                 }
                                 """;
@@ -2569,6 +2573,7 @@ public class IndentationTests : FormatterTestsBase
                                 class AppointmentRecord
                                 {
                                     public bool IsCommitted { get; set; }
+
                                     public DateTime TimeStamp { get; set; }
                                 }
                                 """;
@@ -2673,6 +2678,7 @@ public class IndentationTests : FormatterTestsBase
                                 class UserData
                                 {
                                     public long UserId { get; set; }
+
                                     public List<PointEntry> Entries { get; set; }
                                 }
 
@@ -2842,6 +2848,7 @@ public class IndentationTests : FormatterTestsBase
                                 class LogEntry
                                 {
                                     public long GroupId { get; set; }
+
                                     public long Id { get; set; }
                                 }
                                 """;

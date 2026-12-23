@@ -26,7 +26,9 @@ internal static class DocumentationCommentCodeFixUtilities
     /// <param name="diagnosticSpan">Diagnostic span</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    internal static async Task<Document> MoveContentToNextDocumentationLineAsync(Document document, TextSpan diagnosticSpan, CancellationToken cancellationToken)
+    internal static async Task<Document> MoveContentToNextDocumentationLineAsync(Document document,
+                                                                                 TextSpan diagnosticSpan,
+                                                                                 CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -46,7 +48,8 @@ internal static class DocumentationCommentCodeFixUtilities
         }
 
         var replacementSpan = TextSpan.FromBounds(replacementStart, diagnosticSpan.Start);
-        var insertionText = ReihitsuFormatterHelpers.DetectEndOfLine(root) + DocumentationCommentUtilities.GetContinuationPrefix(sourceText, affectedLine);
+        var insertionText = ReihitsuFormatterHelpers.DetectEndOfLine(root)
+                            + DocumentationCommentUtilities.GetContinuationPrefix(sourceText, affectedLine);
 
         return document.WithText(sourceText.Replace(replacementSpan, insertionText));
     }
@@ -134,7 +137,8 @@ internal static class DocumentationCommentCodeFixUtilities
     {
         var startLine = sourceText.Lines.GetLineFromPosition(elementSpan.Start);
         var endLine = sourceText.Lines.GetLineFromPosition(elementSpan.End);
-        var isLineStartOwnedByElement = DocumentationCommentUtilities.IsExteriorOnly(sourceText.ToString(TextSpan.FromBounds(startLine.Start, elementSpan.Start)));
+        var isLineStartOwnedByElement = DocumentationCommentUtilities.IsExteriorOnly(sourceText.ToString(TextSpan.FromBounds(startLine.Start,
+                                                                                                                             elementSpan.Start)));
         var isLineEndOwnedByElement = string.IsNullOrWhiteSpace(sourceText.ToString(TextSpan.FromBounds(elementSpan.End, endLine.End)));
 
         if (isLineStartOwnedByElement

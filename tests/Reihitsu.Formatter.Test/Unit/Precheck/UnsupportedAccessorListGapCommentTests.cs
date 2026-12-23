@@ -201,7 +201,6 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
                                 class C
                                 {
                                     private int _r;
-
                                     private Action _h;
 
                                     // p
@@ -309,8 +308,14 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
     {
         var parseOptions = CSharpParseOptions.Default.WithDocumentationMode(documentationMode);
 
-        AssertUnsupportedFor(AccessorListGapCommentReason, WrapInClass("    public int P /** d */ { get; set; }"), "/** d */", parseOptions: parseOptions);
-        AssertUnsupportedFor(AccessorListGapCommentReason, WrapInClass("    public int P\n    /// <summary>x</summary>\n    { get; set; }"), "/// <summary>x</summary>", parseOptions: parseOptions);
+        AssertUnsupportedFor(AccessorListGapCommentReason,
+                             WrapInClass("    public int P /** d */ { get; set; }"),
+                             "/** d */",
+                             parseOptions: parseOptions);
+        AssertUnsupportedFor(AccessorListGapCommentReason,
+                             WrapInClass("    public int P\n    /// <summary>x</summary>\n    { get; set; }"),
+                             "/// <summary>x</summary>",
+                             parseOptions: parseOptions);
         AssertUnsupportedFor(AccessorListGapCommentReason, WrapInClass("    public int P /// x\n    { get; }"), "/// x", parseOptions: parseOptions);
     }
 
@@ -565,7 +570,10 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, method, type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 method,
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -573,7 +581,9 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -592,20 +602,30 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
 
         foreach (var endOfLine in _lineEndings)
         {
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
             var type = root.DescendantNodes().OfType<InterfaceDeclarationSyntax>().Single();
             var property = root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single();
             var indexer = root.DescendantNodes().OfType<IndexerDeclarationSyntax>().Single();
 
-            foreach (var node in new SyntaxNode[] { property.AccessorList, property.AccessorList.Accessors[0], indexer.AccessorList, indexer.AccessorList.Accessors[0] })
+            foreach (var node in new SyntaxNode[]
+                                 {
+                                     property.AccessorList,
+                                     property.AccessorList.Accessors[0],
+                                     indexer.AccessorList,
+                                     indexer.AccessorList.Accessors[0]
+                                 })
             {
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(node), $"The node '{node.Kind()}' holds only the list or an accessor.");
-                Assert.IsNull(ReihitsuFormatter.FormatNode(node, cancellationToken: TestContext.CancellationToken).Unsupported, $"The node '{node.Kind()}' must be formatted.");
+                Assert.IsNull(ReihitsuFormatter.FormatNode(node, cancellationToken: TestContext.CancellationToken).Unsupported,
+                              $"The node '{node.Kind()}' must be formatted.");
             }
 
             foreach (var node in new SyntaxNode[] { property, indexer, type })
             {
-                Assert.AreEqual(AccessorListGapCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(node)?.Reason, $"The node '{node.Kind()}' holds the declaration.");
+                Assert.AreEqual(AccessorListGapCommentReason,
+                                ReihitsuFormatter.FindUnsupportedSyntax(node)?.Reason,
+                                $"The node '{node.Kind()}' holds the declaration.");
             }
         }
     }
@@ -714,7 +734,12 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
-            Assert.AreEqual(new LinePosition(line, character), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+            Assert.AreEqual(new LinePosition(line, character),
+                            ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                                             .Unsupported
+                                             .Location
+                                             .GetLineSpan()
+                                             .StartLinePosition);
         }
     }
 
@@ -728,12 +753,15 @@ public class UnsupportedAccessorListGapCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

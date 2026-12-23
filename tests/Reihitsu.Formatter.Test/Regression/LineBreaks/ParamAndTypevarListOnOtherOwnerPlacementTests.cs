@@ -85,7 +85,9 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
+
                                 class R : Attribute;
 
                                 [typevar: A]
@@ -182,7 +184,9 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
+
                                 class F : Attribute;
 
                                 class C
@@ -237,7 +241,9 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
+
                                 class F : Attribute;
 
                                 class C
@@ -287,7 +293,9 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
+
                                 class F : Attribute;
 
                                 class C
@@ -357,6 +365,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 [param: A]
@@ -452,6 +461,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C
@@ -533,6 +543,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C
@@ -625,6 +636,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 }
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C
@@ -678,6 +690,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C
@@ -730,6 +743,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C
@@ -873,6 +887,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C
@@ -1039,6 +1054,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                              using System;
 
                              class A : Attribute;
+
                              class B : Attribute;
 
                              class C
@@ -1104,6 +1120,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C
@@ -1218,6 +1235,7 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
                                 using System;
 
                                 class A : Attribute;
+
                                 class B : Attribute;
 
                                 class C

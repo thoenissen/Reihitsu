@@ -543,18 +543,15 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
                                 class C
                                 {
                                     int[] _numbers = new[] { 1, 2, 3 };
-
                                     Point _point = new Point
                                                    {
                                                        X = 1,
                                                        Y = 2,
                                                    };
-
                                     object _anonymous = new
                                                         {
                                                             A = 1,
                                                         };
-
                                     int[] _expression = [1, 2, 3,];
                                 }
                                 """;
@@ -724,7 +721,10 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
         var parseOptions = defineDebug ? CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG") : CSharpParseOptions.Default;
 
         // Act
-        var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output;
+        var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input,
+                                                                                   parseOptions,
+                                                                                   cancellationToken: TestContext.CancellationToken),
+                                                        TestContext.CancellationToken).Output;
         var method = output.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
         // Assert

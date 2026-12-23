@@ -1,6 +1,8 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
+using Reihitsu.Core;
+
 namespace Reihitsu.Tooling;
 
 /// <summary>
@@ -49,19 +51,6 @@ internal sealed class TriviaFreeCommentRemover : CSharpSyntaxRewriter
     public static SyntaxNode Remove(SyntaxNode root, bool removeRegions)
     {
         return new TriviaFreeCommentRemover(removeRegions).Visit(root);
-    }
-
-    /// <summary>
-    /// Determines whether a trivia is a comment
-    /// </summary>
-    /// <param name="trivia">The trivia</param>
-    /// <returns><see langword="true"/> when the trivia is a comment of any kind; otherwise, <see langword="false"/></returns>
-    private static bool IsComment(SyntaxTrivia trivia)
-    {
-        return trivia.Kind() is SyntaxKind.SingleLineCommentTrivia
-                             or SyntaxKind.MultiLineCommentTrivia
-                             or SyntaxKind.SingleLineDocumentationCommentTrivia
-                             or SyntaxKind.MultiLineDocumentationCommentTrivia;
     }
 
     /// <summary>
@@ -141,7 +130,7 @@ internal sealed class TriviaFreeCommentRemover : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> when the trivia is a comment, or a region directive that is removed; otherwise, <see langword="false"/></returns>
     private bool IsRemoved(SyntaxTrivia trivia)
     {
-        return IsComment(trivia)
+        return SyntaxTriviaUtilities.IsCommentTrivia(trivia)
                || (_removeRegions && trivia.Kind() is SyntaxKind.RegionDirectiveTrivia or SyntaxKind.EndRegionDirectiveTrivia);
     }
 

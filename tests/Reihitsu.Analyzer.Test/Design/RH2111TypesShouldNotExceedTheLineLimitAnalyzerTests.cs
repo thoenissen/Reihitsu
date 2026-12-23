@@ -108,7 +108,10 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     {
         var source = $"{CreateType("T700", 700, false)}\n{CreateType("T3001", 3001, true)}";
 
-        await VerifyLines(source, """{ "design": { "maximumTypeLines": 400 } }""", "build_property.IsTestingPlatformApplication = true", LineLimit(0, 3001, 3000));
+        await VerifyLines(source,
+                          """{ "design": { "maximumTypeLines": 400 } }""",
+                          "build_property.IsTestingPlatformApplication = true",
+                          LineLimit(0, 3001, 3000));
     }
 
     /// <summary>
@@ -171,7 +174,10 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     [Requirement("SHARED-LIMIT-001")]
     public async Task InvalidTestSettingKeepsDefaultTestLimit()
     {
-        await VerifyLines(CreateTypesAround(3000), """{ "design": { "maximumTestTypeLines": 0 } }""", "build_property.IsTestProject = true", LineLimit(0, 3001, 3000));
+        await VerifyLines(CreateTypesAround(3000),
+                          """{ "design": { "maximumTestTypeLines": 0 } }""",
+                          "build_property.IsTestProject = true",
+                          LineLimit(0, 3001, 3000));
     }
 
     /// <summary>
@@ -197,7 +203,10 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     public async Task TestSettingAndNotProductionSettingAppliesToTestCode()
     {
         await VerifyLines(TwoAndThreeLineTypes.Replace("{|#0:D|}", "D"), LimitTwo, "build_property.IsTestProject = true");
-        await VerifyLines(TwoAndThreeLineTypes, """{ "design": { "maximumTestTypeLines": 2 } }""", "build_property.IsTestProject = true", LineLimit(0, 3, 2));
+        await VerifyLines(TwoAndThreeLineTypes,
+                          """{ "design": { "maximumTestTypeLines": 2 } }""",
+                          "build_property.IsTestProject = true",
+                          LineLimit(0, 3, 2));
     }
 
     /// <summary>
@@ -209,7 +218,7 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     [TestMethod]
     [Requirement("SHARED-LINES-002")]
     [Requirement("SHARED-LIMIT-001")]
-    [DataRow("""{ "design": { "maximumTypeLines": 2 }, "formatting": 1 }""")]
+    [DataRow("""{ "design": { "maximumTypeLines": 2 }, "layout": 1 }""")]
     [DataRow("""{ "design": { "maximumTypeLines": 2, "maximumMethodLines": "60" } }""")]
     [DataRow("""{ "design": { "maximumTypeLines": 2, "maximumFileLines": 900 } }""")]
     public async Task ProblemElsewhereDoesNotKeepValidLimitFromTakingEffect(string configuration)
@@ -527,9 +536,11 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
 
                          if (isFeatureDefined)
                          {
-                             test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols("FEATURE"))
-                                                                                      : solution);
+                             test.SolutionTransforms.Add((solution,
+                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                            ? solution.WithProjectParseOptions(projectId,
+                                                                                                               parseOptions.WithPreprocessorSymbols("FEATURE"))
+                                                                            : solution);
                          }
                      },
                      LineLimit(0, count, 1));
@@ -917,7 +928,8 @@ public class RH2111TypesShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTests
     /// <returns>Expected diagnostic</returns>
     private static DiagnosticResult LineLimit(int markupKey, int count, int limit)
     {
-        return Diagnostic(RH2111TypesShouldNotExceedTheLineLimitAnalyzer.DiagnosticId).WithLocation(markupKey, DiagnosticLocationOptions.InterpretAsMarkupKey)
+        return Diagnostic(RH2111TypesShouldNotExceedTheLineLimitAnalyzer.DiagnosticId).WithLocation(markupKey,
+                                                                                                    DiagnosticLocationOptions.InterpretAsMarkupKey)
                                                                                       .WithMessage(string.Format(MessageFormat, count, limit));
     }
 

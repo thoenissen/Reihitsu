@@ -60,7 +60,8 @@ public class LargeFileFullPipelineTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             // Arrange
-            var node = SyntaxFactory.ParseMemberDeclaration(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers(string.Empty, "   ")}}}\n", endOfLine));
+            var node = SyntaxFactory.ParseMemberDeclaration(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers(string.Empty, "   ")}}}\n",
+                                                                                 endOfLine));
 
             Assert.IsNotNull(node);
 
@@ -68,7 +69,9 @@ public class LargeFileFullPipelineTests : FormatterTestsBase
             var actual = ReihitsuFormatter.FormatNode(node, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
 
             // Assert
-            Assert.AreEqual(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers("    ", string.Empty)}}}", endOfLine), actual, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers("    ", string.Empty)}}}", endOfLine),
+                            actual,
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -85,8 +88,10 @@ public class LargeFileFullPipelineTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             // Arrange
-            var input = NormalizeLineEndings($"namespace Bench\n{{\n    public class Generated\n    {{\n{GenerateMembers(string.Empty, "   ")}    }}\n}}\n", endOfLine);
-            var expected = NormalizeLineEndings($"namespace Bench\n{{\n    public class Generated\n    {{\n{GenerateMembers("        ", string.Empty)}    }}\n}}\n", endOfLine);
+            var input = NormalizeLineEndings($"namespace Bench\n{{\n    public class Generated\n    {{\n{GenerateMembers(string.Empty, "   ")}    }}\n}}\n",
+                                             endOfLine);
+            var expected = NormalizeLineEndings($"namespace Bench\n{{\n    public class Generated\n    {{\n{GenerateMembers("        ", string.Empty)}    }}\n}}\n",
+                                                endOfLine);
 
             // Act
             var actual = await FormatClassInDocument(input);
@@ -135,7 +140,7 @@ public class LargeFileFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the class <c>Generated</c> in a document with the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// Formats the class <c>Generated</c> in a document with the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
     /// </summary>
     /// <param name="text">The document text</param>
     /// <returns>The document's text after formatting</returns>

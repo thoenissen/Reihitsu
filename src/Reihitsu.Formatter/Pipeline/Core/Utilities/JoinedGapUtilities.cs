@@ -9,21 +9,24 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// <summary>
 /// The one statement of the gaps the line-break phase joins behind a keyword, <c>is</c>, a pattern combinator, a modifier, a
 /// cast, a loop header, or a lambda's <c>=&gt;</c>, in front of an arm's <c>when</c> or <c>=&gt;</c>, a base list, a filter, a
-/// lambda's <c>=&gt;</c>, a <c>foreach</c> statement's <c>in</c>, or <c>with</c>, and around the <c>=</c> of an anonymous-object
-/// member and of a <c>let</c> clause (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041), next to a query clause's keyword
-/// (FMT-BREAK-048), behind a relational pattern's or a prefix operator (FMT-BREAK-049, FMT-BREAK-050), in front of a statement's
-/// <c>;</c> (FMT-BREAK-051), on both sides of a name's separator (FMT-BREAK-052), and in front of a postfix <c>++</c> or
-/// <c>--</c> and of an array rank specifier (FMT-BREAK-053, FMT-BREAK-054), which the precheck refuses when they hold a
-/// comment, a directive, or disabled text (FMT-UNSUP-017), of the gap in front of the <c>;</c> of an expression body the
-/// formatter converts into a block, which the precheck refuses as well and no requirement joins, and of the gaps of a
-/// declaration's head — between a declaration's type and the name it declares (FMT-BREAK-056), behind the <c>delegate</c>,
+/// lambda's <c>=&gt;</c>, a <c>foreach</c> statement's <c>in</c>, or <c>with</c>, and around the <c>=</c> of an
+/// anonymous-object member and of a <c>let</c> clause (FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-041), next to a query clause's
+/// keyword (FMT-BREAK-048), behind a relational pattern's or a prefix operator (FMT-BREAK-049, FMT-BREAK-050), in front of a
+/// statement's <c>;</c> (FMT-BREAK-051), on both sides of a name's separator (FMT-BREAK-052), and in front of a postfix
+/// <c>++</c> or <c>--</c> and of an array rank specifier (FMT-BREAK-053, FMT-BREAK-054), which the precheck refuses when they
+/// hold a comment, a directive, or disabled text (FMT-UNSUP-017), of the gap in front of the <c>;</c> of an expression body the
+/// formatter keeps (FMT-BREAK-009), which the precheck refuses as well, and of the gaps of a declaration's head — between a declaration's type and the name it declares (FMT-BREAK-056), behind the <c>delegate</c>,
 /// <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or <c>checked</c> keyword of a declaration head
 /// (FMT-BREAK-057), between an indexer's <c>this</c> and its <c>[</c>, and in front of the <c>(</c> of a parameter list behind
 /// the token of its owner (FMT-BREAK-011, FMT-BREAK-045), and behind the keyword of a type declaration, a namespace, a using
 /// declaration, or a <c>ref</c> or <c>scoped</c> type (FMT-BREAK-066) —, which the precheck refuses as well, the gaps inside a
 /// <c>ref</c> or <c>scoped</c> type as the inside of a declaration's type (FMT-UNSUP-024), and of the gap in front of the
-/// designation of a recursive or list pattern (FMT-BREAK-067), which the precheck refuses as well. Each gap lies between two
-/// neighbouring tokens and is decided by the syntax tree alone, from the roles of those two tokens
+/// designation of a recursive or list pattern (FMT-BREAK-067), which the precheck refuses as well, and of the gap in front of
+/// the <c>;</c> that ends a declaration or a directive (FMT-BREAK-009), the gaps of a <c>yield</c>'s, a <c>goto</c>'s, or a
+/// directive's head (FMT-BREAK-070), the gaps next to a range's <c>..</c> (FMT-BREAK-071), the gap behind a spread's or a
+/// slice's <c>..</c> (FMT-BREAK-072), and the gaps in front of a nullable type's <c>?</c>, a pointer type's <c>*</c>, and a
+/// type argument list's <c>&lt;</c> (FMT-BREAK-076), which the precheck refuses as well. Each gap lies between two neighbouring tokens and is
+/// decided by the syntax tree alone, from the roles of those two tokens
 /// </summary>
 internal static class JoinedGapUtilities
 {
@@ -175,7 +178,8 @@ internal static class JoinedGapUtilities
     /// (FMT-BREAK-056); and behind the <c>delegate</c>, <c>event</c>, <c>implicit</c>, <c>explicit</c>, <c>operator</c>, or
     /// <c>checked</c> keyword of a declaration head (FMT-BREAK-057); and behind the keyword of a type declaration, a record's
     /// <c>class</c> or <c>struct</c>, the <c>namespace</c> of a namespace, the <c>using</c> of a using declaration, and the
-    /// <c>ref</c>, <c>readonly</c>, or <c>scoped</c> keyword of a <c>ref</c> or <c>scoped</c> type (FMT-BREAK-066)
+    /// <c>ref</c>, <c>readonly</c>, or <c>scoped</c> keyword of a <c>ref</c> or <c>scoped</c> type (FMT-BREAK-066); and behind the
+    /// keywords of a <c>yield</c>'s, a <c>goto</c>'s, or a directive's head (FMT-BREAK-070)
     /// </summary>
     /// <param name="previousToken">The token in front of the gap</param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -183,11 +187,23 @@ internal static class JoinedGapUtilities
     {
         return (previousToken.Kind(), previousToken.Parent) switch
                {
-                   (SyntaxKind.ReturnKeyword, ReturnStatementSyntax { Expression: not null } or YieldStatementSyntax { Expression: not null }) => JoinedGap.KeywordOperand,
+                   (
+                       SyntaxKind.ReturnKeyword,
+                       ReturnStatementSyntax { Expression: not null } or YieldStatementSyntax { Expression: not null }
+                   ) => JoinedGap.KeywordOperand,
                    (SyntaxKind.ThrowKeyword, ThrowStatementSyntax { Expression: not null } or ThrowExpressionSyntax) => JoinedGap.KeywordOperand,
-                   (SyntaxKind.AwaitKeyword, AwaitExpressionSyntax or CommonForEachStatementSyntax or UsingStatementSyntax or LocalDeclarationStatementSyntax) => JoinedGap.KeywordOperand,
-                   (SyntaxKind.NewKeyword, ObjectCreationExpressionSyntax or ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax) => JoinedGap.KeywordOperand,
-                   (SyntaxKind.StackAllocKeyword, StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax) => JoinedGap.StackallocOperand,
+                   (
+                       SyntaxKind.AwaitKeyword,
+                       AwaitExpressionSyntax or CommonForEachStatementSyntax or UsingStatementSyntax or LocalDeclarationStatementSyntax
+                   ) => JoinedGap.KeywordOperand,
+                   (
+                       SyntaxKind.NewKeyword,
+                       ObjectCreationExpressionSyntax or ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax
+                   ) => JoinedGap.KeywordOperand,
+                   (
+                       SyntaxKind.StackAllocKeyword,
+                       StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax
+                   ) => JoinedGap.StackallocOperand,
                    (SyntaxKind.IsKeyword, IsPatternExpressionSyntax) => JoinedGap.IsPattern,
                    (SyntaxKind.IsKeyword, BinaryExpressionSyntax) => JoinedGap.TypeTest,
                    (SyntaxKind.AndKeyword or SyntaxKind.OrKeyword, BinaryPatternSyntax) => JoinedGap.PatternCombinator,
@@ -196,15 +212,60 @@ internal static class JoinedGapUtilities
                    (SyntaxKind.VarKeyword, VarPatternSyntax) => JoinedGap.DeclarationTypeName,
                    (SyntaxKind.DelegateKeyword, DelegateDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
                    (SyntaxKind.EventKeyword, EventFieldDeclarationSyntax or EventDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
-                   (SyntaxKind.ImplicitKeyword or SyntaxKind.ExplicitKeyword, ConversionOperatorDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
-                   (SyntaxKind.OperatorKeyword or SyntaxKind.CheckedKeyword, OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
+                   (
+                       SyntaxKind.ImplicitKeyword or SyntaxKind.ExplicitKeyword,
+                       ConversionOperatorDeclarationSyntax
+                   ) => JoinedGap.DeclarationHeadKeyword,
+                   (
+                       SyntaxKind.OperatorKeyword or SyntaxKind.CheckedKeyword,
+                       OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax
+                   ) => JoinedGap.DeclarationHeadKeyword,
                    (SyntaxKind.NamespaceKeyword, BaseNamespaceDeclarationSyntax) => JoinedGap.NamespaceKeyword,
                    (SyntaxKind.UsingKeyword, LocalDeclarationStatementSyntax) => JoinedGap.UsingDeclarationKeyword,
                    (SyntaxKind.RefKeyword or SyntaxKind.ReadOnlyKeyword, RefTypeSyntax) => JoinedGap.RefTypeKeyword,
                    (SyntaxKind.ScopedKeyword, ScopedTypeSyntax) => JoinedGap.RefTypeKeyword,
-                   (_, BaseTypeDeclarationSyntax typeDeclaration) when IsTypeDeclarationKeyword(previousToken, typeDeclaration) => JoinedGap.TypeDeclarationKeyword,
+                   (_, BaseTypeDeclarationSyntax typeDeclaration) when IsTypeDeclarationKeyword(previousToken,
+                                                                                                typeDeclaration) => JoinedGap.TypeDeclarationKeyword,
+                   (SyntaxKind.YieldKeyword, YieldStatementSyntax) => JoinedGap.StatementHeadKeyword,
+                   (SyntaxKind.GotoKeyword, GotoStatementSyntax gotoStatement) => gotoStatement.CaseOrDefaultKeyword.IsKind(SyntaxKind.None)
+                                                                                      ? JoinedGap.GotoTarget
+                                                                                      : JoinedGap.StatementHeadKeyword,
+                   (SyntaxKind.CaseKeyword, GotoStatementSyntax) => JoinedGap.GotoTarget,
+                   (SyntaxKind.ExternKeyword, ExternAliasDirectiveSyntax) => JoinedGap.DirectiveHeadKeyword,
+                   (SyntaxKind.AliasKeyword, ExternAliasDirectiveSyntax) => JoinedGap.DirectiveName,
+                   (_, UsingDirectiveSyntax usingDirective) => GetUsingDirectiveHeadGap(previousToken, usingDirective),
                    _ => JoinedGap.None
                };
+    }
+
+    /// <summary>
+    /// Determines the joined gap behind a keyword of a using directive's head (FMT-BREAK-070): behind its <c>global</c>, behind
+    /// a <c>using</c> or a <c>static</c> that another keyword of the head follows, and behind the head's last keyword in front of
+    /// the name of a using alias, the gap lies between two keywords of the head; behind the head's last keyword of a directive
+    /// without an alias, it lies in front of the name the directive imports
+    /// </summary>
+    /// <param name="token">The token in front of the gap, whose parent is the using directive</param>
+    /// <param name="usingDirective">The using directive</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/> when the token is no keyword of the directive's head</returns>
+    private static JoinedGap GetUsingDirectiveHeadGap(SyntaxToken token, UsingDirectiveSyntax usingDirective)
+    {
+        if (token == usingDirective.GlobalKeyword)
+        {
+            return JoinedGap.DirectiveHeadKeyword;
+        }
+
+        if (token != usingDirective.UsingKeyword
+            && token != usingDirective.StaticKeyword
+            && token != usingDirective.UnsafeKeyword)
+        {
+            return JoinedGap.None;
+        }
+
+        var lastHeadKeyword = GetLastHeadKeyword(usingDirective);
+
+        return token != lastHeadKeyword || usingDirective.Alias != null
+                   ? JoinedGap.DirectiveHeadKeyword
+                   : JoinedGap.DirectiveName;
     }
 
     /// <summary>
@@ -231,7 +292,9 @@ internal static class JoinedGapUtilities
     /// <summary>
     /// Determines the joined gap behind a punctuation token: a <c>;</c> of a <c>for</c> header, the <c>)</c> of a cast, the
     /// <c>=&gt;</c> of a lambda with an expression body, the <c>=</c> of an anonymous-object member or a <c>let</c> clause, the
-    /// operator of a relational pattern or of a prefix unary expression, and the separator of a name
+    /// operator of a relational pattern or of a prefix unary expression, the separator of a name, the <c>..</c> of a range in
+    /// front of its right operand (FMT-BREAK-071), and the <c>..</c> of a spread element or a slice pattern in front of its
+    /// expression or pattern (FMT-BREAK-072)
     /// </summary>
     /// <param name="previousToken">The token in front of the gap</param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -243,16 +306,22 @@ internal static class JoinedGapUtilities
                    (SyntaxKind.CloseParenToken, CastExpressionSyntax) => JoinedGap.Cast,
                    (SyntaxKind.EqualsGreaterThanToken, LambdaExpressionSyntax { ExpressionBody: not null }) => JoinedGap.LambdaArrow,
                    (SyntaxKind.EqualsToken, _) => GetEqualsGap(previousToken),
-                   (_, RelationalPatternSyntax relationalPattern) when previousToken == relationalPattern.OperatorToken => JoinedGap.RelationalPattern,
+                   (_, RelationalPatternSyntax relationalPattern) when previousToken
+                                                                       == relationalPattern.OperatorToken => JoinedGap.RelationalPattern,
                    (_, PrefixUnaryExpressionSyntax prefixUnary) when previousToken == prefixUnary.OperatorToken => JoinedGap.PrefixOperator,
                    (SyntaxKind.DotToken or SyntaxKind.ColonColonToken, _) => GetNameSeparatorGap(previousToken),
+                   (SyntaxKind.DotDotToken, RangeExpressionSyntax { RightOperand: not null }) => JoinedGap.RangeOperator,
+                   (SyntaxKind.DotDotToken, SpreadElementSyntax or SlicePatternSyntax { Pattern: not null }) => JoinedGap.SpreadOrSlice,
                    _ => JoinedGap.None
                };
     }
 
     /// <summary>
     /// Determines the joined gap in front of a token, decided by the role of the token behind the gap; among them the gap in
-    /// front of the designation of a recursive or list pattern (FMT-BREAK-067), whose one token is the token behind the gap
+    /// front of the designation of a recursive or list pattern (FMT-BREAK-067), whose one token is the token behind the gap,
+    /// the gap in front of a range's <c>..</c> behind its left operand (FMT-BREAK-071), and the gaps in front of the <c>?</c>
+    /// of a nullable type, the <c>*</c> of a pointer type, and the <c>&lt;</c> of a type argument list, each decided by the node
+    /// that owns the token (FMT-BREAK-076)
     /// </summary>
     /// <param name="token">The token behind the gap</param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -262,18 +331,8 @@ internal static class JoinedGapUtilities
 
         return token.Kind() switch
                {
-                   SyntaxKind.WhenKeyword => parent switch
-                                             {
-                                                 WhenClauseSyntax { Parent: SwitchExpressionArmSyntax } => JoinedGap.SwitchArmWhen,
-                                                 CatchFilterClauseSyntax => JoinedGap.CatchFilter,
-                                                 _ => JoinedGap.None
-                                             },
-                   SyntaxKind.EqualsGreaterThanToken => parent switch
-                                                        {
-                                                            SwitchExpressionArmSyntax => JoinedGap.SwitchArmArrow,
-                                                            LambdaExpressionSyntax => JoinedGap.LambdaParameterList,
-                                                            _ => JoinedGap.None
-                                                        },
+                   SyntaxKind.WhenKeyword => GetWhenGap(parent),
+                   SyntaxKind.EqualsGreaterThanToken => GetArrowGap(parent),
                    SyntaxKind.ColonToken => parent is BaseListSyntax
                                                 ? JoinedGap.BaseList
                                                 : JoinedGap.None,
@@ -289,16 +348,93 @@ internal static class JoinedGapUtilities
                    SyntaxKind.PlusPlusToken or SyntaxKind.MinusMinusToken => parent is PostfixUnaryExpressionSyntax
                                                                                  ? JoinedGap.PostfixOperator
                                                                                  : JoinedGap.None,
-                   SyntaxKind.OpenBracketToken => parent switch
-                                                  {
-                                                      ArrayRankSpecifierSyntax => JoinedGap.ArrayRankSpecifier,
-                                                      BracketedParameterListSyntax { Parent: IndexerDeclarationSyntax } => JoinedGap.IndexerParameterList,
-                                                      _ => JoinedGap.None
-                                                  },
+                   SyntaxKind.OpenBracketToken => GetOpenBracketGap(parent),
                    SyntaxKind.OpenParenToken => GetParameterListOpenParenGap(token),
+                   SyntaxKind.DotDotToken => parent is RangeExpressionSyntax { LeftOperand: not null }
+                                                 ? JoinedGap.RangeOperator
+                                                 : JoinedGap.None,
+                   SyntaxKind.QuestionToken or SyntaxKind.AsteriskToken or SyntaxKind.LessThanToken => GetTypePartGap(parent),
                    SyntaxKind.IdentifierToken or SyntaxKind.UnderscoreToken => GetPatternDesignationGap(token),
                    _ => JoinedGap.None
                };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of a <c>when</c> keyword
+    /// </summary>
+    /// <param name="parent">The parent of the keyword</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
+    private static JoinedGap GetWhenGap(SyntaxNode parent)
+    {
+        return parent switch
+               {
+                   WhenClauseSyntax { Parent: SwitchExpressionArmSyntax } => JoinedGap.SwitchArmWhen,
+                   CatchFilterClauseSyntax => JoinedGap.CatchFilter,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of a <c>=&gt;</c>
+    /// </summary>
+    /// <param name="parent">The parent of the token</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
+    private static JoinedGap GetArrowGap(SyntaxNode parent)
+    {
+        return parent switch
+               {
+                   SwitchExpressionArmSyntax => JoinedGap.SwitchArmArrow,
+                   LambdaExpressionSyntax => JoinedGap.LambdaParameterList,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of a <c>[</c>
+    /// </summary>
+    /// <param name="parent">The parent of the token</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
+    private static JoinedGap GetOpenBracketGap(SyntaxNode parent)
+    {
+        return parent switch
+               {
+                   ArrayRankSpecifierSyntax => JoinedGap.ArrayRankSpecifier,
+                   BracketedParameterListSyntax { Parent: IndexerDeclarationSyntax } => JoinedGap.IndexerParameterList,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines the joined gap in front of a <c>?</c>, a <c>*</c>, or a <c>&lt;</c> (FMT-BREAK-076)
+    /// </summary>
+    /// <param name="parent">The parent of the token</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/> when the token belongs to no nullable type, pointer type, or type argument list</returns>
+    private static JoinedGap GetTypePartGap(SyntaxNode parent)
+    {
+        return parent switch
+               {
+                   NullableTypeSyntax => JoinedGap.NullableType,
+                   PointerTypeSyntax => JoinedGap.PointerType,
+                   TypeArgumentListSyntax => JoinedGap.TypeArgumentList,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
+    /// Determines the keyword of a using directive head that is the last one
+    /// </summary>
+    /// <param name="usingDirective">The using directive</param>
+    /// <returns>The last keyword of the head</returns>
+    private static SyntaxToken GetLastHeadKeyword(UsingDirectiveSyntax usingDirective)
+    {
+        if (usingDirective.UnsafeKeyword.IsKind(SyntaxKind.None) == false)
+        {
+            return usingDirective.UnsafeKeyword;
+        }
+
+        return usingDirective.StaticKeyword.IsKind(SyntaxKind.None) == false
+                   ? usingDirective.StaticKeyword
+                   : usingDirective.UsingKeyword;
     }
 
     /// <summary>
@@ -354,12 +490,17 @@ internal static class JoinedGapUtilities
     }
 
     /// <summary>
-    /// Determines the joined gap in front of a <c>;</c>: the <c>;</c> that ends a statement (FMT-BREAK-051) — an expression
-    /// statement, a local declaration, a <c>return</c>, <c>throw</c>, <c>break</c>, <c>continue</c>, <c>goto</c>, <c>yield</c>, or
-    /// <c>do</c> statement, or a local function with an expression body —, and the <c>;</c> of the expression body of a method,
-    /// a constructor, a finalizer, an operator, or a conversion operator, which the conversion into a block turns into a
-    /// statement's <c>;</c>. An empty statement's <c>;</c> is the whole statement, the <c>;</c> of a <c>for</c> header ends no
-    /// statement, and the <c>;</c> of every other member declaration is not one of these gaps
+    /// Determines the joined gap in front of a <c>;</c>, the one statement of which <c>;</c> is a joined gap: the <c>;</c> that
+    /// ends a statement (FMT-BREAK-051) — an expression statement, a local declaration, a <c>return</c>, <c>throw</c>,
+    /// <c>break</c>, <c>continue</c>, <c>goto</c>, <c>yield</c>, or <c>do</c> statement, or a local function with an expression
+    /// body or without a body —; the <c>;</c> of the expression body of a method, a constructor, a finalizer, an operator, or a
+    /// conversion operator, which the conversion into a block turns into a statement's <c>;</c>; and the <c>;</c> that ends a
+    /// declaration or a directive (FMT-BREAK-009) — a using directive, an extern alias directive, a file-scoped namespace's head,
+    /// a field, an event field, a delegate, a property or an indexer behind its initializer or its expression body, a method, a
+    /// constructor, a finalizer, an operator, or a conversion operator without a body, an accessor, and a type declared with a
+    /// <c>;</c> instead of a body. An empty statement's <c>;</c> is the whole statement, the <c>;</c> of a <c>for</c> header ends
+    /// no statement, and the <c>;</c> behind the closing brace of a type, an enum, or a namespace ends no declaration of its own
+    /// (FMT-STRUCT-031), so none of them is one of these gaps
     /// </summary>
     /// <param name="semicolon">The <c>;</c></param>
     /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
@@ -376,8 +517,18 @@ internal static class JoinedGapUtilities
                    or GotoStatementSyntax
                    or YieldStatementSyntax
                    or DoStatementSyntax
-                   or LocalFunctionStatementSyntax { ExpressionBody: not null } => JoinedGap.StatementSemicolon,
+                   or LocalFunctionStatementSyntax { Body: null } => JoinedGap.StatementSemicolon,
                    BaseMethodDeclarationSyntax { ExpressionBody: not null } => JoinedGap.ExpressionBodySemicolon,
+                   UsingDirectiveSyntax
+                   or ExternAliasDirectiveSyntax
+                   or FileScopedNamespaceDeclarationSyntax
+                   or BaseFieldDeclarationSyntax
+                   or DelegateDeclarationSyntax
+                   or PropertyDeclarationSyntax
+                   or IndexerDeclarationSyntax
+                   or BaseMethodDeclarationSyntax
+                   or AccessorDeclarationSyntax => JoinedGap.DeclarationSemicolon,
+                   TypeDeclarationSyntax typeDeclaration when typeDeclaration.OpenBraceToken.IsKind(SyntaxKind.None) => JoinedGap.DeclarationSemicolon,
                    _ => JoinedGap.None
                };
     }
@@ -412,12 +563,16 @@ internal static class JoinedGapUtilities
         return keyword.Parent switch
                {
                    FromClauseSyntax fromClause when keyword == fromClause.FromKeyword || keyword == fromClause.InKeyword => fromClause,
-                   JoinClauseSyntax joinClause when keyword == joinClause.JoinKeyword || keyword == joinClause.InKeyword || keyword == joinClause.OnKeyword || keyword == joinClause.EqualsKeyword => joinClause,
+                   JoinClauseSyntax joinClause when keyword == joinClause.JoinKeyword
+                                                    || keyword == joinClause.InKeyword
+                                                    || keyword == joinClause.OnKeyword
+                                                    || keyword == joinClause.EqualsKeyword => joinClause,
                    JoinIntoClauseSyntax { Parent: JoinClauseSyntax joinClause } joinInto when keyword == joinInto.IntoKeyword => joinClause,
                    LetClauseSyntax letClause when keyword == letClause.LetKeyword => letClause,
                    WhereClauseSyntax whereClause when keyword == whereClause.WhereKeyword => whereClause,
                    OrderByClauseSyntax orderByClause when keyword == orderByClause.OrderByKeyword => orderByClause,
-                   OrderingSyntax { Parent: OrderByClauseSyntax orderByClause } ordering when keyword == ordering.AscendingOrDescendingKeyword => orderByClause,
+                   OrderingSyntax { Parent: OrderByClauseSyntax orderByClause } ordering when keyword
+                                                                                              == ordering.AscendingOrDescendingKeyword => orderByClause,
                    SelectClauseSyntax selectClause when keyword == selectClause.SelectKeyword => selectClause,
                    GroupClauseSyntax groupClause when keyword == groupClause.GroupKeyword || keyword == groupClause.ByKeyword => groupClause,
                    QueryContinuationSyntax continuation when keyword == continuation.IntoKeyword => continuation,

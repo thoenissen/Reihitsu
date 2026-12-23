@@ -33,7 +33,9 @@ public abstract class StatementShouldBePrecededByABlankLineAnalyzerBase<TStateme
     /// <param name="diagnosticId">The diagnostic ID</param>
     /// <param name="category">The diagnostic category</param>
     /// <param name="syntaxKinds"><see cref="SyntaxKind"/>s of <typeparamref name="TStatement"/></param>
-    private protected StatementShouldBePrecededByABlankLineAnalyzerBase(string diagnosticId, DiagnosticCategory category, params SyntaxKind[] syntaxKinds)
+    private protected StatementShouldBePrecededByABlankLineAnalyzerBase(string diagnosticId,
+                                                                        DiagnosticCategory category,
+                                                                        params SyntaxKind[] syntaxKinds)
         : base(diagnosticId, category)
     {
         _syntaxKinds = syntaxKinds;

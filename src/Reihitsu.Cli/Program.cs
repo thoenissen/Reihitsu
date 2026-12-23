@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Globalization;
 using System.Reflection;
 using System.Threading.Tasks;
 
@@ -16,11 +15,6 @@ namespace Reihitsu.Cli;
 internal static class Program
 {
     #region Constants
-
-    /// <summary>
-    /// The option that selects the C# language version
-    /// </summary>
-    private const string LanguageVersionOption = "--lang-version";
 
     /// <summary>
     /// The option that sets the maximum number of files processed at the same time
@@ -79,7 +73,8 @@ internal static class Program
                                         result.LanguageVersion,
                                         dependencies,
                                         result.SuppressUnsupported,
-                                        result.MaxParallelism);
+                                        result.MaxParallelism,
+                                        result.MaxLineLength);
     }
 
     /// <summary>
@@ -90,7 +85,21 @@ internal static class Program
     internal static ParseResult ParseArguments(string[] args)
     {
         var paths = new List<string>();
-        var result = new ParseResult(false, false, false, false, false, false, false, false, paths, null, LanguageVersionResolver.MaxSupportedLanguageVersion, null, null, Environment.ProcessorCount);
+        var result = new ParseResult(false,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     paths,
+                                     null,
+                                     LanguageVersionResolver.MaxSupportedLanguageVersion,
+                                     null,
+                                     null,
+                                     Environment.ProcessorCount,
+                                     null);
         var pathsOnly = false;
         string optionExpectingValue = null;
 
@@ -110,7 +119,7 @@ internal static class Program
                 // Everything after the "--" separator is treated as a path, even if it starts with "-".
                 pathsOnly = true;
             }
-            else if (arg is LanguageVersionOption or MaxParallelismOption)
+            else if (arg is LanguageVersionValue.OptionName or MaxParallelismOption or MaximumLineLengthValue.OptionName)
             {
                 optionExpectingValue = arg;
             }
@@ -131,8 +140,8 @@ internal static class Program
             }
         }
 
-        // The option is the last argument, so its value is missing. LanguageVersionFacts.TryParse would accept a
-        // missing value as the default version, which is why it never sees one.
+        // The option is the last argument, so its value is missing. LanguageVersionValue.TryParse must not be asked
+        // about a missing value, because Roslyn's parser accepts it as the default version.
         if (optionExpectingValue != null)
         {
             result = WithArgumentError(result, $"Missing value for {optionExpectingValue}.");
@@ -188,7 +197,7 @@ internal static class Program
     }
 
     /// <summary>
-    /// Applies the value of <c>--lang-version</c> or <c>--max-parallelism</c>
+    /// Applies the value of <c>--lang-version</c>, <c>--max-parallelism</c>, or <c>--max-line-length</c>
     /// </summary>
     /// <param name="result">The arguments parsed so far</param>
     /// <param name="option">The option the value belongs to</param>
@@ -196,9 +205,19 @@ internal static class Program
     /// <returns>The arguments with the value applied, or with an argument error when the value is invalid</returns>
     private static ParseResult ApplyOptionValue(ParseResult result, string option, string value)
     {
+        if (option == MaximumLineLengthValue.OptionName)
+        {
+            return MaximumLineLengthValue.TryParse(value, capitalizeError: true, out var requestedLength, out var lengthError)
+                       ? result with
+                                {
+                                    MaxLineLength = requestedLength
+                                }
+                       : WithArgumentError(result, lengthError);
+        }
+
         if (option == MaxParallelismOption)
         {
-            return TryParseMaxParallelism(value, out var requestedParallelism)
+            return MaximumLineLengthValue.TryParseWholeNumber(value, out var requestedParallelism)
                        ? result with
                                 {
                                     MaxParallelism = requestedParallelism
@@ -206,16 +225,13 @@ internal static class Program
                        : WithArgumentError(result, $"Invalid value for {MaxParallelismOption}: '{value}'. Expected a whole number of 1 or more.");
         }
 
-        if (LanguageVersionFacts.TryParse(value, out var requestedVersion))
-        {
-            return result with
-                          {
-                              LanguageVersion = LanguageVersionResolver.Resolve(requestedVersion),
-                              ExceedingLanguageVersion = LanguageVersionResolver.ExceedsMaximum(requestedVersion) ? value : null
-                          };
-        }
-
-        return WithArgumentError(result, $"Invalid value for {LanguageVersionOption}: '{value}'. Expected a C# language version such as 12, 12.0, latest, or preview.");
+        return LanguageVersionValue.TryParse(value, capitalizeError: true, out var languageVersion, out var error)
+                   ? result with
+                            {
+                                LanguageVersion = languageVersion.Resolved,
+                                ExceedingLanguageVersion = languageVersion.ExceedingValue
+                            }
+                   : WithArgumentError(result, error);
     }
 
     /// <summary>
@@ -360,23 +376,11 @@ internal static class Program
         writer.WriteLine("               LangVersion from project files is not read");
         writer.WriteLine("  --max-parallelism <count>");
         writer.WriteLine("               Maximum number of files processed at the same time (default: the number of logical processors)");
+        writer.WriteLine("  --max-line-length <length>");
+        writer.WriteLine("               Maximum line length (default: formatting.maximumLineLength of the nearest reihitsu.json, or 150)");
         writer.WriteLine("  --help, -h   Show this help message");
         writer.WriteLine("  --version    Show version information");
         writer.WriteLine("  --           Treat all following arguments as paths");
-    }
-
-    /// <summary>
-    /// Parses a <c>--max-parallelism</c> count: decimal digits <c>0</c>-<c>9</c> only, with a value from 1 to
-    /// <see cref="int.MaxValue"/>; a sign, white space, any other character, and a larger value are rejected (CLI-023)
-    /// </summary>
-    /// <param name="value">The value given to the option</param>
-    /// <param name="count">The parsed count, when the value is accepted</param>
-    /// <returns><see langword="true"/> when the value is accepted; otherwise, <see langword="false"/></returns>
-    private static bool TryParseMaxParallelism(string value, out int count)
-    {
-        // NumberStyles.None accepts the ASCII digits 0-9 only: no sign, white space, separator, or exponent
-        return int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out count)
-               && count >= 1;
     }
 
     /// <summary>
@@ -387,7 +391,9 @@ internal static class Program
     {
         var assembly = typeof(Program).Assembly;
 
-        return assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? assembly.GetName().Version?.ToString() ?? "unknown";
+        return assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                   ?? assembly.GetName().Version?.ToString()
+                   ?? "unknown";
     }
 
     #endregion // Methods

@@ -122,8 +122,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the specification example of the comment and the line break: a comment in the gap behind <c>case</c> keeps its
-    /// place and the space is written between the comment and the literal, in a label and behind <c>goto case</c>, while a gap
-    /// with a line break is kept
+    /// place and the space is written between the comment and the literal of a label, while a gap with a line break is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-033")]
@@ -143,7 +142,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                              return 2;
                                          case
                                              "z":
-                                             goto case/*d*/"x";
+                                             return 3;
                                      }
 
                                      return 0;
@@ -163,7 +162,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                                 return 2;
                                             case
                                                 "z":
-                                                goto case/*d*/ "x";
+                                                return 3;
                                         }
 
                                         return 0;
@@ -677,6 +676,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                                 {
                                                     return 1;
                                                 }
+
                                             case $"""
                                                   t
                                                   """:
@@ -694,6 +694,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                                 {
                                                     return 2;
                                                 }
+
                                             case (
                                                      1
                                                      or 2
@@ -829,7 +830,8 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var source = NormalizeLineEndings("class C\n{\n    int M(string s, int i)\n    {\n        switch (s)\n        {\n            case\"x\":\n                return 1;\n            case\"y\":\n                goto case\"x\";\n        }\n\n        switch (i)\n        {\n            case>9:\n                return 2;\n        }\n\n        return 0;\n    }\n}", endOfLine);
+            var source = NormalizeLineEndings("class C\n{\n    int M(string s, int i)\n    {\n        switch (s)\n        {\n            case\"x\":\n                return 1;\n            case\"y\":\n                goto case\"x\";\n        }\n\n        switch (i)\n        {\n            case>9:\n                return 2;\n        }\n\n        return 0;\n    }\n}",
+                                              endOfLine);
             var tree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().First(node => node.IsKind(nodeKind));
 

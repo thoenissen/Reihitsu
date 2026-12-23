@@ -511,7 +511,8 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
     [DataRow("{|RH5107:,|} /// c\n           int b)", DisplayName = "Single-line")]
     public async Task VerifyNoCodeFixForDocumentationCommentBehindTheCommaWithCarriageReturnLineFeeds(string commaLine)
     {
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed($"class C\n{{\n    void M(int a\n           {commaLine}\n    {{\n    }}\n}}"), DocumentationMode.Parse);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed($"class C\n{{\n    void M(int a\n           {commaLine}\n    {{\n    }}\n}}"),
+                                       DocumentationMode.Parse);
     }
 
     /// <summary>
@@ -854,7 +855,9 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
                                    """;
 
         await Verify(testData,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyPreprocessorSymbolToTestProject(solution, projectId, "FEATURE")));
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyPreprocessorSymbolToTestProject(solution,
+                                                                                                                       projectId,
+                                                                                                                       "FEATURE")));
 
         var actions = await GetCodeFixActionsAsync(codeFixData,
                                                    RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzer.DiagnosticId,
@@ -1246,9 +1249,13 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
         for (var separatorIndex = 0; separatorIndex < 2; separatorIndex++)
         {
             var index = separatorIndex;
-            var fixedSource = await TryApplyCodeFixAtAsync(source, RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzer.DiagnosticId, root => GetSeparatorLocation(root, index));
+            var fixedSource = await TryApplyCodeFixAtAsync(source,
+                                                           RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzer.DiagnosticId,
+                                                           root => GetSeparatorLocation(root, index));
 
-            Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), fixedSource, $"The fix applied to comma {index} must correct every comma of the list.");
+            Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine),
+                            fixedSource,
+                            $"The fix applied to comma {index} must correct every comma of the list.");
         }
     }
 
@@ -1294,9 +1301,13 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
         for (var separatorIndex = 0; separatorIndex < 3; separatorIndex++)
         {
             var index = separatorIndex;
-            var fixedSource = await TryApplyCodeFixAtAsync(source, RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzer.DiagnosticId, root => GetSeparatorLocation(root, index));
+            var fixedSource = await TryApplyCodeFixAtAsync(source,
+                                                           RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzer.DiagnosticId,
+                                                           root => GetSeparatorLocation(root, index));
 
-            Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), fixedSource, $"The fix applied to comma {index} must correct every comma of the list.");
+            Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine),
+                            fixedSource,
+                            $"The fix applied to comma {index} must correct every comma of the list.");
         }
 
         await Verify(ConvertEndOfLine(fixedData, endOfLine));

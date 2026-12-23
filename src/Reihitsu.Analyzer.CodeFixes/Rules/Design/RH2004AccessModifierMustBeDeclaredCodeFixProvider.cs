@@ -31,7 +31,9 @@ public class RH2004AccessModifierMustBeDeclaredCodeFixProvider : ReihitsuCodeFix
     /// <param name="memberDeclaration">Declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, MemberDeclarationSyntax memberDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          MemberDeclarationSyntax memberDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -59,7 +61,8 @@ public class RH2004AccessModifierMustBeDeclaredCodeFixProvider : ReihitsuCodeFix
                                 ? Accessibility.Public
                                 : DeclarationModifierUtilities.GetDefaultAccessibility(memberDeclaration);
 
-        return DeclarationModifierUtilities.AddAccessibilityModifiers(memberDeclaration, DeclarationModifierUtilities.GetAccessibilityModifierKinds(accessibility));
+        return DeclarationModifierUtilities.AddAccessibilityModifiers(memberDeclaration,
+                                                                      DeclarationModifierUtilities.GetAccessibilityModifierKinds(accessibility));
     }
 
     /// <summary>

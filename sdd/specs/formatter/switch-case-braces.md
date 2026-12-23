@@ -5,7 +5,7 @@
 | ID prefix | FMT-SWITCH |
 | Status | Active |
 | Code owners | `SwitchCaseBracePhase`, `SwitchCaseBraceRewriter` |
-| Uses | FMT-PIPE-002, FMT-PIPE-003, SHARED-BLANK-004, FMT-PIPE-013, FMT-BLANK-011, FMT-PIPE-004, FMT-PIPE-001, FMT-BREAK-012, FMT-BREAK-015, FMT-BREAK-021, FMT-SPACE-001, FMT-BLANK-010, FMT-BLANK-014, FMT-BLANK-018, FMT-BLANK-007, FMT-BREAK-008, FMT-PIPE-025, FMT-PIPE-008, FMT-BREAK-044 |
+| Uses | FMT-PIPE-002, FMT-PIPE-003, SHARED-BLANK-004, FMT-PIPE-013, FMT-BLANK-011, FMT-PIPE-004, FMT-PIPE-001, FMT-BREAK-012, FMT-BREAK-015, FMT-BREAK-021, FMT-BREAK-073, FMT-SPACE-001, FMT-BLANK-010, FMT-BLANK-014, FMT-BLANK-018, FMT-BLANK-007, FMT-BREAK-008, FMT-PIPE-025, FMT-PIPE-008, FMT-BREAK-044 |
 
 This spec covers when the formatter wraps the statements of the sections of a `switch` statement in a `{ … }` block: which sections make a switch braced, what goes inside the block, and every guard that leaves a section or a whole switch as it is.
 
@@ -15,7 +15,7 @@ This spec covers when the formatter wraps the statements of the sections of a `s
 - Moving a `break` that is already inside an existing block out of it. RH7501 reports that shape and its code fix moves the `break`; the formatter keeps an existing block as written (FMT-SWITCH-009).
 - Blank lines between sections and around and inside the new blocks (FMT-BLANK, SHARED-BLANK-004), which the blank-line phase decides after this phase (FMT-SWITCH-016), and the indentation of the braces (FMT-INDENT). Where the braces the phase inserts start their lines is FMT-BREAK-008's placement, which they get as well (FMT-SWITCH-015).
 - The lines that a section, each of its labels, and its first statement start on (FMT-BREAK-033 to FMT-BREAK-035). The phase keeps the labels where it finds them (FMT-SWITCH-006).
-- Removing braces from a section. The phase contains a removal path for switches without a multi-line section, but an existing block always reaches this phase spanning several lines (FMT-SWITCH-008), so no shipped behavior removes braces.
+- Removing braces from a section. A switch without a multi-line section is left unbraced as written (FMT-SWITCH-001), and an existing block never reaches this phase on one line: the line-break phase, which runs first, puts its braces on their own lines (FMT-BREAK-008), so the block makes its section multi-line and the switch braced (FMT-SWITCH-008).
 
 ## Requirements
 
@@ -158,7 +158,7 @@ class C
 
 ### FMT-SWITCH-003 — Statements that make a section multi-line
 
-A section MUST count as multi-line when, ignoring `break`, `return`, and `throw` statements, it holds more than one statement, or one statement that spans more than one line, or one statement followed by a final `return` or `throw` on a later line. A section MUST NOT count as multi-line merely because a `break`, `return`, or `throw` spans several lines. Whether a statement spans more than one line, and whether a `return` or `throw` is on a later line, MUST be measured on the code as the line-break phase leaves it (FMT-PIPE-001), as FMT-SWITCH-008 does for an existing block. This holds for every line break FMT-BREAK decides, whether it joins, keeps, or adds it: a wrap that FMT-BREAK joins, such as the wrap inside a list element that FMT-BREAK-015 joins, does not make a section multi-line; a wrap that FMT-BREAK keeps does, and so does a line break that FMT-BREAK adds to a statement written on one line, such as the expanded object initializer of FMT-BREAK-021.
+A section MUST count as multi-line when, ignoring `break`, `return`, and `throw` statements, it holds more than one statement, or one statement that spans more than one line, or one statement followed by a final `return` or `throw` on a later line. A section MUST NOT count as multi-line merely because a `break`, `return`, or `throw` spans several lines. Whether a statement spans more than one line, and whether a `return` or `throw` is on a later line, MUST be measured on the code as the line-break phase leaves it (FMT-PIPE-001), as FMT-SWITCH-008 does for an existing block. This holds for every line break FMT-BREAK decides, whether it joins, keeps, or adds it: a wrap that FMT-BREAK joins, such as the wrap inside a list element that FMT-BREAK-015 joins, does not make a section multi-line; a wrap that FMT-BREAK keeps does, and so does a line break that FMT-BREAK adds to a statement written on one line, such as the expanded object initializer of FMT-BREAK-021 or the line break in front of an embedded statement on its loop's line (FMT-BREAK-073).
 
 Why: The block is for sections that do more than one thing or whose one thing is long. A section that only returns or throws a wrapped expression stays a single jump, and wrapping it in a block adds two lines without adding structure. FMT-SWITCH-002 shows a statement followed by `return`; FMT-SWITCH-001 shows two statements. The line-break phase runs before this phase, so the lines it counts are the lines of the output; counting the lines of the input instead would put a block around a statement that ends up on one line.
 
@@ -949,7 +949,7 @@ class C
 
 The formatter MUST NOT brace a section when a preprocessor directive or disabled text sits in the leading or trailing trivia of one of its labels or directly owned statements. The other sections of the switch MUST still be braced when the switch is multi-line.
 
-Why: Brace insertion rebuilds that section-level trivia from its comments only, so a directive there would be dropped (FMT-PIPE-002), and a `#if` region cannot simply be moved into a block without changing which statements it covers. Leaving one section unbraced is the safe outcome; the rest of the switch still gets the uniform shape. A directive nested inside a statement, such as in the body of an `if`, moves with that statement and does not block the section.
+Why: Brace insertion carries the leading trivia of the section's first statement and of its trailing `break` across the new braces as written when it holds a comment, and drops it when it holds none (FMT-PIPE-013), so a directive there would be dropped (FMT-PIPE-002) or end up on the other side of a new brace, and a `#if` region cannot simply be moved into a block without changing which statements it covers. The requirement refuses a directive anywhere in the trivia of the section's labels and directly owned statements, also one whose group lies wholly between two statements inside the new block: one check on the directive's presence covers every position, and the case is rare. Leaving one section unbraced is the safe outcome; the rest of the switch still gets the uniform shape. A directive nested inside a statement, such as in the body of an `if`, moves with that statement and does not block the section.
 
 Example — with `DEBUG` undefined, `A();` is disabled text in section 1:
 
@@ -1629,6 +1629,7 @@ class C
 
                                         return 1;
                                     }
+
                                 default:
                                     {
                                         return 2;
@@ -1645,6 +1646,7 @@ class C
 
                                   return $"{x}".Length;
                               }
+
                           default:
                               {
                                   return 2;
@@ -1686,6 +1688,7 @@ class C
 
                                        return 1;
                                    }
+
                                default:
                                    {
                                        return 2;
@@ -1703,6 +1706,7 @@ class C
 
                                         return 1;
                                     }
+
                                 default:
                                     {
                                         return 2;
@@ -1719,6 +1723,7 @@ class C
 
                                   return $"{x}".Length;
                               }
+
                           default:
                               {
                                   return 2;

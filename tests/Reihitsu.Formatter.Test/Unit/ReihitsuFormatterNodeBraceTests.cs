@@ -178,7 +178,7 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>,
+    /// Formats the selected target under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>,
     /// asserting the document's text after one pass and that a second pass leaves it unchanged, and through
     /// <see cref="ReihitsuFormatter.FormatNode"/> on the attached target, asserting the node's text
     /// </summary>
@@ -187,7 +187,10 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
     /// <param name="expectedNodeWithLf">Expected text of the node <see cref="ReihitsuFormatter.FormatNode"/> returns, with LF line endings</param>
     /// <param name="selectTarget">Selects the target in the document's root</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertFormatsTarget(string inputWithLf, string expectedDocumentWithLf, string expectedNodeWithLf, Func<SyntaxNode, SyntaxNode> selectTarget)
+    private async Task AssertFormatsTarget(string inputWithLf,
+                                           string expectedDocumentWithLf,
+                                           string expectedNodeWithLf,
+                                           Func<SyntaxNode, SyntaxNode> selectTarget)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -205,12 +208,14 @@ public class ReihitsuFormatterNodeBraceTests : FormatterTestsBase
             var root = await CreateDocument(input).GetSyntaxRootAsync(TestContext.CancellationToken);
             var formattedNode = ReihitsuFormatter.FormatNode(selectTarget(root), cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine), formattedNode.ToFullString(), $"Unexpected result of FormatNode on the attached target {description}.");
+            Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine),
+                            formattedNode.ToFullString(),
+                            $"Unexpected result of FormatNode on the attached target {description}.");
         }
     }
 
     /// <summary>
-    /// Formats the selected target of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>
+    /// Formats the selected target of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="selectTarget">Selects the target in the document's root</param>

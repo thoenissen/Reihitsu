@@ -247,7 +247,9 @@ public static class AttributeTargetUtilities
     /// <param name="group">The owner's attribute lists to merge, in document order</param>
     /// <param name="separators">The separators the merge writes</param>
     /// <returns>Updated owner node</returns>
-    public static SyntaxNode MergeAttributeListGroup(SyntaxNode owner, IReadOnlyList<AttributeListSyntax> group, AttributeListMergeSeparators separators)
+    public static SyntaxNode MergeAttributeListGroup(SyntaxNode owner,
+                                                     IReadOnlyList<AttributeListSyntax> group,
+                                                     AttributeListMergeSeparators separators)
     {
         var lists = GetAttributeLists(owner);
         var groupIndices = group.Select(list => IndexOf(lists, list)).ToArray();
@@ -308,7 +310,8 @@ public static class AttributeTargetUtilities
             owner = KeepLineBreakBehindMergedList(owner, groupIndices[0], tokenAfterGroupAnnotation, writtenLineBreak);
         }
 
-        owner = owner.ReplaceTokens(owner.GetAnnotatedTokens(tokenAfterGroupAnnotation), (_, rewritten) => rewritten.WithoutAnnotations(tokenAfterGroupAnnotation));
+        owner = owner.ReplaceTokens(owner.GetAnnotatedTokens(tokenAfterGroupAnnotation),
+                                    (_, rewritten) => rewritten.WithoutAnnotations(tokenAfterGroupAnnotation));
 
         return owner.ReplaceTokens(owner.GetAnnotatedTokens(annotation), (_, rewritten) => rewritten.WithoutAnnotations(annotation));
     }
@@ -331,7 +334,9 @@ public static class AttributeTargetUtilities
     /// <param name="separator">The trivia between two created lists</param>
     /// <param name="keepsTriviaAroundTheAttributes">Whether the trivia in front of the first and behind the last attribute stays inside the created lists</param>
     /// <returns>The created attribute lists, in the order of their attributes</returns>
-    public static IReadOnlyList<AttributeListSyntax> CreateSplitAttributeLists(AttributeListSyntax attributeList, SyntaxTriviaList separator, bool keepsTriviaAroundTheAttributes)
+    public static IReadOnlyList<AttributeListSyntax> CreateSplitAttributeLists(AttributeListSyntax attributeList,
+                                                                               SyntaxTriviaList separator,
+                                                                               bool keepsTriviaAroundTheAttributes)
     {
         var lastIndex = attributeList.Attributes.Count - 1;
         var target = attributeList.Target?.WithLeadingTrivia(SyntaxFactory.TriviaList());
@@ -398,7 +403,10 @@ public static class AttributeTargetUtilities
     /// <param name="firstList">The first list of the group</param>
     /// <param name="separators">The separators the merge writes</param>
     /// <returns>The merged attribute list</returns>
-    private static AttributeListSyntax BuildMergedList(IReadOnlyList<AttributeListSyntax> lists, int[] groupIndices, AttributeListSyntax firstList, AttributeListMergeSeparators separators)
+    private static AttributeListSyntax BuildMergedList(IReadOnlyList<AttributeListSyntax> lists,
+                                                       int[] groupIndices,
+                                                       AttributeListSyntax firstList,
+                                                       AttributeListMergeSeparators separators)
     {
         var mergedAttributes = groupIndices.SelectMany(index => lists[index].Attributes)
                                            .Select(attribute => attribute.WithLeadingTrivia(SyntaxFactory.TriviaList())
@@ -406,7 +414,11 @@ public static class AttributeTargetUtilities
                                            .ToArray();
         var mergedAttributeList = separators == AttributeListMergeSeparators.Spaced
                                       ? SyntaxFactory.SeparatedList(mergedAttributes)
-                                      : SyntaxFactory.SeparatedList(mergedAttributes, mergedAttributes.Skip(1).Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.CommaToken, SyntaxFactory.TriviaList())));
+                                      : SyntaxFactory.SeparatedList(mergedAttributes,
+                                                                    mergedAttributes.Skip(1)
+                                                                                    .Select(_ => SyntaxFactory.Token(SyntaxFactory.TriviaList(),
+                                                                                                                     SyntaxKind.CommaToken,
+                                                                                                                     SyntaxFactory.TriviaList())));
         var closeBracket = firstList.CloseBracketToken;
 
         // The merged attributes carry no trailing trivia, so the closing bracket no longer starts a line; the same allowlist as for the tokens MergeAttributeListGroup joins applies
@@ -418,7 +430,9 @@ public static class AttributeTargetUtilities
 
         return firstList.WithAttributes(mergedAttributeList)
                         .WithCloseBracketToken(closeBracket)
-                        .WithTrailingTrivia(separators != AttributeListMergeSeparators.None ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : SyntaxFactory.TriviaList());
+                        .WithTrailingTrivia(separators != AttributeListMergeSeparators.None
+                                                ? SyntaxFactory.TriviaList(SyntaxFactory.Space)
+                                                : SyntaxFactory.TriviaList());
     }
 
     /// <summary>
@@ -445,7 +459,10 @@ public static class AttributeTargetUtilities
     /// <param name="tokenAfterGroupAnnotation">The annotation on the token behind the last merged list</param>
     /// <param name="lineBreak">The line break the author wrote</param>
     /// <returns>Updated owner node</returns>
-    private static SyntaxNode KeepLineBreakBehindMergedList(SyntaxNode owner, int mergedListIndex, SyntaxAnnotation tokenAfterGroupAnnotation, SyntaxTrivia lineBreak)
+    private static SyntaxNode KeepLineBreakBehindMergedList(SyntaxNode owner,
+                                                            int mergedListIndex,
+                                                            SyntaxAnnotation tokenAfterGroupAnnotation,
+                                                            SyntaxTrivia lineBreak)
     {
         var closeBracket = GetAttributeLists(owner)[mergedListIndex].CloseBracketToken;
         var tokenAfterGroup = owner.GetAnnotatedTokens(tokenAfterGroupAnnotation).FirstOrDefault();

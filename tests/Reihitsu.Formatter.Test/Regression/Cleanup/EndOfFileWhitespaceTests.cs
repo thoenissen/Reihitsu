@@ -138,7 +138,9 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
             var withoutLineBreak = FormatTree(NormalizeLineEndings(input, endOfLine));
             var withLineBreak = FormatTree(NormalizeLineEndings(input, endOfLine) + endOfLine);
 
-            Assert.AreEqual(Escape(withLineBreak), Escape(withoutLineBreak), $"The output must not depend on the final line break under {endingName} line endings.");
+            Assert.AreEqual(Escape(withLineBreak),
+                            Escape(withoutLineBreak),
+                            $"The output must not depend on the final line break under {endingName} line endings.");
             Assert.AreEqual(withoutLineBreak.TrimEnd(), withoutLineBreak, $"The output must end without whitespace under {endingName} line endings.");
         }
 
@@ -172,7 +174,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that formatting the compilation unit with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken)"/>, which formats
+    /// Verifies that formatting the compilation unit with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which formats
     /// the whole file, removes the spaces behind the last token of a document without a final line break
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>

@@ -5,7 +5,7 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `DeclarationClosingBraceSemicolonRemovalTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BLANK-011, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
+| Uses | FMT-BLANK-011, FMT-BLANK-021, FMT-BLANK-026, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
 This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for `if`/`else` bodies, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
@@ -28,7 +28,7 @@ This spec covers the phase that rewrites syntax shape before any layout is decid
 
 The formatter MUST wrap an unbraced body of an `if` statement and an unbraced `else` body in a block. An `else` whose body is another `if` statement MUST NOT be wrapped, so an `else if` chain stays a chain and each `if` in it is braced on its own.
 
-Why: An unbraced body invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps the chain flat instead of nesting every further branch one level deeper. The analyzer rule RH5405 reports the same shape.
+Why: An unbraced body invites the classic error of adding a second statement that only looks guarded. The `else if` exception keeps the chain flat instead of nesting every further branch one level deeper. The analyzer rule RH5405 reports such a body when it is on one line, and RH5406 when it spans several lines; RH5407 reports it as well when the other branch of the same `if` statement has braces. The three rules also report a body that a directive keeps the formatter from bracing (FMT-STRUCT-003).
 
 Example:
 
@@ -112,7 +112,7 @@ class C
 
 The formatter MUST NOT brace an `if` or `else` body whose leading or trailing trivia contains a preprocessor directive or disabled text. It MUST NOT brace a body either when a conditional directive (`#if`, `#elif`, `#else`, `#endif`) stands inside it — between two of its tokens, in the leading trivia of a token of the body other than its first — and the directive's group does not lie wholly inside the body. A conditional group that lies wholly inside the body does not block bracing; the braces enclose it. A `#region` or `#endregion` inside the body stands inside a member, so the formatter refuses the input as a whole before it braces anything (FMT-UNSUP-023).
 
-Why: Bracing rebuilds the body's surrounding trivia from its comments only. A directive there would be dropped or end up on the wrong side of a brace, which changes what compiles under which configuration. A group that starts inside the body and ends behind it would hold the closing brace in one branch only, so a build that compiles another branch would lose that brace and fail (FMT-PIPE-003, FMT-STRUCT-024).
+Why: Bracing carries the body's leading trivia across the new braces only from its first comment's line on (FMT-PIPE-013): what stands in front of that line, and a leading trivia that holds no comment, is dropped; the body's trailing trivia is kept as written. A directive or disabled text in that leading trivia would be dropped by the carry, or, behind the first comment, end up on the wrong side of a new brace, which changes what compiles under which configuration. A group that starts inside the body and ends behind it would hold the closing brace in one branch only, so a build that compiles another branch would lose that brace and fail (FMT-PIPE-003, FMT-STRUCT-024).
 
 Example:
 
@@ -743,7 +743,7 @@ Under C# 6, `Value` and the indexer are converted the same way and `Fail` keeps 
 
 ### FMT-STRUCT-015 — Get-only members that keep their accessor list
 
-The formatter MUST keep the accessor list of a property or indexer when the getter is an auto-accessor, carries an attribute or a modifier, cannot be converted under FMT-STRUCT-009 to FMT-STRUCT-013, or when the property has an initializer. It MUST also keep it when a comment, directive, or disabled text lies in trivia the conversion would delete or join onto the signature's line — after the signature, around the braces, in front of `get`, or before the getter's semicolon — or when a directive in the accessor list would be split as in FMT-STRUCT-013. A comment, directive, or disabled text between `get` and the arrow of an expression-bodied getter, or behind the arrow, in front of its expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012). A comment trailing the getter's semicolon or the closing brace MUST follow the member's new semicolon; when both carry a comment, the accessor list MUST be kept.
+The formatter MUST keep the accessor list of a property or indexer when the getter is an auto-accessor, carries an attribute or a modifier, cannot be converted under FMT-STRUCT-009 to FMT-STRUCT-013, or when the property has an initializer. It MUST also keep it when a comment, directive, or disabled text lies in trivia the conversion would delete or join onto the signature's line — after the signature, around the braces, or in front of `get` — when a directive or disabled text stands before the getter's semicolon, or when a directive in the accessor list would be split as in FMT-STRUCT-013. A comment, directive, or disabled text between `get` and the arrow of an expression-bodied getter, or behind the arrow, in front of its expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), and so is a comment before the getter's semicolon — the `;` of an accessor's expression body or of the `return` or `throw` statement of a getter block — on the expression's line or on a line of its own (FMT-UNSUP-017). A comment trailing the getter's semicolon or the closing brace MUST follow the member's new semicolon; when both carry a comment, the accessor list MUST be kept.
 
 Why: An attribute on the getter would change its target on the member, and a modifier such as `readonly` would be lost. An auto-accessor has no expression to lift. The comment rules are those of FMT-STRUCT-012, applied to the accessor list.
 
@@ -1047,6 +1047,7 @@ class B
 
 ```csharp
 class A;
+
 #if !X
 #endif
 
@@ -1085,7 +1086,7 @@ class C<T>
 
 ### FMT-STRUCT-019 — Enums have no trailing comma
 
-The formatter MUST remove the comma after the last member of an enum and keep the comma's trivia, such as a trailing comment, on the last member. The comma's trivia is its leading and its trailing trivia: a comment written on the last member's line in front of the comma stays behind the last member whichever token's trivia carries it — the last member's trailing trivia, as for `/* c */` and for every comment in the documentation mode `None`, or the comma's leading trivia, as for a `/** */` comment in the documentation modes `Parse` and `Diagnose`, where the parser puts no documentation comment into trailing trivia. It MUST keep the comma when a conditional directive lies between it and the closing brace. This holds for every kind of conditional directive, also where the only ones in that gap are `#elif`, `#else`, and `#endif` and the trailing-comma code fix removes the comma (SHARED-TRAIL-004): the formatter keeps it there, so formatting does not clear that diagnostic, and neither does a code fix that formats a node holding the list through the formatter.
+The formatter MUST remove the comma after the last member of an enum and keep the comma's trivia, such as a trailing comment, on the last member. The comma's trivia is its leading and its trailing trivia: a comment written on the last member's line in front of the comma stays behind the last member whichever token's trivia carries it — the last member's trailing trivia, as for `/* c */`, or the comma's leading trivia, as for `/** c */`, because the parser puts no documentation comment into trailing trivia. It MUST keep the comma when a conditional directive lies between it and the closing brace. This holds for every kind of conditional directive, also where the only ones in that gap are `#elif`, `#else`, and `#endif` and the trailing-comma code fix removes the comma (SHARED-TRAIL-004): the formatter keeps it there, so formatting does not clear that diagnostic, and neither does a code fix that formats a node holding the list through the formatter.
 
 Why: The analyzer rule RH5409 reports the trailing comma; without it, the last member reads as the end of the list. A conditional directive in that gap means a different member may be last in another configuration, where the comma is still needed. The formatter keeps the comma in front of every conditional directive by the maintainer's decision, also where the trailing-comma fix shows from the kinds of the directives that no build needs it. SHARED-DIAG-010 does not cover the trailing-comma rules: their fix removes the comma from the text itself and does not lay the code out as the formatter does, so the rules report a comma that the formatter keeps, and their fix removes it.
 
@@ -1157,7 +1158,7 @@ enum Level
 
 In a build that does not define `DEBUG`, the comma behind `A` in `Mode` stands in front of an `#if` and the comma behind `High` in `Level` in front of an `#endif`; the formatter keeps both, although the RH5409 code fix removes the one behind `High` (SHARED-TRAIL-004).
 
-Example — in the documentation mode `Parse`, `/** largest */` is the comma's leading trivia and `/* largest */` the last member's trailing trivia; both stay behind the last member:
+Example — `/** largest */` is the comma's leading trivia and `/* largest */` the last member's trailing trivia; both stay behind the last member:
 
 ```csharp
 enum Size
@@ -1224,19 +1225,16 @@ using System.Collections.Generic;
 class C
 {
     int[] _numbers = new[] { 1, 2, 3 };
-
     List<int> _list = new List<int>
                       {
                           1,
                           2
                       };
-
     Point _point = new Point
                    {
                        X = 1,
                        Y = 2,
                    };
-
     int[] _expression = [1, 2, 3,];
 }
 ```
@@ -1361,7 +1359,7 @@ class C
 class C
 {
     // The coordinates
-    private int _x = Offset(/* horizontal */1);
+    private int _x = Offset(/* horizontal */ 1);
     private int _y; // vertical
 }
 ```
@@ -1836,7 +1834,9 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
+
 class F : Attribute;
 
 class C
@@ -1980,6 +1980,7 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
 
 class C
@@ -2081,7 +2082,9 @@ class C
 using System;
 
 class A : Attribute;
+
 class B : Attribute;
+
 class F : Attribute;
 
 class C
@@ -2098,13 +2101,13 @@ class C
 
 ### FMT-STRUCT-030 — A documented field is not split
 
-The formatter MUST NOT split a field declaration under FMT-STRUCT-021, and MUST leave it as one declaration, when the declaration has a documentation comment (SHARED-DOC-004): a `///` or `/** */` comment in its leading trivia, and the documentation mode of the syntax tree is `Parse` or `Diagnose`. In the documentation mode `None`, such a comment is an ordinary comment and does not keep the declaration from being split.
+The formatter MUST NOT split a field declaration under FMT-STRUCT-021, and MUST leave it as one declaration, when the declaration has a documentation comment (SHARED-DOC-004), `///` or `/** */`, in its leading trivia.
 
 A comment among the attributes, the modifiers, or the type that every generated field repeats needs no condition here: the formatter refuses an input that holds one before any phase runs (FMT-UNSUP-004), so the split never meets it.
 
-Why: A documentation comment documents every field of the declaration, and the split keeps the declaration's leading trivia on the first field only (FMT-STRUCT-022), so every other field would lose its documentation. Repeating it on every field would put a copy next to fields it was not written next to, the result FMT-STRUCT-024 refuses. When documentation comments are not parsed, the compiler attaches a documentation-style comment in the declaration's leading trivia to no field, and it stays in front of the declaration's first field like any comment in its leading trivia.
+Why: A documentation comment documents every field of the declaration, and the split keeps the declaration's leading trivia on the first field only (FMT-STRUCT-022), so every other field would lose its documentation. Repeating it on every field would put a copy next to fields it was not written next to, the result FMT-STRUCT-024 refuses.
 
-Example — when the documentation mode is `Parse`, neither of these declarations is split:
+Example — neither of these declarations is split:
 
 ```csharp
 class C
@@ -2137,35 +2140,8 @@ class C
     // The coordinates
     public int X;
     public int Y;
-
-    private int _first = Offset(/* c */1);
+    private int _first = Offset(/* c */ 1);
     private int _second;
-}
-```
-
-Example — in the documentation mode `None`, the documentation comments above are ordinary comments, and the declarations they precede are split:
-
-```csharp
-class C
-{
-    /// <summary>The coordinates</summary>
-    public int X, Y;
-
-    /** <summary>The sizes</summary> */
-    public int Width, Height;
-}
-```
-
-```csharp
-class C
-{
-    /// <summary>The coordinates</summary>
-    public int X;
-    public int Y;
-
-    /** <summary>The sizes</summary> */
-    public int Width;
-    public int Height;
 }
 ```
 
@@ -2323,7 +2299,7 @@ class Inside
 }
 ```
 
-Example — the blank line between `A`'s brace and its semicolon goes with the semicolon, and the blank line behind `B`'s semicolon stays:
+Example — the blank line between `A`'s brace and its semicolon goes with the semicolon, and the blank line behind `B`'s semicolon stays; the blank line between `A` and `B` in the output is FMT-BLANK-021's:
 
 ```csharp
 class A
@@ -2349,6 +2325,7 @@ class A
 {
     int _x;
 }
+
 class B
 {
     int _x;
@@ -2360,7 +2337,7 @@ class C
 }
 ```
 
-Example — a comment or a directive between the closing brace and the semicolon stays, and the semicolon goes. Parsed without a symbol `X`, `E`'s semicolon is a token, and the groups of `C` and `E` let no other build read it differently (*Another build*); the blank line above `// c` and above `// about G` is FMT-BLANK-011's, and `// about G` then stands in front of `G`:
+Example — a comment or a directive between the closing brace and the semicolon stays, and the semicolon goes. Parsed without a symbol `X`, `E`'s semicolon is a token, and the groups of `C` and `E` let no other build read it differently (*Another build*); the blank line above `// c` and above `// about G` is FMT-BLANK-011's, the blank line in front of each `#if` is FMT-BLANK-026's, and `// about G` then stands in front of `G`:
 
 ```csharp
 class A
@@ -2426,6 +2403,7 @@ class C
 {
     int _x;
 }
+
 #if X
 #endif
 
@@ -2438,6 +2416,7 @@ class E
 {
     int _x;
 }
+
 #if !X
 #endif
 
@@ -2478,7 +2457,7 @@ namespace N
 }
 ```
 
-Example — code or a comment behind a semicolon on its line follows a comment or a directive that ends its line on the next line. The blank line above `// c`, `// d`, and `/* g */` is FMT-BLANK-011's:
+Example — code or a comment behind a semicolon on its line follows a comment or a directive that ends its line on the next line. The blank line above `// c`, `// d`, and `/* g */` is FMT-BLANK-011's, and the one behind `#pragma` is FMT-BLANK-026's:
 
 ```csharp
 class A
@@ -2527,6 +2506,7 @@ class B
     int _x;
 }
 #pragma warning disable CS0169
+
 // f
 
 class D
@@ -2541,7 +2521,7 @@ class E
 }
 ```
 
-Example — both sides of a delimited comment that ends its line: a comment on several lines, a documentation comment, a comment behind the closing brace, and a comment followed by a `//` comment on the semicolon's line keep their line, and a comment on the semicolon's line keeps what stood behind the semicolon on its line. `/** c */` then documents `C`, as it would without the semicolon:
+Example — both sides of a delimited comment that ends its line: a comment on several lines, a documentation comment, a comment behind the closing brace, and a comment followed by a `//` comment on the semicolon's line keep their line, and a comment on the semicolon's line keeps what stood behind the semicolon on its line. `/** c */` then documents `C`, as it would without the semicolon. The blank lines in front of `D` and `F`, which stand behind a comment on the line of the closing brace in front of them, are FMT-BLANK-021's:
 
 ```csharp
 class A
@@ -2593,6 +2573,7 @@ class C
 {
     int _x;
 } /* d */
+
 class D
 {
     int _x;
@@ -2604,6 +2585,7 @@ class E
 {
     int _x;
 }
+
 /* g */ class F
 {
     int _x;
@@ -2779,7 +2761,79 @@ class E
 };
 ```
 
-is left unchanged. `D` keeps its braces too (FMT-STRUCT-018).
+```csharp
+class A
+{
+    int _x;
+#if X
+    int[] _a =
+    {
+#endif
+}
+;
+
+#if X
+}
+#endif
+
+class B
+{
+#if X
+    void M()
+    {
+        System.Action a = () =>
+        {
+#endif
+    int _y;
+}
+;
+
+#if X
+    }
+}
+#endif
+
+#if X
+class Outer
+{
+    void M()
+    {
+        System.Action a = () =>
+#else
+class C
+#endif
+{
+    int _y;
+}
+;
+
+#if X
+    }
+}
+#endif
+
+class D
+{
+#if X
+    int[] _a =
+    {
+#endif
+}
+;
+
+#if X
+}
+#endif
+
+class E
+{
+#if DEBUG
+    int _x;
+#endif
+};
+```
+
+Every semicolon stays, and `D` keeps its braces too (FMT-STRUCT-018); the only change is the blank line in front of each `#if X` that follows a semicolon, which separates the conditional group from the declaration in front of it (FMT-BLANK-026).
 
 Example — the other side: parsed without a symbol `X`, the `#if` in front of `A` stands in the leading trivia of the declaration's first token, the attribute list's bracket, and `#pragma` belongs to no conditional group, so both semicolons go:
 

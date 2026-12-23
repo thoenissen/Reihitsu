@@ -24,11 +24,11 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     private const string RegionsBetweenMembersTestCode = """
                                                          class C
                                                          {
-                                                             int _a;
+                                                             const int A = 1;
 
                                                              {|RH7310:#region Fields|}
                                                              #endregion // Fields
-                                                             int _b;
+                                                             static int s_b;
 
                                                              {|RH7310:#region Methods|}
 
@@ -44,9 +44,9 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     private const string RegionsBetweenMembersFixedCode = """
                                                           class C
                                                           {
-                                                              int _a;
+                                                              const int A = 1;
 
-                                                              int _b;
+                                                              static int s_b;
 
                                                               int _c;
                                                           }
@@ -605,7 +605,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         const string testData = """
                                 class C
                                 {
-                                    int _a;
+                                    const int A = 1;
 
                                     {|RH7310:#region Methods|}
 
@@ -618,7 +618,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         const string fixedData = """
                                  class C
                                  {
-                                     int _a;
+                                     const int A = 1;
 
                                      int _b;
                                  }
@@ -677,7 +677,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         const string testData = """
                                 class C
                                 {
-                                    int _a;
+                                    const int A = 1;
 
                                     #region Methods
 
@@ -690,7 +690,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         const string fixedData = """
                                  class C
                                  {
-                                     int _a;
+                                     const int A = 1;
 
                                      int _b;
                                  }
@@ -724,7 +724,8 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     [Requirement("SHARED-FIX-007")]
     public async Task CodeFixKeepsASingleBlankLineAndRemovesADoubledOneBetweenMembersWithCarriageReturnLineFeed()
     {
-        await Verify(NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersTestCode), NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersFixedCode));
+        await Verify(NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersTestCode),
+                     NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersFixedCode));
 
         AssertFormattingChangesNothing(NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersFixedCode));
     }
@@ -1301,6 +1302,154 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that removing an empty region below an opening brace also removes the blank line this leaves directly below the
+    /// brace when a comment behind the brace spans lines
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* a\n     b */")]
+    [DataRow("/* a\n\n     b */")]
+    [DataRow("/* a\n     b */ // c")]
+    [DataRow("/* a\n     b */ /** c */")]
+    [DataRow("/** a\n     b */")]
+    [DataRow("/** a\n     b */ // c")]
+    [DataRow("/** a */ /* b\n     c */")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task CodeFixRemovesTheBlankLineLeftBelowABraceWithACommentThatSpansLines(string comment)
+    {
+        var testData = $$"""
+                         class C
+                         { {{comment}}
+
+                             {|RH7310:#region R|}
+
+                             #endregion // R
+
+                             int _x;
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          { {{comment}}
+                              int _x;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifying that removing an empty region keeps the blank line below a comment on a line of its own that stands between the
+    /// opening brace and the region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task CodeFixKeepsTheBlankLineBelowACommentOnItsOwnLineBelowTheBrace()
+    {
+        const string testData = """
+                                class C
+                                { // note
+                                    // own line
+
+                                    {|RH7310:#region R|}
+
+                                    #endregion // R
+
+                                    int _x;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 { // note
+                                     // own line
+
+                                     int _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifying that removing an empty region below an opening brace keeps the blank line in front of the region where the comments
+    /// behind the brace make it necessary and a directive or a comment follows the region
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="content">Line behind the region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/** a */ /* b */ /// c", "#pragma warning disable CS0169")]
+    [DataRow("/** a\n     b */ /* c */ /// d", "#pragma warning disable CS0169")]
+    [DataRow("/** a */ /* b\n     c */ /// d", "#pragma warning disable CS0169")]
+    [DataRow("/** a */ /* b */ /// c", "    // d")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-011")]
+    public async Task CodeFixKeepsTheBlankLineThatTheLineBehindTheRegionNeeds(string comment, string content)
+    {
+        var testData = $$"""
+                         class C
+                         { {{comment}}
+
+                             {|RH7310:#region R|}
+
+                             #endregion // R
+
+                         {{content}}
+                             int _x;
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          { {{comment}}
+
+                          {{content}}
+                              int _x;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifying that removing an empty region below an opening brace leaves no blank line where, without the removed directive
+    /// lines, code follows, whatever comments stand behind the brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-011")]
+    public async Task CodeFixRemovesTheBlankLineInFrontOfCodeBelowADocumentationCommentBehindAnOrdinaryComment()
+    {
+        const string testData = """
+                                class C
+                                { /** a */ /* b */ /// c
+
+                                    {|RH7310:#region R|}
+
+                                    #endregion // R
+
+                                    int _x;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 { /** a */ /* b */ /// c
+                                     int _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
     }
 
     #endregion // Tests
