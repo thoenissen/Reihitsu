@@ -24,7 +24,17 @@ On the issue's content, none from the maintainer directly; the maintainer asked 
 
 ## Maintainer answers
 
-None yet.
+First batch, before the test implementer; the maintainer answered all seven as recommended. The numbers and labels are those of the batch: questions 1, 2, 6, 7 in `02-skeptic.md`, questions 3, 4, 5 in `01-spec-author.md`.
+
+| # | Case | Answer |
+|---|---|---|
+| 1 | `/** */` comments | 1C: reported, and the fix sorts them as it sorts `///`; the fix is withheld where it is for `///` today (behind code, a later comment of the declaration, text beside the elements, an element without its own end tag). This departs from the issue, which asks for no fix |
+| 2 | Where the fix puts a custom element | 2A: it moves with the element before it; several in a row stay together |
+| 3 | A custom element that opens the comment | 3A: it stays at the front |
+| 4 | A blank line next to a custom element | 4A: one between an element and its custom element moves with them; any other stays between the groups |
+| 5 | Rule page | 5A: unchanged. This departs from the issue's "Done when" |
+| 6 | A comment that documents nothing | 6C: not reported, in `///` and `/** */` alike. This takes the RH8309 part of thoenissen/Reihitsu#1341 into the run |
+| 7 | Tag names in another case or namespace in `/** */` | 7A: compared as in a `///` comment, so reported |
 
 ## Decisions taken
 
@@ -36,7 +46,7 @@ None yet.
 
 ## Follow-up candidates
 
-None yet.
+- `issue` (tracker upkeep, not a new find; caused by answer 6C): thoenissen/Reihitsu#1341 lists RH8309 among its rules; its RH8309 part is done by this run, so the issue is extended with that note.
 
 ## State
 
@@ -49,6 +59,6 @@ The first session was stopped on the maintainer's request, because it had starte
 - Second session: the maintainer approved taking over the claim, so it is no escalation; the branch and pull request stay the ones above. The role types of `.claude/agents/` are available. The round 8 decisions are known only from agent-written text and go into the first batch of output questions.
 
 - Done: spec author (`01-spec-author.md`), skeptic (`02-skeptic.md`, verdict `output question`).
-- Open: the first batch of output questions, put to the maintainer in the chat: questions 1, 2, 6, and 7 as `02-skeptic.md` words them (2 merged with the input of `01-spec-author.md`), questions 3, 4, and 5 as `01-spec-author.md` words them. The option labels are those of the handovers. No answer yet.
+- Done: first batch of output questions, answered.
 
-Next: record the answers under *Maintainer answers*, then a follow-up to the spec author with the answers and the internal points of `02-skeptic.md` (the reason in RH8309-008 and the change doc, the tag names RH8309-010 covers, RH8309-006 for `/**`), then the test implementer.
+Next: a fresh spec author carries out the answers and the internal points of `02-skeptic.md` (the tag names RH8309-010 covers, RH8309-006 for `/**`), then the test implementer.
