@@ -46,3 +46,13 @@ Skeptic done (03-skeptic.md, 29aea53): premise real, proceed. Second batch asked
 Next, with the answer: one fresh spec author for the amendment (decisions 1 and 2, the answer, `Status: Accepted`), then the test implementer (reads 02, 03, 04).
 
 The maintainer has not picked an option for 3 yet: they asked that it fits thoenissen/Reihitsu#2445 (open; one space behind a comment that follows an opening bracket or `->`) and whether the aim is that a comment touches neither the comma nor the variable. Checked with that branch's formatter: it changes no comma output (`M(a ,/* c */b)` gives `M(a,/* c */ b)` on both), and `git merge-tree` shows no conflict with this branch. A third option was added and asked: 3C, the RH6002 fix also puts one space on each side of the comment (`M(a, /* c */ b)`). When #2445 merges, merge `main` before the auditor.
+
+The maintainer answered question 3 with a rule of their own, not an option; it is not confirmed yet, so nothing is built on it:
+
+- Comma rule (RH6002): it is about the whitespace between code; a comment counts like whitespace.
+- Comment rule (thoenissen/Reihitsu#1160, not this run): a comment does not touch code, with exceptions "such as" `(` and `,`; a `,` directly behind a comment is fine.
+- Code without an error of either rule looks like column 3C: `M(a, /* c */ b)`, `M(a /* c */, b)`, `M(a, /** c */ b)`.
+
+Asked back in the chat: 4A (recommended) the RH6002 fix corrects only the comma's side without the comment and the comment rule writes the rest, or 4B the RH6002 fix writes the 3C result itself; 5A (recommended) `M(a /* c */ , b)` is not reported, or 5B RH6002 reports and removes the space between the comment and the comma, as an exception to answer 1.
+
+Follow-up candidate for thoenissen/Reihitsu#1160 once confirmed: its text expects `M( /* c */ 1)`, the maintainer's rule accepts `M(/* c */ 1)`, which thoenissen/Reihitsu#2445 also writes.
