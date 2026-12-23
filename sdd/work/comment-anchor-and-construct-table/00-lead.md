@@ -36,8 +36,11 @@ Batch 1 (shape questions 1 to 4 of `01-spec-author.md`, on #1098), answered 2026
 | 10 | Skeptic | FMT-BREAK-015 on which lines a brace is judged; FMT-INDENT-013 which tokens count | Clarify both | Readings could drift | No output changes | - |
 | 11 | Skeptic | Rows missing in the change doc | Add all: `a?[0]` / comment / `.B()`; namespace or type prefix as a link; `} switch`; two switch expressions behind each other; a joined line the wrap by width breaks; the RH5206, RH5302 and RH5308 results | A changed test value must be decided | #1097 ("any link", element access is none), answer 4A, or an unchanged requirement gives each; listed in the PR | - |
 | 12 | Skeptic | 16 existing analyzer tests assert the old verdict, the issue names two | All 16 change | Each asserts a verdict the issues or answers changed | Decided by #1097, #1098, 3A | - |
+| 13 | Spec author | Placement of the amended rules: FMT-BREAK-046 states the brace join, FMT-PIPE-024 decides by the root's first token, a type-position name is stated by its cause | As drafted | One statement per rule | No output beyond the decided ones | 541838c |
 
 ## Open output questions (batch 2, before the test implementer)
+
+Asked 2026-12-23 as questions 1 to 3 in this order; no answer yet. `04-spec-author.md` names the places each answer changes.
 
 - RH5049 rule page, first sentence of *Description* (`02-spec-author.md`).
 - #1097: a comment inside a dotted name in a pattern (`03-skeptic.md`, question 1).
@@ -49,4 +52,4 @@ Batch 1 (shape questions 1 to 4 of `01-spec-author.md`, on #1098), answered 2026
 
 ## State
 
-Skeptic done (03). Spec author amendment (fresh, handover 04), then batch 2, then the test implementer. `origin/main` moved to cfbcf32; merge before the auditor.
+Amendment done (04). Waiting for the answers to batch 2. Then: record them, spec author (fresh) writes them in and sets the change doc to Accepted, then the test implementer. The tests must prove the one-pass result for an array initializer whose element holds a line break. `origin/main` moved to cfbcf32; merge before the auditor.
