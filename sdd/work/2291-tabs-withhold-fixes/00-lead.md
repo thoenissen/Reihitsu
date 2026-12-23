@@ -47,6 +47,10 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 5. **5B** — the general notes get the corrected text (`03-skeptic.md`, question 4, option B).
 6. **6A** — the separate-line attribute rules count a tab in front of the enclosing brace as one column: `→*/ {` at depth four none, three spaces and a tab offered (*State* of commit "Record the skeptic's results"; run on `main`: one tab offered, three spaces and a tab none, four spaces offered, one space none).
 
+Third batch, answered "as recommended":
+
+1. **A** — RH8304, RH8305, and RH8307 keep a copied tab in front of a new later `///` line, as today, because RH5601 does not report it there; the list of rules is complete (`04-spec-author.md`, question 1). Answer 4B of the second batch covers a copied tab that RH5601 would report.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -68,6 +72,7 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 | 15 | Test implementer | 70 test names are deleted without a successor, of 118 removed | Accepted: 50 asserted a fix the change withholds, 20 are duplicates pinned by a named test and the one-call-site proof | `coverage-first.md`; the accounting is in `05-test-implementer.md` | Every asserted output is decided by answer 1A | bee6131 |
 | 16 | Implementer | The casing Fix All now also skips a document with a hiding carrier from the start, so its diagnostic no longer blocks another that wants the same name | Accepted; the auditor checks it | One condition for every fix, asked of the diagnostic's own document | SHARED-FIX-012 already offers no fix there | 73b8ecd |
 | 17 | Implementer | Asking the open output question while the cleaner runs, instead of after it | Asked with the cleaner's spawn | The cleaner changes form only, so no answer affects it, and the maintainer waits less | Internal | _none_ |
+| 18 | Cleaner | The spec worklist and the tests of the third answer run at the same time | Two agents in parallel in the shared tree | They write separate paths, `sdd/specs` and `sdd/changes` against `tests/` | Internal | _none_ |
 
 ## Follow-up candidates
 
@@ -76,14 +81,11 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 
 ## State
 
-Code written (`06-implementer.md`, 73b8ecd). The cleaner runs (`07-cleaner.md`). Third batch asked in the chat: `04-spec-author.md`, question 1 (RH8304, RH8305, RH8307; A as today, B one space per tab).
+Cleaner done (`07-cleaner.md`, clean). All output questions are answered. Running at the same time:
 
-Next step after the answer: one spec author for this worklist, then the spec checker, then the auditor:
+- spec author (`08-spec-author.md`): the third answer in SHARED-FIX-016 and the change doc's `Decisions`; the two RH5102 examples of SHARED-FIX-013, whose diagnostic covers the argument list; code owners in `shared/code-fixes.md` and `sdd/specs/README.md`, `ReihitsuCodeFixProviderBase` (SHARED-FIX-015) and `BlankLineCodeFixUtilities` (SHARED-FIX-016);
+- test implementer (`09-test-implementer.md`): the kept tab of the third answer.
 
-- the answer; under A, SHARED-FIX-016 and the change doc's `Decisions` name the case as decided;
-- the two RH5102 examples of SHARED-FIX-013 mark the argument, but the diagnostic covers the argument list;
-- code owners in `shared/code-fixes.md` and `sdd/specs/README.md`: `ReihitsuCodeFixProviderBase` (SHARED-FIX-015), `BlankLineCodeFixUtilities` (SHARED-FIX-016).
-
-Under B the test implementer and the implementer run again for these three fixes; under A the test implementer adds tests that pin the kept tab where none does.
+Next step: cleaner on the new tests, spec checker, then section 6 of the playbook (merge `main`, Release build, auditor).
 
 With the run's note: delete `squad/deferred/tab-refusal-for-kept-parts-stated-twice.md`; update the entry `argument-list-parts-and-guard-copies.md`, which quotes a deleted check.
