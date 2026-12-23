@@ -66,5 +66,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Done: tests, `05-test-implementer.md` at e150c4c (87 tests, 73 red, 14 green; no output question).
 - Done: implementation, `06-implementer.md` at a7c0263 (production in 58d5f9d, +95/-81 lines, no new type); documentation tests, architecture and self-hosting tests green.
 - Watch: `DocumentationAnalysisUtilities` is close to the 500-line limit of a type (about 488 by the implementer's count); check the Release build again after every merge of `main`.
-- Next step: cleaner, `07-cleaner.md`; then the spec checker, the auditor, the validator.
+- Done: cleaner, `07-cleaner.md` at 52a717a, no file changed, Release build green.
+- Next step: spec checker, `08-spec-checker.md`; then the auditor (full audit), the validator.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
