@@ -8,6 +8,10 @@
 ## Maintainer answers
 
 - Escalation 8 (existing claim): the claim is the maintainer's own; this session takes over the branch and PR #2467 and creates no new branch, claim commit, or pull request.
+- Output question 1 (an operator alone on its line, in its column): A. `&&`, `||`, `?`, and `:` are reported, and the existing fixes join the operand or branch onto the operator's line; in a `for` header the fix writes the expression on one line.
+- Output question 2 (a comment, directive, or disabled text between the operator and an operand on a later line): A. Reported by RH5302 and RH5308 without a fix; not reported when the operand is on the operator's line behind the comment.
+- Output question 3 (a comment in front of the operator on its line): A. Reported, and the fix joins the operand behind the operator; `/* note */ && b` is not reported.
+- Output question 4 (texts of the rule pages RH5302 and RH5308): A. The four new texts as drafted.
 
 ## Decisions taken
 
@@ -32,4 +36,5 @@
 - Spec author done (19708d3, handover 01): change doc `sdd/changes/2026-12/operator-alone-on-line.md` (Draft), three output questions collected for the batch before the test implementer.
 - Skeptic done (a1692b9, handover 02): proceed, no new output question.
 - First batch of output questions posted in the chat: 1 base case, 2 comment/directive behind the operator, 3 comment in front of the operator, 4 rule-page texts.
-- Next: wait for the answers; then a fresh spec author carries out the answers and decisions 2 and 3; then the test implementer.
+- Answers received: A for all four.
+- Next: a fresh spec author carries out the answers and decisions 2 and 3; then the test implementer.
