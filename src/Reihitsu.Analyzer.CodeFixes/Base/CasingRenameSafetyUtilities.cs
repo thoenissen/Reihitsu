@@ -164,7 +164,10 @@ internal static class CasingRenameSafetyUtilities
             if (originalErrors.IsDefault
                 || renamedErrors.IsDefault
                 || renamedErrors.GroupBy(static diagnostic => diagnostic.Id)
-                                .Any(errorGroup => errorGroup.Count() > originalErrors.Count(diagnostic => string.Equals(diagnostic.Id, errorGroup.Key, StringComparison.Ordinal))))
+                                .Any(errorGroup => errorGroup.Count()
+                                                   > originalErrors.Count(diagnostic => string.Equals(diagnostic.Id,
+                                                                                                      errorGroup.Key,
+                                                                                                      StringComparison.Ordinal))))
             {
                 return true;
             }
@@ -274,7 +277,10 @@ internal static class CasingRenameSafetyUtilities
     /// <param name="exemptNames">Identifiers of a <see langword="nameof"/> argument that exempt it</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> when such an attribute names one of the names; otherwise, <see langword="false"/></returns>
-    internal static bool HasCallerArgumentExpressionNaming(ImmutableArray<IParameterSymbol> parameters, ImmutableHashSet<string> names, ImmutableHashSet<string> exemptNames, CancellationToken cancellationToken)
+    internal static bool HasCallerArgumentExpressionNaming(ImmutableArray<IParameterSymbol> parameters,
+                                                           ImmutableHashSet<string> names,
+                                                           ImmutableHashSet<string> exemptNames,
+                                                           CancellationToken cancellationToken)
     {
         foreach (var parameter in parameters)
         {
@@ -283,7 +289,9 @@ internal static class CasingRenameSafetyUtilities
                 cancellationToken.ThrowIfCancellationRequested();
 
                 if (attribute.AttributeClass is { Name: "CallerArgumentExpressionAttribute" } attributeClass
-                    && string.Equals(attributeClass.ContainingNamespace?.ToDisplayString(), "System.Runtime.CompilerServices", StringComparison.Ordinal)
+                    && string.Equals(attributeClass.ContainingNamespace?.ToDisplayString(),
+                                     "System.Runtime.CompilerServices",
+                                     StringComparison.Ordinal)
                     && attribute.ConstructorArguments.Length == 1
                     && attribute.ConstructorArguments[0].Value is string name
                     && names.Contains(name)
@@ -315,7 +323,10 @@ internal static class CasingRenameSafetyUtilities
     /// of a cascade parameter the same list declares, in C# 11 or later, is exempt; an extension block member's list
     /// declares no cascade parameter and so exempts nothing
     /// </remarks>
-    internal static bool HasCallerArgumentExpressionNaming(ImmutableArray<ISymbol> cascade, ImmutableHashSet<string> names, string identifier, CancellationToken cancellationToken)
+    internal static bool HasCallerArgumentExpressionNaming(ImmutableArray<ISymbol> cascade,
+                                                           ImmutableHashSet<string> names,
+                                                           string identifier,
+                                                           CancellationToken cancellationToken)
     {
         var cascadeParameters = cascade.OfType<IParameterSymbol>().ToList();
 
@@ -328,7 +339,11 @@ internal static class CasingRenameSafetyUtilities
 
             if (HasCallerArgumentExpressionNaming(GetParameters(owner), names, exemptNames, cancellationToken)
                 || (owner is INamedTypeSymbol { IsExtension: true } extension
-                    && extension.GetMembers().Any(member => HasCallerArgumentExpressionNaming(GetParameters(member), names, ImmutableHashSet<string>.Empty, cancellationToken))))
+                    && extension.GetMembers()
+                                .Any(member => HasCallerArgumentExpressionNaming(GetParameters(member),
+                                                                                 names,
+                                                                                 ImmutableHashSet<string>.Empty,
+                                                                                 cancellationToken))))
             {
                 return true;
             }
@@ -441,12 +456,15 @@ internal static class CasingRenameSafetyUtilities
 
             if (containingType.TypeKind == TypeKind.Interface)
             {
-                types = types.Concat(await SymbolFinder.FindImplementationsAsync(containingType, solution, cancellationToken: cancellationToken).ConfigureAwait(false))
-                             .Concat(await SymbolFinder.FindDerivedInterfacesAsync(containingType, solution, cancellationToken: cancellationToken).ConfigureAwait(false));
+                types = types.Concat(await SymbolFinder.FindImplementationsAsync(containingType, solution, cancellationToken: cancellationToken)
+                                                       .ConfigureAwait(false))
+                             .Concat(await SymbolFinder.FindDerivedInterfacesAsync(containingType, solution, cancellationToken: cancellationToken)
+                                                       .ConfigureAwait(false));
             }
             else if (containingType.TypeKind == TypeKind.Class)
             {
-                types = types.Concat(await SymbolFinder.FindDerivedClassesAsync(containingType, solution, cancellationToken: cancellationToken).ConfigureAwait(false));
+                types = types.Concat(await SymbolFinder.FindDerivedClassesAsync(containingType, solution, cancellationToken: cancellationToken)
+                                                       .ConfigureAwait(false));
             }
 
             if (types.SelectMany(static type => type.AllInterfaces)
@@ -496,7 +514,10 @@ internal static class CasingRenameSafetyUtilities
             }
 
             var renamedText = await renamedTree.GetTextAsync(cancellationToken).ConfigureAwait(false);
-            var reparsedRoot = await CSharpSyntaxTree.ParseText(renamedText, renamedTree.Options as CSharpParseOptions, renamedTree.FilePath, cancellationToken)
+            var reparsedRoot = await CSharpSyntaxTree.ParseText(renamedText,
+                                                                renamedTree.Options as CSharpParseOptions,
+                                                                renamedTree.FilePath,
+                                                                cancellationToken)
                                                      .GetRootAsync(cancellationToken)
                                                      .ConfigureAwait(false);
 
@@ -556,7 +577,10 @@ internal static class CasingRenameSafetyUtilities
     /// either in the same place or as the name of a qualifier the renamer may put in front of it, which
     /// <see cref="FindQualifiedName"/> reads from the syntax of the renamed tree
     /// </remarks>
-    private static bool OnlyRenamesOrQualifies(List<SyntaxToken> originalTokens, List<SyntaxToken> renamedTokens, ImmutableHashSet<string> oldNames, string identifier)
+    private static bool OnlyRenamesOrQualifies(List<SyntaxToken> originalTokens,
+                                               List<SyntaxToken> renamedTokens,
+                                               ImmutableHashSet<string> oldNames,
+                                               string identifier)
     {
         var renamedIndex = 0;
 
@@ -742,7 +766,9 @@ internal static class CasingRenameSafetyUtilities
             if (attribute.AttributeClass is { Name: "DllImportAttribute" or "LibraryImportAttribute" } attributeClass
                 && string.Equals(attributeClass.ContainingNamespace?.ToDisplayString(), "System.Runtime.InteropServices", StringComparison.Ordinal))
             {
-                var entryPoint = attribute.NamedArguments.FirstOrDefault(static argument => string.Equals(argument.Key, "EntryPoint", StringComparison.Ordinal));
+                var entryPoint = attribute.NamedArguments.FirstOrDefault(static argument => string.Equals(argument.Key,
+                                                                                                          "EntryPoint",
+                                                                                                          StringComparison.Ordinal));
 
                 return entryPoint.Value.Value as string ?? method.Name;
             }
@@ -798,10 +824,13 @@ internal static class CasingRenameSafetyUtilities
             cancellationToken.ThrowIfCancellationRequested();
 
             var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-            var records = root?.DescendantNodes(static node => node is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax or TypeDeclarationSyntax)
+            var records = root?.DescendantNodes(static node => node is CompilationUnitSyntax
+                                                                    or BaseNamespaceDeclarationSyntax
+                                                                    or TypeDeclarationSyntax)
                               .OfType<RecordDeclarationSyntax>()
                               .Where(static record => record.ParameterList != null)
-                              .ToImmutableArray() ?? [];
+                              .ToImmutableArray()
+                              ?? [];
 
             if (records.IsEmpty)
             {
@@ -888,7 +917,11 @@ internal static class CasingRenameSafetyUtilities
         return exemptNames.IsEmpty == false
                && attribute.ApplicationSyntaxReference?.GetSyntax(cancellationToken) is AttributeSyntax { ArgumentList.Arguments.Count: 1 } attributeSyntax
                && attributeSyntax.SyntaxTree.Options is CSharpParseOptions { LanguageVersion: >= LanguageVersion.CSharp11 }
-               && attributeSyntax.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" }, ArgumentList.Arguments.Count: 1 } nameofExpression
+               && attributeSyntax.ArgumentList.Arguments[0].Expression is InvocationExpressionSyntax
+                                                                       {
+                                                                           Expression: IdentifierNameSyntax { Identifier.ValueText: "nameof" },
+                                                                           ArgumentList.Arguments.Count: 1
+                                                                       } nameofExpression
                && nameofExpression.ArgumentList.Arguments[0].Expression is IdentifierNameSyntax operand
                && exemptNames.Contains(operand.Identifier.ValueText);
     }

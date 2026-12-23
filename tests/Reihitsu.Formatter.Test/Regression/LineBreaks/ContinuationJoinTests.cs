@@ -549,7 +549,8 @@ public class ContinuationJoinTests : FormatterTestsBase
     {
         var joined = arm.StartsWith("                    1") ? "                    1 => 2," : "                    int i when i > 0 => 2,";
 
-        AssertRuleResult(WrapInMethod($"        var w = x switch\n                {{\n{arm}\n                    _ => 0,\n                }};"), WrapInMethod($"        var w = x switch\n                {{\n{joined}\n                    _ => 0,\n                }};"));
+        AssertRuleResult(WrapInMethod($"        var w = x switch\n                {{\n{arm}\n                    _ => 0,\n                }};"),
+                         WrapInMethod($"        var w = x switch\n                {{\n{joined}\n                    _ => 0,\n                }};"));
     }
 
     /// <summary>
@@ -697,7 +698,9 @@ public class ContinuationJoinTests : FormatterTestsBase
         {
             var output = FormatWithPipeline(input, endOfLine);
 
-            Assert.Contains("private set;", output, $"The accessor's modifier must be joined under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.Contains("private set;",
+                            output,
+                            $"The accessor's modifier must be joined under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
         }
 
         AssertSecondPassIsStable(input);
@@ -732,13 +735,16 @@ public class ContinuationJoinTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(WrapInMethod("        return\n            x;"), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(WrapInMethod("        return\n            x;"), endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var statement = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<ReturnStatementSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(statement, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
-            Assert.AreEqual("return x;", result.Output.ToString().Trim(), $"The node-level root must be joined under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("return x;",
+                            result.Output.ToString().Trim(),
+                            $"The node-level root must be joined under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

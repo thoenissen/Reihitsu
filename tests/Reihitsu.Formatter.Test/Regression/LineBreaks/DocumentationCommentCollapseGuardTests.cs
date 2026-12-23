@@ -214,7 +214,9 @@ public class DocumentationCommentCollapseGuardTests : FormatterTestsBase
     {
         var actual = FormatWithPipeline(DocumentedAttributeMergeTestData, "\r\n");
 
-        Assert.Contains("Explains the parameter attribute.", actual, "The documentation comment must survive the attribute-list merge on CRLF input.");
+        Assert.Contains("Explains the parameter attribute.",
+                        actual,
+                        "The documentation comment must survive the attribute-list merge on CRLF input.");
     }
 
     /// <summary>

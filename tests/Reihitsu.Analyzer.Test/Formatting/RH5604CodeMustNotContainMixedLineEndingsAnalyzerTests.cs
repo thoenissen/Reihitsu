@@ -47,7 +47,9 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
         const string testData = "internal class TestClass\r\n{\n    void Method()\r\n    {\r\n    }\r\n}";
         const string fixedData = "internal class TestClass\r\n{\r\n    void Method()\r\n    {\r\n    }\r\n}";
 
-        await Verify(testData, fixedData, Diagnostic(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId).WithSpan(2, 1, 3, 1).WithMessage(MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     Diagnostic(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId).WithSpan(2, 1, 3, 1).WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -500,7 +502,9 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
             var changedDocument = operations.OfType<ApplyChangesOperation>().Single().ChangedSolution.Projects.Single().Documents.Single();
             var changedText = (await changedDocument.GetTextAsync(CancellationToken.None)).ToString();
 
-            Assert.AreEqual(fixedData, changedText, $"Applying the fix to the diagnostic at {span} must convert every differing line ending of the file.");
+            Assert.AreEqual(fixedData,
+                            changedText,
+                            $"Applying the fix to the diagnostic at {span} must convert every differing line ending of the file.");
         }
     }
 
@@ -646,9 +650,11 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
                                   : "\n";
         var expectedText = ConvertEndOfLine(fixedData, endOfLine);
 
-        var expectedRoot = await CSharpSyntaxTree.ParseText(expectedText, cancellationToken: CancellationToken.None).GetRootAsync(CancellationToken.None);
+        var expectedRoot = await CSharpSyntaxTree.ParseText(expectedText, cancellationToken: CancellationToken.None)
+                                                 .GetRootAsync(CancellationToken.None);
 
-        Assert.IsNotNull(ReihitsuFormatter.FindUnsupportedSyntax(expectedRoot), "The fixture must hold a shape the formatter refuses as unsupported.");
+        Assert.IsNotNull(ReihitsuFormatter.FindUnsupportedSyntax(expectedRoot),
+                         "The fixture must hold a shape the formatter refuses as unsupported.");
 
         // Suppression verification injects directives whose line endings change this document-wide policy fixture.
         await Verify(ConvertEndOfLine(testData, endOfLine).Replace(ForeignTerminatorPlaceholder, otherLineEnding),
@@ -842,7 +848,8 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
     [DataRow("\n", "\r\n")]
     [DataRow("\r", "\n")]
     [DataRow("\u2028", "\r\n")]
-    public async Task VerifyForeignLineBreakInsideADelimitedDocumentationCDataSectionIsFixedToThePredominantLineEnding(string terminator, string endOfLine)
+    public async Task VerifyForeignLineBreakInsideADelimitedDocumentationCDataSectionIsFixedToThePredominantLineEnding(string terminator,
+                                                                                                                       string endOfLine)
     {
         const string testData = "internal class TestClass\n"
                                 + "{\n"

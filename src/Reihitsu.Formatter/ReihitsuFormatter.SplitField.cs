@@ -44,7 +44,10 @@ public static partial class ReihitsuFormatter
     /// <param name="contextNode">The containing node</param>
     /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy</param>
     /// <returns>The copy, as the root of a tree of its own</returns>
-    private static SyntaxNode CreatePhaseInput(SyntaxNode targetNode, SyntaxNode replacementTarget, SyntaxNode contextNode, out IReadOnlyList<TextSpan> leftOutSpans)
+    private static SyntaxNode CreatePhaseInput(SyntaxNode targetNode,
+                                               SyntaxNode replacementTarget,
+                                               SyntaxNode contextNode,
+                                               out IReadOnlyList<TextSpan> leftOutSpans)
     {
         if (IsSplitFieldInContext(targetNode, contextNode) == false)
         {
@@ -215,14 +218,18 @@ public static partial class ReihitsuFormatter
                                                     maximumLineLength,
                                                     cancellationToken);
 
-            if (TargetWriteBackUtilities.TryGetSplitFields(secondContextResult.Output, targetField, targetFieldAnnotation, out formattedFields) == false)
+            if (TargetWriteBackUtilities.TryGetSplitFields(secondContextResult.Output,
+                                                           targetField,
+                                                           targetFieldAnnotation,
+                                                           out formattedFields) == false)
             {
                 return new FormattingResult<Document>(document, null);
             }
         }
 
         var sharesLineWithFollowingMember = mayShareLineWithFollowingMember
-                                            && TargetWriteBackUtilities.StartsLineInLayout(SyntaxTokenNavigationUtilities.GetNextToken(formattedFields[formattedFields.Count - 1].GetLastToken()));
+                                            && TargetWriteBackUtilities.StartsLineInLayout(SyntaxTokenNavigationUtilities.GetNextToken(formattedFields[formattedFields.Count
+                                                                                                                                                       - 1].GetLastToken()));
 
         var updatedMembers = TargetWriteBackUtilities.ReplaceTargetBySplitFields(members,
                                                                                  targetIndex,
@@ -233,7 +240,9 @@ public static partial class ReihitsuFormatter
                                                                                  targetTokenAnnotation,
                                                                                  targetFieldAnnotation);
 
-        return new FormattingResult<Document>(document.WithSyntaxRoot(root.ReplaceNode(declaringType, declaringType.WithMembers(SyntaxFactory.List(updatedMembers)))), null);
+        return new FormattingResult<Document>(document.WithSyntaxRoot(root.ReplaceNode(declaringType,
+                                                                                       declaringType.WithMembers(SyntaxFactory.List(updatedMembers)))),
+                                              null);
     }
 
     #endregion // Methods

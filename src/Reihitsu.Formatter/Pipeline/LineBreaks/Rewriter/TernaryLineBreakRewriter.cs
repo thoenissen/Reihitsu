@@ -73,7 +73,8 @@ internal sealed class TernaryLineBreakRewriter : CSharpSyntaxRewriter
     {
         var newToken = LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(branchFirstToken);
 
-        return newToken.WithLeadingTrivia(LineBreakTriviaUtilities.CreateJoinSeparator(operatorToken, branchFirstToken).AddRange(newToken.LeadingTrivia));
+        return newToken.WithLeadingTrivia(LineBreakTriviaUtilities.CreateJoinSeparator(operatorToken, branchFirstToken)
+                                                                  .AddRange(newToken.LeadingTrivia));
     }
 
     /// <summary>

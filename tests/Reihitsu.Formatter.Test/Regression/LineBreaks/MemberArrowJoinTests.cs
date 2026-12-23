@@ -766,13 +766,17 @@ public class MemberArrowJoinTests : FormatterTestsBase
         {
             var text = NormalizeLineEndings(WrapInClass("    async T RunAsync()\n        =>\n        await T.Delay(1);"), endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
-            var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(declaration => declaration.Identifier.ValueText == "RunAsync");
+            var method = root.DescendantNodes()
+                             .OfType<MethodDeclarationSyntax>()
+                             .Single(declaration => declaration.Identifier.ValueText == "RunAsync");
 
             var result = ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken);
             var lines = result.Output.ToFullString().Split(endOfLine).Select(line => line.Trim()).ToArray();
 
             Assert.IsNull(result.Unsupported);
-            Assert.Contains("async T RunAsync() => await T.Delay(1);", lines, $"The arrow must be joined under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains("async T RunAsync() => await T.Delay(1);",
+                            lines,
+                            $"The arrow must be joined under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

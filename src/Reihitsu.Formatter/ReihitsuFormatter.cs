@@ -49,7 +49,9 @@ public static partial class ReihitsuFormatter
     /// as unsupported, which the result reports (FMT-UNSUP-001), or when it has a syntax error, is generated, or holds code that
     /// another build hides (FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-033), which the result does not report
     /// </returns>
-    public static async Task<FormattingResult<Document>> FormatDocumentAsync(Document document, CancellationToken cancellationToken = default, int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
+    public static async Task<FormattingResult<Document>> FormatDocumentAsync(Document document,
+                                                                             CancellationToken cancellationToken = default,
+                                                                             int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
 
@@ -66,7 +68,9 @@ public static partial class ReihitsuFormatter
         }
 
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-        var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options), maximumLineLength: maximumLineLength);
+        var context = new FormattingContext(endOfLine,
+                                            languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options),
+                                            maximumLineLength: maximumLineLength);
         var result = FormattingPipeline.ExecuteDocument(root, context, phaseObserver: null, cancellationToken: cancellationToken);
 
         return result.Unsupported != null
@@ -87,7 +91,9 @@ public static partial class ReihitsuFormatter
     /// unsupported, which the result reports (FMT-UNSUP-001), or when it has a syntax error, is generated, or holds code that
     /// another build hides (FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-033), which the result does not report
     /// </returns>
-    public static FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, CancellationToken cancellationToken = default, int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
+    public static FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree,
+                                                                CancellationToken cancellationToken = default,
+                                                                int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         if (ReihitsuFormatterHelpers.GetDocumentSkipReason(syntaxTree, cancellationToken) != DocumentSkipReason.None)
         {
@@ -97,7 +103,9 @@ public static partial class ReihitsuFormatter
         var root = syntaxTree.GetRoot(cancellationToken);
 
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-        var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options), maximumLineLength: maximumLineLength);
+        var context = new FormattingContext(endOfLine,
+                                            languageVersion: LanguageVersionResolver.Resolve(syntaxTree.Options),
+                                            maximumLineLength: maximumLineLength);
         var result = FormattingPipeline.ExecuteDocument(root, context, phaseObserver: null, cancellationToken: cancellationToken);
 
         return result.Unsupported != null
@@ -135,7 +143,10 @@ public static partial class ReihitsuFormatter
     /// a root without a parent: the code in front of it and behind it, and the construct it stands in, are not read, so it gets the
     /// result the same node without a parent gets at the same depth, and its caller decides what stands around the result
     /// </remarks>
-    public static FormattingResult<SyntaxNode> FormatNode(SyntaxNode node, int indentLevel = -1, CancellationToken cancellationToken = default, int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
+    public static FormattingResult<SyntaxNode> FormatNode(SyntaxNode node,
+                                                          int indentLevel = -1,
+                                                          CancellationToken cancellationToken = default,
+                                                          int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(node);
         var baseIndentLevel = indentLevel >= 0 ? indentLevel : SyntaxIndentationUtilities.ComputeIndentLevel(node);
@@ -183,7 +194,10 @@ public static partial class ReihitsuFormatter
     /// The target's trailing trivia is kept, but the line break that ends it is written in the detected line ending and the
     /// whitespace in front of that line break is removed, as on every other line of the target (FMT-PIPE-010)
     /// </remarks>
-    public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document, SyntaxNode targetNode, CancellationToken cancellationToken = default, int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
+    public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
+                                                                             SyntaxNode targetNode,
+                                                                             CancellationToken cancellationToken = default,
+                                                                             int maximumLineLength = FormattingContext.DefaultMaximumLineLength)
     {
         return FormatNodeInDocumentAsync(document, targetNode, [], cancellationToken, maximumLineLength);
     }
@@ -333,7 +347,8 @@ public static partial class ReihitsuFormatter
 
         var originalLastToken = targetNode.GetLastToken();
         var formattedLastToken = formattedTarget.GetLastToken();
-        var trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(originalLastToken.TrailingTrivia, ReihitsuFormatterHelpers.DetectEndOfLine(root));
+        var trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(originalLastToken.TrailingTrivia,
+                                                                               ReihitsuFormatterHelpers.DetectEndOfLine(root));
 
         formattedTarget = formattedTarget.ReplaceToken(formattedLastToken, formattedLastToken.WithTrailingTrivia(trailingTrivia));
 
@@ -354,7 +369,9 @@ public static partial class ReihitsuFormatter
     /// Neither syntax errors (FMT-PIPE-005) nor the generated-code marker (FMT-PIPE-006) are checked. The directives of a
     /// namespace nested in the scope are not changed
     /// </remarks>
-    public static async Task<Document> OrganizeUsingDirectivesInDocumentAsync(Document document, SyntaxNode scope, CancellationToken cancellationToken = default)
+    public static async Task<Document> OrganizeUsingDirectivesInDocumentAsync(Document document,
+                                                                              SyntaxNode scope,
+                                                                              CancellationToken cancellationToken = default)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -392,7 +409,9 @@ public static partial class ReihitsuFormatter
     /// Neither syntax errors (FMT-PIPE-005) nor the generated-code marker (FMT-PIPE-006) are checked, and no input is
     /// refused as unsupported (FMT-UNSUP-002)
     /// </remarks>
-    public static async Task<Document> FormatDocumentationElementInDocumentAsync(Document document, XmlElementSyntax element, CancellationToken cancellationToken = default)
+    public static async Task<Document> FormatDocumentationElementInDocumentAsync(Document document,
+                                                                                 XmlElementSyntax element,
+                                                                                 CancellationToken cancellationToken = default)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -402,7 +421,10 @@ public static partial class ReihitsuFormatter
             return document;
         }
 
-        var syntaxTree = DocumentationCommentFormattingPhase.LayOutElement(root.SyntaxTree, element, ReihitsuFormatterHelpers.DetectEndOfLine(root), cancellationToken);
+        var syntaxTree = DocumentationCommentFormattingPhase.LayOutElement(root.SyntaxTree,
+                                                                           element,
+                                                                           ReihitsuFormatterHelpers.DetectEndOfLine(root),
+                                                                           cancellationToken);
 
         return ReferenceEquals(syntaxTree, root.SyntaxTree)
                    ? document
@@ -654,7 +676,12 @@ public static partial class ReihitsuFormatter
 
             if (partSpans.Count > 0)
             {
-                var markedTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode, partSpans, linesAboveSpans, keepsLineBreaksInParts, out keptParts), syntaxTree.Options as CSharpParseOptions);
+                var markedTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)KeptParts.Mark(targetNode,
+                                                                                          partSpans,
+                                                                                          linesAboveSpans,
+                                                                                          keepsLineBreaksInParts,
+                                                                                          out keptParts),
+                                                         syntaxTree.Options as CSharpParseOptions);
 
                 markedTarget = await markedTree.GetRootAsync(cancellationToken).ConfigureAwait(false);
             }
@@ -687,7 +714,10 @@ public static partial class ReihitsuFormatter
     /// <param name="callerNode">The node in the caller's syntax tree</param>
     /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy, or <see langword="null"/> when none is</param>
     /// <returns>The shape, located in the caller's syntax tree</returns>
-    private static UnsupportedSyntax MapToCallerTree(UnsupportedSyntax unsupported, SyntaxNode phaseInput, SyntaxNode callerNode, IReadOnlyList<TextSpan> leftOutSpans = null)
+    private static UnsupportedSyntax MapToCallerTree(UnsupportedSyntax unsupported,
+                                                     SyntaxNode phaseInput,
+                                                     SyntaxNode callerNode,
+                                                     IReadOnlyList<TextSpan> leftOutSpans = null)
     {
         if (phaseInput.SyntaxTree == callerNode.SyntaxTree)
         {
@@ -748,7 +778,9 @@ public static partial class ReihitsuFormatter
     /// <param name="lastTokenAnnotation">The annotation for the target's last token, or <see langword="null"/> to mark nothing</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The detached target</returns>
-    private static SyntaxNode DetachWithAnnotatedLastToken(SyntaxNode targetNode, SyntaxAnnotation lastTokenAnnotation, CancellationToken cancellationToken)
+    private static SyntaxNode DetachWithAnnotatedLastToken(SyntaxNode targetNode,
+                                                           SyntaxAnnotation lastTokenAnnotation,
+                                                           CancellationToken cancellationToken)
     {
         var detachedTarget = ReihitsuFormatterHelpers.Detach(targetNode, cancellationToken);
 
@@ -777,7 +809,10 @@ public static partial class ReihitsuFormatter
     /// <param name="lastTokenAnnotation">The annotation that marks the original last token in <paramref name="formattedTarget"/></param>
     /// <param name="endOfLine">The line ending detected for the document</param>
     /// <returns>The formatted target with the trailing trivia written back</returns>
-    private static SyntaxNode WriteBackTrailingTrivia(SyntaxNode formattedTarget, SyntaxToken originalLastToken, SyntaxAnnotation lastTokenAnnotation, string endOfLine)
+    private static SyntaxNode WriteBackTrailingTrivia(SyntaxNode formattedTarget,
+                                                      SyntaxToken originalLastToken,
+                                                      SyntaxAnnotation lastTokenAnnotation,
+                                                      string endOfLine)
     {
         var formattedLastToken = formattedTarget.GetLastToken();
         var markedTokens = formattedTarget.GetAnnotatedTokens(lastTokenAnnotation).ToList();

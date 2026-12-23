@@ -53,7 +53,10 @@ public class RH4113InternalPropertyCasingAnalyzer : CasingAnalyzerBase
     }
 
     /// <inheritdoc/>
-    private protected override bool IsDictatedName(SyntaxNode node, Location location, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private protected override bool IsDictatedName(SyntaxNode node,
+                                                   Location location,
+                                                   SemanticModel semanticModel,
+                                                   CancellationToken cancellationToken)
     {
         return IsDictatedMember(semanticModel.GetDeclaredSymbol(node, cancellationToken));
     }

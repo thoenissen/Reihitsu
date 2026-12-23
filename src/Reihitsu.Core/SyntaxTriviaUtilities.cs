@@ -586,7 +586,11 @@ public static class SyntaxTriviaUtilities
     /// <see langword="true"/> if the span contains an unbalanced directive, or when <paramref name="root"/> is
     /// <see langword="null"/> and the span therefore cannot be inspected; otherwise, <see langword="false"/>
     /// </returns>
-    private static bool ContainsUnbalancedDirectives(SyntaxNode root, TextSpan span, SyntaxKind openKind, SyntaxKind closeKind, bool refuseDetachedBranches)
+    private static bool ContainsUnbalancedDirectives(SyntaxNode root,
+                                                     TextSpan span,
+                                                     SyntaxKind openKind,
+                                                     SyntaxKind closeKind,
+                                                     bool refuseDetachedBranches)
     {
         if (root == null)
         {

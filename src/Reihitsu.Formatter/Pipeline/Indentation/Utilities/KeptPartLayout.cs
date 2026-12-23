@@ -120,7 +120,19 @@ internal static class KeptPartLayout
 
         if (keptParts.KeepsLinesAbove(partIndex))
         {
-            PlaceCommentLines(root, text, lineStarts, model, context, keptParts, partIndex, partTokens[0], GetDelta(model, keptParts, partIndex, partTokens, 0), false, partEnd, recordsFailures, true);
+            PlaceCommentLines(root,
+                              text,
+                              lineStarts,
+                              model,
+                              context,
+                              keptParts,
+                              partIndex,
+                              partTokens[0],
+                              GetDelta(model, keptParts, partIndex, partTokens, 0),
+                              false,
+                              partEnd,
+                              recordsFailures,
+                              true);
         }
 
         for (var tokenIndex = 1; tokenIndex < partTokens.Length; tokenIndex++)
@@ -141,7 +153,19 @@ internal static class KeptPartLayout
             var anchor = GetLineAnchor(model, lineNumber, interpolatedString);
             var delta = GetDelta(model, keptParts, partIndex, partTokens, GetAnchorIndex(partTokens, tokenIndex, anchor));
 
-            PlaceCommentLines(root, text, lineStarts, model, context, keptParts, partIndex, token, delta, keepsColumn, partEnd, recordsFailures, false);
+            PlaceCommentLines(root,
+                              text,
+                              lineStarts,
+                              model,
+                              context,
+                              keptParts,
+                              partIndex,
+                              token,
+                              delta,
+                              keepsColumn,
+                              partEnd,
+                              recordsFailures,
+                              false);
 
             if (lineStarts.TryGetLineStartColumn(lineNumber, out var writtenColumn))
             {
@@ -266,7 +290,8 @@ internal static class KeptPartLayout
 
                 if (RawStringLineUtilities.MovesLine(root, line)
                     && model.TryGetLayout(lineNumber, out _) == false
-                    && model.GetColumnAfterRawStringShift(lineNumber, RawStringLiteralUtilities.GetLeadingWhitespaceLength(line.ToString())) < rootLineStartColumn)
+                    && model.GetColumnAfterRawStringShift(lineNumber, RawStringLiteralUtilities.GetLeadingWhitespaceLength(line.ToString()))
+                       < rootLineStartColumn)
                 {
                     keptParts.MarkFailed(partIndex);
 
@@ -405,7 +430,15 @@ internal static class KeptPartLayout
     /// <param name="anchor">The anchor of the line, which the layout keeps for the next sweep</param>
     /// <param name="recordsFailures">Whether a part that cannot keep its lines is recorded</param>
     /// <param name="isAbovePart">Whether the line stands above the part</param>
-    private static void PlaceLine(LayoutModel model, FormattingContext context, KeptParts keptParts, int partIndex, int lineNumber, int column, SyntaxToken anchor, bool recordsFailures, bool isAbovePart)
+    private static void PlaceLine(LayoutModel model,
+                                  FormattingContext context,
+                                  KeptParts keptParts,
+                                  int partIndex,
+                                  int lineNumber,
+                                  int column,
+                                  SyntaxToken anchor,
+                                  bool recordsFailures,
+                                  bool isAbovePart)
     {
         model.Set(lineNumber, new TokenLayout(column, Source, anchor));
 

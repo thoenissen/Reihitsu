@@ -262,7 +262,9 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [Requirement("RH0001-009")]
     public async Task FirstOccurrenceOfRepeatedComplexityLimitHoldsTheLimit()
     {
-        await VerifyComplexity(ScoreExample, """{ "design": { "maximumMethodComplexity": 10, "maximumMethodComplexity": 16 } }""", Complexity(0, 16, 10));
+        await VerifyComplexity(ScoreExample,
+                               """{ "design": { "maximumMethodComplexity": 10, "maximumMethodComplexity": 16 } }""",
+                               Complexity(0, 16, 10));
     }
 
     /// <summary>
@@ -288,7 +290,10 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [Requirement("RH2009-001")]
     public async Task DefaultLimitAppliesToTestCode()
     {
-        await VerifyComplexity(ScoreExample, null, test => AddGlobalConfiguration(test, "build_property.IsTestProject = true"), Complexity(0, 16, 15));
+        await VerifyComplexity(ScoreExample,
+                               null,
+                               test => AddGlobalConfiguration(test, "build_property.IsTestProject = true"),
+                               Complexity(0, 16, 15));
     }
 
     /// <summary>
@@ -3015,7 +3020,12 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     [Requirement("RH2009-006")]
     public async Task MembersWithoutIdentifierAreReportedOnTheirNamingToken()
     {
-        await VerifyComplexity(LocationExample(true), Limit(1), DefineSymbols("FEATURE"), Complexity(0, 3, 1), Complexity(1, 3, 1), Complexity(2, 3, 1));
+        await VerifyComplexity(LocationExample(true),
+                               Limit(1),
+                               DefineSymbols("FEATURE"),
+                               Complexity(0, 3, 1),
+                               Complexity(1, 3, 1),
+                               Complexity(2, 3, 1));
     }
 
     /// <summary>
@@ -3071,8 +3081,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     /// <returns>Expected diagnostic</returns>
     private static DiagnosticResult Complexity(int markupKey, int complexity, int limit)
     {
-        return Diagnostic(RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer.DiagnosticId).WithLocation(markupKey, DiagnosticLocationOptions.InterpretAsMarkupKey)
-                                                                                              .WithMessage(string.Format(MessageFormat, complexity, limit));
+        return Diagnostic(RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer.DiagnosticId).WithLocation(markupKey,
+                                                                                                            DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                              .WithMessage(string.Format(MessageFormat,
+                                                                                                                         complexity,
+                                                                                                                         limit));
     }
 
     /// <summary>
@@ -3151,9 +3164,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzerTests : Analy
     /// <returns>Configuration of the test</returns>
     private static Action<CSharpAnalyzerVerifierTest<RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer>> DefineSymbols(params string[] symbols)
     {
-        return test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                ? solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols(symbols))
-                                                                                : solution);
+        return test => test.SolutionTransforms.Add((solution,
+                                                    projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                      ? solution.WithProjectParseOptions(projectId,
+                                                                                                         parseOptions.WithPreprocessorSymbols(symbols))
+                                                                      : solution);
     }
 
     /// <summary>

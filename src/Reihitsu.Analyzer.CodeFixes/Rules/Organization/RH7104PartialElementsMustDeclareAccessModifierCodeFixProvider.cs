@@ -33,7 +33,9 @@ public class RH7104PartialElementsMustDeclareAccessModifierCodeFixProvider : Rei
     /// <param name="typeDeclaration">Type declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, TypeDeclarationSyntax typeDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          TypeDeclarationSyntax typeDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
@@ -44,7 +46,8 @@ public class RH7104PartialElementsMustDeclareAccessModifierCodeFixProvider : Rei
             return document;
         }
 
-        return document.WithSyntaxRoot(root.ReplaceNode(typeDeclaration, CreateUpdatedTypeDeclaration(typeDeclaration, semanticModel, cancellationToken)));
+        return document.WithSyntaxRoot(root.ReplaceNode(typeDeclaration,
+                                                        CreateUpdatedTypeDeclaration(typeDeclaration, semanticModel, cancellationToken)));
     }
 
     /// <summary>
@@ -55,13 +58,18 @@ public class RH7104PartialElementsMustDeclareAccessModifierCodeFixProvider : Rei
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated type declaration</returns>
-    private static TypeDeclarationSyntax CreateUpdatedTypeDeclaration(TypeDeclarationSyntax typeDeclaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static TypeDeclarationSyntax CreateUpdatedTypeDeclaration(TypeDeclarationSyntax typeDeclaration,
+                                                                      SemanticModel semanticModel,
+                                                                      CancellationToken cancellationToken)
     {
         var declaredSymbol = semanticModel.GetDeclaredSymbol(typeDeclaration, cancellationToken);
         var accessibilityTokens = GetAccessibilityTokens(typeDeclaration,
                                                          declaredSymbol?.DeclaredAccessibility ?? Accessibility.NotApplicable,
                                                          typeDeclaration.Modifiers[0].LeadingTrivia);
-        var updatedModifiers = SyntaxFactory.TokenList(accessibilityTokens.Concat(typeDeclaration.Modifiers.Select((modifier, modifierIndex) => modifierIndex == 0 ? modifier.WithLeadingTrivia() : modifier)));
+        var updatedModifiers = SyntaxFactory.TokenList(accessibilityTokens.Concat(typeDeclaration.Modifiers.Select((modifier,
+                                                                                                                    modifierIndex) => modifierIndex == 0
+                                                                                                                                          ? modifier.WithLeadingTrivia()
+                                                                                                                                          : modifier)));
 
         return typeDeclaration.WithModifiers(updatedModifiers);
     }
@@ -74,7 +82,9 @@ public class RH7104PartialElementsMustDeclareAccessModifierCodeFixProvider : Rei
     /// <param name="accessibility">Declared accessibility of the type</param>
     /// <param name="leadingTrivia">Leading trivia for the first token</param>
     /// <returns>The accessibility tokens</returns>
-    private static IReadOnlyList<SyntaxToken> GetAccessibilityTokens(TypeDeclarationSyntax typeDeclaration, Accessibility accessibility, SyntaxTriviaList leadingTrivia)
+    private static IReadOnlyList<SyntaxToken> GetAccessibilityTokens(TypeDeclarationSyntax typeDeclaration,
+                                                                     Accessibility accessibility,
+                                                                     SyntaxTriviaList leadingTrivia)
     {
         var accessibilityModifiers = DeclarationModifierUtilities.GetAccessibilityModifierKinds(accessibility);
 

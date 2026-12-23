@@ -119,7 +119,10 @@ public class PlaygroundFormatterTests
     public void FormatFormatsInputWhoseOnlyDiagnosticIsAWarning()
     {
         var input = "#warning w\nclass C{int x;}";
-        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output.ToString();
+        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken),
+                                                          TestContext.CancellationToken)
+                                        .Output
+                                        .ToString();
 
         var result = PlaygroundFormatter.Format(input);
 
@@ -138,7 +141,10 @@ public class PlaygroundFormatterTests
     public void FormatEqualsTreeLevelFormattingWithDefaultParseOptions()
     {
         var input = "using System;\nnamespace N{\nclass C{int P{get{return 1;}}\n#if DEBUG\n   int   d;\n#endif\nvoid M(){Console.WriteLine( 1 );}}\nclass Empty{}\nstatic class E{extension(int v){public int Twice(){return v*2;}}}}\n";
-        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output.ToString();
+        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken),
+                                                          TestContext.CancellationToken)
+                                        .Output
+                                        .ToString();
 
         var result = PlaygroundFormatter.Format(input);
 
@@ -160,7 +166,8 @@ public class PlaygroundFormatterTests
         var result = PlaygroundFormatter.Format(input);
 
         Assert.IsTrue(result.Formatted, "C# 14 input must not be reported as a syntax error.");
-        Assert.AreEqual("class C\n{\n    int P => 1;\n}\n\nclass Empty;\n\nstatic class Extensions\n{\n    extension(int value)\n    {\n        public int Twice()\n        {\n            return value * 2;\n        }\n    }\n}", result.Text);
+        Assert.AreEqual("class C\n{\n    int P => 1;\n}\n\nclass Empty;\n\nstatic class Extensions\n{\n    extension(int value)\n    {\n        public int Twice()\n        {\n            return value * 2;\n        }\n    }\n}",
+                        result.Text);
     }
 
     /// <summary>

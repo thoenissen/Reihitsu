@@ -90,7 +90,10 @@ internal static class UsingTrailingTriviaBuilder
     /// <param name="successorStartsNewGroup"><see langword="true"/> if the successor starts a new group</param>
     /// <param name="wereSourceNeighbors"><see langword="true"/> if the successor directly followed the directive in the source</param>
     /// <returns><see langword="true"/> if a line break must be added; otherwise, <see langword="false"/></returns>
-    public static bool RequiresSeparatingLineBreak(SyntaxTriviaList trailingTrivia, SyntaxTriviaList successorLeadingTrivia, bool successorStartsNewGroup, bool wereSourceNeighbors)
+    public static bool RequiresSeparatingLineBreak(SyntaxTriviaList trailingTrivia,
+                                                   SyntaxTriviaList successorLeadingTrivia,
+                                                   bool successorStartsNewGroup,
+                                                   bool wereSourceNeighbors)
     {
         if (EndsInUnterminatedSingleLineComment(trailingTrivia))
         {

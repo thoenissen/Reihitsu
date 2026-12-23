@@ -47,8 +47,12 @@ public class RH3006ConditionalExpressionsMustDeclarePrecedenceCodeFixProvider : 
 
         var replacementNode = node switch
                               {
-                                  ExpressionSyntax expressionSyntax => SyntaxFactory.ParenthesizedExpression(openParenthesis, expressionSyntax.WithoutTrivia(), closeParenthesis),
-                                  PatternSyntax patternSyntax => SyntaxFactory.ParenthesizedPattern(openParenthesis, patternSyntax.WithoutTrivia(), closeParenthesis),
+                                  ExpressionSyntax expressionSyntax => SyntaxFactory.ParenthesizedExpression(openParenthesis,
+                                                                                                             expressionSyntax.WithoutTrivia(),
+                                                                                                             closeParenthesis),
+                                  PatternSyntax patternSyntax => SyntaxFactory.ParenthesizedPattern(openParenthesis,
+                                                                                                    patternSyntax.WithoutTrivia(),
+                                                                                                    closeParenthesis),
                                   _ => node,
                               };
 

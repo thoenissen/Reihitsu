@@ -91,7 +91,11 @@ public class RH3102CodeMustNotContainEmptyStatementsCodeFixProvider : ReihitsuCo
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                var emptyStatement = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<EmptyStatementSyntax>().FirstOrDefault();
+                var emptyStatement = root.FindToken(diagnostic.Location.SourceSpan.Start)
+                                         .Parent
+                                         ?.AncestorsAndSelf()
+                                         .OfType<EmptyStatementSyntax>()
+                                         .FirstOrDefault();
 
                 if (emptyStatement != null
                     && emptyStatement.Parent is BlockSyntax or SwitchSectionSyntax

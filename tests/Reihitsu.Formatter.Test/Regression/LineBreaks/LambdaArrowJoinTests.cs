@@ -158,7 +158,8 @@ public class LambdaArrowJoinTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var text = NormalizeLineEndings(input, endOfLine);
-            var root = await CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRootAsync(TestContext.CancellationToken);
+            var root = await CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken)
+                                             .GetRootAsync(TestContext.CancellationToken);
             var lambda = root.DescendantNodes().OfType<SimpleLambdaExpressionSyntax>().Single();
             var statement = root.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Single();
 
@@ -166,19 +167,27 @@ public class LambdaArrowJoinTests : FormatterTestsBase
             var statementResult = ReihitsuFormatter.FormatNode(statement, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(lambdaResult.Unsupported);
-            Assert.AreEqual("x => x + 1", lambdaResult.Output.ToString().Trim(), $"The lambda must be joined under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("x => x + 1",
+                            lambdaResult.Output.ToString().Trim(),
+                            $"The lambda must be joined under {DescribeLineEnding(endOfLine)} line endings.");
             Assert.IsNull(statementResult.Unsupported);
-            Assert.AreEqual("Func<int, int> g = x => x + 1;", statementResult.Output.ToString().Trim(), $"The statement must be joined under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("Func<int, int> g = x => x + 1;",
+                            statementResult.Output.ToString().Trim(),
+                            $"The statement must be joined under {DescribeLineEnding(endOfLine)} line endings.");
 
             using (var workspace = new AdhocWorkspace())
             {
                 var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(text));
-                var target = (await document.GetSyntaxRootAsync(TestContext.CancellationToken)).DescendantNodes().OfType<SimpleLambdaExpressionSyntax>().Single();
+                var target = (await document.GetSyntaxRootAsync(TestContext.CancellationToken)).DescendantNodes()
+                                                                                               .OfType<SimpleLambdaExpressionSyntax>()
+                                                                                               .Single();
 
                 var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken);
 
                 Assert.IsNull(targetResult.Unsupported);
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), $"The target must be joined under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                $"The target must be joined under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

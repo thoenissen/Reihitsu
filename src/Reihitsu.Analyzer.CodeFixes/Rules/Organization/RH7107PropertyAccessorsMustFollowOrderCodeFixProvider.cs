@@ -59,7 +59,9 @@ public class RH7107PropertyAccessorsMustFollowOrderCodeFixProvider : ReihitsuCod
     /// <param name="memberDeclaration">Member declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, MemberDeclarationSyntax memberDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          MemberDeclarationSyntax memberDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         if (TryCreateMove(memberDeclaration, out var change) == false)
         {

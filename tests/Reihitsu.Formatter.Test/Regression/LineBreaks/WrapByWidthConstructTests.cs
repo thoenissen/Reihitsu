@@ -453,7 +453,9 @@ public class WrapByWidthConstructTests : FormatterTestsBase
     [Requirement("FMT-BREAK-083")]
     public void ParameterListOfARecordBreaks()
     {
-        AssertRuleResult("interface IFirst;\n\nrecord Order(int first, int secondarily);", "interface IFirst;\n\nrecord Order(int first,\n             int secondarily);", maximumLineLength: MaximumLineLength);
+        AssertRuleResult("interface IFirst;\n\nrecord Order(int first, int secondarily);",
+                         "interface IFirst;\n\nrecord Order(int first,\n             int secondarily);",
+                         maximumLineLength: MaximumLineLength);
     }
 
     /// <summary>

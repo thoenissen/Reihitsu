@@ -129,7 +129,17 @@ internal sealed class FormatCommandHandler
     /// <param name="suppressUnsupported">If <see langword="true"/>, report a file the formatter refuses as unsupported as a warning that does not change the exit code</param>
     /// <param name="maxParallelism">Maximum number of files processed at the same time; <c>1</c> processes one file after another</param>
     /// <param name="maxLineLength">The maximum line length of every file, or <see langword="null"/> to take each file's from its nearest configuration file</param>
-    public FormatCommandHandler(string[] paths, bool checkOnly, bool dryRun, bool verbose, bool force, bool utf8Bom, LanguageVersion languageVersion, FormatCommandDependencies dependencies, bool suppressUnsupported, int maxParallelism, int? maxLineLength = null)
+    public FormatCommandHandler(string[] paths,
+                                bool checkOnly,
+                                bool dryRun,
+                                bool verbose,
+                                bool force,
+                                bool utf8Bom,
+                                LanguageVersion languageVersion,
+                                FormatCommandDependencies dependencies,
+                                bool suppressUnsupported,
+                                int maxParallelism,
+                                int? maxLineLength = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maxParallelism, 1);
         ArgumentNullException.ThrowIfNull(paths);
@@ -200,9 +210,18 @@ internal sealed class FormatCommandHandler
             return confirmationExitCode.Value;
         }
 
-        var (totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode) = await ProcessFilesAsync(files, lengths, cancellationToken).ConfigureAwait(false);
+        var (totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode) = await ProcessFilesAsync(files,
+                                                                                                                                                                            lengths,
+                                                                                                                                                                            cancellationToken).ConfigureAwait(false);
 
-        PrintSummary(totalFiles, changedFiles, skippedSyntaxErrors, skippedEncoding, skippedGenerated, errorFiles, skippedUnsupported, skippedHiddenCode);
+        PrintSummary(totalFiles,
+                     changedFiles,
+                     skippedSyntaxErrors,
+                     skippedEncoding,
+                     skippedGenerated,
+                     errorFiles,
+                     skippedUnsupported,
+                     skippedHiddenCode);
 
         // A file the formatter refuses is one the tool could not do its job on, unless the run reports it as a warning (CLI-017)
         if (errorFiles > 0
@@ -331,7 +350,11 @@ internal sealed class FormatCommandHandler
                                    {
                                        try
                                        {
-                                           var result = await ProcessSelectedFileAsync(files[fileIndex], lengths[files[fileIndex]], outputs[fileIndex], fileAccess, cancellationToken).ConfigureAwait(false);
+                                           var result = await ProcessSelectedFileAsync(files[fileIndex],
+                                                                                       lengths[files[fileIndex]],
+                                                                                       outputs[fileIndex],
+                                                                                       fileAccess,
+                                                                                       cancellationToken).ConfigureAwait(false);
 
                                            lock (outputGate)
                                            {
@@ -432,7 +455,11 @@ internal sealed class FormatCommandHandler
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters for the file</returns>
-    private async Task<FileProcessResult> ProcessSelectedFileAsync(string filePath, int? maximumLineLength, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
+    private async Task<FileProcessResult> ProcessSelectedFileAsync(string filePath,
+                                                                   int? maximumLineLength,
+                                                                   IConsoleOutput console,
+                                                                   SemaphoreSlim fileAccess,
+                                                                   CancellationToken cancellationToken)
     {
         if (FileSelection.IsGeneratedFile(filePath))
         {
@@ -511,7 +538,11 @@ internal sealed class FormatCommandHandler
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters for the file</returns>
-    private async Task<FileProcessResult> ProcessFileAsync(string filePath, int? maximumLineLength, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
+    private async Task<FileProcessResult> ProcessFileAsync(string filePath,
+                                                           int? maximumLineLength,
+                                                           IConsoleOutput console,
+                                                           SemaphoreSlim fileAccess,
+                                                           CancellationToken cancellationToken)
     {
         try
         {
@@ -548,7 +579,13 @@ internal sealed class FormatCommandHandler
                 return FileProcessResult.NoChange;
             }
 
-            await HandleChangedFileAsync(filePath, originalContent, formattedContent, fileRead.Encoding, console, fileAccess, cancellationToken).ConfigureAwait(false);
+            await HandleChangedFileAsync(filePath,
+                                         originalContent,
+                                         formattedContent,
+                                         fileRead.Encoding,
+                                         console,
+                                         fileAccess,
+                                         cancellationToken).ConfigureAwait(false);
 
             return FileProcessResult.Changed;
         }
@@ -626,7 +663,13 @@ internal sealed class FormatCommandHandler
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests before the write starts</param>
     /// <returns>A task that completes when file handling is finished</returns>
-    private async Task HandleChangedFileAsync(string filePath, string originalContent, string formattedContent, Encoding originalEncoding, IConsoleOutput console, SemaphoreSlim fileAccess, CancellationToken cancellationToken)
+    private async Task HandleChangedFileAsync(string filePath,
+                                              string originalContent,
+                                              string formattedContent,
+                                              Encoding originalEncoding,
+                                              IConsoleOutput console,
+                                              SemaphoreSlim fileAccess,
+                                              CancellationToken cancellationToken)
     {
         if (_checkOnly)
         {
@@ -805,7 +848,14 @@ internal sealed class FormatCommandHandler
     /// <param name="errorFiles">The number of files that encountered errors during processing</param>
     /// <param name="skippedUnsupported">The number of files skipped because the formatter refuses them as unsupported</param>
     /// <param name="skippedHiddenCode">The number of files skipped because they hold code that another build configuration hides</param>
-    private void PrintSummary(int totalFiles, int changedFiles, int skippedSyntaxErrors, int skippedEncoding, int skippedGenerated, int errorFiles, int skippedUnsupported, int skippedHiddenCode)
+    private void PrintSummary(int totalFiles,
+                              int changedFiles,
+                              int skippedSyntaxErrors,
+                              int skippedEncoding,
+                              int skippedGenerated,
+                              int errorFiles,
+                              int skippedUnsupported,
+                              int skippedHiddenCode)
     {
         _console.WriteLine(string.Empty);
 

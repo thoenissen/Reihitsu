@@ -82,7 +82,9 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var output = ObservedPipeline.GetPhaseOutput(NormalizeLineEndings(ConvertedAndBracedClass, endOfLine), endOfLine, "StructuralTransformPhase");
+            var output = ObservedPipeline.GetPhaseOutput(NormalizeLineEndings(ConvertedAndBracedClass, endOfLine),
+                                                         endOfLine,
+                                                         "StructuralTransformPhase");
             var text = output.ToFullString();
 
             Assert.Contains("    int Get() {return 42;}" + endOfLine, text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
@@ -100,7 +102,9 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var output = ObservedPipeline.GetPhaseOutput(NormalizeLineEndings(ConvertedAndBracedClass, endOfLine), endOfLine, "StructuralTransformPhase");
+            var output = ObservedPipeline.GetPhaseOutput(NormalizeLineEndings(ConvertedAndBracedClass, endOfLine),
+                                                         endOfLine,
+                                                         "StructuralTransformPhase");
             var text = output.ToFullString();
 
             Assert.DoesNotContain("// trailing}", text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
@@ -113,8 +117,11 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
                                                .Statement as BlockSyntax;
 
             Assert.IsNotNull(reparsedBody, $"The reparsed if body should be a block under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.IsFalse(reparsedBody.CloseBraceToken.IsMissing, $"The reparsed if body should have its closing brace under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.Contains("// trailing", reparsedBody.Statements.Single().GetTrailingTrivia().ToFullString(), $"The comment should trail the braced statement under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsFalse(reparsedBody.CloseBraceToken.IsMissing,
+                           $"The reparsed if body should have its closing brace under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains("// trailing",
+                            reparsedBody.Statements.Single().GetTrailingTrivia().ToFullString(),
+                            $"The comment should trail the braced statement under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -143,15 +150,18 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
         {
             AssertEveryPhaseParsesBack(NormalizeLineEndings(input, endOfLine), endOfLine, CSharpParseOptions.Default);
 
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
             var openBrace = root.DescendantNodes().OfType<IfStatementSyntax>().Single().Statement.GetFirstToken();
             var closeParenthesis = openBrace.GetPreviousToken();
             var moved = root.ReplaceTokens([closeParenthesis, openBrace],
                                            (original, _) => original == openBrace
-                                                                ? original.WithLeadingTrivia(SyntaxFactory.EndOfLine(endOfLine), SyntaxFactory.Whitespace("        "))
+                                                                ? original.WithLeadingTrivia(SyntaxFactory.EndOfLine(endOfLine),
+                                                                                             SyntaxFactory.Whitespace("        "))
                                                                 : original);
 
-            Assert.IsNull(PhaseTreeRoundTrip.FindDifference(moved, CSharpParseOptions.Default), $"Under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsNull(PhaseTreeRoundTrip.FindDifference(moved, CSharpParseOptions.Default),
+                          $"Under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -177,13 +187,16 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
 
         foreach (var endOfLine in _lineEndings)
         {
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
             var innerBlock = root.DescendantNodes().OfType<BlockSyntax>().Last();
             var statementToken = innerBlock.Statements.Single().GetFirstToken();
             var changed = root.ReplaceTokens([innerBlock.OpenBraceToken, statementToken],
                                              (original, _) => original == innerBlock.OpenBraceToken
                                                                   ? original.WithTrailingTrivia()
-                                                                  : original.WithLeadingTrivia(SyntaxFactory.Comment("// leading"), SyntaxFactory.EndOfLine(endOfLine), SyntaxFactory.Whitespace("            ")));
+                                                                  : original.WithLeadingTrivia(SyntaxFactory.Comment("// leading"),
+                                                                                               SyntaxFactory.EndOfLine(endOfLine),
+                                                                                               SyntaxFactory.Whitespace("            ")));
 
             var difference = PhaseTreeRoundTrip.FindDifference(changed, CSharpParseOptions.Default);
 
@@ -219,7 +232,8 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
 
             var output = ObservedPipeline.GetPhaseOutput(normalizedInput, endOfLine, "StructuralTransformPhase", parseOptions);
 
-            Assert.IsNotNull(PhaseTreeRoundTrip.FindDifference(output, CSharpParseOptions.Default), $"Without DEBUG the method should read back as disabled text under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.IsNotNull(PhaseTreeRoundTrip.FindDifference(output, CSharpParseOptions.Default),
+                             $"Without DEBUG the method should read back as disabled text under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -255,7 +269,9 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var output = ObservedPipeline.GetPhaseOutput(NormalizeLineEndings(ColumnZeroInterpolatedLiteral, endOfLine), endOfLine, "IndentationPhase");
+            var output = ObservedPipeline.GetPhaseOutput(NormalizeLineEndings(ColumnZeroInterpolatedLiteral, endOfLine),
+                                                         endOfLine,
+                                                         "IndentationPhase");
             var textToken = output.DescendantNodes()
                                   .OfType<InterpolatedStringExpressionSyntax>()
                                   .Single()
@@ -442,7 +458,8 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
         var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(tree.Options));
         var (_, failures) = PhaseTreeRoundTrip.ExecuteAndCompare(tree.GetRoot(TestContext.CancellationToken), context, parseOptions);
 
-        Assert.IsEmpty(failures, $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
+        Assert.IsEmpty(failures,
+                       $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
     #endregion // Methods

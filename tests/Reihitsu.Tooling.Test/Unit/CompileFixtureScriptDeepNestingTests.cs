@@ -65,7 +65,11 @@ public sealed class CompileFixtureScriptDeepNestingTests
             foreach (var stackKilobytes in new[] { 1024, 2048, 8192 })
             {
                 // Act
-                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash, stackKilobytes, Script, [fixture.Path], TestContext.CancellationToken);
+                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash,
+                                                                                                        stackKilobytes,
+                                                                                                        Script,
+                                                                                                        [fixture.Path],
+                                                                                                        TestContext.CancellationToken);
 
                 // Assert
                 var context = $"Stack {stackKilobytes} KB, exit code {exitCode}.{Environment.NewLine}{output}{error}";
@@ -81,8 +85,12 @@ public sealed class CompileFixtureScriptDeepNestingTests
 
             foreach (var report in reports.Skip(1))
             {
-                Assert.AreEqual(reports[0].ExitCode, report.ExitCode, $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: exit codes differ.");
-                Assert.AreEqual(reports[0].Report, report.Report, $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: reports differ.");
+                Assert.AreEqual(reports[0].ExitCode,
+                                report.ExitCode,
+                                $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: exit codes differ.");
+                Assert.AreEqual(reports[0].Report,
+                                report.Report,
+                                $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: reports differ.");
             }
         }
     }

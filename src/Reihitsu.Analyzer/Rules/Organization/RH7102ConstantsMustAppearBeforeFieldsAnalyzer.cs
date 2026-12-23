@@ -58,8 +58,7 @@ public class RH7102ConstantsMustAppearBeforeFieldsAnalyzer : DiagnosticAnalyzerB
         foreach (var fieldDeclaration in typeDeclaration.Members.OfType<FieldDeclarationSyntax>())
         {
             // A field is compared only within its own top-level region, or outside every region (RH7102-003)
-            var accessibilityGroup = (RegionDirectiveUtilities.GetContainingRegionIndex(fieldDeclaration, regions),
-                                      OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(fieldDeclaration));
+            var accessibilityGroup = (RegionDirectiveUtilities.GetContainingRegionIndex(fieldDeclaration, regions), OrderingDeclarationUtilities.GetOrderingAccessibilityGroup(fieldDeclaration));
 
             if (fieldDeclaration.Modifiers.Any(SyntaxKind.ConstKeyword))
             {

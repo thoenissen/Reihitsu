@@ -32,7 +32,9 @@ public class RH3105DoNotPrefixLocalMembersWithThisCodeFixProvider : ReihitsuCode
     /// <param name="memberAccessExpression">Member access expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, MemberAccessExpressionSyntax memberAccessExpression, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          MemberAccessExpressionSyntax memberAccessExpression,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -77,13 +79,22 @@ public class RH3105DoNotPrefixLocalMembersWithThisCodeFixProvider : ReihitsuCode
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                var memberAccessExpression = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<MemberAccessExpressionSyntax>().FirstOrDefault(node => node.Expression is ThisExpressionSyntax);
+                var memberAccessExpression = root.FindToken(diagnostic.Location.SourceSpan.Start)
+                                                 .Parent
+                                                 ?.AncestorsAndSelf()
+                                                 .OfType<MemberAccessExpressionSyntax>()
+                                                 .FirstOrDefault(node => node.Expression is ThisExpressionSyntax);
 
                 // A comment or a directive around the removed dot would be deleted, and the member name alone can
                 // read as part of a generic name or as the type of a cast
                 if (memberAccessExpression != null
-                    && SyntaxNodeUtilities.SpanContainsCommentOrDirective(memberAccessExpression, TextSpan.FromBounds(memberAccessExpression.Expression.Span.End, memberAccessExpression.Name.SpanStart)) == false
-                    && RewriteParseUtilities.ParsesAsWritten(root, root.ReplaceNode(memberAccessExpression, memberAccessExpression.Name.WithTriviaFrom(memberAccessExpression)), context.CancellationToken))
+                    && SyntaxNodeUtilities.SpanContainsCommentOrDirective(memberAccessExpression,
+                                                                          TextSpan.FromBounds(memberAccessExpression.Expression.Span.End,
+                                                                                              memberAccessExpression.Name.SpanStart)) == false
+                    && RewriteParseUtilities.ParsesAsWritten(root,
+                                                             root.ReplaceNode(memberAccessExpression,
+                                                                              memberAccessExpression.Name.WithTriviaFrom(memberAccessExpression)),
+                                                             context.CancellationToken))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3105Title,
                                                               token => ApplyCodeFixAsync(context.Document, memberAccessExpression, token),

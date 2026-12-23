@@ -336,9 +336,15 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             var withSpace = await Format(NormalizeLineEndings(input, endOfLine).Replace(WhitespaceMarker, " "), SelectAssignedInitializer, null);
             var withTab = await Format(NormalizeLineEndings(input, endOfLine).Replace(WhitespaceMarker, "\t"), SelectAssignedInitializer, null);
 
-            Assert.AreEqual(withSpace, withTab, $"A tab in the target must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.Contains(NormalizeLineEndings("        {\n            L = {", endOfLine), withSpace, $"The opening brace must stay on the assignment's line under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(withSpace, await Format(withSpace, SelectAssignedInitializer, null), $"The second pass must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(withSpace,
+                            withTab,
+                            $"A tab in the target must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains(NormalizeLineEndings("        {\n            L = {", endOfLine),
+                            withSpace,
+                            $"The opening brace must stay on the assignment's line under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(withSpace,
+                            await Format(withSpace, SelectAssignedInitializer, null),
+                            $"The second pass must not change the output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -391,7 +397,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
                 var firstPass = await Format(NormalizeLineEndings(input, endOfLine).Replace(WhitespaceMarker, whitespace), SelectInnerIf, null);
 
                 Assert.EndsWith(NormalizeLineEndings(expectedEnd, endOfLine), firstPass, $"Unexpected braces and body under {description}.");
-                Assert.AreEqual(firstPass, await Format(firstPass, SelectInnerIf, null), $"The second pass must not change the output under {description}.");
+                Assert.AreEqual(firstPass,
+                                await Format(firstPass, SelectInnerIf, null),
+                                $"The second pass must not change the output under {description}.");
             }
         }
     }
@@ -673,7 +681,10 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
         const string input = "class C\n{\n    void M(bool a, int c)\n    {\n        switch (c)\n        {\n            case 1: K: if⇥(a) { c++; }\n                break;\n        }\n    }\n}";
         const string expected = "class C\n{\n    void M(bool a, int c)\n    {\n        switch (c)\n        {\n            case 1: K: if (a)\n                    {\n                        c++;\n                    }\n                break;\n        }\n    }\n}";
 
-        await AssertFormatsTarget(input, expected, SelectLabeledStatementsStatement<IfStatementSyntax>, root => SelectLabeledStatementsStatement<IfStatementSyntax>(root).Parent);
+        await AssertFormatsTarget(input,
+                                  expected,
+                                  SelectLabeledStatementsStatement<IfStatementSyntax>,
+                                  root => SelectLabeledStatementsStatement<IfStatementSyntax>(root).Parent);
     }
 
     /// <summary>
@@ -891,7 +902,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     /// <returns>The statement</returns>
     private static SyntaxNode SelectCall(SyntaxNode root)
     {
-        return root.DescendantNodes().OfType<ExpressionStatementSyntax>().Single(statement => statement.Expression is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "Call" } });
+        return root.DescendantNodes()
+                   .OfType<ExpressionStatementSyntax>()
+                   .Single(statement => statement.Expression is InvocationExpressionSyntax { Expression: IdentifierNameSyntax { Identifier.Text: "Call" } });
     }
 
     /// <summary>
@@ -921,7 +934,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     /// <returns>The invocation</returns>
     private static SyntaxNode SelectSelectInvocation(SyntaxNode root)
     {
-        return root.DescendantNodes().OfType<InvocationExpressionSyntax>().Single(invocation => invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "Select" });
+        return root.DescendantNodes()
+                   .OfType<InvocationExpressionSyntax>()
+                   .Single(invocation => invocation.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "Select" });
     }
 
     /// <summary>
@@ -1056,16 +1071,21 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             foreach (var whitespace in _markedWhitespace)
             {
                 var description = Describe(endOfLine, whitespace);
-                var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace), cancellationToken: TestContext.CancellationToken);
+                var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace),
+                                                      cancellationToken: TestContext.CancellationToken);
                 var node = selectNode(tree.GetRoot(TestContext.CancellationToken));
 
                 var firstPass = ReihitsuFormatter.FormatNode(node, indentLevel, TestContext.CancellationToken).Output;
 
-                Assert.AreEqual(NormalizeLineEndings(expectedWithLf, endOfLine), firstPass.ToFullString(), $"Unexpected first pass under {description}.");
+                Assert.AreEqual(NormalizeLineEndings(expectedWithLf, endOfLine),
+                                firstPass.ToFullString(),
+                                $"Unexpected first pass under {description}.");
 
                 var secondPass = ReihitsuFormatter.FormatNode(firstPass, depth, TestContext.CancellationToken).Output;
 
-                Assert.AreEqual(firstPass.ToFullString(), secondPass.ToFullString(), $"The second pass must not change the result under {description}.");
+                Assert.AreEqual(firstPass.ToFullString(),
+                                secondPass.ToFullString(),
+                                $"The second pass must not change the result under {description}.");
             }
         }
     }
@@ -1084,7 +1104,8 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             foreach (var whitespace in _markedWhitespace)
             {
                 var description = Describe(endOfLine, whitespace);
-                var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace), cancellationToken: TestContext.CancellationToken);
+                var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace),
+                                                      cancellationToken: TestContext.CancellationToken);
                 var node = selectNode(tree.GetRoot(TestContext.CancellationToken));
                 var nodeWithoutParent = CSharpSyntaxTree.Create((CSharpSyntaxNode)node).GetRoot(TestContext.CancellationToken);
 
@@ -1093,7 +1114,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
                 var attached = ReihitsuFormatter.FormatNode(node, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
                 var detached = ReihitsuFormatter.FormatNode(nodeWithoutParent, depth, TestContext.CancellationToken).Output.ToFullString();
 
-                Assert.AreEqual(detached, attached, $"The node that is part of a tree must get the result of the node without a parent under {description}.");
+                Assert.AreEqual(detached,
+                                attached,
+                                $"The node that is part of a tree must get the result of the node without a parent under {description}.");
             }
         }
     }
@@ -1107,7 +1130,10 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     /// <param name="selectTarget">Selects the target in the document's root</param>
     /// <param name="selectContext">Selects the context node, or <see langword="null"/> to format without a context</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertFormatsTarget(string inputWithLf, string expectedWithLf, Func<SyntaxNode, SyntaxNode> selectTarget, Func<SyntaxNode, SyntaxNode> selectContext = null)
+    private async Task AssertFormatsTarget(string inputWithLf,
+                                           string expectedWithLf,
+                                           Func<SyntaxNode, SyntaxNode> selectTarget,
+                                           Func<SyntaxNode, SyntaxNode> selectContext = null)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -1115,7 +1141,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             {
                 var description = Describe(endOfLine, whitespace);
                 var expected = NormalizeLineEndings(expectedWithLf, endOfLine);
-                var firstPass = await Format(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace), selectTarget, selectContext);
+                var firstPass = await Format(NormalizeLineEndings(inputWithLf, endOfLine).Replace(WhitespaceMarker, whitespace),
+                                             selectTarget,
+                                             selectContext);
 
                 Assert.AreEqual(expected, firstPass, $"Unexpected first pass under {description}.");
 
@@ -1149,7 +1177,10 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
             var target = selectTarget(root);
             var result = selectContext == null
                              ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
-                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, selectContext(root), TestContext.CancellationToken)).Output;
+                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                             target,
+                                                                                             selectContext(root),
+                                                                                             TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

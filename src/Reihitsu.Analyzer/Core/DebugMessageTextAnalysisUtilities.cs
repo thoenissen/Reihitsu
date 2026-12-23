@@ -37,8 +37,19 @@ internal static class DebugMessageTextAnalysisUtilities
 
         return expression switch
                {
-                   ConditionalExpressionSyntax conditionalExpression => ValueTransparencyUtilities.DoValueBranchesSatisfy([conditionalExpression.WhenTrue, conditionalExpression.WhenFalse], static branch => branch, branch => IsMessageWithoutText(branch, semanticModel, cancellationToken)),
-                   SwitchExpressionSyntax switchExpression => ValueTransparencyUtilities.DoValueBranchesSatisfy(switchExpression.Arms, static arm => arm.Expression, arm => IsMessageWithoutText(arm.Expression, semanticModel, cancellationToken)),
+                   ConditionalExpressionSyntax conditionalExpression => ValueTransparencyUtilities.DoValueBranchesSatisfy([
+                                                                                                                              conditionalExpression.WhenTrue,
+                                                                                                                              conditionalExpression.WhenFalse
+                                                                                                                          ],
+                                                                                                                          static branch => branch,
+                                                                                                                          branch => IsMessageWithoutText(branch,
+                                                                                                                                                         semanticModel,
+                                                                                                                                                         cancellationToken)),
+                   SwitchExpressionSyntax switchExpression => ValueTransparencyUtilities.DoValueBranchesSatisfy(switchExpression.Arms,
+                                                                                                                static arm => arm.Expression,
+                                                                                                                arm => IsMessageWithoutText(arm.Expression,
+                                                                                                                                            semanticModel,
+                                                                                                                                            cancellationToken)),
                    _ => IsStringEmptyField(expression, semanticModel, cancellationToken)
                };
     }

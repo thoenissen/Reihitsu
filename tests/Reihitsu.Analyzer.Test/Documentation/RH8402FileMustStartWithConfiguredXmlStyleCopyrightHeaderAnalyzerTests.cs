@@ -67,9 +67,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                 """;
 
         await Verify(testData,
-                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json",
-                                                                 CreateCopyrightConfiguration("// <copyright file=\"{fileName}\" company=\"{companyName}\">\n// Copyright (c) {companyName}. All rights reserved.\n// </copyright>",
-                                                                                              ("companyName", "Example Software")))));
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateCopyrightConfiguration("// <copyright file=\"{fileName}\" company=\"{companyName}\">\n// Copyright (c) {companyName}. All rights reserved.\n// </copyright>", ("companyName", "Example Software")))));
     }
 
     /// <summary>
@@ -91,11 +89,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                 """;
 
         await Verify(testData,
-                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json",
-                                                                 CreateCopyrightConfiguration("// <copyright file=\"{fileName}\" company=\"{companyName}\">\n// Copyright (c) {companyName}. All rights reserved.\n// Licensed under the {licenseName} license. See the {licenseFile} file in the project root for full license information.\n// </copyright>",
-                                                                                              ("companyName", "Example Software"),
-                                                                                              ("licenseName", "MIT"),
-                                                                                              ("licenseFile", "LICENSE")))));
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateCopyrightConfiguration("// <copyright file=\"{fileName}\" company=\"{companyName}\">\n// Copyright (c) {companyName}. All rights reserved.\n// Licensed under the {licenseName} license. See the {licenseFile} file in the project root for full license information.\n// </copyright>", ("companyName", "Example Software"), ("licenseName", "MIT"), ("licenseFile", "LICENSE")))));
     }
 
     /// <summary>
@@ -118,9 +112,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                 """;
 
         await Verify(testData,
-                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json",
-                                                                 CreateCopyrightConfiguration("// ----------------------------------------------------------------------\n// <copyright file=\"{fileName}\" company=\"{companyName}\">\n// Copyright (c) {companyName}. All rights reserved.\n// </copyright>\n// ----------------------------------------------------------------------",
-                                                                                              ("companyName", "Example Software")))));
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateCopyrightConfiguration("// ----------------------------------------------------------------------\n// <copyright file=\"{fileName}\" company=\"{companyName}\">\n// Copyright (c) {companyName}. All rights reserved.\n// </copyright>\n// ----------------------------------------------------------------------", ("companyName", "Example Software")))));
     }
 
     /// <summary>
@@ -139,9 +131,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                 """;
 
         await Verify(testData,
-                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json",
-                                                                 CreateCopyrightConfiguration("// Copyright (c) {companyName}. All rights reserved.",
-                                                                                              ("companyName", "Example Software")))));
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateCopyrightConfiguration("// Copyright (c) {companyName}. All rights reserved.", ("companyName", "Example Software")))));
     }
 
     /// <summary>
@@ -160,9 +150,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                 """;
 
         await Verify(testData,
-                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json",
-                                                                 CreateCopyrightConfiguration("/* Copyright (c) {companyName}. All rights reserved. */",
-                                                                                              ("companyName", "Example Software")))));
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateCopyrightConfiguration("/* Copyright (c) {companyName}. All rights reserved. */", ("companyName", "Example Software")))));
     }
 
     /// <summary>
@@ -184,9 +172,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                 """;
 
         await Verify(testData,
-                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json",
-                                                                 CreateCopyrightConfiguration("/* <copyright file=\"{fileName}\" company=\"{companyName}\">\n * Copyright (c) {companyName}. All rights reserved.\n * </copyright>\n */",
-                                                                                              ("companyName", "Example Software")))));
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateCopyrightConfiguration("/* <copyright file=\"{fileName}\" company=\"{companyName}\">\n * Copyright (c) {companyName}. All rights reserved.\n * </copyright>\n */", ("companyName", "Example Software")))));
     }
 
     /// <summary>
@@ -207,9 +193,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                 """;
 
         await Verify(testData,
-                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json",
-                                                                 CreateCopyrightConfiguration("/*\n  Copyright (c) {companyName}. All rights reserved.\n*/",
-                                                                                              ("companyName", "Example Software")))));
+                     test => test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateCopyrightConfiguration("/*\n  Copyright (c) {companyName}. All rights reserved.\n*/", ("companyName", "Example Software")))));
     }
 
     /// <summary>
@@ -240,7 +224,8 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                          test.FixedState.AdditionalFiles.Add(("reihitsu.json", configuration));
                          test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
                      },
-                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(1, 1, 1, 1).WithMessage(MessageFormat));
+                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(1, 1, 1, 1)
+                                                                                                              .WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -278,7 +263,8 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                          test.FixedState.AdditionalFiles.Add(("reihitsu.json", configuration));
                          test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
                      },
-                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(1, 1, 1, 1).WithMessage(MessageFormat));
+                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(1, 1, 1, 1)
+                                                                                                              .WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -318,7 +304,8 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                          test.FixedState.AdditionalFiles.Add(("reihitsu.json", configuration));
                          test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
                      },
-                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(1, 1, 1, 1).WithMessage(MessageFormat));
+                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(1, 1, 1, 1)
+                                                                                                              .WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -356,7 +343,8 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                          test.FixedState.AdditionalFiles.Add(("reihitsu.json", configuration));
                          test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
                      },
-                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(1, 1, 1, 1).WithMessage(MessageFormat));
+                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(1, 1, 1, 1)
+                                                                                                              .WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -1119,7 +1107,10 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// <param name="onConfigure">Additional configuration of the test, applied after the checked file and the configuration are set</param>
     /// <param name="expected">Expected diagnostics</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifySpecificationFile(string source, string configuration, Action<CSharpAnalyzerVerifierTest<RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer>> onConfigure, params DiagnosticResult[] expected)
+    private static async Task VerifySpecificationFile(string source,
+                                                      string configuration,
+                                                      Action<CSharpAnalyzerVerifierTest<RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer>> onConfigure,
+                                                      params DiagnosticResult[] expected)
     {
         await Verify(source,
                      test =>
@@ -1236,8 +1227,18 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
         return new FixAllScenario(TestCode,
                                   fixedCode,
                                   [
-                                      Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan("/0/Test0.cs", 1, 1, 1, 1).WithMessage(MessageFormat),
-                                      Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan("/0/Test1.cs", 1, 1, 1, 1).WithMessage(MessageFormat)
+                                      Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan("/0/Test0.cs",
+                                                                                                                                         1,
+                                                                                                                                         1,
+                                                                                                                                         1,
+                                                                                                                                         1)
+                                                                                                                               .WithMessage(MessageFormat),
+                                      Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan("/0/Test1.cs",
+                                                                                                                                         1,
+                                                                                                                                         1,
+                                                                                                                                         1,
+                                                                                                                                         1)
+                                                                                                                               .WithMessage(MessageFormat)
                                   ],
                                   config =>
                                   {

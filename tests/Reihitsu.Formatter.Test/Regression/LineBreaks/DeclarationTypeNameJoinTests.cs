@@ -1661,12 +1661,15 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    int\n        P\n        => 1;\n}", endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    int\n        P\n        => 1;\n}", endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<PropertyDeclarationSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual("    int P => 1;", result.ToFullString().TrimEnd('\r', '\n'), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("    int P => 1;",
+                            result.ToFullString().TrimEnd('\r', '\n'),
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -1725,7 +1728,9 @@ public class DeclarationTypeNameJoinTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), resultText, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                resultText,
+                                $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

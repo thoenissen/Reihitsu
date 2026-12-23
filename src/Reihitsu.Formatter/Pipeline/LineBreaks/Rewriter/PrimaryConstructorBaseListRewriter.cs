@@ -55,7 +55,8 @@ internal sealed class PrimaryConstructorBaseListRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> if this rewriter places the type's base list</returns>
     public static bool PlacesBaseListOf(SyntaxNode node)
     {
-        return node is TypeDeclarationSyntax { ParameterList: not null, BaseList: not null } and (ClassDeclarationSyntax or StructDeclarationSyntax or RecordDeclarationSyntax);
+        return node is TypeDeclarationSyntax { ParameterList: not null, BaseList: not null }
+                    and (ClassDeclarationSyntax or StructDeclarationSyntax or RecordDeclarationSyntax);
     }
 
     /// <summary>
@@ -83,7 +84,9 @@ internal sealed class PrimaryConstructorBaseListRewriter : CSharpSyntaxRewriter
 
         return startsLine
                    ? LineBreakTriviaUtilities.JoinGaps(type, [(closeParenToken, colonToken)])
-                   : type.ReplaceToken(closeParenToken, closeParenToken.WithTrailingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(closeParenToken.TrailingTrivia, _context.EndOfLine)));
+                   : type.ReplaceToken(closeParenToken,
+                                       closeParenToken.WithTrailingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(closeParenToken.TrailingTrivia,
+                                                                                                                   _context.EndOfLine)));
     }
 
     #endregion // Methods

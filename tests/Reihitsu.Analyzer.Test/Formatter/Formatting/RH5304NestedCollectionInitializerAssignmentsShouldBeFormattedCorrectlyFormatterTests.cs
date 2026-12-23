@@ -64,7 +64,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     /// <summary>
@@ -116,7 +117,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     /// <summary>
@@ -175,7 +177,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     /// <summary>
@@ -234,7 +237,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     /// <summary>
@@ -338,7 +342,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     /// <summary>
@@ -403,7 +408,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     /// <summary>
@@ -485,7 +491,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     /// <summary>
@@ -572,7 +579,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     /// <summary>
@@ -627,7 +635,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
 
         await VerifyFormatter(input,
                               fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                          MessageFormat));
     }
 
     #endregion // Tests

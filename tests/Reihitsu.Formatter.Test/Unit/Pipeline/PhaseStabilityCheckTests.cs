@@ -54,7 +54,9 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
     public void CheckRunsTheProductionPhasesInPipelineOrder()
     {
         // Arrange
-        var observedNames = new[] { ObservedPipeline.PrecheckPhaseName }.Concat(ObservedPipeline.Run(FormattedSource, "\n").Select(phase => phase.Name)).ToList();
+        var observedNames = new[] { ObservedPipeline.PrecheckPhaseName }.Concat(ObservedPipeline.Run(FormattedSource, "\n")
+                                                                                                .Select(phase => phase.Name))
+                                                                        .ToList();
 
         // Act
         var checkedNames = PhaseStabilityCheck.CreateProductionPhases().Select(PhaseStabilityCheck.GetReportedName).ToList();
@@ -120,7 +122,9 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
             var withoutSymbol = PhaseStabilityCheck.FindChangingPhases(text, endOfLine, null);
 
             // Assert
-            Assert.Contains(nameof(IndentationPhase), withSymbol.Select(change => change.Phase).ToList(), $"Under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains(nameof(IndentationPhase),
+                            withSymbol.Select(change => change.Phase).ToList(),
+                            $"Under {DescribeLineEnding(endOfLine)} line endings.");
             Assert.IsEmpty(withoutSymbol, $"Under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
@@ -220,7 +224,9 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
             var outputWithLineBreak = AssertNoPhaseChangesTheOutputOf(inputWithLineBreak);
 
             // Assert
-            Assert.AreNotEqual(inputWithLineBreak, outputWithLineBreak, $"The formatter should format the input under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreNotEqual(inputWithLineBreak,
+                               outputWithLineBreak,
+                               $"The formatter should format the input under {DescribeLineEnding(endOfLine)} line endings.");
             AssertUsesLineEnding(outputWithLineBreak, endOfLine);
         }
     }
@@ -259,13 +265,17 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var (root, context) = SecondPassInput.Create(text, endOfLine, null);
 
-            Assert.AreEqual(text, FormattingPipeline.ExecutePhases(root, context, phases, null, CancellationToken.None).Output.ToFullString(), $"The source should be a fixed point of both phases under {endingName} line endings.");
+            Assert.AreEqual(text,
+                            FormattingPipeline.ExecutePhases(root, context, phases, null, CancellationToken.None).Output.ToFullString(),
+                            $"The source should be a fixed point of both phases under {endingName} line endings.");
 
             // Act
             var changes = PhaseStabilityCheck.FindChangingPhases(text, endOfLine, null, phases);
 
             // Assert
-            Assert.AreSequenceEqual(new[] { nameof(IndentationStrippingPhase) }, changes.Select(change => change.Phase).ToList(), $"Under {endingName} line endings.");
+            Assert.AreSequenceEqual(new[] { nameof(IndentationStrippingPhase) },
+                                    changes.Select(change => change.Phase).ToList(),
+                                    $"Under {endingName} line endings.");
             Assert.AreEqual(IndentationStrippingPhase.GetOutput(text, endOfLine), changes[0].Output, $"Under {endingName} line endings.");
         }
     }
@@ -334,7 +344,8 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
         var checkedFixtures = PhaseStabilityCheck.GetCheckedFixtures();
 
         Assert.HasCount(4, checkedFixtures);
-        Assert.IsTrue(checkedFixtures.All(fixture => ReferenceEquals(fixture.ParseOptions, parseOptions)), "Every check should parse with the fixture's parse options.");
+        Assert.IsTrue(checkedFixtures.All(fixture => ReferenceEquals(fixture.ParseOptions, parseOptions)),
+                      "Every check should parse with the fixture's parse options.");
     }
 
     /// <summary>
@@ -448,7 +459,9 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
 
             var output = AssertNoPhaseChangesTheOutputOf(text);
 
-            Assert.AreEqual(text, output, $"The source should be a final output of the formatter under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(text,
+                            output,
+                            $"The source should be a final output of the formatter under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -468,7 +481,8 @@ public class PhaseStabilityCheckTests : FormatterTestsBase
 
         var changes = PhaseStabilityCheck.FindChangingPhases(output, endOfLine, (CSharpParseOptions)tree.Options);
 
-        Assert.IsEmpty(changes, $"Under {DescribeLineEnding(endOfLine)} line endings: {string.Join(" ", changes.Select(change => $"{change.Phase}: {change.Difference}"))}");
+        Assert.IsEmpty(changes,
+                       $"Under {DescribeLineEnding(endOfLine)} line endings: {string.Join(" ", changes.Select(change => $"{change.Phase}: {change.Difference}"))}");
 
         return output;
     }

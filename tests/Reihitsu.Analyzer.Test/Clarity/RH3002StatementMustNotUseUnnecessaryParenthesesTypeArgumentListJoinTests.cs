@@ -746,7 +746,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesTypeArgumentListJoin
 
         // The example declares the nullable parameter "I? z", so it is verified in a nullable annotation context without nullable warnings
         await Verify(testCode,
-                     static test => test.SolutionTransforms.Add(static (solution, projectId) => solution.WithProjectCompilationOptions(projectId, ((CSharpCompilationOptions)solution.GetProject(projectId).CompilationOptions).WithNullableContextOptions(NullableContextOptions.Annotations))));
+                     static test => test.SolutionTransforms.Add(static (solution, projectId) => solution.WithProjectCompilationOptions(projectId,
+                                                                                                                                       ((CSharpCompilationOptions)solution.GetProject(projectId).CompilationOptions).WithNullableContextOptions(NullableContextOptions.Annotations))));
     }
 
     /// <summary>

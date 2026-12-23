@@ -171,7 +171,8 @@ public sealed class PipelineTraceCommandLanguageVersionTests
             // Assert
             Assert.AreEqual(defaultExitCode, exitCode);
             Assert.AreEqual(defaultOutput, output);
-            Assert.AreEqual($"trace: Warning: C# language version '{value}' is newer than the newest supported version 15.0; formatting for 15.0.{newLine}", error);
+            Assert.AreEqual($"trace: Warning: C# language version '{value}' is newer than the newest supported version 15.0; formatting for 15.0.{newLine}",
+                            error);
         }
     }
 
@@ -259,7 +260,11 @@ public sealed class PipelineTraceCommandLanguageVersionTests
     [DataRow("--lang-version", "10", "--lang-version", "10", "trace: --lang-version may only be specified once.")]
     [DataRow("--lang-version", "10", "--lang-version", "99", "trace: --lang-version may only be specified once.")]
     [DataRow("--lang-version", "10", "--lang-version", null, "trace: --lang-version may only be specified once.")]
-    public async Task ExecuteAsyncInvalidLangVersionArgumentsReturnError(string first, string second, string third, string fourth, string expectedMessage)
+    public async Task ExecuteAsyncInvalidLangVersionArgumentsReturnError(string first,
+                                                                         string second,
+                                                                         string third,
+                                                                         string fourth,
+                                                                         string expectedMessage)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -301,7 +306,8 @@ public sealed class PipelineTraceCommandLanguageVersionTests
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreEqual($"trace: invalid value for --lang-version: '99'. {ExpectedVersionHint}{newLine}{UsageLine}{newLine}{HelpLine}{newLine}", error);
+            Assert.AreEqual($"trace: invalid value for --lang-version: '99'. {ExpectedVersionHint}{newLine}{UsageLine}{newLine}{HelpLine}{newLine}",
+                            error);
             Assert.AreEqual(string.Empty, output);
         }
         finally

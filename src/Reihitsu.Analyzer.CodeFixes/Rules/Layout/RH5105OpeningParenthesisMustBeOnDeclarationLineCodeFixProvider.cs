@@ -50,7 +50,12 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineCodeFixProvider : Re
             return joinedDocument;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(joinedDocument, joinedParameterList, ConstructPartsCodeFixUtilities.GetParameterParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(joinedDocument,
+                                                                           joinedParameterList,
+                                                                           ConstructPartsCodeFixUtilities.GetParameterParts,
+                                                                           keepsLinesAboveParts: true,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -118,7 +123,8 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineCodeFixProvider : Re
             var parameterList = token.Parent as ParameterListSyntax;
 
             if (parameterList == null
-                || SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(parameterList.OpenParenToken.GetPreviousToken(), parameterList.OpenParenToken)
+                || SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(parameterList.OpenParenToken.GetPreviousToken(),
+                                                                         parameterList.OpenParenToken)
                 || HoldsParameterThatSpansLinesFromTheParenthesisLine(text, parameterList)
                 || ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, parameterList) == false)
             {

@@ -289,7 +289,8 @@ public sealed class TestScriptCostSelectionTests
 
             var invocations = await TimingLogFixture.ReadDotnetInvocationsAsync(recorded, TestContext.CancellationToken);
 
-            Assert.IsTrue(invocations.All(invocation => invocation.Length > 0 && invocation[0] == "test"), "The script made a call other than dotnet test.");
+            Assert.IsTrue(invocations.All(invocation => invocation.Length > 0 && invocation[0] == "test"),
+                          "The script made a call other than dotnet test.");
 
             return invocations;
         }

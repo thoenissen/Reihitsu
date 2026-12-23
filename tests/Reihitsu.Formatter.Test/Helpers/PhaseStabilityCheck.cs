@@ -40,7 +40,8 @@ public static class PhaseStabilityCheck
     /// The private factory of the production phase list, read through reflection so the check runs exactly the phases
     /// the pipeline runs, in its order, and no restated copy of the list can drift from it
     /// </summary>
-    private static readonly MethodInfo _createPhases = typeof(FormattingPipeline).GetMethod("CreatePhases", BindingFlags.NonPublic | BindingFlags.Static);
+    private static readonly MethodInfo _createPhases = typeof(FormattingPipeline).GetMethod("CreatePhases",
+                                                                                            BindingFlags.NonPublic | BindingFlags.Static);
 
     #endregion // Fields
 
@@ -69,7 +70,10 @@ public static class PhaseStabilityCheck
     /// <param name="endOfLine">The end-of-line sequence the output was formatted with</param>
     /// <param name="parseOptions">The parse options the fixture was formatted with, or <see langword="null"/> for the defaults</param>
     /// <param name="maximumLineLength">The maximum line length the output was formatted with</param>
-    public static void Verify(string finalOutput, string endOfLine, CSharpParseOptions parseOptions, int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
+    public static void Verify(string finalOutput,
+                              string endOfLine,
+                              CSharpParseOptions parseOptions,
+                              int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
     {
         var failures = GetCurrentSession().Check(finalOutput, endOfLine, parseOptions, maximumLineLength);
 
@@ -147,7 +151,8 @@ public static class PhaseStabilityCheck
     /// <returns>The production phases</returns>
     internal static IReadOnlyList<IFormattingPhase> CreateProductionPhases()
     {
-        Assert.IsNotNull(_createPhases, "FormattingPipeline.CreatePhases was not found; the phase-level stability check must run the production phase list.");
+        Assert.IsNotNull(_createPhases,
+                         "FormattingPipeline.CreatePhases was not found; the phase-level stability check must run the production phase list.");
 
         var phases = new List<IFormattingPhase>();
 
@@ -244,7 +249,10 @@ public static class PhaseStabilityCheck
     /// <param name="parseOptions">The parse options, or <see langword="null"/> for the defaults</param>
     /// <param name="phases">The phases to run alone</param>
     /// <returns>One change per phase that changes the text, in the given order</returns>
-    internal static IReadOnlyList<PhaseChange> FindChangingPhases(string text, string endOfLine, CSharpParseOptions parseOptions, IReadOnlyList<IFormattingPhase> phases)
+    internal static IReadOnlyList<PhaseChange> FindChangingPhases(string text,
+                                                                  string endOfLine,
+                                                                  CSharpParseOptions parseOptions,
+                                                                  IReadOnlyList<IFormattingPhase> phases)
     {
         var (root, context) = SecondPassInput.Create(text, endOfLine, parseOptions);
 
@@ -272,7 +280,9 @@ public static class PhaseStabilityCheck
     /// <returns>One failure text per phase that changes the output, in pipeline order</returns>
     private static List<string> DescribeChangingPhases(string finalOutput, string endOfLine, CSharpParseOptions parseOptions)
     {
-        return FindChangingPhases(finalOutput, endOfLine, parseOptions).Where(change => IsAccepted(change, parseOptions, FormatterPass.DefaultMaximumLineLength) == false)
+        return FindChangingPhases(finalOutput, endOfLine, parseOptions).Where(change => IsAccepted(change,
+                                                                                                   parseOptions,
+                                                                                                   FormatterPass.DefaultMaximumLineLength) == false)
                                                                        .Select(change => DescribeFailure(change, endOfLine))
                                                                        .ToList();
     }
@@ -297,7 +307,8 @@ public static class PhaseStabilityCheck
     {
         var session = _currentSession.Value;
 
-        Assert.IsNotNull(session, "The session of the phase-level stability check exists only inside a test of a class derived from FormatterTestsBase; outside it, use PhaseStabilityCheck.AssertNoPhaseChanges.");
+        Assert.IsNotNull(session,
+                         "The session of the phase-level stability check exists only inside a test of a class derived from FormatterTestsBase; outside it, use PhaseStabilityCheck.AssertNoPhaseChanges.");
 
         return session;
     }

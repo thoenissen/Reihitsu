@@ -411,7 +411,8 @@ public class StatementSemicolonJoinTests : FormatterTestsBase
     [Requirement("FMT-BREAK-051")]
     public void SemicolonOfAForHeaderIsNotAStatementsSemicolon()
     {
-        AssertRuleResult(WrapInMethod("        for (var i = 0\n            ;\n            i < 3; i++)\n        {\n        }"), WrapInMethod("        for (var i = 0; i < 3; i++)\n        {\n        }"));
+        AssertRuleResult(WrapInMethod("        for (var i = 0\n            ;\n            i < 3; i++)\n        {\n        }"),
+                         WrapInMethod("        for (var i = 0; i < 3; i++)\n        {\n        }"));
     }
 
     /// <summary>

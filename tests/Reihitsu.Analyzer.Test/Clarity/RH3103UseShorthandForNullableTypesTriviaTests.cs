@@ -627,7 +627,9 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     [DataRow(" /// c\n        ", DocumentationMode.Diagnose, "\n", DisplayName = "Single-line documentation comment, name on the next line, mode Diagnose, LF")]
     [DataRow(" /// c\n        ", DocumentationMode.Diagnose, "\r\n", DisplayName = "Single-line documentation comment, name on the next line, mode Diagnose, CRLF")]
     [Requirement("RH3103-005")]
-    public async Task DocumentationCommentBehindTheTypeWithholdsTheFixInEveryDocumentationMode(string behindType, DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBehindTheTypeWithholdsTheFixInEveryDocumentationMode(string behindType,
+                                                                                               DocumentationMode documentationMode,
+                                                                                               string endOfLine)
     {
         var testData = $$"""
                          using System;

@@ -203,7 +203,9 @@ internal sealed class ChainLineBreakRewriter : CSharpSyntaxRewriter
             return;
         }
 
-        edits[previousToken] = previousToken.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(previousToken, nextToken, _context.EndOfLine));
+        edits[previousToken] = previousToken.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(previousToken,
+                                                                                                          nextToken,
+                                                                                                          _context.EndOfLine));
     }
 
     /// <summary>

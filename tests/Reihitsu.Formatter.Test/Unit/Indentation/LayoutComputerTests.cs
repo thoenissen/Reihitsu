@@ -658,7 +658,9 @@ public class LayoutComputerTests
         // Assert — chained LINQ calls should have layout entries
         Assert.IsTrue(model.TryGetLayout(6, out var where), "Line 6 (.Where) should have a layout entry.");
         Assert.IsTrue(model.TryGetLayout(7, out var select), "Line 7 (.Select) should have a layout entry.");
-        Assert.AreEqual(12, where.Column, "Chained LINQ .Where, the chain's anchor, is a continuation line of the statement, one level deeper than its line.");
+        Assert.AreEqual(12,
+                        where.Column,
+                        "Chained LINQ .Where, the chain's anchor, is a continuation line of the statement, one level deeper than its line.");
         Assert.AreEqual(12, select.Column, "Chained LINQ .Select should be aligned to .Where, the chain's first invoked link.");
     }
 

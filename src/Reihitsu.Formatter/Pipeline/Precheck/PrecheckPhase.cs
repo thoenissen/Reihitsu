@@ -418,7 +418,8 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
                 case ArrowExpressionClauseSyntax arrowExpressionClause:
                     {
                         firstArrowTrivia = SelectFirst(firstArrowTrivia, FindTriviaBehindExpressionBodyArrow(arrowExpressionClause));
-                        firstArrowLeadingTrivia = SelectFirst(firstArrowLeadingTrivia, FindTriviaInFrontOfExpressionBodyArrow(node, arrowExpressionClause));
+                        firstArrowLeadingTrivia = SelectFirst(firstArrowLeadingTrivia,
+                                                              FindTriviaInFrontOfExpressionBodyArrow(node, arrowExpressionClause));
                     }
                     break;
 
@@ -475,7 +476,10 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     /// <param name="firstSeparatorTrivia">The first trivia between a list element and a comma on a later line (FMT-UNSUP-009)</param>
     /// <param name="firstFieldDirective">The first directive inside a field declaration with several declarators (FMT-UNSUP-010)</param>
     /// <returns>The candidates in their order of precedence</returns>
-    private static List<(SyntaxTrivia? Trivia, string Reason)> CreateDeclarationCandidates(bool isDeclaratorComma, SyntaxTrivia? firstComment, SyntaxTrivia? firstSeparatorTrivia, SyntaxTrivia? firstFieldDirective)
+    private static List<(SyntaxTrivia? Trivia, string Reason)> CreateDeclarationCandidates(bool isDeclaratorComma,
+                                                                                           SyntaxTrivia? firstComment,
+                                                                                           SyntaxTrivia? firstSeparatorTrivia,
+                                                                                           SyntaxTrivia? firstFieldDirective)
     {
         return isDeclaratorComma
                    ? [
@@ -819,7 +823,8 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
             {
                 case TypeArgumentListSyntax typeArgumentList:
                     {
-                        firstOmittedTypeArgumentTrivia = SelectFirst(firstOmittedTypeArgumentTrivia, FindTriviaInOmittedTypeArgumentList(typeArgumentList));
+                        firstOmittedTypeArgumentTrivia = SelectFirst(firstOmittedTypeArgumentTrivia,
+                                                                     FindTriviaInOmittedTypeArgumentList(typeArgumentList));
                     }
                     break;
 
@@ -831,7 +836,8 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
 
                 case EqualsValueClauseSyntax equalsValueClause:
                     {
-                        firstAssignmentTrivia = SelectFirst(firstAssignmentTrivia, FindTriviaBehindToken(equalsValueClause.EqualsToken, equalsValueClause.Value));
+                        firstAssignmentTrivia = SelectFirst(firstAssignmentTrivia,
+                                                            FindTriviaBehindToken(equalsValueClause.EqualsToken, equalsValueClause.Value));
                     }
                     break;
 
@@ -843,13 +849,16 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
 
                 case AttributeArgumentSyntax { NameEquals: not null } attributeArgument:
                     {
-                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindToken(attributeArgument.NameEquals.EqualsToken, attributeArgument.Expression));
+                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia,
+                                                            FindTriviaBehindToken(attributeArgument.NameEquals.EqualsToken,
+                                                                                  attributeArgument.Expression));
                     }
                     break;
 
                 case UsingDirectiveSyntax { Alias: not null } usingDirective:
                     {
-                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindToken(usingDirective.Alias.EqualsToken, usingDirective.NamespaceOrType));
+                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia,
+                                                            FindTriviaBehindToken(usingDirective.Alias.EqualsToken, usingDirective.NamespaceOrType));
                     }
                     break;
 

@@ -245,7 +245,8 @@ public class RH5043CommentsMustNotBePlacedInsideBaseListAnalyzerTests : Analyzer
                                 }
                                 """;
 
-        await Verify(testData.ReplaceLineEndings("\r\n"), Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData.ReplaceLineEndings("\r\n"),
+                     Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -274,8 +275,12 @@ public class RH5043CommentsMustNotBePlacedInsideBaseListAnalyzerTests : Analyzer
                                 }
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject), Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject),
+                     Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -304,8 +309,12 @@ public class RH5043CommentsMustNotBePlacedInsideBaseListAnalyzerTests : Analyzer
                                 }
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject), Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject),
+                     Diagnostics(RH5043CommentsMustNotBePlacedInsideBaseListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     #endregion // Tests

@@ -158,7 +158,8 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
 
         return LineBreakTriviaUtilities.JoinGaps(clause,
                                                  gaps.Where(gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.PreviousToken, gap.Token)
-                                                                   && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.PreviousToken, gap.Token) == false));
+                                                                   && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.PreviousToken,
+                                                                                                                               gap.Token) == false));
     }
 
     /// <summary>
@@ -209,7 +210,9 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
     /// <param name="previousToken">The token in front of the gap</param>
     /// <param name="token">The token behind the gap</param>
     /// <returns>The clause with the gap joined, or the clause unchanged</returns>
-    private static TypeParameterConstraintClauseSyntax JoinGap(TypeParameterConstraintClauseSyntax clause, SyntaxToken previousToken, SyntaxToken token)
+    private static TypeParameterConstraintClauseSyntax JoinGap(TypeParameterConstraintClauseSyntax clause,
+                                                               SyntaxToken previousToken,
+                                                               SyntaxToken token)
     {
         return SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token)
                    ? LineBreakTriviaUtilities.CollapseTokenToSameLine(clause, token)
@@ -243,7 +246,10 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
         {
             var separator = clause.Constraints.GetSeparator(separatorIndex);
 
-            replacements[separator] = separator.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(separator, clause.Constraints[separatorIndex + 1].GetFirstToken(), endOfLine));
+            replacements[separator] = separator.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(separator,
+                                                                                                             clause.Constraints[separatorIndex
+                                                                                                                                + 1].GetFirstToken(),
+                                                                                                             endOfLine));
         }
 
         if (replacements.Count == 0)

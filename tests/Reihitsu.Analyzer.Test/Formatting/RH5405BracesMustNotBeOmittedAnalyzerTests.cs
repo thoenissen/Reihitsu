@@ -732,7 +732,8 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     [Requirement("SHARED-FIX-003")]
     public async Task VerifyFixKeepsTheTrailingCommentOfAnElseIfConditionWithCarriageReturnLineFeed()
     {
-        await Verify(NormalizeToCarriageReturnLineFeed(ElseIfWithTrailingCommentTestCode), NormalizeToCarriageReturnLineFeed(ElseIfWithTrailingCommentFixedCode));
+        await Verify(NormalizeToCarriageReturnLineFeed(ElseIfWithTrailingCommentTestCode),
+                     NormalizeToCarriageReturnLineFeed(ElseIfWithTrailingCommentFixedCode));
     }
 
     /// <summary>
@@ -924,7 +925,8 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     [Requirement("FMT-BREAK-036")]
     public async Task VerifyFixKeepsTheTrailingCommentOfAnIfConditionWithCarriageReturnLineFeed()
     {
-        await Verify(NormalizeToCarriageReturnLineFeed(IfWithTrailingCommentTestCode), NormalizeToCarriageReturnLineFeed(IfWithTrailingCommentFixedCode));
+        await Verify(NormalizeToCarriageReturnLineFeed(IfWithTrailingCommentTestCode),
+                     NormalizeToCarriageReturnLineFeed(IfWithTrailingCommentFixedCode));
     }
 
     /// <summary>
@@ -1571,7 +1573,9 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
                                  }
                                  """;
 
-        var actual = await TryApplyCodeFixAtAsync(ConvertEndOfLine(testCode, endOfLine), RH5405BracesMustNotBeOmittedAnalyzer.DiagnosticId, GetIfBodyLocation);
+        var actual = await TryApplyCodeFixAtAsync(ConvertEndOfLine(testCode, endOfLine),
+                                                  RH5405BracesMustNotBeOmittedAnalyzer.DiagnosticId,
+                                                  GetIfBodyLocation);
 
         Assert.AreEqual(ConvertEndOfLine(fixedCode, endOfLine), actual);
     }
@@ -1761,7 +1765,9 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
                                  }
                                  """;
 
-        Assert.IsNull(await TryApplyCodeFixAtAsync(testCode, RH5405BracesMustNotBeOmittedAnalyzer.DiagnosticId, root => GetIfStatements(root)[1].Statement.GetLocation()));
+        Assert.IsNull(await TryApplyCodeFixAtAsync(testCode,
+                                                   RH5405BracesMustNotBeOmittedAnalyzer.DiagnosticId,
+                                                   root => GetIfStatements(root)[1].Statement.GetLocation()));
         Assert.AreEqual(fixedCode, await TryApplyCodeFixAtAsync(testCode, RH5405BracesMustNotBeOmittedAnalyzer.DiagnosticId, GetIfBodyLocation));
     }
 

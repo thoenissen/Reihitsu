@@ -357,7 +357,8 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedFormatterTests : Forma
 
         await Verify(input, Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
 
-        var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken),
+                                                        TestContext.CancellationToken);
 
         Assert.IsNotNull(result.Unsupported, "The formatter must refuse a comment in front of the semicolon of a declaration.");
         Assert.AreEqual("a comment in front of the ; of a declaration or a directive", result.Unsupported.Reason);

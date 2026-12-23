@@ -61,8 +61,12 @@ internal static class TriviaFreeMeasurement
 
         var root = tree.GetRoot(cancellationToken);
         var hasOnlyRegions = root.ContainsDirectives
-                             && GetDirectives(root).All(directive => directive.Kind() is SyntaxKind.RegionDirectiveTrivia or SyntaxKind.EndRegionDirectiveTrivia);
-        var withoutComments = CSharpSyntaxTree.ParseText(TriviaFreeCommentRemover.Remove(root, hasOnlyRegions).ToFullString(), options, path, cancellationToken: cancellationToken);
+                             && GetDirectives(root).All(directive => directive.Kind() is SyntaxKind.RegionDirectiveTrivia
+                                                                                      or SyntaxKind.EndRegionDirectiveTrivia);
+        var withoutComments = CSharpSyntaxTree.ParseText(TriviaFreeCommentRemover.Remove(root, hasOnlyRegions).ToFullString(),
+                                                         options,
+                                                         path,
+                                                         cancellationToken: cancellationToken);
         var withoutCommentsRoot = withoutComments.GetRoot(cancellationToken);
         var tokens = GetTokens(withoutCommentsRoot);
 
@@ -73,7 +77,8 @@ internal static class TriviaFreeMeasurement
 
         if (withoutCommentsRoot.ContainsDirectives)
         {
-            var directives = GetDirectives(withoutCommentsRoot).Select(directive => "#" + ((DirectiveTriviaSyntax)directive.GetStructure()).DirectiveNameToken.Text)
+            var directives = GetDirectives(withoutCommentsRoot).Select(directive => "#"
+                                                                                    + ((DirectiveTriviaSyntax)directive.GetStructure()).DirectiveNameToken.Text)
                                                                .Distinct(StringComparer.Ordinal)
                                                                .Order(StringComparer.Ordinal);
 
@@ -139,19 +144,31 @@ internal static class TriviaFreeMeasurement
 
         if (IsValid(writtenText, tokens, options, cancellationToken) == false)
         {
-            return new TriviaFreeFileResult(path, TriviaFreeFileStatus.InvalidOutput, "written file: the output does not parse to the same tokens", []);
+            return new TriviaFreeFileResult(path,
+                                            TriviaFreeFileStatus.InvalidOutput,
+                                            "written file: the output does not parse to the same tokens",
+                                            []);
         }
 
         if (IsValid(triviaFreeText, tokens, options, cancellationToken) == false)
         {
-            return new TriviaFreeFileResult(path, TriviaFreeFileStatus.InvalidOutput, "trivia-free form: the output does not parse to the same tokens", []);
+            return new TriviaFreeFileResult(path,
+                                            TriviaFreeFileStatus.InvalidOutput,
+                                            "trivia-free form: the output does not parse to the same tokens",
+                                            []);
         }
 
-        var differences = GetGapDifferences(written.GetRoot(cancellationToken), triviaFree.GetRoot(cancellationToken), minified.GetRoot(cancellationToken), out var acceptedGaps);
-        var isEqual = Normalize(WriteWithAcceptedGaps(written.GetRoot(cancellationToken), triviaFree.GetRoot(cancellationToken), acceptedGaps)) == Normalize(triviaFreeText);
+        var differences = GetGapDifferences(written.GetRoot(cancellationToken),
+                                            triviaFree.GetRoot(cancellationToken),
+                                            minified.GetRoot(cancellationToken),
+                                            out var acceptedGaps);
+        var isEqual = Normalize(WriteWithAcceptedGaps(written.GetRoot(cancellationToken), triviaFree.GetRoot(cancellationToken), acceptedGaps))
+                      == Normalize(triviaFreeText);
 
         return new TriviaFreeFileResult(path,
-                                        isEqual && differences.All(difference => difference.IsAccepted) ? TriviaFreeFileStatus.Passed : TriviaFreeFileStatus.Differs,
+                                        isEqual && differences.All(difference => difference.IsAccepted)
+                                            ? TriviaFreeFileStatus.Passed
+                                            : TriviaFreeFileStatus.Differs,
                                         null,
                                         differences);
     }
@@ -343,7 +360,10 @@ internal static class TriviaFreeMeasurement
     /// <param name="minifiedRoot">Root of the trivia-free form, M</param>
     /// <param name="acceptedGaps">Receives the index of the token behind every accepted gap</param>
     /// <returns>The differing gaps, the accepted ones included</returns>
-    private static List<TriviaFreeGapDifference> GetGapDifferences(SyntaxNode writtenRoot, SyntaxNode triviaFreeRoot, SyntaxNode minifiedRoot, out HashSet<int> acceptedGaps)
+    private static List<TriviaFreeGapDifference> GetGapDifferences(SyntaxNode writtenRoot,
+                                                                   SyntaxNode triviaFreeRoot,
+                                                                   SyntaxNode minifiedRoot,
+                                                                   out HashSet<int> acceptedGaps)
     {
         var written = GetTokens(writtenRoot);
         var triviaFree = GetTokens(triviaFreeRoot);
@@ -542,16 +562,30 @@ internal static class TriviaFreeMeasurement
     /// <param name="rightChild">The child of the owner that holds the right token</param>
     /// <param name="gapIndex">Index of the token behind the gap</param>
     /// <returns>Index of the first and the last token of the example</returns>
-    private static (int Start, int End) GetExampleRange(List<SyntaxToken> tokens, SyntaxNode owner, SyntaxNodeOrToken leftChild, SyntaxNodeOrToken rightChild, int gapIndex)
+    private static (int Start, int End) GetExampleRange(List<SyntaxToken> tokens,
+                                                        SyntaxNode owner,
+                                                        SyntaxNodeOrToken leftChild,
+                                                        SyntaxNodeOrToken rightChild,
+                                                        int gapIndex)
     {
         var firstToken = leftChild.IsToken ? leftChild.AsToken() : leftChild.AsNode().GetFirstToken();
         var lastToken = rightChild.IsToken ? rightChild.AsToken() : rightChild.AsNode().GetLastToken();
 
-        if (owner is not (BlockSyntax or BaseTypeDeclarationSyntax or BaseNamespaceDeclarationSyntax or CompilationUnitSyntax or SwitchSectionSyntax or SwitchStatementSyntax))
+        if (owner is not
+                  (
+                      BlockSyntax
+                      or BaseTypeDeclarationSyntax
+                      or BaseNamespaceDeclarationSyntax
+                      or CompilationUnitSyntax
+                      or SwitchSectionSyntax
+                      or SwitchStatementSyntax
+                  ))
         {
             var enclosing = owner.AncestorsAndSelf()
                                  .FirstOrDefault(node => node is StatementSyntax and not BlockSyntax
-                                                         || node is MemberDeclarationSyntax and not BaseTypeDeclarationSyntax and not BaseNamespaceDeclarationSyntax)
+                                                         || node is MemberDeclarationSyntax
+                                                                 and not BaseTypeDeclarationSyntax
+                                                                 and not BaseNamespaceDeclarationSyntax)
                                 ?? owner;
 
             firstToken = enclosing.GetFirstToken();

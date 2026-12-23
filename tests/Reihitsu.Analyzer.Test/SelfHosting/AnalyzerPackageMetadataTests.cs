@@ -110,7 +110,8 @@ public class AnalyzerPackageMetadataTests
                                   .Select(entry => $"{entry.Analyzer.DiagnosticId} ({entry.Analyzer.AnalyzerType.Name}) has {entry.Count} README rows.")
                                   .ToArray();
 
-        Assert.IsEmpty(mismatches, $"Every analyzer should appear exactly once in the analyzer package README.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
+        Assert.IsEmpty(mismatches,
+                       $"Every analyzer should appear exactly once in the analyzer package README.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
     }
 
     /// <summary>
@@ -147,7 +148,8 @@ public class AnalyzerPackageMetadataTests
                                           .OrderBy(diagnosticId => diagnosticId, StringComparer.Ordinal)
                                           .ToArray();
 
-        Assert.IsEmpty(unknownCodeFixIds, $"The analyzer package ships code-fix providers for unknown diagnostics: {string.Join(", ", unknownCodeFixIds)}");
+        Assert.IsEmpty(unknownCodeFixIds,
+                       $"The analyzer package ships code-fix providers for unknown diagnostics: {string.Join(", ", unknownCodeFixIds)}");
 
         var mismatches = analyzers.Select(analyzer => new
                                                       {
@@ -161,7 +163,8 @@ public class AnalyzerPackageMetadataTests
                                                        : $"{entry.Analyzer.DiagnosticId} ({entry.Analyzer.AnalyzerType.Name}) README Code Fix={entry.Rule.HasCodeFix} but discovered Code Fix={entry.HasCodeFix}.")
                                   .ToArray();
 
-        Assert.IsEmpty(mismatches, $"The analyzer package README Code Fix column must match the shipped code-fix providers.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
+        Assert.IsEmpty(mismatches,
+                       $"The analyzer package README Code Fix column must match the shipped code-fix providers.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
     }
 
     /// <summary>
@@ -179,7 +182,8 @@ public class AnalyzerPackageMetadataTests
                                               .OrderBy(diagnosticId => diagnosticId, StringComparer.Ordinal)
                                               .ToArray();
 
-        Assert.IsEmpty(unknownFormatterIds, $"The analyzer test project contains formatter coverage for unknown diagnostics: {string.Join(", ", unknownFormatterIds)}");
+        Assert.IsEmpty(unknownFormatterIds,
+                       $"The analyzer test project contains formatter coverage for unknown diagnostics: {string.Join(", ", unknownFormatterIds)}");
 
         var mismatches = analyzers.Select(analyzer => new
                                                       {
@@ -193,7 +197,8 @@ public class AnalyzerPackageMetadataTests
                                                        : $"{entry.Analyzer.DiagnosticId} ({entry.Analyzer.AnalyzerType.Name}) README Formatter={entry.Rule.SupportsFormatter} but discovered formatter coverage={entry.HasFormatterCoverage}.")
                                   .ToArray();
 
-        Assert.IsEmpty(mismatches, $"The analyzer package README Formatter column must match formatter test coverage.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
+        Assert.IsEmpty(mismatches,
+                       $"The analyzer package README Formatter column must match formatter test coverage.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
     }
 
     /// <summary>
@@ -209,8 +214,10 @@ public class AnalyzerPackageMetadataTests
         var mismatches = analyzers.Select(analyzer => new
                                                       {
                                                           Analyzer = analyzer,
-                                                          PackageRule = packageRules.SingleOrDefault(rule => rule.DiagnosticId == analyzer.DiagnosticId),
-                                                          DocumentedRule = documentedRules.SingleOrDefault(rule => rule.DiagnosticId == analyzer.DiagnosticId)
+                                                          PackageRule = packageRules.SingleOrDefault(rule => rule.DiagnosticId
+                                                                                                             == analyzer.DiagnosticId),
+                                                          DocumentedRule = documentedRules.SingleOrDefault(rule => rule.DiagnosticId
+                                                                                                                   == analyzer.DiagnosticId)
                                                       })
                                   .Where(entry => entry.PackageRule == null
                                                   || entry.DocumentedRule == null
@@ -233,7 +240,8 @@ public class AnalyzerPackageMetadataTests
                                           })
                                   .ToArray();
 
-        Assert.IsEmpty(mismatches, $"The analyzer package README descriptions must match the rule documentation titles.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
+        Assert.IsEmpty(mismatches,
+                       $"The analyzer package README descriptions must match the rule documentation titles.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
     }
 
     /// <summary>
@@ -249,7 +257,8 @@ public class AnalyzerPackageMetadataTests
                                                       {
                                                           Analyzer = analyzer,
                                                           TitleResource = AnalyzerResources.ResourceManager.GetString($"{analyzer.DiagnosticId}Title"),
-                                                          DocumentedRule = documentedRules.SingleOrDefault(rule => rule.DiagnosticId == analyzer.DiagnosticId)
+                                                          DocumentedRule = documentedRules.SingleOrDefault(rule => rule.DiagnosticId
+                                                                                                                   == analyzer.DiagnosticId)
                                                       })
                                   .Where(entry => entry.TitleResource == null
                                                   || entry.DocumentedRule == null
@@ -272,7 +281,8 @@ public class AnalyzerPackageMetadataTests
                                           })
                                   .ToArray();
 
-        Assert.IsEmpty(mismatches, $"Every analyzer title resource must match its rule documentation title.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
+        Assert.IsEmpty(mismatches,
+                       $"Every analyzer title resource must match its rule documentation title.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
     }
 
     /// <summary>
@@ -300,7 +310,8 @@ public class AnalyzerPackageMetadataTests
                                   .Select(entry => $"{entry.Analyzer.DiagnosticId} ({entry.Analyzer.AnalyzerType.Name}) message format '{entry.MessageFormatResource}' does not match title '{entry.TitleResource}'.")
                                   .ToArray();
 
-        Assert.IsEmpty(mismatches, $"Every analyzer message format without placeholders must match its title resource, unless listed in {nameof(_messageFormatIntentionallyDiffersFromTitle)}.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
+        Assert.IsEmpty(mismatches,
+                       $"Every analyzer message format without placeholders must match its title resource, unless listed in {nameof(_messageFormatIntentionallyDiffersFromTitle)}.{Environment.NewLine}{string.Join(Environment.NewLine, mismatches)}");
     }
 
     /// <summary>

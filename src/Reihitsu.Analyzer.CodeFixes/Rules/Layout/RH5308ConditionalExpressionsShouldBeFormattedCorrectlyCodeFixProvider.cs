@@ -40,7 +40,12 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
             return document;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, GetFormatTarget(conditional), GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
+                                                                           GetFormatTarget(conditional),
+                                                                           GetParts,
+                                                                           keepsLinesAboveParts: true,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -129,11 +134,17 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
                 var operatorToken = root.FindToken(diagnostic.Location.SourceSpan.Start);
 
                 if (operatorToken.Parent is ConditionalExpressionSyntax conditional
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetFormatTarget(conditional), GetParts, keepsLinesAboveParts: true) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
+                                                                                    text,
+                                                                                    GetFormatTarget(conditional),
+                                                                                    GetParts,
+                                                                                    keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(GetFormatTarget(conditional)) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5308Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, operatorToken, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     operatorToken,
+                                                                                                     cancellationToken),
                                                               nameof(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvider)),
                                             diagnostic);
                 }

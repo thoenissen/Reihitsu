@@ -67,7 +67,9 @@ public sealed class FormatterSelfHostingTests
 
             if (firstResult != secondResult)
             {
-                failures.Add(BuildDiffSummary(firstResult, secondResult, $"{relativePath} [{DescribeLineEnding(endOfLine)}], second pass against first pass"));
+                failures.Add(BuildDiffSummary(firstResult,
+                                              secondResult,
+                                              $"{relativePath} [{DescribeLineEnding(endOfLine)}], second pass against first pass"));
             }
         }
 
@@ -158,7 +160,9 @@ public sealed class FormatterSelfHostingTests
 
         foreach (var directory in FormatterSourceCatalog.SourceDirectories)
         {
-            Assert.Contains(file => file.StartsWith(directory + "/", StringComparison.Ordinal), files, $"No source-file row lies under '{directory}'.");
+            Assert.Contains(file => file.StartsWith(directory + "/", StringComparison.Ordinal),
+                            files,
+                            $"No source-file row lies under '{directory}'.");
         }
 
         Assert.Contains("tests/Reihitsu.SelfHosting.Test/Formatting/FormatterSelfHostingTests.cs", files);

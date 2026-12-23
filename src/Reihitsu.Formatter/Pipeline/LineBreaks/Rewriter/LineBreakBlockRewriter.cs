@@ -84,7 +84,8 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
 
         for (var statementIndex = 1; statementIndex < statements.Length; statementIndex++)
         {
-            var requiresBlankLine = BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statementIndex - 1], statements[statementIndex]);
+            var requiresBlankLine = BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statementIndex - 1],
+                                                                                              statements[statementIndex]);
 
             if ((statements[statementIndex - 1] is EmptyStatementSyntax
                  || statements[statementIndex] is EmptyStatementSyntax)
@@ -174,7 +175,9 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
 
         return node?.Body == null
                    ? node
-                   : _bracePlacer.NormalizeOwnedBraces(node, static declaration => declaration.Body.OpenBraceToken, static declaration => declaration.Body.CloseBraceToken);
+                   : _bracePlacer.NormalizeOwnedBraces(node,
+                                                       static declaration => declaration.Body.OpenBraceToken,
+                                                       static declaration => declaration.Body.CloseBraceToken);
     }
 
     #endregion // Methods
@@ -193,10 +196,16 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = _bracePlacer.EnsureBraceOnOwnLine(node, owner => owner.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token), owner => owner.CloseBraceToken, (owner, token) => owner.WithCloseBraceToken(token));
+        node = _bracePlacer.EnsureBraceOnOwnLine(node,
+                                                 owner => owner.OpenBraceToken,
+                                                 (owner, token) => owner.WithOpenBraceToken(token),
+                                                 owner => owner.CloseBraceToken,
+                                                 (owner, token) => owner.WithCloseBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
 
-        node = EnsureStatementsStartOnSeparateLines(node, static block => block.Statements, static (block, statements) => block.WithStatements(statements));
+        node = EnsureStatementsStartOnSeparateLines(node,
+                                                    static block => block.Statements,
+                                                    static (block, statements) => block.WithStatements(statements));
 
         return node;
     }
@@ -270,7 +279,9 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
 
         return node?.Body == null
                    ? node
-                   : _bracePlacer.NormalizeOwnedBraces(node, static localFunction => localFunction.Body.OpenBraceToken, static localFunction => localFunction.Body.CloseBraceToken);
+                   : _bracePlacer.NormalizeOwnedBraces(node,
+                                                       static localFunction => localFunction.Body.OpenBraceToken,
+                                                       static localFunction => localFunction.Body.CloseBraceToken);
     }
 
     /// <inheritdoc/>
@@ -291,7 +302,10 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.AccessorList.OpenBraceToken, static (owner, token) => owner.WithAccessorList(owner.AccessorList.WithOpenBraceToken(token)));
+        return _gapNormalizer.NormalizeGapBeforeOwnedToken(node,
+                                                           node.AccessorList.OpenBraceToken,
+                                                           static (owner,
+                                                                   token) => owner.WithAccessorList(owner.AccessorList.WithOpenBraceToken(token)));
     }
 
     /// <inheritdoc/>
@@ -306,7 +320,11 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = _bracePlacer.EnsureBraceOnOwnLine(node, owner => owner.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token), owner => owner.CloseBraceToken, (owner, token) => owner.WithCloseBraceToken(token));
+        node = _bracePlacer.EnsureBraceOnOwnLine(node,
+                                                 owner => owner.OpenBraceToken,
+                                                 (owner, token) => owner.WithOpenBraceToken(token),
+                                                 owner => owner.CloseBraceToken,
+                                                 (owner, token) => owner.WithCloseBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
         node = EnsureSectionsStartOnSeparateLines(node);
 
@@ -325,7 +343,11 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = _bracePlacer.EnsureBraceOnOwnLine(node, owner => owner.OpenBraceToken, (owner, token) => owner.WithOpenBraceToken(token), owner => owner.CloseBraceToken, (owner, token) => owner.WithCloseBraceToken(token));
+        node = _bracePlacer.EnsureBraceOnOwnLine(node,
+                                                 owner => owner.OpenBraceToken,
+                                                 (owner, token) => owner.WithOpenBraceToken(token),
+                                                 owner => owner.CloseBraceToken,
+                                                 (owner, token) => owner.WithCloseBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
 
         return node;
@@ -344,7 +366,9 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
         }
 
         node = EnsureLabelsAndFirstStatementStartOnSeparateLines(node);
-        node = EnsureStatementsStartOnSeparateLines(node, static section => section.Statements, static (section, statements) => section.WithStatements(statements));
+        node = EnsureStatementsStartOnSeparateLines(node,
+                                                    static section => section.Statements,
+                                                    static (section, statements) => section.WithStatements(statements));
 
         if (node.Statements.Count > 0 && node.Statements[0] is BlockSyntax block)
         {

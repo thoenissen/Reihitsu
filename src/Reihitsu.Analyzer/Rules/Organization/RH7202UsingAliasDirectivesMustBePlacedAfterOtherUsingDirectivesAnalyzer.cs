@@ -83,7 +83,10 @@ public class RH7202UsingAliasDirectivesMustBePlacedAfterOtherUsingDirectivesAnal
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnUsingScope, SyntaxKind.CompilationUnit, SyntaxKind.NamespaceDeclaration, SyntaxKind.FileScopedNamespaceDeclaration);
+        context.RegisterSyntaxNodeAction(OnUsingScope,
+                                         SyntaxKind.CompilationUnit,
+                                         SyntaxKind.NamespaceDeclaration,
+                                         SyntaxKind.FileScopedNamespaceDeclaration);
     }
 
     #endregion // DiagnosticAnalyzer

@@ -42,7 +42,9 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// <param name="usingDeclaration">Using declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, LocalDeclarationStatementSyntax usingDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          LocalDeclarationStatementSyntax usingDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -110,7 +112,11 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
             return false;
         }
 
-        var indentation = text.ToString(TextSpan.FromBounds(declarationLine.Start, declarationLine.Start + text.ToString(declarationLine.Span).TakeWhile(character => character is ' ' or '\t').Count()));
+        var indentation = text.ToString(TextSpan.FromBounds(declarationLine.Start,
+                                                            declarationLine.Start
+                                                            + text.ToString(declarationLine.Span)
+                                                                  .TakeWhile(character => character is ' ' or '\t')
+                                                                  .Count()));
 
         if (indentation.IndexOf('\t') >= 0)
         {
@@ -202,7 +208,9 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         return SyntaxTriviaUtilities.SplitsDirectivePair(root, usingDeclaration.FullSpan.End, closeBraceToken.FullSpan.Start)
                || closeBraceToken.LeadingTrivia.Any(trivia => SyntaxTriviaUtilities.IsConditionalDirective(trivia)
                                                               && trivia.GetStructure() is DirectiveTriviaSyntax directive
-                                                              && directive.GetRelatedDirectives().Any(related => related.IsKind(SyntaxKind.IfDirectiveTrivia) && related.SpanStart > declarationEnd));
+                                                              && directive.GetRelatedDirectives()
+                                                                          .Any(related => related.IsKind(SyntaxKind.IfDirectiveTrivia)
+                                                                                          && related.SpanStart > declarationEnd));
     }
 
     #endregion // Methods

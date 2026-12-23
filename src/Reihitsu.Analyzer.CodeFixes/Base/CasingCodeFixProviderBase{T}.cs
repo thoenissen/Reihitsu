@@ -424,7 +424,11 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 
         // A new name that a member of an interface in the type hierarchy of a cascade property, event, or ordinary method
         // has may change which member implements it, which a rename may not do (SHARED-CASING-009)
-        if (await CasingRenameSafetyUtilities.HasInterfaceMemberOfNameInHierarchyAsync(namedSolution, prepared.Value.Cascade, identifier, cancellationToken).ConfigureAwait(false))
+        if (await CasingRenameSafetyUtilities.HasInterfaceMemberOfNameInHierarchyAsync(namedSolution,
+                                                                                       prepared.Value.Cascade,
+                                                                                       identifier,
+                                                                                       cancellationToken)
+                                             .ConfigureAwait(false))
         {
             return null;
         }
@@ -441,31 +445,43 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         // A new name that the rename writes where it is a keyword, with the verbatim prefix or without it, only looks
         // corrected or does not compile (SHARED-CASING-013)
         if (await CasingRenameSafetyUtilities.HasConflictAnnotationsAsync(namedSolution, renamedSolution, cancellationToken).ConfigureAwait(false)
-            || await CasingRenameSafetyUtilities.WritesNameAsKeywordAsync(namedSolution, renamedSolution, identifier, cancellationToken).ConfigureAwait(false))
+            || await CasingRenameSafetyUtilities.WritesNameAsKeywordAsync(namedSolution, renamedSolution, identifier, cancellationToken)
+                                                .ConfigureAwait(false))
         {
             return null;
         }
 
-        var renamedDeclaration = await ResolveRenameDeclarationAsync(renamedSolution, documentId, annotation, cancellationToken).ConfigureAwait(false);
+        var renamedDeclaration = await ResolveRenameDeclarationAsync(renamedSolution,
+                                                                     documentId,
+                                                                     annotation,
+                                                                     cancellationToken).ConfigureAwait(false);
 
         if (renamedDeclaration == null)
         {
             return null;
         }
 
-        var renamedCascade = await CasingRenameSafetyUtilities.GetRenameCascadeAsync(renamedSolution, renamedDeclaration.Value.Symbol, cancellationToken).ConfigureAwait(false);
+        var renamedCascade = await CasingRenameSafetyUtilities.GetRenameCascadeAsync(renamedSolution,
+                                                                                     renamedDeclaration.Value.Symbol,
+                                                                                     cancellationToken)
+                                                              .ConfigureAwait(false);
         var oldNames = CasingRenameSafetyUtilities.GetOldNames(prepared.Value.Cascade, renamedCascade);
 
         // The rename may change no binding of a reference to a symbol outside the cascade, whether the renamer rewrites
         // that reference or leaves it as written (SHARED-CASING-009)
-        if (await CasingRenameSafetyUtilities.RewritesOtherCodeAsync(namedSolution, renamedSolution, oldNames, identifier, cancellationToken).ConfigureAwait(false)
-            || await CasingRenameSafetyUtilities.CountReferenceLocationsAsync(renamedSolution, renamedDeclaration.Value.Symbol, cancellationToken).ConfigureAwait(false)
-               != await CasingRenameSafetyUtilities.CountReferenceLocationsAsync(namedSolution, prepared.Value.Symbol, cancellationToken).ConfigureAwait(false))
+        if (await CasingRenameSafetyUtilities.RewritesOtherCodeAsync(namedSolution, renamedSolution, oldNames, identifier, cancellationToken)
+                                             .ConfigureAwait(false)
+            || await CasingRenameSafetyUtilities.CountReferenceLocationsAsync(renamedSolution, renamedDeclaration.Value.Symbol, cancellationToken)
+                                                .ConfigureAwait(false)
+               != await CasingRenameSafetyUtilities.CountReferenceLocationsAsync(namedSolution, prepared.Value.Symbol, cancellationToken)
+                                                   .ConfigureAwait(false))
         {
             return null;
         }
 
-        if (CasingRenameSafetyUtilities.GetNativeEntryPoints(prepared.Value.Cascade).SequenceEqual(CasingRenameSafetyUtilities.GetNativeEntryPoints(renamedCascade), StringComparer.Ordinal) == false)
+        if (CasingRenameSafetyUtilities.GetNativeEntryPoints(prepared.Value.Cascade)
+                                       .SequenceEqual(CasingRenameSafetyUtilities.GetNativeEntryPoints(renamedCascade),
+                                                      StringComparer.Ordinal) == false)
         {
             return null;
         }
@@ -473,7 +489,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         var renamedNames = oldNames.Add(identifier);
 
         if (CasingRenameSafetyUtilities.HasCallerArgumentExpressionNaming(prepared.Value.Cascade, renamedNames, identifier, cancellationToken)
-            || await ExcludedCodeUtilities.HasExcludedCodeOccurrenceAsync(namedSolution, prepared.Value.Cascade, renamedNames, cancellationToken).ConfigureAwait(false))
+            || await ExcludedCodeUtilities.HasExcludedCodeOccurrenceAsync(namedSolution, prepared.Value.Cascade, renamedNames, cancellationToken)
+                                          .ConfigureAwait(false))
         {
             return null;
         }
@@ -513,7 +530,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
             return null;
         }
 
-        var namedSolution = await CasingAnonymousMemberUtilities.NameAnonymousObjectMembersAsync(solution, prepared.Value.Symbol, cancellationToken).ConfigureAwait(false);
+        var namedSolution = await CasingAnonymousMemberUtilities.NameAnonymousObjectMembersAsync(solution, prepared.Value.Symbol, cancellationToken)
+                                                                .ConfigureAwait(false);
 
         if (namedSolution != solution)
         {
@@ -731,7 +749,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
             {
                 candidates.Add(new FixAllCandidate(document.Id,
                                                    location.SourceSpan,
-                                                   new SyntaxAnnotation(nameof(FixAllCandidate), candidates.Count.ToString(CultureInfo.InvariantCulture)),
+                                                   new SyntaxAnnotation(nameof(FixAllCandidate),
+                                                                        candidates.Count.ToString(CultureInfo.InvariantCulture)),
                                                    identifier,
                                                    declaredSymbol.ContainingSymbol));
             }
@@ -824,7 +843,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 
             var equivalenceKey = fixAllContext.CodeActionEquivalenceKey ?? provider.GetType().Name;
             var action = CodeAction.Create(provider._title,
-                                           cancellationToken => provider.ApplyFixAllAsync(fixAllContext.WithCancellationToken(cancellationToken), cancellationToken),
+                                           cancellationToken => provider.ApplyFixAllAsync(fixAllContext.WithCancellationToken(cancellationToken),
+                                                                                          cancellationToken),
                                            equivalenceKey);
 
             return Task.FromResult(action);
@@ -880,7 +900,10 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
                     && await RenameDeclarationAsync(context.Document, node, identifier, context.CancellationToken).ConfigureAwait(false) != null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(_title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, node, identifier, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     node,
+                                                                                                     identifier,
+                                                                                                     cancellationToken),
                                                               GetType().Name),
                                             diagnostic);
                 }

@@ -52,7 +52,12 @@ public class RH5016UncheckedStatementsShouldBePrecededByABlankLineFormatterTests
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5016UncheckedStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, 6, 9, 6, 18, MessageFormat));
+                              ExpectedDiagnostic(RH5016UncheckedStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+                                                 6,
+                                                 9,
+                                                 6,
+                                                 18,
+                                                 MessageFormat));
     }
 
     #endregion // Tests

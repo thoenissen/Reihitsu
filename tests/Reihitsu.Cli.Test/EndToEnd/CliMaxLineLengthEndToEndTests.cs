@@ -251,7 +251,9 @@ public class CliMaxLineLengthEndToEndTests
     {
         var name = new string('a', 160 - "        if ( && second)".Length);
 
-        await AssertCheck($"class C\n{{\n    void M()\n    {{\n        if ({name} && second)\n        {{\n        }}\n    }}\n}}", arguments, expectedExitCode);
+        await AssertCheck($"class C\n{{\n    void M()\n    {{\n        if ({name} && second)\n        {{\n        }}\n    }}\n}}",
+                          arguments,
+                          expectedExitCode);
     }
 
     /// <summary>
@@ -327,7 +329,8 @@ public class CliMaxLineLengthEndToEndTests
                             };
 
                 workDir.CreateFile("reihitsu.json", """{ "formatting": { "maximumLineLength": 120 } }""");
-                workDir.CreateFile(Path.Combine("src", "legacy", "reihitsu.json"), """{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }""");
+                workDir.CreateFile(Path.Combine("src", "legacy", "reihitsu.json"),
+                                   """{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }""");
                 workDir.CreateFile(Path.Combine("tools", "reihitsu.json"), """{ "formatting": { "maximumLineLength": 100 } }""");
 
                 var (exitCode, _, error) = await Run([.. arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries), workDir.Path, otherDir.Path]);
@@ -340,7 +343,9 @@ public class CliMaxLineLengthEndToEndTests
                     var isWrapped = wrappedFiles.Split(' ').Contains(Path.GetFileName(file));
                     var expected = isWrapped ? source.Replace(", second", ",\n             second", StringComparison.Ordinal) : source;
 
-                    Assert.AreEqual(expected, await File.ReadAllTextAsync(file, TestContext.CancellationToken), $"The file {Path.GetFileName(file)}.");
+                    Assert.AreEqual(expected,
+                                    await File.ReadAllTextAsync(file, TestContext.CancellationToken),
+                                    $"The file {Path.GetFileName(file)}.");
                 }
             }
     }

@@ -534,7 +534,10 @@ public class WrapByWidthTests : FormatterTestsBase
     [Requirement("FMT-BREAK-077")]
     public void UnparsedDocumentationCommentInABrokenGapStaysInFrontOfTheBreak()
     {
-        AssertRuleResult(InMethod("Call(first, /** c */ second, third);"), InMethod("Call(first, /** c */\n             second,\n             third);"), CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None), MaximumLineLength);
+        AssertRuleResult(InMethod("Call(first, /** c */ second, third);"),
+                         InMethod("Call(first, /** c */\n             second,\n             third);"),
+                         CSharpParseOptions.Default.WithDocumentationMode(DocumentationMode.None),
+                         MaximumLineLength);
     }
 
     /// <summary>
@@ -605,7 +608,9 @@ public class WrapByWidthTests : FormatterTestsBase
     [Requirement("FMT-PIPE-042")]
     public void SmallestMaximumBreaksEveryBreakPoint()
     {
-        AssertRuleResult(InMethod("var x = a.B(c, d).E(f, g(h, i));"), InMethod("var x = a.B(c,\n                    d)\n                 .E(f,\n                    g(h,\n                      i));"), maximumLineLength: 1);
+        AssertRuleResult(InMethod("var x = a.B(c, d).E(f, g(h, i));"),
+                         InMethod("var x = a.B(c,\n                    d)\n                 .E(f,\n                    g(h,\n                      i));"),
+                         maximumLineLength: 1);
     }
 
     /// <summary>
@@ -620,15 +625,25 @@ public class WrapByWidthTests : FormatterTestsBase
         {
             var nodeAnnotation = new SyntaxAnnotation();
             var tokenAnnotation = new SyntaxAnnotation();
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(InMethod("Call(first, second, third, fourth);"), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(InMethod("Call(first, second, third, fourth);"), endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var root = tree.GetRoot(TestContext.CancellationToken);
             var list = root.DescendantNodes().OfType<ArgumentListSyntax>().Single();
 
-            root = root.ReplaceNode(list, list.ReplaceToken(list.Arguments[1].GetFirstToken(), list.Arguments[1].GetFirstToken().WithAdditionalAnnotations(tokenAnnotation)).WithAdditionalAnnotations(nodeAnnotation));
+            root = root.ReplaceNode(list,
+                                    list.ReplaceToken(list.Arguments[1].GetFirstToken(),
+                                                      list.Arguments[1].GetFirstToken().WithAdditionalAnnotations(tokenAnnotation))
+                                        .WithAdditionalAnnotations(nodeAnnotation));
 
-            var output = ReihitsuFormatter.FormatSyntaxTree(tree.WithRootAndOptions(root, tree.Options), TestContext.CancellationToken, MaximumLineLength).Output.GetRoot(TestContext.CancellationToken);
+            var output = ReihitsuFormatter.FormatSyntaxTree(tree.WithRootAndOptions(root, tree.Options),
+                                                            TestContext.CancellationToken,
+                                                            MaximumLineLength)
+                                          .Output
+                                          .GetRoot(TestContext.CancellationToken);
 
-            Assert.Contains($"Call(first,{endOfLine}", output.ToFullString(), $"The list must be wrapped under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains($"Call(first,{endOfLine}",
+                            output.ToFullString(),
+                            $"The list must be wrapped under {DescribeLineEnding(endOfLine)} line endings.");
             Assert.IsInstanceOfType<ArgumentListSyntax>(output.GetAnnotatedNodes(nodeAnnotation).Single());
             Assert.AreEqual("second", output.GetAnnotatedTokens(tokenAnnotation).Single().Text);
         }

@@ -37,7 +37,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Fields", "field declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Fields", "field declarations")));
     }
 
     /// <summary>
@@ -63,7 +65,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Fields", "field declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Fields", "field declarations")));
     }
 
     /// <summary>
@@ -87,7 +91,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Properties", "property declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Properties", "property declarations")));
     }
 
     /// <summary>
@@ -115,7 +121,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Methods", "method declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Methods", "method declarations")));
     }
 
     /// <summary>
@@ -143,7 +151,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Methods", "method declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Methods", "method declarations")));
     }
 
     /// <summary>
@@ -303,7 +313,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Field", "field declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Field", "field declarations")));
     }
 
     /// <summary>
@@ -327,7 +339,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("FIELDS", "field declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("FIELDS", "field declarations")));
     }
 
     /// <summary>
@@ -353,7 +367,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Private methods", "method declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Private methods", "method declarations")));
     }
 
     /// <summary>
@@ -433,7 +449,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Constructors / Finalizer", "constructor or finalizer declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Constructors / Finalizer", "constructor or finalizer declarations")));
     }
 
     /// <summary>
@@ -457,7 +475,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Constants", "field declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Constants", "field declarations")));
     }
 
     /// <summary>
@@ -485,7 +505,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Methods", "method declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Methods", "method declarations")));
     }
 
     /// <summary>
@@ -509,7 +531,9 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId, CreateMessage("Properties", "property declarations")));
+        await Verify(testData,
+                     Diagnostics(RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer.DiagnosticId,
+                                 CreateMessage("Properties", "property declarations")));
     }
 
     /// <summary>

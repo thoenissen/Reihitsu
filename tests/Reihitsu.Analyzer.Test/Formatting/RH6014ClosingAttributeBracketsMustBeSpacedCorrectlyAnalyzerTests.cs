@@ -113,7 +113,9 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
                                                    root =>
                                                    {
                                                        var attributeList = root.DescendantNodes().OfType<AttributeListSyntax>().First();
-                                                       var lastTrailingTrivia = attributeList.CloseBracketToken.GetPreviousToken().TrailingTrivia.Last();
+                                                       var lastTrailingTrivia = attributeList.CloseBracketToken.GetPreviousToken()
+                                                                                                               .TrailingTrivia
+                                                                                                               .Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
                                                                      "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
@@ -140,14 +142,17 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
         var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
                                                    RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
                                                        var attributeList = root.DescendantNodes().OfType<AttributeListSyntax>().First();
-                                                       var lastTrailingTrivia = attributeList.CloseBracketToken.GetPreviousToken().TrailingTrivia.Last();
+                                                       var lastTrailingTrivia = attributeList.CloseBracketToken.GetPreviousToken()
+                                                                                                               .TrailingTrivia
+                                                                                                               .Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
                                                                      "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
@@ -212,7 +217,8 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
         var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
                                                    RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,

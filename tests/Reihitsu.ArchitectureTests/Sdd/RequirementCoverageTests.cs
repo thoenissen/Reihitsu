@@ -72,7 +72,9 @@ public sealed class RequirementCoverageTests
         var findings = FindUncoveredRequirements(repositoryRoot, ExemptedSpecs);
 
         // Assert
-        Assert.IsEmpty(findings, DescribeFindings("Every active requirement of an enforced spec must be covered by a test tagged [Requirement(\"<ID>\")]", findings));
+        Assert.IsEmpty(findings,
+                       DescribeFindings("Every active requirement of an enforced spec must be covered by a test tagged [Requirement(\"<ID>\")]",
+                                        findings));
     }
 
     /// <summary>
@@ -101,7 +103,8 @@ public sealed class RequirementCoverageTests
         var findings = FindExemptionsWithoutSpecFile(repositoryRoot, ExemptedSpecs);
 
         // Assert
-        Assert.IsEmpty(findings, DescribeFindings("Every exemption from the requirement coverage check must name a spec file under sdd/specs", findings));
+        Assert.IsEmpty(findings,
+                       DescribeFindings("Every exemption from the requirement coverage check must name a spec file under sdd/specs", findings));
     }
 
     /// <summary>
@@ -197,7 +200,8 @@ public sealed class RequirementCoverageTests
         using (var fixture = new FixtureDirectory())
         {
             fixture.WriteSpec("cli/reihitsu-format.md", "`Program`", "CLI-001");
-            fixture.WriteFile("tests/Reihitsu.Cli.Test/ProgramTests.cs", "internal class ProgramTests\n{\n    [Requirement(\"CLI-001\")]\n    private void Helper() { }\n}\n");
+            fixture.WriteFile("tests/Reihitsu.Cli.Test/ProgramTests.cs",
+                              "internal class ProgramTests\n{\n    [Requirement(\"CLI-001\")]\n    private void Helper() { }\n}\n");
 
             // Act
             var findings = FindReferenceProblems(fixture.Path);
@@ -323,7 +327,8 @@ public sealed class RequirementCoverageTests
         // Arrange
         using (var fixture = new FixtureDirectory())
         {
-            fixture.WriteFile("sdd/specs/cli/reihitsu-format.md", "### CLI-001 — Title\n\nStatus: Retired — superseded.\n\n### CLI-002 — Title\n\nThe CLI MUST do it.\n");
+            fixture.WriteFile("sdd/specs/cli/reihitsu-format.md",
+                              "### CLI-001 — Title\n\nStatus: Retired — superseded.\n\n### CLI-002 — Title\n\nThe CLI MUST do it.\n");
 
             // Act
             var findings = FindUncoveredRequirements(fixture.Path, CreateExemptions());
@@ -348,7 +353,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteSpec("formatter/indentation.md", "`IndentationPhase`", "FMT-INDENT-001");
 
             // Act
-            var findings = FindUncoveredRequirements(fixture.Path, CreateExemptions(("formatter/cleanup.md", "Its tests are written in a follow-up.")));
+            var findings = FindUncoveredRequirements(fixture.Path,
+                                                     CreateExemptions(("formatter/cleanup.md", "Its tests are written in a follow-up.")));
 
             // Assert
             Assert.HasCount(1, findings, DescribeFindings("Findings", findings));
@@ -441,7 +447,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteSpec("cli/reihitsu-format.md", "`Program`", "CLI-001", "CLI-002", "CLI-003", "CLI-004");
             fixture.WriteFile("src/Reihitsu.Cli/Program.cs", CreateTestSource("[Requirement(\"CLI-001\")]"));
             fixture.WriteFile("tests/Reihitsu.Cli.Test/obj/Generated.cs", CreateTestSource("[Requirement(\"CLI-002\")]"));
-            fixture.WriteFile("tests/Reihitsu.Cli.Test/Helper.cs", "internal class Helper\n{\n    [Requirement(\"CLI-003\")]\n    private void Run() { }\n}\n");
+            fixture.WriteFile("tests/Reihitsu.Cli.Test/Helper.cs",
+                              "internal class Helper\n{\n    [Requirement(\"CLI-003\")]\n    private void Run() { }\n}\n");
             fixture.WriteFile("tests/Reihitsu.ArchitectureTests/CliTests.cs", CreateTestSource("[Requirement(\"CLI-004\")]"));
 
             // Act
@@ -593,7 +600,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteFile("tests/Reihitsu.Analyzer.Test/RH6006Tests.cs", CreateTestSource("[Requirement(\"RH6006-001\")]"));
 
             // Act
-            var findings = FindUncoveredRequirements(fixture.Path, CreateExemptions(("formatter/cleanup.md", "Its tests are written in a follow-up.")));
+            var findings = FindUncoveredRequirements(fixture.Path,
+                                                     CreateExemptions(("formatter/cleanup.md", "Its tests are written in a follow-up.")));
 
             // Assert
             Assert.HasCount(1, findings, DescribeFindings("Findings", findings));
@@ -644,7 +652,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteFile("tests/Reihitsu.Formatter.Test/IndentationTests.cs", CreateTestSource("[Requirement(\"FMT-INDENT-001\")]"));
 
             // Act
-            var findings = FindUncoveredRequirements(fixture.Path, CreateExemptions(("formatter/cleanup.md", "Its tests are written in a follow-up.")));
+            var findings = FindUncoveredRequirements(fixture.Path,
+                                                     CreateExemptions(("formatter/cleanup.md", "Its tests are written in a follow-up.")));
 
             // Assert
             Assert.IsEmpty(findings, DescribeFindings("Unexpected findings", findings));
@@ -663,7 +672,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteSpec("formatter/cleanup.md", "`CleanupPhase`", "FMT-CLEAN-001");
 
             // Act
-            var findings = FindExemptionsWithoutSpecFile(fixture.Path, CreateExemptions(("formatter/cleanu.md", "Its tests are written in a follow-up.")));
+            var findings = FindExemptionsWithoutSpecFile(fixture.Path,
+                                                         CreateExemptions(("formatter/cleanu.md", "Its tests are written in a follow-up.")));
 
             // Assert
             Assert.HasCount(1, findings);
@@ -746,7 +756,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteFile("sdd/specs/requirement-ids.txt", "FMT-CLEAN-001\n");
 
             // Act
-            var findings = FindExemptionsWithoutSpecFile(fixture.Path, CreateExemptions(("requirement-ids.txt", "Its tests are written in a follow-up.")));
+            var findings = FindExemptionsWithoutSpecFile(fixture.Path,
+                                                         CreateExemptions(("requirement-ids.txt", "Its tests are written in a follow-up.")));
 
             // Assert
             Assert.HasCount(1, findings);
@@ -767,7 +778,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteSpec("formatter/cleanup.md", "`CleanupPhase`", "FMT-CLEAN-001");
 
             // Act
-            var findings = FindExemptionsWithoutSpecFile(fixture.Path, CreateExemptions(("Formatter/Cleanup.md", "Its tests are written in a follow-up.")));
+            var findings = FindExemptionsWithoutSpecFile(fixture.Path,
+                                                         CreateExemptions(("Formatter/Cleanup.md", "Its tests are written in a follow-up.")));
 
             // Assert
             Assert.HasCount(1, findings);
@@ -788,7 +800,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteSpec("formatter/cleanup.md", "`CleanupPhase`", "FMT-CLEAN-001");
 
             // Act
-            var findings = FindExemptionsWithoutSpecFile(fixture.Path, CreateExemptions(("formatter\\cleanup.md", "Its tests are written in a follow-up.")));
+            var findings = FindExemptionsWithoutSpecFile(fixture.Path,
+                                                         CreateExemptions(("formatter\\cleanup.md", "Its tests are written in a follow-up.")));
 
             // Assert
             Assert.HasCount(1, findings);
@@ -878,7 +891,8 @@ public sealed class RequirementCoverageTests
             fixture.WriteSpec("cli/reihitsu-format.md", "`Program`", "CLI-001");
 
             // Act
-            report = DescribeCoverageOfExemptedSpecs(fixture.Path, CreateExemptions(("formatter/cleanup.md", "Its tests are written in a follow-up.")));
+            report = DescribeCoverageOfExemptedSpecs(fixture.Path,
+                                                     CreateExemptions(("formatter/cleanup.md", "Its tests are written in a follow-up.")));
         }
 
         // Assert
@@ -1019,7 +1033,9 @@ public sealed class RequirementCoverageTests
                                  .OrderBy(specPath => specPath, StringComparer.Ordinal)
                                  .Select(specPath =>
                                          {
-                                             var requirements = activeRequirements.Where(requirement => string.Equals(requirement.SpecPath, specPath, StringComparison.Ordinal))
+                                             var requirements = activeRequirements.Where(requirement => string.Equals(requirement.SpecPath,
+                                                                                                                      specPath,
+                                                                                                                      StringComparison.Ordinal))
                                                                                   .ToList();
                                              var uncovered = requirements.Where(requirement => coveredIds.Contains(requirement.Id) == false)
                                                                          .Select(requirement => requirement.Id)

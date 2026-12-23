@@ -185,7 +185,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
                                 }
                                 """;
 
-        await AssertNodeInDocument(input, expected, root => FindType(root, "C"), root => root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().First());
+        await AssertNodeInDocument(input,
+                                   expected,
+                                   root => FindType(root, "C"),
+                                   root => root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().First());
     }
 
     /// <summary>
@@ -198,7 +201,8 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var expected = NormalizeLineEndings(SpecExampleExpected, endOfLine);
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(SpecExampleInput, endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(SpecExampleInput, endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var target = FindType(tree.GetRoot(TestContext.CancellationToken), "C");
 
             var firstPass = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
@@ -206,7 +210,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
             Assert.AreEqual(expected, firstPass, $"First pass mismatch under {DescribeLineEnding(endOfLine)} line endings.");
 
             var secondTree = CSharpSyntaxTree.ParseText(firstPass, cancellationToken: TestContext.CancellationToken);
-            var secondPass = ReihitsuFormatter.FormatNode(FindType(secondTree.GetRoot(TestContext.CancellationToken), "C"), cancellationToken: TestContext.CancellationToken).Output.ToFullString();
+            var secondPass = ReihitsuFormatter.FormatNode(FindType(secondTree.GetRoot(TestContext.CancellationToken), "C"),
+                                                          cancellationToken: TestContext.CancellationToken)
+                                              .Output
+                                              .ToFullString();
 
             Assert.AreEqual(expected, secondPass, $"Second pass mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
@@ -346,7 +353,9 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
                 var text = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), text, $"Document output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                text,
+                                $"Document output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -368,7 +377,9 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
 
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), result.GetText(TestContext.CancellationToken).ToString(), $"Tree output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            result.GetText(TestContext.CancellationToken).ToString(),
+                            $"Tree output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -428,7 +439,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
                                 }
                                 """;
 
-        await AssertNodeInDocument(WithTabs(input), expected, root => FindType(root, "C"), root => root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().First());
+        await AssertNodeInDocument(WithTabs(input),
+                                   expected,
+                                   root => FindType(root, "C"),
+                                   root => root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().First());
     }
 
     /// <summary>
@@ -442,7 +456,8 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var expected = NormalizeLineEndings(TabExampleExpected, endOfLine);
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(WithTabs(TabExampleInput), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(WithTabs(TabExampleInput), endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var target = FindType(tree.GetRoot(TestContext.CancellationToken), "C");
 
             var firstPass = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
@@ -450,7 +465,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
             Assert.AreEqual(expected, firstPass, $"First pass mismatch under {DescribeLineEnding(endOfLine)} line endings.");
 
             var secondTree = CSharpSyntaxTree.ParseText(firstPass, cancellationToken: TestContext.CancellationToken);
-            var secondPass = ReihitsuFormatter.FormatNode(FindType(secondTree.GetRoot(TestContext.CancellationToken), "C"), cancellationToken: TestContext.CancellationToken).Output.ToFullString();
+            var secondPass = ReihitsuFormatter.FormatNode(FindType(secondTree.GetRoot(TestContext.CancellationToken), "C"),
+                                                          cancellationToken: TestContext.CancellationToken)
+                                              .Output
+                                              .ToFullString();
 
             Assert.AreEqual(expected, secondPass, $"Second pass mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
@@ -570,7 +588,9 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
                 var text = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), text, $"Document output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                text,
+                                $"Document output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -585,7 +605,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     [Requirement("FMT-EOL-002")]
     public async Task FormatNodeInDocumentAsyncRewritesForeignLineBreaksEndingRegionDirectives()
     {
-        await AssertNodeInDocumentWithForeignLineBreaks(ForeignLineBreakInput, ForeignLineBreakExpected, root => FindType(root, "C"), contextSelector: null);
+        await AssertNodeInDocumentWithForeignLineBreaks(ForeignLineBreakInput,
+                                                        ForeignLineBreakExpected,
+                                                        root => FindType(root, "C"),
+                                                        contextSelector: null);
     }
 
     /// <summary>
@@ -632,7 +655,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
                                 }
                                 """;
 
-        await AssertNodeInDocumentWithForeignLineBreaks(input, expected, root => FindType(root, "C"), root => root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().First());
+        await AssertNodeInDocumentWithForeignLineBreaks(input,
+                                                        expected,
+                                                        root => FindType(root, "C"),
+                                                        root => root.DescendantNodes().OfType<BaseNamespaceDeclarationSyntax>().First());
     }
 
     /// <summary>
@@ -647,7 +673,8 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var expected = NormalizeLineEndings(ForeignLineBreakExpected, endOfLine);
-            var tree = CSharpSyntaxTree.ParseText(WithForeignLineBreaks(ForeignLineBreakInput, endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(WithForeignLineBreaks(ForeignLineBreakInput, endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var target = FindType(tree.GetRoot(TestContext.CancellationToken), "C");
 
             var firstPass = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
@@ -655,7 +682,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
             Assert.AreEqual(expected, firstPass, $"First pass mismatch with predominant {DescribeLineEnding(endOfLine)} line endings.");
 
             var secondTree = CSharpSyntaxTree.ParseText(firstPass, cancellationToken: TestContext.CancellationToken);
-            var secondPass = ReihitsuFormatter.FormatNode(FindType(secondTree.GetRoot(TestContext.CancellationToken), "C"), cancellationToken: TestContext.CancellationToken).Output.ToFullString();
+            var secondPass = ReihitsuFormatter.FormatNode(FindType(secondTree.GetRoot(TestContext.CancellationToken), "C"),
+                                                          cancellationToken: TestContext.CancellationToken)
+                                              .Output
+                                              .ToFullString();
 
             Assert.AreEqual(expected, secondPass, $"Second pass mismatch with predominant {DescribeLineEnding(endOfLine)} line endings.");
         }
@@ -708,7 +738,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     /// <param name="targetSelector">Selects the target node in a document root</param>
     /// <param name="contextSelector">Selects the context node in a document root, or <see langword="null"/> for no context</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertNodeInDocument(string input, string expected, Func<SyntaxNode, SyntaxNode> targetSelector, Func<SyntaxNode, SyntaxNode> contextSelector)
+    private async Task AssertNodeInDocument(string input,
+                                            string expected,
+                                            Func<SyntaxNode, SyntaxNode> targetSelector,
+                                            Func<SyntaxNode, SyntaxNode> contextSelector)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -743,7 +776,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     /// <param name="targetSelector">Selects the target node in a document root</param>
     /// <param name="contextSelector">Selects the context node in a document root, or <see langword="null"/> for no context</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertNodeInDocumentWithForeignLineBreaks(string input, string expected, Func<SyntaxNode, SyntaxNode> targetSelector, Func<SyntaxNode, SyntaxNode> contextSelector)
+    private async Task AssertNodeInDocumentWithForeignLineBreaks(string input,
+                                                                 string expected,
+                                                                 Func<SyntaxNode, SyntaxNode> targetSelector,
+                                                                 Func<SyntaxNode, SyntaxNode> contextSelector)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -775,7 +811,9 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     /// <param name="targetSelector">Selects the target node in a document root</param>
     /// <param name="contextSelector">Selects the context node in a document root, or <see langword="null"/> for no context</param>
     /// <returns>The formatted document</returns>
-    private async Task<Document> FormatOnce(Document document, Func<SyntaxNode, SyntaxNode> targetSelector, Func<SyntaxNode, SyntaxNode> contextSelector)
+    private async Task<Document> FormatOnce(Document document,
+                                            Func<SyntaxNode, SyntaxNode> targetSelector,
+                                            Func<SyntaxNode, SyntaxNode> contextSelector)
     {
         var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
 
@@ -785,7 +823,10 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
 
         var result = contextSelector == null
                          ? await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)
-                         : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, contextSelector(root), TestContext.CancellationToken);
+                         : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                        target,
+                                                                                        contextSelector(root),
+                                                                                        TestContext.CancellationToken);
 
         Assert.IsNull(result.Unsupported, $"The formatter must not refuse the target as unsupported: {result.Unsupported?.Reason}");
 

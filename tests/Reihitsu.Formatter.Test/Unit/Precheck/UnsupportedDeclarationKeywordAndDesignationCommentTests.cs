@@ -430,11 +430,23 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
     {
         var parseOptions = CSharpParseOptions.Default.WithDocumentationMode(documentationMode);
 
-        AssertUnsupportedFor(TypeKeywordReason, "class\n    /// <summary>c</summary>\n    C;", "/// <summary>c</summary>", parseOptions: parseOptions);
+        AssertUnsupportedFor(TypeKeywordReason,
+                             "class\n    /// <summary>c</summary>\n    C;",
+                             "/// <summary>c</summary>",
+                             parseOptions: parseOptions);
         AssertUnsupportedFor(TypeKeywordReason, "record class /** c */ R;", "/** c */", parseOptions: parseOptions);
-        AssertUnsupportedFor(NamespaceKeywordReason, "namespace\n    /// <summary>c</summary>\n    N;\n\nclass C;", "/// <summary>c</summary>", parseOptions: parseOptions);
-        AssertUnsupportedFor(PatternDesignationReason, WrapInMethod("        if (o is { }\n            /// <summary>c</summary>\n            r)\n        {\n        }"), "/// <summary>c</summary>", parseOptions: parseOptions);
-        AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInAsyncMethod("        using\n            /// <summary>c</summary>\n            var w = new System.IO.MemoryStream();"), "/// <summary>c</summary>", parseOptions: parseOptions);
+        AssertUnsupportedFor(NamespaceKeywordReason,
+                             "namespace\n    /// <summary>c</summary>\n    N;\n\nclass C;",
+                             "/// <summary>c</summary>",
+                             parseOptions: parseOptions);
+        AssertUnsupportedFor(PatternDesignationReason,
+                             WrapInMethod("        if (o is { }\n            /// <summary>c</summary>\n            r)\n        {\n        }"),
+                             "/// <summary>c</summary>",
+                             parseOptions: parseOptions);
+        AssertUnsupportedFor(VariableDeclarationCommentReason,
+                             WrapInAsyncMethod("        using\n            /// <summary>c</summary>\n            var w = new System.IO.MemoryStream();"),
+                             "/// <summary>c</summary>",
+                             parseOptions: parseOptions);
     }
 
     /// <summary>
@@ -563,7 +575,10 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, method, outer, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 method,
+                                                                                                 outer,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -571,7 +586,9 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -589,7 +606,8 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
 
         foreach (var endOfLine in _lineEndings)
         {
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
             var namespaceDeclaration = root.DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single();
             var pattern = root.DescendantNodes().OfType<RecursivePatternSyntax>().Single();
 
@@ -614,8 +632,12 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
     [Requirement("FMT-UNSUP-017")]
     public void FindUnsupportedSyntaxAnswersForABuiltNode()
     {
-        AssertBuiltNode(TypeKeywordReason, SyntaxFactory.ParseMemberDeclaration("class /* c */ D;"), SyntaxFactory.ParseMemberDeclaration("class D;"));
-        AssertBuiltNode(NamespaceKeywordReason, SyntaxFactory.ParseCompilationUnit("namespace /* c */ N { }").Members[0], SyntaxFactory.ParseCompilationUnit("namespace N { }").Members[0]);
+        AssertBuiltNode(TypeKeywordReason,
+                        SyntaxFactory.ParseMemberDeclaration("class /* c */ D;"),
+                        SyntaxFactory.ParseMemberDeclaration("class D;"));
+        AssertBuiltNode(NamespaceKeywordReason,
+                        SyntaxFactory.ParseCompilationUnit("namespace /* c */ N { }").Members[0],
+                        SyntaxFactory.ParseCompilationUnit("namespace N { }").Members[0]);
         AssertBuiltNode(PatternDesignationReason, SyntaxFactory.ParseExpression("o is { } /* c */ r"), SyntaxFactory.ParseExpression("o is { } r"));
     }
 
@@ -723,7 +745,12 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
-            Assert.AreEqual(new LinePosition(line, character), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+            Assert.AreEqual(new LinePosition(line, character),
+                            ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                                             .Unsupported
+                                             .Location
+                                             .GetLineSpan()
+                                             .StartLinePosition);
         }
     }
 
@@ -737,12 +764,15 @@ public class UnsupportedDeclarationKeywordAndDesignationCommentTests : Formatter
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

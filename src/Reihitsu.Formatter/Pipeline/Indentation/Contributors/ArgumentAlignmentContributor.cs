@@ -68,7 +68,10 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
     /// <param name="closeBracket">The closing bracket token</param>
     /// <param name="arguments">The bracketed arguments representing the indexer key</param>
     /// <param name="model">The layout model to write to</param>
-    private static void AlignDictionaryKey(SyntaxToken openBracket, SyntaxToken closeBracket, SeparatedSyntaxList<ArgumentSyntax> arguments, LayoutModel model)
+    private static void AlignDictionaryKey(SyntaxToken openBracket,
+                                           SyntaxToken closeBracket,
+                                           SeparatedSyntaxList<ArgumentSyntax> arguments,
+                                           LayoutModel model)
     {
         if (arguments.Count == 0)
         {
@@ -146,7 +149,10 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
 
             case BracketedArgumentListSyntax bracketedArgumentList:
                 {
-                    AlignToOpenToken(bracketedArgumentList.OpenBracketToken, bracketedArgumentList.CloseBracketToken, bracketedArgumentList.Arguments, model);
+                    AlignToOpenToken(bracketedArgumentList.OpenBracketToken,
+                                     bracketedArgumentList.CloseBracketToken,
+                                     bracketedArgumentList.Arguments,
+                                     model);
                 }
                 break;
 
@@ -158,13 +164,19 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
 
             case BracketedParameterListSyntax bracketedParameterList:
                 {
-                    AlignToOpenToken(bracketedParameterList.OpenBracketToken, bracketedParameterList.CloseBracketToken, bracketedParameterList.Parameters, model);
+                    AlignToOpenToken(bracketedParameterList.OpenBracketToken,
+                                     bracketedParameterList.CloseBracketToken,
+                                     bracketedParameterList.Parameters,
+                                     model);
                 }
                 break;
 
             case AttributeArgumentListSyntax attributeArgumentList:
                 {
-                    AlignToOpenToken(attributeArgumentList.OpenParenToken, attributeArgumentList.CloseParenToken, attributeArgumentList.Arguments, model);
+                    AlignToOpenToken(attributeArgumentList.OpenParenToken,
+                                     attributeArgumentList.CloseParenToken,
+                                     attributeArgumentList.Arguments,
+                                     model);
                 }
                 break;
 
@@ -182,7 +194,10 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
 
             case FunctionPointerUnmanagedCallingConventionListSyntax callingConventionList:
                 {
-                    AlignToOpenToken(callingConventionList.OpenBracketToken, callingConventionList.CloseBracketToken, callingConventionList.CallingConventions, model);
+                    AlignToOpenToken(callingConventionList.OpenBracketToken,
+                                     callingConventionList.CloseBracketToken,
+                                     callingConventionList.CallingConventions,
+                                     model);
                 }
                 break;
 

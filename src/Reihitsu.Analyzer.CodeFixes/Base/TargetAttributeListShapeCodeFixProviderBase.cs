@@ -78,7 +78,9 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     /// <param name="attributeList">Attribute list</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Updated document</returns>
-    private static async Task<Document> ApplySplitCodeFixAsync(Document document, AttributeListSyntax attributeList, CancellationToken cancellationToken)
+    private static async Task<Document> ApplySplitCodeFixAsync(Document document,
+                                                               AttributeListSyntax attributeList,
+                                                               CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -160,7 +162,8 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
         var tree = attributeList.SyntaxTree;
 
         if (attributeList.Target != null
-            && tree.GetLineSpan(attributeList.OpenBracketToken.Span).StartLinePosition.Line != tree.GetLineSpan(attributeList.Attributes[0].Span).StartLinePosition.Line)
+            && tree.GetLineSpan(attributeList.OpenBracketToken.Span).StartLinePosition.Line
+               != tree.GetLineSpan(attributeList.Attributes[0].Span).StartLinePosition.Line)
         {
             return true;
         }
@@ -176,7 +179,10 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     /// <param name="listShapeMode">List-shape mode to merge</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Updated document</returns>
-    private async Task<Document> ApplyMergeCodeFixAsync(Document document, AttributeListSyntax attributeList, TargetAttributeListShapeMode listShapeMode, CancellationToken cancellationToken)
+    private async Task<Document> ApplyMergeCodeFixAsync(Document document,
+                                                        AttributeListSyntax attributeList,
+                                                        TargetAttributeListShapeMode listShapeMode,
+                                                        CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         var owner = attributeList.Parent;
@@ -212,7 +218,10 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     /// <param name="attributeList">Resolved attribute list</param>
     /// <param name="listShapeMode">Resolved list-shape mode</param>
     /// <returns><see langword="true"/> when fix can be offered</returns>
-    private bool TryGetFixableAttributeList(SyntaxNode root, Diagnostic diagnostic, out AttributeListSyntax attributeList, out TargetAttributeListShapeMode listShapeMode)
+    private bool TryGetFixableAttributeList(SyntaxNode root,
+                                            Diagnostic diagnostic,
+                                            out AttributeListSyntax attributeList,
+                                            out TargetAttributeListShapeMode listShapeMode)
     {
         var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
         listShapeMode = default;
@@ -298,7 +307,10 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
                 context.RegisterCodeFix(CodeAction.Create(CodeFixTitle,
                                                           token => listShapeMode == TargetAttributeListShapeMode.SplitLists
                                                                        ? ApplySplitCodeFixAsync(context.Document, attributeList, token)
-                                                                       : ApplyMergeCodeFixAsync(context.Document, attributeList, listShapeMode, token),
+                                                                       : ApplyMergeCodeFixAsync(context.Document,
+                                                                                                attributeList,
+                                                                                                listShapeMode,
+                                                                                                token),
                                                           GetType().Name),
                                         diagnostic);
             }

@@ -65,7 +65,9 @@ internal static class ConfigurationManager
     /// </remarks>
     public static ConfigurationLoadResult GetConfiguration(ImmutableArray<AdditionalText> additionalFiles)
     {
-        var file = additionalFiles.FirstOrDefault(currentFile => string.Equals(Path.GetFileName(currentFile.Path), ConfigurationFileName, StringComparison.OrdinalIgnoreCase));
+        var file = additionalFiles.FirstOrDefault(currentFile => string.Equals(Path.GetFileName(currentFile.Path),
+                                                                               ConfigurationFileName,
+                                                                               StringComparison.OrdinalIgnoreCase));
 
         if (file == null)
         {
@@ -218,7 +220,11 @@ internal static class ConfigurationManager
     /// <param name="configuration">Configuration</param>
     /// <param name="errors">Errors</param>
     /// <returns><see langword="true"/> when the section is a known section; an unknown section is reported and skipped</returns>
-    private static bool ParseSection(ref Utf8JsonReader reader, string sectionName, TextSpan propertySpan, Configuration configuration, List<ConfigurationValidationError> errors)
+    private static bool ParseSection(ref Utf8JsonReader reader,
+                                     string sectionName,
+                                     TextSpan propertySpan,
+                                     Configuration configuration,
+                                     List<ConfigurationValidationError> errors)
     {
         switch (sectionName)
         {
@@ -348,7 +354,8 @@ internal static class ConfigurationManager
 
             if (propertyName == ConfigurationCategoryCopyright.FileNamePlaceholderName)
             {
-                errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.FileNamePlaceholderName}' setting is reserved and must not be configured.", propertySpan));
+                errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.FileNamePlaceholderName}' setting is reserved and must not be configured.",
+                                                 propertySpan));
 
                 SkipValue(ref reader);
 
@@ -357,7 +364,10 @@ internal static class ConfigurationManager
 
             if (readSettingNames.Add(propertyName) == false)
             {
-                SkipRepeatedOccurrence(ref reader, $"The '{CopyrightSectionName}.{propertyName}' setting appears more than once.", propertySpan, errors);
+                SkipRepeatedOccurrence(ref reader,
+                                       $"The '{CopyrightSectionName}.{propertyName}' setting appears more than once.",
+                                       propertySpan,
+                                       errors);
 
                 continue;
             }
@@ -381,11 +391,14 @@ internal static class ConfigurationManager
     /// <param name="reader">Reader</param>
     /// <param name="copyrightConfiguration">Copyright configuration</param>
     /// <param name="errors">Errors</param>
-    private static void ParseCopyrightText(ref Utf8JsonReader reader, ConfigurationCategoryCopyright copyrightConfiguration, List<ConfigurationValidationError> errors)
+    private static void ParseCopyrightText(ref Utf8JsonReader reader,
+                                           ConfigurationCategoryCopyright copyrightConfiguration,
+                                           List<ConfigurationValidationError> errors)
     {
         if (reader.TokenType != JsonTokenType.String)
         {
-            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting must be a string.", GetCurrentValueSpan(ref reader)));
+            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting must be a string.",
+                                             GetCurrentValueSpan(ref reader)));
 
             SkipValue(ref reader);
 
@@ -402,11 +415,15 @@ internal static class ConfigurationManager
     /// <param name="copyrightConfiguration">Copyright configuration</param>
     /// <param name="propertyName">Property name</param>
     /// <param name="errors">Errors</param>
-    private static void ParseCopyrightPlaceholderValue(ref Utf8JsonReader reader, ConfigurationCategoryCopyright copyrightConfiguration, string propertyName, List<ConfigurationValidationError> errors)
+    private static void ParseCopyrightPlaceholderValue(ref Utf8JsonReader reader,
+                                                       ConfigurationCategoryCopyright copyrightConfiguration,
+                                                       string propertyName,
+                                                       List<ConfigurationValidationError> errors)
     {
         if (reader.TokenType != JsonTokenType.String)
         {
-            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{propertyName}' setting must be a string.", GetCurrentValueSpan(ref reader)));
+            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{propertyName}' setting must be a string.",
+                                             GetCurrentValueSpan(ref reader)));
 
             SkipValue(ref reader);
 
@@ -422,18 +439,22 @@ internal static class ConfigurationManager
     /// <param name="copyrightConfiguration">Copyright configuration</param>
     /// <param name="errors">Errors</param>
     /// <param name="copyrightSectionSpan">Copyright section span</param>
-    private static void ValidateCopyrightConfiguration(ConfigurationCategoryCopyright copyrightConfiguration, List<ConfigurationValidationError> errors, TextSpan copyrightSectionSpan)
+    private static void ValidateCopyrightConfiguration(ConfigurationCategoryCopyright copyrightConfiguration,
+                                                       List<ConfigurationValidationError> errors,
+                                                       TextSpan copyrightSectionSpan)
     {
         if (string.IsNullOrWhiteSpace(copyrightConfiguration.CopyrightText))
         {
-            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting is required and must not be empty.", copyrightSectionSpan));
+            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting is required and must not be empty.",
+                                             copyrightSectionSpan));
 
             return;
         }
 
         if (IsSupportedCopyrightHeader(copyrightConfiguration.CopyrightText) == false)
         {
-            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting must be a comment header that uses either '//' line comments or '/* */' block comments.", copyrightSectionSpan));
+            errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
+                                             copyrightSectionSpan));
         }
 
         foreach (var placeholder in CopyrightHeaderTemplateResolver.GetPlaceholders(copyrightConfiguration.CopyrightText))
@@ -445,7 +466,8 @@ internal static class ConfigurationManager
 
             if (copyrightConfiguration.Placeholders.ContainsKey(placeholder) == false)
             {
-                errors.Add(CreateValidationError($"The placeholder '{placeholder}' used in '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' has no matching setting in '{CopyrightSectionName}'.", copyrightSectionSpan));
+                errors.Add(CreateValidationError($"The placeholder '{placeholder}' used in '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' has no matching setting in '{CopyrightSectionName}'.",
+                                                 copyrightSectionSpan));
             }
         }
     }
@@ -486,7 +508,10 @@ internal static class ConfigurationManager
     /// <param name="sectionName">Section name</param>
     /// <param name="configuration">Configuration</param>
     /// <param name="errors">Errors</param>
-    private static void ParseSettingsSection(ref Utf8JsonReader reader, string sectionName, Configuration configuration, List<ConfigurationValidationError> errors)
+    private static void ParseSettingsSection(ref Utf8JsonReader reader,
+                                             string sectionName,
+                                             Configuration configuration,
+                                             List<ConfigurationValidationError> errors)
     {
         if (reader.TokenType != JsonTokenType.StartObject)
         {
@@ -565,7 +590,11 @@ internal static class ConfigurationManager
     /// <param name="configuration">Configuration</param>
     /// <param name="errors">Errors</param>
     /// <returns><see langword="true"/> when the setting is known; an unknown setting is left to the caller, which reports and skips it</returns>
-    private static bool ParseSetting(ref Utf8JsonReader reader, string sectionName, string propertyName, Configuration configuration, List<ConfigurationValidationError> errors)
+    private static bool ParseSetting(ref Utf8JsonReader reader,
+                                     string sectionName,
+                                     string propertyName,
+                                     Configuration configuration,
+                                     List<ConfigurationValidationError> errors)
     {
         switch (sectionName)
         {
@@ -603,7 +632,10 @@ internal static class ConfigurationManager
     /// <param name="propertyName">Setting name</param>
     /// <param name="errors">Errors</param>
     /// <returns><see langword="true"/> when the setting is known; an unknown setting is left to the caller</returns>
-    private static bool ParseDesignSetting(ref Utf8JsonReader reader, ConfigurationCategoryDesign design, string propertyName, List<ConfigurationValidationError> errors)
+    private static bool ParseDesignSetting(ref Utf8JsonReader reader,
+                                           ConfigurationCategoryDesign design,
+                                           string propertyName,
+                                           List<ConfigurationValidationError> errors)
     {
         switch (propertyName)
         {
@@ -668,7 +700,8 @@ internal static class ConfigurationManager
             return limit;
         }
 
-        errors.Add(CreateValidationError($"The '{sectionName}.{propertyName}' setting must be a whole number from 1 to 2147483647.", GetCurrentValueSpan(ref reader)));
+        errors.Add(CreateValidationError($"The '{sectionName}.{propertyName}' setting must be a whole number from 1 to 2147483647.",
+                                         GetCurrentValueSpan(ref reader)));
 
         SkipValue(ref reader);
 
@@ -699,11 +732,14 @@ internal static class ConfigurationManager
     /// <param name="reader">Reader</param>
     /// <param name="namingConfiguration">Naming configuration</param>
     /// <param name="errors">Errors</param>
-    private static void ParseAllowedNamespaceDeclarations(ref Utf8JsonReader reader, ConfigurationCategoryNaming namingConfiguration, List<ConfigurationValidationError> errors)
+    private static void ParseAllowedNamespaceDeclarations(ref Utf8JsonReader reader,
+                                                          ConfigurationCategoryNaming namingConfiguration,
+                                                          List<ConfigurationValidationError> errors)
     {
         if (reader.TokenType != JsonTokenType.StartArray)
         {
-            errors.Add(CreateValidationError($"The '{NamingSectionName}.{AllowedNamespaceDeclarationsPropertyName}' setting must be a JSON array.", GetCurrentValueSpan(ref reader)));
+            errors.Add(CreateValidationError($"The '{NamingSectionName}.{AllowedNamespaceDeclarationsPropertyName}' setting must be a JSON array.",
+                                             GetCurrentValueSpan(ref reader)));
 
             SkipValue(ref reader);
 
@@ -725,7 +761,8 @@ internal static class ConfigurationManager
             }
             else
             {
-                errors.Add(CreateValidationError($"Entries in '{NamingSectionName}.{AllowedNamespaceDeclarationsPropertyName}' must be strings.", GetCurrentValueSpan(ref reader)));
+                errors.Add(CreateValidationError($"Entries in '{NamingSectionName}.{AllowedNamespaceDeclarationsPropertyName}' must be strings.",
+                                                 GetCurrentValueSpan(ref reader)));
 
                 SkipValue(ref reader);
             }
@@ -742,7 +779,10 @@ internal static class ConfigurationManager
     /// <param name="message">Problem description</param>
     /// <param name="propertySpan">Span of the occurrence's property name</param>
     /// <param name="errors">Errors</param>
-    private static void SkipRepeatedOccurrence(ref Utf8JsonReader reader, string message, TextSpan propertySpan, List<ConfigurationValidationError> errors)
+    private static void SkipRepeatedOccurrence(ref Utf8JsonReader reader,
+                                               string message,
+                                               TextSpan propertySpan,
+                                               List<ConfigurationValidationError> errors)
     {
         errors.Add(CreateValidationError(message, propertySpan));
 

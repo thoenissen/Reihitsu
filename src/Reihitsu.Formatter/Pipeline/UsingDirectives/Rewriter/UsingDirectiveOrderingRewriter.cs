@@ -105,13 +105,25 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
             var requiresSeparatingLineBreak = isLast == false
                                               && UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak(current.GetTrailingTrivia(),
                                                                                                         canonical[usingIndex + 1].GetLeadingTrivia(),
-                                                                                                        UsingGrouping.AreInSameGroup(current, canonical[usingIndex + 1]) == false,
-                                                                                                        sourceIndices[canonical[usingIndex + 1]] == sourceIndices[current] + 1);
-            var trailingTrivia = UsingTrailingTriviaBuilder.CreateTrailingTrivia(current, isLast, requiresSeparatingLineBreak, originalBlockTerminalTrivia, endOfLine);
+                                                                                                        UsingGrouping.AreInSameGroup(current,
+                                                                                                                                     canonical[usingIndex
+                                                                                                                                               + 1]) == false,
+                                                                                                        sourceIndices[canonical[usingIndex + 1]]
+                                                                                                        == sourceIndices[current] + 1);
+            var trailingTrivia = UsingTrailingTriviaBuilder.CreateTrailingTrivia(current,
+                                                                                 isLast,
+                                                                                 requiresSeparatingLineBreak,
+                                                                                 originalBlockTerminalTrivia,
+                                                                                 endOfLine);
 
             if (usingIndex == 0)
             {
-                result.Add(current.WithLeadingTrivia(UsingLeadingTriviaBuilder.CreateLeadingTrivia(current, firstLeadingTriviaPrefix, startsNewGroup: false, isFirst: true, lineIndentation: null, endOfLine))
+                result.Add(current.WithLeadingTrivia(UsingLeadingTriviaBuilder.CreateLeadingTrivia(current,
+                                                                                                   firstLeadingTriviaPrefix,
+                                                                                                   startsNewGroup: false,
+                                                                                                   isFirst: true,
+                                                                                                   lineIndentation: null,
+                                                                                                   endOfLine))
                                   .WithTrailingTrivia(trailingTrivia));
 
                 continue;
@@ -163,7 +175,12 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                                   ? scopeIndentation
                                   : null;
 
-        var leadingTrivia = UsingLeadingTriviaBuilder.CreateLeadingTrivia(current, firstLeadingTriviaPrefix, startsNewGroup, isFirst: false, lineIndentation, endOfLine);
+        var leadingTrivia = UsingLeadingTriviaBuilder.CreateLeadingTrivia(current,
+                                                                          firstLeadingTriviaPrefix,
+                                                                          startsNewGroup,
+                                                                          isFirst: false,
+                                                                          lineIndentation,
+                                                                          endOfLine);
 
         // A directive that continues its group gets no blank line, except the one kept above the comment that
         // leads it when a blank line stood directly above that comment in the source - however many stood
@@ -351,7 +368,10 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return (CompilationUnitSyntax)UsingDirectiveOrderingUtilities.WithUsings(node, OrganizeUsingDirectives(node.Usings, _endOfLine, _cancellationToken));
+        return (CompilationUnitSyntax)UsingDirectiveOrderingUtilities.WithUsings(node,
+                                                                                 OrganizeUsingDirectives(node.Usings,
+                                                                                                         _endOfLine,
+                                                                                                         _cancellationToken));
     }
 
     /// <inheritdoc/>
@@ -366,7 +386,10 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return (FileScopedNamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(node, OrganizeUsingDirectives(node.Usings, _endOfLine, _cancellationToken));
+        return (FileScopedNamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(node,
+                                                                                                OrganizeUsingDirectives(node.Usings,
+                                                                                                                        _endOfLine,
+                                                                                                                        _cancellationToken));
     }
 
     /// <inheritdoc/>
@@ -381,7 +404,10 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return (NamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(node, OrganizeUsingDirectives(node.Usings, _endOfLine, _cancellationToken));
+        return (NamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(node,
+                                                                                      OrganizeUsingDirectives(node.Usings,
+                                                                                                              _endOfLine,
+                                                                                                              _cancellationToken));
     }
 
     #endregion // CSharpSyntaxVisitor

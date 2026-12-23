@@ -162,7 +162,9 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     [DataRow(CollectionExpressionElementsSource, "blank-missing in CollectionExpression", "\r\n")]
     [DataRow(CollectionInitializerElementsSource, "blank-missing in CollectionInitializerExpression", "\n")]
     [DataRow(CollectionInitializerElementsSource, "blank-missing in CollectionInitializerExpression", "\r\n")]
-    public async Task ExecuteAsyncAcceptsAnAuthoredBlankLineBetweenStatementsArmsOrCollectionElements(string source, string gapClass, string lineEnding)
+    public async Task ExecuteAsyncAcceptsAnAuthoredBlankLineBetweenStatementsArmsOrCollectionElements(string source,
+                                                                                                      string gapClass,
+                                                                                                      string lineEnding)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -208,7 +210,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains("passed: 0 / 1 (0.0 %)", output);
             Assert.Contains("TRIVIA-FREE: 0 / 1 passed (0.0 %), 0 accepted gaps", output);
-            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, DifferingHeader), 2));
+            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)",
+                            GetFirstLines(GetSection(output, DifferingHeader), 2));
             Assert.AreEqual($"{AcceptedHeader} 0", GetSection(output, AcceptedHeader));
         }
     }
@@ -232,7 +235,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 2 accepted gaps", output);
-            Assert.AreEqual($"{AcceptedHeader} 1\n  blank-missing in Block: 2 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+            Assert.AreEqual($"{AcceptedHeader} 1\n  blank-missing in Block: 2 occurrence(s) in 1 file(s)",
+                            GetFirstLines(GetSection(output, AcceptedHeader), 2));
         }
     }
 
@@ -289,7 +293,10 @@ public sealed class TriviaFreeCommandAcceptedGapTests
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile("C.cs", CreateTupleTypeWrapSource(lineLength - TupleTypeLineLengthWithoutSecondElement).Replace("\n", lineEnding, StringComparison.Ordinal));
+            fixture.CreateFile("C.cs",
+                               CreateTupleTypeWrapSource(lineLength - TupleTypeLineLengthWithoutSecondElement).Replace("\n",
+                                                                                                                       lineEnding,
+                                                                                                                       StringComparison.Ordinal));
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
@@ -334,7 +341,10 @@ public sealed class TriviaFreeCommandAcceptedGapTests
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile("C.cs", CreateArgumentListWrapSource(lineLength - ArgumentListLineLengthWithoutSecondArgument).Replace("\n", lineEnding, StringComparison.Ordinal));
+            fixture.CreateFile("C.cs",
+                               CreateArgumentListWrapSource(lineLength - ArgumentListLineLengthWithoutSecondArgument).Replace("\n",
+                                                                                                                              lineEnding,
+                                                                                                                              StringComparison.Ordinal));
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
@@ -346,7 +356,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             if (isAcceptedGap)
             {
                 Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 1 accepted gaps", output);
-                Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArgumentList: 1 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+                Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArgumentList: 1 occurrence(s) in 1 file(s)",
+                                GetFirstLines(GetSection(output, AcceptedHeader), 2));
             }
             else
             {
@@ -374,7 +385,10 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     [DataRow(JoinedArgumentsSource, "break-missing in ArgumentList", 0, "\r\n")]
     [DataRow(JoinedMemberAccessChainSource, "break-missing in SimpleMemberAccessExpression", 0, "\n")]
     [DataRow(JoinedMemberAccessChainSource, "break-missing in SimpleMemberAccessExpression", 0, "\r\n")]
-    public async Task ExecuteAsyncDoesNotAcceptAJoinedBlankLineOutsideStatementsArmsAndCollectionElements(string source, string gapClass, int acceptedGaps, string lineEnding)
+    public async Task ExecuteAsyncDoesNotAcceptAJoinedBlankLineOutsideStatementsArmsAndCollectionElements(string source,
+                                                                                                          string gapClass,
+                                                                                                          int acceptedGaps,
+                                                                                                          string lineEnding)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -388,7 +402,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains("passed: 0 / 1 (0.0 %)", output);
             Assert.Contains($"TRIVIA-FREE: 0 / 1 passed (0.0 %), {acceptedGaps} accepted gaps", output);
-            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, DifferingHeader), 2));
+            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)",
+                            GetFirstLines(GetSection(output, DifferingHeader), 2));
 
             if (acceptedGaps == 0)
             {
@@ -396,7 +411,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             }
             else
             {
-                Assert.AreEqual($"{AcceptedHeader} 1\n  {gapClass}: {acceptedGaps} occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+                Assert.AreEqual($"{AcceptedHeader} 1\n  {gapClass}: {acceptedGaps} occurrence(s) in 1 file(s)",
+                                GetFirstLines(GetSection(output, AcceptedHeader), 2));
             }
         }
     }
@@ -426,7 +442,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             Assert.Contains("passed: 1 / 1 (100.0 %)", output);
             Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 3 accepted gaps", output);
             Assert.AreEqual($"{DifferingHeader} 0", GetSection(output, DifferingHeader));
-            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in CollectionExpression: 3 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in CollectionExpression: 3 occurrence(s) in 1 file(s)",
+                            GetFirstLines(GetSection(output, AcceptedHeader), 2));
         }
     }
 
@@ -458,7 +475,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             Assert.Contains("  indent in ObjectInitializerExpression: 2 occurrence(s) in 1 file(s)", differing);
             Assert.Contains("  indent in ObjectCreationExpression: 1 occurrence(s) in 1 file(s)", differing);
             Assert.DoesNotContain("break-missing", differing);
-            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArrayInitializerExpression: 1 occurrence(s) in 1 file(s)", GetFirstLines(accepted, 2));
+            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArrayInitializerExpression: 1 occurrence(s) in 1 file(s)",
+                            GetFirstLines(accepted, 2));
         }
     }
 

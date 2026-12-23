@@ -129,7 +129,10 @@ public sealed class BuildConfigurationTests
 
         // Act
         var sections = configuration.EnumerateObject().Select(property => property.Name).ToList();
-        var settings = configuration.GetProperty("design").EnumerateObject().Select(property => $"{property.Name}={property.Value.GetRawText()}").ToList();
+        var settings = configuration.GetProperty("design")
+                                    .EnumerateObject()
+                                    .Select(property => $"{property.Name}={property.Value.GetRawText()}")
+                                    .ToList();
 
         // Assert
         Assert.AreSequenceEqual(new[] { "design" }, sections);
@@ -174,16 +177,20 @@ public sealed class BuildConfigurationTests
         var rootConfigurationPath = Path.GetFullPath(Path.Combine(repositoryRoot, ConfigurationFileName));
 
         // Act
-        var configurationItems = LoadRootBuildFiles(repositoryRoot).SelectMany(buildFile => buildFile.Document.Descendants(buildFile.Document.Root.Name.Namespace + "AdditionalFiles")
+        var configurationItems = LoadRootBuildFiles(repositoryRoot).SelectMany(buildFile => buildFile.Document.Descendants(buildFile.Document.Root.Name.Namespace
+                                                                                                                           + "AdditionalFiles")
                                                                                                               .Select(item => (Item: item, IncludePath: ResolveBuildFilePath(buildFile.Path, item.Attribute("Include")?.Value ?? string.Empty))))
-                                                                   .Where(entry => string.Equals(entry.IncludePath, rootConfigurationPath, StringComparison.Ordinal))
+                                                                   .Where(entry => string.Equals(entry.IncludePath,
+                                                                                                 rootConfigurationPath,
+                                                                                                 StringComparison.Ordinal))
                                                                    .ToList();
         var conditionedItems = configurationItems.Where(entry => entry.Item.AncestorsAndSelf().Any(element => element.Attribute("Condition") != null))
                                                  .ToList();
 
         // Assert
         Assert.HasCount(1, configurationItems, $"The root build files must add {rootConfigurationPath} as one AdditionalFiles item.");
-        Assert.IsEmpty(conditionedItems, "The AdditionalFiles item of the root reihitsu.json must apply to every project and every configuration, so neither it nor an element around it may carry a condition.");
+        Assert.IsEmpty(conditionedItems,
+                       "The AdditionalFiles item of the root reihitsu.json must apply to every project and every configuration, so neither it nor an element around it may carry a condition.");
     }
 
     /// <summary>
@@ -197,9 +204,11 @@ public sealed class BuildConfigurationTests
         var repositoryRoot = RepositoryRoot.Find();
 
         // Act
-        var imports = LoadRootBuildFiles(repositoryRoot).SelectMany(buildFile => buildFile.Document.Descendants(buildFile.Document.Root.Name.Namespace + "Import"))
+        var imports = LoadRootBuildFiles(repositoryRoot).SelectMany(buildFile => buildFile.Document.Descendants(buildFile.Document.Root.Name.Namespace
+                                                                                                                + "Import"))
                                                         .Select(import => import.Attribute("Project")?.Value ?? string.Empty)
-                                                        .Where(project => project.Replace('\\', '/').EndsWith(PackageBuildFilePath, StringComparison.Ordinal))
+                                                        .Where(project => project.Replace('\\', '/')
+                                                                                 .EndsWith(PackageBuildFilePath, StringComparison.Ordinal))
                                                         .ToList();
 
         // Assert
@@ -219,7 +228,8 @@ public sealed class BuildConfigurationTests
 
         // Assert
         Assert.AreEqual("true", properties.GetValueOrDefault("build_property.IsTestProject"), "build_property.IsTestProject");
-        Assert.IsTrue(properties.ContainsKey("build_property.IsTestingPlatformApplication"), "build_property.IsTestingPlatformApplication is not visible to the analyzers.");
+        Assert.IsTrue(properties.ContainsKey("build_property.IsTestingPlatformApplication"),
+                      "build_property.IsTestingPlatformApplication is not visible to the analyzers.");
     }
 
     /// <summary>
@@ -234,7 +244,8 @@ public sealed class BuildConfigurationTests
 
         // Assert
         Assert.IsTrue(properties.ContainsKey("build_property.IsTestProject"), "build_property.IsTestProject is not visible to the analyzers.");
-        Assert.IsTrue(properties.ContainsKey("build_property.IsTestingPlatformApplication"), "build_property.IsTestingPlatformApplication is not visible to the analyzers.");
+        Assert.IsTrue(properties.ContainsKey("build_property.IsTestingPlatformApplication"),
+                      "build_property.IsTestingPlatformApplication is not visible to the analyzers.");
         Assert.AreNotEqual("true", properties["build_property.IsTestProject"], true, "build_property.IsTestProject");
         Assert.AreNotEqual("true", properties["build_property.IsTestingPlatformApplication"], true, "build_property.IsTestingPlatformApplication");
     }
@@ -256,7 +267,8 @@ public sealed class BuildConfigurationTests
         // Assert
         Assert.HasCount(1, properties, $"The root build files must set {EnforceCodeStyleProperty} once.");
         Assert.AreEqual("true", properties[0].Value.Trim(), true, EnforceCodeStyleProperty);
-        Assert.IsFalse(IsConditioned(properties[0]), $"{EnforceCodeStyleProperty} must apply to every project and every configuration, so neither it nor an element around it may carry a condition.");
+        Assert.IsFalse(IsConditioned(properties[0]),
+                       $"{EnforceCodeStyleProperty} must apply to every project and every configuration, so neither it nor an element around it may carry a condition.");
     }
 
     /// <summary>
@@ -269,7 +281,9 @@ public sealed class BuildConfigurationTests
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var projectSettings = LoadBuildPropertySettings(repositoryRoot).Where(setting => RepositoryRoot.GetProjectContainerDirectories(repositoryRoot).Any(directory => IsInDirectory(setting.Path, directory)))
+        var projectSettings = LoadBuildPropertySettings(repositoryRoot).Where(setting => RepositoryRoot.GetProjectContainerDirectories(repositoryRoot)
+                                                                                                       .Any(directory => IsInDirectory(setting.Path,
+                                                                                                                                       directory)))
                                                                        .ToList();
 
         // Act
@@ -279,7 +293,8 @@ public sealed class BuildConfigurationTests
 
         // Assert
         Assert.IsNotEmpty(projectSettings, "No MSBuild property setting found below src or tests.");
-        Assert.IsEmpty(violations, $"Build files that set code-style enforcement or documentation generation themselves: {string.Join(", ", violations)}");
+        Assert.IsEmpty(violations,
+                       $"Build files that set code-style enforcement or documentation generation themselves: {string.Join(", ", violations)}");
     }
 
     /// <summary>
@@ -292,17 +307,21 @@ public sealed class BuildConfigurationTests
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
         var configurations = ReadSolutionConfigurations(repositoryRoot);
-        var documentationProperties = LoadRootBuildFiles(repositoryRoot).SelectMany(buildFile => FindProperties(buildFile.Document, GenerateDocumentationProperty, DocumentationFileProperty))
+        var documentationProperties = LoadRootBuildFiles(repositoryRoot).SelectMany(buildFile => FindProperties(buildFile.Document,
+                                                                                                                GenerateDocumentationProperty,
+                                                                                                                DocumentationFileProperty))
                                                                         .Where(SwitchesDocumentationOn)
                                                                         .ToList();
 
         // Act
-        var configurationsWithoutDocumentation = configurations.Where(configuration => documentationProperties.Any(property => AppliesToConfiguration(property, configuration)) == false)
+        var configurationsWithoutDocumentation = configurations.Where(configuration => documentationProperties.Any(property => AppliesToConfiguration(property,
+                                                                                                                                                      configuration)) == false)
                                                                .ToList();
 
         // Assert
         Assert.IsNotEmpty(configurations, "Reihitsu.sln declares no solution configuration.");
-        Assert.IsEmpty(configurationsWithoutDocumentation, $"Configurations the root build files build without documentation generation, and so without IDE0005: {string.Join(", ", configurationsWithoutDocumentation)}");
+        Assert.IsEmpty(configurationsWithoutDocumentation,
+                       $"Configurations the root build files build without documentation generation, and so without IDE0005: {string.Join(", ", configurationsWithoutDocumentation)}");
     }
 
     /// <summary>
@@ -316,14 +335,21 @@ public sealed class BuildConfigurationTests
         var repositoryRoot = RepositoryRoot.Find();
 
         // Act
-        var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key, UnusedUsingDirectiveSeverityKey, StringComparison.OrdinalIgnoreCase))
-                                                                                            .Where(entry => string.Equals(entry.Section, ScriptAppsSection, StringComparison.Ordinal) == false)
+        var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key,
+                                                                                                                          UnusedUsingDirectiveSeverityKey,
+                                                                                                                          StringComparison.OrdinalIgnoreCase))
+                                                                                            .Where(entry => string.Equals(entry.Section,
+                                                                                                                          ScriptAppsSection,
+                                                                                                                          StringComparison.Ordinal) == false)
                                                                                             .ToList();
 
         // Assert
-        Assert.HasCount(1, entries, $"The root .editorconfig must set {UnusedUsingDirectiveSeverityKey} once, in sections: {string.Join(", ", entries.Select(entry => $"[{entry.Section}]"))}");
+        Assert.HasCount(1,
+                        entries,
+                        $"The root .editorconfig must set {UnusedUsingDirectiveSeverityKey} once, in sections: {string.Join(", ", entries.Select(entry => $"[{entry.Section}]"))}");
         Assert.AreEqual("warning", entries[0].Value, true, UnusedUsingDirectiveSeverityKey);
-        Assert.IsTrue(MatchesEveryCSharpFile(entries[0].Section), $"The section [{entries[0].Section}] that sets {UnusedUsingDirectiveSeverityKey} does not match every C# file.");
+        Assert.IsTrue(MatchesEveryCSharpFile(entries[0].Section),
+                      $"The section [{entries[0].Section}] that sets {UnusedUsingDirectiveSeverityKey} does not match every C# file.");
     }
 
     /// <summary>
@@ -337,8 +363,12 @@ public sealed class BuildConfigurationTests
         var repositoryRoot = RepositoryRoot.Find();
 
         // Act
-        var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key, UnusedUsingDirectiveSeverityKey, StringComparison.OrdinalIgnoreCase)
-                                                                                                            && string.Equals(entry.Section, ScriptAppsSection, StringComparison.Ordinal))
+        var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key,
+                                                                                                                          UnusedUsingDirectiveSeverityKey,
+                                                                                                                          StringComparison.OrdinalIgnoreCase)
+                                                                                                            && string.Equals(entry.Section,
+                                                                                                                             ScriptAppsSection,
+                                                                                                                             StringComparison.Ordinal))
                                                                                             .ToList();
 
         // Assert
@@ -359,7 +389,10 @@ public sealed class BuildConfigurationTests
         var repositoryRoot = RepositoryRoot.Find();
 
         // Act
-        var violations = FindNestedEditorConfigEntries(repositoryRoot, entry => string.Equals(entry.Key, UnusedUsingDirectiveSeverityKey, StringComparison.OrdinalIgnoreCase));
+        var violations = FindNestedEditorConfigEntries(repositoryRoot,
+                                                       entry => string.Equals(entry.Key,
+                                                                              UnusedUsingDirectiveSeverityKey,
+                                                                              StringComparison.OrdinalIgnoreCase));
 
         // Assert
         Assert.IsEmpty(violations, $"Nested .editorconfig entries that override the root IDE0005 severity: {string.Join(", ", violations)}");
@@ -377,7 +410,9 @@ public sealed class BuildConfigurationTests
         var repositoryRoot = RepositoryRoot.Find();
 
         // Act
-        var violations = FindNestedEditorConfigEntries(repositoryRoot, entry => entry.Section.Length == 0 && string.Equals(entry.Key, "root", StringComparison.OrdinalIgnoreCase));
+        var violations = FindNestedEditorConfigEntries(repositoryRoot,
+                                                       entry => entry.Section.Length == 0
+                                                                && string.Equals(entry.Key, "root", StringComparison.OrdinalIgnoreCase));
 
         // Assert
         Assert.IsEmpty(violations, $"Nested .editorconfig entries that cut off the root settings: {string.Join(", ", violations)}");
@@ -395,13 +430,18 @@ public sealed class BuildConfigurationTests
         var repositoryRoot = RepositoryRoot.Find();
 
         // Act
-        var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key, LocalFunctionBodyStyleKey, StringComparison.OrdinalIgnoreCase))
+        var entries = ReadEditorConfigEntries(Path.Combine(repositoryRoot, ".editorconfig")).Where(entry => string.Equals(entry.Key,
+                                                                                                                          LocalFunctionBodyStyleKey,
+                                                                                                                          StringComparison.OrdinalIgnoreCase))
                                                                                             .ToList();
 
         // Assert
-        Assert.HasCount(1, entries, $"The root .editorconfig must set {LocalFunctionBodyStyleKey} once, in sections: {string.Join(", ", entries.Select(entry => $"[{entry.Section}]"))}");
+        Assert.HasCount(1,
+                        entries,
+                        $"The root .editorconfig must set {LocalFunctionBodyStyleKey} once, in sections: {string.Join(", ", entries.Select(entry => $"[{entry.Section}]"))}");
         Assert.AreEqual(BlockBodyPreference, GetOptionValue(entries[0].Value), true, $"{LocalFunctionBodyStyleKey} = {entries[0].Value}");
-        Assert.IsTrue(MatchesEveryCSharpFile(entries[0].Section), $"The section [{entries[0].Section}] that sets {LocalFunctionBodyStyleKey} does not match every C# file.");
+        Assert.IsTrue(MatchesEveryCSharpFile(entries[0].Section),
+                      $"The section [{entries[0].Section}] that sets {LocalFunctionBodyStyleKey} does not match every C# file.");
     }
 
     /// <summary>
@@ -417,8 +457,12 @@ public sealed class BuildConfigurationTests
 
         // Act
         var violations = FindNestedEditorConfigEntries(repositoryRoot,
-                                                       entry => string.Equals(entry.Key, LocalFunctionBodyStyleKey, StringComparison.OrdinalIgnoreCase)
-                                                                && string.Equals(GetOptionValue(entry.Value), BlockBodyPreference, StringComparison.OrdinalIgnoreCase) == false);
+                                                       entry => string.Equals(entry.Key,
+                                                                              LocalFunctionBodyStyleKey,
+                                                                              StringComparison.OrdinalIgnoreCase)
+                                                                && string.Equals(GetOptionValue(entry.Value),
+                                                                                 BlockBodyPreference,
+                                                                                 StringComparison.OrdinalIgnoreCase) == false);
 
         // Assert
         Assert.IsEmpty(violations, $"Nested .editorconfig entries that prefer expression-bodied local functions: {string.Join(", ", violations)}");
@@ -450,10 +494,13 @@ public sealed class BuildConfigurationTests
 
         // Assert
         Assert.IsNotEmpty(appDirectories, "No file-based script app found under scripts.");
-        Assert.IsEmpty(appsWithoutOneImport, $"Script apps whose {DirectoryBuildPropsFileName} does not import exactly one file: {string.Join(", ", appsWithoutOneImport)}");
+        Assert.IsEmpty(appsWithoutOneImport,
+                       $"Script apps whose {DirectoryBuildPropsFileName} does not import exactly one file: {string.Join(", ", appsWithoutOneImport)}");
         Assert.IsEmpty(conditionedImports, $"Script apps whose import carries a condition: {string.Join(", ", conditionedImports)}");
         Assert.HasCount(1, importedFiles, $"The script apps must import one shared file, but import: {string.Join(", ", importedFiles)}");
-        Assert.AreEqual(Path.GetFullPath(Path.Combine(repositoryRoot, ScriptsDirectoryName)), Path.GetDirectoryName(importedFiles[0]), "The shared file must lie directly under scripts, outside every app's directory.");
+        Assert.AreEqual(Path.GetFullPath(Path.Combine(repositoryRoot, ScriptsDirectoryName)),
+                        Path.GetDirectoryName(importedFiles[0]),
+                        "The shared file must lie directly under scripts, outside every app's directory.");
         Assert.IsTrue(File.Exists(importedFiles[0]), $"The shared file {importedFiles[0]} does not exist.");
     }
 
@@ -502,14 +549,16 @@ public sealed class BuildConfigurationTests
         var appDirectories = FindScriptAppDirectories(repositoryRoot);
 
         // Act
-        var violations = LoadBuildPropertySettings(repositoryRoot).Where(setting => appDirectories.Any(directory => IsInDirectory(setting.Path, directory))
+        var violations = LoadBuildPropertySettings(repositoryRoot).Where(setting => appDirectories.Any(directory => IsInDirectory(setting.Path,
+                                                                                                                                  directory))
                                                                                     && IsOwnedByTheSharedBuildFiles(setting.Name))
                                                                   .Select(setting => $"{Path.GetRelativePath(repositoryRoot, setting.Path)}: {setting.Name}")
                                                                   .ToList();
 
         // Assert
         Assert.IsNotEmpty(appDirectories, "No file-based script app found under scripts.");
-        Assert.IsEmpty(violations, $"Script apps that set code-style enforcement or documentation generation themselves: {string.Join(", ", violations)}");
+        Assert.IsEmpty(violations,
+                       $"Script apps that set code-style enforcement or documentation generation themselves: {string.Join(", ", violations)}");
     }
 
     /// <summary>
@@ -526,7 +575,8 @@ public sealed class BuildConfigurationTests
 
         // Act
         var violations = settings.Where(setting => string.Equals(setting.Name, "NoWarn", StringComparison.OrdinalIgnoreCase)
-                                                   && setting.Value.Split([';', ',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                                                   && setting.Value.Split([';', ',', ' ', '\t', '\r', '\n'],
+                                                                          StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                                                                    .Contains(UnusedUsingDirectiveDiagnosticId, StringComparer.OrdinalIgnoreCase))
                                  .Select(setting => $"{Path.GetRelativePath(repositoryRoot, setting.Path)}: {setting.Name} = {setting.Value}")
                                  .ToList();
@@ -571,7 +621,9 @@ public sealed class BuildConfigurationTests
         var repositoryRoot = RepositoryRoot.Find();
 
         // Act
-        var referencedRuleSets = LoadBuildPropertySettings(repositoryRoot).Where(setting => string.Equals(setting.Name, "CodeAnalysisRuleSet", StringComparison.OrdinalIgnoreCase))
+        var referencedRuleSets = LoadBuildPropertySettings(repositoryRoot).Where(setting => string.Equals(setting.Name,
+                                                                                                          "CodeAnalysisRuleSet",
+                                                                                                          StringComparison.OrdinalIgnoreCase))
                                                                           .Select(setting => Path.GetRelativePath(repositoryRoot, setting.Path))
                                                                           .ToList();
         var ruleSetFiles = FindRepositoryFiles(repositoryRoot, ".ruleset").Select(path => Path.GetRelativePath(repositoryRoot, path))
@@ -596,19 +648,30 @@ public sealed class BuildConfigurationTests
         var workflowsDirectory = Path.Combine(repositoryRoot, ".github", "workflows");
         var responseFiles = new[] { repositoryRoot }.Concat(RepositoryRoot.GetProjectContainerDirectories(repositoryRoot))
                                                     .Append(scriptsDirectory)
-                                                    .SelectMany(directory => Directory.EnumerateFiles(directory, "Directory.Build.rsp", directory == repositoryRoot ? SearchOption.TopDirectoryOnly : SearchOption.AllDirectories));
+                                                    .SelectMany(directory => Directory.EnumerateFiles(directory,
+                                                                                                      "Directory.Build.rsp",
+                                                                                                      directory == repositoryRoot
+                                                                                                          ? SearchOption.TopDirectoryOnly
+                                                                                                          : SearchOption.AllDirectories));
         var shellScripts = Directory.EnumerateFiles(scriptsDirectory, "*.sh", SearchOption.AllDirectories);
         var workflows = Directory.Exists(workflowsDirectory) ? Directory.EnumerateFiles(workflowsDirectory, "*", SearchOption.AllDirectories) : [];
         var commandFiles = responseFiles.Concat(shellScripts)
                                         .Concat(workflows)
                                         .Where(path => RepositoryRoot.IsInBuildOutputPath(repositoryRoot, path) == false)
                                         .ToList();
-        var switchTokens = new[] { UnusedUsingDirectiveDiagnosticId, EnforceCodeStyleProperty, GenerateDocumentationProperty, DocumentationFileProperty }.Concat(_analyzerSwitchProperties)
-                                                                                                                                                         .ToList();
+        var switchTokens = new[]
+                           {
+                               UnusedUsingDirectiveDiagnosticId,
+                               EnforceCodeStyleProperty,
+                               GenerateDocumentationProperty,
+                               DocumentationFileProperty
+                           }.Concat(_analyzerSwitchProperties)
+                            .ToList();
 
         // Act
         var violations = commandFiles.SelectMany(path => File.ReadLines(path)
-                                                             .SelectMany(line => switchTokens.Where(token => line.Contains(token, StringComparison.OrdinalIgnoreCase)))
+                                                             .SelectMany(line => switchTokens.Where(token => line.Contains(token,
+                                                                                                                           StringComparison.OrdinalIgnoreCase)))
                                                              .Distinct(StringComparer.Ordinal)
                                                              .Select(token => $"{Path.GetRelativePath(repositoryRoot, path)}: {token}"))
                                      .ToList();
@@ -653,7 +716,8 @@ public sealed class BuildConfigurationTests
     public void NestedEditorConfigInSkippedDirectoryIsNotRead(string parentDirectoryName, string editorConfigDirectory)
     {
         // Act
-        var entries = FindEntriesOfNestedEditorConfig(Path.Combine(parentDirectoryName, "Checkout"), editorConfigDirectory.Replace('/', Path.DirectorySeparatorChar));
+        var entries = FindEntriesOfNestedEditorConfig(Path.Combine(parentDirectoryName, "Checkout"),
+                                                      editorConfigDirectory.Replace('/', Path.DirectorySeparatorChar));
 
         // Assert
         Assert.IsEmpty(entries);
@@ -696,7 +760,8 @@ public sealed class BuildConfigurationTests
     /// <returns><see langword="true"/> for <c>EnforceCodeStyleInBuild</c>, <c>GenerateDocumentationFile</c>, or <c>DocumentationFile</c>; otherwise, <see langword="false"/></returns>
     private static bool IsOwnedByTheSharedBuildFiles(string propertyName)
     {
-        return new[] { EnforceCodeStyleProperty, GenerateDocumentationProperty, DocumentationFileProperty }.Contains(propertyName, StringComparer.OrdinalIgnoreCase);
+        return new[] { EnforceCodeStyleProperty, GenerateDocumentationProperty, DocumentationFileProperty }.Contains(propertyName,
+                                                                                                                     StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -707,7 +772,8 @@ public sealed class BuildConfigurationTests
     /// <returns><see langword="true"/> if the file lies below the directory; otherwise, <see langword="false"/></returns>
     private static bool IsInDirectory(string path, string directory)
     {
-        return path.StartsWith(Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar, StringComparison.Ordinal);
+        return path.StartsWith(Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar,
+                               StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -745,11 +811,15 @@ public sealed class BuildConfigurationTests
                                                                                                                       .Descendants()
                                                                                                                       .Where(element => element.HasElements == false)
                                                                                                                       .Select(element => (Path: path, Name: element.Name.LocalName, Value: element.Value)));
-        var directiveSettings = FindScriptAppDirectories(repositoryRoot).SelectMany(directory => Directory.EnumerateFiles(directory, "*.cs", SearchOption.TopDirectoryOnly))
+        var directiveSettings = FindScriptAppDirectories(repositoryRoot).SelectMany(directory => Directory.EnumerateFiles(directory,
+                                                                                                                          "*.cs",
+                                                                                                                          SearchOption.TopDirectoryOnly))
                                                                         .SelectMany(path => File.ReadLines(path)
                                                                                                 .Select(line => line.Trim())
-                                                                                                .Where(line => line.StartsWith("#:property", StringComparison.Ordinal))
-                                                                                                .Select(line => ParsePropertyDirective(Path.GetFullPath(path), line["#:property".Length..])));
+                                                                                                .Where(line => line.StartsWith("#:property",
+                                                                                                                               StringComparison.Ordinal))
+                                                                                                .Select(line => ParsePropertyDirective(Path.GetFullPath(path),
+                                                                                                                                       line["#:property".Length..])));
 
         return buildFileSettings.Concat(directiveSettings)
                                 .ToList();
@@ -820,7 +890,10 @@ public sealed class BuildConfigurationTests
         return property.AncestorsAndSelf()
                        .Select(element => element.Attribute("Condition")?.Value)
                        .Where(condition => condition != null)
-                       .All(condition => string.Equals(string.Concat(condition.Where(character => char.IsWhiteSpace(character) == false)).Replace('"', '\''), expectedCondition, StringComparison.OrdinalIgnoreCase));
+                       .All(condition => string.Equals(string.Concat(condition.Where(character => char.IsWhiteSpace(character) == false))
+                                                             .Replace('"', '\''),
+                                                       expectedCondition,
+                                                       StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>
@@ -1016,7 +1089,9 @@ public sealed class BuildConfigurationTests
         }
 
         var buildFileDirectory = Path.GetDirectoryName(Path.GetFullPath(buildFilePath)) ?? string.Empty;
-        var expandedPath = itemPath.Replace("$(MSBuildThisFileDirectory)", buildFileDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+        var expandedPath = itemPath.Replace("$(MSBuildThisFileDirectory)",
+                                            buildFileDirectory + Path.DirectorySeparatorChar,
+                                            StringComparison.OrdinalIgnoreCase)
                                    .Replace('\\', Path.DirectorySeparatorChar)
                                    .Replace('/', Path.DirectorySeparatorChar);
 
@@ -1032,9 +1107,13 @@ public sealed class BuildConfigurationTests
     private static Dictionary<string, string> ReadGeneratedBuildProperties(string projectName)
     {
         var configuration = new DirectoryInfo(AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar)).Parent?.Name;
-        var intermediateDirectory = Path.Combine(RepositoryRoot.FindProjectDirectory(RepositoryRoot.Find(), projectName), "obj", configuration ?? string.Empty);
+        var intermediateDirectory = Path.Combine(RepositoryRoot.FindProjectDirectory(RepositoryRoot.Find(), projectName),
+                                                 "obj",
+                                                 configuration ?? string.Empty);
         var files = Directory.Exists(intermediateDirectory)
-                        ? Directory.GetFiles(intermediateDirectory, $"{projectName}.GeneratedMSBuildEditorConfig.editorconfig", SearchOption.AllDirectories)
+                        ? Directory.GetFiles(intermediateDirectory,
+                                             $"{projectName}.GeneratedMSBuildEditorConfig.editorconfig",
+                                             SearchOption.AllDirectories)
                         : [];
 
         Assert.HasCount(1, files, $"Expected one generated analyzer configuration of {projectName} under {intermediateDirectory}.");

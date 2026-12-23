@@ -87,7 +87,8 @@ public class RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzer : Diagn
     {
         var errorVerdicts = new SyntaxTreeErrorVerdictCache();
 
-        context.RegisterSyntaxNodeAction(nodeContext => OnSuppressNullableWarning(nodeContext, errorVerdicts), SyntaxKind.SuppressNullableWarningExpression);
+        context.RegisterSyntaxNodeAction(nodeContext => OnSuppressNullableWarning(nodeContext, errorVerdicts),
+                                         SyntaxKind.SuppressNullableWarningExpression);
     }
 
     #endregion // Methods

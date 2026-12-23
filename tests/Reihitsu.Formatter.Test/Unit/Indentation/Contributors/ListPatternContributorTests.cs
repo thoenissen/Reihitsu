@@ -94,7 +94,9 @@ public class ListPatternContributorTests
                 var line = LayoutComputer.GetLine(firstToken);
 
                 Assert.IsTrue(model.TryGetLayout(line, out var layout));
-                Assert.AreEqual(adjustedBracketColumn + FormattingContext.IndentSize, layout.Column, "Pattern should align to the re-indented bracket column");
+                Assert.AreEqual(adjustedBracketColumn + FormattingContext.IndentSize,
+                                layout.Column,
+                                "Pattern should align to the re-indented bracket column");
             }
         }
 

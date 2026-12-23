@@ -86,7 +86,9 @@ public sealed class SpecStructureTests
         var findings = FindIndexProblems(repositoryRoot);
 
         // Assert
-        Assert.IsEmpty(findings, DescribeFindings($"sdd/specs/{SpecCatalog.IndexFileName} must list every spec with its header's prefix and code owners", findings));
+        Assert.IsEmpty(findings,
+                       DescribeFindings($"sdd/specs/{SpecCatalog.IndexFileName} must list every spec with its header's prefix and code owners",
+                                        findings));
     }
 
     /// <summary>
@@ -103,7 +105,9 @@ public sealed class SpecStructureTests
         var findings = FindUsesProblems(repositoryRoot);
 
         // Assert
-        Assert.IsEmpty(findings, DescribeFindings("The Uses row must list exactly the active requirements of other specs that the spec references outside its non-goals", findings));
+        Assert.IsEmpty(findings,
+                       DescribeFindings("The Uses row must list exactly the active requirements of other specs that the spec references outside its non-goals",
+                                        findings));
     }
 
     /// <summary>
@@ -119,7 +123,8 @@ public sealed class SpecStructureTests
         var findings = FindLedgerOrderProblems(repositoryRoot);
 
         // Assert
-        Assert.IsEmpty(findings, DescribeFindings($"sdd/specs/{SpecCatalog.LedgerFileName} must be sorted; insert a new ID at its sorted position", findings));
+        Assert.IsEmpty(findings,
+                       DescribeFindings($"sdd/specs/{SpecCatalog.LedgerFileName} must be sorted; insert a new ID at its sorted position", findings));
     }
 
     /// <summary>
@@ -153,7 +158,8 @@ public sealed class SpecStructureTests
         var findings = FindAnalyzerHeaderProblems(repositoryRoot, rules);
 
         // Assert
-        Assert.IsEmpty(findings, DescribeFindings("Every analyzer spec must be named after its rule and match the rule's descriptor and code fix", findings));
+        Assert.IsEmpty(findings,
+                       DescribeFindings("Every analyzer spec must be named after its rule and match the rule's descriptor and code fix", findings));
     }
 
     /// <summary>
@@ -197,8 +203,12 @@ public sealed class SpecStructureTests
 
             // Assert
             Assert.HasCount(2, findings);
-            Assert.Contains(finding => finding.Contains("SHARED-S-001", StringComparison.Ordinal) && finding.Contains("missing", StringComparison.Ordinal), findings);
-            Assert.Contains(finding => finding.Contains("SHARED-S-002", StringComparison.Ordinal) && finding.Contains("not referenced", StringComparison.Ordinal), findings);
+            Assert.Contains(finding => finding.Contains("SHARED-S-001", StringComparison.Ordinal)
+                                       && finding.Contains("missing", StringComparison.Ordinal),
+                            findings);
+            Assert.Contains(finding => finding.Contains("SHARED-S-002", StringComparison.Ordinal)
+                                       && finding.Contains("not referenced", StringComparison.Ordinal),
+                            findings);
         }
     }
 
@@ -280,7 +290,8 @@ public sealed class SpecStructureTests
         {
             fixture.WriteFile("sdd/specs/formatter/a.md", CreateSpec("FMT-A", "`A`", "FMT-A-001"));
             fixture.WriteFile("sdd/specs/formatter/b.md", CreateSpec("FMT-B", "`B`", "FMT-B-001"));
-            fixture.WriteFile("sdd/specs/README.md", "| Spec | ID prefix | Code owners |\n|---|---|---|\n| [formatter/a.md](formatter/a.md) | FMT-A | `Old` |\n");
+            fixture.WriteFile("sdd/specs/README.md",
+                              "| Spec | ID prefix | Code owners |\n|---|---|---|\n| [formatter/a.md](formatter/a.md) | FMT-A | `Old` |\n");
 
             // Act
             var findings = FindIndexProblems(fixture.Path);
@@ -510,7 +521,9 @@ public sealed class SpecStructureTests
         var codeFixProviders = CreateInstances<CodeFixProvider>(Assembly.Load("Reihitsu.Analyzer.CodeFixes"));
         var codeFixes = codeFixProviders.SelectMany(provider => provider.FixableDiagnosticIds.Select(id => (Id: id, Provider: provider)))
                                         .GroupBy(entry => entry.Id, StringComparer.Ordinal)
-                                        .ToDictionary(group => group.Key, group => group.Select(entry => entry.Provider).ToList(), StringComparer.Ordinal);
+                                        .ToDictionary(group => group.Key,
+                                                      group => group.Select(entry => entry.Provider).ToList(),
+                                                      StringComparer.Ordinal);
         var rules = new Dictionary<string, DiscoveredRule>(StringComparer.Ordinal);
 
         foreach (var analyzer in CreateInstances<DiagnosticAnalyzer>(Assembly.Load("Reihitsu.Analyzer")))
@@ -523,7 +536,11 @@ public sealed class SpecStructureTests
                                          .Prepend(analyzer.GetType().Name)
                                          .ToList();
 
-                rules[descriptor.Id] = new DiscoveredRule(descriptor.Category, descriptor.DefaultSeverity.ToString(), descriptor.IsEnabledByDefault, codeFix, typeNames);
+                rules[descriptor.Id] = new DiscoveredRule(descriptor.Category,
+                                                          descriptor.DefaultSeverity.ToString(),
+                                                          descriptor.IsEnabledByDefault,
+                                                          codeFix,
+                                                          typeNames);
             }
         }
 

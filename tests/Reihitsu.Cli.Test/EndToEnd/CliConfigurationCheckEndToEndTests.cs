@@ -69,16 +69,31 @@ public class CliConfigurationCheckEndToEndTests
             yield return ["""{ "formatting": { "maximumLineLength": 0 } }""", InvalidLengthProblem];
             yield return ["""{ "formatting": 150 }""", "The 'formatting' section must be a JSON object."];
             yield return ["""{ "formatting": { "maximumLineWidth": 120 } }""", "Unknown configuration setting 'formatting.maximumLineWidth'."];
-            yield return ["""{ "formatting": { "maximumLineLength": 120, "maximumLineLength": 0 } }""", "The 'formatting.maximumLineLength' setting appears more than once."];
-            yield return ["""{ "formatting": { "maximumLineLength": 0, "maximumLineLength": 120 } }""", InvalidLengthProblem + "\n" + "The 'formatting.maximumLineLength' setting appears more than once."];
-            yield return ["""{ "formatting": { }, "formatting": { "maximumLineLength": 120 } }""", "The 'formatting' section appears more than once."];
+            yield return [
+                             """{ "formatting": { "maximumLineLength": 120, "maximumLineLength": 0 } }""",
+                             "The 'formatting.maximumLineLength' setting appears more than once."
+                         ];
+            yield return [
+                             """{ "formatting": { "maximumLineLength": 0, "maximumLineLength": 120 } }""",
+                             InvalidLengthProblem + "\n" + "The 'formatting.maximumLineLength' setting appears more than once."
+                         ];
+            yield return [
+                             """{ "formatting": { }, "formatting": { "maximumLineLength": 120 } }""",
+                             "The 'formatting' section appears more than once."
+                         ];
             yield return ["""{ "formatting": { }, "formatting": { "maximumLineLength": 0 } }""", "The 'formatting' section appears more than once."];
             yield return ["""[ ]""", "The configuration root must be a JSON object."];
             yield return [string.Empty, EmptyProblem];
             yield return [" \n\t\n", EmptyProblem];
             yield return ["""{ } junk""", InvalidJsonProblem];
-            yield return ["""{ "formatting": { "maximumLineLength": 120 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""", InvalidJsonProblem];
-            yield return ["""{ "design": { "maximumMethodLines": 0 } }""", "The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647."];
+            yield return [
+                             """{ "formatting": { "maximumLineLength": 120 }, "naming": { "allowedNamespaceDeclarations": ["\uD800"] } }""",
+                             InvalidJsonProblem
+                         ];
+            yield return [
+                             """{ "design": { "maximumMethodLines": 0 } }""",
+                             "The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647."
+                         ];
             yield return ["""{ "naming": { "x": 1 } }""", "Unknown configuration setting 'naming.x'."];
             yield return ["""{ "layout": 1 }""", "Unknown configuration section 'layout'."];
         }

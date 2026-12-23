@@ -131,7 +131,9 @@ internal static class BlankLineCodeFixUtilities
     /// <param name="member">Member</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    public static Task<Document> FormatMemberOnLinesOfItsOwnAsync(Document document, MemberDeclarationSyntax member, CancellationToken cancellationToken)
+    public static Task<Document> FormatMemberOnLinesOfItsOwnAsync(Document document,
+                                                                  MemberDeclarationSyntax member,
+                                                                  CancellationToken cancellationToken)
     {
         return FormatMemberOnLinesOfItsOwnAsync(document, member, FormatNodeInDocumentAsync, cancellationToken);
     }
@@ -229,7 +231,10 @@ internal static class BlankLineCodeFixUtilities
     /// <param name="indentation">Whitespace that starts each line the line breaks begin</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    public static async Task<Document> SeparateMemberAsync(Document document, MemberDeclarationSyntax member, string indentation, CancellationToken cancellationToken)
+    public static async Task<Document> SeparateMemberAsync(Document document,
+                                                           MemberDeclarationSyntax member,
+                                                           string indentation,
+                                                           CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -249,7 +254,8 @@ internal static class BlankLineCodeFixUtilities
     /// <returns>The document with the formatted node</returns>
     public static async Task<Document> FormatNodeInDocumentAsync(Document document, SyntaxNode node, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, cancellationToken, CodeFixLineLength.NoLimit)
+                                       .ConfigureAwait(false)).Output;
     }
 
     /// <summary>
@@ -274,7 +280,13 @@ internal static class BlankLineCodeFixUtilities
     /// <param name="separatesClosingBraces">Whether the closing braces behind the member are given lines of their own</param>
     /// <param name="annotation">Annotation the member carries in the result</param>
     /// <returns>The updated document</returns>
-    private static Document BreakGaps(Document document, SyntaxNode root, MemberDeclarationSyntax member, string indentation, bool separates, bool separatesClosingBraces, out SyntaxAnnotation annotation)
+    private static Document BreakGaps(Document document,
+                                      SyntaxNode root,
+                                      MemberDeclarationSyntax member,
+                                      string indentation,
+                                      bool separates,
+                                      bool separatesClosingBraces,
+                                      out SyntaxAnnotation annotation)
     {
         var endOfLine = SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root));
         var firstToken = member.GetFirstToken();
@@ -295,7 +307,9 @@ internal static class BlankLineCodeFixUtilities
                                                      rewritten = rewritten.WithLeadingTrivia(CreateLineStartLeadingTrivia(rewritten, indentation));
                                                  }
 
-                                                 return original == lastToken && endsLine ? rewritten.WithTrailingTrivia(CreateLineEndTrailingTrivia(rewritten, endOfLine)) : rewritten;
+                                                 return original == lastToken && endsLine
+                                                            ? rewritten.WithTrailingTrivia(CreateLineEndTrailingTrivia(rewritten, endOfLine))
+                                                            : rewritten;
                                              });
         var memberAnnotation = new SyntaxAnnotation();
         var outerTokens = new Dictionary<SyntaxToken, SyntaxToken>();
@@ -348,7 +362,9 @@ internal static class BlankLineCodeFixUtilities
     /// <param name="root">Syntax root that contains <paramref name="member"/></param>
     /// <param name="member">Member</param>
     /// <returns>The closing braces, innermost first, each with the whitespace that starts its new line</returns>
-    private static List<(SyntaxToken ClosingBrace, string Indentation)> GetClosingBracesToSeparate(SourceText sourceText, SyntaxNode root, MemberDeclarationSyntax member)
+    private static List<(SyntaxToken ClosingBrace, string Indentation)> GetClosingBracesToSeparate(SourceText sourceText,
+                                                                                                   SyntaxNode root,
+                                                                                                   MemberDeclarationSyntax member)
     {
         var closingBraces = new List<(SyntaxToken ClosingBrace, string Indentation)>();
         var owner = member.Parent;

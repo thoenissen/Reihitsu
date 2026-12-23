@@ -211,7 +211,8 @@ public class CliMaxParallelismEndToEndTests
                                  "2 of 3 file(s) need formatting.",
                                  "Skipped 1 file(s) with unsupported syntax."),
                             output);
-            Assert.AreEqual(Join($"error: {uPath}(5,13): unsupported syntax: a comment between a variable declaration's own tokens. The file was left unchanged."), error);
+            Assert.AreEqual(Join($"error: {uPath}(5,13): unsupported syntax: a comment between a variable declaration's own tokens. The file was left unchanged."),
+                            error);
         }
     }
 
@@ -263,11 +264,19 @@ public class CliMaxParallelismEndToEndTests
 
                 Assert.AreEqual(ExitCodes.Success, oneExitCode);
                 Assert.AreEqual(oneExitCode, fourExitCode);
-                Assert.AreEqual(oneOutput.Replace(oneDir.Path, "<root>", StringComparison.Ordinal), fourOutput.Replace(fourDir.Path, "<root>", StringComparison.Ordinal));
-                Assert.AreEqual(oneError.Replace(oneDir.Path, "<root>", StringComparison.Ordinal), fourError.Replace(fourDir.Path, "<root>", StringComparison.Ordinal));
+                Assert.AreEqual(oneOutput.Replace(oneDir.Path, "<root>", StringComparison.Ordinal),
+                                fourOutput.Replace(fourDir.Path, "<root>", StringComparison.Ordinal));
+                Assert.AreEqual(oneError.Replace(oneDir.Path, "<root>", StringComparison.Ordinal),
+                                fourError.Replace(fourDir.Path, "<root>", StringComparison.Ordinal));
 
-                var oneFiles = Directory.EnumerateFiles(oneDir.Path, "*", SearchOption.AllDirectories).Select(path => Path.GetRelativePath(oneDir.Path, path)).Order(StringComparer.Ordinal).ToArray();
-                var fourFiles = Directory.EnumerateFiles(fourDir.Path, "*", SearchOption.AllDirectories).Select(path => Path.GetRelativePath(fourDir.Path, path)).Order(StringComparer.Ordinal).ToArray();
+                var oneFiles = Directory.EnumerateFiles(oneDir.Path, "*", SearchOption.AllDirectories)
+                                        .Select(path => Path.GetRelativePath(oneDir.Path, path))
+                                        .Order(StringComparer.Ordinal)
+                                        .ToArray();
+                var fourFiles = Directory.EnumerateFiles(fourDir.Path, "*", SearchOption.AllDirectories)
+                                         .Select(path => Path.GetRelativePath(fourDir.Path, path))
+                                         .Order(StringComparer.Ordinal)
+                                         .ToArray();
 
                 Assert.AreSequenceEqual(oneFiles, fourFiles);
 
@@ -344,7 +353,8 @@ public class CliMaxParallelismEndToEndTests
             Assert.AreEqual(oneExitCode, exitCode);
             Assert.AreEqual(oneOutput, output);
             Assert.AreEqual(string.Empty, error);
-            Assert.AreSequenceEqual(new[] { $"Not formatted: {linkFile}", $"Not formatted: {realFile}" }, lines.Take(2).Order(StringComparer.Ordinal).ToArray());
+            Assert.AreSequenceEqual(new[] { $"Not formatted: {linkFile}", $"Not formatted: {realFile}" },
+                                    lines.Take(2).Order(StringComparer.Ordinal).ToArray());
             Assert.AreEqual("2 of 2 file(s) need formatting.", lines[^1]);
             Assert.AreEqual(UnformattedSource, await File.ReadAllTextAsync(realFile, TestContext.CancellationToken));
         }
@@ -360,7 +370,8 @@ public class CliMaxParallelismEndToEndTests
     {
         for (var index = 0; index < 8; index++)
         {
-            tempDir.CreateFile(Path.Combine($"dir{index % 3}", $"Unformatted{index}.cs"), UnformattedSource.Replace("class A", $"class A{index}", StringComparison.Ordinal));
+            tempDir.CreateFile(Path.Combine($"dir{index % 3}", $"Unformatted{index}.cs"),
+                               UnformattedSource.Replace("class A", $"class A{index}", StringComparison.Ordinal));
         }
 
         tempDir.CreateFile(Path.Combine("dir0", "WithBom.cs"), UnformattedSource, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
