@@ -33,8 +33,8 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | Do RH6003-001, RH6008-001, RH6011-001, and RH6012-001 report a run that "directly follows the token", or one that follows code on the same line? | "Follows code on the same line" for RH6003, RH6011, RH6012; for RH6008-001, `main`'s text without its comment clause | The narrower text drops a form feed in the gap, which nobody asked for | It keeps what is reported today | spec amendment, pending |
-| 2 | Skeptic | Do the `/** */` commas go into the change doc's RH6002 blocks? | Yes | Today's fix output differs for them | The output itself is the open question 3 below | spec amendment, pending |
+| 1 | Skeptic | Do RH6003-001, RH6008-001, RH6011-001, and RH6012-001 report a run that "directly follows the token", or one that follows code on the same line? | "Follows code on the same line" for RH6003, RH6011, RH6012; for RH6008-001, `main`'s text without its comment clause | The narrower text drops a form feed in the gap, which nobody asked for | It keeps what is reported today | 7ae30bc |
+| 2 | Skeptic | Do the `/** */` commas go into the change doc's RH6002 blocks? | Yes | Today's fix output differs for them | The output itself is the open question 3 below | 7ae30bc |
 | 3 | Skeptic (architecture finding) | About twelve places need the same check "does the whitespace next to this token end at a comment", seven of them private copies of one loop | One shared decision that the analyzers and the fixes of RH6002, RH6016, and RH6021 read; no copy per rule. The shared spec's code owner then names it | A copy per rule is one rule stated twelve times; it is analyzer code, so neither refusing the class nor escalation 9 applies | Structure only | implementation, pending |
 | 4 | Skeptic | Issue text "matching the formatter, which keeps that whitespace" | Dropped as a reason; the PR states it | The formatter keeps it on one side of the comment only | No output depends on the reason | PR text |
 | 5 | Skeptic | Deferred register entry `rh6003-semicolon-behind-line-starting-comment.md` | Delete it in the commit that writes the run's note | Answer 1 decides it | Answered by the maintainer | note commit, pending |
@@ -45,6 +45,6 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 ## State
 
-Second batch answered (answers 3 to 5). Next: fresh spec author for the amendment (04-spec-author.md): answers 3 to 5, decisions 1 and 2, `Status: Accepted`. Then the test implementer (reads 02, 03, 04).
+Spec amendment done, change doc `Accepted` (04-spec-author.md, 7ae30bc); no output question is open. Next: test implementer (05-test-implementer.md), then implementer (06).
 
 thoenissen/Reihitsu#2445 is open and changes the formatter's spacing behind a comment that follows an opening bracket or `->`. Checked with that branch's formatter: no comma output changes, and `git merge-tree` shows no conflict. When it merges, merge `main` before the auditor.
