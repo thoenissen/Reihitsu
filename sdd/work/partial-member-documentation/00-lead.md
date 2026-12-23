@@ -71,4 +71,4 @@ None.
 
 ## Next step
 
-Implementer (`05-implementer.md`), with decision 5 (one shared owner, used by RH8203 too), then cleaner, spec checker, auditor, validator. Spawn the roles by their `subagent_type`.
+Cleaner (`06-cleaner.md`), then spec checker, then section 6 of `squad/lead.md` and the auditor, then the validator. Spawn the roles by their `subagent_type`.
