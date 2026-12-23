@@ -303,6 +303,30 @@ public class RH6020DereferenceAndAccessOfSymbolsMustBeSpacedCorrectlyAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies that the whitespace between the operator of a pointer indirection or an address-of expression and a comment on its line is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6020-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyWhitespaceBehindAPointerOperatorInFrontOfACommentIsNotReported()
+    {
+        const string testData = """
+                                unsafe class C
+                                {
+                                    void M(int a, int* p)
+                                    {
+                                        int v = * /* c */ p;
+                                        int* q = & /* c */ a;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, static test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
+    }
+
+    /// <summary>
     /// Verifies that a directive on the next line of the gap after a pointer indirection keeps the diagnostic and
     /// withholds the fix
     /// </summary>

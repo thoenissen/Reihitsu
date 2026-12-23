@@ -208,7 +208,7 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
             return token.WithTrailingTrivia(BuildTrailingTriviaBehindLabelColon(token.TrailingTrivia, desiredSpaces.Value));
         }
 
-        // Spacing is decided from the token pair alone, so a comment the next token carries in its leading trivia is
+        // No spacing rule reads the leading trivia of the next token, so a comment the next token carries there is
         // invisible to the rules that decided `desiredSpaces` above. They answer for the gap in front of that token,
         // but the whitespace they rewrite sits in front of the comment, so NoSpaceSpacingRule collapses `_a /** x */;` to `_a/** x */;` -
         // it only ever sees `_a` and `;`. Exempting that gap keeps the author's space in front of the comment.

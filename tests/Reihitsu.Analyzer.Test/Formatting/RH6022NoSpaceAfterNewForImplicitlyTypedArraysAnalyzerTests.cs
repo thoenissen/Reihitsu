@@ -290,6 +290,29 @@ public class RH6022NoSpaceAfterNewForImplicitlyTypedArraysAnalyzerTests : BatchC
         await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(testData));
     }
 
+    /// <summary>
+    /// Verifies that the whitespace between the <c>new</c> of an implicitly typed array and a comment on its line is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6022-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyWhitespaceBehindNewInFrontOfACommentIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var g = new /* c */ [] { 1 };
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

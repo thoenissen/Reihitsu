@@ -1224,7 +1224,7 @@ class C : System.IDisposable // c1
         // c2
         var p = s // c3
                 ?.Length;
-        var q = t.Substring(/* c4 */1) // c5
+        var q = t.Substring(/* c4 */ 1) // c5
                  .Length;
         var r = t.Trim(); // c6
 
@@ -1758,11 +1758,11 @@ class C : IDisposable // c1
                 orderby y, /* c5 */ -y
                 select y;
         var k = o is > 1 /* c6 */ and < 9;
-        var n = -(/* c7 */i);
+        var n = -(/* c7 */ i);
 
         i++; // c8
 
-        var a = new int[/* c9 */3];
+        var a = new int[/* c9 */ 3];
 
         return n; // c10
     }
@@ -1806,7 +1806,7 @@ class C
 {
     void M(bool b)
     {
-        var a = new List</* c1 */int>();
+        var a = new List</* c1 */ int>();
         var c = typeof(int? /* c2 */);
         var d = b /* c3 */ ? 1 : 2;
     }
@@ -2028,10 +2028,10 @@ class C
 
     void M(int /* c3 */ a)
     {
-        Use(/* c4 */(int x) => x);
+        Use(/* c4 */ (int x) => x);
     }
 
-    void N(/* c5 */int a)
+    void N(/* c5 */ int a)
     {
     }
 

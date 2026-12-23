@@ -1,0 +1,101 @@
+﻿using System.Threading.Tasks;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
+using Reihitsu.Analyzer.Rules.Clarity;
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Formatting;
+
+/// <summary>
+/// Test methods for <see cref="RH3202ExpressionStyleMethodsShouldNotBeUsedCodeFixProvider"/> on a method whose expression holds a
+/// comment behind an opening parenthesis
+/// </summary>
+[TestClass]
+public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests : BatchCodeFixTestsBase<RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer, RH3202ExpressionStyleMethodsShouldNotBeUsedCodeFixProvider>
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies the change doc's example: the fix keeps the signature as written, and writes one space behind the comment that
+    /// follows the <c>(</c> in the body it lays out, as the formatter does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixWritesOneSpaceBehindACommentThatFollowsAParenthesisInTheBody(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int N(/* c */int a) {|RH3202:=> Get(/* c */ a)|};
+
+                                    int Get(int value)
+                                    {
+                                        return value;
+                                    }
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      int N(/* c */int a)
+                                      {
+                                          return Get(/* c */ a);
+                                      }
+
+                                      int Get(int value)
+                                      {
+                                          return value;
+                                      }
+                                  }
+                                  """;
+
+        await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
+    }
+
+    #endregion // Tests
+
+    #region BatchCodeFixTestsBase
+
+    /// <inheritdoc/>
+    protected override FixAllScenario GetFixAllScenario()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int First(int a) {|#0:=> (/* c */a + 1) * 2|};
+
+                                    int Second(int a) {|#1:=> (/* c */ a + 2) * 2|};
+                                }
+                                """;
+
+        const string resultData = """
+                                  class C
+                                  {
+                                      int First(int a)
+                                      {
+                                          return (/* c */ a + 1) * 2;
+                                      }
+
+                                      int Second(int a)
+                                      {
+                                          return (/* c */ a + 2) * 2;
+                                      }
+                                  }
+                                  """;
+
+        // Verifies that two methods whose expressions hold such a comment are fixed in one Fix All iteration
+        return new FixAllScenario(testData.Replace("\r\n", "\n"),
+                                  resultData.Replace("\r\n", "\n"),
+                                  Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2),
+                                  static config => config.NumberOfFixAllIterations = 1);
+    }
+
+    #endregion // BatchCodeFixTestsBase
+}

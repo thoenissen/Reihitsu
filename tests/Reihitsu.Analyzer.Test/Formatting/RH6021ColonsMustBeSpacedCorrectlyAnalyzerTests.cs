@@ -314,35 +314,63 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when a comment sits inside the flagged same-line gap, since applying
-    /// the fix would otherwise delete or glue the comment
+    /// Verifies that no base-list or constructor-initializer colon is reported for a side on which a comment stands next to it,
+    /// with no whitespace, one space, or a tab next to the colon
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoActionIsOfferedWhenCommentIsInFlaggedGap()
+    [Requirement("RH6021-001")]
+    [Requirement("RH6021-002")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySidesWithACommentAreNotReported()
     {
         const string testData = """
-                                internal class TestClass :/* comment */System.IDisposable
+                                class B
                                 {
-                                    public void Dispose()
+                                    public B()
+                                    {
+                                    }
+
+                                    public B(int a)
+                                    {
+                                    }
+                                }
+
+                                class C :/* c */ B
+                                {
+                                }
+
+                                class D /* c */: B
+                                {
+                                }
+
+                                class E/* c */:/* c */B
+                                {
+                                }
+
+                                class F : /* c */B
+                                {
+                                }
+
+                                class G /* c */→:→/* c */ B
+                                {
+                                    public G()/* c */:/* c */base(1)
+                                    {
+                                    }
+
+                                    public G(int a) /* c */: /* c */this()
                                     {
                                     }
                                 }
                                 """;
 
-        var actions = await GetCodeFixActionsAsync(testData,
-                                                   RH6021ColonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root => root.DescendantTokens()
-                                                               .Single(token => token.IsKind(SyntaxKind.ColonToken))
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await Verify(ExpandWhitespaceMarkers(testData));
     }
 
     /// <summary>
     /// Verifies that a base-list colon of a class, enum, record with a primary constructor, or struct, and a
-    /// constructor-initializer colon, is reported once when a side has no whitespace, a tab next to the colon, or a
-    /// comment that ends directly in front of it
+    /// constructor-initializer colon, is reported once when a side has no whitespace or a tab next to the
+    /// colon
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -382,10 +410,6 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
                                 }
 
                                 class D→{|RH6021::|} B, I
-                                {
-                                }
-
-                                class E /* note */{|RH6021::|} B
                                 {
                                 }
 
@@ -620,27 +644,171 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that a comment that ends directly in front of the colon is reported and withholds the fix, because the
-    /// fix would rewrite the gap the comment is in
+    /// Verifies that a base-list or constructor-initializer colon with a comment on one side of its line and a missing space on
+    /// the other is reported, and that the fix inserts the space only on the side without the comment
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH6021-001")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH6021-005")]
-    [Requirement("SHARED-GAP-001")]
-    public async Task VerifyFixIsNotOfferedWhenCommentIsInRewrittenGap()
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixCorrectsOnlyTheSideWithoutAComment(string endOfLine)
     {
         const string testData = """
                                 class B
                                 {
+                                    public B()
+                                    {
+                                    }
+
+                                    public B(int a)
+                                    {
+                                    }
                                 }
 
-                                class C /* note */{|RH6021::|} B
+                                class C{|RH6021::|}/* c */ B
+                                {
+                                }
+
+                                class D /* c */{|RH6021::|}B
+                                {
+                                }
+
+                                class E{|RH6021::|}/** c */ B
+                                {
+                                    public E()/* c */{|RH6021::|}base(1)
+                                    {
+                                    }
+
+                                    public E(int a){|RH6021::|}/* c */this()
+                                    {
+                                    }
+                                }
+
+                                class F /** c */{|RH6021::|}B
                                 {
                                 }
                                 """;
+        const string fixedData = """
+                                 class B
+                                 {
+                                     public B()
+                                     {
+                                     }
 
-        await VerifyNoCodeFixIsOffered(testData);
+                                     public B(int a)
+                                     {
+                                     }
+                                 }
+
+                                 class C :/* c */ B
+                                 {
+                                 }
+
+                                 class D /* c */: B
+                                 {
+                                 }
+
+                                 class E :/** c */ B
+                                 {
+                                     public E()/* c */: base(1)
+                                     {
+                                     }
+
+                                     public E(int a) :/* c */this()
+                                     {
+                                     }
+                                 }
+
+                                 class F /** c */: B
+                                 {
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a base-list colon next to a comment that spans lines, starts the line, or ends it is reported for its other
+    /// side only, and that the fix leaves the comment and the line break unchanged
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6021-005")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixKeepsACommentThatSpansTheLineOfTheColon(string endOfLine)
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public B()
+                                    {
+                                    }
+
+                                    public B(int a)
+                                    {
+                                    }
+                                }
+
+                                class C /* x
+                                    y */{|RH6021::|}B
+                                {
+                                }
+
+                                class D{|RH6021::|}/* x
+                                    y */ B
+                                {
+                                }
+
+                                class E
+                                    /* c */{|RH6021::|}B
+                                {
+                                }
+
+                                class F{|RH6021::|} // c
+                                    B
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class B
+                                 {
+                                     public B()
+                                     {
+                                     }
+
+                                     public B(int a)
+                                     {
+                                     }
+                                 }
+
+                                 class C /* x
+                                     y */: B
+                                 {
+                                 }
+
+                                 class D :/* x
+                                     y */ B
+                                 {
+                                 }
+
+                                 class E
+                                     /* c */: B
+                                 {
+                                 }
+
+                                 class F : // c
+                                     B
+                                 {
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>

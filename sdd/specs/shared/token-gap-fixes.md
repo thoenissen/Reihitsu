@@ -24,19 +24,21 @@ A code fix that uses this requirement MUST NOT be offered when a gap it rewrites
 
 Why: Rewriting the whitespace next to a comment glues the comment to a token or changes what it appears to annotate, and the author decides where a comment goes (`documentation/rules/general-notes.md`). Each side is decided on its own, so a comment on a side the fix does not touch is no reason to refuse the side it does.
 
-Example — RH6021, which reports a base-list colon without a space on each side, and RH6016, which reports whitespace next to a member-access symbol:
+Example — RH5402, which reports the opening brace of a multi-line statement block on the line of the code in front of it:
 
 ```csharp
-class B
+class C
 {
-}
-
-class C /* note */{|RH6021::|} B
-{
+    void M(bool a)
+    {
+        if (a) /* note */ {|RH5402:{|}
+            M(a);
+        }
+    }
 }
 ```
 
-is reported, and no code fix is offered. In
+is reported, and no code fix is offered. For RH6021, which reports a base-list colon without a space on each side, and RH6016, which reports whitespace next to a member-access symbol, in
 
 ```csharp
 class B

@@ -2,7 +2,6 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
-using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
@@ -53,18 +52,10 @@ public class RH6020DereferenceAndAccessOfSymbolsMustBeSpacedCorrectlyAnalyzer : 
         }
 
         var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
-        var start = node.OperatorToken.Span.End;
-        var end = start;
 
-        while (end < sourceText.Length
-               && (sourceText[end] == ' ' || sourceText[end] == '\t'))
+        if (AdjacentTokenSpacingUtilities.GetWhitespaceBehind(node.OperatorToken, sourceText) is { } whitespaceSpan)
         {
-            end++;
-        }
-
-        if (end > start)
-        {
-            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Node.SyntaxTree, TextSpan.FromBounds(start, end))));
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Node.SyntaxTree, whitespaceSpan)));
         }
     }
 
