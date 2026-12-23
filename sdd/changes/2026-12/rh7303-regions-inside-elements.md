@@ -17,7 +17,7 @@
 - **RH7303-006**: the RH7303 fix is withheld where nothing but lines of region directives, whichever regions they belong to, stands between a comment and the code behind the region, so the comment would stand directly above that code. The comment check is the one of the RH7310 fix, which is withheld for a comment above the one region it removes.
 - **RH7310-005**: a comment that starts the line directly above the `#region` withholds the fix, and a comment behind code keeps it, as before. The fix met neither statement for every comment: it missed a second comment on the line and took a `/** */` comment behind code for one that starts the line (change 22). The requirement now also says that a `/* */` comment over several lines counts, as it did for the fix already.
 - **RH7309-005**: the RH7309 fix is withheld when a region directive between two of the regions it reorders has its partner elsewhere.
-- **SHARED-FIX-007**: a fix that removes region lines on the first or the last lines of a file leaves no blank line at the start and no line break at the end. Before, the requirement named only the start and the end of a body.
+- **SHARED-FIX-007**: a fix that removes region lines on the first or the last lines of a file leaves no blank line at the start and no line break at the end, also where a directive then ends the file. Before, the requirement named only the start and the end of a body.
 - **Fix All of RH7303 and RH7310** gives what the single fixes give one after another, as SHARED-FIX-002 already requires; before, it left blank lines behind where two removed regions stand next to each other or one inside the other (change 23).
 
 The formatter's output does not change. It refuses a file with a region inside a member or a header already; FMT-UNSUP-023 now reads the places between declarations from SHARED-TYPEREGION-005 instead of stating them again.
@@ -602,7 +602,42 @@ Console.WriteLine(2);
 | RH7310, empty region on the last lines | the line breaks in front of the region are left at the end, and RH5603 reports them | no line break left at the end |
 | RH7310, empty region on the first lines, a blank line below it | the file starts with a blank line, which RH5028 reports | no blank line left at the start |
 
-Where a directive such as `#endif` ends the file after the removal, its own line break stays.
+The same holds where a directive of any kind ends the file after the removal, for both rules. For RH7310, with `⏎` for a line break at the end of the file:
+
+```csharp
+class C
+{
+}
+
+#pragma warning restore CS1591 // end
+
+#region Types
+
+#endregion
+```
+
+Before, the fix leaves the line break of the directive and a second one, and RH5603 reports them:
+
+```csharp
+class C
+{
+}
+
+#pragma warning restore CS1591 // end⏎
+⏎
+```
+
+After:
+
+```csharp
+class C
+{
+}
+
+#pragma warning restore CS1591 // end
+```
+
+A line break at the end of the file stays as written where the removed region does not stand on the last lines.
 
 ### 21. RH7303 — an `#endregion` that no `#region` opens
 
@@ -764,6 +799,8 @@ The maintainer decided that a region directive inside a using directive or an ex
 
 The maintainer decided that the RH7303 and RH7310 fixes remove the blank lines and line breaks that the removal leaves at the two edges of a file. Left in place, RH5028 and RH5603 would report them.
 
+The maintainer decided in a later answer that this includes the line break of a directive that ends the file after the removal. The first answer had left that line break in place. Since then, [a file that ends in a directive ends without a line break](directive-final-line-break.md): the formatter removes that line break, and RH5603 reports it.
+
 ### The type rules leave out a pair, not a directive
 
 The maintainer decided that a region with one directive inside an element and the other between declarations is left out as a pair by the rules that read a type's regions, so the region around it ends where the compiler ends it. The compiler pairs the directives, so the one that is left belongs to no other region. Leaving out each directive on its own would let the `#endregion` that is left close the region around it. In change 17 with an expression body, `int M() =>`, `#region Work`, `1;`, RH7305 does not report `C` today; leaving out each directive on its own would add a report on a type whose members all lie in `Methods`.
@@ -787,6 +824,7 @@ The maintainer was not asked about these changes. Each is decided as follows:
 - **Report only the `#region` of a region that ends directly behind the type it starts in, and only the directive inside a statement of a region that holds a part of one** — rejected: the user would get a report without a fix for a region that groups no declaration.
 - **Leave regions inside a using directive or an extern alias directive unreported** — rejected: such a region groups no directive.
 - **Leave the line breaks at the edges of a file to RH5028 and RH5603** — rejected: the fix would leave a second correction behind.
+- **Keep the line break of a directive that ends the file after the removal** — rejected: `reihitsu-format` removes it and RH5603 reports it, so the fix would leave a second correction behind here too.
 - **Judge each region alone for the comment** — rejected: with one empty region directly inside another, both fixes would be offered and Fix All would leave the comment on other code.
 - **Keep offering the RH7303 fix next to a comment at the end of the region** — rejected: the comment would then describe the code behind the region.
 - **Move the blocks across a region directive that belongs to neither** — rejected: the region would enclose other members than the author wrote; RH7309 still reports the order, and such a shape is rare.
