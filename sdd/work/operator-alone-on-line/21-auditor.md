@@ -27,7 +27,7 @@ Time of `FindFirstMisalignment` of the Release assembly at the head, correct lay
 
 Finding 1 measured 28 times the cost for eight times the depth; it is now 9.3 times. By tracing, the remaining members hold: the first token of a branch lies in its own condition, so no two levels walk the same tokens; `WhenTrue.GetLastToken()` and `IsSingleLine` are as on `main`; a lambda body or an assignment whose value is a conditional is an outermost conditional of its own, whose growth comes from `IsSingleLine` and is as on `main`.
 
-The report is unchanged: old and new expression give the same position on seven constructed inputs with branches present, missing, behind a comment, and behind an `#if` (14 branches, 6 of them missing).
+The report is unchanged: old and new expression give the same position on seven constructed inputs with branches present, missing, behind a comment, and behind an `#if` (14 branches, 7 of them missing).
 
 ## Findings
 
