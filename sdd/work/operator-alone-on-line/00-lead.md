@@ -60,4 +60,5 @@
 - `origin/main` (6ff1143) merged after handover 17; the only shared file is `sdd/specs/requirement-ids.txt`.
 - Implementer done (4f8c62e, handover 18): cost test green (ratio 1.9 to 9.5), RH5302/RH5308 and architecture tests green.
 - Cleaner done (8f2c71f, handover 19): nothing to change, Release build 0 warnings.
-- Next: spec checker (20), auditor on the repair (21), validator (22), then publishing.
+- Spec checker done (230f23b, handover 20): consistent, no finding.
+- Next: auditor on the repair (21), validator (22), then publishing.
