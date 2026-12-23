@@ -26,18 +26,22 @@ internal static class XmlDocumentationExpander
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The expanded XML documentation root, when available</returns>
     /// <remarks>
-    /// The symbol of a part can carry the other part's documentation only when both parts have a documentation comment,
-    /// so only then is the part's documentation expanded on its own, which costs a compilation of its comments
+    /// The compiler gives the symbol of an implementing part that part's own documentation, and the symbol of a defining
+    /// part the implementing part's whenever that part has a documentation comment. A defining part that has a comment too
+    /// is therefore the one declaration whose documentation is expanded on its own, which costs a compilation of its
+    /// comments. Every other declaration, and either part when only one of them has a comment, is read from its symbol; the
+    /// symbol of a defining part without a comment then carries the implementing part's documentation
     /// </remarks>
     internal static XElement GetExpandedDocumentation(MemberDeclarationSyntax declaration,
                                                       SemanticModel semanticModel,
                                                       CancellationToken cancellationToken)
     {
         if (PartialMemberUtilities.TryGetParts(declaration, semanticModel, cancellationToken, out var definingPart, out var implementingPart)
+            && PartialMemberUtilities.IsSameDeclaration(declaration, definingPart)
             && DirectDocumentationSyntaxChecker.GetDocumentationComment(definingPart) != null
             && DirectDocumentationSyntaxChecker.GetDocumentationComment(implementingPart) != null)
         {
-            return GetExpandedDocumentationOfPart(declaration, semanticModel, cancellationToken);
+            return GetExpandedDocumentationOfDefiningPart(declaration, semanticModel, cancellationToken);
         }
 
         var declaredSymbol = GetDeclaredSymbol(declaration, semanticModel, cancellationToken);
@@ -143,10 +147,10 @@ internal static class XmlDocumentationExpander
     }
 
     /// <summary>
-    /// Parses the expanded documentation XML of one part of a partial member: the part's own documentation
-    /// comments and the content their <c>&lt;include&gt;</c> elements bring in, never the other part's
+    /// Parses the expanded documentation XML of the defining part of a partial member: the part's own documentation
+    /// comments and the content their <c>&lt;include&gt;</c> elements bring in, never the implementing part's
     /// </summary>
-    /// <param name="declaration">Declaration of the part</param>
+    /// <param name="definingPart">Declaration of the defining part</param>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The expanded XML documentation root, when available</returns>
@@ -154,25 +158,29 @@ internal static class XmlDocumentationExpander
     /// The compiler gives the symbol of a defining part the implementing part's documentation whenever that part has any,
     /// so the documentation is not read from the part's symbol. The part's documentation comments are compiled instead in
     /// front of a placeholder type, with the tree's path and the compilation's options, so the compiler resolves every
-    /// <c>&lt;include&gt;</c> element as it does for the part itself
+    /// <c>&lt;include&gt;</c> element as it does for the part itself. An empty ordinary comment stands in for every other
+    /// trivia of the part except white space and line breaks, so the compiler also chooses the comments that count as it
+    /// does for a declaration in one part with the same leading trivia (SHARED-DOC-020)
     /// </remarks>
-    private static XElement GetExpandedDocumentationOfPart(MemberDeclarationSyntax declaration,
-                                                           SemanticModel semanticModel,
-                                                           CancellationToken cancellationToken)
+    private static XElement GetExpandedDocumentationOfDefiningPart(MemberDeclarationSyntax definingPart,
+                                                                   SemanticModel semanticModel,
+                                                                   CancellationToken cancellationToken)
     {
-        var documentationText = string.Concat(DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration)
-                                                                              .Select(obj => obj.ToFullString() + "\n"));
-
-        if (documentationText.Length == 0
-            || semanticModel.Compilation.Options is not CSharpCompilationOptions compilationOptions
-            || declaration.SyntaxTree.Options is not CSharpParseOptions parseOptions)
+        if (semanticModel.Compilation.Options is not CSharpCompilationOptions compilationOptions
+            || definingPart.SyntaxTree.Options is not CSharpParseOptions parseOptions)
         {
             return null;
         }
 
+        var documentationText = string.Concat(definingPart.GetLeadingTrivia()
+                                                          .Where(obj => obj.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                                                        && obj.IsKind(SyntaxKind.EndOfLineTrivia) == false)
+                                                          .Select(obj => obj.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
+                                                                             ? documentationComment.ToFullString() + "\n"
+                                                                             : "//\n"));
         var placeholderTree = CSharpSyntaxTree.ParseText(documentationText + "class P\n{\n}\n",
                                                          parseOptions,
-                                                         declaration.SyntaxTree.FilePath,
+                                                         definingPart.SyntaxTree.FilePath,
                                                          cancellationToken: cancellationToken);
         var placeholderCompilation = CSharpCompilation.Create(semanticModel.Compilation.AssemblyName, [placeholderTree], options: compilationOptions);
 

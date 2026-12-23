@@ -248,7 +248,7 @@ internal static class PartialMemberUtilities
     /// <param name="left">First declaration</param>
     /// <param name="right">Second declaration</param>
     /// <returns><see langword="true"/> when both stand at the same place of the same tree</returns>
-    private static bool IsSameDeclaration(SyntaxNode left, SyntaxNode right)
+    internal static bool IsSameDeclaration(SyntaxNode left, SyntaxNode right)
     {
         return left != null
                && right != null

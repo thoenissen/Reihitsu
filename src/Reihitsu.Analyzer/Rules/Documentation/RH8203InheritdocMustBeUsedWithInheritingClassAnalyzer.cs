@@ -41,34 +41,39 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
 
     /// <summary>
     /// Get the <c>inheritdoc</c> elements of a part of a partial member. Each part of a partial member is judged by its own
-    /// documentation (SHARED-DIAG-004). Later comments are read from the part's syntax unless one of its comments holds an
-    /// include element; only then is the part's documentation expanded
+    /// documentation (SHARED-DIAG-004). The part's documentation is expanded only when one of its comments holds an include
+    /// element. Later comments are read from the part's syntax when there is none, or when the expansion holds no
+    /// <c>inheritdoc</c> element
     /// </summary>
     /// <param name="declaration">Declaration of the part</param>
     /// <param name="context">Context</param>
-    /// <param name="laterInheritdocNode">The first direct <c>inheritdoc</c> tag of a later documentation comment of the part, when its comments are read from the syntax</param>
-    /// <returns>The first <c>inheritdoc</c> element of the part's expanded documentation, or <see langword="null"/> when its comments are read from the syntax</returns>
+    /// <param name="laterInheritdocNode">The first direct <c>inheritdoc</c> tag of a later documentation comment of the part, when the later comments are read from the syntax</param>
+    /// <returns>The first <c>inheritdoc</c> element of the part's expanded documentation, or <see langword="null"/> when it is not expanded or holds none</returns>
     private static XElement GetInheritdocOfPart(MemberDeclarationSyntax declaration,
                                                 SyntaxNodeAnalysisContext context,
                                                 out XmlNodeSyntax laterInheritdocNode)
     {
         var documentationComments = DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration);
 
-        if (documentationComments.Any(obj => DirectDocumentationSyntaxChecker.GetTagsIncludingNested(obj, "include").Length > 0))
-        {
-            laterInheritdocNode = null;
-
-            return XmlDocumentationExpander.GetFirstExpandedElement(XmlDocumentationExpander.GetExpandedDocumentation(declaration,
-                                                                                                                      context.SemanticModel,
-                                                                                                                      context.CancellationToken),
-                                                                    "inheritdoc");
-        }
-
         laterInheritdocNode = documentationComments.Skip(1)
                                                    .Select(obj => DirectDocumentationSyntaxChecker.GetFirstDirectTag(obj, "inheritdoc"))
                                                    .FirstOrDefault(obj => obj != null);
 
-        return null;
+        if (documentationComments.Any(obj => DirectDocumentationSyntaxChecker.GetTagsIncludingNested(obj, "include").Length > 0) == false)
+        {
+            return null;
+        }
+
+        var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, context.SemanticModel, context.CancellationToken);
+        var expandedInheritdocElement = XmlDocumentationExpander.GetFirstExpandedElement(expandedDocumentation, "inheritdoc");
+
+        // Documentation that cannot be expanded, such as malformed XML, yields no element from a later comment either
+        if (expandedDocumentation == null || expandedInheritdocElement != null)
+        {
+            laterInheritdocNode = null;
+        }
+
+        return expandedInheritdocElement;
     }
 
     /// <summary>
