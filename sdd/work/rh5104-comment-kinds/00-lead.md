@@ -61,4 +61,4 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
 
 ## Next step
 
-Full audit of 43b6923: one low finding (`11-auditor.md`). Repair round 2 of 3: implementer, cleaner, spec checker, auditor on the repair, then the validator.
+Audit passed (`14-auditor.md`); audited SHA b8b0e1625e6b70fdaebed098aedb4bad0bedea0b. Validator, then section 8: run note, register (decision 10 sighting, two new entries), delete this folder, publish. No issue-manager candidates.
