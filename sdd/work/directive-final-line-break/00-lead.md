@@ -34,10 +34,12 @@ None yet.
 | 1 | Spec author | Full draft without a separate shape question first | Accepted | The questions are confirmations of a proposed answer; their neighbours are in the same batch | All three outputs are asked before any test | c256047 |
 | 2 | Spec author | Where the `///` rule goes | FMT-CLEAN-006, no new requirement | One owner for a comment that ends a file | Spec structure only | c256047 |
 | 3 | Spec author | How RH5603 gains the case | RH5603-001 and -002 are widened, no new requirement | Same decision for a directive as for a token | The analyzer does not change | c256047 |
-| 4 | Skeptic | FMT-CLEAN-007 and files the formatter skips | State the syntax-error cause once; it covers an active `#error` and a missing `#endif` | By the cause, not by a list | Such files are skipped today and stay so | amendment |
-| 5 | Skeptic | Whitespace inside an unclosed `///` tag at the file end | It stays wherever it stands in the comment | Text of the comment, as today | Output unchanged from `main` | amendment |
-| 6 | Skeptic | RH5603-001 and a file of only line breaks and whitespace | Include it | Clarification of what the rule reports today | The analyzer does not change | amendment |
+| 4 | Skeptic | FMT-CLEAN-007 and files the formatter skips | State the syntax-error cause once; it covers an active `#error` and a missing `#endif` | By the cause, not by a list | Such files are skipped today and stay so | c722ee8 |
+| 5 | Skeptic | Whitespace inside an unclosed `///` tag at the file end | It stays wherever it stands in the comment | Text of the comment, as today | Output unchanged from `main` | c722ee8 |
+| 6 | Skeptic | RH5603-001 and a file of only line breaks and whitespace | Include it | Clarification of what the rule reports today | The analyzer does not change | c722ee8 |
 | 7 | Skeptic | The issue's regression tests are too narrow | Add `///` (closed and unclosed XML), files without code, CRLF | The change covers them | Tests only | test implementer |
+| 8 | Spec author | Row 5 against FMT-DOC-006 | Narrowed: whitespace behind the content of the last `///` line stays; a last line of only `///` and whitespace is FMT-DOC-006's | FMT-DOC-006 is unchanged and strips it today | Output unchanged from `main` | c722ee8 |
+| 9 | Spec author | Row 6 also needs RH5603-003 and -004 | Accepted | Span and fix result were undefined for a file of only line breaks and whitespace | Both describe today's behavior | c722ee8 |
 
 ## Follow-up candidates
 
@@ -45,4 +47,4 @@ None yet.
 
 ## Next step
 
-Spec author amends for skeptic findings 1 to 3 (`03-spec-author.md`), then output questions 1 to 3 go to the maintainer, before the test implementer.
+Waiting for the maintainer's answers to output questions 1 to 3 (texts: the change doc's `Visible output changes`; option A removes the line break, B keeps it and RH5603 stops reporting it). With A for all: spec author sets `Status: Accepted` and records the answers under `Decisions` in a status-only follow-up due before the spec checker, and the test implementer starts (`04-test-implementer.md`; skeptic findings 4 and 5 are its).
