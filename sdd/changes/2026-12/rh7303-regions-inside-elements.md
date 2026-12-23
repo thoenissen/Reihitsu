@@ -13,6 +13,7 @@
 - **SHARED-TYPEREGION-008**: in a file with top-level statements, a region that holds a top-level statement or a part of one, or stands between two of them, is inside an element with both directives. Every other region of the file is judged as in any other file.
 - **SHARED-TYPEREGION-006**: the top-level regions of a type are the pairs, as the compiler pairs them, whose two directives both lie between the type's own members. A pair with one directive elsewhere is left out as a whole. Before, the requirement did not decide a type in which a region crosses the start or the end of a member. A `#region` without an `#endregion` between the members still counts as enclosing everything behind it, as before.
 - **RH7303** reports every directive inside an element, and its fix removes both lines of a region whose two directives are reported. **RH7304** and **RH7310** report no region with a directive inside an element. The rules that read a type's regions — RH7305, RH7305A, RH7308, RH7309, RH7311, RH7401 to RH7412, and the ordering rules RH7102, RH7103, RH7109, and RH7110 — no longer count such a region.
+- **RH7303-001, RH7303-005**: an `#endregion` that no `#region` opens is reported inside an element, without a fix, like a `#region` that no `#endregion` closes.
 - **RH7303-006**: the RH7303 fix is withheld where nothing but lines of region directives, whichever regions they belong to, stands between a comment and the code behind the region, so the comment would stand directly above that code. The RH7310 fix is already withheld in the same case for the one region it removes. **RH7310-005** now says, as the fix does already, that a `/* */` comment over several lines counts; it counts for RH7303 as well.
 - **RH7309-005**: the RH7309 fix is withheld when a region directive between two of the regions it reorders has its partner elsewhere.
 - **SHARED-FIX-007**: a fix that removes region lines on the first or the last lines of a file leaves no blank line at the start and no line break at the end. Before, the requirement named only the start and the end of a body.
@@ -27,7 +28,7 @@ The same fix moves regions across a region directive whose partner stands elsewh
 
 ## Visible output changes
 
-"Before" is the output on `main`, read with `scripts/apply-fix.sh`. A block without a second block is the input, with the change stated below it.
+"Before" is the output on `main`, read with `scripts/apply-fix.sh`, and for change 21, whose input does not compile, by running the analyzer directly. A block without a second block is the input, with the change stated below it.
 
 ### 1. RH7303 — a region inside a member or a header
 
@@ -600,6 +601,34 @@ Console.WriteLine(2);
 | RH7310, empty region on the first lines, a blank line below it | the file starts with a blank line, which RH5028 reports | no blank line left at the start |
 
 Where a directive such as `#endif` ends the file after the removal, its own line break stays.
+
+### 21. RH7303 — an `#endregion` that no `#region` opens
+
+```csharp
+class C
+{
+    void M(int a,
+           #endregion
+           int b)
+    {
+        M(a, b);
+        #endregion
+        M(b, a);
+    }
+
+    int F() =>
+        #endregion
+        1;
+
+    #endregion
+}
+```
+
+Before: not reported, wherever it stands. After: the three `#endregion` directives inside `M` and `F` are reported, and no fix is offered, because there is no region to remove. The last one stands between declarations and is not reported.
+
+The same holds for such a directive in front of a token of a top-level statement, and for an `#endregion` in a branch of an `#if` whose `#region` stands outside that branch, which the compiler does not pair. The code does not compile before or after (CS1028, or CS1027 in the branch of an `#if`).
+
+RH7303-001 decides it: before this change it already required a report for every `#endregion` inside executable code, each directive on its own, and `main` did not meet that for an `#endregion` without a `#region`. The places this change adds follow the same requirement. A `#region` that no `#endregion` closes was reported in a block body and in front of a top-level statement before, without a fix, and still is; the other places inside an element are new for it, as for any region directive.
 
 ## Decisions
 
