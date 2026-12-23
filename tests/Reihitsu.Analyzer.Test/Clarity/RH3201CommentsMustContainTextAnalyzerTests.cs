@@ -473,7 +473,7 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3201-002")]
+    [Requirement("RH3201-001")]
     public async Task EmptyLineNextToADocumentationCommentIsReported()
     {
         const string testCode = """
@@ -533,42 +533,30 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Characterizes that an empty comment next to a line that holds only a <c>/* */</c> comment is reported and
-    /// removed, as is an empty <c>/* */</c> line between two <c>//</c> lines
+    /// Verifies an empty comment next to a line that holds only a <c>/* */</c> comment is not reported, and neither is an empty
+    /// <c>/* */</c> line between two <c>//</c> lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task EmptyCommentsNextToBlockCommentLinesAreReportedAndRemoved()
+    [Requirement("RH3201-002")]
+    public async Task EmptyCommentsNextToBlockCommentLinesAreNotReported()
     {
         const string testCode = """
                                 class C
                                 {
                                     /* First. */
-                                    {|RH3201://|}
+                                    //
                                     // Second.
                                     int _a;
 
                                     // First.
-                                    {|RH3201:/* */|}
+                                    /* */
                                     // Second.
                                     int _b;
                                 }
                                 """;
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     /* First. */
-                                     // Second.
-                                     int _a;
-
-                                     // First.
-                                     // Second.
-                                     int _b;
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(testCode);
     }
 
     /// <summary>
@@ -979,12 +967,12 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Characterizes that an empty <c>//</c> line above a <c>///</c> comment inside a method body is reported and
-    /// removed
+    /// Verifies an empty <c>//</c> line above a <c>///</c> comment in a method body, which documents nothing, is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task EmptyLineAboveTripleSlashCommentInMethodBodyIsReportedAndRemoved()
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineAboveTripleSlashCommentInMethodBodyIsNotReported()
     {
         const string testCode = """
                                 class C
@@ -992,46 +980,46 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
                                     void M()
                                     {
                                         // First.
-                                        {|RH3201://|}
+                                        //
                                         /// Second.
                                         M();
                                     }
                                 }
                                 """;
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         // First.
-                                         /// Second.
-                                         M();
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(testCode);
     }
 
     /// <summary>
-    /// Characterizes that an empty <c>//</c> comment after code between two comment lines is not reported
+    /// Verifies an empty <c>//</c> comment after code between two comment lines is reported and removed, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task TrailingEmptyCommentBetweenCommentLinesIsNotReported()
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-005")]
+    public async Task TrailingEmptyCommentBetweenCommentLinesIsReportedAndRemoved()
     {
         const string testCode = """
                                 class C
                                 {
                                     // First.
-                                    int _a; //
+                                    int _a; {|RH3201://|}
                                     // Second.
                                     int _b;
                                 }
                                 """;
 
-        await Verify(testCode);
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     // First.
+                                     int _a;
+                                     // Second.
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
     }
 
     /// <summary>
