@@ -276,14 +276,15 @@ internal sealed class CommentBlockLines
     }
 
     /// <summary>
-    /// Adds code, a directive, or disabled text
+    /// Adds code, a directive, or disabled text. A directive that is not the first thing on its line is a skipped token whose
+    /// text holds the line break behind it, so a comment on the next line does not follow it
     /// </summary>
     /// <param name="span">Span with text, whose last character may be a line break</param>
     private void AddCode(TextSpan span)
     {
         MarkLines(_hasCode, GetLine(span.Start), GetLine(span.End - 1));
 
-        _isBehindCode = true;
+        _isBehindCode = LineEndingUtilities.IsLineTerminator(_sourceText[span.End - 1]) == false;
     }
 
     /// <summary>
