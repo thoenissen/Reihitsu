@@ -63,4 +63,5 @@
 - Cleaner done (8f2c71f, handover 19): nothing to change, Release build 0 warnings.
 - Spec checker done (230f23b, handover 20): consistent, no finding.
 - Auditor on the repair (6a6f137, handover 21): `pass, text cleanup`. Audited SHA: e0f2d92515d70f6440b05e381cc8c28871d30558 on 6ff1143.
-- Next: cleaner (22, the comment of finding 2), proof with `scripts/verify-text-only.sh --base e0f2d92 --head worktree`, validator (23), then publishing.
+- Cleaner done (3f46cb2, handover 22): comment corrected, text-only proof passed against e0f2d92; no further audit.
+- Next: validator (23), then publishing (section 8).
