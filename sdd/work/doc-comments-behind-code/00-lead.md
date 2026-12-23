@@ -88,4 +88,4 @@ Differences of the posted batch from the handover: 1 also showed the namespace n
 
 ## State
 
-The change doc is accepted and the specs are complete (`04-spec-author.md`). Next: test implementer (`05-test-implementer.md`), then the implementer.
+The tests are written (`05-test-implementer.md`; formatter 307 and analyzer 17 cases red as intended). The lead checked the diff: no test method removed, 82 added, none ignored; renamed methods only. The whole Formatter and Analyzer test projects have not run yet, so an unchanged test may still pin a replaced output; the implementer reports such a test, and the test implementer owns it. Next: implementer (`06-implementer.md`), then the cleaner.
