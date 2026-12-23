@@ -1,108 +1,275 @@
-# RH8203 matches constructors by reference kind and accessibility
+# RH8203 matches constructors as the compiler does
 
 | | |
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | RH8203-001, RH8203-003 |
+| Affected requirements | RH8203-001 (changed), RH8203-003 (added) |
 
 ## What
 
-RH8203 reports `<inheritdoc/>` on a constructor that has no base constructor to take the documentation from. Until now a base constructor counted when its parameter types were the same, and RH8203-001 left the constructors out that differ only in a modifier or a nullable annotation, and every base type with a `private` constructor. Now RH8203-003 decides them: a base constructor counts when each parameter has the same type and the same reference kind, and when it is accessible within the derived type. Nullable annotations, `params`, `scoped`, default values, and parameter names do not count.
+RH8203 reports `<inheritdoc/>` on a constructor when the base type has no matching constructor. Until now, RH8203-001 compared the parameter types only, and left uncovered every base type with a `private` constructor and every constructor that differs from a base constructor only in `ref`, `in`, `out`, or `params` or in nullable annotations. Now RH8203-003 states what matches: an accessible instance constructor of the base type with the same parameter types and the same reference kinds, where two types are the same when the compiler treats them as one signature, and `in` and `ref readonly` are one reference kind.
 
 ## Why
 
-A parameter passed by reference has another contract than one passed by value, and a `private` constructor is not one the derived type can repeat. An `<inheritdoc/>` that RH8203 accepted on such a match promised documentation of a constructor that is unrelated to the one it stands on.
+`<inheritdoc/>` on a constructor promises the documentation of the base constructor that it repeats. A constructor that the derived type cannot call, or that takes its value by another kind of reference, is not that constructor, so the rule missed a broken promise there. The rule also reported a constructor whose parameter only renames tuple elements or writes `dynamic` for `object`, although the compiler sees one signature.
 
 ## Visible output changes
 
-Every change is a new diagnostic; none is removed.
-
-A base constructor that is not accessible:
+### New diagnostic: the base constructor is not accessible
 
 ```csharp
 class B
 {
     protected B() { }
-    private B(int a) { }
+
+    private B(int count) { }
 }
 
 class D : B
 {
     /// <inheritdoc/>
-    public D(int a) { }
+    public D(int count) { }
 }
 ```
 
 Before: not reported.
 
-After:
+After: reported on each marked `<inheritdoc/>`:
 
 ```csharp
 class B
 {
     protected B() { }
-    private B(int a) { }
+
+    private B(int count) { }
 }
 
 class D : B
 {
     /// {|RH8203:<inheritdoc/>|}
-    public D(int a) { }
+    public D(int count) { }
 }
 ```
 
-An accessible base constructor whose parameter has another reference kind:
+The same holds for an `internal` constructor of a base type in another assembly whose internals the derived type does not see. Before, it was not reported when the analyzer ran with a reference to that project's compilation, and reported when it ran with a reference to the compiled assembly; now it is reported in both cases. A type nested in `B` that repeats `B(int)` can access it and stays unreported.
+
+### New diagnostic: another reference kind
 
 ```csharp
 class B
 {
     protected B() { }
-    protected B(ref int a) { }
+
+    protected B(ref int count) { }
+
+    protected B(in long size) { }
+
+    protected B(ref readonly double factor) { }
 }
 
 class D : B
 {
     /// <inheritdoc/>
-    public D(int a) { }
+    public D(int count) { }
+
+    /// <inheritdoc/>
+    public D(ref long size) { }
+
+    /// <inheritdoc/>
+    public D(ref double factor) { }
 }
 ```
 
 Before: not reported.
 
-After:
+After: reported on each marked `<inheritdoc/>`:
 
 ```csharp
 class B
 {
     protected B() { }
-    protected B(ref int a) { }
+
+    protected B(ref int count) { }
+
+    protected B(in long size) { }
+
+    protected B(ref readonly double factor) { }
 }
 
 class D : B
 {
     /// {|RH8203:<inheritdoc/>|}
-    public D(int a) { }
+    public D(int count) { }
+
+    /// {|RH8203:<inheritdoc/>|}
+    public D(ref long size) { }
+
+    /// {|RH8203:<inheritdoc/>|}
+    public D(ref double factor) { }
 }
 ```
 
-Unchanged, and now required: a constructor that differs from an accessible base constructor only in nullable annotations, such as `D(string?)` over `B(string)`, or only in `params`, such as `D(int[])` over `B(params int[])`, is not reported; neither is a constructor of a type nested in its base type that repeats a `private` base constructor.
+The same holds for every two different reference kinds except `in` and `ref readonly`: `D(in long)` over `B(ref readonly long)`, and the reverse, stay unreported.
+
+### New diagnostic: only a static constructor of the base type has no parameters
+
+```csharp
+class B
+{
+    static B() { }
+
+    protected B(int count) { }
+}
+
+class D : B
+{
+    /// <inheritdoc/>
+    public D()
+        : base(0)
+    {
+    }
+}
+```
+
+Before: not reported.
+
+After: reported on each marked `<inheritdoc/>`:
+
+```csharp
+class B
+{
+    static B() { }
+
+    protected B(int count) { }
+}
+
+class D : B
+{
+    /// {|RH8203:<inheritdoc/>|}
+    public D()
+        : base(0)
+    {
+    }
+}
+```
+
+### New diagnostic: only an `__arglist` constructor of the base type has no other parameters
+
+```csharp
+class B
+{
+    public B(int count) { }
+
+    public B(__arglist) { }
+}
+
+class D : B
+{
+    /// <inheritdoc/>
+    public D()
+        : base(0)
+    {
+    }
+}
+```
+
+Before: not reported.
+
+After: reported on each marked `<inheritdoc/>`:
+
+```csharp
+class B
+{
+    public B(int count) { }
+
+    public B(__arglist) { }
+}
+
+class D : B
+{
+    /// {|RH8203:<inheritdoc/>|}
+    public D()
+        : base(0)
+    {
+    }
+}
+```
+
+### Removed diagnostic: the same types to the compiler
+
+```csharp
+class B
+{
+    protected B() { }
+
+    protected B((int X, int Y) point) { }
+
+    protected B(object value) { }
+}
+
+class D : B
+{
+    /// <inheritdoc/>
+    public D((int A, int B) point) { }
+
+    /// <inheritdoc/>
+    public D(dynamic value) { }
+}
+```
+
+Before: reported on each marked `<inheritdoc/>`:
+
+```csharp
+class B
+{
+    protected B() { }
+
+    protected B((int X, int Y) point) { }
+
+    protected B(object value) { }
+}
+
+class D : B
+{
+    /// {|RH8203:<inheritdoc/>|}
+    public D((int A, int B) point) { }
+
+    /// {|RH8203:<inheritdoc/>|}
+    public D(dynamic value) { }
+}
+```
+
+After: not reported.
+
+The same holds for every two parameter types that the compiler refuses to tell apart in two constructors of one class; one more such pair is the function pointers `delegate*<ref int, void>` and `delegate*<in int, void>`. `D((int X, long Y))` over `B((int X, int Y))` and `D(int?)` over `B(int)` stay reported.
+
+### Unchanged
+
+A constructor that differs from an accessible base constructor only in nullable annotations of reference types, a parameter name, a default value, `params`, or `scoped` stays unreported.
 
 ## Decisions
 
-### Reference kind and accessibility count, nullability does not
+### Constructors are matched the way the compiler resolves them
 
-Maintainer answer, thoenissen/Reihitsu#1200 Q2 option A (round 7b, 2026-10-20): constructors are matched the way the compiler resolves them; the reference kind and the accessibility count, and nullability is ignored.
+Maintainer answer (thoenissen/Reihitsu#1200, Q2, option A; round 7b, 2026-10-20): the reference kind and the accessibility count, and nullability is ignored. From this reason follow:
 
-### Accessibility is the compiler's answer for the derived type
+- the accessibility is the compiler's answer for the derived type, so a `private` constructor counts for a type nested in the base type, and an `internal` one of another assembly counts only when its internals are visible;
+- a static constructor never matches, since no constructor can call it;
+- an `__arglist` counts, since the compiler accepts `B()` and `B(__arglist)` in one class;
+- `params`, `scoped`, default values, and parameter names do not count, since the compiler refuses two constructors of one class that differ only in them. The output does not change for them.
 
-The declared modifier alone does not decide. A `private` constructor is accessible within a type nested in the base type, and an `internal` one is not accessible from every assembly, so the question asked is whether the derived type can access the constructor.
+### `in` and `ref readonly` match each other
 
-### `params` does not count
+Maintainer answer (output question 1, option A): the two match in both directions; every other two reference kinds stay different. Both pass a read-only reference, and the compiler accepts one as an override of the other.
 
-`params` is not a reference kind and is not part of a signature: the compiler treats `int[]` and `params int[]` as the same parameter type. The output does not change.
+### Two parameter types are the same when the compiler treats them as one signature
+
+Maintainer answer (output question 2, option A): two parameter types are the same when the compiler refuses two constructors in one class that differ only in them, so parameter types that differ only in tuple element names or in `dynamic` against `object` match.
 
 ## Alternatives considered
 
-- **Compare the parameter types only, as before** — rejected by the maintainer in round 7b: it accepts a constructor that the derived type cannot call or that takes its value differently.
-- **Leave out every `private` base constructor** — rejected: a type nested in the base type can call it, and its `<inheritdoc/>` has a constructor to take the documentation from.
+- **Compare the parameter types only, as before** — rejected by the maintainer's answer: it accepts a constructor that the derived type cannot call or that takes its value differently.
+- **Keep `in` and `ref readonly` apart** — rejected by the maintainer (question 1, option B).
+- **Keep tuple element names and `dynamic` against `object` apart** — rejected by the maintainer (question 2, option B).
+- **Leave out every `private` base constructor** — rejected: a type nested in the base type can call it, so its `<inheritdoc/>` has a constructor to take the documentation from.
