@@ -41,4 +41,4 @@ None yet.
 
 ## Next step
 
-Implemented (`05-implementer.md`, commit `28fee54`). Next: the cleaner (`06-cleaner.md`), the spec checker (`07-spec-checker.md`), then section 6 of `squad/lead.md` and the auditor.
+Clean, Release build green (`06-cleaner.md`). Next: the spec checker (`07-spec-checker.md`), then section 6 of `squad/lead.md` and the auditor.
