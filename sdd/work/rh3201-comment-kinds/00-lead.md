@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | waiting for the maintainer on the second batch: question 1 and 3 as worded in `03-skeptic.md`, question 2 as in `02-spec-author.md`; then the spec author amends (answers plus *Internal choices* 1 to 6 of `03-skeptic.md`), then test implementer |
+| Next step | spec author: amendment from the second batch and decisions 4 to 6, `Status: Accepted`; then test implementer |
 
 ## Lane
 
@@ -34,6 +34,12 @@ First batch, the shape questions of `01-spec-author.md` with the same labels. Th
 - **4A** — an empty `//` behind code or behind another comment is reported, also between two `//` lines, and the fix removes it.
 
 The boundary blocks shown with each question were part of what was answered. The question said for 1A that both kinds count alike; the author's handover lists consecutive empty lines of mixed kinds under *Internal choices*.
+
+Second batch. The maintainer chose every recommended option.
+
+- **1A** (as worded in `03-skeptic.md`) — an empty line next to a comment that starts behind code is reported, as today.
+- **2A** (`02-spec-author.md`) — a line that holds nothing but empty comments, each starting and ending on it, counts as an empty line; between comment lines none of them is reported.
+- **3A** (`03-skeptic.md`) — rule page: "An empty comment line between two other comment lines is a paragraph break and is not reported, unless one of the two belongs to the documentation comment of a declaration."
 
 ## Decisions taken
 
