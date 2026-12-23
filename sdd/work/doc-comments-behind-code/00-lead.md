@@ -104,6 +104,9 @@ The message also told the maintainer how F1 and F2 of `08-spec-author.md` are re
 
 ## State
 
-The specs carry batch 3 and the F1 and F2 examples (`09-spec-author.md`). Running: test implementer (`10-test-implementer.md`), then the implementer (`11-implementer.md`), then the cleaner.
+F1 and F2 are reproduced and the repair tests are red as intended (`10-test-implementer.md`: formatter 52, analyzer 9). Running: implementer (`11-implementer.md`), then the cleaner.
 
-Open output question for the batch before the auditor (09): `using System.Text;    /** a */ // b`, several spaces in front of a comment that moves above its directive. A one space (recommended), B the author's spaces. The reason of 2B does not decide it.
+Open output questions for the batch before the auditor; neither blocks the repair, and the implementer reports what the code gives for each:
+
+- 09: `using System.Text;    /** a */ // b`, several spaces in front of a comment that moves above its directive. A one space (recommended), B the author's spaces. The reason of 2B does not decide it.
+- 10: `{ /** a */ /* b */ /// c` behind the brace of a type, a blank line, then `// d` or a directive, in front of a member: whether the blank line stays once `/// c` has moved.
