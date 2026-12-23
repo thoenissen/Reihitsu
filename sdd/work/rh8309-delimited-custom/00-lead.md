@@ -20,7 +20,7 @@ Run on `main` (dedcf313) with `scripts/apply-fix.sh`, LF and CRLF alike:
 
 ## Maintainer's clarifications
 
-None from the maintainer directly. The issue and an agent-written bookkeeping comment on thoenissen/Reihitsu#912 report that the maintainer chose, in round 8, item 18: report the order in `/** */` and offer no fix; item 19: a custom element moves with the element before it. The open questions they answer are Q2 and Q7 of thoenissen/Reihitsu#1314.
+On the issue's content, none from the maintainer directly; the maintainer asked that the two decisions below be put to them in the first batch of output questions, before they count as answers. The issue and an agent-written bookkeeping comment on thoenissen/Reihitsu#912 report that the maintainer chose, in round 8, item 18: report the order in `/** */` and offer no fix; item 19: a custom element moves with the element before it. The open questions they answer are Q2 and Q7 of thoenissen/Reihitsu#1314.
 
 ## Maintainer answers
 
@@ -43,5 +43,7 @@ The first session was stopped on the maintainer's request, because it had starte
 - Done: claim, intake check.
 - Interrupted: the spec author, before its handover. Its unfinished, unreviewed draft is committed (`sdd/specs/analyzer/RH8309.md`, `sdd/specs/requirement-ids.txt`, `sdd/changes/2026-12/rh8309-delimited-comments-and-custom-elements.md`). There is no `01-spec-author.md`.
 - Decision 1 applied to the first session only: the new session spawns the roles by their `subagent_type`.
+
+- Second session: the maintainer approved taking over the claim, so it is no escalation; the branch and pull request stay the ones above. The role types of `.claude/agents/` are available. The round 8 decisions are known only from agent-written text and go into the first batch of output questions.
 
 Next: a fresh spec author, which checks and completes or replaces the draft and writes `01-spec-author.md`. No question has been put to the maintainer yet.
