@@ -43,5 +43,6 @@ First batch (questions 1 to 3 of `01-spec-author.md`); the maintainer answered a
 ## State
 
 - The run continues in a second session; the first spec-author spawn ran in the first one, so `scripts/usage.sh` may not show it (state this in the run's note).
-- Last step finished: spec checker, `consistent`, no findings (`08-spec-checker.md`).
-- Next step: full audit (`09-auditor.md`), then the validator (`10-validator.md`).
+- Audited SHA: 4596b14b40705327818d2b075a1ee29bce69eebd, `pass`, no findings (`09-auditor.md`).
+- Last step finished: auditor.
+- Next step: validator (`10-validator.md`), then publish (`squad/lead.md`, section 8). No issue manager: no candidate is marked `issue`.
