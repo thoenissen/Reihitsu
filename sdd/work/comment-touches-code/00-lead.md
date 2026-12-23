@@ -69,17 +69,19 @@ Batch 2: the maintainer chose the recommended option for both questions.
 | 11 | implementer | With `DocumentationMode.None`, the formatter would space the `/** d */` of `int _a;/** d */int _b;` | dropped | no caller passes `None` to the formatter (`sdd/policy.md`, *Supported inputs*) | no caller reaches the output | - |
 | 12 | implementer, disputed test | `CostTestCategoryTests` lacks the new cost class in its list | the list is extended | the list enumerates the cost classes, and the run adds one | internal test | adfe3d9 |
 | 13 | spec author, difference | The change doc claimed the formatter writes the lines of the bracket block that it refuses | sentence corrected | FMT-UNSUP-017, unchanged, states the refusals, and `main` behaves the same | behavior unchanged | 1e562df |
-| 14 | auditor, architecture finding (finding 1) | An RH5111 fix behind `a/* c */?.` aligns a link to a column that holds a space the fix does not write | The class is refused in the formatter: with a context, a missing space outside the target stays missing, during the layout too. RH5111 keeps its fix | refusing at the cause covers every caller and needs no modelling; FMT-PIPE-010 and FMT-SPACE-046 (*Only in the code that is formatted*) already state it | restores the output of `main`, which RH5111-006 demands | pending |
+| 14 | auditor, architecture finding (finding 1) | An RH5111 fix behind `a/* c */?.` aligns a link to a column that holds a space the fix does not write | The class is refused in the formatter: with a context, a missing space outside the target stays missing, during the layout too. RH5111 keeps its fix | refusing at the cause covers every caller and needs no modelling; FMT-PIPE-010 and FMT-SPACE-046 (*Only in the code that is formatted*) already state it | restores the output of `main`, which RH5111-006 demands | 224d290 |
+| 15 | implementer | The guard keeps all spacing in front of a context's target, not only a comment's missing space; so `a  .B?.B`, `a[0,  1]?.B`, and `(a+a)?.B` align their wrapped links too | accepted as an adjacent fix, named in the PR, with tests | the narrower guard left two members of the class wrong; same cause, smaller statement | RH5111-006, unchanged, demands the output | 224d290 |
 
 ## Follow-up candidates
 
 | Candidate | Handover | Outcome |
 |---|---|---|
-| RH5111 fix misplaces a link when the receiver in front of `?.` holds extra whitespace, `a  .B?.B` | `14-auditor.md` | register (damages no code; no corpus hit in `src/`) |
+| ~~RH5111 with extra whitespace in the receiver~~ | `14-auditor.md` | fixed in the run (row 15) |
 | The formatter refuses its own output for `$"{a/** d */,5}"` | `14-auditor.md` | register (comment text and order kept; no corpus hit known) |
 
 ## Progress
 
 - Audited SHA: aed5b48 (full audit), one finding, decided as row 14; an architecture finding uses no repair round
-- Next: test implementer (`15-test-implementer.md`), implementer (`16-implementer.md`), cleaner, spec checker, auditor on the repair only, validator, publish
+- Repair of row 14 done (`15-test-implementer.md`, `16-implementer.md`, 224d290)
+- Next: spec author (`17-spec-author.md`: FMT-PIPE-017 and architecture-doc wording) and test implementer (`18-test-implementer.md`: missing shapes, stale summaries) in parallel, then cleaner (`19`), spec checker (`20`), auditor on the repair only (`21`), validator, publish
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
