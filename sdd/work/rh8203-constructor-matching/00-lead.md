@@ -38,7 +38,7 @@ Behavior change, not the issue's proposed bug lane: RH8203-001 excludes from its
 | 11 | Implementer | Architecture finding: `ConstructorSignatureUtilities` restates when the compiler treats two parameter types as one signature | Keep it; no refusal and no other structure | 2A demands that outcome, no public API found returns it (identity conversion misses function pointers), only an analyzer runs the code, so `sdd/policy.md`, *Special cases do not grow the source*, does not cover it, and the tests check their values against CS0111 | Outputs are those of the accepted spec | 49c0cfb |
 | 12 | Implementer | A new internal type of 127 lines | In scope; not escalation 9 | It implements the issue's own change, in analyzer-only code | Internal structure | 49c0cfb |
 | 13 | Implementer | The `Code owners` row of `RH8203.md` does not name the new type | The spec author adds it | RH8203-003 specifies the type's behavior (`sdd/README.md`, *Code owners*) | Spec header only | 7ac4c4c, f468ef8 |
-| 14 | Repair round 1 | The spec checker's only finding: the change doc omits `D(__arglist)` over `B()` or `object()` | Routed to the spec author; no cleaner run, since no C# file changes; the re-check and the auditor run side by side | Text only; a further text finding needs no second audit | Output already decided by row 4 | `10-spec-author.md` |
+| 14 | Repair round 1 | The spec checker's only finding: the change doc omits `D(__arglist)` over `B()` or `object()` | Routed to the spec author; no cleaner run, since no C# file changes; the re-check and the auditor run side by side | Text only; a further text finding needs no second audit | Output already decided by row 4 | 57e1138 |
 
 ## Follow-up candidates
 
@@ -46,4 +46,4 @@ None yet.
 
 ## Next step
 
-Running: the spec author on finding 1 of `09-spec-checker.md` (`10-spec-author.md`). Then: merging `origin/main` when behind, `scripts/build.sh`, the spec checker's re-check (11) next to the auditor (12), the validator (13).
+Running side by side: the full audit (`12-auditor.md`) and the spec checker's re-check of the repair (`11-spec-checker.md`). Then: the validator (13), publishing.
