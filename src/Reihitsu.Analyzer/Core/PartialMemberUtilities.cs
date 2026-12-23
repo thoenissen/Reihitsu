@@ -53,6 +53,35 @@ internal static class PartialMemberUtilities
     }
 
     /// <summary>
+    /// Tries to get the two parts of a partial member from the declaration of either part
+    /// </summary>
+    /// <param name="declaration">Declaration of the defining or the implementing part</param>
+    /// <param name="semanticModel">Semantic model of the declaration's tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="definingPart">The part without an implementation</param>
+    /// <param name="implementingPart">The part with the implementation</param>
+    /// <returns><see langword="true"/> when the declaration is a part of a member declared in both parts</returns>
+    internal static bool TryGetParts(MemberDeclarationSyntax declaration,
+                                     SemanticModel semanticModel,
+                                     CancellationToken cancellationToken,
+                                     out MemberDeclarationSyntax definingPart,
+                                     out MemberDeclarationSyntax implementingPart)
+    {
+        if (declaration.Modifiers.Any(SyntaxKind.PartialKeyword) == false)
+        {
+            definingPart = null;
+            implementingPart = null;
+
+            return false;
+        }
+
+        return TryGetParts(GetDeclaredSymbol(declaration, semanticModel, cancellationToken),
+                           cancellationToken,
+                           out definingPart,
+                           out implementingPart);
+    }
+
+    /// <summary>
     /// Gets the symbol a member declaration declares: for an event field, the event its first variable declares
     /// </summary>
     /// <param name="memberDeclaration">Member declaration</param>

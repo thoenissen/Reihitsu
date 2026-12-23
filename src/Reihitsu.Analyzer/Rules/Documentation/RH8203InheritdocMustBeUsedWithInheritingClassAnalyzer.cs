@@ -42,27 +42,9 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
     #region Methods
 
     /// <summary>
-    /// Determines whether a declaration is one of the two parts of a partial method, property, indexer, or event
-    /// </summary>
-    /// <param name="declaration">Declaration</param>
-    /// <param name="semanticModel">Semantic model</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> when the member is declared in a defining and an implementing part</returns>
-    private static bool IsPartOfPartialMember(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
-    {
-        return declaration.Modifiers.Any(SyntaxKind.PartialKeyword)
-               && declaration is not TypeDeclarationSyntax
-               && PartialMemberUtilities.TryGetParts(PartialMemberUtilities.GetDeclaredSymbol(declaration, semanticModel, cancellationToken),
-                                                     cancellationToken,
-                                                     out _,
-                                                     out _);
-    }
-
-    /// <summary>
     /// Get the <c>inheritdoc</c> elements of a part of a partial member. Each part of a partial member is judged by its own
-    /// documentation (SHARED-DIAG-004). The expanded documentation of a part's symbol can be the other part's, so later
-    /// comments are read from the part's syntax unless one of its comments holds an include element; then the part's
-    /// whole documentation is expanded on its own
+    /// documentation (SHARED-DIAG-004). Later comments are read from the part's syntax unless one of its comments holds an
+    /// include element; only then is the part's documentation expanded
     /// </summary>
     /// <param name="declaration">Declaration of the part</param>
     /// <param name="context">Context</param>
@@ -78,9 +60,9 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
         {
             laterInheritdocNode = null;
 
-            return XmlDocumentationExpander.GetFirstExpandedElement(XmlDocumentationExpander.GetExpandedDocumentationOfPart(declaration,
-                                                                                                                            context.SemanticModel,
-                                                                                                                            context.CancellationToken),
+            return XmlDocumentationExpander.GetFirstExpandedElement(XmlDocumentationExpander.GetExpandedDocumentation(declaration,
+                                                                                                                      context.SemanticModel,
+                                                                                                                      context.CancellationToken),
                                                                     "inheritdoc");
         }
 
@@ -115,7 +97,7 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
         XElement expandedInheritdocElement;
         XmlNodeSyntax laterInheritdocNode = null;
 
-        if (IsPartOfPartialMember(declaration, context.SemanticModel, context.CancellationToken))
+        if (PartialMemberUtilities.TryGetParts(declaration, context.SemanticModel, context.CancellationToken, out _, out _))
         {
             expandedInheritdocElement = GetInheritdocOfPart(declaration, context, out laterInheritdocNode);
         }
