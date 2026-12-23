@@ -141,7 +141,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - Test implementer 12 (d54d8c6): cost test of decision 15 corrected (same control, nesting 100 instead of 400, bounds unchanged; it still fails when the old cost is modelled), `WrapByWidthNestingCostTests` counts phase runs. Accepted. Known gap: no test catches only the cost of one single run at deep nesting.
 - Spec author 13 (64d41fc): FMT-PIPE-042 and FMT-BREAK-077 clauses for decision 14.
 - Implementer 14 (19ae016 pure formatter output of `scripts/format.sh --force src tests scripts`, 872 files; 7f76f4f production splits; ae80a26 handover). Debug tests green; Release red only for RH2111 of the RH3202 test class.
-- Running: test implementer 15 (splits that class, full default test run in Release, cost tests).
+- Test implementer 15 (95dedc4): class split, full default run in Release and cost tests green; the only failure is `WorkingDocumentsDirectoryContainsNoFiles` (this run's documents).
 - Batch 6, asked in the chat, waiting for the answer. At 80 characters:
   - 12: an operator directly in an index `[ ]` when the line is too long. A (recommended): it never breaks because of length, the line stays (`tokens[tokens.Count - 1] = previousToken.With…;` and `values[a + b + c + column]` unchanged); a call inside an index still wraps, as on `main`. B: it breaks as now (`tokens[tokens.Count⏎- 1] = …`).
   - 13: one operator with a number on its right (`… + 1`, `….Length - 1`, `… ?? 0`; every operator, the list is complete), outside an index. A (recommended): no break point, the code in front wraps, as answer 1B for comparisons; a chain of several operators such as `a + b + 1` still breaks at each. B: it breaks as now, `+ 1` on a line of its own.
