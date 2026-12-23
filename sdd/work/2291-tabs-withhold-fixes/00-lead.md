@@ -65,6 +65,7 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 | 12 | Spec author | The internal choices of `04-spec-author.md` | Accepted | They record behavior the answers or existing requirements decide | None changes an output | 7098e7f |
 | 13 | Test implementer | The agent was ended by the session's usage limit mid-stage, with uncommitted work in the tree | Continued instead of spawned fresh, although it is large and its cache is cold | Its uncommitted changes to 68 test files are known only to it | Internal | _none_ |
 | 14 | Test implementer | The interrupted work removes 107 test methods, all about tabs | Each removal is accounted for in the handover with the test that covers it, or the test is restored | A test of behavior that stays specified is not dropped silently | Internal | _pending_ |
+| 15 | Test implementer | 70 test names are deleted without a successor, of 118 removed | Accepted: 50 asserted a fix the change withholds, 20 are duplicates pinned by a named test and the one-call-site proof | `coverage-first.md`; the accounting is in `05-test-implementer.md` | Every asserted output is decided by answer 1A | bee6131 |
 
 ## Follow-up candidates
 
@@ -73,6 +74,8 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 
 ## State
 
-Amended draft accepted (`04-spec-author.md`, 7098e7f; change doc `Accepted`). Open output question for the batch before the auditor: `04-spec-author.md`, question 1 (RH8304, RH8305, RH8307; A as today, B one space per tab).
+Tests written (`05-test-implementer.md`, a4b6330 to bee6131). Next step: implementer (`06-implementer.md`), then the cleaner.
 
-Next step: test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
+Open for the batch before the auditor: `04-spec-author.md`, question 1 (RH8304, RH8305, RH8307; A as today, B one space per tab).
+
+Open worklist for the spec author, sent together with the answer to that question: the two RH5102 examples of SHARED-FIX-013 mark the argument, but the diagnostic covers the argument list; code owners for SHARED-FIX-015 when the implementer adds a type.
