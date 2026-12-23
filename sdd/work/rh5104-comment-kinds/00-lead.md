@@ -46,6 +46,7 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
 | 8 | Skeptic | Last sentence of RH5104-008 (documentation mode) | Keep; test the fix in `Parse` and `Diagnose` | No known host passes `None` to a code fix | Not reachable | - |
 | 9 | Implementer | `CommentPositionUtilities` changes although other rules use it | Accept: `GetDocumentationStartIndex` extracted, `GetDeclarationStartingWith` linear in depth | The cost tests need both, and a private copy would restate the shared rule | Answers for the other consumers are meant to stay the same and their tests pass; the auditor checks it | 487603b |
 | 10 | Implementer | Adjacent fix: `SyntaxTriviaUtilities.FindTrivia` in the RH5104 fix | Not taken; sighting in the register entry `per-line-findtrivia-without-shared-helper.md` | Four other callers stay, so the entry stays; the fix makes one lookup per diagnostic | Cost only | - |
+| 11 | Spec checker | Re-run the cleaner after repair round 1 (one sentence of RH5104-009)? | No; the spec checker re-checks that sentence only | The repair changes one Markdown sentence: nothing to format or build | Wording only | 01876ec |
 
 ## Follow-up candidates
 
@@ -58,4 +59,4 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
 
 ## Next step
 
-Cleaner, then the spec checker, then section 6 (merge main, build) and the auditor.
+Repair round 1 of 3 (spec wording) is done; spec checker on the repair, then section 6 (merge main if behind, build) and a full audit.
