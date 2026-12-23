@@ -48,7 +48,7 @@ Batch 2, in repair round 1: the maintainer chose the recommended option.
 
 | Question | Answer |
 |---|---|
-| RH8203 on a part whose comments hold content the compiler ignores, more than one `<inheritdoc>`, or malformed XML | A: every part gets the verdict of a declaration in one part with the same comments. The table shown with the question (members `One` to `Five`) belongs to the answer; it names `Three` and `Four` as new reports and `One`, `Two`, and `Five` as reports that go. |
+| RH8203 on a part whose comments hold content the compiler ignores, more than one `<inheritdoc>`, or malformed XML | A: every part gets the verdict of a declaration in one part with the same comments. The table shown with the question (members `One` to `Five`) belongs to the answer; it names `Three` and `Four` as new reports and `One`, `Two`, and `Five` as reports that go. In the change doc's RH8203 sections, `One` is the first section's `Run`, `Two` the second section's `Run`, and `Three`, `Four`, and `Five` are the third section's `Run`, `Stop`, and `Close`; the outputs agree. |
 
 ## Decisions taken
 
@@ -81,9 +81,8 @@ None. The answer of batch 2 replaces decisions 12 to 14: RH8203's outputs are th
 
 ## Open worklist — repair round 1
 
-- Spec author (`14`): the change doc names the answer of batch 2 as the reason of its RH8203 changes.
-- Test implementer (`15`): the cases of the answer without a test (`Three`, `Five`).
-- Implementer (`16`): the RH8203 tests of `13` and `15`.
+- Done: spec author (`14`), test implementer (`15`).
+- Implementer (`16`): the 26 failing RH8203 rows of `13` and `15`; the Release build error RH7110 that `15` names is the implementer's or the cleaner's.
 
 ## Next step
 
