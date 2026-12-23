@@ -51,4 +51,5 @@
 - Repair round 2, worklist: finding 1 of handover 11 to a fresh spec author (12), with the sibling sentence in RH5302-004 checked for the same defect.
 - Spec author repair done (05f09d3, handover 12): RH5308-004, RH5302-004, and the change doc's tuple sentence reworded, no output changes. Two stated cases have no test.
 - Test implementer done (7669552, handover 13): 8 rows added, green.
-- Next: cleaner (14), spec checker (15), merge main if behind, auditor (16, full), validator (17).
+- Cleaner done (a4536d0, handover 14): nothing to change, Release build 0 warnings.
+- Next: spec checker on the second repair (15), merge main if behind, auditor (16, full), validator (17).
