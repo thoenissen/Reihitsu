@@ -41,4 +41,4 @@ None yet.
 
 ## Next step
 
-Change doc accepted (`03-spec-author.md`). Next: the test implementer (`04-test-implementer.md`), then the implementer.
+Tests written (`04-test-implementer.md`, commit `1e52984`; one red test, RH8106-003). Next: the implementer (`05-implementer.md`), then the cleaner.
