@@ -49,9 +49,10 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 ## Follow-up candidates
 
 - `issue` (the maintainer asked for it; answer 3) — extend thoenissen/Reihitsu#1160 with the confirmed exceptions: a comment directly behind `(` and a `,` directly behind a comment are not reported. Its text expects `M(/* c */ 1)` to become `M( /* c */ 1)`; the maintainer's rule accepts `M(/* c */ 1)`. Other exceptions, such as `[`, are open there.
+- `register` (cleanup, no defect; 18-auditor.md) — `AnalyzeAsync` and the body of `AssertAnalysisGrowsLinearlyAsync` in `SpacingAnalysisCostTests` repeat those of `RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests`.
 
 ## State
 
-Spec recheck consistent (12). First audit of 3737713: one medium finding (13-auditor.md), no undecided visible output. Repair round 2, rows 10 and 11: cost tests written and red (14-test-implementer.md, 9ec7893; run them with `scripts/test.sh --project cost --filter "ClassName~SpacingAnalysisCostTests"`); repaired, all green (15-implementer.md, e19e10b); cleaner clean (16), spec checker consistent (17); next the auditor on the repair (18), then the validator (19).
+Audit passed: audited SHA 1327224265c47f5d61fd5a5d475ecf20e62a5a27 (18-auditor.md), no finding. Running in parallel: the validator (19-validator.md) and the issue manager (20-issue-manager.md). Then publish (squad/lead.md, section 8), with the note commit carrying rows 5 and 12 and the register entry.
 
 thoenissen/Reihitsu#2445 is open and changes the formatter's spacing behind a comment that follows an opening bracket or `->`. Checked with that branch's formatter: no comma output changes, and `git merge-tree` shows no conflict. When it merges, merge `main` before the auditor.
