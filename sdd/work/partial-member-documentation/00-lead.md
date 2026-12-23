@@ -71,4 +71,4 @@ None.
 
 ## Next step
 
-Test implementer (`04-test-implementer.md`), then the implementer with decision 5 (one shared owner), cleaner, spec checker. Spawn the roles by their `subagent_type`.
+Implementer (`05-implementer.md`), with decision 5 (one shared owner, used by RH8203 too), then cleaner, spec checker, auditor, validator. Spawn the roles by their `subagent_type`.
