@@ -56,4 +56,6 @@
 - Release build green at the cleaner's head (handover 14); only Markdown changed since.
 - Auditor (f5f4e11, handover 16, full audit of 6be0283 on dedcf31): one low finding, FC-046, PR-introduced; everything else holds.
 - Repair round 3 (the last), worklist: finding 1 of handover 16 (the cost of RH5308's check grows quadratically with the nesting depth of `false` branches).
-- Next: test implementer (17, cost test, red), implementer (18), cleaner (19), spec checker (20), auditor on the repair (21), validator (22), then publishing.
+- Test implementer done (6f98f40, handover 17): cost test red on the current code (ratio 59 or more against a bound of 20), two sibling cost tests green.
+- `origin/main` (cfbcf32) merged after handover 17; the only shared file is `sdd/specs/requirement-ids.txt`.
+- Next: implementer (18), cleaner (19), spec checker (20), auditor on the repair (21), validator (22), then publishing.
