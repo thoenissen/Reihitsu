@@ -13,6 +13,15 @@ namespace Reihitsu.Core.Test;
 [TestClass]
 public class AdjacentTokenSpacingUtilitiesTests
 {
+    #region Properties
+
+    /// <summary>
+    /// Test context for the current test
+    /// </summary>
+    public TestContext TestContext { get; set; }
+
+    #endregion // Properties
+
     #region Tests
 
     /// <summary>
@@ -219,7 +228,7 @@ public class AdjacentTokenSpacingUtilitiesTests
     {
         var root = CoreSyntaxTestHelper.ParseCompilationUnit($"{gap}class C;");
 
-        Assert.AreEqual(isTouched, AdjacentTokenSpacingUtilities.TouchesCommentInFront(root.GetFirstToken(), root.SyntaxTree.GetText()));
+        Assert.AreEqual(isTouched, AdjacentTokenSpacingUtilities.TouchesCommentInFront(root.GetFirstToken(), root.SyntaxTree.GetText(TestContext.CancellationToken)));
     }
 
     /// <summary>
@@ -280,7 +289,7 @@ public class AdjacentTokenSpacingUtilitiesTests
     {
         var root = CoreSyntaxTestHelper.ParseCompilationUnit($"class C;{gap}");
 
-        Assert.AreEqual(isTouched, AdjacentTokenSpacingUtilities.TouchesCommentBehind(root.GetLastToken(), root.SyntaxTree.GetText()));
+        Assert.AreEqual(isTouched, AdjacentTokenSpacingUtilities.TouchesCommentBehind(root.GetLastToken(), root.SyntaxTree.GetText(TestContext.CancellationToken)));
     }
 
     /// <summary>
