@@ -37,7 +37,7 @@ Behavior change, not the issue's proposed bug lane: RH8203-001 excludes from its
 | 10 | Skeptic | The issue's example does not compile (CS1729) | The regression test adds an accessible base constructor | The premise holds with it | Test input only | 8ee2ba6 |
 | 11 | Implementer | Architecture finding: `ConstructorSignatureUtilities` restates when the compiler treats two parameter types as one signature | Keep it; no refusal and no other structure | 2A demands that outcome, no public API found returns it (identity conversion misses function pointers), only an analyzer runs the code, so `sdd/policy.md`, *Special cases do not grow the source*, does not cover it, and the tests check their values against CS0111 | Outputs are those of the accepted spec | 49c0cfb |
 | 12 | Implementer | A new internal type of 127 lines | In scope; not escalation 9 | It implements the issue's own change, in analyzer-only code | Internal structure | 49c0cfb |
-| 13 | Implementer | The `Code owners` row of `RH8203.md` does not name the new type | The spec author adds it | RH8203-003 specifies the type's behavior (`sdd/README.md`, *Code owners*) | Spec header only | `07-spec-author.md` |
+| 13 | Implementer | The `Code owners` row of `RH8203.md` does not name the new type | The spec author adds it | RH8203-003 specifies the type's behavior (`sdd/README.md`, *Code owners*) | Spec header only | 7ac4c4c, f468ef8 |
 
 ## Follow-up candidates
 
@@ -45,4 +45,4 @@ None yet.
 
 ## Next step
 
-Running: the spec author for row 13 (`07-spec-author.md`) and the cleaner (`08-cleaner.md`). Then: the spec checker (09), merging `origin/main` when behind, the auditor (10), the validator (11).
+Running: the spec checker (`09-spec-checker.md`). The cleaner is done: Release build without warnings at 065c975. Then: merging `origin/main` when behind, the auditor (10), the validator (11).
