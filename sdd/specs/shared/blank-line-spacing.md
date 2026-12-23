@@ -5,9 +5,9 @@
 | ID prefix | SHARED-BLANK |
 | Status | Active |
 | Code owners | `BlankLineSpacingPolicy`, `TokenGapAnalysis`, `SyntaxTokenPositionUtilities`, `RegionDirectiveBlankLineUtilities`, `FormattingTextAnalysisUtilities` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-004, FMT-BLANK-007, FMT-BREAK-006, FMT-INDENT-002, FMT-INDENT-034, FMT-PIPE-002, SHARED-FIX-007 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-004, FMT-BLANK-007, FMT-BLANK-010, FMT-BREAK-006, FMT-INDENT-002, FMT-INDENT-034, FMT-PIPE-002, RH5022-004, SHARED-DIAG-010, SHARED-FIX-007 |
 
-This spec covers the blank-line rules that analyzer, code fixes, and formatter decide through the same `Reihitsu.Core` code: what counts as a blank line and as the start of a line, the blank line after a closing brace, the exemption of a switch section's terminal `break`, which statements count as local declarations, which line lies directly below an opening brace, and the blank lines around `#region` and `#endregion`. The formatter's own blank-line decisions are specified in FMT-BLANK.
+This spec covers the blank-line rules that analyzer, code fixes, and formatter decide through the same `Reihitsu.Core` code: what counts as a blank line and as the start of a line, the blank line after a closing brace, the exemption of a switch section's terminal `break`, which statements count as local declarations, which line lies directly below an opening brace, which blank line is never removed, and the blank lines around `#region` and `#endregion`. The formatter's own blank-line decisions are specified in FMT-BLANK.
 
 ## Non-goals
 
@@ -650,9 +650,9 @@ class C
 
 ### SHARED-BLANK-010 — A comment behind an opening brace belongs to the brace's line
 
-Analyzer, code fixes, and formatter MUST treat an opening brace `{`, whatever it opens, as ending its line when nothing but whitespace and comments, of any kind, stands between the brace and the line break that ends its line, and MUST take the line behind that line break as the line directly below the brace. The line break that ends the brace's line is the first one behind the brace that does not stand inside the text of a delimited comment (`/* */` or `/** */`), so behind a delimited comment that spans lines, the line directly below the brace is the one below the comment's last line. A `///` comment ends with its line, so a line that starts with `///` below the brace's line is a line of its own, also where the parser reads both lines as one documentation comment. When code stands behind the brace before that line break, also behind a comment, the brace does not end its line.
+Analyzer, code fixes, and formatter MUST treat an opening brace `{`, whatever it opens, as ending its line when nothing but whitespace and comments, of any kind, stands between the brace and the line break that ends its line, and MUST take the line behind that line break as the line directly below the brace. The line break that ends the brace's line is the first one behind the brace that does not stand inside the text of a delimited comment (`/* */` or `/** */`), so behind a delimited comment that spans lines, the line directly below the brace is the one below the comment's last line. A `///` comment ends with its line, so a line that starts with `///` below the brace's line is a line of its own, also where the parser reads both lines as one documentation comment. When code stands behind the brace before that line break, also behind a comment, the brace does not end its line. A brace that the parser inserts because incomplete code lacks it is not an opening brace.
 
-Why: The content of the construct starts on the line below the brace, whether or not the author wrote a comment behind it. RH5022, the exemption of region directives below a brace (SHARED-BLANK-005), and the code fixes that remove directive lines (SHARED-FIX-007) all ask which line that is; read differently, one of them would leave or insert a blank line another one reports. The text decides, not the syntax tree, because the parser attaches a documentation comment to the token behind it and joins consecutive `///` lines only in some documentation modes, and the same text has to give the same answer in each.
+Why: The content of the construct starts on the line below the brace, whether or not the author wrote a comment behind it. RH5022, the exemption of region directives below a brace (SHARED-BLANK-005), and the code fixes that remove directive lines (SHARED-FIX-007) all ask which line that is; read differently, one of them would leave or insert a blank line another one reports. The text decides, not the syntax tree, because the parser attaches a documentation comment to the token behind it and joins consecutive `///` lines only in some documentation modes, and the same text has to give the same answer in each. A brace that does not stand in the text has no line, so nothing is reported below it while the code is being typed.
 
 Example — the blank line directly below the brace is reported (RH5022) behind each kind of comment; in `H`, a `///` line of its own stands directly below the brace, so the blank line is not directly below it, and RH5022 does not report it:
 
@@ -747,5 +747,96 @@ class G
     int _y;
 
     #endregion // R
+}
+```
+
+Example — incomplete code: the brace of `C` is missing, so RH5022 does not report the blank line:
+
+```csharp
+class C
+// note
+
+int x; }
+```
+
+### SHARED-BLANK-011 — A blank line that keeps a directive valid is not removed
+
+When a `///` comment ends the line above a run of blank lines, and an ordinary delimited comment (`/* */`) stands in front of that `///` comment in the leading trivia of the same token, with no line break between the two except inside the text of a comment, the RH5022 fix (RH5022-004), the formatter's removals (FMT-BLANK-007, FMT-BLANK-010), and the start-of-body removal of the fixes that remove directive lines (SHARED-FIX-007) MUST leave a blank line there, whatever follows the run. RH5022 still reports the line (SHARED-DIAG-010).
+
+Why: The compiler accepts a directive only where nothing but whitespace stands in front of it on its line. An ordinary delimited comment in a token's leading trivia ends that state, and the line break of a `///` comment does not restore it, because it belongs to the comment's text. Without the blank line, a directive on the next line is the compiler error CS1040. The comments alone decide, not what follows, so one cheap check serves every reader; the shape is rare. A comment that is the brace's own trailing trivia, as in `{ /* b */ /// c`, does not have this effect.
+
+Example — in `M`, RH5022 reports the blank line and offers no fix; the formatter leaves the code unchanged:
+
+```csharp
+class C
+{
+    void M(int a)
+    { /** a */ /* b */ /// c
+{|RH5022:
+|}#if NEVER
+        a--;
+#endif
+    }
+
+    void N(int a)
+    {
+        a++;
+
+        /* b */ /// c
+
+#if NEVER
+        a--;
+#endif
+    }
+}
+```
+
+Example — the other side: in `M`, the ordinary comment is the brace's trailing trivia, and in `N`, a line break stands between the two comments, so the formatter removes both blank lines, and the RH5022 fix the one in `M`:
+
+```csharp
+class C
+{
+    void M(int a)
+    { /* b */ /// c
+{|RH5022:
+|}#if NEVER
+        a--;
+#endif
+    }
+
+    void N(int a)
+    {
+        a++;
+
+        /* b */
+        /// c
+
+#if NEVER
+        a--;
+#endif
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    { /* b */ /// c
+#if NEVER
+        a--;
+#endif
+    }
+
+    void N(int a)
+    {
+        a++;
+
+        /* b */
+        /// c
+#if NEVER
+        a--;
+#endif
+    }
 }
 ```
