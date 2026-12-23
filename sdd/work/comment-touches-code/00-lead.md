@@ -49,6 +49,10 @@ Batch 1 (questions 1 to 6 of `01-spec-author.md`, with the option labels used th
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec | `int/* c */*`, `delegate/* c */*<int>`, `class/* c */?`, `P/* c */(1, 2)` as a positional pattern | exceptions: `int /* c */*`, `P /* c */(1, 2)`; listed in the PR | answered pattern 4A: the tight form is the usual one | the answer's reason gives one output | 80fae67 |
+| 2 | spec | `v[1../* c */]` | `v[1.. /* c */]`; listed in the PR | answered pattern 3A: without an operand, `..` ends its value | the answer's reason gives one output | 80fae67 |
+| 3 | spec | `-/* c */-a` | `-/* c */ -a`; listed in the PR | answered pattern 3A: a prefix operator takes no space | the answer's reason gives one output | 80fae67 |
+| 4 | spec | Where the exceptions are stated | one shared spec, SHARED-TOUCH, for the rule and the formatter | one statement of the rule | spec structure only | 80fae67 |
 
 ## Follow-up candidates
 
@@ -57,5 +61,6 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: batch 1 answered
-- Next: fresh spec author for the full draft (`02-spec-author.md`), then skeptic
+- Last step: full spec draft (`02-spec-author.md`, 80fae67)
+- Open output question for batch 2: the texts of RH6025 (`02-spec-author.md`, question 1)
+- Next: skeptic (`03-skeptic.md`), then batch 2, then test implementer
