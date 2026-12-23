@@ -11,6 +11,7 @@ Repair round 1, decisions 22 and 23, for thoenissen/Reihitsu#2229 and thoenissen
 - FMT-PIPE-042 — A document wrapped by width is laid out by the phases again — clarified with decision 23.
 - FMT-BREAK-077 — clarified with decision 23, at the lead's request after the first hand-over: the header is laid out again when a gap next to a comment gets a line break because of the wrap, not only when the wrap breaks it. `sdd/formatter-architecture.md` said the same of the marks and is corrected too; a search of the formatter specs, the architecture document, and the change doc found no other place.
 - Change doc: item 29 and the decision on question 15 state both.
+- Finding 1 of `31-spec-checker.md` repaired: `What`, item 29, and the paragraph on code fixes of the change doc name the `or`/`and` pattern chain (decision 20), and item 29 has an example with its output before and after. No requirement changes.
 
 ## Examples for the tests
 
@@ -20,6 +21,7 @@ Repair round 1, decisions 22 and 23, for thoenissen/Reihitsu#2229 and thoenissen
 
 - FMT-BREAK-099, new example: formatted at 80 with the Release build of the CLI from 5f0bbed's sources; the output is the example's, a second run changes nothing. Input and output compile (`scripts/compile-fixture.sh`).
 - `scripts/test.sh --no-build --project architecture`: 367 passed.
+- Change doc, item 29, pattern chain: "before" is the output of `origin/main` (1787428), "after" that of the Release build of HEAD, both at 80; a second run changes nothing; input and output compile.
 
 ## Output questions
 

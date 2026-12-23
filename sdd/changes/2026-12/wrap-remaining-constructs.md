@@ -11,7 +11,7 @@
 
 - **New break points.** A line longer than the maximum line length is also wrapped at a chain of binary operators (FMT-BREAK-089), a conditional expression (FMT-BREAK-091), a chain of `or` and `and` patterns (FMT-BREAK-092), a collection expression, a list, positional, or property pattern, and a `{ key, value }` element of a collection initializer (FMT-BREAK-093), an array initializer (FMT-BREAK-095), and a base list (FMT-BREAK-096). Each gets the multi-line form it has today, except that an array initializer gets one element per line. The order is the one of the other break points: the outermost first, and of two side by side the last (FMT-BREAK-079, FMT-BREAK-080). The one new exception is a `case` label, whose pattern breaks before its `when` guard (FMT-BREAK-098).
 - **One line or stacked.** A construct the author broke in part is broken fully as soon as one of its lines is too long, whichever line that is, a line between the braces of a block or an initializer inside it included (FMT-BREAK-077). A method chain is such a construct (FMT-BREAK-082).
-- **`for` headers are on one line or one part per line.** A header that fits stands on one line, also when the author wrapped it. A header that is too long, or one of whose parts has to span several lines, gets its initializers, its condition, and its incrementors on a line each, an empty one included, and what stands inside a part is wrapped only when the line of that part is still too long (FMT-BREAK-099, FMT-INDENT-042). An operator chain, a method chain, or an array initializer in a header that cannot stand on one line itself is stacked, however short its lines are.
+- **`for` headers are on one line or one part per line.** A header that fits stands on one line, also when the author wrapped it. A header that is too long, or one of whose parts has to span several lines, gets its initializers, its condition, and its incrementors on a line each, an empty one included, and what stands inside a part is wrapped only when the line of that part is still too long (FMT-BREAK-099, FMT-INDENT-042). An operator chain, a method chain, an array initializer, or an `or`/`and` pattern chain in a header that cannot stand on one line itself is stacked, however short its lines are.
 - **Tuples stand on one line.** Nothing in a tuple or on the left side of a deconstruction is wrapped because of its length, and the line breaks an author wrote there are joined, also when the line becomes too long. A tuple that cannot stand on one line gets one element per line (FMT-BREAK-100).
 - **Lines within the limit.** The layouts of `for` headers and tuples are the part of this change that also reaches them.
 - **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a tuple type (FMT-BREAK-097), and an operator directly in an index or in the size of an array (FMT-BREAK-101). What stands inside or in front of them is wrapped.
@@ -2517,7 +2517,7 @@ class C
 }
 ```
 
-An operator chain, a method chain, or an array initializer in a `for` header that cannot stand on one line comes out stacked from each of these fixes that lays it out (item 29), since its layout depends on no line length.
+An operator chain, a method chain, an array initializer, or an `or`/`and` pattern chain in a `for` header that cannot stand on one line comes out stacked from each of these fixes that lays it out (item 29), since its layout depends on no line length.
 
 ### 24. CLI and Playground
 
@@ -3037,9 +3037,9 @@ class C
 }
 ```
 
-### 29. Formatter · operator chains, method chains, and arrays in a `for` header that cannot stand on one line
+### 29. Formatter · operator chains, method chains, arrays, and pattern chains in a `for` header that cannot stand on one line
 
-An operator chain, a method chain, or an array initializer in a `for` header is stacked completely when a line break has to stay in it — code between braces, a comment that keeps a line break, a nested `? :`, or a string over several lines —, however short its lines are. A plain string over several lines that ends the construct does not stack it, since the line break stands inside its last token: `text != @"…"` keeps its line, while the `!=` in front of an interpolated string over several lines, which consists of several tokens, starts one. A conditional expression that ends with a plain string over several lines is spread as before (FMT-BREAK-018). A construct inside it that can stand on one line stays on one line. The same construct in the header of an `if`, a `while`, or a `foreach`, or in a statement, keeps the author's layout as before.
+An operator chain, a method chain, an array initializer, or an `or`/`and` pattern chain in a `for` header is stacked completely when a line break has to stay in it — code between braces, a comment that keeps a line break, a nested `? :`, or a string over several lines —, however short its lines are. A plain string over several lines that ends the construct does not stack it, since the line break stands inside its last token: `text != @"…"` keeps its line, while the `!=` in front of an interpolated string over several lines, which consists of several tokens, starts one. A conditional expression that ends with a plain string over several lines is spread as before (FMT-BREAK-018). A construct inside it that can stand on one line stays on one line. The same construct in the header of an `if`, a `while`, or a `foreach`, or in a statement, keeps the author's layout as before.
 
 Input:
 
@@ -3440,6 +3440,89 @@ class C
         }
 
         for (var index = 0; index < 9 /* all */ && module.IsActive; index++)
+        {
+        }
+    }
+}
+```
+
+An `or` or `and` pattern chain is stacked when the line break stands inside one of its patterns. In the second header, it stands inside the last token of the chain, so the chain stays on its line; so does the chain in the `while` statement.
+
+Input:
+
+```csharp
+class C
+{
+    void M(object value, int limit)
+    {
+        for (var index = 0; value is @"first
+second" or "third" or null; index++)
+        {
+        }
+
+        for (var index = 0; index < limit && value is "first" or @"second
+third"; index++)
+        {
+        }
+
+        while (value is @"first
+second" or "third" or null)
+        {
+        }
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+class C
+{
+    void M(object value, int limit)
+    {
+        for (var index = 0; value is @"first
+second" or "third" or null; index++)
+        {
+        }
+
+        for (var index = 0; index < limit && value is "first" or @"second
+third"; index++)
+        {
+        }
+
+        while (value is @"first
+second" or "third" or null)
+        {
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(object value, int limit)
+    {
+        for (var index = 0;
+             value is @"first
+second"
+                   or "third"
+                   or null;
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             index < limit && value is "first" or @"second
+third";
+             index++)
+        {
+        }
+
+        while (value is @"first
+second" or "third" or null)
         {
         }
     }
