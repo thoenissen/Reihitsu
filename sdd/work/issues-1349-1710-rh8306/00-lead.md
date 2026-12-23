@@ -43,5 +43,5 @@ None yet.
 ## State
 
 - The run continues in a second session; the first spec-author spawn ran in the first one, so `scripts/usage.sh` may not show it (state this in the run's note).
-- Last step finished: spec author's amendment, change doc Accepted (`04-spec-author.md`). No output question is open.
-- Next step: test implementer (`05-test-implementer.md`), then implementer.
+- Last step finished: test implementer, `tests written` (`05-test-implementer.md`, cc950b7).
+- Next step: implementer (`06-implementer.md`), then cleaner.
