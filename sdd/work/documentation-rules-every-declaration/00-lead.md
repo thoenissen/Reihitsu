@@ -80,5 +80,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Done: validator, `14-validator.md` at 9d2ebf8, pass on 23984d4 (the first run was cut off by a usage limit and repeated in full).
 - Done: `origin/main` 6ff1143 merged by the spec author in 7b089ba, `15-spec-author.md`; no output question.
 - Decision 18 carried out in 1122612.
-- Next step: cleaner on the merged tree, `16-cleaner.md`; then `17-spec-checker.md`, `18-validator.md`; then publish (`squad/lead.md`, section 8), with a register entry for the RH8104 case.
+- Done: cleaner on the merged tree, `16-cleaner.md` at 5a84b5f, no file changed, Release build green.
+- Next step: `17-spec-checker.md`, `18-validator.md`; then publish (`squad/lead.md`, section 8), with a register entry for the RH8104 case.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
