@@ -13,6 +13,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spawning | The session does not register the agents of `.claude/agents/` (the repository was attached after the session started) | Spawn `general-purpose` agents that read the role's wrapper and role file, with the model and effort the wrapper sets | The wrapper only sets model, effort, and tools; the role file carries the job | Process only | this file |
 
 ## Follow-up candidates
 
