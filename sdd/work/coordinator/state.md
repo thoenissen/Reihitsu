@@ -54,6 +54,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-23 (b): release check done on 51ea99d0 (inventory/release-check-1.9.0.md): no blocker; TRIVIA-FREE: 1801 / 1971 passed (91.4 %) (src 953/1018, Scruffy 848/953; v1.8.0 re-measured 10 / 1939); self-hosting clean; #2176 closed (no over-long line with a break point). Asked: finding 1 (one-line query: clause after a wrapped orderby stays behind the last ordering, spec-conformant) — A into 1.9.0 / B 1.12.0 (layout) / C drop; recommended C, as a deferred-register entry.
 Status 2026-12-23 (a): finish started — 1.9.0 has only #2176 open (closes at finish by decision); #2431 #2433 #2437 #2438 merged, #2429 closed by the maintainer; open PRs #2440–#2445 are 1.10.0 (merge after the tag). Release check delegated on origin/main 51ea99d0 → inventory/release-check-1.9.0.md.
 Status 2026-12-22 (ab): 1.10.0 wave 1 given early (6 runs, merge after the v1.9.0 tag); R1 after #2438, R4 R6 after #2431.
 Status 2026-12-22 (aa): #2176 answered 1A, applied. Merge order given: #2438 → #2437; #2433 any time; #2431 after the spec PRs; #2429 after #2431, merged last.
@@ -112,4 +113,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-Wait for the release check (inventory/release-check-1.9.0.md); if it is missing, run `/coordinator finish` again. Then ask about its findings (A/B/C), close #2176 if the trivia-free measurement shows no line over the limit where a break point exists, write the notes, close out.
+Apply the answer to finding 1 (Status 2026-12-23 b). If nothing enters: write inventory/release-notes-1.9.0.md, commit, close out (section 5 step 5).
