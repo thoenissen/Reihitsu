@@ -50,9 +50,4 @@
 
 ## State
 
-Audited SHA: dc91cfe (verdict: findings, 16-auditor); findings 1-4 of round 2 are closed. Repair round 3, the run's last one, worklist:
-
-- Finding 5 (high, PR-introduced), implementer: decision 11. Spec author states the class in FMT-CLEAN-011 and where the amended draft claims that no exception for a token's own text exists.
-- Finding 6 (medium, PR-introduced), test implementer: whitespace characters directly behind the directive, rows that end in an identifier, and a node-level or code-fix case; expected texts follow decision 11.
-
-Spec author done (17). Test implementer done (18). Implementer done (19). Cleaner done (20, clean). Spec checker done (21, consistent). Next: auditor on the repair (22), validator (23). A block after this round is resolved by narrowing.
+Audited SHA: 2f65bc5629249e9b4a8841b136bf013f4ef648eb (22-auditor, pass). Next: validator (23), then publish: lane check, note, delete the work folder, trigger commit, PR text (name the kept-identifier class under `Review notes`). No follow-up candidates, no register entries.
