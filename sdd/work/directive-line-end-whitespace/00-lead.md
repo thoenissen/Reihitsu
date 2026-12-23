@@ -56,4 +56,4 @@ Audited SHA: da4470c (verdict: findings, 10-auditor). Repair round 2, worklist, 
 - Finding 3 (medium), spec author: SHARED-DIAG-003 needs the exception for RH5602 on a comment on a directive line, and the change doc's list of affected requirements names it.
 - Finding 4 (medium), test implementer: the cost tests let a quadratic variant pass, or catch it only by a factor of two; the `_budget` summary is wrong for the first test. The hint on a test summary in 10-auditor goes along.
 
-Answers recorded: 1A, 2A. Spec author done (11). Test implementer done (12). Implementer done (13). Next: cleaner (14), spec checker, auditor on the repair, validator.
+Answers recorded: 1A, 2A. Spec author done (11). Test implementer done (12). Implementer done (13). Cleaner done (14, clean). Next: spec checker (15), auditor on the repair, validator.
