@@ -56,6 +56,19 @@ First batch (questions 1 to 7 of `01-spec-author.md`, posted with that handover'
 
 The message told the maintainer that RH8301, RH8303, and RH8305 were confirmed to report such a comment on `main`, and that RH8304 and RH8307 did not trigger in the lead's fixture.
 
+Second batch (questions 1 to 6 of `03-skeptic.md`, as posted with the differences listed below): the maintainer answered "as recommended", which selects 1C, 2A, 3A, 4A, 5A, 6B.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Comment behind a using directive that sorts to the end, in front of a type | C: the comment gets its own line above its own directive, with a blank line in front. In front of a namespace, or when the directive does not end up last, it stays behind its directive. This replaces the output shown under 1A of the first batch |
+| 2 | RH8302, blank line behind such a comment | A: neither `///` nor `/** */` is reported; the formatter leaves the code unchanged |
+| 3 | `/* c */ /// d` in front of a statement | A: stays on one line. In front of a declaration it is still split |
+| 4 | Such a comment in front of the closing brace of a property or accessor | A: neither the property nor the accessor is converted, as on `main` |
+| 5 | Further `///` lines below a comment that stays | A: one comment; later lines keep the column they were written in |
+| 6 | Several spaces in front of a `/** */` that stays | B: one space, as with `/* */`; no space is added where none was written |
+
+Differences of the posted batch from the handover: 1 also showed the namespace neighbour; 3 also showed the declaration neighbour; 4 showed both members in one input, with B converting only the accessor of `P`, and said that converting `A` is not offered because the comment would then document the next member; 5 used later lines aligned below the first comment as its input.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -70,13 +83,4 @@ The message told the maintainer that RH8301, RH8303, and RH8305 were confirmed t
 
 ## State
 
-The skeptic handed over (`03-skeptic.md`, verdict: output question). The second batch, questions 1 to 6 of that handover, is posted; all role work waits for the answers. As posted, it differs from the handover in these points:
-
-- 1 also shows the neighbour in front of a namespace, where the comment travels with its directive.
-- 3 also shows the neighbour in front of a declaration, which is split.
-- 4 shows both members in one input. A converts neither; B converts only the accessor of `P`. Converting `A` was not offered, because the comment would then document the next member.
-- 5 uses later lines aligned below the first comment as its input.
-
-The lead checked on `main`: 1C is stable and RH7207 does not report it; RH8302 reports both forms of 2; the `//` twins give 1's namespace neighbour, 2A, 3A, and 5B.
-
-Next: record the answers, then a fresh spec author amends the draft (A1 to A8), then the test implementer.
+Both batches are answered. Next: a fresh spec author amends the draft with the second batch's answers and A1 to A8 (`04-spec-author.md`) and sets the change doc to Accepted, then the test implementer. The change doc is accepted by the lead under that condition.
