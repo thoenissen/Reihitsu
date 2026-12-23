@@ -43,6 +43,8 @@ Batch 2 (questions 1 to 3 of *Open output questions* below), answered "as recomm
 | 11 | Skeptic | Rows missing in the change doc | Add all: `a?[0]` / comment / `.B()`; namespace or type prefix as a link; `} switch`; two switch expressions behind each other; a joined line the wrap by width breaks; the RH5206, RH5302 and RH5308 results | A changed test value must be decided | #1097 ("any link", element access is none), answer 4A, or an unchanged requirement gives each; listed in the PR | - |
 | 12 | Skeptic | 16 existing analyzer tests assert the old verdict, the issue names two | All 16 change | Each asserts a verdict the issues or answers changed | Decided by #1097, #1098, 3A | - |
 | 13 | Spec author | Placement of the amended rules: FMT-BREAK-046 states the brace join, FMT-PIPE-024 decides by the root's first token, a type-position name is stated by its cause | As drafted | One statement per rule | No output beyond the decided ones | 541838c |
+| 14 | Spec author | 2A's "anywhere in a pattern" also covers a relational pattern's value and a name inside an expression of the pattern | Reported, as on `main` | Answered pattern of 2A: a dotted name in a pattern is a name | Covered by answer 2A, and no change against `main`; listed in the PR | fd3dcd1 |
+| 15 | Lead | Accept the change doc | Accepted | Skeptic ran, amendments and answers are in | Every listed output is decided | fd3dcd1 |
 
 ## Open output questions
 
@@ -58,4 +60,4 @@ None open. Batch 2, answered above, was: `04-spec-author.md` names the places ea
 
 ## State
 
-Batch 2 answered. Spec author (fresh, handover 05) writes the answers in and sets the change doc to Accepted; then the test implementer (06). The tests must prove the one-pass result for an array initializer whose element holds a line break. `origin/main` moved to cfbcf32; merge before the auditor.
+Spec final (05), change doc accepted. Test implementer (06) running, then the implementer (07). `origin/main` moved to cfbcf32; merge before the auditor.
