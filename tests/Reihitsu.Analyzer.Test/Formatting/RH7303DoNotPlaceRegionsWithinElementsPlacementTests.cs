@@ -1195,6 +1195,61 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     }
 
     /// <summary>
+    /// Verifies that one Fix All application over two regions next to each other or inside each other in a method body leaves the
+    /// blank lines the single fixes leave: none at the start and the end of the body, and no doubled one between two statements
+    /// </summary>
+    /// <param name="body">Lines of the method body, in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c></param>
+    /// <param name="fixedBody">Lines of the method body after the removal</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("        [R]\n        [R]\n\n        M();\n\n        [E]\n        [E]\n", "        M();\n", DisplayName = "Nested around the whole body, directly below each other")]
+    [DataRow("        [R]\n\n        [R]\n\n        M();\n\n        [E]\n\n        [E]\n", "        M();\n", DisplayName = "Nested around the whole body, blank lines between the directives")]
+    [DataRow("        M();\n\n        [R]\n        [R]\n\n        M();\n\n        [E]\n        [E]\n\n        M();\n", "        M();\n\n        M();\n\n        M();\n", DisplayName = "Nested between statements, directly below each other")]
+    [DataRow("        [R]\n        M();\n\n        [E]\n        [R]\n\n        M();\n        [E]\n", "        M();\n\n        M();\n", DisplayName = "Second region directly below the first")]
+    [DataRow("        M();\n\n        [R]\n        [E]\n\n        [R]\n        [E]\n", "        M();\n", DisplayName = "Two empty regions at the end of the body")]
+    [Requirement("RH7303-004")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllRemovesTwoRegionsInAMethodBodyInOneApplication(string body, string fixedBody)
+    {
+        var testData = WriteMethodBody(body);
+        var fixedData = WriteMethodBody(fixedBody);
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testData, endOfLine),
+                         ConvertEndOfLine(fixedData, endOfLine),
+                         static test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application over two regions inside a member, outside of a method body, leaves no blank line at the
+    /// start and the end of the accessor list and of the type body
+    /// </summary>
+    /// <param name="members">Lines of the type body, in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c></param>
+    /// <param name="fixedMembers">Lines of the type body after the removal</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    int P\n    {\n        [R]\n        [R]\n\n        get { return 1; }\n\n        [E]\n        [E]\n    }\n", "    int P\n    {\n        get { return 1; }\n    }\n", DisplayName = "Nested in an accessor list")]
+    [DataRow("    int F() =>\n        [R]\n        [R]\n        1;\n\n        [E]\n\n        [E]\n", "    int F() =>\n        1;\n", DisplayName = "Nested in an expression body and ending behind it")]
+    [Requirement("RH7303-004")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllRemovesTwoRegionsInsideAMemberOfATypeInOneApplication(string members, string fixedMembers)
+    {
+        var testData = $"class C\n{{\n{members}}}".Replace("[R]", "{|RH7303:#region R|}").Replace("[E]", "{|RH7303:#endregion|}");
+        var fixedData = $"class C\n{{\n{fixedMembers}}}";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testData, endOfLine),
+                         ConvertEndOfLine(fixedData, endOfLine),
+                         static test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
     /// Verifies that Fix All removes a region and leaves another one, whose comment would stand above the code behind it, as
     /// written and reported
     /// </summary>

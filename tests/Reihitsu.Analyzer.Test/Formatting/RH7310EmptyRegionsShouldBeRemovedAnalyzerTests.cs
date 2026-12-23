@@ -537,6 +537,38 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
+    /// Verifies that one Fix All application over two empty regions next to each other inside a type leaves the blank lines the single
+    /// fixes leave in document order: none at the start and the end of the body, and a single one between two members
+    /// </summary>
+    /// <param name="body">Lines of the type body, in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and its <c>#endregion</c></param>
+    /// <param name="fixedBody">Lines of the type body after the removal</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n\n    [R]\n    [E]\n", "    int _a;\n", DisplayName = "End of the body, blank line between the regions")]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n    [R]\n    [E]\n", "    int _a;\n", DisplayName = "End of the body, directly below each other")]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n\n    [R]\n    [E]\n\n", "    int _a;\n", DisplayName = "End of the body, blank line in front of the closing brace")]
+    [DataRow("    [R]\n    [E]\n    [R]\n    [E]\n\n    int _a;\n", "    int _a;\n", DisplayName = "Start of the body, directly below each other")]
+    [DataRow("    [R]\n    [E]\n\n    [R]\n    [E]\n\n    int _a;\n", "    int _a;\n", DisplayName = "Start of the body, blank line between the regions")]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n    [R]\n    [E]\n\n    int _b;\n", "    int _a;\n\n    int _b;\n", DisplayName = "Between two members, directly below each other")]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n\n    [R]\n    [E]\n\n    int _b;\n", "    int _a;\n\n    int _b;\n", DisplayName = "Between two members, blank line between the regions")]
+    [DataRow("    int _a;\n    [R]\n    [E]\n\n    [R]\n    [E]\n    int _b;\n", "    int _a;\n\n    int _b;\n", DisplayName = "Between two members, blank line only between the regions")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllRemovesTwoEmptyRegionsInsideATypeInOneApplication(string body, string fixedBody)
+    {
+        var testData = $"class C\n{{\n{body}}}".Replace("[R]", "{|RH7310:#region R|}").Replace("[E]", "#endregion");
+        var fixedData = $"class C\n{{\n{fixedBody}}}";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testData, endOfLine),
+                         ConvertEndOfLine(fixedData, endOfLine),
+                         static test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
     /// Verifies that regions holding only whitespace and line breaks are reported on their region directive, also at the top level of a file
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
