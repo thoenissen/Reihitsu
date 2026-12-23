@@ -34,6 +34,8 @@ Batch 1, before the test implementer: the maintainer took the recommended option
 | 2 | Spawn | The run continues in a session where the role agents are registered | Row 1 applied only to the first session; every role is spawned by its own `subagent_type` | The maintainer's instruction in the prompt of the continuing session | Process only | - |
 | 3 | Skeptic | Keep the `void` exclusion as its own requirement RH8106-003, with its wording? | Yes | Its reason differs from RH8106-001's; both roles recommend it | Requirement structure only | 530360e1 |
 | 4 | Skeptic | The issue's "SHARED-FIX-004 spirit" remark | Dropped | RH8106 has no fix | No output depends on it | - |
+| 5 | Spec checker | RH8106-002's second sentence has no limit to declarations that return a value and contradicts RH8106-003 | Repair round 1: same requirement, routed to the spec author | The finding holds on reading the spec | Answer 1A and RH8106-003 decide the output; code and tests follow them | see `08-spec-author.md` |
+| 6 | Repair round 1 | Run the cleaner again? | Skipped | The repair changes only Markdown, so there is nothing to format or build | Process only | - |
 
 ## Follow-up candidates
 
@@ -41,4 +43,4 @@ None yet.
 
 ## Next step
 
-Clean, Release build green (`06-cleaner.md`). Next: the spec checker (`07-spec-checker.md`), then section 6 of `squad/lead.md` and the auditor.
+The spec checker found one spec contradiction (`07-spec-checker.md`). Repair round 1 is open: the spec author repairs it (`08-spec-author.md`), then the spec checker runs again (`09-spec-checker.md`), then section 6 of `squad/lead.md` and the auditor.
