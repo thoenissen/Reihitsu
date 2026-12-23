@@ -48,6 +48,7 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
 | 10 | Implementer | Adjacent fix: `SyntaxTriviaUtilities.FindTrivia` in the RH5104 fix | Not taken; sighting in the register entry `per-line-findtrivia-without-shared-helper.md` | Four other callers stay, so the entry stays; the fix makes one lookup per diagnostic | Cost only | - |
 | 11 | Spec checker | Re-run the cleaner after repair round 1 (one sentence of RH5104-009)? | No; the spec checker re-checks that sentence only | The repair changes one Markdown sentence: nothing to format or build | Wording only | 01876ec |
 | 12 | Auditor | Cleanup in `squad/deferred/horizontal-whitespace-skip-copies.md` names two helpers of the RH5104 fix file | Not taken in this run | This run does not change those helpers; the fix text they produce has to stay byte for byte the same | Internal | - |
+| 13 | Repair round 2 | Re-run the spec checker? | No | The repair removes a filter that decided nothing; no spec, document, test, or requirement tag changed since its last pass, and the auditor checks the repair against the spec | Output unchanged | 3b404af |
 
 ## Follow-up candidates
 
