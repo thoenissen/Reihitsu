@@ -143,7 +143,8 @@ public static class DeclarationModifierUtilities
     /// or not; one private method decides where the trivia of every removed accessibility modifier goes, and it also sees
     /// the token behind the modifier list. The file-scoped <see langword="file"/> modifier is never replaced
     /// </remarks>
-    public static MemberDeclarationSyntax AddAccessibilityModifiers(MemberDeclarationSyntax memberDeclaration, IReadOnlyList<SyntaxKind> accessibilityModifiers)
+    public static MemberDeclarationSyntax AddAccessibilityModifiers(MemberDeclarationSyntax memberDeclaration,
+                                                                    IReadOnlyList<SyntaxKind> accessibilityModifiers)
     {
         var firstToken = GetFirstTokenBehindAttributeLists(memberDeclaration);
         var leadingTrivia = firstToken.LeadingTrivia;
@@ -263,7 +264,9 @@ public static class DeclarationModifierUtilities
     /// <see cref="HasCommentOrDirectiveNextToLaterAccessibilityModifier"/> returns <see langword="false"/>; callers that
     /// must not drop a comment or directive check it first
     /// </remarks>
-    private static SyntaxTokenList ReplaceAccessibilityModifiers(SyntaxTokenList modifiers, IReadOnlyList<SyntaxKind> accessibilityModifiers, ref SyntaxToken followingToken)
+    private static SyntaxTokenList ReplaceAccessibilityModifiers(SyntaxTokenList modifiers,
+                                                                 IReadOnlyList<SyntaxKind> accessibilityModifiers,
+                                                                 ref SyntaxToken followingToken)
     {
         var replacesFirstModifier = modifiers.Count > 0 && IsAccessibilityModifier(modifiers[0].Kind());
         var leadingTrivia = replacesFirstModifier ? modifiers[0].LeadingTrivia : default;

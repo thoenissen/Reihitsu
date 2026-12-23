@@ -382,7 +382,8 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzerTests : Analyz
                               }
                               """;
 
-        await Verify(source.ReplaceLineEndings("\r\n"), Diagnostics(RH8030ElementDocumentationMustHaveSummaryTextAnalyzer.DiagnosticId, MessageFormat, 7));
+        await Verify(source.ReplaceLineEndings("\r\n"),
+                     Diagnostics(RH8030ElementDocumentationMustHaveSummaryTextAnalyzer.DiagnosticId, MessageFormat, 7));
     }
 
     /// <summary>
@@ -683,7 +684,9 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzerTests : Analyz
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH8030ElementDocumentationMustHaveSummaryTextAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH8030ElementDocumentationMustHaveSummaryTextAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

@@ -42,7 +42,11 @@ internal static class IndentationRewriter
         var indented = TokenRewriter.RewriteTokens(root, token => ApplyIndentation(token, lineStarts, model, placedColumns, cancellationToken));
 
         return RawStringLineShifts.MoveLines(indented,
-                                             (lineNumber, writtenColumn) => model.GetColumnAfterRawStringShift(lineNumber, placedColumns.TryGetValue(lineNumber, out var placedColumn) ? placedColumn : writtenColumn),
+                                             (lineNumber, writtenColumn) => model.GetColumnAfterRawStringShift(lineNumber,
+                                                                                                               placedColumns.TryGetValue(lineNumber,
+                                                                                                                                         out var placedColumn)
+                                                                                                                   ? placedColumn
+                                                                                                                   : writtenColumn),
                                              cancellationToken);
     }
 
@@ -64,7 +68,11 @@ internal static class IndentationRewriter
     /// <param name="placedColumns">Receives the column before the move of every line placed, and of every later line of a placed <c>///</c> comment</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The token with corrected indentation</returns>
-    private static SyntaxToken ApplyIndentation(SyntaxToken token, LineStartIndex lineStarts, LayoutModel model, Dictionary<int, int> placedColumns, CancellationToken cancellationToken)
+    private static SyntaxToken ApplyIndentation(SyntaxToken token,
+                                                LineStartIndex lineStarts,
+                                                LayoutModel model,
+                                                Dictionary<int, int> placedColumns,
+                                                CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -143,7 +151,13 @@ internal static class IndentationRewriter
     /// <param name="model">The layout model</param>
     /// <param name="placedColumns">Receives the column before the move of the line, and of every later line of a placed <c>///</c> comment</param>
     /// <returns>The trivia element to write at the start of the line</returns>
-    private static SyntaxTrivia WriteTriviaLineStart(List<SyntaxTrivia> result, List<SyntaxTrivia> whitespace, SyntaxTrivia triviaItem, int lineNumber, LineStartIndex lineStarts, LayoutModel model, Dictionary<int, int> placedColumns)
+    private static SyntaxTrivia WriteTriviaLineStart(List<SyntaxTrivia> result,
+                                                     List<SyntaxTrivia> whitespace,
+                                                     SyntaxTrivia triviaItem,
+                                                     int lineNumber,
+                                                     LineStartIndex lineStarts,
+                                                     LayoutModel model,
+                                                     Dictionary<int, int> placedColumns)
     {
         if (WriteLineStart(result, whitespace, lineNumber, model, placedColumns, IsNonRegionDirectiveTrivia(triviaItem)) is not { } column
             || triviaItem.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
@@ -177,7 +191,12 @@ internal static class IndentationRewriter
     /// <param name="placedColumns">Receives the column before the move of the line, when it has a layout</param>
     /// <param name="isNonRegionDirective">Whether the element is an active non-region directive</param>
     /// <returns>The layout's column before the move, or <see langword="null"/> when the line has no layout, keeps its whitespace, or starts with a directive</returns>
-    private static int? WriteLineStart(List<SyntaxTrivia> result, List<SyntaxTrivia> whitespace, int lineNumber, LayoutModel model, Dictionary<int, int> placedColumns, bool isNonRegionDirective)
+    private static int? WriteLineStart(List<SyntaxTrivia> result,
+                                       List<SyntaxTrivia> whitespace,
+                                       int lineNumber,
+                                       LayoutModel model,
+                                       Dictionary<int, int> placedColumns,
+                                       bool isNonRegionDirective)
     {
         if (model.KeepsWhitespace(lineNumber))
         {

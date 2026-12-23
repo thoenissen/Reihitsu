@@ -33,7 +33,9 @@ internal static class AnalysisContextExtensions
     /// <param name="context">Analysis context</param>
     /// <param name="action">Action</param>
     /// <param name="syntaxKinds">Syntax kinds</param>
-    internal static void RegisterSyntaxNodeActionWithDocumentationModeCheck(this AnalysisContext context, Action<SyntaxNodeAnalysisContext> action, params SyntaxKind[] syntaxKinds)
+    internal static void RegisterSyntaxNodeActionWithDocumentationModeCheck(this AnalysisContext context,
+                                                                            Action<SyntaxNodeAnalysisContext> action,
+                                                                            params SyntaxKind[] syntaxKinds)
     {
         context.RegisterSyntaxNodeAction(WrapWithDocumentationModeCheck(action), syntaxKinds);
     }
@@ -44,7 +46,9 @@ internal static class AnalysisContextExtensions
     /// <param name="context">Analysis context</param>
     /// <param name="action">Action</param>
     /// <param name="syntaxKinds">Syntax kinds</param>
-    internal static void RegisterSyntaxNodeActionWithDocumentationModeCheck(this AnalysisContext context, Action<SyntaxNodeAnalysisContext> action, ImmutableArray<SyntaxKind> syntaxKinds)
+    internal static void RegisterSyntaxNodeActionWithDocumentationModeCheck(this AnalysisContext context,
+                                                                            Action<SyntaxNodeAnalysisContext> action,
+                                                                            ImmutableArray<SyntaxKind> syntaxKinds)
     {
         context.RegisterSyntaxNodeAction(WrapWithDocumentationModeCheck(action), syntaxKinds);
     }
@@ -56,7 +60,9 @@ internal static class AnalysisContextExtensions
     /// <param name="context">Analysis context</param>
     /// <param name="action">Action</param>
     /// <param name="syntaxKinds">Syntax kinds</param>
-    internal static void RegisterStructuredTriviaAction(this AnalysisContext context, Action<SyntaxNodeAnalysisContext> action, params SyntaxKind[] syntaxKinds)
+    internal static void RegisterStructuredTriviaAction(this AnalysisContext context,
+                                                        Action<SyntaxNodeAnalysisContext> action,
+                                                        params SyntaxKind[] syntaxKinds)
     {
         context.RegisterSyntaxNodeAction(WrapWithRepeatedRunCheck(action), syntaxKinds);
     }
@@ -69,7 +75,9 @@ internal static class AnalysisContextExtensions
     /// <param name="context">Analysis context</param>
     /// <param name="action">Action</param>
     /// <param name="syntaxKinds">Syntax kinds</param>
-    internal static void RegisterStructuredTriviaActionWithDocumentationModeCheck(this AnalysisContext context, Action<SyntaxNodeAnalysisContext> action, params SyntaxKind[] syntaxKinds)
+    internal static void RegisterStructuredTriviaActionWithDocumentationModeCheck(this AnalysisContext context,
+                                                                                  Action<SyntaxNodeAnalysisContext> action,
+                                                                                  params SyntaxKind[] syntaxKinds)
     {
         context.RegisterSyntaxNodeActionWithDocumentationModeCheck(WrapWithRepeatedRunCheck(action), syntaxKinds);
     }

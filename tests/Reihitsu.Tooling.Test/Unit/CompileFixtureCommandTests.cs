@@ -289,7 +289,15 @@ public sealed class CompileFixtureCommandTests
                                            .ToArray();
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
-            Assert.AreSequenceEqual(new[] { "== B.cs == compiles", "== D.cs == compiles", "== a.cs == compiles", "== c.cs == compiles", "== e.cs == compiles" }, headers);
+            Assert.AreSequenceEqual(new[]
+                                    {
+                                        "== B.cs == compiles",
+                                        "== D.cs == compiles",
+                                        "== a.cs == compiles",
+                                        "== c.cs == compiles",
+                                        "== e.cs == compiles"
+                                    },
+                                    headers);
         }
     }
 

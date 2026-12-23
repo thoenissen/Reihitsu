@@ -90,7 +90,8 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer : DiagnosticA
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia, SyntaxKind.SingleLineDocumentationCommentTrivia);
+        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia,
+                                                                         SyntaxKind.SingleLineDocumentationCommentTrivia);
     }
 
     #endregion // DiagnosticAnalyzer

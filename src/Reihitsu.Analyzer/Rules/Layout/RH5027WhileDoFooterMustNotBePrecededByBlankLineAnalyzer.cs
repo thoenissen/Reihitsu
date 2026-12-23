@@ -83,14 +83,17 @@ public class RH5027WhileDoFooterMustNotBePrecededByBlankLineAnalyzer : Diagnosti
         if (whileLineIndex == 0
             || StartsWithFooter(sourceText, doStatement, whileLine) == false
             || FormattingTextAnalysisUtilities.IsBlankLine(sourceText, whileLineIndex - 1) == false
-            || RegionDirectiveBlankLineUtilities.FollowsRegionDirectiveRequiringBlankLine(doStatement.SyntaxTree.GetRoot(context.CancellationToken), sourceText, whileLineIndex))
+            || RegionDirectiveBlankLineUtilities.FollowsRegionDirectiveRequiringBlankLine(doStatement.SyntaxTree.GetRoot(context.CancellationToken),
+                                                                                          sourceText,
+                                                                                          whileLineIndex))
         {
             return;
         }
 
         var blankLine = sourceText.Lines[whileLineIndex - 1];
 
-        context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Node.SyntaxTree, TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
+        context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Node.SyntaxTree,
+                                                                  TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
     }
 
     #endregion // Methods

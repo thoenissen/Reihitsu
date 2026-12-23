@@ -48,7 +48,11 @@ internal sealed class ObjectInitializerContributor : ILayoutContributor
     /// <param name="initializer">The initializer expression</param>
     /// <param name="model">The layout model</param>
     /// <param name="alignOpenBrace"><see langword="true"/> to also align the open brace to <paramref name="anchorColumn"/>; otherwise, <see langword="false"/></param>
-    private static void AlignInitializerToColumn(int anchorColumn, SyntaxToken anchorToken, InitializerExpressionSyntax initializer, LayoutModel model, bool alignOpenBrace)
+    private static void AlignInitializerToColumn(int anchorColumn,
+                                                 SyntaxToken anchorToken,
+                                                 InitializerExpressionSyntax initializer,
+                                                 LayoutModel model,
+                                                 bool alignOpenBrace)
     {
         if (alignOpenBrace)
         {

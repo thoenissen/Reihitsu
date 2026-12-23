@@ -274,7 +274,9 @@ public class RH5502AssemblyAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
                      NormalizeToCarriageReturnLineFeed(fixedData),
                      Diagnostics(RH5502AssemblyAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
 
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData), await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(RemoveMarkup(testData))), "Every line break the fix inserts must be CRLF.");
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData),
+                        await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(RemoveMarkup(testData))),
+                        "Every line break the fix inserts must be CRLF.");
     }
 
     /// <summary>

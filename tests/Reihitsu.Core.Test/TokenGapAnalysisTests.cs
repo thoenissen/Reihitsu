@@ -49,7 +49,8 @@ public class TokenGapAnalysisTests
     public void BetweenHasLineBreakReturnsTrueForLf()
     {
         // Arrange
-        var (prev, next) = GetStatementBoundary("class C\n{\n    void M()\n    {\n        int a = 0;\n        int b = 0;\n    }\n}", TestContext.CancellationToken);
+        var (prev, next) = GetStatementBoundary("class C\n{\n    void M()\n    {\n        int a = 0;\n        int b = 0;\n    }\n}",
+                                                TestContext.CancellationToken);
 
         // Act
         var result = TokenGapAnalysis.Between(prev, next);
@@ -65,7 +66,8 @@ public class TokenGapAnalysisTests
     public void BetweenHasLineBreakReturnsTrueForCr()
     {
         // Arrange
-        var (prev, next) = GetStatementBoundary("class C\r{\r    void M()\r    {\r        int a = 0;\r        int b = 0;\r    }\r}", TestContext.CancellationToken);
+        var (prev, next) = GetStatementBoundary("class C\r{\r    void M()\r    {\r        int a = 0;\r        int b = 0;\r    }\r}",
+                                                TestContext.CancellationToken);
 
         // Act
         var result = TokenGapAnalysis.Between(prev, next);
@@ -81,7 +83,8 @@ public class TokenGapAnalysisTests
     public void BetweenHasLineBreakReturnsTrueForCrLf()
     {
         // Arrange
-        var (prev, next) = GetStatementBoundary("class C\r\n{\r\n    void M()\r\n    {\r\n        int a = 0;\r\n        int b = 0;\r\n    }\r\n}", TestContext.CancellationToken);
+        var (prev, next) = GetStatementBoundary("class C\r\n{\r\n    void M()\r\n    {\r\n        int a = 0;\r\n        int b = 0;\r\n    }\r\n}",
+                                                TestContext.CancellationToken);
 
         // Act
         var result = TokenGapAnalysis.Between(prev, next);
@@ -119,7 +122,8 @@ public class TokenGapAnalysisTests
     public void BetweenHasTerminalLineBreakReturnsTrueAfterMultilineCommentContent()
     {
         // Arrange
-        var (prev, next) = GetStatementBoundary("class C { void M() { if (true) { } /* Keep\ncomment. */\n\nbreak; } }", TestContext.CancellationToken);
+        var (prev, next) = GetStatementBoundary("class C { void M() { if (true) { } /* Keep\ncomment. */\n\nbreak; } }",
+                                                TestContext.CancellationToken);
 
         // Act
         var result = TokenGapAnalysis.Between(prev, next);
@@ -462,7 +466,8 @@ public class TokenGapAnalysisTests
     public void StartsLineAtLeadingTriviaIndexReturnsTrueForCommentOnOwnLine()
     {
         // Arrange
-        var (token, commentIndex) = GetFirstCommentOfProperty("class C\n{\n    /** Doc */\n    int X { get; set; }\n}", TestContext.CancellationToken);
+        var (token, commentIndex) = GetFirstCommentOfProperty("class C\n{\n    /** Doc */\n    int X { get; set; }\n}",
+                                                              TestContext.CancellationToken);
 
         // Act & Assert
         Assert.IsTrue(TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, commentIndex));
@@ -489,7 +494,8 @@ public class TokenGapAnalysisTests
     public void StartsLineAtLeadingTriviaIndexReturnsFalseForCommentBehindMultiLineComment()
     {
         // Arrange
-        var (token, _) = GetFirstCommentOfProperty("class C\n{\n    /* a\n    b */ /** Doc */\n    int X { get; set; }\n}", TestContext.CancellationToken);
+        var (token, _) = GetFirstCommentOfProperty("class C\n{\n    /* a\n    b */ /** Doc */\n    int X { get; set; }\n}",
+                                                   TestContext.CancellationToken);
 
         var commentIndex = IndexOfKind(token.LeadingTrivia, SyntaxKind.MultiLineDocumentationCommentTrivia);
 
@@ -520,7 +526,8 @@ public class TokenGapAnalysisTests
     public void StartsLineAtLeadingTriviaIndexReturnsTrueForCommentBelowDirective()
     {
         // Arrange
-        var (token, _) = GetFirstCommentOfProperty("class C\n{\n#pragma warning disable CS0169\n    // c\n    int X { get; set; }\n}", TestContext.CancellationToken);
+        var (token, _) = GetFirstCommentOfProperty("class C\n{\n#pragma warning disable CS0169\n    // c\n    int X { get; set; }\n}",
+                                                   TestContext.CancellationToken);
 
         var commentIndex = IndexOfKind(token.LeadingTrivia, SyntaxKind.SingleLineCommentTrivia);
 
@@ -565,7 +572,8 @@ public class TokenGapAnalysisTests
     public void StartsLineAtLeadingTriviaIndexUsesSuppliedPrecedingTrailingTrivia()
     {
         // Arrange
-        var (token, commentIndex) = GetFirstCommentOfProperty("class C\n{\n    /** Doc */\n    int X { get; set; }\n}", TestContext.CancellationToken);
+        var (token, commentIndex) = GetFirstCommentOfProperty("class C\n{\n    /** Doc */\n    int X { get; set; }\n}",
+                                                              TestContext.CancellationToken);
 
         var detachedToken = token.WithLeadingTrivia(token.LeadingTrivia.Skip(commentIndex));
         var sameLine = SyntaxFactory.TriviaList(SyntaxFactory.Whitespace(" "));

@@ -97,7 +97,11 @@ public sealed class TraceScriptDeepNestingTests
             foreach (var stackKilobytes in new[] { 1024, 2048, 8192 })
             {
                 // Act
-                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash, stackKilobytes, Script, [filePath, "--passes", "1"], TestContext.CancellationToken);
+                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash,
+                                                                                                        stackKilobytes,
+                                                                                                        Script,
+                                                                                                        [filePath, "--passes", "1"],
+                                                                                                        TestContext.CancellationToken);
 
                 // Assert
                 var context = $"Stack {stackKilobytes} KB, exit code {exitCode}.{Environment.NewLine}{Truncate(output)}{Truncate(error)}";
@@ -111,15 +115,21 @@ public sealed class TraceScriptDeepNestingTests
                 var stable = summary.StartsWith(StableSummaryPrefix, StringComparison.Ordinal);
 
                 Assert.IsTrue(stable || summary == NotStableSummary, $"The report does not end with a closing line. {context}");
-                Assert.AreEqual(stable ? StableExitCode : NotStableExitCode, exitCode, $"The exit code does not match the closing line '{summary}'. {context}");
+                Assert.AreEqual(stable ? StableExitCode : NotStableExitCode,
+                                exitCode,
+                                $"The exit code does not match the closing line '{summary}'. {context}");
 
                 reports.Add((stackKilobytes, exitCode, output));
             }
 
             foreach (var report in reports.Skip(1))
             {
-                Assert.AreEqual(reports[0].ExitCode, report.ExitCode, $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: exit codes differ.");
-                Assert.AreEqual(reports[0].Report, report.Report, $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: reports differ.");
+                Assert.AreEqual(reports[0].ExitCode,
+                                report.ExitCode,
+                                $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: exit codes differ.");
+                Assert.AreEqual(reports[0].Report,
+                                report.Report,
+                                $"Stack {report.StackKilobytes} KB against {reports[0].StackKilobytes} KB: reports differ.");
             }
         }
     }

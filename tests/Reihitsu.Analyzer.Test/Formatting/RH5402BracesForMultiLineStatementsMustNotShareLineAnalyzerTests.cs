@@ -401,7 +401,9 @@ public class RH5402BracesForMultiLineStatementsMustNotShareLineAnalyzerTests : B
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode), test => test.FixedState.MarkupHandling = MarkupMode.Allow);
+        await Verify(NormalizeToCarriageReturnLineFeed(testCode),
+                     NormalizeToCarriageReturnLineFeed(fixedCode),
+                     test => test.FixedState.MarkupHandling = MarkupMode.Allow);
     }
 
     #endregion // Tests

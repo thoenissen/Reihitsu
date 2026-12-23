@@ -23,7 +23,12 @@ public sealed class PlaygroundHighlighting
     /// <param name="lines">The rendered lines, in text order</param>
     /// <param name="isMarked">Whether the text carries marks, which <paramref name="lines"/> then renders as one line</param>
     /// <param name="content">The content that shows the text</param>
-    internal PlaygroundHighlighting(string text, SyntaxTree tree, List<(TextSpan Span, string ClassName)> categories, List<PlaygroundHighlightedLine> lines, bool isMarked, RenderFragment content)
+    internal PlaygroundHighlighting(string text,
+                                    SyntaxTree tree,
+                                    List<(TextSpan Span, string ClassName)> categories,
+                                    List<PlaygroundHighlightedLine> lines,
+                                    bool isMarked,
+                                    RenderFragment content)
     {
         Text = text;
         Tree = tree;

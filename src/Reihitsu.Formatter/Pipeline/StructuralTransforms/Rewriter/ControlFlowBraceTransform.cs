@@ -72,7 +72,9 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
         // comment's line, and the closing brace starts a new line exactly when the author ended the statement's line
         var leadingTrivia = BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(statement.GetLeadingTrivia(), keepBlankLinesAboveFirstComment: false);
         var normalizedStatement = statement.WithLeadingTrivia(leadingTrivia)
-                                           .WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(statement.GetTrailingTrivia(), SyntaxFactory.EndOfLine(endOfLine), endsLine: false));
+                                           .WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(statement.GetTrailingTrivia(),
+                                                                                                                 SyntaxFactory.EndOfLine(endOfLine),
+                                                                                                                 endsLine: false));
 
         // A comment behind the opening brace on its line would trail the brace once the text is parsed again, so the
         // brace's line ends in front of the statement's first comment

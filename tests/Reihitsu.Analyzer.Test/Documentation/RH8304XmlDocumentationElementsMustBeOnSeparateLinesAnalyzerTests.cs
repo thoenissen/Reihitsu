@@ -825,7 +825,9 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
 
         // Both elements are inserted onto their own line from the same original line, so the incremental and
         // batch prefixes agree even though the second insertion point shifts once the first fix is applied
-        return new FixAllScenario(source, fixedSource, Diagnostics(RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(source,
+                                  fixedSource,
+                                  Diagnostics(RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

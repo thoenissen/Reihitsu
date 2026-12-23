@@ -87,7 +87,13 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     {
         block = node switch
                 {
-                    ForStatementSyntax or CommonForEachStatementSyntax or WhileStatementSyntax or DoStatementSyntax or UsingStatementSyntax or LockStatementSyntax or FixedStatementSyntax => GetEmbeddedStatement(node) as BlockSyntax,
+                    ForStatementSyntax
+                    or CommonForEachStatementSyntax
+                    or WhileStatementSyntax
+                    or DoStatementSyntax
+                    or UsingStatementSyntax
+                    or LockStatementSyntax
+                    or FixedStatementSyntax => GetEmbeddedStatement(node) as BlockSyntax,
                     UnsafeStatementSyntax unsafeStatement => unsafeStatement.Block,
                     LabeledStatementSyntax labeledStatement => labeledStatement.Statement as BlockSyntax,
                     CheckedStatementSyntax checkedStatement => checkedStatement.Block,

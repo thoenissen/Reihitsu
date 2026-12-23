@@ -81,7 +81,15 @@ public sealed class ApplyFixScriptDeepNestingTests
             foreach (var stackKilobytes in new[] { 1024, 2048, 8192 })
             {
                 // Act
-                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash, stackKilobytes, Script, ["--diagnostics-only", UnnecessaryParenthesesDiagnosticId, fixture.Path], TestContext.CancellationToken);
+                var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash,
+                                                                                                        stackKilobytes,
+                                                                                                        Script,
+                                                                                                        [
+                                                                                                            "--diagnostics-only",
+                                                                                                            UnnecessaryParenthesesDiagnosticId,
+                                                                                                            fixture.Path
+                                                                                                        ],
+                                                                                                        TestContext.CancellationToken);
 
                 // Assert
                 var status = AssertClassifiedArms(stackKilobytes, exitCode, output, error, DiagnosticsSummaryPrefix);
@@ -95,8 +103,12 @@ public sealed class ApplyFixScriptDeepNestingTests
 
             foreach (var listing in listings.Skip(1))
             {
-                Assert.AreEqual(listings[0].ExitCode, listing.ExitCode, $"Stack {listing.StackKilobytes} KB against {listings[0].StackKilobytes} KB: exit codes differ.");
-                Assert.AreEqual(listings[0].Listing, listing.Listing, $"Stack {listing.StackKilobytes} KB against {listings[0].StackKilobytes} KB: listings differ.");
+                Assert.AreEqual(listings[0].ExitCode,
+                                listing.ExitCode,
+                                $"Stack {listing.StackKilobytes} KB against {listings[0].StackKilobytes} KB: exit codes differ.");
+                Assert.AreEqual(listings[0].Listing,
+                                listing.Listing,
+                                $"Stack {listing.StackKilobytes} KB against {listings[0].StackKilobytes} KB: listings differ.");
             }
         }
     }
@@ -117,7 +129,14 @@ public sealed class ApplyFixScriptDeepNestingTests
             fixture.CreateFile(FixtureName, DeeplyNestedFixture.CreateSource(6400));
 
             // Act
-            var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash, 1024, Script, [UnnecessaryParenthesesDiagnosticId, fixture.Path], TestContext.CancellationToken);
+            var (exitCode, output, error) = await StackLimitedScriptRunner.RunRepositoryScriptAsync(bash,
+                                                                                                    1024,
+                                                                                                    Script,
+                                                                                                    [
+                                                                                                        UnnecessaryParenthesesDiagnosticId,
+                                                                                                        fixture.Path
+                                                                                                    ],
+                                                                                                    TestContext.CancellationToken);
 
             // Assert
             var status = AssertClassifiedArms(1024, exitCode, output, error, CodeFixSummaryPrefix);
@@ -131,7 +150,9 @@ public sealed class ApplyFixScriptDeepNestingTests
                                        _ => ExitCodes.Success
                                    };
 
-            Assert.AreEqual(expectedExitCode, exitCode, $"The exit code does not match the classification '{status}'.{Environment.NewLine}{output}{error}");
+            Assert.AreEqual(expectedExitCode,
+                            exitCode,
+                            $"The exit code does not match the classification '{status}'.{Environment.NewLine}{output}{error}");
         }
     }
 

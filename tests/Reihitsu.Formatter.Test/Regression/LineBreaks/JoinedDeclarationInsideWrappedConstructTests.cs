@@ -1296,7 +1296,9 @@ public class JoinedDeclarationInsideWrappedConstructTests : FormatterTestsBase
 
             var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), result.ToFullString().TrimEnd('\r', '\n'), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            result.ToFullString().TrimEnd('\r', '\n'),
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

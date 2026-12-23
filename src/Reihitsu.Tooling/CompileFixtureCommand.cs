@@ -48,7 +48,9 @@ public static class CompileFixtureCommand
         {
             var newestVersion = options.LanguageVersion.ToDisplayString();
 
-            await error.WriteLineAsync($"compile-fixture: Warning: C# language version '{options.ExceedingLanguageVersion}' is newer than the newest supported version {newestVersion}; compiling for {newestVersion}.", cancellationToken).ConfigureAwait(false);
+            await error.WriteLineAsync($"compile-fixture: Warning: C# language version '{options.ExceedingLanguageVersion}' is newer than the newest supported version {newestVersion}; compiling for {newestVersion}.",
+                                       cancellationToken)
+                       .ConfigureAwait(false);
         }
 
         try
@@ -114,7 +116,8 @@ public static class CompileFixtureCommand
         foreach (var (fixturePath, displayPath) in fixtures)
         {
             var source = await File.ReadAllTextAsync(fixturePath, cancellationToken).ConfigureAwait(false);
-            var errors = await FixtureRunner.GetLibraryCompileErrorsAsync(source, displayPath, languageVersion, cancellationToken).ConfigureAwait(false);
+            var errors = await FixtureRunner.GetLibraryCompileErrorsAsync(source, displayPath, languageVersion, cancellationToken)
+                                            .ConfigureAwait(false);
 
             if (errors.IsEmpty)
             {
@@ -134,7 +137,9 @@ public static class CompileFixtureCommand
         }
 
         await output.WriteLineAsync(ReadOnlyMemory<char>.Empty, cancellationToken).ConfigureAwait(false);
-        await output.WriteLineAsync($"COMPILE-FIXTURE: {fixtures.Count} fixture(s) — {fixtures.Count - withErrors} compiled, {withErrors} with errors".AsMemory(), cancellationToken).ConfigureAwait(false);
+        await output.WriteLineAsync($"COMPILE-FIXTURE: {fixtures.Count} fixture(s) — {fixtures.Count - withErrors} compiled, {withErrors} with errors".AsMemory(),
+                                    cancellationToken)
+                    .ConfigureAwait(false);
 
         return withErrors > 0 ? ExitCodes.CompileErrors : ExitCodes.Success;
     }

@@ -34,7 +34,9 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
     /// <param name="fieldDeclaration">Field declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, FieldDeclarationSyntax fieldDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          FieldDeclarationSyntax fieldDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -78,7 +80,9 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
     /// occurrence of a field's name there cannot be told apart from an unrelated name, and every occurrence outside the
     /// containing type counts
     /// </remarks>
-    private static async Task<bool> IsReferencedOutsideContainingTypeAsync(Document document, FieldDeclarationSyntax fieldDeclaration, CancellationToken cancellationToken)
+    private static async Task<bool> IsReferencedOutsideContainingTypeAsync(Document document,
+                                                                           FieldDeclarationSyntax fieldDeclaration,
+                                                                           CancellationToken cancellationToken)
     {
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
 
@@ -123,7 +127,9 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
         return await ExcludedCodeUtilities.HasExcludedCodeOccurrenceAsync(solution,
                                                                           fields,
                                                                           names,
-                                                                          trivia => IsInsideBody(bodies, trivia.SyntaxTree, trivia.SpanStart) == false,
+                                                                          trivia => IsInsideBody(bodies,
+                                                                                                 trivia.SyntaxTree,
+                                                                                                 trivia.SpanStart) == false,
                                                                           cancellationToken)
                                           .ConfigureAwait(false);
     }
@@ -163,7 +169,9 @@ public class RH2005FieldsMustBePrivateCodeFixProvider : ReihitsuCodeFixProviderB
                 // A comment or directive next to an accessibility modifier behind another modifier withholds the fix (RH2005-005)
                 if (fieldDeclaration != null
                     && DeclarationModifierUtilities.HasCommentOrDirectiveNextToLaterAccessibilityModifier(fieldDeclaration.Modifiers) == false
-                    && await IsReferencedOutsideContainingTypeAsync(context.Document, fieldDeclaration, context.CancellationToken).ConfigureAwait(false) == false)
+                    && await IsReferencedOutsideContainingTypeAsync(context.Document,
+                                                                    fieldDeclaration,
+                                                                    context.CancellationToken).ConfigureAwait(false) == false)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH2005Title,
                                                               token => ApplyCodeFixAsync(context.Document, fieldDeclaration, token),

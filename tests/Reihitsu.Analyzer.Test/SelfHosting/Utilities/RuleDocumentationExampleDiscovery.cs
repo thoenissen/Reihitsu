@@ -23,12 +23,16 @@ internal static class RuleDocumentationExampleDiscovery
     /// <summary>
     /// Regex for rule document title headings
     /// </summary>
-    private static readonly Regex _titleRegex = new(@"^# (?<diagnosticId>RH\d{4}[A-Z]?) [—-] ", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _titleRegex = new(@"^# (?<diagnosticId>RH\d{4}[A-Z]?) [—-] ",
+                                                    RegexOptions.CultureInvariant,
+                                                    Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Regex for the metadata table's <c>Code Fix</c> row
     /// </summary>
-    private static readonly Regex _codeFixRowRegex = new(@"^\|\s*\*\*Code Fix\*\*\s*\|\s*(?<marker>✓|❌)\s*\|$", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _codeFixRowRegex = new(@"^\|\s*\*\*Code Fix\*\*\s*\|\s*(?<marker>✓|❌)\s*\|$",
+                                                         RegexOptions.CultureInvariant,
+                                                         Regex.InfiniteMatchTimeout);
 
     #endregion // Fields
 

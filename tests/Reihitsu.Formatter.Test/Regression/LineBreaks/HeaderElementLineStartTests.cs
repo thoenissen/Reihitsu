@@ -633,9 +633,15 @@ public class HeaderElementLineStartTests : FormatterTestsBase
             var lines = output.Split(endOfLine);
             var index = Array.FindIndex(lines, line => line.Contains("using System;", StringComparison.Ordinal));
 
-            Assert.IsGreaterThanOrEqualTo(0, index, $"The output under {DescribeLineEnding(endOfLine)} line endings lost the using directive:{endOfLine}{output}");
-            Assert.AreEqual("using System;", lines[index], $"The using directive's line must end behind its ';' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
-            Assert.IsGreaterThan(index, Array.FindIndex(lines, line => line.Contains("[assembly: CLSCompliant(true)]", StringComparison.Ordinal)), $"The attribute list must follow the directive's line under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsGreaterThanOrEqualTo(0,
+                                          index,
+                                          $"The output under {DescribeLineEnding(endOfLine)} line endings lost the using directive:{endOfLine}{output}");
+            Assert.AreEqual("using System;",
+                            lines[index],
+                            $"The using directive's line must end behind its ';' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsGreaterThan(index,
+                                 Array.FindIndex(lines, line => line.Contains("[assembly: CLSCompliant(true)]", StringComparison.Ordinal)),
+                                 $"The attribute list must follow the directive's line under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
 
             const string comment = "/** c */";
 
@@ -643,11 +649,20 @@ public class HeaderElementLineStartTests : FormatterTestsBase
             var usingEnd = output.IndexOf("using System;", StringComparison.Ordinal) + "using System;".Length;
             var listIndex = output.IndexOf("[assembly: CLSCompliant(true)]", StringComparison.Ordinal);
 
-            Assert.IsGreaterThanOrEqualTo(0, commentIndex, $"The output under {DescribeLineEnding(endOfLine)} line endings lost the documentation comment or changed its text:{endOfLine}{output}");
-            Assert.AreEqual(-1, output.IndexOf(comment, commentIndex + comment.Length, StringComparison.Ordinal), $"The documentation comment must occur exactly once under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
-            Assert.IsGreaterThanOrEqualTo(usingEnd, commentIndex, $"The documentation comment must stay behind the using directive under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
-            Assert.IsGreaterThan(commentIndex, listIndex, $"The documentation comment must stay in front of the attribute list under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
-            Assert.IsTrue(string.IsNullOrWhiteSpace(output[(commentIndex + comment.Length)..listIndex]), $"Only whitespace may stand between the documentation comment and the attribute list under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsGreaterThanOrEqualTo(0,
+                                          commentIndex,
+                                          $"The output under {DescribeLineEnding(endOfLine)} line endings lost the documentation comment or changed its text:{endOfLine}{output}");
+            Assert.AreEqual(-1,
+                            output.IndexOf(comment, commentIndex + comment.Length, StringComparison.Ordinal),
+                            $"The documentation comment must occur exactly once under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsGreaterThanOrEqualTo(usingEnd,
+                                          commentIndex,
+                                          $"The documentation comment must stay behind the using directive under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsGreaterThan(commentIndex,
+                                 listIndex,
+                                 $"The documentation comment must stay in front of the attribute list under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.IsTrue(string.IsNullOrWhiteSpace(output[(commentIndex + comment.Length)..listIndex]),
+                          $"Only whitespace may stand between the documentation comment and the attribute list under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
         }
 
         AssertSecondPassIsStable(input);

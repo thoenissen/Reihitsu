@@ -46,8 +46,13 @@ public class RH3001NotOperatorShouldNotBeUsedCodeFixProvider : ReihitsuCodeFixPr
 
         // Every token is written with its whitespace, so no elastic trivia is left that the code action would format
         var operand = node.Operand.WithoutTrivia();
-        var equalsToken = SyntaxFactory.Token(SyntaxFactory.TriviaList(SyntaxFactory.Space), SyntaxKind.EqualsEqualsToken, SyntaxFactory.TriviaList(SyntaxFactory.Space));
-        var falseLiteral = SyntaxFactory.LiteralExpression(SyntaxKind.FalseLiteralExpression, SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.FalseKeyword, SyntaxFactory.TriviaList()));
+        var equalsToken = SyntaxFactory.Token(SyntaxFactory.TriviaList(SyntaxFactory.Space),
+                                              SyntaxKind.EqualsEqualsToken,
+                                              SyntaxFactory.TriviaList(SyntaxFactory.Space));
+        var falseLiteral = SyntaxFactory.LiteralExpression(SyntaxKind.FalseLiteralExpression,
+                                                           SyntaxFactory.Token(SyntaxFactory.TriviaList(),
+                                                                               SyntaxKind.FalseKeyword,
+                                                                               SyntaxFactory.TriviaList()));
         var comparison = SyntaxFactory.BinaryExpression(SyntaxKind.EqualsExpression, operand, equalsToken, falseLiteral);
 
         if (isParenthesized == false)
@@ -96,7 +101,10 @@ public class RH3001NotOperatorShouldNotBeUsedCodeFixProvider : ReihitsuCodeFixPr
     /// <param name="replacement">The replacement of <paramref name="node"/></param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, PrefixUnaryExpressionSyntax node, ExpressionSyntax replacement, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          PrefixUnaryExpressionSyntax node,
+                                                          ExpressionSyntax replacement,
+                                                          CancellationToken cancellationToken)
     {
         var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -194,7 +202,10 @@ public class RH3001NotOperatorShouldNotBeUsedCodeFixProvider : ReihitsuCodeFixPr
                     && FindReplacement(root, node, context.CancellationToken) is { } replacement)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3001Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, node, replacement, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     node,
+                                                                                                     replacement,
+                                                                                                     cancellationToken),
                                                               nameof(RH3001NotOperatorShouldNotBeUsedCodeFixProvider)),
                                             diagnostic);
                 }

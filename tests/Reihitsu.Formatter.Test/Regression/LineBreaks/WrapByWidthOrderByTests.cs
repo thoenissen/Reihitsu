@@ -194,13 +194,16 @@ public class WrapByWidthOrderByTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var output = NormalizeLineEndings(InMethod("var q = from x in xs\n                orderby x.Abcdef,\n                        x.Gijkl\n                select x;"), endOfLine);
+            var output = NormalizeLineEndings(InMethod("var q = from x in xs\n                orderby x.Abcdef,\n                        x.Gijkl\n                select x;"),
+                                              endOfLine);
 
             var change = PhaseStabilityCheck.FindChangingPhases(output, endOfLine, null).Single();
 
             Assert.AreEqual("LineBreakPhase", change.Phase);
-            Assert.IsTrue(PhaseStabilityCheck.IsAccepted(change, null, MaximumLineLength), $"The join of a clause over the maximum must be accepted: {change.Difference}");
-            Assert.IsFalse(PhaseStabilityCheck.IsAccepted(change, null, MaximumLineLength + 1), "The join of a clause within the maximum must stay a failure.");
+            Assert.IsTrue(PhaseStabilityCheck.IsAccepted(change, null, MaximumLineLength),
+                          $"The join of a clause over the maximum must be accepted: {change.Difference}");
+            Assert.IsFalse(PhaseStabilityCheck.IsAccepted(change, null, MaximumLineLength + 1),
+                           "The join of a clause within the maximum must stay a failure.");
         }
     }
 

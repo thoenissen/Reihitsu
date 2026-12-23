@@ -1121,7 +1121,9 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
         // The two members are directly adjacent, so the fix formats each declaration next to the one blank
         // line separating them; this is the shape most likely to have either rewrite reach into the other's
         // leading trivia
-        return new FixAllScenario(source, fixedSource, Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(source,
+                                  fixedSource,
+                                  Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

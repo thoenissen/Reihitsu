@@ -34,7 +34,9 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonAnalyzerBase : Diagn
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="declarationKind">Declaration kind</param>
     /// <param name="minimumLanguageVersion">Minimum required language version</param>
-    protected EmptyTypeDeclarationShouldUseSemicolonAnalyzerBase(string diagnosticId, SyntaxKind declarationKind, LanguageVersion minimumLanguageVersion)
+    protected EmptyTypeDeclarationShouldUseSemicolonAnalyzerBase(string diagnosticId,
+                                                                 SyntaxKind declarationKind,
+                                                                 LanguageVersion minimumLanguageVersion)
         : base(diagnosticId, DiagnosticCategory.Layout)
     {
         _declarationKind = declarationKind;

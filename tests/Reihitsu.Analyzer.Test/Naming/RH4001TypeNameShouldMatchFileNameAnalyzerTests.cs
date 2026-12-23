@@ -517,7 +517,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
             var solution = workspace.CurrentSolution
                                     .AddProject(projectId, "TestProject", "TestProject", LanguageNames.CSharp)
                                     .AddDocument(mismatchedDocumentId, "Invoice.cs", SourceText.From(mismatchedSource), filePath: "/0/Invoice.cs")
-                                    .AddDocument(existingTargetDocumentId, "Order.cs", SourceText.From(existingTargetSource), filePath: "/0/Order.cs");
+                                    .AddDocument(existingTargetDocumentId,
+                                                 "Order.cs",
+                                                 SourceText.From(existingTargetSource),
+                                                 filePath: "/0/Order.cs");
             var document = solution.GetDocument(mismatchedDocumentId)
                                ?? throw new InvalidOperationException("Failed to resolve the mismatched test document.");
             var root = await document.GetSyntaxRootAsync(CancellationToken.None)
@@ -1385,7 +1388,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixKeepsTimestampPrefix()
     {
-        await VerifyRename("public class {|RH4001:SomeMigration|}", "public class SomeMigration", "20210501083748_InitialCreate.cs", "20210501083748_SomeMigration.cs");
+        await VerifyRename("public class {|RH4001:SomeMigration|}",
+                           "public class SomeMigration",
+                           "20210501083748_InitialCreate.cs",
+                           "20210501083748_SomeMigration.cs");
     }
 
     /// <summary>
@@ -1396,7 +1402,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixKeepsTimestampPrefixAndDottedFileSuffix()
     {
-        await VerifyRename("public partial class {|RH4001:SomeMigration|}", "public partial class SomeMigration", "20210501083748_InitialCreate.Part1.cs", "20210501083748_SomeMigration.Part1.cs");
+        await VerifyRename("public partial class {|RH4001:SomeMigration|}",
+                           "public partial class SomeMigration",
+                           "20210501083748_InitialCreate.Part1.cs",
+                           "20210501083748_SomeMigration.Part1.cs");
     }
 
     /// <summary>
@@ -1408,7 +1417,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixKeepsTimestampPrefixForGenericType()
     {
-        await VerifyRename("public class {|RH4001:Cache|}<T>", "public class Cache<T>", "20210501083748_InitialCreate.cs", "20210501083748_Cache{T}.cs");
+        await VerifyRename("public class {|RH4001:Cache|}<T>",
+                           "public class Cache<T>",
+                           "20210501083748_InitialCreate.cs",
+                           "20210501083748_Cache{T}.cs");
     }
 
     /// <summary>
@@ -1419,7 +1431,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixKeepsTimestampPrefixAndRenamesAfterValueOfVerbatimTypeName()
     {
-        await VerifyRename("public class {|RH4001:@SomeMigration|}", "public class @SomeMigration", "20210501083748_InitialCreate.cs", "20210501083748_SomeMigration.cs");
+        await VerifyRename("public class {|RH4001:@SomeMigration|}",
+                           "public class @SomeMigration",
+                           "20210501083748_InitialCreate.cs",
+                           "20210501083748_SomeMigration.cs");
     }
 
     /// <summary>
@@ -1431,7 +1446,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixReplacesThirteenDigitPrefixWithTheName()
     {
-        await VerifyRename("public class {|RH4001:SomeMigration|}", "public class SomeMigration", "2021050108374_InitialCreate.cs", "SomeMigration.cs");
+        await VerifyRename("public class {|RH4001:SomeMigration|}",
+                           "public class SomeMigration",
+                           "2021050108374_InitialCreate.cs",
+                           "SomeMigration.cs");
     }
 
     /// <summary>
@@ -1443,7 +1461,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixReplacesFifteenDigitPrefixWithTheName()
     {
-        await VerifyRename("public class {|RH4001:SomeMigration|}", "public class SomeMigration", "202105010837480_InitialCreate.cs", "SomeMigration.cs");
+        await VerifyRename("public class {|RH4001:SomeMigration|}",
+                           "public class SomeMigration",
+                           "202105010837480_InitialCreate.cs",
+                           "SomeMigration.cs");
     }
 
     /// <summary>
@@ -1455,7 +1476,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixReplacesNonDigitPrefixWithTheName()
     {
-        await VerifyRename("public class {|RH4001:SomeMigration|}", "public class SomeMigration", "V2021050108374_InitialCreate.cs", "SomeMigration.cs");
+        await VerifyRename("public class {|RH4001:SomeMigration|}",
+                           "public class SomeMigration",
+                           "V2021050108374_InitialCreate.cs",
+                           "SomeMigration.cs");
     }
 
     /// <summary>
@@ -1466,7 +1490,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixKeepsTimestampPrefixWithoutNameBehindIt()
     {
-        await VerifyRename("public class {|RH4001:SomeMigration|}", "public class SomeMigration", "20210501083750_.cs", "20210501083750_SomeMigration.cs");
+        await VerifyRename("public class {|RH4001:SomeMigration|}",
+                           "public class SomeMigration",
+                           "20210501083750_.cs",
+                           "20210501083750_SomeMigration.cs");
     }
 
     /// <summary>
@@ -1477,7 +1504,10 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
     [Requirement("RH4001-008")]
     public async Task CodeFixKeepsOnlyTheFirstOfTwoTimestampPrefixes()
     {
-        await VerifyRename("public class {|RH4001:SomeMigration|}", "public class SomeMigration", "20210501083751_20210501083748_X.cs", "20210501083751_SomeMigration.cs");
+        await VerifyRename("public class {|RH4001:SomeMigration|}",
+                           "public class SomeMigration",
+                           "20210501083751_20210501083748_X.cs",
+                           "20210501083751_SomeMigration.cs");
     }
 
     /// <summary>

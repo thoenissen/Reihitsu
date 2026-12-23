@@ -34,7 +34,15 @@ public static class LaneClassifier
     /// <summary>
     /// Root files that are tooling: agent instructions, solution-wide build settings, and the repository's own analyzer configuration
     /// </summary>
-    private static readonly string[] _toolingRootFiles = ["AGENTS.md", "CLAUDE.md", "Reihitsu.sln", "Reihitsu.sln.DotSettings", ".gitignore", ".gitattributes", "reihitsu.json"];
+    private static readonly string[] _toolingRootFiles = [
+                                                             "AGENTS.md",
+                                                             "CLAUDE.md",
+                                                             "Reihitsu.sln",
+                                                             "Reihitsu.sln.DotSettings",
+                                                             ".gitignore",
+                                                             ".gitattributes",
+                                                             "reihitsu.json"
+                                                         ];
 
     /// <summary>
     /// File extensions that are build settings wherever they appear
@@ -45,7 +53,10 @@ public static class LaneClassifier
     /// The resource files that hold the diagnostic titles and messages and the code-fix titles; every other resource
     /// file keeps the category of where it lives
     /// </summary>
-    private static readonly string[] _wordingFiles = ["src/Reihitsu.Analyzer/AnalyzerResources.resx", "src/Reihitsu.Analyzer.CodeFixes/CodeFixResources.resx"];
+    private static readonly string[] _wordingFiles = [
+                                                         "src/Reihitsu.Analyzer/AnalyzerResources.resx",
+                                                         "src/Reihitsu.Analyzer.CodeFixes/CodeFixResources.resx"
+                                                     ];
 
     #endregion // Fields
 

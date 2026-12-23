@@ -57,23 +57,31 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
 
         return containingMember switch
                {
-                   MethodDeclarationSyntax methodDeclaration when context.SemanticModel.GetDeclaredSymbol(methodDeclaration, context.CancellationToken) is IMethodSymbol methodSymbol
+                   MethodDeclarationSyntax methodDeclaration when context.SemanticModel.GetDeclaredSymbol(methodDeclaration,
+                                                                                                          context.CancellationToken) is IMethodSymbol methodSymbol
                                                                   && methodSymbol.IsOverride
                                                                   && accessedSymbol is IMethodSymbol accessedMethodSymbol
-                                                                  && SymbolEqualityComparer.Default.Equals(methodSymbol.OverriddenMethod?.OriginalDefinition, accessedMethodSymbol.OriginalDefinition) => true,
-                   PropertyDeclarationSyntax propertyDeclaration when context.SemanticModel.GetDeclaredSymbol(propertyDeclaration, context.CancellationToken) is IPropertySymbol propertySymbol
+                                                                  && SymbolEqualityComparer.Default.Equals(methodSymbol.OverriddenMethod?.OriginalDefinition,
+                                                                                                           accessedMethodSymbol.OriginalDefinition) => true,
+                   PropertyDeclarationSyntax propertyDeclaration when context.SemanticModel.GetDeclaredSymbol(propertyDeclaration,
+                                                                                                              context.CancellationToken) is IPropertySymbol propertySymbol
                                                                       && propertySymbol.IsOverride
                                                                       && accessedSymbol is IPropertySymbol accessedPropertySymbol
-                                                                      && SymbolEqualityComparer.Default.Equals(propertySymbol.OverriddenProperty?.OriginalDefinition, accessedPropertySymbol.OriginalDefinition) => true,
-                   EventDeclarationSyntax eventDeclaration when context.SemanticModel.GetDeclaredSymbol(eventDeclaration, context.CancellationToken) is IEventSymbol eventSymbol
+                                                                      && SymbolEqualityComparer.Default.Equals(propertySymbol.OverriddenProperty?.OriginalDefinition,
+                                                                                                               accessedPropertySymbol.OriginalDefinition) => true,
+                   EventDeclarationSyntax eventDeclaration when context.SemanticModel.GetDeclaredSymbol(eventDeclaration,
+                                                                                                        context.CancellationToken) is IEventSymbol eventSymbol
                                                                 && eventSymbol.IsOverride
                                                                 && accessedSymbol is IEventSymbol accessedEventSymbol
-                                                                && SymbolEqualityComparer.Default.Equals(eventSymbol.OverriddenEvent?.OriginalDefinition, accessedEventSymbol.OriginalDefinition) => true,
-                   IndexerDeclarationSyntax indexerDeclaration when context.SemanticModel.GetDeclaredSymbol(indexerDeclaration, context.CancellationToken) is IPropertySymbol indexerSymbol
+                                                                && SymbolEqualityComparer.Default.Equals(eventSymbol.OverriddenEvent?.OriginalDefinition,
+                                                                                                         accessedEventSymbol.OriginalDefinition) => true,
+                   IndexerDeclarationSyntax indexerDeclaration when context.SemanticModel.GetDeclaredSymbol(indexerDeclaration,
+                                                                                                            context.CancellationToken) is IPropertySymbol indexerSymbol
                                                                     && indexerSymbol.IsOverride
                                                                     && accessedSymbol is IPropertySymbol accessedIndexerSymbol
                                                                     && accessedIndexerSymbol.IsIndexer
-                                                                    && SymbolEqualityComparer.Default.Equals(indexerSymbol.OverriddenProperty?.OriginalDefinition, accessedIndexerSymbol.OriginalDefinition) => true,
+                                                                    && SymbolEqualityComparer.Default.Equals(indexerSymbol.OverriddenProperty?.OriginalDefinition,
+                                                                                                             accessedIndexerSymbol.OriginalDefinition) => true,
                    _ => false
                };
     }
@@ -94,7 +102,8 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
             return;
         }
 
-        var replacementExpression = elementAccessExpression.WithExpression(SyntaxFactory.ThisExpression().WithTriviaFrom(elementAccessExpression.Expression));
+        var replacementExpression = elementAccessExpression.WithExpression(SyntaxFactory.ThisExpression()
+                                                                                        .WithTriviaFrom(elementAccessExpression.Expression));
 
         ReportIfEquivalent(context, elementAccessExpression, replacementExpression, elementAccessExpression.Expression.GetLocation());
     }
@@ -115,7 +124,10 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
             return;
         }
 
-        ReportIfEquivalent(context, memberAccessExpression, memberAccessExpression.Name.WithTriviaFrom(memberAccessExpression), memberAccessExpression.Expression.GetLocation());
+        ReportIfEquivalent(context,
+                           memberAccessExpression,
+                           memberAccessExpression.Name.WithTriviaFrom(memberAccessExpression),
+                           memberAccessExpression.Expression.GetLocation());
     }
 
     /// <summary>
@@ -125,12 +137,20 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
     /// <param name="originalNode">Original node</param>
     /// <param name="replacementExpression">Replacement expression</param>
     /// <param name="location">Diagnostic location</param>
-    private void ReportIfEquivalent(SyntaxNodeAnalysisContext context, ExpressionSyntax originalNode, ExpressionSyntax replacementExpression, Location location)
+    private void ReportIfEquivalent(SyntaxNodeAnalysisContext context,
+                                    ExpressionSyntax originalNode,
+                                    ExpressionSyntax replacementExpression,
+                                    Location location)
     {
-        SpeculativeRebindingHelper.BuildComparisonExpressions(originalNode, replacementExpression, out var originalExpression, out var updatedExpression);
+        SpeculativeRebindingHelper.BuildComparisonExpressions(originalNode,
+                                                              replacementExpression,
+                                                              out var originalExpression,
+                                                              out var updatedExpression);
 
         var originalSymbolInfo = context.SemanticModel.GetSymbolInfo(originalExpression, context.CancellationToken);
-        var speculativeSymbolInfo = context.SemanticModel.GetSpeculativeSymbolInfo(originalExpression.SpanStart, updatedExpression, SpeculativeBindingOption.BindAsExpression);
+        var speculativeSymbolInfo = context.SemanticModel.GetSpeculativeSymbolInfo(originalExpression.SpanStart,
+                                                                                   updatedExpression,
+                                                                                   SpeculativeBindingOption.BindAsExpression);
 
         if (SpeculativeRebindingHelper.AreEquivalent(originalSymbolInfo, speculativeSymbolInfo))
         {

@@ -806,7 +806,8 @@ public class UsingDirectiveOrderingRewriterTests : FormatterPhaseTestsBase
     public void OrganizeUsingDirectivesReturnsOriginalListWhenOnlyOneDirectiveExists()
     {
         var cancellationToken = TestContext.CancellationToken;
-        var root = (CompilationUnitSyntax)CSharpSyntaxTree.ParseText("using System;", cancellationToken: cancellationToken).GetRoot(cancellationToken);
+        var root = (CompilationUnitSyntax)CSharpSyntaxTree.ParseText("using System;", cancellationToken: cancellationToken)
+                                                          .GetRoot(cancellationToken);
 
         var result = UsingDirectiveOrderingRewriter.OrganizeUsingDirectives(root.Usings, Environment.NewLine, cancellationToken);
 

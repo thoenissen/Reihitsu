@@ -122,7 +122,11 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
     /// <param name="equalsToken">The equals token</param>
     /// <param name="value">The value expression (right-hand side)</param>
     /// <param name="location">Location for diagnostic reporting</param>
-    private void CheckAssignment(SyntaxNodeAnalysisContext context, SyntaxNodeOrToken target, SyntaxToken equalsToken, ExpressionSyntax value, Location location)
+    private void CheckAssignment(SyntaxNodeAnalysisContext context,
+                                 SyntaxNodeOrToken target,
+                                 SyntaxToken equalsToken,
+                                 ExpressionSyntax value,
+                                 Location location)
     {
         // The gaps around the equals sign are judged as the analyzed build compiles them; a conditional directive there
         // does not keep the assignment from being reported, and the fix withholds itself (RH5111-005, SHARED-DIAG-008)

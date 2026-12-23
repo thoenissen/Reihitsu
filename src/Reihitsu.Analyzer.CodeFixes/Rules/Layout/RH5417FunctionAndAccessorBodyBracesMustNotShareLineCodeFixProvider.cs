@@ -47,7 +47,13 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineCodeFixProvider 
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                           member,
-                                                                          static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, keepsLinesAboveParts: true, token),
+                                                                          static (separatedDocument,
+                                                                                  separatedMember,
+                                                                                  token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument,
+                                                                                                                                                  separatedMember,
+                                                                                                                                                  GetParts,
+                                                                                                                                                  keepsLinesAboveParts: true,
+                                                                                                                                                  token),
                                                                           cancellationToken);
     }
 

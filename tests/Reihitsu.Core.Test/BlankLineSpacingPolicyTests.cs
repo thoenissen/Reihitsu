@@ -389,7 +389,9 @@ public class BlankLineSpacingPolicyTests
     {
         var statements = GetMethodStatements(body);
 
-        Assert.AreEqual(expected, BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 2], statements[statements.Count - 1]));
+        Assert.AreEqual(expected,
+                        BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 2],
+                                                                                  statements[statements.Count - 1]));
     }
 
     /// <summary>
@@ -410,7 +412,9 @@ public class BlankLineSpacingPolicyTests
         var source = $"class C {{ int M(int a) {{ switch (a) {{ case 1: {section} }} return 0; }} }}";
         var statements = CoreSyntaxTestHelper.GetSingleNode<SwitchSectionSyntax>(source).Statements;
 
-        Assert.AreEqual(expected, BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 2], statements[statements.Count - 1]));
+        Assert.AreEqual(expected,
+                        BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 2],
+                                                                                  statements[statements.Count - 1]));
     }
 
     /// <summary>
@@ -557,7 +561,9 @@ public class BlankLineSpacingPolicyTests
         var source = $"class C {{ int M(int a) {{ switch (a) {{ case 1: {section} }} return 0; }} }}";
         var statements = CoreSyntaxTestHelper.GetSingleNode<SwitchSectionSyntax>(source).Statements;
 
-        Assert.AreEqual(expected, BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 3], statements[statements.Count - 2]));
+        Assert.AreEqual(expected,
+                        BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statements.Count - 3],
+                                                                                  statements[statements.Count - 2]));
     }
 
     /// <summary>
@@ -658,7 +664,9 @@ public class BlankLineSpacingPolicyTests
     {
         var compilationUnit = CoreSyntaxTestHelper.ParseCompilationUnit($"class C {{ int M(int a) {{ {body} }} }}");
 
-        Assert.DoesNotContain(DiagnosticSeverity.Error, compilationUnit.GetDiagnostics().Select(diagnostic => diagnostic.Severity), "The body must parse without errors.");
+        Assert.DoesNotContain(DiagnosticSeverity.Error,
+                              compilationUnit.GetDiagnostics().Select(diagnostic => diagnostic.Severity),
+                              "The body must parse without errors.");
 
         var statements = compilationUnit.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().Body.Statements;
 

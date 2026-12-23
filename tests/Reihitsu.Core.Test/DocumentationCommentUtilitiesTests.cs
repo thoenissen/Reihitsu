@@ -313,7 +313,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesTreatsLaterSlashesAsContent()
     {
-        Assert.AreEqual("/// see /// here", DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("/// see /// here", TestContext.CancellationToken));
+        Assert.AreEqual("/// see /// here",
+                        DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("/// see /// here", TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -322,7 +323,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesPreservesContinuationIndentation()
     {
-        Assert.AreEqual("/// A\n\t /// B", DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("///A\n\t ///B", TestContext.CancellationToken));
+        Assert.AreEqual("/// A\n\t /// B",
+                        DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("///A\n\t ///B", TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -331,7 +333,9 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesAcceptsExoticIndentation()
     {
-        Assert.AreEqual("/// A\n\u00A0\u000B\u000C/// B", DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("///A\n\u00A0\u000B\u000C///B", TestContext.CancellationToken));
+        Assert.AreEqual("/// A\n\u00A0\u000B\u000C/// B",
+                        DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("///A\n\u00A0\u000B\u000C///B",
+                                                                                         TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -368,7 +372,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesCopiesNonDocumentationLinesVerbatim()
     {
-        Assert.AreEqual("  plain\n/// A", DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("  plain\n///A", TestContext.CancellationToken));
+        Assert.AreEqual("  plain\n/// A",
+                        DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes("  plain\n///A", TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -388,7 +393,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void NormalizeDocumentationLinePrefixesRejectsNullText()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes(null, TestContext.CancellationToken));
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.NormalizeDocumentationLinePrefixes(null,
+                                                                                                                           TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -416,7 +422,9 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void ConvertDocumentationExteriorsToCommentsPreservesContent()
     {
-        Assert.AreEqual("//  spaced /// content", DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments("///  spaced /// content", TestContext.CancellationToken));
+        Assert.AreEqual("//  spaced /// content",
+                        DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments("///  spaced /// content",
+                                                                                              TestContext.CancellationToken));
     }
 
     /// <summary>
@@ -436,7 +444,8 @@ public class DocumentationCommentUtilitiesTests
     [TestMethod]
     public void ConvertDocumentationExteriorsToCommentsRejectsNullText()
     {
-        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments(null, TestContext.CancellationToken));
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments(null,
+                                                                                                                                TestContext.CancellationToken));
     }
 
     /// <summary>

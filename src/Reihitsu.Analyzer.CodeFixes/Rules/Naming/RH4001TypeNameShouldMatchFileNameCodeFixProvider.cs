@@ -30,7 +30,9 @@ public class RH4001TypeNameShouldMatchFileNameCodeFixProvider : ReihitsuCodeFixP
     /// <param name="typeDeclaration">Type declaration node</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task<Solution> ApplyCodeFixAsync(Document document, MemberDeclarationSyntax typeDeclaration, CancellationToken cancellationToken)
+    private static async Task<Solution> ApplyCodeFixAsync(Document document,
+                                                          MemberDeclarationSyntax typeDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var newFileName = GetNewFileName(document, typeDeclaration);
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
@@ -123,7 +125,8 @@ public class RH4001TypeNameShouldMatchFileNameCodeFixProvider : ReihitsuCodeFixP
             {
                 var node = root.FindNode(diagnostic.Location.SourceSpan);
 
-                var typeDeclaration = (MemberDeclarationSyntax)node.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() ?? node.FirstAncestorOrSelf<DelegateDeclarationSyntax>();
+                var typeDeclaration = (MemberDeclarationSyntax)node.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>()
+                                          ?? node.FirstAncestorOrSelf<DelegateDeclarationSyntax>();
 
                 // Renaming would overwrite an existing document when the project already contains a file with the
                 // target name, so the fix is skipped to avoid silently replacing unrelated source on save

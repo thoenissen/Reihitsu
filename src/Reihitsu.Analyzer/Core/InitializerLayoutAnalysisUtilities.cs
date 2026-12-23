@@ -68,7 +68,8 @@ internal static class InitializerLayoutAnalysisUtilities
             if (expression is InitializerExpressionSyntax nestedComplexElement
                 && nestedComplexElement.IsKind(SyntaxKind.ComplexElementInitializerExpression))
             {
-                var nestedMisalignment = FindFirstComplexElementMisalignment(nestedComplexElement, openBraceColumn + SyntaxIndentationUtilities.IndentSize);
+                var nestedMisalignment = FindFirstComplexElementMisalignment(nestedComplexElement,
+                                                                             openBraceColumn + SyntaxIndentationUtilities.IndentSize);
 
                 if (nestedMisalignment != null)
                 {

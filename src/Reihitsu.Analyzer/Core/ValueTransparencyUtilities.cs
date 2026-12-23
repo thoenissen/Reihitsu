@@ -58,7 +58,9 @@ internal static class ValueTransparencyUtilities
     /// <param name="getSyntax">Gets the syntax of a branch</param>
     /// <param name="predicate">Predicate each branch that produces a value must satisfy</param>
     /// <returns><see langword="true"/> if at least one branch produces a value and every such branch satisfies the predicate</returns>
-    internal static bool DoValueBranchesSatisfy<TBranch>(IEnumerable<TBranch> branches, Func<TBranch, SyntaxNode> getSyntax, Func<TBranch, bool> predicate)
+    internal static bool DoValueBranchesSatisfy<TBranch>(IEnumerable<TBranch> branches,
+                                                         Func<TBranch, SyntaxNode> getSyntax,
+                                                         Func<TBranch, bool> predicate)
     {
         var hasValueBranch = false;
 

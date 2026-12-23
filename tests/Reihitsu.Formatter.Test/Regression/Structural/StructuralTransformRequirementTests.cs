@@ -721,7 +721,10 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
         var parseOptions = defineDebug ? CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG") : CSharpParseOptions.Default;
 
         // Act
-        var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output;
+        var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input,
+                                                                                   parseOptions,
+                                                                                   cancellationToken: TestContext.CancellationToken),
+                                                        TestContext.CancellationToken).Output;
         var method = output.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
         // Assert

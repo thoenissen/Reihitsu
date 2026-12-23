@@ -238,7 +238,8 @@ public class RH5509EnumAttributesMustFollowPlacementRulesAnalyzerTests : BatchCo
                                     }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

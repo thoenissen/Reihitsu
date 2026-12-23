@@ -66,7 +66,9 @@ internal sealed class TokenRewriter : CSharpSyntaxRewriter
     /// <param name="rewrite">The rewrite of one token; it receives the token of the input tree and returns its replacement</param>
     /// <param name="rewriteNode">The rewrite of one node; it receives the node of the input tree and the node rebuilt from its rewritten children, and returns the replacement</param>
     /// <returns>The node with every token and node replaced by its rewrite</returns>
-    public static SyntaxNode RewriteTokensAndNodes(SyntaxNode root, Func<SyntaxToken, SyntaxToken> rewrite, Func<SyntaxNode, SyntaxNode, SyntaxNode> rewriteNode)
+    public static SyntaxNode RewriteTokensAndNodes(SyntaxNode root,
+                                                   Func<SyntaxToken, SyntaxToken> rewrite,
+                                                   Func<SyntaxNode, SyntaxNode, SyntaxNode> rewriteNode)
     {
         return new TokenRewriter(rewrite, rewriteNode).Visit(root);
     }

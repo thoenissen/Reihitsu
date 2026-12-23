@@ -42,7 +42,11 @@ public sealed class StackLimitedScriptRunnerTests
             directory.CreateFile("probe.sh", "ulimit -s\nprintf '%s\\n' \"$@\"\n");
 
             // Act
-            var (exitCode, output, error) = await StackLimitedScriptRunner.RunAsync(bash, stackKilobytes, System.IO.Path.Combine(directory.Path, "probe.sh"), ["first", "second argument"], TestContext.CancellationToken);
+            var (exitCode, output, error) = await StackLimitedScriptRunner.RunAsync(bash,
+                                                                                    stackKilobytes,
+                                                                                    System.IO.Path.Combine(directory.Path, "probe.sh"),
+                                                                                    ["first", "second argument"],
+                                                                                    TestContext.CancellationToken);
 
             // Assert
             Assert.AreEqual(0, exitCode, error);

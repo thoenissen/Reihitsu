@@ -91,7 +91,16 @@ public sealed class FormatCommandHandlerParallelTests
     /// <param name="consoleInput">The console input fake, or <see langword="null"/> for a default one</param>
     /// <param name="force">Whether to skip the confirmation prompt of a large write run</param>
     /// <returns>The handler</returns>
-    private static FormatCommandHandler CreateHandler(string[] paths, string mode, bool verbose, int maxParallelism, IFileSystem fileSystem, CapturedConsoleOutput console, ISourceFormatter formatter, IDiffGenerator diffGenerator = null, IConsoleInput consoleInput = null, bool force = true)
+    private static FormatCommandHandler CreateHandler(string[] paths,
+                                                      string mode,
+                                                      bool verbose,
+                                                      int maxParallelism,
+                                                      IFileSystem fileSystem,
+                                                      CapturedConsoleOutput console,
+                                                      ISourceFormatter formatter,
+                                                      IDiffGenerator diffGenerator = null,
+                                                      IConsoleInput consoleInput = null,
+                                                      bool force = true)
     {
         diffGenerator ??= Substitute.For<IDiffGenerator>();
         consoleInput ??= Substitute.For<IConsoleInput>();
@@ -212,7 +221,11 @@ public sealed class FormatCommandHandlerParallelTests
     /// <see langword="null"/>
     /// </param>
     /// <returns>The formatter fake</returns>
-    private static ISourceFormatter CreateFormatter(string signalPath, TaskCompletionSource formatted, string refusedPath = null, string failingPath = null, Action<string, CancellationToken> holdFormatting = null)
+    private static ISourceFormatter CreateFormatter(string signalPath,
+                                                    TaskCompletionSource formatted,
+                                                    string refusedPath = null,
+                                                    string failingPath = null,
+                                                    Action<string, CancellationToken> holdFormatting = null)
     {
         var formatter = Substitute.For<ISourceFormatter>();
 
@@ -232,7 +245,9 @@ public sealed class FormatCommandHandlerParallelTests
 
                               if (syntaxTree.FilePath == refusedPath)
                               {
-                                  result = new FormattingResult<SyntaxTree>(syntaxTree, new UnsupportedSyntax(UnsupportedReason, Location.Create(syntaxTree, new TextSpan(0, 1))));
+                                  result = new FormattingResult<SyntaxTree>(syntaxTree,
+                                                                            new UnsupportedSyntax(UnsupportedReason,
+                                                                                                  Location.Create(syntaxTree, new TextSpan(0, 1))));
                               }
                               else
                               {
@@ -283,7 +298,13 @@ public sealed class FormatCommandHandlerParallelTests
         SetupFiles(fileSystem, ("/work/A.cs", UnformattedCsContent), ("/work/B.cs", SyntaxErrorContent), ("/work/C.cs", UnformattedCsContent));
         HoldRead(fileSystem, "/work/A.cs", UnformattedCsContent, cFormatted.Task, releasedByEvent);
 
-        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "check", verbose: true, maxParallelism: 4, fileSystem, console, formatter);
+        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                    "check",
+                                    verbose: true,
+                                    maxParallelism: 4,
+                                    fileSystem,
+                                    console,
+                                    formatter);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -313,7 +334,13 @@ public sealed class FormatCommandHandlerParallelTests
 
         SetupFiles(fileSystem, ("/work/A.cs", UnformattedCsContent), ("/work/B.cs", SyntaxErrorContent), ("/work/C.cs", UnformattedCsContent));
 
-        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "check", verbose: true, maxParallelism: 1, fileSystem, console, formatter);
+        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                    "check",
+                                    verbose: true,
+                                    maxParallelism: 1,
+                                    fileSystem,
+                                    console,
+                                    formatter);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -345,7 +372,13 @@ public sealed class FormatCommandHandlerParallelTests
         SetupFiles(fileSystem, ("/work/A.cs", UnformattedCsContent), ("/work/X.g.cs", UnformattedCsContent), ("/work/C.cs", UnformattedCsContent));
         HoldRead(fileSystem, "/work/A.cs", UnformattedCsContent, cFormatted.Task, releasedByEvent);
 
-        var handler = CreateHandler(["/work/A.cs", "/work/X.g.cs", "/work/C.cs"], "check", verbose: true, maxParallelism: 4, fileSystem, console, formatter);
+        var handler = CreateHandler(["/work/A.cs", "/work/X.g.cs", "/work/C.cs"],
+                                    "check",
+                                    verbose: true,
+                                    maxParallelism: 4,
+                                    fileSystem,
+                                    console,
+                                    formatter);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -378,7 +411,13 @@ public sealed class FormatCommandHandlerParallelTests
         SetupFiles(fileSystem, ("/work/A.cs", UnformattedCsContent), ("/work/u.cs", UnformattedCsContent), ("/work/C.cs", UnformattedCsContent));
         HoldRead(fileSystem, "/work/A.cs", UnformattedCsContent, cFormatted.Task, releasedByEvent);
 
-        var handler = CreateHandler(["/work/A.cs", "/work/u.cs", "/work/C.cs"], "check", verbose: false, maxParallelism: 4, fileSystem, console, formatter);
+        var handler = CreateHandler(["/work/A.cs", "/work/u.cs", "/work/C.cs"],
+                                    "check",
+                                    verbose: false,
+                                    maxParallelism: 4,
+                                    fileSystem,
+                                    console,
+                                    formatter);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -414,7 +453,13 @@ public sealed class FormatCommandHandlerParallelTests
         SetupFiles(fileSystem, ("/work/A.cs", UnformattedCsContent), ("/work/B.cs", UnformattedCsContent), ("/work/C.cs", UnformattedCsContent));
         HoldRead(fileSystem, "/work/A.cs", UnformattedCsContent, cFormatted.Task, releasedByEvent);
 
-        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "check", verbose: false, maxParallelism: 4, fileSystem, console, formatter);
+        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                    "check",
+                                    verbose: false,
+                                    maxParallelism: 4,
+                                    fileSystem,
+                                    console,
+                                    formatter);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -457,7 +502,13 @@ public sealed class FormatCommandHandlerParallelTests
                                                      throw new DecoderFallbackException();
                                                  });
 
-        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "check", verbose: false, maxParallelism: 4, fileSystem, console, formatter);
+        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                    "check",
+                                    verbose: false,
+                                    maxParallelism: 4,
+                                    fileSystem,
+                                    console,
+                                    formatter);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -496,7 +547,14 @@ public sealed class FormatCommandHandlerParallelTests
         diffGenerator.Generate(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<string>())
                      .Returns(callInfo => $"diff of {callInfo.ArgAt<string>(0)}");
 
-        var handler = CreateHandler(["/work/A.cs", "/work/C.cs"], "dry-run", verbose: false, maxParallelism: 4, fileSystem, console, formatter, diffGenerator);
+        var handler = CreateHandler(["/work/A.cs", "/work/C.cs"],
+                                    "dry-run",
+                                    verbose: false,
+                                    maxParallelism: 4,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    diffGenerator);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -543,7 +601,13 @@ public sealed class FormatCommandHandlerParallelTests
                                return Task.CompletedTask;
                            });
 
-        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "write", verbose: true, maxParallelism: 4, fileSystem, console, formatter);
+        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                    "write",
+                                    verbose: true,
+                                    maxParallelism: 4,
+                                    fileSystem,
+                                    console,
+                                    formatter);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -605,7 +669,13 @@ public sealed class FormatCommandHandlerParallelTests
 
         SetupFiles(fileSystem, ("/work/A.cs", UnformattedCsContent), ("/work/B.cs", FormattedCsContent), ("/work/C.cs", UnformattedCsContent));
 
-        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "check", verbose: true, maxParallelism: 1000, fileSystem, console, formatter);
+        var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                    "check",
+                                    verbose: true,
+                                    maxParallelism: 1000,
+                                    fileSystem,
+                                    console,
+                                    formatter);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -629,7 +699,9 @@ public sealed class FormatCommandHandlerParallelTests
     {
         var parseResult = Program.ParseArguments(["--check", "--max-parallelism", "2"]);
 
-        var maximumInFlight = await RunWithInFlightCounter(fileCount: 6, expectedDegree: 2, (paths, dependencies) => Program.CreateHandler(parseResult, paths, dependencies));
+        var maximumInFlight = await RunWithInFlightCounter(fileCount: 6,
+                                                           expectedDegree: 2,
+                                                           (paths, dependencies) => Program.CreateHandler(parseResult, paths, dependencies));
 
         Assert.AreEqual(2, maximumInFlight);
     }
@@ -646,7 +718,9 @@ public sealed class FormatCommandHandlerParallelTests
         var parseResult = Program.ParseArguments(["--check"]);
         var processorCount = Environment.ProcessorCount;
 
-        var maximumInFlight = await RunWithInFlightCounter(fileCount: processorCount + 2, expectedDegree: processorCount, (paths, dependencies) => Program.CreateHandler(parseResult, paths, dependencies));
+        var maximumInFlight = await RunWithInFlightCounter(fileCount: processorCount + 2,
+                                                           expectedDegree: processorCount,
+                                                           (paths, dependencies) => Program.CreateHandler(parseResult, paths, dependencies));
 
         Assert.AreEqual(processorCount, maximumInFlight);
     }
@@ -680,7 +754,9 @@ public sealed class FormatCommandHandlerParallelTests
     /// <param name="expectedDegree">The degree of parallelism the run is expected to reach</param>
     /// <param name="createHandler">Creates a check handler over the given paths and dependencies</param>
     /// <returns>The largest number of reads in progress at the same time</returns>
-    private static async Task<int> RunWithInFlightCounter(int fileCount, int expectedDegree, Func<string[], FormatCommandDependencies, FormatCommandHandler> createHandler)
+    private static async Task<int> RunWithInFlightCounter(int fileCount,
+                                                          int expectedDegree,
+                                                          Func<string[], FormatCommandDependencies, FormatCommandHandler> createHandler)
     {
         var fileSystem = Substitute.For<IFileSystem>();
         var console = new CapturedConsoleOutput();
@@ -730,7 +806,11 @@ public sealed class FormatCommandHandlerParallelTests
                                });
         }
 
-        var dependencies = new FormatCommandDependencies(fileSystem, console, Substitute.For<IConsoleInput>(), formatter, Substitute.For<IDiffGenerator>());
+        var dependencies = new FormatCommandDependencies(fileSystem,
+                                                         console,
+                                                         Substitute.For<IConsoleInput>(),
+                                                         formatter,
+                                                         Substitute.For<IDiffGenerator>());
         var handler = createHandler(paths, dependencies);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
@@ -783,7 +863,15 @@ public sealed class FormatCommandHandlerParallelTests
                                  return "y";
                              });
 
-        var handler = CreateHandler(paths, "write", verbose: false, maxParallelism: 4, fileSystem, console, formatter, consoleInput: consoleInput, force: false);
+        var handler = CreateHandler(paths,
+                                    "write",
+                                    verbose: false,
+                                    maxParallelism: 4,
+                                    fileSystem,
+                                    console,
+                                    formatter,
+                                    consoleInput: consoleInput,
+                                    force: false);
 
         var exitCode = await handler.ExecuteAsync(CancellationToken.None);
 
@@ -853,7 +941,13 @@ public sealed class FormatCommandHandlerParallelTests
                                    }
                                });
 
-            var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "write", verbose: true, maxParallelism: 4, fileSystem, console, formatter);
+            var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                        "write",
+                                        verbose: true,
+                                        maxParallelism: 4,
+                                        fileSystem,
+                                        console,
+                                        formatter);
 
             await Assert.ThrowsAsync<OperationCanceledException>(() => handler.ExecuteAsync(cts.Token));
 
@@ -923,7 +1017,13 @@ public sealed class FormatCommandHandlerParallelTests
                                    }
                                });
 
-            var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "write", verbose: true, maxParallelism: 4, fileSystem, console, formatter);
+            var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                        "write",
+                                        verbose: true,
+                                        maxParallelism: 4,
+                                        fileSystem,
+                                        console,
+                                        formatter);
 
             await Assert.ThrowsAsync<OperationCanceledException>(() => handler.ExecuteAsync(cts.Token));
 
@@ -964,7 +1064,13 @@ public sealed class FormatCommandHandlerParallelTests
                                    writes[callInfo.ArgAt<string>(0)] = callInfo.ArgAt<string>(1);
                                });
 
-            var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"], "write", verbose: false, maxParallelism: 1, fileSystem, console, formatter);
+            var handler = CreateHandler(["/work/A.cs", "/work/B.cs", "/work/C.cs"],
+                                        "write",
+                                        verbose: false,
+                                        maxParallelism: 1,
+                                        fileSystem,
+                                        console,
+                                        formatter);
 
             await Assert.ThrowsAsync<OperationCanceledException>(() => handler.ExecuteAsync(cts.Token));
 

@@ -34,7 +34,8 @@ public class FluentChainTests
     {
         var chain = CreateChain("a.B()?.C()!.D()!?.E()");
 
-        Assert.AreSequenceEqual(new[] { ".", "?.", "!.", "!?." }, chain.Links.Select(link => string.Concat(link.OperatorTokens.Select(token => token.Text))).ToArray());
+        Assert.AreSequenceEqual(new[] { ".", "?.", "!.", "!?." },
+                                chain.Links.Select(link => string.Concat(link.OperatorTokens.Select(token => token.Text))).ToArray());
         Assert.AreSequenceEqual(new[] { ".", "?", "!", "!" }, chain.Links.Select(link => link.OperatorToken.Text).ToArray());
     }
 
@@ -249,7 +250,8 @@ public class FluentChainTests
         var chain = CreateChain("a.B()?.C().D = 5");
 
         Assert.AreSequenceEqual(new[] { "B", "C", "D" }, chain.Links.Select(link => link.Name.Identifier.ValueText).ToArray());
-        Assert.AreSequenceEqual(new[] { ".", "?.", "." }, chain.Links.Select(link => string.Concat(link.OperatorTokens.Select(token => token.Text))).ToArray());
+        Assert.AreSequenceEqual(new[] { ".", "?.", "." },
+                                chain.Links.Select(link => string.Concat(link.OperatorTokens.Select(token => token.Text))).ToArray());
     }
 
     /// <summary>

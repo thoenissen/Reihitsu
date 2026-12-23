@@ -89,11 +89,22 @@ internal sealed class ArrayInitializerBraceLineBreakRewriter : CSharpSyntaxRewri
             return false;
         }
 
-        var text = initializer.ToFullString();
-        var start = initializer.OpenBraceToken.Span.End - initializer.FullSpan.Start;
-        var end = initializer.CloseBraceToken.SpanStart - initializer.FullSpan.Start;
+        // Ends at the first line break, so nested initializers over several lines are not read once per level
+        return HoldsLineBreak(initializer.OpenBraceToken.TrailingTrivia.ToFullString())
+               || initializer.DescendantTokens()
+                             .Where(token => token != initializer.OpenBraceToken && token != initializer.CloseBraceToken)
+                             .Any(static token => HoldsLineBreak(token.ToFullString()))
+               || HoldsLineBreak(initializer.CloseBraceToken.LeadingTrivia.ToFullString());
+    }
 
-        return text.AsSpan(start, end - start).IndexOfAny('\r', '\n') >= 0;
+    /// <summary>
+    /// Determines whether a text holds a carriage return or a line feed
+    /// </summary>
+    /// <param name="text">The text</param>
+    /// <returns><see langword="true"/> if the text holds one</returns>
+    private static bool HoldsLineBreak(string text)
+    {
+        return text.AsSpan().IndexOfAny('\r', '\n') >= 0;
     }
 
     /// <summary>

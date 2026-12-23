@@ -293,7 +293,8 @@ public class RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzerTests : Ba
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
         var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
                                                    RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
@@ -368,7 +369,8 @@ public class RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzerTests : Ba
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
         var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
                                                    RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
@@ -411,7 +413,9 @@ public class RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzerTests : Ba
                                                    root =>
                                                    {
                                                        var typeArgumentList = root.DescendantNodes().OfType<TypeArgumentListSyntax>().First();
-                                                       var lastTrailingTrivia = typeArgumentList.LessThanToken.GetPreviousToken().TrailingTrivia.Last();
+                                                       var lastTrailingTrivia = typeArgumentList.LessThanToken.GetPreviousToken()
+                                                                                                              .TrailingTrivia
+                                                                                                              .Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
                                                                      "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");
@@ -446,7 +450,9 @@ public class RH6011OpeningGenericBracketsMustBeSpacedCorrectlyAnalyzerTests : Ba
                                                    root =>
                                                    {
                                                        var typeArgumentList = root.DescendantNodes().OfType<TypeArgumentListSyntax>().First();
-                                                       var lastTrailingTrivia = typeArgumentList.LessThanToken.GetPreviousToken().TrailingTrivia.Last();
+                                                       var lastTrailingTrivia = typeArgumentList.LessThanToken.GetPreviousToken()
+                                                                                                              .TrailingTrivia
+                                                                                                              .Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
                                                                      "The preceding token's trailing trivia must end with the whitespace run immediately before the bracket.");

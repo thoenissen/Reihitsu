@@ -36,10 +36,18 @@ internal static class PackageProjectProperties
     /// <param name="names">Names of the properties; at least two, since MSBuild prints a single one without its name</param>
     /// <param name="cancellationToken">Token that cancels waiting for the evaluation</param>
     /// <returns>The value of each property</returns>
-    internal static async Task<IReadOnlyDictionary<string, string>> EvaluateAsync(string projectPath, IEnumerable<string> buildOptions, IReadOnlyList<string> names, CancellationToken cancellationToken)
+    internal static async Task<IReadOnlyDictionary<string, string>> EvaluateAsync(string projectPath,
+                                                                                  IEnumerable<string> buildOptions,
+                                                                                  IReadOnlyList<string> names,
+                                                                                  CancellationToken cancellationToken)
     {
         var (exitCode, output, error) = await RepositoryScriptRunner.RunProcessAsync(RepositoryScriptRunner.FindDotnet(),
-                                                                                     ["build", projectPath, .. buildOptions, $"-getProperty:{string.Join(',', names)}"],
+                                                                                     [
+                                                                                         "build",
+                                                                                         projectPath,
+                                                                                         .. buildOptions,
+                                                                                         $"-getProperty:{string.Join(',', names)}"
+                                                                                     ],
                                                                                      RepositoryPaths.FindRepositoryRoot(),
                                                                                      new Dictionary<string, string>(),
                                                                                      cancellationToken);

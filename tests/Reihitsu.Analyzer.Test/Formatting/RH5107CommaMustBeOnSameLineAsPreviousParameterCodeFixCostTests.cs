@@ -155,7 +155,9 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     /// <param name="length">The number of parameters</param>
     /// <param name="endOfLine">Line ending</param>
     /// <returns>The input</returns>
-    private static async Task<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey)> CreateInputAsync(AdhocWorkspace workspace, int length, string endOfLine)
+    private static async Task<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey)> CreateInputAsync(AdhocWorkspace workspace,
+                                                                                                                                   int length,
+                                                                                                                                   string endOfLine)
     {
         var projectId = ProjectId.CreateNewId();
         var documentId = DocumentId.CreateNewId(projectId);
@@ -265,7 +267,8 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     /// <param name="input">The input</param>
     /// <param name="action">The action</param>
     /// <returns>The text of the changed document</returns>
-    private static async Task<string> GetChangedTextAsync((Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey) input, CodeAction action)
+    private static async Task<string> GetChangedTextAsync((Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey) input,
+                                                          CodeAction action)
     {
         var operations = await action.GetOperationsAsync(CancellationToken.None).ConfigureAwait(false);
         var changedDocument = operations.OfType<ApplyChangesOperation>()
@@ -286,7 +289,9 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
     /// <param name="baseLength">The number of parameters of the base list</param>
     /// <param name="apply">The application, which returns the text of the changed document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyLinearCostAsync(string applicationName, int baseLength, Func<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey), Task<string>> apply)
+    private async Task VerifyLinearCostAsync(string applicationName,
+                                             int baseLength,
+                                             Func<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey), Task<string>> apply)
     {
         foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
@@ -297,8 +302,12 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
                 var baseInput = await CreateInputAsync(workspace, baseLength, endOfLine).ConfigureAwait(false);
                 var longInput = await CreateInputAsync(workspace, baseLength * LinearCostVerifier.GrowthFactor, endOfLine).ConfigureAwait(false);
 
-                Assert.AreEqual(CreateSource(baseLength, endOfLine, true), await apply(baseInput).ConfigureAwait(false), $"{applicationName} must lay out the list of {baseLength} parameters under {endingName} line endings.");
-                Assert.AreEqual(CreateSource(baseLength * LinearCostVerifier.GrowthFactor, endOfLine, true), await apply(longInput).ConfigureAwait(false), $"{applicationName} must lay out the list of {baseLength * LinearCostVerifier.GrowthFactor} parameters under {endingName} line endings.");
+                Assert.AreEqual(CreateSource(baseLength, endOfLine, true),
+                                await apply(baseInput).ConfigureAwait(false),
+                                $"{applicationName} must lay out the list of {baseLength} parameters under {endingName} line endings.");
+                Assert.AreEqual(CreateSource(baseLength * LinearCostVerifier.GrowthFactor, endOfLine, true),
+                                await apply(longInput).ConfigureAwait(false),
+                                $"{applicationName} must lay out the list of {baseLength * LinearCostVerifier.GrowthFactor} parameters under {endingName} line endings.");
 
                 await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                                   $"{applicationName}, {endingName}",
@@ -309,7 +318,8 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
                                                                   LongRepetitions,
                                                                   true,
                                                                   () => apply(baseInput),
-                                                                  () => apply(longInput)).ConfigureAwait(false);
+                                                                  () => apply(longInput))
+                                        .ConfigureAwait(false);
             }
         }
     }

@@ -418,7 +418,8 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
                 case ArrowExpressionClauseSyntax arrowExpressionClause:
                     {
                         firstArrowTrivia = SelectFirst(firstArrowTrivia, FindTriviaBehindExpressionBodyArrow(arrowExpressionClause));
-                        firstArrowLeadingTrivia = SelectFirst(firstArrowLeadingTrivia, FindTriviaInFrontOfExpressionBodyArrow(node, arrowExpressionClause));
+                        firstArrowLeadingTrivia = SelectFirst(firstArrowLeadingTrivia,
+                                                              FindTriviaInFrontOfExpressionBodyArrow(node, arrowExpressionClause));
                     }
                     break;
 
@@ -430,10 +431,6 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
                     break;
             }
         }
-
-        var (firstSeparatorTrivia, isDeclaratorComma) = FindTriviaInFrontOfComma(node);
-
-        var firstAttachedPartTrivia = FindTriviaInAttachedPartGap(node);
 
         // Of two shapes that start at the same trivia, the one listed first wins: FMT-UNSUP-004 keeps its reason for a comment,
         // and FMT-UNSUP-009 for a directive, in front of a comma between two declarators; FMT-UNSUP-009 gives its own for a
@@ -448,14 +445,14 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
         // FMT-UNSUP-024, FMT-UNSUP-025, and FMT-UNSUP-023 are listed after every other shape, in this order, so FMT-UNSUP-004,
         // FMT-UNSUP-009, and FMT-UNSUP-010 keep their reason for a comment or directive they refuse as well, every other shape keeps
         // its reason for one inside a declaration's type, except in the gaps for which GetJoinedGapReason gives that type's, and a region directive gives the reason of every other shape it stands in
-        var candidates = CreateDeclarationCandidates(isDeclaratorComma, firstComment, firstSeparatorTrivia, firstFieldDirective);
+        var candidates = CreateDeclarationCandidates(node, firstComment, firstFieldDirective);
 
         candidates.AddRange([
                                 (firstOperatorTrivia, ConditionalOperatorCommentReason),
                                 (firstBinaryOperatorTrivia, BinaryOperatorCommentReason),
                                 (firstArrowTrivia, ExpressionBodyArrowCommentReason),
                                 (firstArrowLeadingTrivia, ExpressionBodyArrowLeadingCommentReason),
-                                (firstAttachedPartTrivia, AttachedPartCommentReason),
+                                (FindTriviaInAttachedPartGap(node), AttachedPartCommentReason),
                                 (firstLinkOperatorTrivia, LinkOperatorCommentReason),
                                 (firstLinkDotNameTrivia, LinkDotNameCommentReason)
                             ]);
@@ -470,13 +467,16 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     /// order that decides which reason wins: FMT-UNSUP-004 before FMT-UNSUP-009 before FMT-UNSUP-010 when the trivia stands in
     /// front of a comma between two declarators, and the reverse order otherwise
     /// </summary>
-    /// <param name="isDeclaratorComma">Whether the first trivia in front of a comma stands in front of a comma between two declarators</param>
+    /// <param name="node">The node the precheck decides on</param>
     /// <param name="firstComment">The first comment inside a variable declaration (FMT-UNSUP-004)</param>
-    /// <param name="firstSeparatorTrivia">The first trivia between a list element and a comma on a later line (FMT-UNSUP-009)</param>
     /// <param name="firstFieldDirective">The first directive inside a field declaration with several declarators (FMT-UNSUP-010)</param>
     /// <returns>The candidates in their order of precedence</returns>
-    private static List<(SyntaxTrivia? Trivia, string Reason)> CreateDeclarationCandidates(bool isDeclaratorComma, SyntaxTrivia? firstComment, SyntaxTrivia? firstSeparatorTrivia, SyntaxTrivia? firstFieldDirective)
+    private static List<(SyntaxTrivia? Trivia, string Reason)> CreateDeclarationCandidates(SyntaxNode node,
+                                                                                           SyntaxTrivia? firstComment,
+                                                                                           SyntaxTrivia? firstFieldDirective)
     {
+        var (firstSeparatorTrivia, isDeclaratorComma) = FindTriviaInFrontOfComma(node);
+
         return isDeclaratorComma
                    ? [
                          (firstComment, VariableDeclarationCommentReason),
@@ -788,6 +788,24 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
     }
 
     /// <summary>
+    /// Finds the first comment, directive, or disabled text behind the <c>=</c> of an attribute argument or a using alias
+    /// (FMT-UNSUP-022)
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <returns>The first such trivia, or <see langword="null"/> when there is none or the node is neither of the two</returns>
+    private static SyntaxTrivia? FindTriviaBehindNameEquals(SyntaxNode node)
+    {
+        return node switch
+               {
+                   AttributeArgumentSyntax { NameEquals: { } nameEquals } attributeArgument => FindTriviaBehindToken(nameEquals.EqualsToken,
+                                                                                                                     attributeArgument.Expression),
+                   UsingDirectiveSyntax { Alias: { } alias } usingDirective => FindTriviaBehindToken(alias.EqualsToken,
+                                                                                                     usingDirective.NamespaceOrType),
+                   _ => null
+               };
+    }
+
+    /// <summary>
     /// Adds the candidates of the shapes listed after every other shape, in this order: a gap the line-break phase joins
     /// (FMT-UNSUP-017), a list of omitted type arguments (FMT-UNSUP-018), the gap behind an assignment operator or the
     /// <c>=</c> of an equals-value clause (FMT-UNSUP-020), the gap behind the <c>=&gt;</c> of a switch-expression arm
@@ -814,12 +832,14 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
         foreach (var descendant in node.DescendantNodesAndSelf())
         {
             firstDeclarationTypeTrivia = SelectFirst(firstDeclarationTypeTrivia, FindTriviaInsideDeclarationType(descendant));
+            firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindNameEquals(descendant));
 
             switch (descendant)
             {
                 case TypeArgumentListSyntax typeArgumentList:
                     {
-                        firstOmittedTypeArgumentTrivia = SelectFirst(firstOmittedTypeArgumentTrivia, FindTriviaInOmittedTypeArgumentList(typeArgumentList));
+                        firstOmittedTypeArgumentTrivia = SelectFirst(firstOmittedTypeArgumentTrivia,
+                                                                     FindTriviaInOmittedTypeArgumentList(typeArgumentList));
                     }
                     break;
 
@@ -831,25 +851,14 @@ internal sealed partial class PrecheckPhase : IFormattingPhase
 
                 case EqualsValueClauseSyntax equalsValueClause:
                     {
-                        firstAssignmentTrivia = SelectFirst(firstAssignmentTrivia, FindTriviaBehindToken(equalsValueClause.EqualsToken, equalsValueClause.Value));
+                        firstAssignmentTrivia = SelectFirst(firstAssignmentTrivia,
+                                                            FindTriviaBehindToken(equalsValueClause.EqualsToken, equalsValueClause.Value));
                     }
                     break;
 
                 case SwitchExpressionArmSyntax arm:
                     {
                         firstSwitchArmTrivia = SelectFirst(firstSwitchArmTrivia, FindTriviaBehindToken(arm.EqualsGreaterThanToken, arm.Expression));
-                    }
-                    break;
-
-                case AttributeArgumentSyntax { NameEquals: not null } attributeArgument:
-                    {
-                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindToken(attributeArgument.NameEquals.EqualsToken, attributeArgument.Expression));
-                    }
-                    break;
-
-                case UsingDirectiveSyntax { Alias: not null } usingDirective:
-                    {
-                        firstNameEqualsTrivia = SelectFirst(firstNameEqualsTrivia, FindTriviaBehindToken(usingDirective.Alias.EqualsToken, usingDirective.NamespaceOrType));
                     }
                     break;
 

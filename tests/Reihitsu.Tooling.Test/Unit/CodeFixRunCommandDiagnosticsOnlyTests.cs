@@ -122,7 +122,8 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
     /// <summary>
     /// The message of an RH8011 diagnostic, read from the analyzer's descriptor so the tests follow its resource text
     /// </summary>
-    private static readonly string _undocumentedEnumMessage = GetMessage(new RH8011NonPrivateEnumsMustBeDocumentedAnalyzer(), DiagnosticIdWithoutCodeFix);
+    private static readonly string _undocumentedEnumMessage = GetMessage(new RH8011NonPrivateEnumsMustBeDocumentedAnalyzer(),
+                                                                         DiagnosticIdWithoutCodeFix);
 
     #endregion // Fields
 
@@ -203,7 +204,8 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             Assert.DoesNotContain("--- a/combined.cs", output);
             Assert.DoesNotContain("+    private int _second;", output);
             Assert.DoesNotContain("CS0169", output);
-            Assert.AreEqual(CombinedFieldSource, await File.ReadAllTextAsync(Path.Combine(fixture.Path, "combined.cs"), TestContext.CancellationToken));
+            Assert.AreEqual(CombinedFieldSource,
+                            await File.ReadAllTextAsync(Path.Combine(fixture.Path, "combined.cs"), TestContext.CancellationToken));
         }
     }
 
@@ -408,7 +410,8 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
     public async Task ExecuteAsyncListsTheFormattedMessageOfARuleWithMessageArguments()
     {
         // Arrange
-        var descriptor = new RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer().SupportedDiagnostics.Single(obj => obj.Id == ComplexityDiagnosticId);
+        var descriptor = new RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer().SupportedDiagnostics.Single(obj => obj.Id
+                                                                                                                         == ComplexityDiagnosticId);
         var messageFormat = descriptor.MessageFormat.ToString(CultureInfo.InvariantCulture);
         var message = string.Format(CultureInfo.InvariantCulture, messageFormat, 21, 15);
 
@@ -461,7 +464,8 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             Assert.Contains("== Sample.cs [LF] == 1 diagnostic(s)", lines);
             Assert.Contains("== Sample.cs [CRLF] == 1 diagnostic(s)", lines);
             Assert.AreEqual(2, lines.Count(line => line == $"Sample.cs(3,15)-(4,14): RH3207: {message}"));
-            Assert.AreEqual(MultiLineFinalizerSource, await File.ReadAllTextAsync(Path.Combine(fixture.Path, "Sample.cs"), TestContext.CancellationToken));
+            Assert.AreEqual(MultiLineFinalizerSource,
+                            await File.ReadAllTextAsync(Path.Combine(fixture.Path, "Sample.cs"), TestContext.CancellationToken));
         }
     }
 
@@ -478,7 +482,13 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
             fixture.CreateFile("combined.cs", CombinedFieldSource);
 
             // Act
-            var (exitCode, output, error) = await RunAsync([CombinedFieldsDiagnosticId, fixture.Path, DiagnosticsOnlyOption, "--max-iterations", "3"]);
+            var (exitCode, output, error) = await RunAsync([
+                                                               CombinedFieldsDiagnosticId,
+                                                               fixture.Path,
+                                                               DiagnosticsOnlyOption,
+                                                               "--max-iterations",
+                                                               "3"
+                                                           ]);
 
             // Assert
             Assert.AreEqual(ExitCodes.Error, exitCode);
@@ -540,7 +550,9 @@ public sealed class CodeFixRunCommandDiagnosticsOnlyTests
     /// <returns>The message</returns>
     private static string GetMessage(DiagnosticAnalyzer analyzer, string diagnosticId)
     {
-        var message = analyzer.SupportedDiagnostics.Single(descriptor => descriptor.Id == diagnosticId).MessageFormat.ToString(CultureInfo.InvariantCulture);
+        var message = analyzer.SupportedDiagnostics.Single(descriptor => descriptor.Id == diagnosticId)
+                                                   .MessageFormat
+                                                   .ToString(CultureInfo.InvariantCulture);
 
         Assert.DoesNotContain("{0}", message);
 

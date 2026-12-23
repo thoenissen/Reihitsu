@@ -830,7 +830,8 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var source = NormalizeLineEndings("class C\n{\n    int M(string s, int i)\n    {\n        switch (s)\n        {\n            case\"x\":\n                return 1;\n            case\"y\":\n                goto case\"x\";\n        }\n\n        switch (i)\n        {\n            case>9:\n                return 2;\n        }\n\n        return 0;\n    }\n}", endOfLine);
+            var source = NormalizeLineEndings("class C\n{\n    int M(string s, int i)\n    {\n        switch (s)\n        {\n            case\"x\":\n                return 1;\n            case\"y\":\n                goto case\"x\";\n        }\n\n        switch (i)\n        {\n            case>9:\n                return 2;\n        }\n\n        return 0;\n    }\n}",
+                                              endOfLine);
             var tree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().First(node => node.IsKind(nodeKind));
 

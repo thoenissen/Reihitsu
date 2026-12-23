@@ -101,8 +101,11 @@ public class TargetAttributePlacementCodeFixProviderBaseCostTests
                                                                   MaximumRounds,
                                                                   DeepRepetitions,
                                                                   true,
-                                                                  async () => Assert.HasCount(1, await RegisterAsync(baseInput).ConfigureAwait(false)),
-                                                                  async () => Assert.HasCount(1, await RegisterAsync(deepInput).ConfigureAwait(false))).ConfigureAwait(false);
+                                                                  async () => Assert.HasCount(1,
+                                                                                              await RegisterAsync(baseInput).ConfigureAwait(false)),
+                                                                  async () => Assert.HasCount(1,
+                                                                                              await RegisterAsync(deepInput).ConfigureAwait(false)))
+                                        .ConfigureAwait(false);
             }
         }
     }

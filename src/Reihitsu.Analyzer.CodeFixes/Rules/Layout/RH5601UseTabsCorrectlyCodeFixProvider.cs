@@ -74,7 +74,9 @@ public class RH5601UseTabsCorrectlyCodeFixProvider : ReihitsuCodeFixProviderBase
             }
 
             context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5601Title,
-                                                      cancellationToken => ApplyCodeFixAsync(context.Document, diagnostic.Location.SourceSpan, cancellationToken),
+                                                      cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                             diagnostic.Location.SourceSpan,
+                                                                                             cancellationToken),
                                                       nameof(RH5601UseTabsCorrectlyCodeFixProvider)),
                                     diagnostic);
         }

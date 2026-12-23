@@ -105,7 +105,9 @@ public static class BlankLineSpacingPolicy
     /// <param name="previousStatement">The preceding statement</param>
     /// <param name="isTerminalDirectSwitchSectionBreak">Whether the statement is the terminal <see langword="break"/> directly inside its switch section</param>
     /// <returns><see langword="true"/> if a blank line is required in front of the statement</returns>
-    public static bool RequiresBlankLineForStatementKind(StatementSyntax statement, StatementSyntax previousStatement, bool isTerminalDirectSwitchSectionBreak)
+    public static bool RequiresBlankLineForStatementKind(StatementSyntax statement,
+                                                         StatementSyntax previousStatement,
+                                                         bool isTerminalDirectSwitchSectionBreak)
     {
         if (IsLocalDeclaration(statement))
         {

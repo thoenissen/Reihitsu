@@ -95,8 +95,12 @@ public sealed class ResourceTextLiteralTests
 
         // Assert
         Assert.IsTrue(perFile.TrueForAll(texts => texts.Count > 100), "Each resource file must contribute its values.");
-        Assert.Contains(text => text.Contains('<', StringComparison.Ordinal), perFile.SelectMany(texts => texts), "An entity-encoded value must be decoded.");
-        Assert.DoesNotContain(text => text.Contains("&lt;", StringComparison.Ordinal), perFile.SelectMany(texts => texts), "No value may stay entity-encoded.");
+        Assert.Contains(text => text.Contains('<', StringComparison.Ordinal),
+                        perFile.SelectMany(texts => texts),
+                        "An entity-encoded value must be decoded.");
+        Assert.DoesNotContain(text => text.Contains("&lt;", StringComparison.Ordinal),
+                              perFile.SelectMany(texts => texts),
+                              "No value may stay entity-encoded.");
     }
 
     /// <summary>
@@ -116,7 +120,8 @@ public sealed class ResourceTextLiteralTests
         {
             var literal = SymbolDisplay.FormatLiteral(quotedText, quote: true);
 
-            fixture.WriteFile(Path.Combine("Project", "SampleTests.cs"), $"internal class SampleTests\n{{\n    private const string Message = {literal};\n}}\n");
+            fixture.WriteFile(Path.Combine("Project", "SampleTests.cs"),
+                              $"internal class SampleTests\n{{\n    private const string Message = {literal};\n}}\n");
 
             findings = ScanForResourceTextLiterals(fixture.Path, resourceTexts);
         }
@@ -584,7 +589,9 @@ public sealed class ResourceTextLiteralTests
     /// <param name="resourceTexts">Texts no literal may contain; the synthetic texts when omitted</param>
     /// <param name="endOfLine">Line ending of the lines around the body</param>
     /// <returns>Every literal found</returns>
-    private static IReadOnlyList<ResourceTextLiteral> ScanSource(string body, IReadOnlyCollection<string> resourceTexts = null, string endOfLine = "\n")
+    private static IReadOnlyList<ResourceTextLiteral> ScanSource(string body,
+                                                                 IReadOnlyCollection<string> resourceTexts = null,
+                                                                 string endOfLine = "\n")
     {
         var header = string.Join(endOfLine, "internal class Sample", "{", "    private void Run()", "    {", string.Empty);
         var footer = string.Join(endOfLine, "    }", "}", string.Empty);

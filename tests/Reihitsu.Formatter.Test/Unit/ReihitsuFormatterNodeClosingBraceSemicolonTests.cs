@@ -30,7 +30,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
         const string expectedDocument = "class O\n{\n    class I\n    {\n        int _x;\n    }\n}";
 
         await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}", "I", expectedDocument);
-        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}", "I", "    class I\n    {\n        int _x;\n    }");
+        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    }\n    ;\n}",
+                                "I",
+                                "    class I\n    {\n        int _x;\n    }");
     }
 
     /// <summary>
@@ -60,7 +62,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     {
         const string input = "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n        ;\n    }\n}";
 
-        await AssertFormatsTarget(input, "O", "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n    }\n}");
+        await AssertFormatsTarget(input,
+                                  "O",
+                                  "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n    }\n}");
         await AssertFormatsNode(input, "O", "    class O\n    {\n        class I\n        {\n            int _x;\n        } // c\n    }");
     }
 
@@ -76,7 +80,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     {
         const string input = "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        }\n        // c\n        ;\n    }\n}";
 
-        await AssertFormatsTarget(input, "O", "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }\n}");
+        await AssertFormatsTarget(input,
+                                  "O",
+                                  "namespace N\n{\n    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }\n}");
         await AssertFormatsNode(input, "O", "    class O\n    {\n        class I\n        {\n            int _x;\n        }\n\n        // c\n    }");
     }
 
@@ -246,7 +252,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
             var root = await CreateDocument(NormalizeLineEndings(inputWithLf, endOfLine)).GetSyntaxRootAsync(TestContext.CancellationToken);
             var formattedNode = ReihitsuFormatter.FormatNode(SelectClass(root, className), cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine), formattedNode.ToFullString(), $"Unexpected result of FormatNode on the attached target under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expectedNodeWithLf, endOfLine),
+                            formattedNode.ToFullString(),
+                            $"Unexpected result of FormatNode on the attached target under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -260,7 +268,9 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     {
         var document = CreateDocument(text);
         var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
-        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, SelectClass(root, className), TestContext.CancellationToken)).Output;
+        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                        SelectClass(root, className),
+                                                                        TestContext.CancellationToken)).Output;
 
         return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
     }

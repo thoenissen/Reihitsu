@@ -204,7 +204,9 @@ public abstract class AttachedPartLineBreakCodeFixProviderBase : ReihitsuCodeFix
             else if (FluentChainCodeFixHelper.IsFormattingRefused(chainNode) == false)
             {
                 context.RegisterCodeFix(CodeAction.Create(_title,
-                                                          cancellationToken => FluentChainCodeFixHelper.FormatChainAsync(context.Document, chainNode, cancellationToken),
+                                                          cancellationToken => FluentChainCodeFixHelper.FormatChainAsync(context.Document,
+                                                                                                                         chainNode,
+                                                                                                                         cancellationToken),
                                                           GetType().Name),
                                         diagnostic);
             }

@@ -21,9 +21,17 @@ internal static class StackLimitedScriptRunner
     /// <param name="arguments">Arguments passed to the script, in front of <c>--no-install</c></param>
     /// <param name="cancellationToken">Token that cancels waiting for the script</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    internal static Task<(int ExitCode, string Output, string Error)> RunRepositoryScriptAsync(string bash, int stackKilobytes, string scriptName, IEnumerable<string> arguments, CancellationToken cancellationToken)
+    internal static Task<(int ExitCode, string Output, string Error)> RunRepositoryScriptAsync(string bash,
+                                                                                               int stackKilobytes,
+                                                                                               string scriptName,
+                                                                                               IEnumerable<string> arguments,
+                                                                                               CancellationToken cancellationToken)
     {
-        return RunAsync(bash, stackKilobytes, Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", scriptName), [.. arguments, "--no-install"], cancellationToken);
+        return RunAsync(bash,
+                        stackKilobytes,
+                        Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", scriptName),
+                        [.. arguments, "--no-install"],
+                        cancellationToken);
     }
 
     /// <summary>
@@ -35,10 +43,21 @@ internal static class StackLimitedScriptRunner
     /// <param name="arguments">Arguments passed to the script</param>
     /// <param name="cancellationToken">Token that cancels waiting for the script</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    internal static Task<(int ExitCode, string Output, string Error)> RunAsync(string bash, int stackKilobytes, string scriptPath, IEnumerable<string> arguments, CancellationToken cancellationToken)
+    internal static Task<(int ExitCode, string Output, string Error)> RunAsync(string bash,
+                                                                               int stackKilobytes,
+                                                                               string scriptPath,
+                                                                               IEnumerable<string> arguments,
+                                                                               CancellationToken cancellationToken)
     {
         return RepositoryScriptRunner.RunProcessAsync(bash,
-                                                      ["-c", "ulimit -s \"$1\" && shift && exec bash \"$@\"", "stack-limit", stackKilobytes.ToString(CultureInfo.InvariantCulture), scriptPath, .. arguments],
+                                                      [
+                                                          "-c",
+                                                          "ulimit -s \"$1\" && shift && exec bash \"$@\"",
+                                                          "stack-limit",
+                                                          stackKilobytes.ToString(CultureInfo.InvariantCulture),
+                                                          scriptPath,
+                                                          .. arguments
+                                                      ],
                                                       RepositoryPaths.FindRepositoryRoot(),
                                                       new Dictionary<string, string>(),
                                                       cancellationToken);

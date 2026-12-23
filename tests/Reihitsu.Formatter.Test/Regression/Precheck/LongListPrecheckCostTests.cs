@@ -84,7 +84,9 @@ public class LongListPrecheckCostTests : FormatterTestsBase
             Assert.IsNotNull(result.Unsupported, $"The document must be refused under {endingName} line endings.");
             Assert.AreEqual(ListSeparatorCommentReason, result.Unsupported.Reason);
             AssertLocationIsShape(result.Unsupported.Location, text, ShapeComment, 0, endingName);
-            Assert.AreEqual(text, result.Output.GetText(TestContext.CancellationToken).ToString(), $"The refused document must be returned unchanged under {endingName} line endings.");
+            Assert.AreEqual(text,
+                            result.Output.GetText(TestContext.CancellationToken).ToString(),
+                            $"The refused document must be returned unchanged under {endingName} line endings.");
             AssertWithinBudget(stopwatch.Elapsed, $"whole-document formatting of a refused list under {endingName} line endings");
         }
     }
@@ -99,7 +101,9 @@ public class LongListPrecheckCostTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var source = CreateDocument("System.Collections.Generic.List<int> M()\n    {\n        return new System.Collections.Generic.List<int> { ", " };\n    }", true);
+            var source = CreateDocument("System.Collections.Generic.List<int> M()\n    {\n        return new System.Collections.Generic.List<int> { ",
+                                        " };\n    }",
+                                        true);
             var text = NormalizeLineEndings(source, endOfLine);
             var initializer = Parse(source, endOfLine).DescendantNodes().OfType<InitializerExpressionSyntax>().Single();
 
@@ -239,7 +243,9 @@ public class LongListPrecheckCostTests : FormatterTestsBase
     /// <param name="what">What was measured, for the message</param>
     private static void AssertWithinBudget(TimeSpan elapsed, string what)
     {
-        Assert.IsLessThanOrEqualTo(_budget, elapsed, $"The time of {what} must stay within {_budget.TotalSeconds} s for a list of {ElementCount} elements; it took {elapsed.TotalSeconds:F2} s.");
+        Assert.IsLessThanOrEqualTo(_budget,
+                                   elapsed,
+                                   $"The time of {what} must stay within {_budget.TotalSeconds} s for a list of {ElementCount} elements; it took {elapsed.TotalSeconds:F2} s.");
     }
 
     #endregion // Methods

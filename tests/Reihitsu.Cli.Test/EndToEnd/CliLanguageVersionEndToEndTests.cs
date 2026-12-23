@@ -166,7 +166,8 @@ public class CliLanguageVersionEndToEndTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.AreEqual(string.Empty, error);
-            Assert.AreEqual(UnionFormatted.Replace("\n", "\r\n", StringComparison.Ordinal), await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
+            Assert.AreEqual(UnionFormatted.Replace("\n", "\r\n", StringComparison.Ordinal),
+                            await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
             Assert.AreEqual(ExitCodes.Success, checkExitCode);
         }
     }

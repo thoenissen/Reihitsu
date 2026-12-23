@@ -527,12 +527,15 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesOperatorPositionTest
                                                      RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId,
                                                      static root => root.DescendantNodes()
                                                                         .OfType<ParenthesizedExpressionSyntax>()
-                                                                        .Single(parenthesizedExpression => parenthesizedExpression.ToString() == "((_t)._s)")
+                                                                        .Single(parenthesizedExpression => parenthesizedExpression.ToString()
+                                                                                                           == "((_t)._s)")
                                                                         .GetLocation());
 
         Assert.AreEqual(RemoveMarkup(ReceiverChainFirstPassSource), secondFix);
 
-        await Verify(ReceiverChainFirstPassSource, ReceiverChainFixedSource, static test => test.SolutionTransforms.Add(ApplyNullableAnnotationsToTestProject));
+        await Verify(ReceiverChainFirstPassSource,
+                     ReceiverChainFixedSource,
+                     static test => test.SolutionTransforms.Add(ApplyNullableAnnotationsToTestProject));
     }
 
     /// <summary>
@@ -598,7 +601,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesOperatorPositionTest
     /// <returns>Solution</returns>
     private static Solution ApplyNullableAnnotationsToTestProject(Solution solution, ProjectId projectId)
     {
-        return solution.WithProjectCompilationOptions(projectId, ((CSharpCompilationOptions)solution.GetProject(projectId).CompilationOptions).WithNullableContextOptions(NullableContextOptions.Annotations));
+        return solution.WithProjectCompilationOptions(projectId,
+                                                      ((CSharpCompilationOptions)solution.GetProject(projectId).CompilationOptions).WithNullableContextOptions(NullableContextOptions.Annotations));
     }
 
     #endregion // Methods

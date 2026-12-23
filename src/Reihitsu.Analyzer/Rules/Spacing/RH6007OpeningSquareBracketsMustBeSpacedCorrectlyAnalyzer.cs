@@ -47,7 +47,9 @@ public class RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzer : Diagnost
         var root = context.Tree.GetRoot(context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
 
-        foreach (var token in root.DescendantTokens().Where(currentToken => currentToken.IsKind(SyntaxKind.OpenBracketToken) && currentToken.Parent is AttributeListSyntax == false))
+        foreach (var token in root.DescendantTokens()
+                                  .Where(currentToken => currentToken.IsKind(SyntaxKind.OpenBracketToken)
+                                                         && currentToken.Parent is AttributeListSyntax == false))
         {
             var start = token.Span.End;
             var end = start;

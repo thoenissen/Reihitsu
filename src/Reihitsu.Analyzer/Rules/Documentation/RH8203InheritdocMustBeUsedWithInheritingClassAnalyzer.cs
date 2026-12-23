@@ -52,7 +52,10 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
     {
         return declaration.Modifiers.Any(SyntaxKind.PartialKeyword)
                && declaration is not TypeDeclarationSyntax
-               && PartialMemberUtilities.TryGetParts(PartialMemberUtilities.GetDeclaredSymbol(declaration, semanticModel, cancellationToken), cancellationToken, out _, out _);
+               && PartialMemberUtilities.TryGetParts(PartialMemberUtilities.GetDeclaredSymbol(declaration, semanticModel, cancellationToken),
+                                                     cancellationToken,
+                                                     out _,
+                                                     out _);
     }
 
     /// <summary>
@@ -65,7 +68,9 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
     /// <param name="context">Context</param>
     /// <param name="laterInheritdocNode">The first direct <c>inheritdoc</c> tag of a later documentation comment of the part, when its comments are read from the syntax</param>
     /// <returns>The first <c>inheritdoc</c> element of the part's expanded documentation, or <see langword="null"/> when its comments are read from the syntax</returns>
-    private static XElement GetInheritdocOfPart(MemberDeclarationSyntax declaration, SyntaxNodeAnalysisContext context, out XmlNodeSyntax laterInheritdocNode)
+    private static XElement GetInheritdocOfPart(MemberDeclarationSyntax declaration,
+                                                SyntaxNodeAnalysisContext context,
+                                                out XmlNodeSyntax laterInheritdocNode)
     {
         var documentationComments = DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration);
 
@@ -73,7 +78,10 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
         {
             laterInheritdocNode = null;
 
-            return XmlDocumentationExpander.GetFirstExpandedElement(XmlDocumentationExpander.GetExpandedDocumentationOfPart(declaration, context.SemanticModel, context.CancellationToken), "inheritdoc");
+            return XmlDocumentationExpander.GetFirstExpandedElement(XmlDocumentationExpander.GetExpandedDocumentationOfPart(declaration,
+                                                                                                                            context.SemanticModel,
+                                                                                                                            context.CancellationToken),
+                                                                    "inheritdoc");
         }
 
         laterInheritdocNode = documentationComments.Skip(1)
@@ -113,7 +121,10 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer : DiagnosticA
         }
         else
         {
-            expandedInheritdocElement = XmlDocumentationExpander.GetFirstExpandedElement(XmlDocumentationExpander.GetExpandedDocumentation(declaration, context.SemanticModel, context.CancellationToken), "inheritdoc");
+            expandedInheritdocElement = XmlDocumentationExpander.GetFirstExpandedElement(XmlDocumentationExpander.GetExpandedDocumentation(declaration,
+                                                                                                                                           context.SemanticModel,
+                                                                                                                                           context.CancellationToken),
+                                                                                         "inheritdoc");
         }
 
         if (inheritdocNode == null

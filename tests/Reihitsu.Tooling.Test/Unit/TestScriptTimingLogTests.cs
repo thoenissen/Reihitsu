@@ -147,7 +147,10 @@ public sealed class TestScriptTimingLogTests
             fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
 
             // Act
-            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling", "--filter", "FullyQualifiedName~Sample Name"], TestContext.CancellationToken);
+            var (exitCode, _, error) = await fixture.RunAsync(bash,
+                                                              Script,
+                                                              ["--project", "tooling", "--filter", "FullyQualifiedName~Sample Name"],
+                                                              TestContext.CancellationToken);
 
             // Assert
             Assert.AreEqual(0, exitCode, error);
@@ -177,7 +180,10 @@ public sealed class TestScriptTimingLogTests
             fixture.SetDotnetResult(TimingLogFixture.PassedSummary, 0);
 
             // Act
-            var (exitCode, _, error) = await fixture.RunAsync(bash, Script, ["--project", "core", "--configuration", "Debug"], TestContext.CancellationToken);
+            var (exitCode, _, error) = await fixture.RunAsync(bash,
+                                                              Script,
+                                                              ["--project", "core", "--configuration", "Debug"],
+                                                              TestContext.CancellationToken);
 
             // Assert
             Assert.AreEqual(0, exitCode, error);
@@ -285,7 +291,15 @@ public sealed class TestScriptTimingLogTests
             var before = DateTimeOffset.UtcNow;
 
             // Act
-            var (exitCode, output, error) = await fixture.RunAsync(bash, Script, ["--project", "tooling", "--filter", "FullyQualifiedName~UsageScriptDurationTests"], TestContext.CancellationToken);
+            var (exitCode, output, error) = await fixture.RunAsync(bash,
+                                                                   Script,
+                                                                   [
+                                                                       "--project",
+                                                                       "tooling",
+                                                                       "--filter",
+                                                                       "FullyQualifiedName~UsageScriptDurationTests"
+                                                                   ],
+                                                                   TestContext.CancellationToken);
 
             var after = DateTimeOffset.UtcNow;
 
@@ -323,7 +337,12 @@ public sealed class TestScriptTimingLogTests
     [DataRow(TimingLogFixture.PassedSummary, 0, "success", "7", "0", "0")]
     [DataRow(TimingLogFixture.FailedSummary, 3, "failure", "15", "2", "3")]
     [DataRow(TimingLogFixture.SkippedSummary, 0, "success", "0", "0", "2")]
-    public async Task UnterminatedLastSummaryLineIsRecordedAndPassedThrough(string summary, int dotnetExitCode, string expectedResult, string expectedPassed, string expectedFailed, string expectedSkipped)
+    public async Task UnterminatedLastSummaryLineIsRecordedAndPassedThrough(string summary,
+                                                                            int dotnetExitCode,
+                                                                            string expectedResult,
+                                                                            string expectedPassed,
+                                                                            string expectedFailed,
+                                                                            string expectedSkipped)
     {
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();

@@ -170,7 +170,8 @@ internal record FormattingContext
     /// <summary>
     /// The facts about the construct the formatting root stands in in its document (FMT-PIPE-024): one flag for each decision
     /// of the line-break phase that reads the root's ancestors, which a root without a parent does not reach. Only
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/> supplies them. Every other entry point leaves them at
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Collections.Generic.IReadOnlyList{Microsoft.CodeAnalysis.Text.TextSpan}, System.Threading.CancellationToken, int)"/> and
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> supply them. Every other entry point leaves them at
     /// <see cref="RootConstruct.None"/>, which decides the root as a construct of its own
     /// </summary>
     public RootConstruct RootConstruct { get; }

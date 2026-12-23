@@ -1874,7 +1874,9 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                                                      .GetLocation());
 
         Assert.AreEqual(outerJoined, afterOuterFix, "The fix of the element access's diagnostic must join only its own list.");
-        Assert.AreEqual(bothJoined, await ApplyCodeFixAsync(afterOuterFix), "The fix of the remaining diagnostic must join the element binding's list.");
+        Assert.AreEqual(bothJoined,
+                        await ApplyCodeFixAsync(afterOuterFix),
+                        "The fix of the remaining diagnostic must join the element binding's list.");
 
         var afterReceiverFix = await TryApplyCodeFixAtAsync(source,
                                                             RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzer.DiagnosticId,
@@ -1884,7 +1886,9 @@ public class RH5307IndexerBracketedArgumentsShouldBeSingleLinedAnalyzerTests : B
                                                                         .GetLocation());
 
         Assert.AreEqual(receiverJoined, afterReceiverFix, "The fix of the element binding's diagnostic must join only its own list.");
-        Assert.AreEqual(bothJoined, await ApplyCodeFixAsync(afterReceiverFix), "The fix of the remaining diagnostic must join the element access's list.");
+        Assert.AreEqual(bothJoined,
+                        await ApplyCodeFixAsync(afterReceiverFix),
+                        "The fix of the remaining diagnostic must join the element access's list.");
     }
 
     /// <summary>

@@ -47,7 +47,11 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzer : Dia
         var collectionExpression = (CollectionExpressionSyntax)context.Node;
         var openBracketPosition = collectionExpression.OpenBracketToken.GetLocation().GetLineSpan().StartLinePosition;
         var closeBracketPosition = collectionExpression.CloseBracketToken.GetLocation().GetLineSpan().StartLinePosition;
-        var elementLinePositions = collectionExpression.Elements.Select(element => element.GetFirstToken().GetLocation().GetLineSpan().StartLinePosition).ToArray();
+        var elementLinePositions = collectionExpression.Elements.Select(element => element.GetFirstToken()
+                                                                                          .GetLocation()
+                                                                                          .GetLineSpan()
+                                                                                          .StartLinePosition)
+                                                                .ToArray();
         var isSingleLineCollection = openBracketPosition.Line == closeBracketPosition.Line;
 
         // Rule 1: Single-line collection expressions are always allowed, because every element is

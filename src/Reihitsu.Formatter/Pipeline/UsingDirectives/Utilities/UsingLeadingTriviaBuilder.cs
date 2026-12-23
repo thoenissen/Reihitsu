@@ -183,7 +183,9 @@ internal static class UsingLeadingTriviaBuilder
                 continue;
             }
 
-            var blankLineCountThroughLineBreak = TokenGapAnalysis.OfTriviaRange(leadingTrivia, firstSignificantTriviaIndex, triviaIndex + 1).BlankLineCount;
+            var blankLineCountThroughLineBreak = TokenGapAnalysis.OfTriviaRange(leadingTrivia,
+                                                                                firstSignificantTriviaIndex,
+                                                                                triviaIndex + 1).BlankLineCount;
 
             if (blankLineCountThroughLineBreak > blankLineCount)
             {

@@ -63,10 +63,23 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
                    null => document,
                    MemberDeclarationSyntax member => await BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                                                                       member,
-                                                                                                                      static (separatedDocument, separatedMember, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedMember, GetParts, keepsLinesAboveParts: false, keepsLineBreaksInParts: true, token),
+                                                                                                                      static (separatedDocument,
+                                                                                                                              separatedMember,
+                                                                                                                              token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument,
+                                                                                                                                                                                              separatedMember,
+                                                                                                                                                                                              GetParts,
+                                                                                                                                                                                              keepsLinesAboveParts: false,
+                                                                                                                                                                                              keepsLineBreaksInParts: true,
+                                                                                                                                                                                              token),
                                                                                                                       cancellationToken)
                                                                                     .ConfigureAwait(false),
-                   var declaration => await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, declaration, GetParts, keepsLinesAboveParts: false, keepsLineBreaksInParts: true, cancellationToken).ConfigureAwait(false)
+                   var declaration => await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
+                                                                                                  declaration,
+                                                                                                  GetParts,
+                                                                                                  keepsLinesAboveParts: false,
+                                                                                                  keepsLineBreaksInParts: true,
+                                                                                                  cancellationToken)
+                                                                          .ConfigureAwait(false)
                };
     }
 
