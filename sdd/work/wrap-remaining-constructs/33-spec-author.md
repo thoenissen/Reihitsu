@@ -86,3 +86,7 @@ Checked again in a clone outside the repository, this time comparing positions: 
 - Finding 3: item 23 of the change doc shows the result after the change for the RH5308 part. `apply-fix.sh RH5308` on the input, run in a clone at 8cc9a52 outside the repository, gives exactly that text; the inner conditionals stay reported without a fix.
 
 No output changes. `scripts/test.sh --no-build --project architecture`, run after the cleaner's builds: 367 passed.
+
+## Repair of finding 5 of `38-auditor.md`
+
+The last sentence of *Why* in RH5308-007 is deleted: outside a header and a tuple, a line break inside a part can be joined too, as RH5308-004 states. The change doc does not repeat the claim (every mention of RH5308 in it read). Only Markdown changes; nothing was built or tested.
