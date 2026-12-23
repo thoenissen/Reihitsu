@@ -54,17 +54,53 @@ internal static class JoinedConstructUtilities
     /// <returns><see langword="true"/> if the line breaks inside the node are the header's or the tuple's</returns>
     public static bool LiesInJoinedConstruct(SyntaxNode node)
     {
-        return FindJoinedConstructAround(node, IsTuple) != null;
+        for (var current = node;
+             current is not (null or StatementSyntax or MemberDeclarationSyntax) && IsBetweenBraces(current) == false;
+             current = current.Parent)
+        {
+            if (current.Parent is ForStatementSyntax
+                || IsTuple(current.Parent))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
-    /// Finds the <c>for</c> statement in whose header a node stands, with no braces between
+    /// Determines whether a node holds, between its braces, code that is laid out as anywhere else
     /// </summary>
     /// <param name="node">The node</param>
-    /// <returns>The statement, or <see langword="null"/> when the node stands in no such header</returns>
-    public static SyntaxNode FindForStatementOfHeader(SyntaxNode node)
+    /// <returns><see langword="true"/> if the node is a block, an initializer that always stands on several lines (FMT-BREAK-021), or a switch expression</returns>
+    public static bool HoldsCodeBetweenBraces(SyntaxNode node)
     {
-        return FindJoinedConstructAround(node, static _ => false);
+        return node.Kind() is SyntaxKind.Block
+                           or SyntaxKind.SwitchExpression
+                           or SyntaxKind.ObjectInitializerExpression
+                           or SyntaxKind.CollectionInitializerExpression
+                           or SyntaxKind.WithInitializerExpression
+                           or SyntaxKind.AnonymousObjectCreationExpression;
+    }
+
+    /// <summary>
+    /// Gets the opening delimiter of a construct that gets one element per line as soon as it spans several lines, also because
+    /// of a line break the formatter removes inside it (FMT-BREAK-022, FMT-BREAK-063)
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <returns>The opening delimiter, or <see langword="default"/> when the node is no such construct</returns>
+    public static SyntaxToken GetCountingToken(SyntaxNode node)
+    {
+        return node switch
+               {
+                   CollectionExpressionSyntax collection => collection.OpenBracketToken,
+                   ListPatternSyntax listPattern => listPattern.OpenBracketToken,
+                   PropertyPatternClauseSyntax propertyPattern => propertyPattern.OpenBraceToken,
+                   PositionalPatternClauseSyntax positionalPattern => positionalPattern.OpenParenToken,
+                   ParenthesizedPatternSyntax parenthesizedPattern => parenthesizedPattern.OpenParenToken,
+                   InitializerExpressionSyntax initializer when initializer.IsKind(SyntaxKind.ComplexElementInitializerExpression) => initializer.OpenBraceToken,
+                   _ => default
+               };
     }
 
     /// <summary>
@@ -115,63 +151,6 @@ internal static class JoinedConstructUtilities
 
             previousToken = token;
         }
-    }
-
-    /// <summary>
-    /// Finds the innermost header of a <c>for</c> statement or other accepted construct around a node, with no braces between
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <param name="isAccepted">Whether a node around the given one ends the search as well</param>
-    /// <returns>The <c>for</c> statement or the accepted construct, or <see langword="null"/> when there is none</returns>
-    private static SyntaxNode FindJoinedConstructAround(SyntaxNode node, Func<SyntaxNode, bool> isAccepted)
-    {
-        for (var current = node;
-             current is not (null or StatementSyntax or MemberDeclarationSyntax) && IsBetweenBraces(current) == false;
-             current = current.Parent)
-        {
-            if (current.Parent is ForStatementSyntax
-                || (current.Parent != null && isAccepted(current.Parent)))
-            {
-                return current.Parent;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// Determines whether a node holds, between its braces, code that is laid out as anywhere else
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <returns><see langword="true"/> if the node is a block, an initializer that always stands on several lines (FMT-BREAK-021), or a switch expression</returns>
-    private static bool HoldsCodeBetweenBraces(SyntaxNode node)
-    {
-        return node.Kind() is SyntaxKind.Block
-                           or SyntaxKind.SwitchExpression
-                           or SyntaxKind.ObjectInitializerExpression
-                           or SyntaxKind.CollectionInitializerExpression
-                           or SyntaxKind.WithInitializerExpression
-                           or SyntaxKind.AnonymousObjectCreationExpression;
-    }
-
-    /// <summary>
-    /// Gets the opening delimiter of a construct that gets one element per line as soon as it spans several lines, also because
-    /// of a line break the formatter removes inside it (FMT-BREAK-022, FMT-BREAK-063)
-    /// </summary>
-    /// <param name="node">The node</param>
-    /// <returns>The opening delimiter, or <see langword="default"/> when the node is no such construct</returns>
-    private static SyntaxToken GetCountingToken(SyntaxNode node)
-    {
-        return node switch
-               {
-                   CollectionExpressionSyntax collection => collection.OpenBracketToken,
-                   ListPatternSyntax listPattern => listPattern.OpenBracketToken,
-                   PropertyPatternClauseSyntax propertyPattern => propertyPattern.OpenBraceToken,
-                   PositionalPatternClauseSyntax positionalPattern => positionalPattern.OpenParenToken,
-                   ParenthesizedPatternSyntax parenthesizedPattern => parenthesizedPattern.OpenParenToken,
-                   InitializerExpressionSyntax initializer when initializer.IsKind(SyntaxKind.ComplexElementInitializerExpression) => initializer.OpenBraceToken,
-                   _ => default
-               };
     }
 
     /// <summary>

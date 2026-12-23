@@ -23,10 +23,15 @@ internal sealed class WidthConstruct
     /// <param name="node">The node of the construct</param>
     /// <param name="span">The code of the construct, from its first through its last token</param>
     /// <param name="gaps">The gaps the multi-line form breaks, in text order</param>
-    private WidthConstruct(SyntaxNode node, TextSpan span, IEnumerable<(SyntaxToken Left, SyntaxToken Right)> gaps)
+    /// <param name="surroundings">The code the construct stands in</param>
+    private WidthConstruct(SyntaxNode node,
+                           TextSpan span,
+                           IEnumerable<(SyntaxToken Left, SyntaxToken Right)> gaps,
+                           WidthConstructSurroundings surroundings)
     {
         Node = node;
         Span = span;
+        Surroundings = surroundings;
         UnbrokenGaps = gaps.Where(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Left, gap.Right) == false)
                            .ToList();
     }
@@ -52,6 +57,26 @@ internal sealed class WidthConstruct
     public IReadOnlyList<(SyntaxToken Left, SyntaxToken Right)> UnbrokenGaps { get; }
 
     /// <summary>
+    /// The code the construct stands in
+    /// </summary>
+    public WidthConstructSurroundings Surroundings { get; }
+
+    /// <summary>
+    /// The break points that lie inside this one and inside no other one in it, in text order
+    /// </summary>
+    public List<WidthConstruct> InnerBreakPoints { get; } = [];
+
+    /// <summary>
+    /// Whether the first gap of the multi-line form stands behind an opening brace or bracket, which may start a line of its own
+    /// once the construct is broken
+    /// </summary>
+    public bool BreaksBehindItsDelimiter => Node is InitializerExpressionSyntax
+                                                 or CollectionExpressionSyntax
+                                                 or ListPatternSyntax
+                                                 or PositionalPatternClauseSyntax
+                                                 or PropertyPatternClauseSyntax;
+
+    /// <summary>
     /// Whether the construct is the parameter list of a primary constructor, which breaks before every other break point of its
     /// line (FMT-BREAK-081). A union's case types are no such list
     /// </summary>
@@ -65,8 +90,9 @@ internal sealed class WidthConstruct
     /// Creates the construct a node forms
     /// </summary>
     /// <param name="node">The node</param>
+    /// <param name="surroundings">The code the node stands in</param>
     /// <returns>The construct, or <see langword="null"/> when the node forms none, or one that is broken fully</returns>
-    public static WidthConstruct Create(SyntaxNode node)
+    public static WidthConstruct Create(SyntaxNode node, WidthConstructSurroundings surroundings)
     {
         var construct = node switch
                         {
@@ -76,10 +102,11 @@ internal sealed class WidthConstruct
                                                                                   GetGapsBehind([
                                                                                                     forStatement.FirstSemicolonToken,
                                                                                                     forStatement.SecondSemicolonToken
-                                                                                                ])),
-                            ExpressionSyntax expression when FluentChain.IsOutermostChainNode(expression) => CreateChain(expression),
+                                                                                                ]),
+                                                                                  surroundings),
+                            ExpressionSyntax expression when FluentChain.IsOutermostChainNode(expression) => CreateChain(expression, surroundings),
                             _ => GetGaps(node) is { } gaps
-                                     ? new WidthConstruct(node, node.Span, gaps)
+                                     ? new WidthConstruct(node, node.Span, gaps, surroundings)
                                      : null
                         };
 
@@ -93,8 +120,9 @@ internal sealed class WidthConstruct
     /// behind the first invoked one (FMT-BREAK-082)
     /// </summary>
     /// <param name="node">The outermost node of the chain</param>
+    /// <param name="surroundings">The code the chain stands in</param>
     /// <returns>The construct, or <see langword="null"/> when the chain has fewer than two invoked links</returns>
-    private static WidthConstruct CreateChain(ExpressionSyntax node)
+    private static WidthConstruct CreateChain(ExpressionSyntax node, WidthConstructSurroundings surroundings)
     {
         var chain = FluentChain.Create(node);
 
@@ -118,7 +146,8 @@ internal sealed class WidthConstruct
                                   TextSpan.FromBounds(node.SpanStart, lastNode.Span.End),
                                   chain.Links
                                        .Skip(chain.FirstInvokedLinkIndex + 1)
-                                       .Select(static link => GetGapInFrontOf(link.OperatorToken)));
+                                       .Select(static link => GetGapInFrontOf(link.OperatorToken)),
+                                  surroundings);
     }
 
     /// <summary>

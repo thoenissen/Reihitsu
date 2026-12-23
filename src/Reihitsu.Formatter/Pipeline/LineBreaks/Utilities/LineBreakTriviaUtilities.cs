@@ -233,7 +233,8 @@ internal static class LineBreakTriviaUtilities
     public static SyntaxTriviaList CreateJoinedTrailingTrivia(SyntaxToken previousToken,
                                                               SyntaxToken token)
     {
-        return RemoveTrailingWhitespace(RemoveTrailingEndOfLineTrivia(previousToken.TrailingTrivia)).AddRange(CreateJoinSeparator(previousToken, token));
+        return RemoveTrailingWhitespace(RemoveTrailingEndOfLineTrivia(previousToken.TrailingTrivia)).AddRange(CreateJoinSeparator(previousToken,
+                                                                                                                                  token));
     }
 
     /// <summary>
@@ -322,16 +323,36 @@ internal static class LineBreakTriviaUtilities
     }
 
     /// <summary>
-    /// Determines whether two tokens sit on different lines
+    /// Determines whether two tokens sit on different lines. The search ends at the first line break behind the opening token,
+    /// so constructs nested over several lines are not read once per level
     /// </summary>
     /// <param name="openToken">The opening token</param>
-    /// <param name="closeToken">The closing token</param>
+    /// <param name="closeToken">The closing token, which belongs to the same node as the opening one</param>
     /// <returns><see langword="true"/> if the tokens span multiple lines; otherwise, <see langword="false"/></returns>
     public static bool SpansMultipleLines(SyntaxToken openToken,
                                           SyntaxToken closeToken)
     {
-        return openToken.GetLocation().GetLineSpan().StartLinePosition.Line
-               != closeToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+        foreach (var token in openToken.Parent.DescendantTokens())
+        {
+            if (token.SpanStart > openToken.SpanStart
+                && HoldsLineTerminator(token.LeadingTrivia))
+            {
+                return true;
+            }
+
+            if (token == closeToken)
+            {
+                return false;
+            }
+
+            if (token.SpanStart >= openToken.SpanStart
+                && (LineEndingUtilities.ContainsLineTerminator(token.Text) || HoldsLineTerminator(token.TrailingTrivia)))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -412,6 +433,17 @@ internal static class LineBreakTriviaUtilities
                                                        SyntaxToken movedToken)
     {
         return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(anchorToken, movedToken);
+    }
+
+    /// <summary>
+    /// Determines whether a trivia list holds a line terminator, one inside a comment, a directive, or disabled text included
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <returns><see langword="true"/> if the list holds a line terminator; otherwise, <see langword="false"/></returns>
+    private static bool HoldsLineTerminator(SyntaxTriviaList triviaList)
+    {
+        return triviaList.Any(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                               && LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString()));
     }
 
     #endregion // Methods
