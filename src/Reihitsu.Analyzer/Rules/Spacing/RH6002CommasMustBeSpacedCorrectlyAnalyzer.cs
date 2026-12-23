@@ -47,7 +47,7 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBase
     /// <returns>The previous token together with the normalized previous and comma tokens</returns>
     internal static (SyntaxToken PreviousToken, SyntaxToken NormalizedPreviousToken, SyntaxToken NormalizedCommaToken) AnalyzeSpacing(SyntaxToken token, SourceText sourceText)
     {
-        var previousToken = token.GetPreviousToken();
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
         var normalizedPreviousToken = previousToken;
 
         if (previousToken.RawKind != 0
@@ -57,7 +57,7 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBase
             normalizedPreviousToken = SyntaxTriviaUtilities.SetTrailingWhitespace(previousToken, 0);
         }
 
-        var nextToken = token.GetNextToken();
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(token);
         var normalizedCommaToken = token;
 
         if (nextToken.RawKind != 0

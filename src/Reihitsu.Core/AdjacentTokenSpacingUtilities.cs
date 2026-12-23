@@ -152,7 +152,7 @@ public static class AdjacentTokenSpacingUtilities
     private static bool IsCommentAt(SyntaxToken token, int position)
     {
         return token.SyntaxTree is { } syntaxTree
-               && SyntaxTriviaUtilities.IsCommentTrivia(syntaxTree.GetRoot().FindTrivia(position));
+               && SyntaxTriviaUtilities.IsCommentTrivia(SyntaxTriviaUtilities.FindTrivia(syntaxTree.GetRoot(), position));
     }
 
     #endregion // Methods
