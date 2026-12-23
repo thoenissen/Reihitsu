@@ -51,6 +51,7 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 | 13 | Skeptic | Ask the output questions before the skeptic's amendment is written (departure from section 5)? | Yes; one spec-author pass carries out the amendment and the answers | The amendment is decided and changes neither question; saves one spawn | Order of work only | - |
 | 14 | Spec author | RH8101-001 references SHARED-DOC-021? | Yes | Decision 10 binds RH8101 | Clarification; output as today | c1e7a05 |
 | 15 | Spec checker | SHARED-DOC-015, second paragraph, reads against SHARED-DOC-021 for `value` on a settable property when read alone; amend? | No | Its coverage sentence hands `value` to SHARED-DOC-021 | Spec wording only | - |
+| 16 | Lead | Spawn the issue manager only to note on thoenissen/Reihitsu#1449 that two of its items are carried out? | No; the PR names them and links the issue with `Refs` | No candidate is marked `issue` | Tracker only | - |
 
 ## Follow-up candidates
 
@@ -62,7 +63,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Done: spec author, `01-spec-author.md`, verdict `shape question`; no spec or change doc written yet.
 - Done: full draft, `02-spec-author.md` at 85a4fc1, change doc `Status: Draft`.
 - Done: skeptic, `03-skeptic.md` at 4f00980, verdict `output question`.
-- For the issue manager: this change carries out two items of thoenissen/Reihitsu#1449 (`value` on an indexer with a setter; RH8202 on explicit implementations), to be noted there.
 - Done: amendment, `04-spec-author.md` at 45033cf, change doc `Status: Accepted`; no open output question.
 - Done: tests, `05-test-implementer.md` at e150c4c (87 tests, 73 red, 14 green; no output question).
 - Done: implementation, `06-implementer.md` at a7c0263 (production in 58d5f9d, +95/-81 lines, no new type); documentation tests, architecture and self-hosting tests green.
@@ -74,5 +74,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Repair round 1: #1 and #2 resolved, `10-test-implementer.md` at fa8cae2 (tests in 9126eec, five new tests, no production code).
 - Repair round 1: cleaner done, `11-cleaner.md` at 17ee4be, no file changed, Release build green.
 - Repair round 1: spec checker done, `12-spec-checker.md` at 220c85f, consistent, no findings.
-- Next step: auditor on the repair only (base 9acee93), `13-auditor.md`; then the validator, `14-validator.md`.
+- Audited SHA: 7a1f6ac, `13-auditor.md` at 9221eb5, verdict pass; #1 and #2 closed. One repair round used.
+- Next step: validator, `14-validator.md`; then publish (`squad/lead.md`, section 8).
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
