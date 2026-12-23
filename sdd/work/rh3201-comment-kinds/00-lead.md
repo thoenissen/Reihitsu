@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | repair round 1 of 3: spec, tests, code (10 to 12) are done; cleaner (13), spec checker (14), auditor on the repair (15), validator (16) |
+| Next step | repair round 1 of 3: auditor on the repair (15), then validator (16), publish |
 | Audited | 2732875, findings; repair round 1 of 3 running |
 
 ## Lane
