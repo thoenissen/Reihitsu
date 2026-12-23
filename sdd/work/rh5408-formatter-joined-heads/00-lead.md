@@ -34,7 +34,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 
 ## Follow-up candidates
 
-- The formatter keeps the line breaks in `int[⏎]` and beside the parentheses of a tuple type (01, thoenissen/Reihitsu#2120). No damage; no corpus hit in `src/`, Scruffy not searched. `register`: passes no condition of the filter.
+- The formatter keeps the line break in `int[⏎]` (its tuple-type half is now in the run) (01, thoenissen/Reihitsu#2120). No damage; no corpus hit in `src/`, Scruffy not searched. `register`: passes no condition of the filter.
 
 ## Progress
 
