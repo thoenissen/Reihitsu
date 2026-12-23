@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-TOUCH |
 | Status | Active |
-| Code owners | — |
+| Code owners | `CommentTouchUtilities`, `TightTokenUtilities` |
 | Uses | FMT-SPACE-004, FMT-SPACE-005, FMT-SPACE-006, FMT-SPACE-007, FMT-SPACE-012, FMT-SPACE-016, FMT-SPACE-019, FMT-SPACE-024, FMT-SPACE-028, FMT-SPACE-034, FMT-SPACE-035, FMT-SPACE-036, FMT-SPACE-040, FMT-SPACE-042, FMT-SPACE-043, SHARED-COMMENT-001, SHARED-COMMENT-002 |
 
 This spec states when a comment touches the code next to it, and on which side of which token it may. RH6025 reports a comment that touches code where it may not, and the formatter puts the missing space there, so both decide a gap alike.
