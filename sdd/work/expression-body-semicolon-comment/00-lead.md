@@ -36,4 +36,4 @@ _None yet._
 
 ## State
 
-Last step: rewordings written (04). Next: test implementer (05), then cleaner, spec checker, validator.
+Last step: tests written (05, 7b1b76c). Next: cleaner (06), spec checker (07), validator (08).
