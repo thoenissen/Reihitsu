@@ -12,8 +12,9 @@ internal static class ConstructorSignatureUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether two constructors have the same number of parameters, with the same type and the same reference
-    /// kind at each position. <c>in</c> and <c>ref readonly</c> are one reference kind
+    /// Determines whether two constructors both take or both lack an <c>__arglist</c> and have the same number of
+    /// parameters, with the same type and the same reference kind at each position. <c>in</c> and <c>ref readonly</c> are
+    /// one reference kind
     /// </summary>
     /// <param name="left">First constructor</param>
     /// <param name="right">Second constructor</param>
