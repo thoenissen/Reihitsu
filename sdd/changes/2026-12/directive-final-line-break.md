@@ -4,17 +4,18 @@
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | FMT-CLEAN-007, FMT-CLEAN-005 and FMT-CLEAN-006 (documentation comments and directives stated), FMT-STRUCT-031 (example), RH5603-001, RH5603-002, RH5603-004 (clarified) |
+| Affected requirements | FMT-CLEAN-007, FMT-CLEAN-005 and FMT-CLEAN-006 (documentation comments and directives stated), FMT-STRUCT-031 (example), RH5603-001 to RH5603-004 (clarified) |
 
 ## What
 
 The formatter removes the final line break of a file whatever the file ends with. Until now it kept the line break that ends a preprocessor directive on the last line, and the one that ends a `///` comment there. Both go, together with the blank lines behind them, also in a file that holds no code. The line break in front of the directive or the comment stays, so neither joins the line above.
 
-RH5603 does not change. It already reports these files and its fix already removes the line break; its spec now says so.
+RH5603 does not change. It already reports these files and its fix already removes the line break; its spec now says so, and also that a file of nothing but line breaks and whitespace is reported, as it is today.
 
 Not part of this change:
 
-- whitespace at the end of a documentation comment's or an ordinary comment's text, which stays as written, also where the comment ends the file;
+- whitespace behind the content of a documentation comment's or an ordinary comment's last line, inside a tag that is not closed included, which stays as written, also where the comment ends the file;
+- files with a syntax error, which the formatter leaves untouched as before; an active `#error` and a missing `#endif` are such errors;
 - the blank lines in front of a trailing directive or comment.
 
 ## Why
@@ -61,7 +62,7 @@ class C
 #pragma warning restore CS1591 // end
 ```
 
-The same holds for every directive, with or without a comment on its line, and for the `#endif` behind disabled text:
+The same holds for every directive, with or without a comment on its line, except in a file with an active `#error`: the formatter does not format such a file at all, before and after this change. It holds for the `#endif` behind disabled text as well:
 
 ```csharp
 class C
@@ -167,6 +168,22 @@ After:
 #nullable enable
 
 #pragma warning restore CS1591
+```
+
+The same holds for a file that stands as a whole inside `#if … #endif`. The CLI parses without preprocessor symbols, so to the formatter such a file holds no code:
+
+```csharp
+#if NEVER
+int ignored;
+#endif⏎
+```
+
+Before, the input is unchanged. After:
+
+```csharp
+#if NEVER
+int ignored;
+#endif
 ```
 
 The same holds for a file that holds nothing but `/// x⏎`, and for a last line of whitespace without a line break; `···` stands for three spaces:

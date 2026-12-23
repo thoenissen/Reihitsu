@@ -5,7 +5,7 @@
 | ID prefix | FMT-CLEAN |
 | Status | Active |
 | Code owners | `CleanupPhase`, `EndOfLineWhitespace` |
-| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, RH5602-001, RH5603-001 |
+| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-DOC-006, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, RH5602-001, RH5603-001 |
 
 This spec covers `CleanupPhase`: the removal of whitespace that ends a line, a directive's line included, and the removal of the line breaks and whitespace at the end of a file, whatever the file ends with.
 
@@ -84,7 +84,7 @@ The removal does not depend on what holds a line break in the syntax tree. A lin
 
 This holds wherever that whitespace trivia stands: directly behind the last token, behind a block comment that follows the last token on its line, and behind a block comment on a line of its own after the last token, also in a file that holds no token but comments. The file then ends with the comment's text, and the line breaks in front of a comment on a line of its own stay (FMT-CLEAN-006). A byte order mark at the start of the text stays (FMT-CLEAN-009).
 
-The condition is that nothing but whitespace trivia and line breaks follows the whitespace up to the end of the file. Whitespace between two tokens or between a token and a comment on a line that continues is not covered; the gaps on a line are FMT-SPACE's. Whitespace that is part of a comment's or a directive's text is not whitespace trivia and is not covered either (FMT-CLEAN-004, *Non-goals*). Whitespace at the end of a directive's line is FMT-CLEAN-011's, also where that line ends the file.
+The condition is that nothing but whitespace trivia and line breaks follows the whitespace up to the end of the file. Whitespace between two tokens or between a token and a comment on a line that continues is not covered; the gaps on a line are FMT-SPACE's. Whitespace that is part of a comment's or a directive's text is not whitespace trivia and is not covered either (FMT-CLEAN-004, *Non-goals*), and neither is whitespace inside a `///` comment that the compiler reads as trivia, such as that inside a tag that is not closed (FMT-CLEAN-006). Whitespace at the end of a directive's line is FMT-CLEAN-011's, also where that line ends the file.
 
 Why: The formatter applies one fixed end-of-file shape, so a file never differs from its formatted form only in its trailing newlines or the invisible whitespace in front of them.
 
@@ -121,7 +121,7 @@ On the other side of the condition: in `int y = x + 1;` as the last statement of
 
 ### FMT-CLEAN-006 — A trailing comment keeps its own line
 
-When comments follow the last token of a file, the formatter MUST keep the line breaks between that token and the comments and MUST remove only the line breaks after the last comment. This holds for every kind of comment, documentation comments included: the line break that ends the last line of a `///` comment at the end of the file is removed as the one behind a `//` comment is, although the compiler reads it as part of the documentation comment, and the line breaks between the lines of the comment stay. Whitespace at the end of the text of a `///` comment stays, as at the end of a `//` comment (FMT-CLEAN-004).
+When comments follow the last token of a file, the formatter MUST keep the line breaks between that token and the comments and MUST remove only the line breaks after the last comment. This holds for every kind of comment, documentation comments included: the line break that ends the last line of a `///` comment at the end of the file is removed as the one behind a `//` comment is, although the compiler reads it as part of the documentation comment, and the line breaks between the lines of the comment stay. Only line breaks are removed: whitespace behind the content of the last line of a `///` comment stays, whichever part of the comment holds it — its text, or a tag, an attribute, or another piece of XML that is not closed there — as it does at the end of a `//` comment (FMT-CLEAN-004). Whitespace on a last line that holds nothing else behind `///` is FMT-DOC-006's.
 
 Why: Removing the last token's line break would join the comment onto the code line, which turns a block comment into a trailing comment and, for a single-line comment, changes what the reader sees as belonging to the last line of code. The line break behind the last comment separates it from nothing, whichever kind the comment is; a `///` comment that kept its own would be the one file end that RH5603 reports on formatted code.
 
@@ -169,13 +169,13 @@ class C
 /// y
 ```
 
-Example — not shown as blocks because the difference is the final line break: a file that holds nothing but `/// x` and a line break ends with `/// x`.
+Example — not shown as blocks because the difference is the final line break: a file that holds nothing but `/// x` and a line break ends with `/// x`. A file whose last line is `/// x` or `/// <summary`, followed by three spaces and a line break, ends with those three spaces; one whose last line is `///`, followed by three spaces and a line break, ends with `///` (FMT-DOC-006).
 
 ### FMT-CLEAN-007 — A directive that ends a file keeps its own line but not its line break
 
 When a preprocessor directive is the last thing in a file apart from whitespace and line breaks, the formatter MUST remove the line break that ends that directive, together with the blank lines after it, so the file ends with the last character of the directive's line. It MUST keep the line break in front of the directive — behind the file's last token, a comment, another directive, or disabled text — and every directive in front of the last one MUST keep its line break.
 
-This holds for every directive, whatever its line ends with: a token, message text, text the compiler skips, or a `//` comment. It holds in the same way in a file that contains no token: it does not matter whether code stands in front of the directive. Disabled text never ends a file the formatter changes: an `#endif` has to follow it, or the file has a syntax error and stays untouched (FMT-PIPE-005). The whitespace at the end of a directive's line is FMT-CLEAN-011's.
+This holds for every directive, whatever its line ends with: a token, message text, text the compiler skips, or a `//` comment. It holds in the same way in a file that contains no token: it does not matter whether code stands in front of the directive. A file with a syntax error stays untouched, the line breaks at its end included (FMT-PIPE-005). An active `#error` is such an error, and so is a missing `#endif`; disabled text therefore never ends a file the formatter changes. The whitespace at the end of a directive's line is FMT-CLEAN-011's.
 
 Why: A directive needs a line of its own, but the end of the file ends that line as well as a line break does: the compiler accepts a directive on the last line without one. Only the line break in front of the directive separates it from other text; without it, a trailing `#pragma` would join the closing brace, which the compiler rejects. So the final line break of a directive carries no more than that of a token, and the file ends as every other file does (FMT-CLEAN-005). RH5603 reports the line break there too (RH5603-001), so keeping it would leave a diagnostic on formatted code.
 
@@ -260,6 +260,18 @@ Example — a file that holds only directives; the line break and the blank line
 ```
 
 Example — not shown as blocks because the difference is whitespace: a file that holds `#pragma warning disable CS1591`, a line break, and a last line of three spaces without a line break ends with `CS1591`.
+
+Example — an active `#error` is a syntax error, so the file is returned unchanged:
+
+```csharp
+class C
+{
+    int x;
+}
+
+#error Text⏎
+⏎
+```
 
 ### FMT-CLEAN-008 — A node-level root does not end with a line break
 
