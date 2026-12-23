@@ -58,6 +58,7 @@ Batch 2 (`04-spec-author.md`, *Output questions* 1 to 5; options as labeled ther
 | 15 | Tests | RH7310 pairs the whole file once per `#region` on `main` (quadratic); no cost test can measure this kind of analyzer. | The run's code pairs the directives of a file once per analysis of the file, for RH7303, RH7304, and RH7310 alike; the auditor reads it, since no test guards it | The run changes that code anyway (FC-046); an adjacent fix | Output unchanged | – |
 | 16 | Spec amendment | Which lines does RH7303-006 pass over for decision 13? | Above the `#endregion`, lines with a `#region` or an `#endregion`; below it, `#endregion` lines only, as `06-spec-author.md` wrote it | A `#region` directly below would make the comment the heading of the next region | Withholding a fix for a rare input class | 4efded1 |
 | 17 | Spec amendment | The RH7310 comment check looks only at the last comment of the line, so `/* a */ // b` directly above the `#region` does not withhold the fix. | Adjacent fix in this run, in the check both rules share, with a test for each rule | Few lines, in a component the run changes, cheaper here; safety of a comment | The unchanged RH7310-005 already withholds the fix | – |
+| 18 | Tests | The same RH7310 comment check withholds the fix for a `/** a */` comment behind code directly above the `#region`, although RH7310-005 keeps it. | Adjacent fix with decision 17, pinned for both rules | Same check, same few lines | The unchanged RH7310-005 already keeps the fix | – |
 
 ## Follow-up candidates
 
@@ -65,4 +66,4 @@ None yet.
 
 ## Next step
 
-A fresh test implementer pins decisions 13, 14, 16, and 17; then the implementer.
+Implementer.
