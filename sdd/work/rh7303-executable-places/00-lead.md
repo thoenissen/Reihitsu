@@ -70,4 +70,4 @@ None yet.
 
 ## Next step
 
-Cleaner, then spec checker, then the steps before the auditor.
+`main` (6ff1143) is merged as cdc27ae without conflicts, and the Release build is green there. Spec checker, then the full audit (no output question is open).
