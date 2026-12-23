@@ -51,6 +51,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [shared/region-descriptions.md](shared/region-descriptions.md) | SHARED-REGDESC | `RegionDescriptionAnalyzerBase` |
 | [shared/region-directive-blank-lines.md](shared/region-directive-blank-lines.md) | SHARED-REGION | `RegionDirectiveBlankLineAnalyzerBase`, `RegionDirectiveBlankLineCodeFixProviderBase` |
 | [shared/single-letter-names.md](shared/single-letter-names.md) | SHARED-SINGLE | `SingleLetterIdentifierUtilities` |
+| [shared/spacing-next-to-comments.md](shared/spacing-next-to-comments.md) | SHARED-SPACING | `AdjacentTokenSpacingUtilities`, `SameLinePrecedingWhitespaceAnalysis` |
 | [shared/statement-blank-lines.md](shared/statement-blank-lines.md) | SHARED-STMT | `StatementShouldBePrecededByABlankLineAnalyzerBase<TStatement>`, `StatementShouldBePrecededByABlankLineCodeFixProviderBase`, `BlankLineCodeFixUtilities` |
 | [shared/statement-blocks.md](shared/statement-blocks.md) | SHARED-BLOCK | `StatementBlockParentPolicy` |
 | [shared/statement-braces.md](shared/statement-braces.md) | SHARED-BRACE | `StatementBracesCodeFixProviderBase` |

@@ -37,19 +37,20 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyFormatterTests :
     }
 
     /// <summary>
-    /// Verifies that the space in front of the closing bracket is still removed when a documentation comment sits
-    /// between it and the attribute. Roslyn files that comment as the bracket's leading trivia, which puts the space
-    /// on the far side of it from the spacing rules, so the comment-gap exemption has to trim it explicitly or the
-    /// formatter emits output this analyzer reports
+    /// Verifies that the formatter removes the space between a documentation comment and the closing bracket behind it, and that
+    /// neither the space nor the output is reported. Roslyn files that comment as the bracket's leading trivia, which puts the
+    /// space on the far side of it from the spacing rules, so the comment-gap exemption has to trim it explicitly
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH6014-001")]
+    [Requirement("SHARED-SPACING-001")]
     public async Task VerifyDocumentationCommentBeforeClosingBracketStaysAnalyzerClean()
     {
         const string testData = """
                                 internal class TestClass
                                 {
-                                    [System.Obsolete /** why */{|#0: |}]
+                                    [System.Obsolete /** why */ ]
                                     public void Method()
                                     {
                                     }
@@ -65,9 +66,7 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyFormatterTests :
                                  }
                                  """;
 
-        await VerifyFormatter(testData,
-                              fixedData,
-                              Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyFormatter(testData, fixedData);
     }
 
     /// <summary>

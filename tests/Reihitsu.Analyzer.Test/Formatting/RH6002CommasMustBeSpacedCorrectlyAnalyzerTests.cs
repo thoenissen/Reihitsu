@@ -184,31 +184,165 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that spacing around a block comment after a comma matches the formatter
+    /// Verifies that no comma is reported for a side on which a comment stands on its line, whatever whitespace is in front of
+    /// the comment and behind it, and that the other side is decided on its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6002-004")]
-    public async Task VerifyBlockCommentAfterCommaIsNormalized()
+    [Requirement("SHARED-SPACING-001")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifySidesWithACommentAreNotReported()
     {
         const string testData = """
-                                internal class TestClass
+                                class C
                                 {
-                                    void Method(int x{|#0:,|}/* keep */int y)
+                                    void M(int a, int b, int c)
                                     {
+                                        M(a, /* c */ b /* c */, c);
+                                        M(a,/* c */b,  /* c */ c);
+                                        M(a, /* c */  b /* c */ , c);
+                                        M(a,/** c */b /** c */ , c);
+                                        M(/* c */ a, b, c);
+                                        M(a {|RH6002:,|}/* c */b, c);
+                                        M(a /* c */ {|RH6002:,|}b, c);
+                                        _ = $"{a/* c */,/* c */ 5}";
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the requirement's example: the fix corrects each reported side of a comma and leaves a side with a comment as
+    /// written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6002-006")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixCorrectsOnlyTheSideWithoutAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a, int b, int c)
+                                    {
+                                        var x = new[] { 1{|RH6002:,|}  2, 3 };
+                                        var s = $"{a,-10}|{b{|RH6002:,|} 5}|{c {|RH6002:,|}3}";
+                                        M(a {|RH6002:,|}/* c */b, c);
+                                        M(a /* c */{|RH6002:,|}b, c);
+                                        M(a /* c */ {|RH6002:,|}b, c);
+                                        M(a {|RH6002:,|}/** c */b, c);
+                                        M(a /** c */ {|RH6002:,|}b, c);
                                     }
                                 }
                                 """;
         const string fixedData = """
-                                 internal class TestClass
+                                 class C
                                  {
-                                     void Method(int x,/* keep */ int y)
+                                     void M(int a, int b, int c)
                                      {
+                                         var x = new[] { 1, 2, 3 };
+                                         var s = $"{a,-10}|{b,5}|{c,3}";
+                                         M(a,/* c */b, c);
+                                         M(a /* c */, b, c);
+                                         M(a /* c */ , b, c);
+                                         M(a,/** c */b, c);
+                                         M(a /** c */ , b, c);
                                      }
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6002CommasMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an interpolation-alignment comma deletes the whitespace only on the side without a comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6002-003")]
+    [Requirement("RH6002-006")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixOfAnAlignmentCommaCorrectsOnlyTheSideWithoutAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        _ = $"{a {|RH6002:,|}/* c */5}|{a /* c */{|RH6002:,|} 5}";
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         _ = $"{a,/* c */5}|{a /* c */,5}";
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comma with an end-of-line comment or a comment that spans lines on one side is reported for its other
+    /// side only, and that the fix leaves the comment and the line break unchanged
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6002-006")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixKeepsACommentThatEndsOrSpansTheLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a, int b)
+                                    {
+                                        M(a {|RH6002:,|} // c
+                                          b);
+                                        M(a // c
+                                          {|RH6002:,|}b);
+                                        M(a {|RH6002:,|} /* x
+                                          y */b);
+                                        M(a /* x
+                                          y */ {|RH6002:,|}b);
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a, int b)
+                                     {
+                                         M(a, // c
+                                           b);
+                                         M(a // c
+                                           , b);
+                                         M(a, /* x
+                                           y */b);
+                                         M(a /* x
+                                           y */ , b);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>

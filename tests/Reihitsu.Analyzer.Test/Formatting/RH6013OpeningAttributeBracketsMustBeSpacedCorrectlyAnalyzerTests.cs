@@ -304,6 +304,37 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     }
 
     /// <summary>
+    /// Verifies that the whitespace between an opening attribute bracket and a comment on its line is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6013-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyWhitespaceBehindAnOpeningAttributeBracketInFrontOfACommentIsNotReported()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    [ /* c */ Obsolete]
+                                    void P()
+                                    {
+                                    }
+
+                                    [ // c
+                                        Obsolete]
+                                    void Q()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that a directive on the next line of the gap after an opening attribute bracket keeps the diagnostic
     /// and withholds the fix
     /// </summary>

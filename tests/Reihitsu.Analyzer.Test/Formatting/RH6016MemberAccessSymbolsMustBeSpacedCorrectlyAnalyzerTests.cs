@@ -343,28 +343,39 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that no fix is offered when a comment sits inside the flagged same-line gap, since applying
-    /// the fix would otherwise delete or glue the comment
+    /// Verifies that no member-access symbol is reported for a side on which a comment stands on its line, with whitespace in
+    /// front of the comment, behind it, or on both sides, and with a comment on one or on both sides of the symbol
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoActionIsOfferedWhenCommentIsInFlaggedGap()
+    [Requirement("RH6016-001")]
+    [Requirement("RH6016-002")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifySidesWithACommentAreNotReported()
     {
         const string testData = """
-                                internal class TestClass
+                                unsafe class C
                                 {
-                                    void Method()
+                                    void M(string s, int[] v, S* p)
                                     {
-                                        _ = string. /* comment */Empty;
+                                        _ = s /* c */.Length;
+                                        _ = s /* c */ .Length;
+                                        _ = s. /* c */ Length;
+                                        _ = s /* c */ . /* c */ Length;
+                                        _ = s /* c */ ?.Length;
+                                        _ = s /* c */ ? /* c */ . /* c */ Length;
+                                        _ = v /* c */ ? /* c */ [0];
+                                        _ = p /* c */ -> /* c */ X;
                                     }
+                                }
+
+                                struct S
+                                {
+                                    public int X;
                                 }
                                 """;
 
-        var actions = await GetCodeFixActionsAsync(testData,
-                                                   RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root => root.DescendantTokens().Single(token => token.IsKind(SyntaxKind.DotToken)).GetLocation());
-
-        Assert.IsEmpty(actions);
+        await Verify(testData, static test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
     }
 
     /// <summary>
@@ -848,6 +859,155 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                  """;
 
         await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that a dot and a <c>?</c> with a comment on one side of its line and whitespace on the other is reported, and
+    /// that the fix deletes only the whitespace on the side without the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6016-005")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixCorrectsOnlyTheSideWithoutAComment(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(string s, int[] v)
+                                    {
+                                        _ = s /* c */{|RH6016:.|} Length;
+                                        _ = s /* c */ {|RH6016:.|} Length;
+                                        _ = s {|RH6016:.|} /* c */ Length;
+                                        _ = s {|RH6016:?|}. /* c */ Length;
+                                        _ = v {|RH6016:?|} /** c */ [0];
+                                        _ = s /** c */ {|RH6016:.|} Length;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(string s, int[] v)
+                                     {
+                                         _ = s /* c */.Length;
+                                         _ = s /* c */ .Length;
+                                         _ = s. /* c */ Length;
+                                         _ = s?. /* c */ Length;
+                                         _ = v? /** c */ [0];
+                                         _ = s /** c */ .Length;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a dot next to a comment that spans lines or starts the line is reported for its other side only, and that
+    /// the fix leaves the comment unchanged
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6016-005")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixKeepsACommentThatSpansTheLineOfTheSymbol(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(string s)
+                                    {
+                                        _ = s /* x
+                                            y */ {|RH6016:.|} Length;
+                                        _ = s {|RH6016:.|} /* x
+                                            y */ Length;
+                                        _ = s
+                                            /* c */ {|RH6016:.|} Length;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(string s)
+                                     {
+                                         _ = s /* x
+                                             y */ .Length;
+                                         _ = s. /* x
+                                             y */ Length;
+                                         _ = s
+                                             /* c */ .Length;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the space between the <c>?</c> and the dot of a conditional access is reported on both symbols when a
+    /// comment stands on the outer side of each, and that one Fix All iteration deletes it and keeps the comments. A comment
+    /// between the two symbols leaves only the <c>?</c> reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH6016-005")]
+    [Requirement("SHARED-SPACING-002")]
+    public async Task VerifyFixAllClosesTheGapBetweenTwoSymbolsNextToComments(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(string s)
+                                    {
+                                        _ = s /* c */ {|RH6016:?|} {|RH6016:.|} /* c */ Length;
+                                        _ = s {|RH6016:?|} /* c */ . /* c */ Length;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(string s)
+                                     {
+                                         _ = s /* c */ ?. /* c */ Length;
+                                         _ = s? /* c */ . /* c */ Length;
+                                     }
+                                 }
+                                 """;
+
+        // The fix of the first question mark also removes the report on the dot behind it, so two single fixes correct the
+        // three diagnostics
+        const string firstFixData = """
+                                    class C
+                                    {
+                                        void M(string s)
+                                        {
+                                            _ = s /* c */ ?. /* c */ Length;
+                                            _ = s ? /* c */ . /* c */ Length;
+                                        }
+                                    }
+                                    """;
+
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
+
+        await Verify(source, fixedSource, test => test.NumberOfFixAllIterations = 1);
+
+        var firstResult = await ApplyCodeFixAsync(RemoveMarkup(source));
+
+        Assert.AreEqual(ConvertEndOfLine(firstFixData, endOfLine), firstResult);
+        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(firstResult));
     }
 
     #endregion // Tests
