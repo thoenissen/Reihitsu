@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-089 to FMT-BREAK-100, FMT-INDENT-042 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-082, SHARED-CHAIN-002 (changed); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024, FMT-PIPE-027, FMT-PIPE-042 (changed: the layout of a `for` header and a tuple); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
+| Affected requirements | FMT-BREAK-089 to FMT-BREAK-101, FMT-INDENT-042 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-082, FMT-BREAK-083, SHARED-CHAIN-002 (changed); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024, FMT-PIPE-027, FMT-PIPE-042 (changed: the layout of a `for` header and a tuple); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
 | Depends on | [The wrap by width](wrap-by-width.md) |
 
 ## What
@@ -14,7 +14,7 @@
 - **`for` headers are on one line or one part per line.** A header that fits stands on one line, also when the author wrapped it. A header that is too long, or one of whose parts has to span several lines, gets its initializers, its condition, and its incrementors on a line each, an empty one included, and what stands inside a part is wrapped only when the line of that part is still too long (FMT-BREAK-099, FMT-INDENT-042).
 - **Tuples stand on one line.** Nothing in a tuple or on the left side of a deconstruction is wrapped because of its length, and the line breaks an author wrote there are joined, also when the line becomes too long. A tuple that cannot stand on one line gets one element per line (FMT-BREAK-100).
 - **Lines within the limit.** The layouts of `for` headers and tuples are the part of this change that also reaches them.
-- **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), and a tuple type (FMT-BREAK-097). What stands inside or in front of them is wrapped.
+- **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a tuple type (FMT-BREAK-097), and an operator directly in an index (FMT-BREAK-101). What stands inside or in front of them is wrapped.
 - **Nothing is held back any more.** Until now a call inside or in front of one of these constructs stayed on its long line (FMT-BREAK-086). Every one of them is now a break point or never will be, so the requirement is retired.
 - **Otherwise, nothing changes within the limit.** A wrap the author wrote on lines that fit stays outside `for` headers and tuples, and so does an array's arrangement in rows.
 - **Code fixes.** They still never wrap a line because of its length (SHARED-FIX-014), but they format as the formatter does, so they join the line breaks in a `for` header or a tuple they lay out, or that holds what they lay out (FMT-PIPE-024), and give a header or a tuple that cannot stand on one line its new layout.
@@ -2813,6 +2813,142 @@ class C
 }
 ```
 
+### 27. Formatter · operators in an index
+
+An operator directly in an index stays, however long the line; a call in the index, and an operator in a call's argument or between braces inside it, is wrapped. An operator outside an index is wrapped, also when it has a number on its right, as in `width`.
+
+Input:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class C
+{
+    void M(dynamic tokens, dynamic module, dynamic access, int column)
+    {
+        tokens[tokens.Count - 1] = module.DescriptionOfTheModuleAndOfEveryOwnerItHad;
+
+        var entry = tokens[module.FirstPosition + module.Owner.Offset + module.Width + column];
+        var found = tokens[access.Find(module.Name, module.Owner, module.Revision) - 1];
+        var total = tokens[module.Count - 1] + tokens[module.Owner.Count - 1] + column;
+        var width = access.GetWidthOfTheLongestLineOf(module.Name, module.Owner) - 1;
+    }
+
+    void N(int[] values, List<int> names, int first, int second, object item)
+    {
+        var chosen = values[first > 0 ? names.Count - first : names.Count - second] + second;
+        var kind = values?[(item is int or long or short or byte or uint or ulong) ? first : 1];
+        var part = values[(names.Count - first - second)..^(names.Capacity - first - second)];
+        var sizes = new Dictionary<int, string>
+                    {
+                        [names.Count + names.Capacity + first + second + values.Length] = "all"
+                    };
+        var largest = values[Math.Abs(names.Count + names.Capacity + values.Length + first)];
+        var counted = values[Count(() => { return names.Count + names.Capacity + first + second; })];
+    }
+
+    int Count(Func<int> count)
+    {
+        return count();
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class C
+{
+    void M(dynamic tokens, dynamic module, dynamic access, int column)
+    {
+        tokens[tokens.Count - 1] = module.DescriptionOfTheModuleAndOfEveryOwnerItHad;
+
+        var entry = tokens[module.FirstPosition + module.Owner.Offset + module.Width + column];
+        var found = tokens[access.Find(module.Name, module.Owner, module.Revision) - 1];
+        var total = tokens[module.Count - 1] + tokens[module.Owner.Count - 1] + column;
+        var width = access.GetWidthOfTheLongestLineOf(module.Name, module.Owner) - 1;
+    }
+
+    void N(int[] values, List<int> names, int first, int second, object item)
+    {
+        var chosen = values[first > 0 ? names.Count - first : names.Count - second] + second;
+        var kind = values?[(item is int or long or short or byte or uint or ulong) ? first : 1];
+        var part = values[(names.Count - first - second)..^(names.Capacity - first - second)];
+        var sizes = new Dictionary<int, string>
+                    {
+                        [names.Count + names.Capacity + first + second + values.Length] = "all"
+                    };
+        var largest = values[Math.Abs(names.Count + names.Capacity + values.Length + first)];
+        var counted = values[Count(() =>
+                                   {
+                                       return names.Count + names.Capacity + first + second;
+                                   })];
+    }
+
+    int Count(Func<int> count)
+    {
+        return count();
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class C
+{
+    void M(dynamic tokens, dynamic module, dynamic access, int column)
+    {
+        tokens[tokens.Count - 1] = module.DescriptionOfTheModuleAndOfEveryOwnerItHad;
+
+        var entry = tokens[module.FirstPosition + module.Owner.Offset + module.Width + column];
+        var found = tokens[access.Find(module.Name,
+                                       module.Owner,
+                                       module.Revision) - 1];
+        var total = tokens[module.Count - 1]
+                    + tokens[module.Owner.Count - 1]
+                    + column;
+        var width = access.GetWidthOfTheLongestLineOf(module.Name, module.Owner)
+                    - 1;
+    }
+
+    void N(int[] values, List<int> names, int first, int second, object item)
+    {
+        var chosen = values[first > 0 ? names.Count - first : names.Count - second]
+                     + second;
+        var kind = values?[(item is int or long or short or byte or uint or ulong) ? first : 1];
+        var part = values[(names.Count - first - second)..^(names.Capacity - first - second)];
+        var sizes = new Dictionary<int, string>
+                    {
+                        [names.Count + names.Capacity + first + second + values.Length] = "all"
+                    };
+        var largest = values[Math.Abs(names.Count
+                                      + names.Capacity
+                                      + values.Length
+                                      + first)];
+        var counted = values[Count(() =>
+                                   {
+                                       return names.Count
+                                              + names.Capacity
+                                              + first
+                                              + second;
+                                   })];
+    }
+
+    int Count(Func<int> count)
+    {
+        return count();
+    }
+}
+```
+
 ## Decisions
 
 ### The order, the forms, and authored layout — maintainer, 1.9.0 question round, questions 3 and 4, answer A each
@@ -2828,6 +2964,22 @@ A number with a sign (`>= -1`) is not named in the answer and follows it: the op
 ### Operators of one rank — maintainer, question 2, answer A
 
 `+` and `-` break together, and so do `*`, `/`, and `%`, the shifts, `==` and `!=`, and the four relational operators; every other operator is a group of its own. A comparison with a literal is no part of such a group, since its operator never starts a line because of the length.
+
+### Operators in an index — maintainer, sixth batch, question 12, answer A
+
+An operator directly in an index is never broken because of the line's length, and the line stays long; a call inside an index is still wrapped. In `tokens[tokens.Count - 1] = …`, a line break in the index would tear it apart and hardly shorten the line.
+
+The reason gives the same output for the cases the answer does not name:
+
+- the operators are those of every operator construct of this change: the chains of binary operators, `? :`, and `or` and `and` patterns;
+- parentheses, a unary operator, or a range around the operator change nothing;
+- the index of a conditional element access (`?[ ]`) and the index in an object or dictionary initializer (`[a + b] = …`) are indexes too.
+
+What stands in a call's arguments or between braces inside the index is wrapped as anywhere else, and a collection expression is no index.
+
+### An operator with a number on its right — maintainer, sixth batch, question 13, answer B
+
+Outside an index, an operator with a number on its right (`… + 1`, `….Length - 1`) breaks like any other, also when it is the only one: operators are broken anyway, and a line that starts with the operator shows better what still follows. Comparisons keep their own answer (above).
 
 ### Array initializers — maintainer, question 3, answer A
 
@@ -2909,6 +3061,8 @@ The maintainer's answers and the two issues name no other construct. The line br
 ## Alternatives considered
 
 - **Breaking `== null` in front of its operator** — rejected by the maintainer: a line with `== null` alone hardly shortens the line above it.
+- **Breaking an operator in an index like any other** — rejected by the maintainer: it tears the index apart and hardly shortens the line.
+- **Keeping a single operator with a number on its right behind the code in front of it, as a comparison** — rejected by the maintainer: the operator at the start of a line shows what still follows.
 - **Breaking only the last run of the same operator** — rejected by the maintainer: `a + b - c` is one expression.
 - **Moving only the braces of an array initializer, or breaking only the row that is too long** — rejected by the maintainer.
 - **Breaking a construct around its single element** — rejected by the maintainer: it makes the element's line no shorter in a collection expression.
