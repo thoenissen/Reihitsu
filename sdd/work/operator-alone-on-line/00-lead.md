@@ -26,6 +26,7 @@
 ## Follow-up candidates
 
 - `register` (handover 02): RH5302 and RH5308 offer a fix that changes nothing when a comment that spans lines ends directly in front of the operator. Pre-existing, damages no code, no corpus hit.
+- `register` (handover 12): the RH5308 fix spreads a conditional although no line break is left in it, when a kept part holds, deeper than as a branch, a one-line conditional with a nested conditional (`a ? s⏎.Length : Math.Abs(b ? 1 : a ? 2 : 3)`); deviates from FMT-PIPE-035 and RH5308-004. Pre-existing, layout only, damages no code, no corpus hit.
 
 ## Progress
 
@@ -48,4 +49,5 @@
 - Cleaner done (3024c52, handover 10): nothing to change, Release build 0 warnings.
 - Spec checker (28ab32a, handover 11): the two findings of 07 are repaired; one new low finding in the sentence the repair added to RH5308-004.
 - Repair round 2, worklist: finding 1 of handover 11 to a fresh spec author (12), with the sibling sentence in RH5302-004 checked for the same defect.
-- Next: spec author repair (12), spec checker (13), merge main if behind, auditor (14, full), validator (15). The cleaner runs again only when the repair touches more than Markdown.
+- Spec author repair done (05f09d3, handover 12): RH5308-004, RH5302-004, and the change doc's tuple sentence reworded, no output changes. Two stated cases have no test.
+- Next: test implementer (13, those cases), cleaner (14), spec checker (15), merge main if behind, auditor (16, full), validator (17).
