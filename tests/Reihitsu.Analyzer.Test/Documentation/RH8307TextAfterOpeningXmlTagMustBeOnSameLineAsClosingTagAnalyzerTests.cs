@@ -1157,6 +1157,51 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
         await Verify(testData, Diagnostics(RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that every line the fix writes keeps the tab in front of the later line of the comment that the element starts
+    /// on, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task VerifyFixKeepsATabInFrontOfALaterDocumentationLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Summary
+                                  /// </summary>
+                              →/// {|RH8307:<remarks>Stops
+                              →/// it</remarks>|}
+                                  void N()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Summary
+                                       /// </summary>
+                                   →/// <remarks>
+                                   →/// Stops
+                                   →/// it
+                                   →/// </remarks>
+                                       void N()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
