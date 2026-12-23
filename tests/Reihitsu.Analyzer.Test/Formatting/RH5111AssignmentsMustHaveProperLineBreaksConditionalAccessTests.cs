@@ -1720,6 +1720,122 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     /// <summary>
+    /// Verifies the spec example: the fix puts the wrapped member of a compound assignment behind a conditional access, and of an assignment that is the value of a
+    /// declaration's <c>=</c>, under the anchor, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task SpecExampleFixLaysOutACompoundAssignmentAndAnAssignmentThatIsTheValueOfADeclaration(string endOfLine)
+    {
+        const string testData = """
+                                class A
+                                {
+                                    public A B;
+                                    public int C;
+                                }
+
+                                class D
+                                {
+                                    void M(A a)
+                                    {
+                                        a?{|RH5111:.B
+                                          .C +=
+                                            5|};
+                                        var b = a?{|RH5111:.B
+                                          .C =
+                                            5|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class A
+                                 {
+                                     public A B;
+                                     public int C;
+                                 }
+
+                                 class D
+                                 {
+                                     void M(A a)
+                                     {
+                                         a?.B
+                                          .C += 5;
+                                         var b = a?.B
+                                                  .C = 5;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a compound assignment, and of an assignment that is the value of a declaration's <c>=</c>, keeps the assignment's first token behind the <c>?</c>
+    /// on its line and in its column, also where that token starts a line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-006")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixOfAnAssignmentThatStartsBehindAConditionalAccessKeepsItsFirstTokenInPlace(string endOfLine)
+    {
+        const string testData = """
+                                class A
+                                {
+                                    public A B;
+                                    public int[] L;
+                                    public int F;
+                                }
+
+                                class D
+                                {
+                                    void M(A c)
+                                    {
+                                        c?{|RH5111:.F
+                                            += 1|};
+                                        c?{|RH5111:.L[0]
+                                            += 1|};
+                                        var a2 = c?{|RH5111:.B
+                                            .F =
+                                            5|};
+                                        var a3 = c?.B?
+                                            {|RH5111:.F +=
+                                            5|};
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class A
+                                 {
+                                     public A B;
+                                     public int[] L;
+                                     public int F;
+                                 }
+
+                                 class D
+                                 {
+                                     void M(A c)
+                                     {
+                                         c?.F += 1;
+                                         c?.L[0] += 1;
+                                         var a2 = c?.B
+                                                   .F = 5;
+                                         var a3 = c?.B?
+                                             .F += 5;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testData">The source with LF line endings</param>
