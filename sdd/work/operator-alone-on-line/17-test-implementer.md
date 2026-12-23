@@ -34,9 +34,9 @@ How the input and the measurement were chosen:
 
 | Test | Current code, idle (6 runs) | Current code, loaded (3 runs) | Merge base, idle (6 runs) | Merge base, loaded (5 runs) |
 |---|---|---|---|---|
-| False branch | 59.1 to 97.6, every run fails | 59.4 to 69.5, every run fails | 2.1 to 9.7 | 4.4 to 11.1 |
-| True branch | 8.7 to 9.0 (5 runs) | 6.8 to 10.8 | 8.1 to 8.6 | 6.4 to 10.5 |
-| Parentheses | 7.9 to 8.5 (5 runs) | 8.2 to 10.7 | 6.4 to 8.4 | 5.5 to 12.8 |
+| False branch | 59.1 to 97.6, every run fails | 59.4 to 69.5, every run fails | 2.1 to 9.7 | 4.4 to 10.8 |
+| True branch | 8.7 to 8.9 (5 runs) | 6.8 to 10.8 | 8.1 to 8.6 | 6.4 to 9.4 |
+| Parentheses | 7.9 to 8.5 (5 runs) | 8.2 to 9.5 | 6.4 to 8.4 | 5.5 to 12.8 |
 
 - The failing ratio is at least 2.9 times the bound; the largest ratio of a passing test is 12.8.
 - Times of one sample of the failing test, idle: about 128 to 147 ms for 160 checks at depth 100, and 950 to 1,110 ms for 20 checks at depth 800, with one run at 1,732 ms.
