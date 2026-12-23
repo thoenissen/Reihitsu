@@ -55,20 +55,22 @@ public class RH5601UseTabsCorrectlyCodeFixProvider : ReihitsuCodeFixProviderBase
     #region ReihitsuCodeFixProviderBase
 
     /// <inheritdoc/>
+    protected override bool IsWithheldForReportedTabs => false;
+
+    /// <inheritdoc/>
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
+        if (root == null)
+        {
+            return;
+        }
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (root?.FindToken(diagnostic.Location.SourceSpan.Start) is { } token
-                && FormattingTextAnalysisUtilities.IsInsideLiteralText(token, diagnostic.Location.SourceSpan.Start))
-            {
-                continue;
-            }
-
-            if (root is not null
-                && SyntaxTriviaUtilities.IsInsideCommentOrDisabledText(root, diagnostic.Location.SourceSpan.Start))
+            if (FormattingTextAnalysisUtilities.GetReportedTabs(root, sourceText, diagnostic.Location.SourceSpan).Any() == false)
             {
                 continue;
             }

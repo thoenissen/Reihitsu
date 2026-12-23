@@ -668,7 +668,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Resolves aggregate diagnostics to supported declarations and their proposed identifiers
+    /// Resolves aggregate diagnostics to supported declarations and their proposed identifiers. A diagnostic whose document
+    /// lets no fix be offered, such as one that holds a tab RH5601 reports (SHARED-FIX-015), gives no candidate
     /// </summary>
     /// <param name="solution">Solution containing the diagnostics</param>
     /// <param name="diagnostics">Diagnostics to resolve</param>
@@ -703,6 +704,7 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
             if (document == null
                 || root == null
                 || model == null
+                || await MayOfferFixesAsync(document, cancellationToken).ConfigureAwait(false) == false
                 || root.FindNode(location.SourceSpan) is not T node
                 || CanRegisterCodeFix(node) == false
                 || TryGetFixedIdentifier(node, out var identifier) == false)

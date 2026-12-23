@@ -93,7 +93,6 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -104,11 +103,6 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
                 // the code the fix formats (RH5404-004).
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } declaration
                     && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(declaration) == false
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
-                                                                                    text,
-                                                                                    declaration,
-                                                                                    GetParts,
-                                                                                    keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(declaration) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5404Title,
