@@ -54,6 +54,7 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 | 16 | Lead | Spawn the issue manager only to note on thoenissen/Reihitsu#1449 that two of its items are carried out? | No; the PR names them and links the issue with `Refs` | No candidate is marked `issue` | Tracker only | - |
 | 17 | Lead | `origin/main` moved after the audit (thoenissen/Reihitsu#2455, #2457, #2459, #2460, #2466) and conflicts in SHARED-DIAG-004: merge and re-audit? | Merge; the spec author resolves the conflict, then cleaner, spec checker on the merged requirement, and validator on the merged tree; no second audit | Both sides changed one paragraph and the `Uses` row of one spec, and added ledger entries; no code or test file is changed by both | Spec wording; the outputs of both sides are decided | 7b089ba |
 | 18 | Spec author | SHARED-DOC-020 says each part of a partial member is checked; SHARED-DIAG-013 says nothing is reported on the defining part of a partial constructor. Amend? | Yes, as recommended: SHARED-DOC-020 names the exception and the spec uses SHARED-DIAG-013 | Two requirements must not contradict each other as written | The code follows the unchanged SHARED-DIAG-013; no output changes | 1122612 |
+| 19 | Lead | `origin/main` moved again after the validator (thoenissen/Reihitsu#2456, #2461, #2468): repeat the audit and the full run? | No; merge, cleaner on the merged tree, rely on CI, and say so in the PR | No conflict; the run's own changed lines in code, tests, and rule pages are identical; the shared helper file is changed in another method | No output of the five rules depends on the new commits | e749139 |
 
 ## Follow-up candidates
 
@@ -82,5 +83,7 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Decision 18 carried out in 1122612.
 - Done: cleaner on the merged tree, `16-cleaner.md` at 5a84b5f, no file changed, Release build green.
 - Done: spec checker, `17-spec-checker.md` at b259c90, consistent, no findings.
-- Next step: `18-validator.md`; then publish (`squad/lead.md`, section 8), with a register entry for the RH8104 case.
+- Done: validator, `18-validator.md` at aef3b07, pass on 7d48035.
+- `origin/main` 2ad336e merged (decision 19).
+- Next step: `19-cleaner.md`; then publish (`squad/lead.md`, section 8), with a register entry for the RH8104 case. Later commits on `main` are merged only when they conflict.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
