@@ -761,9 +761,9 @@ int x; }
 
 ### SHARED-BLANK-011 — A blank line that keeps a directive valid is not removed
 
-When a `///` comment ends the line above a run of blank lines, and an ordinary delimited comment (`/* */`) stands in front of that `///` comment in the leading trivia of the same token, with no line break between the two except inside the text of a comment, the RH5022 fix (RH5022-004), the formatter's removals (FMT-BLANK-007, FMT-BLANK-010), and the start-of-body removal of the fixes that remove directive lines (SHARED-FIX-007) MUST leave a blank line there, whatever follows the run. RH5022 still reports the line (SHARED-DIAG-010).
+When a `///` comment ends the line above a run of blank lines, and an ordinary delimited comment (`/* */`) stands in front of that `///` comment in the leading trivia of the same token, with no line break between the two except inside the text of a comment, and a directive, a comment, or disabled text follows the run in that leading trivia, the RH5022 fix (RH5022-004), the formatter's removals (FMT-BLANK-007, FMT-BLANK-010), and the start-of-body removal of the fixes that remove directive lines (SHARED-FIX-007) MUST leave a blank line there. Where the token itself follows the run, with no such trivia in between, this requirement keeps nothing, and the blank lines go as those requirements state. What follows the run is read on the result, without the directive lines the fix removes. RH5022 still reports the line (SHARED-DIAG-010).
 
-Why: The compiler accepts a directive only where nothing but whitespace stands in front of it on its line. An ordinary delimited comment in a token's leading trivia ends that state, and the line break of a `///` comment does not restore it, because it belongs to the comment's text. Without the blank line, a directive on the next line is the compiler error CS1040. The comments alone decide, not what follows, so one cheap check serves every reader; the shape is rare. A comment that is the brace's own trailing trivia, as in `{ /* b */ /// c`, does not have this effect.
+Why: The compiler accepts a directive only where nothing but whitespace stands in front of it on its line. An ordinary delimited comment in a token's leading trivia ends that state, and the line break of a `///` comment does not restore it, because it belongs to the comment's text. Without the blank line, a directive on the next line is the compiler error CS1040. A comment between the run and a directive can carry the state on: a `///` line there joins the comment above it. Any comment therefore keeps the line, so one cheap check of the trivia serves every reader; the shape is rare. Directly in front of the token, no directive can follow, so the removal is safe. A comment that is the brace's own trailing trivia, as in `{ /* b */ /// c`, does not have this effect.
 
 Example — in `M`, RH5022 reports the blank line and offers no fix; the formatter leaves the code unchanged:
 
@@ -787,6 +787,27 @@ class C
 #if NEVER
         a--;
 #endif
+    }
+}
+```
+
+Example — the other side: only the closing brace follows the run, so the RH5022 fix and the formatter both remove the blank line:
+
+```csharp
+class C
+{
+    void M(int a)
+    { /** a */ /* b */ /// c
+{|RH5022:
+|}    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    { /** a */ /* b */ /// c
     }
 }
 ```
