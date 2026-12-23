@@ -60,7 +60,9 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 | 7 | Skeptic | Finding 6: a check per tab is quadratic in the trivia of one token | One walk that stops at the first reported tab, with a cost test | FC-046 | Internal | _pending_ |
 | 8 | Skeptic | The issue's goal "deletes the tab handling in about 19 files" | Read as "no fix decides about a tab in the code"; plain skips over whitespace stay | They decide nothing; the deferred register holds their cleanup | No output depends on them | _pending_ |
 | 9 | Skeptic | Architecture finding: RH7004's private copy of `GetLeadingWhitespace` | Removed in this run | The run changes both places | Its output is output question 4 of the second batch | _pending_ |
-| 10 | Skeptic | A tab in front of a later line of a `/* */` comment, in disabled text, and in `/*→*/ {`, where a fix withholds itself today | Answered pattern of 3A: the fix is offered and the text stays as written; listed in the PR | The reason of 3A, the tab is the author's text, gives one output | Decided by the pattern | 5d43531 |
+| 10 | Skeptic | A tab in front of a later line of a `/* */` comment, in disabled text, and in `/*→*/ {`, where a fix withholds itself today | Answered pattern of 3A: the fix is offered and the text stays as written; listed in the PR | The reason of 3A, the tab is the author's text, gives one output | Decided by the pattern | 7098e7f |
+| 11 | Spec author | Its open output question about RH8304, RH8305, and RH8307 (a copied tab in front of a new later `///` line) was raised after the second batch | Asked in the batch before the auditor; the run goes on with `main`'s output for these fixes, and no test is written for the question's inputs until then | It blocks no test of another case | It stays open for the maintainer | _pending_ |
+| 12 | Spec author | The internal choices of `04-spec-author.md` | Accepted | They record behavior the answers or existing requirements decide | None changes an output | 7098e7f |
 
 ## Follow-up candidates
 
@@ -69,4 +71,6 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 
 ## State
 
-Both batches answered. Next step: a fresh spec author amends the draft (`04-spec-author.md`) with the second batch's answers, the skeptic's findings 1 to 6, and decisions 5 to 10, and sets the change doc to `Status: Accepted`; then the test implementer (`05-test-implementer.md`).
+Amended draft accepted (`04-spec-author.md`, 7098e7f; change doc `Accepted`). Open output question for the batch before the auditor: `04-spec-author.md`, question 1 (RH8304, RH8305, RH8307; A as today, B one space per tab).
+
+Next step: test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
