@@ -78,5 +78,6 @@ None yet.
 
 - Audited SHA: none
 - Last step: `origin/main` (6ff1143) merged (`09-spec-author.md`, 3e10c61); no output question is open
-- Next: implementer for the build break of the merge (`10-implementer.md`), test implementer for the stale merged test (`11-test-implementer.md`), then cleaner (`12-cleaner.md`), spec checker, auditor, validator
+- Repairs of the merge done (`10-implementer.md`, 322a5e1; `11-test-implementer.md`, dde2e50)
+- Next: cleaner (`12-cleaner.md`), spec checker (`13-spec-checker.md`), auditor (`14-auditor.md`), validator
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
