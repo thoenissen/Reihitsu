@@ -11,6 +11,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Utilities;
@@ -157,6 +158,26 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     }
 
     /// <summary>
+    /// Determines whether the comment would document a declaration on the line above the one it starts on: it is a
+    /// <c>///</c> or <c>/** */</c> comment behind a token, and the first token of its line starts a declaration that takes
+    /// documentation. The compiler's reading of the comment's text decides its kind, because the tree of the document holds
+    /// that reading only when documentation comments are parsed
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="lineStart">Start position of the line on which the comment starts, which begins outside a token</param>
+    /// <param name="commentStart">Start position of the comment</param>
+    /// <param name="commentText">Text of the comment</param>
+    /// <returns><see langword="true"/> if the moved comment would document a declaration</returns>
+    private static bool WouldDocumentDeclaration(SyntaxNode root, int lineStart, int commentStart, string commentText)
+    {
+        var firstToken = root.FindToken(lineStart);
+
+        return firstToken.SpanStart < commentStart
+               && CommentPositionUtilities.GetDeclarationStartingWith(firstToken) != null
+               && SyntaxFactory.ParseLeadingTrivia(commentText).Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+    }
+
+    /// <summary>
     /// Gets the leading whitespace for the specified line
     /// </summary>
     /// <param name="lineText">Line text</param>
@@ -254,17 +275,19 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            var commentStart = diagnostic.Location.SourceSpan.Start;
+            var commentSpan = diagnostic.Location.SourceSpan;
+            var commentStart = commentSpan.Start;
             var lineStart = sourceText.Lines.GetLineFromPosition(commentStart).Start;
 
             if (StartsInsideLiteralOrComment(root, lineStart)
-                || HasCommentBeforeOnLine(root, lineStart, commentStart))
+                || HasCommentBeforeOnLine(root, lineStart, commentStart)
+                || WouldDocumentDeclaration(root, lineStart, commentStart, sourceText.ToString(commentSpan)))
             {
                 continue;
             }
 
             context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5104Title,
-                                                      token => ApplyCodeFixAsync(context.Document, diagnostic.Location.SourceSpan, token),
+                                                      token => ApplyCodeFixAsync(context.Document, commentSpan, token),
                                                       nameof(RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider)),
                                     diagnostic);
         }

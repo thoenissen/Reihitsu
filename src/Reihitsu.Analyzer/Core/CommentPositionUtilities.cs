@@ -49,60 +49,68 @@ internal static class CommentPositionUtilities
 
     /// <summary>
     /// Determines whether the trivia is a documentation comment that documents a declaration, as the compiler reads it
-    /// (SHARED-COMMENT-001): it stands in the leading trivia of the first token of a type, a delegate, a member, or an enum
-    /// member, and no later documentation comment follows it there with an ordinary comment or a directive between the
-    /// two
+    /// (SHARED-COMMENT-001, <see cref="GetDocumentationStartIndex"/>)
     /// </summary>
     /// <param name="trivia">Trivia</param>
     /// <returns><see langword="true"/> if the trivia documents a declaration</returns>
     internal static bool IsDocumentingComment(SyntaxTrivia trivia)
     {
-        if (IsDocumentationComment(trivia) == false
-            || GetDeclarationStartingWith(trivia.Token) == null)
+        return IsDocumentationComment(trivia)
+               && trivia.Token.LeadingTrivia.IndexOf(trivia) >= GetDocumentationStartIndex(trivia.Token, IsDocumentationComment);
+    }
+
+    /// <summary>
+    /// Gets the index in the leading trivia of a token from which on every documentation comment documents the declaration
+    /// that starts with the token. The token is the first token of a type, a delegate, a member, or an enum member; a
+    /// documentation comment in front of the index documents nothing, because a later one follows it with an ordinary
+    /// comment or a directive between the two
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <param name="isDocumentationComment">Determines whether a trivia is a documentation comment</param>
+    /// <returns>The index, or the number of leading trivia if none of them documents a declaration</returns>
+    internal static int GetDocumentationStartIndex(SyntaxToken token, Func<SyntaxTrivia, bool> isDocumentationComment)
+    {
+        var leadingTrivia = token.LeadingTrivia;
+        var startIndex = leadingTrivia.Count;
+
+        for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
         {
-            return false;
-        }
+            var trivia = leadingTrivia[triviaIndex];
 
-        var leadingTrivia = trivia.Token.LeadingTrivia;
-        var commentIndex = leadingTrivia.IndexOf(trivia);
-        var isSeparated = false;
-
-        if (commentIndex < 0)
-        {
-            return false;
-        }
-
-        for (var triviaIndex = commentIndex + 1; triviaIndex < leadingTrivia.Count; triviaIndex++)
-        {
-            var followingTrivia = leadingTrivia[triviaIndex];
-
-            if (IsDocumentationComment(followingTrivia))
+            if (isDocumentationComment(trivia))
             {
-                if (isSeparated)
-                {
-                    return false;
-                }
+                startIndex = triviaIndex;
             }
-            else
+            else if (startIndex < leadingTrivia.Count
+                     && (SyntaxTriviaUtilities.IsCommentTrivia(trivia) || trivia.IsDirective))
             {
-                isSeparated |= SyntaxTriviaUtilities.IsCommentTrivia(followingTrivia) || followingTrivia.IsDirective;
+                break;
             }
         }
 
-        return true;
+        return startIndex < leadingTrivia.Count && GetDeclarationStartingWith(token) != null
+                   ? startIndex
+                   : leadingTrivia.Count;
     }
 
     /// <summary>
     /// Gets the documentable declaration that starts with the given token: a type, a delegate, a member, or an enum
-    /// member, ahead of its attribute lists and modifiers
+    /// member, ahead of its attribute lists and modifiers. A node starts with the token when both start at the same position,
+    /// trivia included; unlike <see cref="SyntaxNode.GetFirstToken"/>, that comparison does not descend into the node, so the
+    /// walk takes time in proportion to the depth of the token
     /// </summary>
     /// <param name="token">Token</param>
     /// <returns>The declaration, or <see langword="null"/> if the token does not start one</returns>
     internal static MemberDeclarationSyntax GetDeclarationStartingWith(SyntaxToken token)
     {
+        if (token.Span.IsEmpty)
+        {
+            return null;
+        }
+
         for (var node = token.Parent; node != null; node = node.Parent)
         {
-            if (node.GetFirstToken() != token)
+            if (node.FullSpan.Start != token.FullSpan.Start)
             {
                 return null;
             }
