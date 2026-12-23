@@ -67,4 +67,4 @@ _None yet._
 
 ## State
 
-The first batch is answered. Next: a fresh spec author (the first one is large) writes the change doc and the full spec diff as `02-spec-author.md`, then the skeptic.
+Change doc and spec diff are written (`02-spec-author.md`, status Draft). Its four output questions are open and are asked in the second batch, after the skeptic and before the test implementer; question 1 there corrects an output shown to the maintainer in the first batch. The architecture tests stay red until FMT-DOC-014 has a covering test. Next: skeptic (`03-skeptic.md`).
