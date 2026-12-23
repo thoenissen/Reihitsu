@@ -18,6 +18,9 @@ Behavior change, not the issue's proposed bug lane: RH8203-001 excludes from its
 
 - Before the run (thoenissen/Reihitsu#1200, Q2, round 7b of thoenissen/Reihitsu#912, 2026-10-20): option A — constructors are matched the way the compiler resolves them: ref kind and accessibility count, nullability is ignored.
 
+- 1A (question 1 of `01-spec-author.md`): `in` and `ref readonly` match each other in both directions; not reported. Every other pair of reference kinds stays different.
+- 2A (question 2): parameter types that differ only in tuple element names or in `dynamic` against `object` match; not reported. The option was asked as a rule: two parameter types are the same when the compiler refuses two constructors in one class that differ only in them.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -31,4 +34,4 @@ None yet.
 
 ## Next step
 
-Waiting for the maintainer. The spec author ended with `shape question` (`01-spec-author.md`, 5b2ae6b); its two output questions were asked as the first batch, with the labels 1A/1B (`in` against `ref readonly`) and 2A/2B (tuple element names, `dynamic` against `object`). The draft of 7281e57 is still unchecked. After the answers: record them above, then have the spec author write the full draft, then the skeptic.
+Running: the spec author's full draft on the answers 1A and 2A. Then: the skeptic, a second batch if one is open, the test implementer.
