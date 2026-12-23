@@ -250,8 +250,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostT
     }
 
     /// <summary>
-    /// Runs the rule on a compilation, asserts that nothing is reported, such as the AD0001 that reports an analyzer
-    /// exception, and returns the calls the driver made
+    /// Runs the rule on a compilation, asserts that it reports nothing, and returns the calls the driver made. The diagnostics
+    /// read here do not include the AD0001 of an analyzer exception; replaying the calls, which runs the rule without the
+    /// driver, lets such an exception fail the test
     /// </summary>
     /// <param name="compilation">Compilation with one syntax tree</param>
     /// <param name="cancellationToken">Cancellation token</param>
