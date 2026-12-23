@@ -164,6 +164,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     [DataRow("        Get(b, a\n                   {|RH5308:?|}\n                   1\n                   : 2);", "        Get(b, a\n                   ? 1\n                   : 2);", DisplayName = "In an argument")]
     [DataRow("        System.Func<int> f = () => a\n                                       {|RH5308:?|}\n                                       1\n                                       : 2;", "        System.Func<int> f = () => a\n                                       ? 1\n                                       : 2;", DisplayName = "In a lambda body")]
     [DataRow("        var s = $\"{(a\n                        {|RH5308:?|}\n                        1\n                        : 2)}\";", "        var s = $\"{(a\n                        ? 1\n                        : 2)}\";", DisplayName = "In an interpolation hole")]
+    [DataRow("        var y = (a\n                     {|RH5308:?|}\n                     1\n                     : b ? 2 : 3, 1);", "        var y = (a\n                     ? 1\n                     : b\n                         ? 2\n                         : 3, 1);", DisplayName = "In a tuple, with a conditional in the false branch")]
     public async Task FixJoinsALoneOperatorWithItsBranch(string statement, string expected)
     {
         foreach (var endOfLine in _lineEndings)
