@@ -751,9 +751,9 @@ class C
 class C
 {
 #if NEVER
-  #region Inner
+  #region inner
     disabled
-          #endregion // Inner
+          #endregion // inner
 #endif
 
     int _a;
@@ -785,9 +785,9 @@ class C
     void M()
     {
 #if NEVER
-  #region Inner
+  #region inner
         disabled();
-          #endregion // Inner
+          #endregion // inner
 #endif
         M();
     }
