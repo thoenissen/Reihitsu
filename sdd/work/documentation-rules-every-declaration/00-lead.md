@@ -50,6 +50,7 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 | 12 | Skeptic (architecture finding) | The pairing loop is copied in RH8102 and RH8109, the name filter in RH8103 and RH8110 | One shared helper each, in this run, without a new type | The run changes both copies the same way; small, in components it changes | Refactoring; the outputs are pinned by the rules' tests | 58d5f9d |
 | 13 | Skeptic | Ask the output questions before the skeptic's amendment is written (departure from section 5)? | Yes; one spec-author pass carries out the amendment and the answers | The amendment is decided and changes neither question; saves one spawn | Order of work only | - |
 | 14 | Spec author | RH8101-001 references SHARED-DOC-021? | Yes | Decision 10 binds RH8101 | Clarification; output as today | c1e7a05 |
+| 15 | Spec checker | SHARED-DOC-015, second paragraph, reads against SHARED-DOC-021 for `value` on a settable property when read alone; amend? | No | Its coverage sentence hands `value` to SHARED-DOC-021 | Spec wording only | - |
 
 ## Follow-up candidates
 
@@ -67,5 +68,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Done: implementation, `06-implementer.md` at a7c0263 (production in 58d5f9d, +95/-81 lines, no new type); documentation tests, architecture and self-hosting tests green.
 - Watch: `DocumentationAnalysisUtilities` is close to the 500-line limit of a type (about 488 by the implementer's count); check the Release build again after every merge of `main`.
 - Done: cleaner, `07-cleaner.md` at 52a717a, no file changed, Release build green.
-- Next step: spec checker, `08-spec-checker.md`; then the auditor (full audit), the validator.
+- Done: spec checker, `08-spec-checker.md` at c600d7b, verdict consistent, no findings. No open output question before the audit.
+- Next step: auditor, full audit, `09-auditor.md`; then the validator.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
