@@ -78,3 +78,11 @@ _None._
 The first example of RH5308-007 marked the `?` of the two conditionals in parentheses; the analyzer reports their `:`, since each `?` starts its line in its column. The marks now stand on the `:`; the code of the example is unchanged. The line above that says the four marked operators were reported was wrong for that example: I had compared the number of diagnostics, not their positions.
 
 Checked again in a clone outside the repository, this time comparing positions: `apply-fix.sh --diagnostics-only` on both examples of RH5308-007 and on the last one of RH5111-004 reports exactly the marked spans. The change doc's copies and the example of FMT-PIPE-024 carry no marks, and the change doc's inputs are the same code, so nothing changes there.
+
+## Repair of the findings of `37-spec-checker.md`
+
+- Finding 1: the first paragraph of RH5111-004 points at "the paragraph after the next one" for the constructs that keep their first token in place.
+- Finding 2: "A value that spans several lines keeps its own layout" now excepts the line breaks that the code around the construct has joined.
+- Finding 3: item 23 of the change doc shows the result after the change for the RH5308 part. `apply-fix.sh RH5308` on the input, run in a clone at 8cc9a52 outside the repository, gives exactly that text; the inner conditionals stay reported without a fix.
+
+No output changes. `scripts/test.sh --no-build --project architecture`, run after the cleaner's builds: 367 passed.

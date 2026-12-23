@@ -3696,7 +3696,27 @@ class C
 }
 ```
 
-and now only the fixes of the conditionals around them are offered.
+After, only the fixes of the conditionals around them are offered, which move the conditional in parentheses as one piece and keep its line break:
+
+```csharp
+class C
+{
+    void M(bool a, bool b, int limit, int count)
+    {
+        for (var index = a
+                             ? limit
+                             : (b
+                                    ? count : limit); index < count; index++)
+        {
+        }
+
+        var pair = (a
+                        ? limit
+                        : ((b
+                                ? count : limit)), 1);
+    }
+}
+```
 
 ## Decisions
 
