@@ -56,7 +56,8 @@ internal sealed class CleanupPhase : IFormattingPhase
     /// <summary>
     /// Cleans the leading trivia of a token by removing trailing whitespace, also at the end of its directive lines,
     /// and handling end-of-file formatting: the leading trivia of the end-of-file token ends the text, so the whitespace
-    /// and line breaks at its end are removed whether or not a line break follows the whitespace
+    /// and line breaks at its end are removed whether or not a line break follows the whitespace, the line break that a
+    /// directive or a documentation comment holds itself included
     /// </summary>
     /// <param name="leading">The leading trivia list to clean</param>
     /// <param name="original">The original token</param>
@@ -69,7 +70,7 @@ internal sealed class CleanupPhase : IFormattingPhase
 
         if (original.IsKind(SyntaxKind.EndOfFileToken))
         {
-            leading = RemoveTrailingEndOfLineTrivia(RemoveWhitespaceThatEndsText(leading, startsText));
+            leading = RemoveLineBreakInsideLastTrivia(RemoveTrailingEndOfLineTrivia(RemoveWhitespaceThatEndsText(leading, startsText)));
         }
 
         return leading;
@@ -354,6 +355,46 @@ internal sealed class CleanupPhase : IFormattingPhase
         }
 
         return SyntaxFactory.TriviaList(result);
+    }
+
+    /// <summary>
+    /// Removes the line break that the last trivia of a trivia list holds itself: the one that ends a directive's line or the
+    /// last line of a <c>///</c> comment. Every other trivia stays as written
+    /// </summary>
+    /// <param name="triviaList">The trivia list that ends the text, already without whitespace and line breaks of its own at its end</param>
+    /// <returns>The trivia list whose last trivia does not end with a line break</returns>
+    private static SyntaxTriviaList RemoveLineBreakInsideLastTrivia(SyntaxTriviaList triviaList)
+    {
+        if (triviaList.Count == 0)
+        {
+            return triviaList;
+        }
+
+        var lastTrivia = triviaList[triviaList.Count - 1];
+
+        if (SyntaxTriviaUtilities.EndsWithLineBreak(lastTrivia) == false)
+        {
+            return triviaList;
+        }
+
+        if (lastTrivia.GetStructure() is DirectiveTriviaSyntax directive)
+        {
+            var endOfDirective = directive.EndOfDirectiveToken;
+            var trailing = RemoveTrailingEndOfLineTrivia(endOfDirective.TrailingTrivia);
+
+            return triviaList.Replace(lastTrivia,
+                                      SyntaxFactory.Trivia(directive.WithEndOfDirectiveToken(endOfDirective.WithTrailingTrivia(trailing))));
+        }
+
+        if (lastTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+        {
+            // The token that holds the line break depends on where the comment's XML ends, and an unclosed tag, attribute,
+            // or section keeps it in a place of its own, so the parser builds the comment again from its shortened text
+            return triviaList.RemoveAt(triviaList.Count - 1)
+                             .AddRange(SyntaxFactory.ParseLeadingTrivia(lastTrivia.ToFullString().TrimEnd('\r', '\n')));
+        }
+
+        return triviaList;
     }
 
     #endregion // Methods

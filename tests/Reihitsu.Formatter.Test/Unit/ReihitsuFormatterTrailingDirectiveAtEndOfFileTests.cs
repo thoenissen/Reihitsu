@@ -26,7 +26,7 @@ public class ReihitsuFormatterTrailingDirectiveAtEndOfFileTests
 
     /// <summary>
     /// Verifies that <see cref="ReihitsuFormatter.FormatSyntaxTree"/> keeps a trailing <c>#pragma</c>
-    /// directive at end of file on its own line, separate from the preceding closing brace.
+    /// directive at end of file on its own line, separate from the preceding closing brace, and removes the line break behind it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-007")]
@@ -42,10 +42,9 @@ public class ReihitsuFormatterTrailingDirectiveAtEndOfFileTests
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
-        Assert.Contains("}\r\n#pragma warning restore CS1591",
+        Assert.AreEqual("namespace Test\r\n{\r\n    public class Foo\r\n    {\r\n        public void Bar()\r\n        {\r\n        }\r\n    }\r\n}\r\n#pragma warning restore CS1591",
                         actual,
-                        "The closing brace and the trailing #pragma directive must stay on separate lines.");
-        Assert.DoesNotContain("}#pragma", actual, "The closing brace and the #pragma directive must not be merged onto one line.");
+                        "The trailing #pragma directive must stay on its own line and lose only the line break behind it.");
     }
 
     /// <summary>
