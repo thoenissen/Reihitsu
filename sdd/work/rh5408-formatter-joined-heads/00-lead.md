@@ -17,7 +17,8 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 
 ## Maintainer answers
 
-_None yet._
+- Batch 1, questions 1 to 5 of 01: the maintainer approved the recommended options, so 1A, 2A, 3A, 4A, 5A.
+- With them the maintainer stated a rule of their own: tuples are generally not wrapped. Tuple expressions already follow it (FMT-BREAK-100); tuple types do not (FMT-BREAK-097 leaves them as written). **Not confirmed yet**: the reading that an authored wrap in a tuple type is joined too, however long the line, was asked back with inputs and outputs. It changes the tuple rows of question 1 and the example of question 4.
 
 ## Decisions taken
 
@@ -33,5 +34,5 @@ _None yet._
 - Done: claim, intake check.
 - The first session was started without the repository attached and was stopped at the maintainer's request. Its spec author was stopped before it wrote anything, so there is no 01 handover. A new session takes over this branch and draft PR; its lead spawns the roles by their `subagent_type`.
 - Done: spec author, `shape question` (01). `scripts/prepare.sh` ran; SDK 11.0.101.
-- Waiting: the maintainer's answers to output questions 1 to 5 of 01 (first batch), asked in the chat with the labels of 01.
-- Next: record the answers under *Maintainer answers*, then hand them to the spec author for the full draft (continue or fresh by `lead.md` section 4), then the skeptic.
+- Waiting: the maintainer's confirmation of the tuple rule. When confirmed, the join of tuple types is done in this run, unless the maintainer asks for a run of its own.
+- Next: record the answer under *Maintainer answers*, then hand them to the spec author for the full draft (continue or fresh by `lead.md` section 4), then the skeptic.
