@@ -19,13 +19,14 @@
 
 ## Maintainer answers
 
-None yet.
+Asked, waiting: the first batch, questions 1 to 3 with the option labels of `01-spec-author.md`.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | The session does not offer the role definitions of `.claude/agents/` as subagent types | Each role runs as a general-purpose agent that follows its role file, with the model, effort, and tool list its definition names | The roles stay separate agents with their own handovers; only the launcher differs | Process only | – |
+| 2 | Spec author | The role definitions became available as subagent types after the first spawn | Every later spawn uses its `subagent_type`; row 1 holds for the first spec-author spawn only | The process asks for it | Process only | – |
 
 ## Follow-up candidates
 
@@ -33,5 +34,5 @@ None yet.
 
 ## State
 
-- Last step finished: intake check and lane claim.
-- Next step: spec author.
+- Last step finished: spec author, verdict `shape question` for both issues (`01-spec-author.md`).
+- Next step: record the maintainer's answers, then have the spec author write the full draft with them.
