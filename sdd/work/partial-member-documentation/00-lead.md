@@ -35,7 +35,14 @@ Not run: properties, indexers, events, constructors, partial types, an `<include
 
 ## Maintainer answers
 
-None yet.
+Batch 1, before the test implementer: the maintainer chose the recommended option for both questions.
+
+| Question | Answer |
+|---|---|
+| 1 — RH8101, RH8105, RH8108: whose comment a part of a partial member is judged by | A: each part is judged by its own comment. The question stated that a member that inherits nothing then needs its full description on both parts. |
+| 2 — RH8020 to RH8025, RH8028, RH8029 (complete list): only one part's comment has a summary | A: each part is judged by its own comment, so a defining part without a summary of its own is reported, and one whose summary comes from an `<include>` is not. |
+
+The neighbour tables shown with the questions belong to the answers: a part without a comment, a partial constructor, a partial type, and a member with `[GeneratedCode]` on either part stay as they are today.
 
 ## Decisions taken
 
@@ -53,16 +60,12 @@ None yet.
 
 | Candidate | Handover | Mark | Condition |
 |---|---|---|---|
-| RH8020 and its sibling summary rules: defining part without a summary, implementing part with one, not reported | 01 | register | no damage, no corpus hit |
 | RH8101: `<param>` of a primary-constructor parameter on another part of the partial type, not reported | 01 | register | no damage, no corpus hit |
 
 ## Open output questions
 
-Asked in the chat, waiting for the answers (`1A` to `1D`, `2A` or `2B`); inputs and outputs in `01-spec-author.md` and `02-skeptic.md`:
-
-1. Whose comment a part of a partial member is judged by (RH8101, RH8105, RH8108). A: its own (recommended); B: the implementing part's only; C: an element on either part counts for both; D: only the wrong reports on a complete part go.
-2. RH8020 to RH8025, RH8028, RH8029: A: a defining part whose own comment has no summary is reported, and one whose summary comes from an `<include>` is not (recommended with 1A); B: unchanged.
+None.
 
 ## Next step
 
-Record the answers; spec author follow-up (answers, corrections of `02-skeptic.md`, `Status: Accepted`; the agent is large, so spawn a fresh one); then the test implementer. If 2A, the RH8020 register candidate is part of the run and leaves the table above; if 2B, extend it by the `<include>` row and the full rule list. Spawn the roles by their `subagent_type`.
+Spec author follow-up (fresh agent, `03-spec-author.md`): answers 1A and 2A, the corrections of `02-skeptic.md`, `Status: Accepted`. Then the test implementer. Spawn the roles by their `subagent_type`.
