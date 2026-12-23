@@ -323,8 +323,7 @@ public static class DeclarationModifierUtilities
         {
             var previousToken = tokens[tokens.Count - 1];
 
-            tokens[tokens.Count
-                   - 1] = previousToken.WithTrailingTrivia(TrimTrailingWhitespace(previousToken.TrailingTrivia.AddRange(modifier.LeadingTrivia)).AddRange(modifier.TrailingTrivia));
+            tokens[tokens.Count - 1] = previousToken.WithTrailingTrivia(TrimTrailingWhitespace(previousToken.TrailingTrivia.AddRange(modifier.LeadingTrivia)).AddRange(modifier.TrailingTrivia));
         }
     }
 
@@ -370,8 +369,7 @@ public static class DeclarationModifierUtilities
         }
 
         return memberDeclaration.AttributeLists.Count > 0
-                   ? SyntaxTokenNavigationUtilities.GetNextToken(memberDeclaration.AttributeLists[memberDeclaration.AttributeLists.Count
-                                                                                                  - 1].GetLastToken())
+                   ? SyntaxTokenNavigationUtilities.GetNextToken(memberDeclaration.AttributeLists[memberDeclaration.AttributeLists.Count - 1].GetLastToken())
                    : memberDeclaration.GetFirstToken();
     }
 

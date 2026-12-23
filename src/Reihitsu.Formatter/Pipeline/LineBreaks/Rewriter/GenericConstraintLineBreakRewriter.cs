@@ -247,8 +247,7 @@ internal sealed class GenericConstraintLineBreakRewriter : CSharpSyntaxRewriter
             var separator = clause.Constraints.GetSeparator(separatorIndex);
 
             replacements[separator] = separator.WithTrailingTrivia(LineBreakTriviaUtilities.EndLineInFrontOf(separator,
-                                                                                                             clause.Constraints[separatorIndex
-                                                                                                                                + 1].GetFirstToken(),
+                                                                                                             clause.Constraints[separatorIndex + 1].GetFirstToken(),
                                                                                                              endOfLine));
         }
 
