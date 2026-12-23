@@ -22,12 +22,18 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 ## Maintainer answers
 
 - Before the run (recorded in the closing comments of thoenissen/Reihitsu#1195 and thoenissen/Reihitsu#1199, round 7b of thoenissen/Reihitsu#912, 2026-10-20): option A for both. RH8102, RH8103, RH8109, RH8110, and RH8202 report on every documentable declaration. These comments carry the agent footer and record the maintainer's round answers.
+- First batch, 2026-12-23, questions 1 to 5 of `01-spec-author.md`: "as recommended", option A for each.
+  - 1A: all five rules report on an enum member.
+  - 2A: all five rules report on an extension block; correctly named elements there are not reported.
+  - 3A: RH8102 and RH8103 report `<param>` on a union; this reverses thoenissen/Reihitsu#1766, output question 2, for these two rules. RH8101 and RH8104 stay silent.
+  - 4A: `<param name="value">` is not reported on a property with a `set` or `init` accessor; it is reported on a get-only property and an event, and another name is reported on every property.
+  - 5A: RH8102 reports a `<param>` on a part of a partial type that does not carry the parameter list.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Spec author | Take in `<param name="value">` on an indexer with a `set` or `init` accessor (thoenissen/Reihitsu#1449)? | Yes, unless output question 4 is answered B; then it stays out | Same decision, same code, small; otherwise a property and an indexer differ | The output is decided in thoenissen/Reihitsu#1449 (P8b) | pending |
+| 1 | Spec author | Take in `<param name="value">` on an indexer with a `set` or `init` accessor (thoenissen/Reihitsu#1449)? | Yes (output question 4 was answered A) | Same decision, same code, small; otherwise a property and an indexer differ | The output is decided in thoenissen/Reihitsu#1449 (P8b) | pending |
 | 2 | Spec author | RH8202 on explicit interface implementations of every kind, properties and indexers included? | Yes | Otherwise an explicit method is reported next to a silent explicit property | Decided in thoenissen/Reihitsu#1199 Q1 | pending |
 | 3 | Spec author | Widen RH8104 and RH8111 too? | No, they keep their declarations | The issue does not name them | Their output does not change | pending |
 
@@ -39,6 +45,5 @@ None yet.
 
 - Taken over by a new session (escalation 8 answered by the maintainer): same branch, same draft pull request, no new claim. `scripts/prepare.sh` was run; the intake check and the lane stand.
 - Done: spec author, `01-spec-author.md`, verdict `shape question`; no spec or change doc written yet.
-- Waiting for the maintainer: first batch of output questions, 1 to 5 of `01-spec-author.md` (option labels as there): 1 enum members, 2 extension blocks, 3 `<param>` on a union, 4 `<param name="value">` on a settable property, 5 a partial part without the parameter list. Asked in the chat; A recommended for each.
-- Next step: record the answers above, then a follow-up to the spec author for the full draft with the answers and decisions 1 to 3 (continue or fresh by the table in `squad/lead.md`, section 4), then the skeptic.
+- Next step: the spec author's full draft on the answers and decisions 1 to 3, handover `02-spec-author.md`; then the skeptic.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
