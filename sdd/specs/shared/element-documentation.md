@@ -1251,11 +1251,11 @@ public class C<T>
 
 A rule that checks whether the `<param>` elements of a declaration's documentation comment match the declaration's parameters, or its `<typeparam>` elements the declaration's type parameters, MUST pair the elements at the top level of the comment, as SHARED-DOC-004 defines the comment, with the parameters by position: the first element with the first parameter, the second element with the second parameter, and so on, counting every element whether or not it has a name. It MUST report an element whose `name` attribute differs from the name of the parameter in the same position, compared as SHARED-DOC-012 compares a `name` attribute with a parameter's name, and an element whose position is after the last parameter. It MUST NOT report an element that has no `name` attribute or whose `name` attribute is empty or only white space, an element nested inside another element, or a parameter that has no element.
 
-The parameters of a declaration are the ones its own parameter list declares, and its type parameters the ones its own type parameter list declares; for an extension block, the parameter is its receiver. A declaration without such a list has none, so every element with a name is after the last parameter and MUST be reported. This includes a part of a partial type whose parameter list another part carries, and a union, whose case types are types and not parameters. A parameter without a name, such as the receiver of `extension(string)`, still takes its position, and every name differs from it.
+The parameters of a declaration are the ones its own parameter list declares, and its type parameters the ones its own type parameter list declares; for an extension block, the parameter is its receiver. A declaration without such a list has none, so every element with a name is after the last parameter and MUST be reported. This includes a part of a partial type whose parameter list another part carries, and a union, whose case types are types and not parameters. A parameter without a name — the receiver of `extension(string)`, or the `__arglist` of a parameter list — still takes its position, and every name differs from it, `__arglist` included.
 
-This requirement covers a declaration whose leading trivia has one documentation comment, placed as SHARED-DOC-004 covers and well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace; and a `name` attribute whose value is empty, only white space, or a C# identifier that SHARED-DOC-012 covers. Whether the `value` of a `set` or `init` accessor is a parameter is specified by SHARED-DOC-021.
+This requirement covers a declaration whose leading trivia has one documentation comment, placed as SHARED-DOC-004 covers and well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace; and a `name` attribute whose value is empty, only white space, a C# identifier that SHARED-DOC-012 covers, or `__arglist`. Whether the `value` of a `set` or `init` accessor is a parameter is specified by SHARED-DOC-021.
 
-Why: Readers and documentation tools take the descriptions in the order they are written, and a reader who scans them against the signature attaches each description to the parameter in its position. A description that names no parameter in its position, or that comes after the last one, describes something the signature does not have there. That holds just the same when the signature has no parameters at all: the description documents something that does not exist. A partial type's documentation is read part by part in its files, and the compiler warns about a `<param>` element on the part that does not carry the parameter list, and only there. An element without a name is reported by the rule that requires the name, and a parameter without a description by the rule that requires one, so neither is reported twice.
+Why: Readers and documentation tools take the descriptions in the order they are written, and a reader who scans them against the signature attaches each description to the parameter in its position. A description that names no parameter in its position, or that comes after the last one, describes something the signature does not have there. That holds just the same when the signature has no parameters at all: the description documents something that does not exist. The compiler binds no element to a parameter without a name. A partial type's documentation is read part by part in its files, and the compiler warns about a `<param>` element on the part that does not carry the parameter list, and only there. An element without a name is reported by the rule that requires the name, and a parameter without a description by the rule that requires one, so neither is reported twice.
 
 Example — RH8102 and RH8109:
 
@@ -1371,6 +1371,25 @@ public static class Extensions
     /// </summary>
     /// {|RH8102:<param name="value">Value</param>|}
     extension(string)
+    {
+    }
+}
+```
+
+Example — RH8102, on a parameter list that ends with `__arglist`:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public static class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="a">A</param>
+    /// {|RH8102:<param name="__arglist">Arguments</param>|}
+    public static void Run(int a, __arglist)
     {
     }
 }
@@ -1694,11 +1713,11 @@ is not reported: RH8035 does not report `Shape`, although it has no `<summary>`;
 
 ### SHARED-DOC-020 — Documentation elements are checked on every declaration that can be documented
 
-A rule that uses this requirement MUST check the documentation comment of every declaration that has a documentation entry of its own in the documentation the compiler generates, whatever the kind of the declaration: a class, struct, interface, record, record struct, union, enum, or delegate; a constructor, destructor, method, property, indexer, field, event, operator, or conversion operator; an enum member; and an extension block. Whether the declaration has parameters or type parameters, its accessibility, and whether it explicitly implements an interface member MUST NOT change whether it is checked. Each part of a partial type or member MUST be checked on its own, by the documentation comment that part carries.
+A rule that uses this requirement MUST check the documentation comment of every declaration for which the compiler generates a documentation entry, whatever the kind of the declaration: a class, struct, interface, record, record struct, union, enum, or delegate; a constructor, destructor, method, property, indexer, field, event, operator, or conversion operator; an enum member; and an extension block. Whether the declaration has parameters or type parameters, its accessibility, and whether it explicitly implements an interface member MUST NOT change whether it is checked. Declarations that share one entry — the parts of a partial type or member, and the extension blocks that the compiler merges as SHARED-DOC-013 states — MUST each be checked on their own, by the documentation comment each one carries.
 
-A documentation comment in front of code that has no documentation entry of its own — a namespace, an accessor, a parameter, or a local function — MUST NOT be reported.
+A documentation comment in front of code for which the compiler generates no documentation entry — a namespace, an accessor, a parameter, or a local function — MUST NOT be reported.
 
-Why: The element describes something the declaration does not have, or describes it without saying what it is, and that is wrong in every documentation entry a reader opens. A boundary by declaration kind would report an element on a class and pass over the same element on an interface. An explicit implementation is exempt only from having to be documented (SHARED-DOC-009); what is written on it can be wrong like any other documentation. A documentation comment without an entry never reaches the generated documentation, whatever its elements say; the compiler warns about the comment as a whole.
+Why: The element describes something the declaration does not have, describes it without saying what it is, or repeats what the summary says, and that is wrong in every documentation entry a reader opens. A boundary by declaration kind would report an element on a class and pass over the same element on an interface. An explicit implementation is exempt only from having to be documented (SHARED-DOC-009); what is written on it can be wrong like any other documentation. A documentation comment without an entry never reaches the generated documentation, whatever its elements say; the compiler warns about the comment as a whole.
 
 Example — RH8102, RH8103, RH8109, RH8110, and RH8202:
 
@@ -1817,7 +1836,33 @@ public static class Extensions
 }
 ```
 
-Example — documentation comments without a documentation entry of their own:
+Example — RH8102, on two extension blocks that the compiler merges into one entry:
+
+```csharp
+/// <summary>
+/// Extensions
+/// </summary>
+public static class Extensions
+{
+    /// <summary>
+    /// Integer values
+    /// </summary>
+    /// {|RH8102:<param name="number">Number</param>|}
+    extension(int value)
+    {
+    }
+
+    /// <remarks>
+    /// Second block
+    /// </remarks>
+    /// {|RH8102:<param name="number">Number</param>|}
+    extension(int value)
+    {
+    }
+}
+```
+
+Example — documentation comments for which the compiler generates no documentation entry:
 
 ```csharp
 /// <param name="a">On a namespace</param>
@@ -1852,11 +1897,13 @@ is not reported.
 
 ### SHARED-DOC-021 — The `value` of a setter is a parameter
 
-A rule that pairs `<param>` elements with parameters as SHARED-DOC-015 specifies MUST count the `value` of a `set` or `init` accessor as a parameter named `value` that follows the parameters of the declaration: it is the only parameter of a property that has such an accessor, and the last one of such an indexer. A `<param name="value">` element in that position MUST NOT be reported, and an element with another name in that position MUST be reported. A property or indexer without a `set` or `init` accessor, and an event, whatever its accessors, MUST NOT have this parameter, so a `<param name="value">` element behind their parameters is reported.
+A rule that pairs `<param>` elements with parameters as SHARED-DOC-015 specifies MUST count the `value` of a `set` or `init` accessor as a parameter named `value` that follows the parameters of the declaration: it is the only parameter of a property that has such an accessor, and the last one of such an indexer. Its position counts like that of every other parameter: a `<param name="value">` element in that position MUST NOT be reported, one in any other position MUST be reported, and so MUST an element with another name in that position. A property or indexer without a `set` or `init` accessor, and an event, whatever its accessors, MUST NOT have this parameter, so a `<param name="value">` element behind their parameters is reported.
 
-This requirement covers what SHARED-DOC-015 covers, except a comment on a property or indexer with a `set` or `init` accessor in which an element named `value` stands in any position other than the one directly behind the declaration's parameters.
+The `value` is a parameter only for this pairing. A rule that requires each parameter to be documented, such as RH8101, MUST NOT count it, so a `value` without a `<param>` element is not reported.
 
-Why: The setter really has a parameter named `value`, and the compiler binds the element to it, so the element describes something that exists. Without a setter, and on an event, the compiler binds the element to nothing and warns about it.
+This requirement covers what SHARED-DOC-015 covers.
+
+Why: The setter really has a parameter named `value`, and the compiler binds the element to it, so the element describes something that exists. It is the last parameter the setter receives, so a reader who scans the descriptions against the signature expects its description last; a misplaced one misleads like any other. What `value` means follows from the summary of the property or indexer, so nobody has to describe it. Without a setter, and on an event, the compiler binds the element to nothing and warns about it.
 
 Example — RH8102:
 
@@ -1927,3 +1974,72 @@ public class Box
     public int this[long index] => 0;
 }
 ```
+
+Example — RH8102, on a `value` that does not stand directly behind the parameters:
+
+```csharp
+/// <summary>
+/// Grid
+/// </summary>
+public class Grid
+{
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// {|RH8102:<param name="value">New item</param>|}
+    public int this[int index] { get => index; set { } }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// {|RH8102:<param name="value">New item</param>|}
+    /// {|RH8102:<param name="index">Index</param>|}
+    public int this[long index] { get => 0; set { } }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="x">Column</param>
+    /// {|RH8102:<param name="value">New item</param>|}
+    public int this[int x, int y] { get => 0; set { } }
+
+    /// <summary>
+    /// Size
+    /// </summary>
+    /// {|RH8102:<param name="other">Other</param>|}
+    /// {|RH8102:<param name="value">New size</param>|}
+    public int Size { get; set; }
+
+    /// <summary>
+    /// Width
+    /// </summary>
+    /// <param name="value">New width</param>
+    /// {|RH8102:<param name="value">New width again</param>|}
+    public int Width { get; set; }
+
+    /// <summary>
+    /// Height
+    /// </summary>
+    /// <param>Unnamed</param>
+    /// {|RH8102:<param name="value">New height</param>|}
+    public int Height { get; set; }
+}
+```
+
+Example — RH8101, on an indexer whose `value` is not described:
+
+```csharp
+/// <summary>
+/// Grid
+/// </summary>
+public class Grid
+{
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="index">Index</param>
+    public int this[int index] { get => index; set { } }
+}
+```
+
+is not reported.

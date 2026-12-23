@@ -2,17 +2,17 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-DOC-020 (added), SHARED-DOC-021 (added), SHARED-DOC-015 (changed), SHARED-DIAG-004 (second paragraph extended), RH8102-001 (changed), RH8103-001 (changed), RH8109-001 (changed), RH8110-001 (changed), RH8202-001 (changed) |
+| Affected requirements | SHARED-DOC-020 (added), SHARED-DOC-021 (added), SHARED-DOC-015 (changed), SHARED-DIAG-004 (second paragraph extended), RH8101-001 (clarified), RH8102-001 (changed), RH8103-001 (changed), RH8109-001 (changed), RH8110-001 (changed), RH8202-001 (changed) |
 
 ## What
 
-RH8102, RH8103, RH8109, RH8110, and RH8202 report a `<param>`, `<typeparam>`, or `<value>` element that describes something the declaration does not have, or does not name what it describes. Until now, each rule checked only some kinds of declarations, and RH8102 and RH8109 only declarations with at least one parameter or type parameter.
+RH8102, RH8103, RH8109, RH8110, and RH8202 report a `<param>`, `<typeparam>`, or `<value>` element that describes something the declaration does not have, does not name what it describes, or repeats the summary. Until now, each rule checked only some kinds of declarations, and RH8102 and RH8109 only declarations with at least one parameter or type parameter.
 
 - **Every declaration that can be documented is checked** by all five rules (SHARED-DOC-020): every type, delegate, member, enum member, and extension block, whatever its accessibility, explicit interface implementations included. A comment the compiler gives no documentation entry, such as one in front of a namespace or an accessor, is still not reported.
 - **A declaration without parameters has none to describe** (SHARED-DOC-015): every named `<param>` on it is reported by RH8102, and every named `<typeparam>` on a declaration without type parameters by RH8109. A union's case types are not parameters. The parts of a partial type are judged one by one, by the parameter list each part carries.
-- **The `value` of a setter is a parameter** (SHARED-DOC-021): RH8102 does not report `<param name="value">` behind the parameters of a property or indexer that has a `set` or `init` accessor.
+- **The `value` of a setter is a parameter** (SHARED-DOC-021): RH8102 does not report `<param name="value">` behind the parameters of a property or indexer that has a `set` or `init` accessor. In any other position, it is reported like every other misplaced element. A `value` without an element is still not reported.
 
 RH8101, RH8104, RH8108, and RH8111 check the declarations they checked before.
 
@@ -154,6 +154,44 @@ public static class Extensions
         public void Reset()
         {
         }
+    }
+}
+```
+
+The `__arglist` of a parameter list has no name, so no element describes it. RH8102 already reported every other name in its position:
+
+```csharp
+// input; before: not reported
+/// <summary>
+/// Service
+/// </summary>
+public static class Service
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="a">A</param>
+    /// <param name="__arglist">Arguments</param>
+    public static void Run(int a, __arglist)
+    {
+    }
+}
+```
+
+```csharp
+// after
+/// <summary>
+/// Service
+/// </summary>
+public static class Service
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="a">A</param>
+    /// {|RH8102:<param name="__arglist">Arguments</param>|}
+    public static void Run(int a, __arglist)
+    {
     }
 }
 ```
@@ -567,6 +605,66 @@ public class Box
 | event `Changed`, `value` | not reported | RH8102 on the element |
 | indexer with `set`, `value` behind `index` | RH8102 on the element | not reported |
 
+The `value` counts as the last parameter, so its position counts:
+
+```csharp
+/// <summary>
+/// Grid
+/// </summary>
+public class Grid
+{
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="value">New item</param>
+    public int this[int index] { get => index; set { } }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="value">New item</param>
+    /// <param name="index">Index</param>
+    public int this[long index] { get => 0; set { } }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="x">Column</param>
+    /// <param name="value">New item</param>
+    public int this[int x, int y] { get => 0; set { } }
+
+    /// <summary>
+    /// Size
+    /// </summary>
+    /// <param name="other">Other</param>
+    /// <param name="value">New size</param>
+    public int Size { get; set; }
+
+    /// <summary>
+    /// Width
+    /// </summary>
+    /// <param name="value">New width</param>
+    /// <param name="value">New width again</param>
+    public int Width { get; set; }
+
+    /// <summary>
+    /// Height
+    /// </summary>
+    /// <param>Unnamed</param>
+    /// <param name="value">New height</param>
+    public int Height { get; set; }
+}
+```
+
+| Declaration and elements | Before | After |
+|---|---|---|
+| `this[int index]`: only `value` | RH8102 on `value` | RH8102 on `value` |
+| `this[long index]`: `value`, `index` | RH8102 on both | RH8102 on both |
+| `this[int x, int y]`: `x`, `value` | RH8102 on `value` | RH8102 on `value` |
+| `Size`: `other`, `value` | not reported | RH8102 on both |
+| `Width`: `value`, `value` | not reported | RH8102 on the second |
+| `Height`: unnamed, `value` | not reported | RH8103 on the unnamed element, RH8102 on `value` |
+
 ### 8. RH8102 — a part of a partial type without the parameter list
 
 ```csharp
@@ -613,7 +711,7 @@ public partial class Point
 
 | Page | Before | After |
 |---|---|---|
-| RH8102, *Description* | "This rule requires `<param>` tags to match the declaration's parameters and appear in the same order." | the same, followed by "A `<param>` tag on a declaration that has no such parameter, such as a class, a property, or a field, is reported as well." |
+| RH8102, *Description* | "This rule requires `<param>` tags to match the declaration's parameters and appear in the same order." | the same, followed by "A `<param>` tag on a declaration that has no such parameter, such as a class, a property, or a field, is reported as well. The `value` of a `set` or `init` accessor counts as the last parameter of its property or indexer." |
 | RH8102, *How to fix it* | "Rename or reorder the `<param>` tags so they exactly match the parameter list." | the same, followed by "Remove a tag that describes no parameter of the declaration." |
 | RH8103, *Description* | "This rule requires each `<param>` tag to declare the parameter name through its `name` attribute." | "This rule requires each `<param>` tag to declare the parameter name through its `name` attribute, on every kind of declaration." |
 | RH8103, *How to fix it* | "Add the correct `name` attribute to every `<param>` tag." | the same, followed by "Remove the tag when the declaration has no parameter it describes." |
@@ -622,7 +720,7 @@ public partial class Point
 | RH8110, *Description* | "This rule requires each `<typeparam>` tag to declare the generic type parameter name through its `name` attribute." | "This rule requires each `<typeparam>` tag to declare the generic type parameter name through its `name` attribute, on every kind of declaration." |
 | RH8110, *How to fix it* | "Add the correct `name` attribute to every `<typeparam>` tag." | the same, followed by "Remove the tag when the declaration has no type parameter it describes." |
 | RH8202, *Description* | "This rule forbids the `<value>` tag in the XML documentation of properties and indexers." | "This rule forbids the `<value>` tag in the XML documentation of every declaration." |
-| RH8202, *Why is this a problem?* | ends with "… keeps every property in the code base documented the same way." | the same, followed by "On any other declaration, such as a method or a class, the tag describes a value that does not exist." |
+| RH8202, *Why is this a problem?* | ends with "… keeps every property in the code base documented the same way." | the same, followed by "On a field, a constant, or an enum member, the tag repeats the summary just the same; on any other declaration, such as a method or a class, it describes a value that does not exist." |
 
 The rows are complete; the examples on the pages stay as they are.
 
@@ -632,13 +730,15 @@ The rows are complete; the examples on the pages stay as they are.
 
 Decided by the maintainer before the change was written (thoenissen/Reihitsu#1195 Q2 and thoenissen/Reihitsu#1199 Q3, option A each): the element documents something that does not exist. A declaration can be documented when the compiler generates a documentation entry for it, which is what the requirement names, so a kind of declaration that C# gains later is covered without a new decision.
 
+The same reason decides three further cases, in each of which the compiler binds the element to nothing: `<param name="__arglist">` in the position of an `__arglist`, an element on a member of an extension block that names the block's receiver or type parameter, and `<param name="value">` on `extension(string)`, whose receiver has no name.
+
 ### RH8202 reports explicit interface implementations
 
 Decided by the maintainer (thoenissen/Reihitsu#1199 Q1): only a *missing* summary is exempt on an explicit implementation. It holds for every kind of member, properties and indexers included, so an explicit method is not reported next to a silent explicit property.
 
 ### Enum members and extension blocks are declarations of their own
 
-Decided by the maintainer (output questions 1 and 2, option A each): all five rules report on both. An enum member has a documentation entry of its own, and an extension block has a parameter and type parameters that its documentation can misname. Correctly named elements on an extension block are not reported.
+Decided by the maintainer (output questions 1 and 2, option A each): all five rules report on both. An enum member has a documentation entry of its own, and an extension block has a parameter and type parameters that its documentation can misname. Correctly named elements on an extension block are not reported. Extension blocks that the compiler merges into one entry are checked one by one, like the parts of a partial type, because the compiler warns on each.
 
 ### RH8102 and RH8103 report on a union
 
@@ -648,9 +748,15 @@ Decided by the maintainer (output question 3, option A). This reverses, for thes
 
 Decided by the maintainer (output question 4, option A): RH8102 does not report `<param name="value">` on a property with a `set` or `init` accessor. A get-only property and an event have no such parameter in the compiler's documentation, so the element is reported there. The same decision for an indexer with such an accessor had been taken before (thoenissen/Reihitsu#1449) and is carried out here, so a property and an indexer do not differ.
 
+The `value` counts as the last parameter, so its position counts. Decided by the maintainer in a later question (option A): a `value` in front of the other parameters, in place of a parameter without an element, a second time, or behind a surplus or unnamed element is reported, as RH8102 does for every other parameter. This refines the decision above, which is about a `value` that is the only element of a property.
+
 ### Each part of a partial type is judged by its own parameter list
 
 Decided by the maintainer (output question 5, option A): the part the comment stands on has no such parameter, and the compiler warns there and only there. SHARED-DIAG-004 names these elements as text that one part writes independently of the others.
+
+### The rule pages state the wider scope
+
+Decided by the maintainer (option A): the pages of all five rules change, with the texts of section 9. On a declaration without parameters, the advice to rename or reorder a tag, or to give it a name, does not help; the reader has to remove it.
 
 ### One shared requirement states the declarations
 
@@ -662,4 +768,6 @@ The five rules reference SHARED-DOC-020 instead of listing declaration kinds, so
 - **Leave extension blocks to rules of their own**, as RH8031 to RH8033 are for missing documentation — rejected by the maintainer (output question 2): the elements and their mistakes are the same as on a method.
 - **Judge a partial type's `<param>` elements against the parameter list of any part** — rejected by the maintainer (output question 5): the compiler does not bind the element there.
 - **Report `<param name="value">` on every property** — rejected by the maintainer (output question 4): the compiler accepts it on a property that can be set.
-- **Widen RH8104 and RH8111 to the same declarations** — rejected: nothing asks for it, and most elements they would newly judge are already reported by RH8102, RH8103, RH8109, or RH8110.
+- **Never report `<param name="value">` where a setter exists**, whatever its position — rejected by the maintainer: the position of every other parameter's description counts as well.
+- **Change only the page of RH8202** — rejected by the maintainer: the other four pages would not say that the rules report on declarations without parameters, nor what to do there.
+- **Widen RH8104 and RH8111 to the same declarations** — rejected: nothing asks for it; this change is about elements that describe nothing, not about elements without text.
