@@ -18,9 +18,9 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
     #region Constants
 
     /// <summary>
-    /// The place of the comment in a row's code, together with the space behind it
+    /// The place of the comment in a row's code
     /// </summary>
-    private const string CommentPlace = "@ ";
+    private const string CommentPlace = "@";
 
     #endregion // Constants
 
@@ -84,6 +84,19 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
                                                                       "Statement: query clauses",
                                                                       "var q = from x in System.Linq.Enumerable.Range(0, 1) @ where x > 0 @ orderby x @ select x;"
                                                                   ],
+                                                                  [
+                                                                      "Statement: query clauses of every other kind",
+                                                                      "var q = from x in xs @ let y = x @ join z in xs on y equals z @ group y by z @ into g @ from w in g @ select w;"
+                                                                  ],
+                                                                  [
+                                                                      "Statement: query clauses on several lines",
+                                                                      "var q = from x in xs @\n                where x > 0 @\n                orderby x @\n                select x;"
+                                                                  ],
+                                                                  [
+                                                                      "Statement: query clause, one comment",
+                                                                      "var q = from x in xs where (x > 0) @ select x;"
+                                                                  ],
+                                                                  ["Statement: anonymous method argument", "N(@ delegate { });"],
                                                                   ["Statement: deconstruction", "var (x, @ y) = (1, @ 2);"],
                                                                   ["Statement: switch expression", "var y = a switch { 1 => 2, @ 3 => 4, _ => 5 };"],
                                                                   ["Statement: element access", "var y = xs[ @ a];"],
@@ -115,6 +128,7 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
                                                                ["Member: method body", "void M() { @ M(); }"],
                                                                ["Member: base call", "C() @ : this(1) { }\n\n    C(int a) { }"],
                                                                ["Member: constraint", "void M<T>() @ where T : class { }"],
+                                                               ["Member: base list", "class D : A, @ I { int _d; }"],
                                                                ["Member: indexer", "int this[int a, @ int b] => a;"],
                                                                ["Member: type parameter", "void M<T, @ U>() { }"],
                                                                ["Member: operator", "public static C operator +(C a, @ C b) => a;"],
@@ -139,7 +153,7 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
     public void StatementsWithDelimitedDocumentationCommentAreLaidOutAsWithAnOrdinaryComment(string position, string code)
     {
         // Act & Assert
-        AssertFormatsAsOrdinaryTwin(CreateMethodDocument(code.Replace(CommentPlace, "/** x */ ")));
+        AssertFormatsAsOrdinaryTwin(CreateMethodDocument(code.Replace(CommentPlace, "/** x */")));
     }
 
     /// <summary>
@@ -154,7 +168,7 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
     public void StatementsWithSingleLineDocumentationCommentAreLaidOutAsWithAnOrdinaryComment(string position, string code)
     {
         // Act & Assert
-        AssertFormatsAsOrdinaryTwin(CreateMethodDocument(code.Replace(CommentPlace, "/// x\n        ")));
+        AssertFormatsAsOrdinaryTwin(CreateMethodDocument(code.Replace($"{CommentPlace} ", CommentPlace).Replace(CommentPlace, "/// x\n        ")));
     }
 
     /// <summary>
@@ -169,7 +183,7 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
     public void MembersWithDelimitedDocumentationCommentAreLaidOutAsWithAnOrdinaryComment(string position, string code)
     {
         // Act & Assert
-        AssertFormatsAsOrdinaryTwin(CreateTypeDocument(code.Replace(CommentPlace, "/** x */ ")));
+        AssertFormatsAsOrdinaryTwin(CreateTypeDocument(code.Replace(CommentPlace, "/** x */")));
     }
 
     /// <summary>
@@ -184,25 +198,12 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
     public void MembersWithSingleLineDocumentationCommentAreLaidOutAsWithAnOrdinaryComment(string position, string code)
     {
         // Act & Assert
-        AssertFormatsAsOrdinaryTwin(CreateTypeDocument(code.Replace(CommentPlace, "/// x\n        ")));
+        AssertFormatsAsOrdinaryTwin(CreateTypeDocument(code.Replace($"{CommentPlace} ", CommentPlace).Replace(CommentPlace, "/// x\n        ")));
     }
 
     #endregion // Tests
 
     #region Methods
-
-    /// <summary>
-    /// Asserts that the output for the input is the output for the same code with ordinary comments, with the delimiters of the
-    /// documentation comments written back
-    /// </summary>
-    /// <param name="input">The code with the documentation comments</param>
-    private static void AssertFormatsAsOrdinaryTwin(string input)
-    {
-        var twin = input.Replace("/**", "/*=").Replace("///", "//=");
-        var expected = FormatWithPipeline(twin, "\n").Replace("/*=", "/**").Replace("//=", "///");
-
-        AssertRuleResult(input, expected);
-    }
 
     /// <summary>
     /// Creates a document that holds the statements in a method body
@@ -222,6 +223,21 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
     private static string CreateTypeDocument(string members)
     {
         return $"class C\n{{\n    {members}\n}}";
+    }
+
+    /// <summary>
+    /// Asserts that the formatter supports the input, and that its output is the output for the same code with ordinary comments, with the delimiters of the
+    /// documentation comments written back
+    /// </summary>
+    /// <param name="input">The code with the documentation comments</param>
+    private void AssertFormatsAsOrdinaryTwin(string input)
+    {
+        AssertSupported(input);
+
+        var twin = input.Replace("/**", "/*=").Replace("///", "//=");
+        var expected = FormatWithPipeline(twin, "\n").Replace("/*=", "/**").Replace("//=", "///");
+
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods
