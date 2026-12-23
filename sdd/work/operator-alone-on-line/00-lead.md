@@ -43,4 +43,5 @@
 - Cleaner done (993fc95, handover 06): nothing to change, Release build 0 warnings.
 - Spec checker done (0b56814, handover 07): two low findings, both text.
 - Repair round 1, worklist: finding 1 (RH5308-004 and the one-line result in a `for` header and a tuple) and finding 2 (change doc, first `Decisions` entry, what decides the tuple) to the spec author (08). The cleaner runs again only when the repair touches more than Markdown.
-- Next: spec author repair (08), spec checker again (09), merge main if behind, auditor (10, full), validator.
+- Spec author repair done (edb2ef5, handover 08): both findings repaired; its new RH5308-004 example `y` (tuple element with a nested conditional, spread) has no test, so the round also goes to the test implementer.
+- Next: test implementer (09, that one case), cleaner (10), spec checker (11), merge main if behind, auditor (12, full), validator (13).
