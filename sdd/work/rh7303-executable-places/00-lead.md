@@ -82,4 +82,4 @@ None yet.
 
 ## Next step
 
-Batch 3, A is built (7318dcb). A fresh spec checker on it (fa6eed8..HEAD), then the full audit of the whole diff.
+Full audit (`20-auditor.md`), base `origin/main` 2ad336e. No output question is open. Then the validator and publishing.
