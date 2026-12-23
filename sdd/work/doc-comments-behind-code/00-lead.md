@@ -60,11 +60,23 @@ The message told the maintainer that RH8301, RH8303, and RH8305 were confirmed t
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Architecture finding 1: "documents a declaration" has an owner in `Reihitsu.Core` and another in `Reihitsu.Analyzer`, and they disagree | Change the structure in this run: one owner in `Reihitsu.Core`, which the formatter and the analyzers both read; no third copy | A narrow fix would add a copy of the rule; both components are ones the run changes | Structure only; the outputs are those of answers 1 to 7 and SHARED-COMMENT-001 | pending |
+| 2 | Skeptic | Architecture finding 2: each component decides on its own which line a comment behind code belongs to | Fix narrowly: each component reads the owner of decision 1 and states no rule of its own; anything left over goes to the register as a cleanup | A shared layout component over seven phases is larger than the issues need | Structure only | pending |
+| 3 | Skeptic | Requested amendments A1 to A8 | Accept all; A1, A5, and A6 are written on the answers to the second batch. A fresh spec author writes them in one pass | They fix contradictions between the draft and specs the run keeps | A2 brings RH7207 in line with answer 1's layout; every output in question is in the second batch | pending |
 
 ## Follow-up candidates
 
-_None yet._
+- `register` (03-skeptic.md, #962): the RH5405 fix on `if (a > 0) a++; /// x` in front of `b++;` writes an empty line between the comment and the new `}`. Damages no code, no corpus hit in `src/`.
 
 ## State
 
-Change doc and spec diff are written (`02-spec-author.md`, status Draft). Its four output questions are open and are asked in the second batch, after the skeptic and before the test implementer; question 1 there corrects an output shown to the maintainer in the first batch. The architecture tests stay red until FMT-DOC-014 has a covering test. Next: skeptic (`03-skeptic.md`).
+The skeptic handed over (`03-skeptic.md`, verdict: output question). The second batch, questions 1 to 6 of that handover, is posted; all role work waits for the answers. As posted, it differs from the handover in these points:
+
+- 1 also shows the neighbour in front of a namespace, where the comment travels with its directive.
+- 3 also shows the neighbour in front of a declaration, which is split.
+- 4 shows both members in one input. A converts neither; B converts only the accessor of `P`. Converting `A` was not offered, because the comment would then document the next member.
+- 5 uses later lines aligned below the first comment as its input.
+
+The lead checked on `main`: 1C is stable and RH7207 does not report it; RH8302 reports both forms of 2; the `//` twins give 1's namespace neighbour, 2A, 3A, and 5B.
+
+Next: record the answers, then a fresh spec author amends the draft (A1 to A8), then the test implementer.
