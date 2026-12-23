@@ -96,52 +96,80 @@ internal sealed class CleanupPhase : IFormattingPhase
 
     /// <summary>
     /// Removes the whitespace at the end of a directive's line. The compiler keeps it as whitespace trivia, which is
-    /// dropped, or as the end of the message or of a <c>//</c> comment, which is shortened. Whitespace inside the text of a
-    /// token, such as a string that is not closed, belongs to no trivia and stays
+    /// dropped, or as the end of a text, which is shortened: the message, a <c>//</c> comment, or the directive's last token,
+    /// such as a string that is not closed
     /// </summary>
     /// <param name="trivia">The directive trivia</param>
     /// <param name="directive">The structure of the directive trivia</param>
     /// <returns>The directive trivia without whitespace at the end of its line, or the unchanged trivia</returns>
     private static SyntaxTrivia RemoveWhitespaceAtLineEnd(SyntaxTrivia trivia, DirectiveTriviaSyntax directive)
     {
-        var text = directive.ToFullString();
-        var contentLength = text.Length;
-
-        while (contentLength > 0
-               && (SyntaxFacts.IsWhitespace(text[contentLength - 1]) || SyntaxFacts.IsNewLine(text[contentLength - 1])))
-        {
-            contentLength--;
-        }
-
-        var contentEnd = directive.FullSpan.Start + contentLength;
+        var contentEnd = directive.FullSpan.Start + TrimEnd(directive.ToFullString()).Length;
         var triviaAtLineEnd = directive.DescendantTrivia(descendIntoTrivia: true)
                                        .Where(item => item.FullSpan.End > contentEnd
                                                       && item.HasStructure == false
                                                       && item.IsKind(SyntaxKind.EndOfLineTrivia) == false)
                                        .ToArray();
 
-        if (triviaAtLineEnd.Length == 0)
+        var tokensAtLineEnd = directive.DescendantTokens(descendIntoTrivia: true)
+                                       .Where(item => item.SpanStart < contentEnd && item.Span.End > contentEnd)
+                                       .ToArray();
+
+        if (triviaAtLineEnd.Length == 0 && tokensAtLineEnd.Length == 0)
         {
             return trivia;
         }
 
-        return SyntaxFactory.Trivia(directive.ReplaceTrivia(triviaAtLineEnd, (original, _) => TrimEnd(original, contentEnd)));
+        return SyntaxFactory.Trivia(directive.ReplaceSyntax(nodes: null,
+                                                            computeReplacementNode: null,
+                                                            tokens: tokensAtLineEnd,
+                                                            computeReplacementToken: static (original, _) => TrimEnd(original),
+                                                            trivia: triviaAtLineEnd,
+                                                            computeReplacementTrivia: static (original, _) => TrimEnd(original)));
     }
 
     /// <summary>
-    /// Cuts a trivia of a directive at the end of the directive's content
+    /// Removes the whitespace and line breaks at the end of a text
+    /// </summary>
+    /// <param name="text">The text</param>
+    /// <returns>The text up to its last character that is neither whitespace nor a line break</returns>
+    private static string TrimEnd(string text)
+    {
+        var length = text.Length;
+
+        while (length > 0
+               && (SyntaxFacts.IsWhitespace(text[length - 1]) || SyntaxFacts.IsNewLine(text[length - 1])))
+        {
+            length--;
+        }
+
+        return text.Substring(0, length);
+    }
+
+    /// <summary>
+    /// Removes the whitespace at the end of the text and of the value of a directive's token. Only a string literal token,
+    /// as which the compiler also reads the content of a <c>#:</c> line, can end in whitespace
+    /// </summary>
+    /// <param name="token">The token whose text reaches behind the directive's content</param>
+    /// <returns>The shortened token</returns>
+    private static SyntaxToken TrimEnd(SyntaxToken token)
+    {
+        return SyntaxFactory.Token(token.LeadingTrivia, token.Kind(), TrimEnd(token.Text), TrimEnd(token.ValueText), token.TrailingTrivia);
+    }
+
+    /// <summary>
+    /// Removes the whitespace at the end of a trivia of a directive
     /// </summary>
     /// <param name="trivia">The whitespace, message, or comment trivia that reaches behind the content</param>
-    /// <param name="contentEnd">The position behind the last character of the directive's line that is not whitespace</param>
     /// <returns>The shortened message or comment, or no trivia for whitespace</returns>
-    private static SyntaxTrivia TrimEnd(SyntaxTrivia trivia, int contentEnd)
+    private static SyntaxTrivia TrimEnd(SyntaxTrivia trivia)
     {
         if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
         {
             return default;
         }
 
-        var text = trivia.ToFullString().Substring(0, contentEnd - trivia.FullSpan.Start);
+        var text = TrimEnd(trivia.ToFullString());
 
         return trivia.IsKind(SyntaxKind.PreprocessingMessageTrivia)
                    ? SyntaxFactory.PreprocessingMessage(text)
