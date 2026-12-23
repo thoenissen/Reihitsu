@@ -40,7 +40,7 @@ public class RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnaly
     #region Methods
 
     /// <summary>
-    /// Analyze a declaration with generic type parameters
+    /// Analyze the type parameter descriptions of a declaration
     /// </summary>
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
@@ -50,38 +50,21 @@ public class RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnaly
             return;
         }
 
-        var typeParameters = DocumentationAnalysisUtilities.GetTypeParameters(declaration);
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        if (typeParameters.IsDefaultOrEmpty
-            || documentationComment == null)
-        {
-            return;
-        }
-
         var typeParameterNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "typeparam");
 
-        if (typeParameterNodes.IsDefaultOrEmpty)
+        if (typeParameterNodes.IsEmpty)
         {
             return;
         }
 
-        var declaredTypeParameterNames = typeParameters.Select(obj => obj.Identifier.ValueText).ToImmutableArray();
+        var declaredNames = DocumentationAnalysisUtilities.GetTypeParameters(declaration)
+                                                          .Select(obj => obj.Identifier.ValueText)
+                                                          .ToImmutableArray();
 
-        for (var typeParameterIndex = 0; typeParameterIndex < typeParameterNodes.Length; typeParameterIndex++)
+        foreach (var typeParameterNode in DocumentationAnalysisUtilities.GetMismatchedElements(typeParameterNodes, declaredNames))
         {
-            var documentedTypeParameterName = DocumentationAnalysisUtilities.GetNameAttributeValue(typeParameterNodes[typeParameterIndex]);
-
-            if (string.IsNullOrWhiteSpace(documentedTypeParameterName))
-            {
-                continue;
-            }
-
-            if (typeParameterIndex >= declaredTypeParameterNames.Length
-                || string.Equals(declaredTypeParameterNames[typeParameterIndex], documentedTypeParameterName, StringComparison.Ordinal) == false)
-            {
-                context.ReportDiagnostic(CreateDiagnostic(typeParameterNodes[typeParameterIndex].GetLocation()));
-            }
+            context.ReportDiagnostic(CreateDiagnostic(typeParameterNode.GetLocation()));
         }
     }
 
@@ -94,7 +77,7 @@ public class RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnaly
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.TypeParameterOwnerKinds);
+        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.DocumentationEntryKinds);
     }
 
     #endregion // DiagnosticAnalyzer
