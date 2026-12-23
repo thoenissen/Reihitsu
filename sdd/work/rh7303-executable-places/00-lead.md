@@ -53,6 +53,9 @@ Batch 2 (`04-spec-author.md`, *Output questions* 1 to 5; options as labeled ther
 | 10 | Skeptic | The issue comments' claims that the RH7309 fix needs no guard, and that RH7303 reports every position the formatter refuses. | Both dropped | F1 disproves the first; 1A and 3A decide the second otherwise | Decided by answers and decision 4 | – |
 | 11 | Spec amendment | RH7303-006 also withholds the fix for a comment directly above an empty region that is directly followed by code (extends decision 5). | Accepted | The comment would stand above code it does not describe, as RH7310-005 already refuses | Withholding a fix for a rare input class; named in the PR | 5ecda99 |
 | 12 | Spec amendment | RH7303-006 as its own requirement; SHARED-TYPEREGION-005 owns the places and FMT-UNSUP-023 refers to it; a directive without a partner in front of a top-level statement counts as inside, as on `main`; RH7309-005 refuses a lone region directive between any two consecutive blocks; rule pages unchanged | Accepted as proposed | Cheap checks; an analyzer policy does not depend on a formatter spec | Output as on `main`, or a fix withheld for a rare input class | 5ecda99 |
+| 13 | Tests | RH7303-006 judges each region alone: with one empty region directly inside another below a comment, both fixes are offered, and Fix All leaves the comment directly above the following code. | Refuse by the cause: the fix is withheld when only lines that hold a `#region` or `#endregion` stand between the comment and the code, whichever regions they belong to | Fix All and single fixes must agree (SHARED-FIX-002), and the comment must not move onto other code (SHARED-FIX-003); a cheap look at neighbouring lines | Withholding a fix for a rare input class | – |
+| 14 | Tests | RH7303-006 does not say what a `/* */` comment over several lines directly above the directive is. | It counts as a comment, as the RH7310 check that is shared treats it today; both requirements say so | One shared check, one reading | RH7310 unchanged on `main`; for RH7303 a fix withheld for a rare input class | – |
+| 15 | Tests | RH7310 pairs the whole file once per `#region` on `main` (quadratic); no cost test can measure this kind of analyzer. | The run's code pairs the directives of a file once per analysis of the file, for RH7303, RH7304, and RH7310 alike; the auditor reads it, since no test guards it | The run changes that code anyway (FC-046); an adjacent fix | Output unchanged | – |
 
 ## Follow-up candidates
 
@@ -60,4 +63,4 @@ None yet.
 
 ## Next step
 
-The specs already state every answer. Test implementer, then implementer. Before the spec checker, a spec author records the batch 2 answers in the change doc's `Decisions` and sets `Status: Accepted`, unless an earlier spec-author follow-up does.
+A fresh spec author carries out decisions 13 and 14, records the batch 2 answers in the change doc, and sets `Status: Accepted`. Then a fresh test implementer pins decisions 13 and 14; then the implementer.
