@@ -40,6 +40,8 @@
 - F2 (`04-skeptic.md`) — `register`, unless the formatter change closes it and it gets a test here: `a++; /** d */ // b` followed by a blank line and `}` keeps the blank line that RH5024 reports. No user code damaged, no hit in `src/`.
 - F3 — `register`: a `///` or `/** */` comment behind an opening brace is not reported by RH5104. No user code damaged, no hit in `src/`.
 
+- F4 (`05-spec-author.md`) — `register`: the RH3004 fix moves a `/** a */` behind the brace onto its own line and misaligns it. No user code damaged, no hit in `src/`.
+
 ## Next step
 
-Spec author amends the draft for `04-skeptic.md` (`05-spec-author.md`), then the test implementer.
+Test implementer (`06-test-implementer.md`), then the implementer.
