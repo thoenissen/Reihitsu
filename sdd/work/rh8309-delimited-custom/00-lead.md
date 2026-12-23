@@ -66,4 +66,6 @@ The first session was stopped on the maintainer's request, because it had starte
 
 - Done: tests (`04-test-implementer.md`).
 
-Next: the implementer (`05-implementer.md`), then the cleaner and the spec checker.
+- Done: production code (`05-implementer.md`).
+
+Next: the cleaner (`06-cleaner.md`), the spec checker (`07-spec-checker.md`), then the auditor.
