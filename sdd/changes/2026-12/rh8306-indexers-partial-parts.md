@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH8306-001 (changed), RH8306-002 (changed), RH8306-003 (changed), RH8306-004 (changed), SHARED-DIAG-004 (second and last paragraph changed, example added), SHARED-DIAG-012 (documentation comment and RH8306 example removed) |
 | Depends on | [Documentation rules: which elements and parts are reported](../2026-11/documentation-rules-reported-elements.md) |
@@ -17,7 +17,7 @@
 
 - An indexer describes a value just as a property does. One wording rule for both is easier to follow than an exception for one of them.
 - `Property summary` on an indexer would read as a wrong report; other rule titles name properties and indexers separately.
-- Each part of a partial member has a summary of its own, and both can be worded wrongly. Reporting one of them leaves the other unmarked until the first is corrected. RH8201 and RH8203 already judge the documentation comment of each part.
+- Each part of a partial member has a summary of its own, and both can be worded wrongly. Reporting one of them leaves the other unmarked until the first is corrected. Other rules, such as RH8201 and RH8203, already judge the documentation comment of each part.
 
 ## Visible output changes
 
