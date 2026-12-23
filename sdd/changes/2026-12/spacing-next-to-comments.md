@@ -2,25 +2,25 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH6001-001, RH6001-002, RH6001-004, RH6002-001, RH6002-002, RH6002-004, RH6002-006, RH6003-001, RH6003-004, RH6005-001, RH6005-004, RH6006-001, RH6007-001, RH6008-001, RH6008-003, RH6009-001, RH6009-004, RH6010-001, RH6010-004, RH6011-001, RH6011-004, RH6012-001, RH6012-004, RH6013-001, RH6014-001, RH6015-001, RH6016-001, RH6016-002, RH6016-005, RH6017-001, RH6018-001, RH6019-001, RH6020-001, RH6021-001, RH6021-002, RH6021-005, RH6022-001, SHARED-SPACING-001, SHARED-SPACING-002, SHARED-WS-002, SHARED-GAP-001 |
 
 ## What
 
-No spacing rule reports a gap that touches a comment, neither for whitespace that should not be there nor for a missing space. The new requirement SHARED-SPACING-001 decides it by where the whitespace directly next to the checked token ends: at a comment, the side is not reported; at a token or a line break, the rule decides it as before. The kind of the comment decides nothing.
+A spacing rule is about the whitespace between code, and a comment counts like whitespace there. So no spacing rule reports a gap that touches a comment, neither for whitespace that should not be there nor for a missing space. The new requirement SHARED-SPACING-001 decides it by where the whitespace directly next to the checked token ends: at a comment, the side is not reported; at a token or a line break, the rule decides it as before. The kind of the comment decides nothing.
 
 A rule that checks both sides of a token decides each side on its own (SHARED-SPACING-002). The token stays reported when the side without the comment is wrong, and the fix corrects only that side.
 
 The change covers every spacing rule from RH6001 to RH6022. RH6004 has no such case, because no comment can stand on the line in front of a directive. RH6023 and RH6024 behave this way already (SHARED-OPSPACE-001).
 
-RH6003, RH6008, RH6011, and RH6012 no longer need SHARED-WS-002: a run they report directly follows the token before it, so no comment and no directive can be in the gap. SHARED-WS-002 stays for the rules that check the whitespace behind a token, where a comment can stand on a later line of the gap. SHARED-GAP-001 stays for RH5402, and for a comment on a wrapped side of RH6016 and RH6021. Neither changes what it requires.
+RH6003, RH6008, RH6011, and RH6012 no longer need SHARED-WS-002: a run they report follows code on the same line and touches no comment, so no comment and no directive can be in the gap. SHARED-WS-002 stays for the rules that check the whitespace behind a token, where a comment can stand on a later line of the gap. SHARED-GAP-001 stays for RH5402, and for a comment on a wrapped side of RH6016 and RH6021. Neither changes what it requires.
 
 The formatter does not change.
 
 ## Why
 
-Most of these diagnostics came without a fix, so the user could clear them only by moving the comment or editing around it. Where a comment stands, and how it is set off from the code around it, is its author's decision and no question about the token next to it.
+Most of these diagnostics came without a fix, so the user could clear them only by moving the comment or editing around it. Whether a comment sticks to the code next to it is a question about the comment, not about the token the rule checks; thoenissen/Reihitsu#1160 is about that question.
 
 ## Visible output changes
 
@@ -109,6 +109,8 @@ class C
         M(a{|RH6002:,|}/* c */b, c);
         M(a{|RH6002:,|}  /* c */ b, c);
         M(a, /* c */ b /* c */ {|RH6002:,|} c);
+        M(a{|RH6002:,|}/** c */b, c);
+        M(a, /** c */ b /** c */ {|RH6002:,|} c);
     }
 }
 ```
@@ -123,11 +125,13 @@ class C
         M(a,/* c */ b, c);
         M(a, /* c */ b, c);
         M(a, /* c */ b /* c */, c);
+        M(a, /** c */b, c);
+        M(a, /** c */ b/** c */ , c);
     }
 }
 ```
 
-After: none of them is reported, so no code fix is offered.
+After: none of them is reported, so no code fix is offered. The formatter still writes `M(a, /* c */ b /* c */ , c)` as `M(a, /* c */ b /* c */, c)`.
 
 ### A comma with a comment on one side and wrong spacing on the other — RH6002
 
@@ -138,6 +142,8 @@ class C
     {
         M(a {|RH6002:,|}/* c */b);
         M(a /* c */ {|RH6002:,|}b);
+        M(a {|RH6002:,|}/** c */b);
+        M(a /** c */ {|RH6002:,|}b);
     }
 }
 ```
@@ -151,6 +157,8 @@ class C
     {
         M(a,/* c */ b);
         M(a /* c */, b);
+        M(a, /** c */b);
+        M(a/** c */ , b);
     }
 }
 ```
@@ -164,6 +172,8 @@ class C
     {
         M(a,/* c */b);
         M(a /* c */ , b);
+        M(a,/** c */b);
+        M(a /** c */ , b);
     }
 }
 ```
@@ -259,6 +269,10 @@ No rule page changes: each page describes the rule's normal case, and a narrowed
 
 ## Decisions
 
+### A spacing rule is about the whitespace between code
+
+The maintainer confirmed the general rule: a comment counts like whitespace between code, so `M(a,/* c */b)` is no error of RH6002. That a comment does not stick to code is a separate rule, thoenissen/Reihitsu#1160, and not part of this change; a comment directly behind `(` and a `,` directly behind a comment are its exceptions. Code without an error of either rule is `M(a, /* c */ b)`, `M(a /* c */, b)`, and `M(/* c */ a, b)`.
+
 ### Every spacing rule stops, in both directions
 
 The maintainer chose that every spacing rule, RH6001 to RH6024, stops reporting a gap that touches a comment, whether whitespace is there that should not be or a space is missing. Accepted with it: RH6001, RH6002, RH6005, RH6009, and RH6010 lose the fixes they offered next to a comment, and no rule reports the missing space until a rule about comments that touch code exists (thoenissen/Reihitsu#1160).
@@ -269,7 +283,11 @@ For RH6016 and RH6021, the maintainer chose that a token with a comment on one s
 
 ### RH6002 decides its two sides the same way
 
-Proposed, not yet answered by the maintainer: the fix of a comma that is wrong on the side without the comment leaves the side with the comment as written. A side that is not reported is not corrected either.
+The maintainer chose the same for a comma with a comment on one side and wrong spacing on the other: it is reported, and the fix corrects only the side without the comment. `M(a ,/* c */b)` becomes `M(a,/* c */b)`, and `M(a ,/** c */b)` becomes `M(a,/** c */b)`.
+
+### A space between a comment and the comma is not reported
+
+The maintainer chose that `M(a /* c */ , b)` is not reported. `M(a /* c */ ,b)` is reported for its right side, and the fix gives `M(a /* c */ , b)`. The formatter still writes `M(a /* c */, b)`.
 
 ### Stated by where the whitespace ends
 
@@ -284,4 +302,5 @@ The decision is the same for every rule, so it is specified once under `shared/`
 - **Only the rules the issue names stop** — rejected by the maintainer: RH6001, RH6002, RH6005, RH6008, RH6009, and RH6010 would keep reporting the same kind of gap.
 - **A rule stops only where the formatter leaves the gap as written** — rejected by the maintainer: whether a gap next to a comment is reported would differ from rule to rule.
 - **Any comment in the gap silences the rule, also one on another line** — rejected: trailing whitespace behind `(` with a comment on the next line touches no comment, and the diagnostic would be lost for whitespace nobody set off from a comment.
+- **The fix of RH6002 keeps writing the spacing on both sides of the comma** — rejected by the maintainer: it would correct a side the rule does not report.
 - **RH6016 and RH6021 stay silent, or offer no fix, when one side holds a comment** — rejected: the other side is wrong whatever stands behind the token.
