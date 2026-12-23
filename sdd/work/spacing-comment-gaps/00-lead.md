@@ -47,6 +47,6 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 ## State
 
-Tests corrected, all green in the focused runs (07-test-implementer.md, 3b68b5b); code owners entered (08-spec-author.md, 6288008). Next: cleaner (09-cleaner.md), spec checker (10), auditor (11), validator (12).
+Clean (09-cleaner.md, e40913d): Release build without warnings. Next: spec checker (10-spec-checker.md), auditor (11), validator (12).
 
 thoenissen/Reihitsu#2445 is open and changes the formatter's spacing behind a comment that follows an opening bracket or `->`. Checked with that branch's formatter: no comma output changes, and `git merge-tree` shows no conflict. When it merges, merge `main` before the auditor.
