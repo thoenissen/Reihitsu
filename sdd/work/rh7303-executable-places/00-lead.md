@@ -70,4 +70,4 @@ None yet.
 
 ## Next step
 
-Test implementer (decisions 19, 20, 21) and spec author (decision 20) in parallel; the implementer again if a corrected test fails; then the cleaner.
+Cleaner, then spec checker, then the steps before the auditor.
