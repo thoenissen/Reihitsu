@@ -36,6 +36,13 @@ Batch 1 (`01-spec-author.md`, *Output questions*; options as labeled there). The
 | 1 | Start | How are roles spawned? The first session registered none of the role agents and planned to use `general-purpose` agents; it ended before it spawned one. | Each role by its own `subagent_type`, without a model argument | A new session took the run over and registers the role agents, so the workaround has no cause any more (the maintainer confirmed it when handing the run over) | Harness only | – |
 | 2 | Spec author | Are 2A and 3A stated as two new shared requirements (SHARED-TYPEREGION-007, -008) or inside -005 or RH7303? | Two shared requirements | RH7304, RH7310, and the type rules need the same line; each has its own reason | Spec structure only | 3e8b36f |
 | 3 | Spec author | Continue the first spec author for the full draft, or spawn a fresh one? | Fresh | Its context had grown by about 142 thousand tokens and its cache was cold | Harness only | – |
+| 4 | Skeptic | F1: the RH7309 fix moves region blocks across a region directive whose partner stands elsewhere, so that region encloses other members. | Repair in this run: RH7309-005 withholds the fix by the cause — a region directive between two consecutive blocks whose partner lies outside that span. RH7309 goes into the change doc. This covers the shapes already damaged on `main` | Safety rail; a cheap check that exists in `SyntaxTriviaUtilities.ContainsUnbalancedRegionDirectives`; the change makes more shapes reach the defect | Withholding a fix for a rare input class | – |
+| 5 | Skeptic | F2: the RH7303 fix leaves a comment that stood directly above the removed `#endregion` above the next member. | Withhold the fix by the condition RH7310-005 uses, read at the `#endregion`; a comment above the `#region` needs no refusal. Share the comment check, do not copy it | SHARED-FIX-003; the sibling rule decides it the same way | Withholding a fix for a rare input class (a region RH7303 reports is rare by the policy); named in the PR's `Review notes` | – |
+| 6 | Skeptic | F3, F4: the change doc misses visible changes; SHARED-TYPEREGION-007 has two open wordings. | Amend both as the findings state | The outputs follow from the leave-out of 1A | They follow from 1A and the unchanged requirements of the type rules; the rows about a header region are shown to the maintainer with question 4 | – |
+| 7 | Skeptic | F5: does a `#region` without a partner leave the regions behind it top-level? | No: it counts as enclosing everything behind it, as on `main`; a directive without a partner inside a top-level statement is still reported, as on `main` | Keeps today's result and the Core test | Output unchanged | – |
+| 8 | Skeptic | Architecture finding: `PrecheckPhase.StandsBetweenMembers` and SHARED-TYPEREGION-005 would own the same decision. | Change the structure in this run: one `Reihitsu.Core` helper both read, with the enum comma and the treatment of a file with top-level statements at the callers; one of the two specs refers to the other | The analyzer side would otherwise add a copy; small, no new type | No formatter output changes | – |
+| 9 | Skeptic | Is a region directive between an enum member and its comma an output question? | Decided by answer 1A: not reported, as on `main`; a region that starts inside the enum member and ends in front of or behind the comma follows 2A. Listed in the PR | 1A reports behind the first and in front of the last token of a member; the comma follows the last token and is in no header | Answered pattern (1A, 2A) | 3e8b36f |
+| 10 | Skeptic | The issue comments' claims that the RH7309 fix needs no guard, and that RH7303 reports every position the formatter refuses. | Both dropped | F1 disproves the first; 1A and 3A decide the second otherwise | Decided by answers and decision 4 | – |
 
 ## Follow-up candidates
 
@@ -43,11 +50,11 @@ None yet.
 
 ## Open output questions (batch 2)
 
-Asked in one message before the test implementer, after the skeptic and any amendment it causes:
+Asked in one message before the test implementer, once the amendment is written:
 
-- `02-spec-author.md`, *Output questions* 1 to 4 (region around a type's body; part of a top-level statement; inside a using or extern alias directive; a region around one that crosses a member).
-- To settle: a region directive between an enum member and its comma. `02-spec-author.md` lists it as an internal choice, but it decides whether a diagnostic is reported; ask it with the batch unless an unchanged requirement or an answer decides it.
+- 1 to 4 of `02-spec-author.md`, with the row corrections of `03-skeptic.md` and, for 4, the header-region rows of finding F3.
+- 5 of `03-skeptic.md` — the RH7303 and RH7310 fixes at the first and the last line of a file.
 
 ## Next step
 
-Skeptic on the change doc and spec diff.
+A fresh spec author amends the change doc and the specs for decisions 4 to 9 and question 5 as recommended; then batch 2.
