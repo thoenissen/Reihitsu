@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8106-001 (changed), RH8106-003 (added) |
+| Affected requirements | RH8106-001 (changed), RH8106-002 (changed), RH8106-003 (added) |
 
 ## What
 
