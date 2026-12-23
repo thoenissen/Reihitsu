@@ -39,17 +39,25 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 | 4 | Spec author | One shared requirement (SHARED-DOC-020) names the checked declarations by the compiler's documentation entry, instead of a list per rule? | Yes | One statement of the rule, by its cause | Spec wording only | 85a4fc1 |
 | 5 | Spec author | The setter's `value` as a requirement of its own (SHARED-DOC-021)? | Yes | It decides one thing and is tested alone | Spec wording only | 85a4fc1 |
 | 6 | Spec author | SHARED-DIAG-004 names the elements of one part's comment as independently written text? | Yes | Otherwise it contradicts answer 5A | Spec wording; the output is answer 5A | 85a4fc1 |
+| 7 | Skeptic | `<param name="__arglist">`: RH8102, which is silent today? | Reported; SHARED-DOC-015 names `__arglist`, and section 1 of the change doc lists the input | The compiler binds no parameter to it (CS1572) | Answered pattern: thoenissen/Reihitsu#1195 Q2, the element documents something that does not exist. List in the PR | pending |
+| 8 | Skeptic | `<param name="value">` on `extension(string)`, and an element on a member of an extension block that names the receiver or the block's type parameter | Reported | The declaration has no such parameter (CS1572, CS1711) | Answered patterns: 2A, and thoenissen/Reihitsu#1195 Q2. List in the PR | 85a4fc1 |
+| 9 | Skeptic | SHARED-DOC-020 names merged extension blocks next to partial parts as checked one by one? | Yes | Same cause as the parts of a partial type | Covered by 2A; wording only | pending |
+| 10 | Skeptic | SHARED-DOC-021 states that a missing description of `value` is not reported? | Yes | The title can be read otherwise | Today's output | pending |
+| 11 | Skeptic | RH8202-001 *Why* is false for a constant, a field, and an enum member | Corrected; the rule-page text is output question 2 | They do have a value | No diagnostic changes | pending |
+| 12 | Skeptic (architecture finding) | The pairing loop is copied in RH8102 and RH8109, the name filter in RH8103 and RH8110 | One shared helper each, in this run, without a new type | The run changes both copies the same way; small, in components it changes | Refactoring; the outputs are pinned by the rules' tests | pending |
+| 13 | Skeptic | Ask the output questions before the skeptic's amendment is written (departure from section 5)? | Yes; one spec-author pass carries out the amendment and the answers | The amendment is decided and changes neither question; saves one spawn | Order of work only | - |
 
 ## Follow-up candidates
 
-None yet.
+- RH8104 stays silent on an empty `<param name="value"></param>` on a settable property and on an empty receiver description on an extension block (`03-skeptic.md`): `register`; damages no user code, no corpus file named.
 
 ## State
 
 - Taken over by a new session (escalation 8 answered by the maintainer): same branch, same draft pull request, no new claim. `scripts/prepare.sh` was run; the intake check and the lane stand.
 - Done: spec author, `01-spec-author.md`, verdict `shape question`; no spec or change doc written yet.
 - Done: full draft, `02-spec-author.md` at 85a4fc1, change doc `Status: Draft`.
-- Open output questions for the batch before the test implementer: 1 and 2 of `02-spec-author.md` (position of the setter's `value`; the five rule pages), plus the skeptic's.
+- Done: skeptic, `03-skeptic.md` at 4f00980, verdict `output question`.
+- Waiting for the maintainer: second batch, output questions 1 and 2 of `03-skeptic.md`, which replace those of `02-spec-author.md` (1: `value` not directly behind the parameters; 2: rule pages). Asked in the chat; A recommended for both.
 - For the issue manager: this change carries out two items of thoenissen/Reihitsu#1449 (`value` on an indexer with a setter; RH8202 on explicit implementations), to be noted there.
-- Next step: skeptic, `03-skeptic.md`; then amendment if needed, then the output questions.
+- Next step: record the answers, then one fresh spec-author pass (`04-spec-author.md`) for the answers, decisions 7 and 9 to 11, and `Status: Accepted`; then the test implementer, whose input is the skeptic's list of missing tests.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
