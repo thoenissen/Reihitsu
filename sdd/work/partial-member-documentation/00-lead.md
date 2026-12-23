@@ -69,6 +69,13 @@ The neighbour tables shown with the questions belong to the answers: a part with
 
 None.
 
+## Open worklist
+
+Text only, from the notes of `07-spec-checker.md`; route together with the auditor's comment and documentation findings, prove with `scripts/verify-text-only.sh`:
+
+- Cleaner: the remarks on `XmlDocumentationExpander.GetExpandedDocumentation` say the symbol carries the other part's documentation "only when both parts have a documentation comment"; a defining part without a comment gets it too.
+- Spec author: RH8101-001 and RH8108-001 say they cover what SHARED-DOC-020 covers, which can be read as a limit to parts.
+
 ## Next step
 
-Spec checker (`07-spec-checker.md`), then section 6 of `squad/lead.md` and the auditor, then the validator. Spawn the roles by their `subagent_type`.
+Auditor, full audit (`08-auditor.md`), then the worklist, then the validator. Spawn the roles by their `subagent_type`.
