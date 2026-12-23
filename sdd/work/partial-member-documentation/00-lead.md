@@ -82,9 +82,8 @@ None. The answer of batch 2 replaces decisions 12 to 14: RH8203's outputs are th
 
 ## Open worklist — repair round 1
 
-- Done: implementer (`16`).
-- Test implementer (`17`): split of the test class (decision 15).
+- Merge of `main` (2ad336e2), in progress in the working tree: `sdd/specs/shared/diagnostics.md` conflicts in SHARED-DIAG-004 and its `Uses` row. The spec author (`18`) resolves it, checks the run's spec text against the merged specs, and commits the merge. `main` brought thoenissen/Reihitsu#2461 (RH8203) and thoenissen/Reihitsu#2459 (RH8306 per part), which touch the same rules and helpers.
 
 ## Next step
 
-Cleaner (`18`), spec checker (`19`), auditor on the repair only (`20`), validator (`21`). Spawn the roles by their `subagent_type`.
+Build and focused tests on the merged tree, then cleaner (`19`), spec checker (`20`), auditor (`21`), validator (`22`). Spawn the roles by their `subagent_type`.

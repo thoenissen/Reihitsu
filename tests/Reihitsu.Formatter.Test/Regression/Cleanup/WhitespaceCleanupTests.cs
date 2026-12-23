@@ -66,30 +66,31 @@ public class WhitespaceCleanupTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: a directive after the last token keeps its own line and its line break, and only the blank
-    /// lines after it are removed
+    /// Verifies the spec example: a directive after the last token keeps its own line, and its line break and the
+    /// blank lines after it are removed
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-007")]
-    public void TrailingDirectiveKeepsItsLineBreak()
+    public void TrailingDirectiveKeepsItsOwnLineAndLosesItsLineBreak()
     {
         const string input = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591\n\n\n";
-        const string expected = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591\n";
+        const string expected = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591";
 
         AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies the spec example: disabled text at the end of the file is left unchanged, including the line break after
-    /// <c>#endif</c>
+    /// Verifies the spec example: an <c>#endif</c> behind disabled text at the end of the file loses its line break, and the
+    /// line breaks in front of the group, the disabled text, and the <c>#endif</c> stay
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-007")]
-    public void TrailingDisabledTextIsLeftUnchanged()
+    public void TrailingEndIfBehindDisabledTextLosesItsLineBreak()
     {
         const string input = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;\n#endif\n";
+        const string expected = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;\n#endif";
 
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods
