@@ -38,6 +38,8 @@
 | 12 | Audit 1, finding 1 | Declare that shape unsupported (escalation 10)? | No option, not asked | The check stays needed for the RH5022 fix's own text edit, so declaring would delete nothing, and a shape that deletes nothing is not declared | – | – |
 | 13 | Audit 1, findings 2 and 3 | Quadratic `FindToken` per brace; a missing brace treated as one | Repair both, with a `Cost` test and a test for the missing brace | PR-introduced | `main` reports nothing for the missing brace | pending |
 | 14 | Audit 1, candidate | On `main`, the formatter also removes the blank line between `/* b */ /// c` and a non-region directive | Adjacent fix with the same check, plus a test | Same class, same rewriter, damages user code, small | Leaves the construct as written for a rare class | pending |
+| 15 | Repair 1 | Decision 11's "whatever follows" also keeps the blank line in front of code or a closing brace, which `main` removes safely | Narrow the class: refused only where a directive, a comment, or disabled text follows the run in the same token's leading trivia; directly in front of the token itself, the line goes as answered | Equally cheap; the guard gives away no safe ground, and `main`'s output and answer 1 stay for the safe side. Replaces that part of decision 11 | It keeps the outputs of `main` and of the answers | pending |
+| 16 | Repair 1 | SHARED-DIAG-010 gains an exception for the kept line | Accept | RH5022 reports it by answers 1 and 1A | Follows the answers | f2f651b |
 
 ## Follow-up candidates
 
@@ -47,10 +49,12 @@
 
 - F4 (`05-spec-author.md`) — `register`: the RH3004 fix moves a `/** a */` behind the brace onto its own line and misaligns it. No user code damaged, no hit in `src/`.
 
+- F5 (`11-spec-author.md`) — `issue`, damages user code: the RH8302 fix deletes the blank line behind `/* b */ /// c`, `/// d` in front of `#pragma`, and the result does not compile (CS1040). Same cause as SHARED-BLANK-011; SHARED-FIX-003 already forbids it. Its fix is not a component this run changes, so it does not join the run. Exists on `main`, so it is a safety-rail defect: `bug`, named first under the PR's `Review notes`. No hit in `src/`.
+
 ## Repair round 1 (audited SHA 413e0bc8, `10-auditor.md`)
 
 Worklist: finding 1 as decision 11 (spec author, test implementer, implementer), findings 2 and 3 as decision 13 (test implementer, implementer), decision 14 (test implementer, implementer). Then cleaner, spec checker, auditor on the repair.
 
 ## Next step
 
-Spec author (`11-spec-author.md`).
+Spec author narrows SHARED-BLANK-011 (`12-spec-author.md`), then the test implementer (`13`), the implementer (`14`), cleaner, spec checker, auditor.
