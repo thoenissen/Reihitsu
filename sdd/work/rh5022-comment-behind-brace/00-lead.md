@@ -34,6 +34,10 @@
 | 8 | Skeptic 2 | Extends decision 2 to the formatter: removal behind the brace and insertion in front of a region directive both follow SHARED-BLANK-010 | Same shared decision, read by the formatter's blank-line phase | One statement of the rule; common shapes (`{ // note`) are affected | Decided by answers 1 and 1A | pending |
 | 9 | Skeptic 2 | The change doc says the comment behind the brace gets a new rule | Correct it: RH5104 exists | Fact check | No output changes | pending |
 | 10 | Implementer | Direct Core tests for the new shared member? | No | Every reader is tested on each surface; `squad/coverage-first.md` | Tests are internal | 2d09472 |
+| 11 | Audit 1, finding 1 | The blank line below a brace whose line ends with a `///` comment behind an ordinary `/* */` comment (`{ /** a */ /* b */ /// c`): without it, a directive on the next line is a compiler error (CS1040) | Refuse the rare class by its cause, whatever follows the blank line: the RH5022 fix is withheld, the formatter leaves the blank line as written, and the region-removing fixes leave it too. RH5022 still **reports** it, and the auditor's suggestion to stop counting the brace as ending its line is not taken. One cheap check, stated and made once, read by all three | Safety rail (`sdd/policy.md`, *Special cases do not grow the source*). Not reporting would depart from answers 1 and 1A, which name every comment kind | Withholding a fix and leaving a construct as written for a rare class put nothing in question; the diagnostic follows the answers | pending |
+| 12 | Audit 1, finding 1 | Declare that shape unsupported (escalation 10)? | No option, not asked | The check stays needed for the RH5022 fix's own text edit, so declaring would delete nothing, and a shape that deletes nothing is not declared | – | – |
+| 13 | Audit 1, findings 2 and 3 | Quadratic `FindToken` per brace; a missing brace treated as one | Repair both, with a `Cost` test and a test for the missing brace | PR-introduced | `main` reports nothing for the missing brace | pending |
+| 14 | Audit 1, candidate | On `main`, the formatter also removes the blank line between `/* b */ /// c` and a non-region directive | Adjacent fix with the same check, plus a test | Same class, same rewriter, damages user code, small | Leaves the construct as written for a rare class | pending |
 
 ## Follow-up candidates
 
@@ -43,6 +47,10 @@
 
 - F4 (`05-spec-author.md`) — `register`: the RH3004 fix moves a `/** a */` behind the brace onto its own line and misaligns it. No user code damaged, no hit in `src/`.
 
+## Repair round 1 (audited SHA 413e0bc8, `10-auditor.md`)
+
+Worklist: finding 1 as decision 11 (spec author, test implementer, implementer), findings 2 and 3 as decision 13 (test implementer, implementer), decision 14 (test implementer, implementer). Then cleaner, spec checker, auditor on the repair.
+
 ## Next step
 
-Cleaner (`08-cleaner.md`), spec checker (`09-spec-checker.md`), then the full audit.
+Spec author (`11-spec-author.md`).
