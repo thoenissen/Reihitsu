@@ -830,7 +830,8 @@ public class MethodChainAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a complex LINQ chain in a <c>foreach</c> declaration remains unchanged
+    /// Verifies that a complex LINQ chain in a <c>foreach</c> declaration remains unchanged. The formatter runs without a maximum line
+    /// length, since several of its lines are longer than the default
     /// </summary>
     [TestMethod]
     public void MethodChainInForeachDeclarationRemainsUnchanged()
@@ -877,7 +878,7 @@ public class MethodChainAlignmentTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, maximumLineLength: int.MaxValue);
     }
 
     /// <summary>

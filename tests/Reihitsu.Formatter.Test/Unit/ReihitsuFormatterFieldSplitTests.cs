@@ -1057,8 +1057,12 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
             var withComment = await Format(NormalizeLineEndings(template.Replace("{0}", "/* c */ "), endOfLine), "_a", "C");
             var withoutComment = await Format(NormalizeLineEndings(template.Replace("{0}", string.Empty), endOfLine), "_a", "C");
 
-            Assert.Contains("private int[] _b;", withoutComment, $"The target must be split without the comment under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(withoutComment.Replace("x + 1;", "x + /* c */ 1;"), withComment, $"The fields must not depend on the method under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains("private int[] _b;",
+                            withoutComment,
+                            $"The target must be split without the comment under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(withoutComment.Replace("x + 1;", "x + /* c */ 1;"),
+                            withComment,
+                            $"The fields must not depend on the method under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -1124,8 +1128,12 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
 
             Assert.AreEqual(text, output, $"The document must be returned unchanged under {DescribeLineEnding(endOfLine)} line endings.");
             Assert.IsNotNull(unsupported, $"The input must be refused under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(text, (await unsupported.Location.SourceTree.GetTextAsync(TestContext.CancellationToken)).ToString(), "The location must be in the caller's syntax tree.");
-            Assert.AreEqual(new TextSpan(text.IndexOf(shape, StringComparison.Ordinal), shape.Length), unsupported.Location.SourceSpan, $"The location must be the shape under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(text,
+                            (await unsupported.Location.SourceTree.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                            "The location must be in the caller's syntax tree.");
+            Assert.AreEqual(new TextSpan(text.IndexOf(shape, StringComparison.Ordinal), shape.Length),
+                            unsupported.Location.SourceSpan,
+                            $"The location must be the shape under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -1149,7 +1157,10 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
                 throw new InvalidOperationException("Expected a syntax root.");
             }
 
-            var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindField(root, variableName), FindType(root, typeName), TestContext.CancellationToken);
+            var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                      FindField(root, variableName),
+                                                                                      FindType(root, typeName),
+                                                                                      TestContext.CancellationToken);
 
             return ((await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), result.Unsupported);
         }
@@ -1181,7 +1192,11 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     /// <param name="typeName">The name of the context type</param>
     /// <param name="lineEndings">The line endings to run under</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertSplitsTarget(string inputWithLf, string expectedWithLf, string variableName, string typeName, IEnumerable<string> lineEndings)
+    private async Task AssertSplitsTarget(string inputWithLf,
+                                          string expectedWithLf,
+                                          string variableName,
+                                          string typeName,
+                                          IEnumerable<string> lineEndings)
     {
         foreach (var endOfLine in lineEndings)
         {
@@ -1216,7 +1231,10 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
                 throw new InvalidOperationException("Expected a syntax root.");
             }
 
-            var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindField(root, variableName), FindType(root, typeName), TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                       FindField(root, variableName),
+                                                                                       FindType(root, typeName),
+                                                                                       TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

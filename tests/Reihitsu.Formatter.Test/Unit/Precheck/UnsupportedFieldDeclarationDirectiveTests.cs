@@ -170,7 +170,9 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
                              "#if X",
                              parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("X"));
 
-        AssertUnsupportedFor(FieldDeclarationDirectiveReason, "#define D\nclass C\n{\n    private int _a,\n#if D\n        _b,\n#endif\n        _c;\n}", "#if D");
+        AssertUnsupportedFor(FieldDeclarationDirectiveReason,
+                             "#define D\nclass C\n{\n    private int _a,\n#if D\n        _b,\n#endif\n        _c;\n}",
+                             "#if D");
     }
 
     /// <summary>
@@ -248,7 +250,10 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
         var conditional = WrapInClass("    [Obsolete]\n#if X\n    public\n#endif\n    int _a;");
 
         AssertUnsupportedFor(ModifierCommentReason, between, "#nullable disable");
-        AssertUnsupportedFor(ModifierCommentReason, between, "#nullable disable", parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("X"));
+        AssertUnsupportedFor(ModifierCommentReason,
+                             between,
+                             "#nullable disable",
+                             parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("X"));
         AssertSupported(conditional);
         AssertUnsupportedFor(ModifierCommentReason, conditional, "#endif", parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("X"));
     }
@@ -294,7 +299,9 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-009")]
     public void DirectiveInFrontOfADeclaratorCommaOnALaterLineKeepsTheReasonOfAListSeparator()
     {
-        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInClass("    private int _a = 1\n#pragma warning disable CS0414\n        , _b = 2;"), "#pragma warning disable CS0414");
+        AssertUnsupportedFor(ListSeparatorCommentReason,
+                             WrapInClass("    private int _a = 1\n#pragma warning disable CS0414\n        , _b = 2;"),
+                             "#pragma warning disable CS0414");
         AssertUnsupportedFor(ListSeparatorCommentReason,
                              WrapInClass("    private int _a = 1\n#if X\n        , _b = 2\n#endif\n        , _c;"),
                              "#if X",
@@ -356,7 +363,8 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     [DataRow("    private int _a = true ?\n#pragma warning disable CS0162\n        1 : 2\n        // c\n        , _b;", "#pragma warning disable CS0162", DisplayName = "Behind the question mark, comment in front of the declarator comma")]
     [DataRow("    private int _a = true ?\n#pragma warning disable CS0162\n        1 : 2, _b;\n\n    private int _c\n        // c\n        , _d;", "#pragma warning disable CS0162", DisplayName = "Behind the question mark, comment in front of the declarator comma of a later field")]
     [DataRow("    private Func<int> _f = () =>\n    {\n        var a = true ?\n#pragma warning disable CS0162\n            1 : 2;\n        int x = a\n            // c\n            , y = 3;\n\n        return x + y;\n    }, _g;", "#pragma warning disable CS0162", DisplayName = "Behind the question mark in a lambda value, comment in front of the declarator comma of a later local")]
-    public void DirectiveBetweenAConditionalOperatorAndItsBranchGivesTheReasonOfThisRequirementBeforeALaterDeclaratorComma(string members, string shape)
+    public void DirectiveBetweenAConditionalOperatorAndItsBranchGivesTheReasonOfThisRequirementBeforeALaterDeclaratorComma(string members,
+                                                                                                                           string shape)
     {
         AssertUnsupportedFor(FieldDeclarationDirectiveReason, WrapInClass(members), shape);
     }
@@ -392,7 +400,8 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
 
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {
-            var source = WrapInClass("    private int _a = true ?\n#pragma warning disable CS0162\n        1 : 2, _b;\n\n    private int _c\n        // c\n        , _d;").Replace("\n", endOfLine);
+            var source = WrapInClass("    private int _a = true ?\n#pragma warning disable CS0162\n        1 : 2, _b;\n\n    private int _c\n        // c\n        , _d;").Replace("\n",
+                                                                                                                                                                                   endOfLine);
             var root = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var field = root.DescendantNodes().OfType<FieldDeclarationSyntax>().First();
 
@@ -487,8 +496,12 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-001")]
     public void FirstOfACommentAndADirectiveInTheDeclarationIsReported()
     {
-        AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInClass("    private int /* c */ _a,\n#pragma warning disable CS0169\n        _b;"), "/* c */");
-        AssertUnsupportedFor(FieldDeclarationDirectiveReason, WrapInClass("    private int _a,\n#pragma warning disable CS0169\n        _b /* c */;"), "#pragma warning disable CS0169");
+        AssertUnsupportedFor(VariableDeclarationCommentReason,
+                             WrapInClass("    private int /* c */ _a,\n#pragma warning disable CS0169\n        _b;"),
+                             "/* c */");
+        AssertUnsupportedFor(FieldDeclarationDirectiveReason,
+                             WrapInClass("    private int _a,\n#pragma warning disable CS0169\n        _b /* c */;"),
+                             "#pragma warning disable CS0169");
     }
 
     /// <summary>
@@ -567,7 +580,10 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsShape(targetResult.Unsupported, text, "#if DEBUG");
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, method, type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 method,
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsShape(contextResult.Unsupported, text, "#if DEBUG");
@@ -575,7 +591,9 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -597,7 +615,13 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
                 var document = CreateDocument(workspace, source);
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var field = root.DescendantNodes().OfType<FieldDeclarationSyntax>().Single();
-                var parts = new SyntaxNode[] { field.Declaration, field.Declaration.Variables[0], field.Declaration.Variables[1] }.Concat(field.Declaration.Variables.Select(variable => variable.Initializer).Where(initializer => initializer != null));
+                var parts = new SyntaxNode[]
+                            {
+                                field.Declaration,
+                                field.Declaration.Variables[0],
+                                field.Declaration.Variables[1]
+                            }.Concat(field.Declaration.Variables.Select(variable => variable.Initializer)
+                                                                .Where(initializer => initializer != null));
 
                 foreach (var part in parts)
                 {
@@ -623,13 +647,19 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-007")]
     public void FindUnsupportedSyntaxAnswersForTheDeclarationAndNotForPartOfIt()
     {
-        foreach (var (source, shape) in new[] { (RefusedFieldBesideFormattableMethod, "#if DEBUG"), (PragmaBetweenDeclarators, "#pragma warning disable CS0169") })
+        foreach (var (source, shape) in new[]
+                                        {
+                                            (RefusedFieldBesideFormattableMethod, "#if DEBUG"),
+                                            (PragmaBetweenDeclarators, "#pragma warning disable CS0169")
+                                        })
         {
             var root = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var field = root.DescendantNodes().OfType<FieldDeclarationSyntax>().Single();
 
             AssertReportsShape(ReihitsuFormatter.FindUnsupportedSyntax(field), source, shape);
-            AssertReportsShape(ReihitsuFormatter.FindUnsupportedSyntax(root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single()), source, shape);
+            AssertReportsShape(ReihitsuFormatter.FindUnsupportedSyntax(root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single()),
+                               source,
+                               shape);
             AssertReportsShape(ReihitsuFormatter.FindUnsupportedSyntax(root), source, shape);
             Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(field.Declaration));
             Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(field.Declaration.Variables[0]));
@@ -716,12 +746,15 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings.");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

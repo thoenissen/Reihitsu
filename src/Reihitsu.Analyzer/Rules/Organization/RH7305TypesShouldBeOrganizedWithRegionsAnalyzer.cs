@@ -39,7 +39,8 @@ public class RH7305TypesShouldBeOrganizedWithRegionsAnalyzer : TypesOrganizedWit
     #region TypesOrganizedWithRegionsAnalyzerBase
 
     /// <inheritdoc/>
-    protected override bool ShouldReport(MemberDeclarationSyntax[] relevantMembers, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions)
+    protected override bool ShouldReport(MemberDeclarationSyntax[] relevantMembers,
+                                         IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions)
     {
         return regions.Count == 0
                || Array.Exists(relevantMembers, memberDeclaration => IsWithinRegion(memberDeclaration, regions) == false);

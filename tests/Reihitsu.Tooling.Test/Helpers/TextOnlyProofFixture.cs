@@ -28,7 +28,8 @@ internal sealed class TextOnlyProofFixture : IDisposable
     /// <param name="paths">Repository-relative paths, with forward slashes, that the head commit modifies</param>
     /// <param name="cancellationToken">Token that cancels waiting for a process</param>
     /// <returns>The exit code and the captured output and error text of the proof</returns>
-    internal async Task<(int ExitCode, string Output, string Error)> RunProofOverModifiedPathsAsync(IReadOnlyList<string> paths, CancellationToken cancellationToken)
+    internal async Task<(int ExitCode, string Output, string Error)> RunProofOverModifiedPathsAsync(IReadOnlyList<string> paths,
+                                                                                                    CancellationToken cancellationToken)
     {
         await _repository.RunGitAsync(cancellationToken, "init", "--quiet");
 
@@ -52,7 +53,21 @@ internal sealed class TextOnlyProofFixture : IDisposable
 
         var proof = Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", "proof", "verify-text-only.cs");
 
-        return await RepositoryScriptRunner.RunProcessAsync(RepositoryScriptRunner.FindDotnet(), ["run", proof, "--", "--repository", _repository.RepositoryDirectory, "--base", baseRevision, "--head", "HEAD"], _repository.RepositoryDirectory, _repository.Environment, cancellationToken);
+        return await RepositoryScriptRunner.RunProcessAsync(RepositoryScriptRunner.FindDotnet(),
+                                                            [
+                                                                "run",
+                                                                proof,
+                                                                "--",
+                                                                "--repository",
+                                                                _repository.RepositoryDirectory,
+                                                                "--base",
+                                                                baseRevision,
+                                                                "--head",
+                                                                "HEAD"
+                                                            ],
+                                                            _repository.RepositoryDirectory,
+                                                            _repository.Environment,
+                                                            cancellationToken);
     }
 
     #endregion // Methods

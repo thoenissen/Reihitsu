@@ -75,7 +75,8 @@ public class PhaseAnnotationTests : FormatterTestsBase
                                                null,
                                                root => root.DescendantTokens()
                                                            .Where(token => token.Text == "Call"
-                                                                           || (token.IsKind(SyntaxKind.InterpolatedStringTextToken) && token.Text.EndsWith("a ", StringComparison.Ordinal)))
+                                                                           || (token.IsKind(SyntaxKind.InterpolatedStringTextToken)
+                                                                               && token.Text.EndsWith("a ", StringComparison.Ordinal)))
                                                            .Select(token => (SyntaxNodeOrToken)token)
                                                            .ToList());
 
@@ -99,7 +100,8 @@ public class PhaseAnnotationTests : FormatterTestsBase
                                   root =>
                                   {
                                       var literal = root.DescendantNodes().OfType<InterpolatedStringExpressionSyntax>().Single();
-                                      var holeNodes = literal.Contents.OfType<InterpolationSyntax>().SelectMany(hole => hole.DescendantNodesAndSelf());
+                                      var holeNodes = literal.Contents.OfType<InterpolationSyntax>()
+                                                                      .SelectMany(hole => hole.DescendantNodesAndSelf());
 
                                       return literal.DescendantTokens()
                                                     .Select(token => (SyntaxNodeOrToken)token)
@@ -163,7 +165,9 @@ public class PhaseAnnotationTests : FormatterTestsBase
                                               .Where(token => token.Text == "Wrap"
                                                               || token.IsKind(SyntaxKind.MultiLineRawStringLiteralToken))
                                               .Select(token => (SyntaxNodeOrToken)token)
-                                              .Concat(root.DescendantNodes().OfType<InvocationExpressionSyntax>().Select(node => (SyntaxNodeOrToken)node))
+                                              .Concat(root.DescendantNodes()
+                                                          .OfType<InvocationExpressionSyntax>()
+                                                          .Select(node => (SyntaxNodeOrToken)node))
                                               .ToList());
         }
     }
@@ -215,15 +219,24 @@ public class PhaseAnnotationTests : FormatterTestsBase
             var root = tree.GetRoot(TestContext.CancellationToken);
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
             var semicolonAnnotation = new SyntaxAnnotation(AnnotationKind, "semicolon");
-            var annotated = Annotate(root, [method.Identifier, method.ExpressionBody.Expression, method.ExpressionBody.Expression.GetFirstToken()], out var kept);
+            var annotated = Annotate(root,
+                                     [method.Identifier, method.ExpressionBody.Expression, method.ExpressionBody.Expression.GetFirstToken()],
+                                     out var kept);
 
             annotated = annotated.ReplaceToken(annotated.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().SemicolonToken,
-                                               annotated.DescendantNodes().OfType<MethodDeclarationSyntax>().Single().SemicolonToken.WithAdditionalAnnotations(semicolonAnnotation));
+                                               annotated.DescendantNodes()
+                                                        .OfType<MethodDeclarationSyntax>()
+                                                        .Single()
+                                                        .SemicolonToken
+                                                        .WithAdditionalAnnotations(semicolonAnnotation));
 
             var context = new FormattingContext(endOfLine, languageVersion: LanguageVersionResolver.Resolve(tree.Options));
             var output = FormattingPipeline.ExecutePhases(annotated,
                                                           context,
-                                                          [PhaseStabilityCheck.CreateProductionPhases().Single(phase => phase.GetType().Name == "StructuralTransformPhase")],
+                                                          [
+                                                              PhaseStabilityCheck.CreateProductionPhases()
+                                                                                 .Single(phase => phase.GetType().Name == "StructuralTransformPhase")
+                                                          ],
                                                           null,
                                                           CancellationToken.None).Output;
             var description = $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output.ToFullString()}";
@@ -278,7 +291,9 @@ public class PhaseAnnotationTests : FormatterTestsBase
     /// <param name="elements">The nodes and tokens of the root to annotate</param>
     /// <param name="expectations">Each annotation with the kind and a description of the element that carries it</param>
     /// <returns>The annotated root</returns>
-    private static SyntaxNode Annotate(SyntaxNode root, IReadOnlyList<SyntaxNodeOrToken> elements, out List<(SyntaxAnnotation Annotation, SyntaxKind Kind, string Description)> expectations)
+    private static SyntaxNode Annotate(SyntaxNode root,
+                                       IReadOnlyList<SyntaxNodeOrToken> elements,
+                                       out List<(SyntaxAnnotation Annotation, SyntaxKind Kind, string Description)> expectations)
     {
         var annotations = new Dictionary<SyntaxNodeOrToken, SyntaxAnnotation>();
         var collected = new List<(SyntaxAnnotation Annotation, SyntaxKind Kind, string Description)>();
@@ -314,7 +329,10 @@ public class PhaseAnnotationTests : FormatterTestsBase
     /// <param name="expectations">The annotations with their kinds and descriptions</param>
     /// <param name="phaseName">The name of the phase</param>
     /// <param name="description">The description of the case</param>
-    private static void AssertKept(SyntaxNode output, IReadOnlyList<(SyntaxAnnotation Annotation, SyntaxKind Kind, string Description)> expectations, string phaseName, string description)
+    private static void AssertKept(SyntaxNode output,
+                                   IReadOnlyList<(SyntaxAnnotation Annotation, SyntaxKind Kind, string Description)> expectations,
+                                   string phaseName,
+                                   string description)
     {
         var lost = new List<string>();
 
@@ -329,7 +347,8 @@ public class PhaseAnnotationTests : FormatterTestsBase
             }
         }
 
-        Assert.IsEmpty(lost, $"{phaseName} dropped annotations (FMT-PIPE-022). {description}{Environment.NewLine}{string.Join(Environment.NewLine, lost)}{Environment.NewLine}{output.ToFullString()}");
+        Assert.IsEmpty(lost,
+                       $"{phaseName} dropped annotations (FMT-PIPE-022). {description}{Environment.NewLine}{string.Join(Environment.NewLine, lost)}{Environment.NewLine}{output.ToFullString()}");
     }
 
     /// <summary>
@@ -342,7 +361,10 @@ public class PhaseAnnotationTests : FormatterTestsBase
     /// <param name="parseOptions">The parse options, or <see langword="null"/> for the defaults</param>
     /// <param name="select">Selects the nodes and tokens to annotate</param>
     /// <returns>The final output</returns>
-    private string FormatWithAnnotations(string input, string endOfLine, CSharpParseOptions parseOptions, Func<SyntaxNode, IReadOnlyList<SyntaxNodeOrToken>> select)
+    private string FormatWithAnnotations(string input,
+                                         string endOfLine,
+                                         CSharpParseOptions parseOptions,
+                                         Func<SyntaxNode, IReadOnlyList<SyntaxNodeOrToken>> select)
     {
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
         var root = tree.GetRoot(TestContext.CancellationToken);

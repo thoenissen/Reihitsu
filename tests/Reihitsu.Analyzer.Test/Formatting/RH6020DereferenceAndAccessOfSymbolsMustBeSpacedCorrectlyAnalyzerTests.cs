@@ -120,7 +120,9 @@ public class RH6020DereferenceAndAccessOfSymbolsMustBeSpacedCorrectlyAnalyzerTes
                                                    RH6020DereferenceAndAccessOfSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var addressOf = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.AmpersandToken) && token.GetNextToken().IsKind(SyntaxKind.AmpersandToken));
+                                                       var addressOf = root.DescendantTokens()
+                                                                           .First(token => token.IsKind(SyntaxKind.AmpersandToken)
+                                                                                           && token.GetNextToken().IsKind(SyntaxKind.AmpersandToken));
 
                                                        return Location.Create(root.SyntaxTree, new TextSpan(addressOf.Span.End, 1));
                                                    });

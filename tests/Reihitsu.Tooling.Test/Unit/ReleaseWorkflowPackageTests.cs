@@ -48,8 +48,13 @@ public sealed class ReleaseWorkflowPackageTests
         // Arrange
         var repositoryRoot = RepositoryPaths.FindRepositoryRoot();
         var projectDirectory = GetProjectDirectory(projectPath);
-        var commands = (await File.ReadAllLinesAsync(Path.Combine(repositoryRoot, WorkflowPath), TestContext.CancellationToken)).Select(line => Regex.Replace(line.Trim(), @"^(- )?run:\s*", string.Empty, RegexOptions.None, Regex.InfiniteMatchTimeout))
-                                                                                                                                .ToList();
+        var commands = (await File.ReadAllLinesAsync(Path.Combine(repositoryRoot, WorkflowPath),
+                                                     TestContext.CancellationToken)).Select(line => Regex.Replace(line.Trim(),
+                                                                                                                  @"^(- )?run:\s*",
+                                                                                                                  string.Empty,
+                                                                                                                  RegexOptions.None,
+                                                                                                                  Regex.InfiniteMatchTimeout))
+                                                                                    .ToList();
         var publishedPatterns = commands.Where(command => command.StartsWith("dotnet nuget push ", StringComparison.Ordinal))
                                         .Select(command => command.Split(' ', StringSplitOptions.RemoveEmptyEntries)[3].Trim('"'))
                                         .Where(pattern => pattern.StartsWith($"{projectDirectory}/", StringComparison.Ordinal))
@@ -76,7 +81,8 @@ public sealed class ReleaseWorkflowPackageTests
 
         foreach (var pattern in publishedPatterns)
         {
-            Assert.IsTrue(packagePaths.Exists(packagePath => MatchesPattern(packagePath, pattern)), $"'{pattern}' matches none of {string.Join(", ", packagePaths)}.");
+            Assert.IsTrue(packagePaths.Exists(packagePath => MatchesPattern(packagePath, pattern)),
+                          $"'{pattern}' matches none of {string.Join(", ", packagePaths)}.");
         }
     }
 
@@ -128,7 +134,13 @@ public sealed class ReleaseWorkflowPackageTests
         var options = words.Skip(1).Where(word => word != target && word != "--no-build");
         var properties = await PackageProjectProperties.EvaluateAsync(projectPath,
                                                                       options,
-                                                                      ["GeneratePackageOnBuild", "IsPackable", "PackageId", "PackageVersion", "PackageOutputPath"],
+                                                                      [
+                                                                          "GeneratePackageOnBuild",
+                                                                          "IsPackable",
+                                                                          "PackageId",
+                                                                          "PackageVersion",
+                                                                          "PackageOutputPath"
+                                                                      ],
                                                                       TestContext.CancellationToken);
 
         if (bool.Parse(properties["IsPackable"]) == false
@@ -140,7 +152,8 @@ public sealed class ReleaseWorkflowPackageTests
         var repositoryRoot = RepositoryPaths.FindRepositoryRoot();
         var packageDirectory = Path.Combine(repositoryRoot, projectDirectory, properties["PackageOutputPath"].Replace('\\', '/'));
 
-        return Path.GetRelativePath(repositoryRoot, Path.Combine(packageDirectory, $"{properties["PackageId"]}.{properties["PackageVersion"]}.nupkg")).Replace('\\', '/');
+        return Path.GetRelativePath(repositoryRoot, Path.Combine(packageDirectory, $"{properties["PackageId"]}.{properties["PackageVersion"]}.nupkg"))
+                   .Replace('\\', '/');
     }
 
     #endregion // Methods

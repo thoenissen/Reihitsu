@@ -32,7 +32,9 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedCodeFixProvider : Reih
     /// <param name="propertyDeclaration">Property declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static Task<Document> ApplyCodeFixAsync(Document document, PropertyDeclarationSyntax propertyDeclaration, CancellationToken cancellationToken)
+    private static Task<Document> ApplyCodeFixAsync(Document document,
+                                                    PropertyDeclarationSyntax propertyDeclaration,
+                                                    CancellationToken cancellationToken)
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, propertyDeclaration, cancellationToken);
     }

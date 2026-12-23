@@ -163,7 +163,9 @@ public class LineEndingUtilitiesTests
         var text = root.DescendantNodes().OfType<InterpolatedStringTextSyntax>().First();
 
         Assert.Contains(terminator, text.ToFullString(), "The fixture must hold the line break in the literal text.");
-        Assert.AreEqual(Environment.NewLine, LineEndingUtilities.DetectEndOfLine(text), "A node whose only line break is literal text holds no carrier, so the detection falls back.");
+        Assert.AreEqual(Environment.NewLine,
+                        LineEndingUtilities.DetectEndOfLine(text),
+                        "A node whose only line break is literal text holds no carrier, so the detection falls back.");
         Assert.AreSame(root, LineEndingUtilities.NormalizeLineEndings(root, "\n"), "The line break in the literal text must not be rewritten.");
     }
 
@@ -218,7 +220,9 @@ public class LineEndingUtilitiesTests
             Assert.AreEqual(counted, LineEndingUtilities.DetectEndOfLine(holder), "The detection must count the line break.");
         }
 
-        Assert.AreEqual(source.Replace(LineBreakPlaceholder, "\n"), LineEndingUtilities.NormalizeLineEndings(root, "\n").ToFullString(), "The normalization must rewrite the line break.");
+        Assert.AreEqual(source.Replace(LineBreakPlaceholder, "\n"),
+                        LineEndingUtilities.NormalizeLineEndings(root, "\n").ToFullString(),
+                        "The normalization must rewrite the line break.");
     }
 
     #endregion // Methods

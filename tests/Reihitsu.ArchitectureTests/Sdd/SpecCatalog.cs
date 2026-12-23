@@ -305,15 +305,23 @@ internal static class SpecCatalog
                 switch (node)
                 {
                     case TypeDeclarationSyntax typeDeclaration:
-                        declaredTypes.Add(GetTypeKey(typeDeclaration.Identifier.ValueText, typeDeclaration.TypeParameterList?.Parameters.Count ?? 0));
+                        {
+                            declaredTypes.Add(GetTypeKey(typeDeclaration.Identifier.ValueText,
+                                                         typeDeclaration.TypeParameterList?.Parameters.Count ?? 0));
+                        }
                         break;
 
                     case EnumDeclarationSyntax enumDeclaration:
-                        declaredTypes.Add(GetTypeKey(enumDeclaration.Identifier.ValueText, 0));
+                        {
+                            declaredTypes.Add(GetTypeKey(enumDeclaration.Identifier.ValueText, 0));
+                        }
                         break;
 
                     case DelegateDeclarationSyntax delegateDeclaration:
-                        declaredTypes.Add(GetTypeKey(delegateDeclaration.Identifier.ValueText, delegateDeclaration.TypeParameterList?.Parameters.Count ?? 0));
+                        {
+                            declaredTypes.Add(GetTypeKey(delegateDeclaration.Identifier.ValueText,
+                                                         delegateDeclaration.TypeParameterList?.Parameters.Count ?? 0));
+                        }
                         break;
                 }
             }

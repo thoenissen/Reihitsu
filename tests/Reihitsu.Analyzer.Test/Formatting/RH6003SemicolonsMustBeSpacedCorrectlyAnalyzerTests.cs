@@ -213,7 +213,8 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
 
         Assert.AreEqual(TextSpan.FromBounds(5, 7), SameLinePrecedingWhitespaceAnalysis.GetSpan(sameLineText, sameLine.Length - 1));
         Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(continuationText, continuation.LastIndexOf(';')));
-        Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(carriageReturnLineFeedText, carriageReturnLineFeedText.ToString().LastIndexOf(';')));
+        Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(carriageReturnLineFeedText,
+                                                                  carriageReturnLineFeedText.ToString().LastIndexOf(';')));
     }
 
     /// <summary>

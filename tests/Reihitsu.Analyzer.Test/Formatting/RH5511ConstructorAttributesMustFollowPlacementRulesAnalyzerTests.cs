@@ -504,7 +504,11 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
                                  }
                                  """;
 
-        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -544,7 +548,9 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
                                  }
                                  """;
 
-        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>

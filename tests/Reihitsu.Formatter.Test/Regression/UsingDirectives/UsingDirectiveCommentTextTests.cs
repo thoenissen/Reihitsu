@@ -455,7 +455,9 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), result.Output.GetText(TestContext.CancellationToken).ToString(), $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            result.Output.GetText(TestContext.CancellationToken).ToString(),
+                            $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -471,12 +473,16 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
             var text = NormalizeLineEndings(input, endOfLine);
             var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
 
-            Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, tree.GetDiagnostics(TestContext.CancellationToken), "The fixture must parse without an error.");
+            Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error,
+                                  tree.GetDiagnostics(TestContext.CancellationToken),
+                                  "The fixture must parse without an error.");
 
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
-            Assert.AreEqual(text, result.Output.GetText(TestContext.CancellationToken).ToString(), $"The formatter must return the document unchanged under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(text,
+                            result.Output.GetText(TestContext.CancellationToken).ToString(),
+                            $"The formatter must return the document unchanged under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

@@ -50,7 +50,10 @@ internal sealed class BlankLinePhase : IFormattingPhase
     /// <inheritdoc/>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root, context.LanguageVersion, CreateRewriters(context, cancellationToken), cancellationToken);
+        return SingleLineInterpolationUtilities.RunKeepingSingleLineInterpolations(root,
+                                                                                   context.LanguageVersion,
+                                                                                   CreateRewriters(context, cancellationToken),
+                                                                                   cancellationToken);
     }
 
     #endregion // IFormattingPhase

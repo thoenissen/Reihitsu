@@ -747,9 +747,11 @@ public class RH7309RegionsShouldFollowCategoryOrderInitializationOrderTests : Ba
 
         await Verify(source,
                      fixedSource,
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithLanguageVersion(LanguageVersion.CSharp13))
-                                                                                      : solution));
+                     test => test.SolutionTransforms.Add((solution,
+                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                            ? solution.WithProjectParseOptions(projectId,
+                                                                                                               parseOptions.WithLanguageVersion(LanguageVersion.CSharp13))
+                                                                            : solution));
     }
 
     /// <summary>

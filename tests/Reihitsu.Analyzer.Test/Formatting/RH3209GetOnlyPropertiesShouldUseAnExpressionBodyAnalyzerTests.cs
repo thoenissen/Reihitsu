@@ -916,7 +916,11 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(source, fixedSource, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp6)));
+        await Verify(source,
+                     fixedSource,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp6)));
     }
 
     /// <summary>
@@ -945,7 +949,11 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(source, fixedSource, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp7)));
+        await Verify(source,
+                     fixedSource,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp7)));
     }
 
     /// <summary>
@@ -975,7 +983,10 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp5)));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp5)));
     }
 
     /// <summary>
@@ -2266,7 +2277,8 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheMemberAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheMemberAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode,
+                                                                                                              string endOfLine)
     {
         const string source = """
                               class C
@@ -2283,7 +2295,11 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -2314,7 +2330,9 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
@@ -2332,7 +2350,8 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheMemberAndAMemberInFrontOfItGoesOntoTheNextLineWithTheMember(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheMemberAndAMemberInFrontOfItGoesOntoTheNextLineWithTheMember(DocumentationMode documentationMode,
+                                                                                                                string endOfLine)
     {
         const string source = """
                               class C
@@ -2349,7 +2368,11 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -2380,7 +2403,9 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
@@ -2599,9 +2624,13 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     {
         var actual = await ApplyCodeFixesAtInOrderAsync(ConvertEndOfLine(ChainedProperties, endOfLine),
                                                         RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzer.DiagnosticId,
-                                                        order.Select(name => (Func<SyntaxNode, Location>)(root => FindAccessorList(root, name.ToString()).GetLocation())).ToArray());
+                                                        order.Select(name => (Func<SyntaxNode, Location>)(root => FindAccessorList(root,
+                                                                                                                                   name.ToString()).GetLocation()))
+                                                             .ToArray());
 
-        Assert.AreEqual(ConvertEndOfLine(ChainedPropertiesFixed, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+        Assert.AreEqual(ConvertEndOfLine(ChainedPropertiesFixed, endOfLine),
+                        actual,
+                        $"The fixes applied in the order {order} must give the result of Fix All.");
 
         await Verify(actual);
     }

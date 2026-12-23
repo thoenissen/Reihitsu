@@ -423,7 +423,9 @@ public class CleanupPhaseTests
         var result = CleanupPhase.Execute(rewritten, TestContext.CancellationToken);
 
         // Assert
-        Assert.AreEqual("class Foo\n{\n    int x;\n}", result.ToFullString(), "Whitespace in front of a line break in the next token's leading trivia should be removed.");
+        Assert.AreEqual("class Foo\n{\n    int x;\n}",
+                        result.ToFullString(),
+                        "Whitespace in front of a line break in the next token's leading trivia should be removed.");
     }
 
     /// <summary>
@@ -485,7 +487,9 @@ public class CleanupPhaseTests
         var actual = result.ToFullString();
 
         // Assert
-        Assert.AreEqual("class Foo\n{\n    int x;\n\n}", actual, "White space that starts with the byte order mark character in the middle of the text should be removed.");
+        Assert.AreEqual("class Foo\n{\n    int x;\n\n}",
+                        actual,
+                        "White space that starts with the byte order mark character in the middle of the text should be removed.");
     }
 
     #endregion // Methods

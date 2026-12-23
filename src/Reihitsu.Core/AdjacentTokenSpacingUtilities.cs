@@ -130,12 +130,14 @@ public static class AdjacentTokenSpacingUtilities
         var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(token);
 
         var hasLeadingSpace = previousToken != default
-                              && previousToken.GetLocation().GetLineSpan().EndLinePosition.Line == token.GetLocation().GetLineSpan().StartLinePosition.Line
+                              && previousToken.GetLocation().GetLineSpan().EndLinePosition.Line
+                                 == token.GetLocation().GetLineSpan().StartLinePosition.Line
                               && token.SpanStart > 0
                               && (sourceText[token.SpanStart - 1] == ' ' || sourceText[token.SpanStart - 1] == '\t')
                               && TouchesCommentInFront(token, sourceText) == false;
         var hasTrailingSpace = nextToken != default
-                               && nextToken.GetLocation().GetLineSpan().StartLinePosition.Line == token.GetLocation().GetLineSpan().StartLinePosition.Line
+                               && nextToken.GetLocation().GetLineSpan().StartLinePosition.Line
+                                  == token.GetLocation().GetLineSpan().StartLinePosition.Line
                                && token.Span.End < sourceText.Length
                                && (sourceText[token.Span.End] == ' ' || sourceText[token.Span.End] == '\t')
                                && TouchesCommentBehind(token, sourceText) == false;

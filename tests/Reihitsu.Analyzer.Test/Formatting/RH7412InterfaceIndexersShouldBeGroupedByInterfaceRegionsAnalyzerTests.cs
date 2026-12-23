@@ -100,7 +100,8 @@ public class RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzer.DiagnosticId, CreateMessage("IIndexable")));
+        await Verify(testData,
+                     Diagnostics(RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzer.DiagnosticId, CreateMessage("IIndexable")));
     }
 
     /// <summary>
@@ -155,7 +156,8 @@ public class RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzer.DiagnosticId, CreateMessage("IIndexable")));
+        await Verify(testData,
+                     Diagnostics(RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzer.DiagnosticId, CreateMessage("IIndexable")));
     }
 
     /// <summary>
@@ -178,7 +180,8 @@ public class RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzerTes
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzer.DiagnosticId, CreateMessage("IIndexable")));
+        await Verify(testData,
+                     Diagnostics(RH7412InterfaceIndexersShouldBeGroupedByInterfaceRegionsAnalyzer.DiagnosticId, CreateMessage("IIndexable")));
     }
 
     /// <summary>

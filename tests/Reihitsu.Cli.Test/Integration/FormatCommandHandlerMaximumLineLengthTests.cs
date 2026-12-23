@@ -361,7 +361,11 @@ public class FormatCommandHandlerMaximumLineLengthTests
                           });
 
         var result = Program.ParseArguments(arguments);
-        var dependencies = new FormatCommandDependencies(new DefaultFileSystem(), new CapturedConsoleOutput(), Substitute.For<IConsoleInput>(), formatter, Substitute.For<IDiffGenerator>());
+        var dependencies = new FormatCommandDependencies(new DefaultFileSystem(),
+                                                         new CapturedConsoleOutput(),
+                                                         Substitute.For<IConsoleInput>(),
+                                                         formatter,
+                                                         Substitute.For<IDiffGenerator>());
 
         Assert.IsNull(result.ArgumentError);
 

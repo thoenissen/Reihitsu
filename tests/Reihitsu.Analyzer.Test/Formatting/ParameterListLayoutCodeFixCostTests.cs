@@ -221,7 +221,10 @@ public class ParameterListLayoutCodeFixCostTests
     /// <param name="diagnosticId">The diagnostic the fix is applied for</param>
     /// <param name="selectReportedToken">Selects the token the diagnostic is located on</param>
     /// <returns>The document and the diagnostic</returns>
-    private static async Task<(Document Document, Diagnostic Diagnostic)> CreateInputAsync(AdhocWorkspace workspace, string source, string diagnosticId, Func<ParameterListSyntax, SyntaxToken> selectReportedToken)
+    private static async Task<(Document Document, Diagnostic Diagnostic)> CreateInputAsync(AdhocWorkspace workspace,
+                                                                                           string source,
+                                                                                           string diagnosticId,
+                                                                                           Func<ParameterListSyntax, SyntaxToken> selectReportedToken)
     {
         var projectId = ProjectId.CreateNewId();
         var documentId = DocumentId.CreateNewId(projectId);
@@ -293,7 +296,10 @@ public class ParameterListLayoutCodeFixCostTests
     /// <param name="createInputSource">Creates the source of the input for a length and a line ending</param>
     /// <param name="selectReportedToken">Selects the token the diagnostic is located on</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyLinearCostAsync(CodeFixProvider codeFixProvider, string diagnosticId, Func<int, string, string> createInputSource, Func<ParameterListSyntax, SyntaxToken> selectReportedToken)
+    private async Task VerifyLinearCostAsync(CodeFixProvider codeFixProvider,
+                                             string diagnosticId,
+                                             Func<int, string, string> createInputSource,
+                                             Func<ParameterListSyntax, SyntaxToken> selectReportedToken)
     {
         foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
@@ -301,11 +307,18 @@ public class ParameterListLayoutCodeFixCostTests
 
             using (var workspace = new AdhocWorkspace())
             {
-                var baseInput = await CreateInputAsync(workspace, createInputSource(BaseLength, endOfLine), diagnosticId, selectReportedToken).ConfigureAwait(false);
-                var longInput = await CreateInputAsync(workspace, createInputSource(BaseLength * LinearCostVerifier.GrowthFactor, endOfLine), diagnosticId, selectReportedToken).ConfigureAwait(false);
+                var baseInput = await CreateInputAsync(workspace,
+                                                       createInputSource(BaseLength, endOfLine),
+                                                       diagnosticId,
+                                                       selectReportedToken).ConfigureAwait(false);
+                var longInput = await CreateInputAsync(workspace,
+                                                       createInputSource(BaseLength * LinearCostVerifier.GrowthFactor, endOfLine),
+                                                       diagnosticId,
+                                                       selectReportedToken).ConfigureAwait(false);
 
                 Assert.AreEqual(CreateFixedSource(BaseLength, endOfLine), await ApplyAsync(codeFixProvider, baseInput).ConfigureAwait(false));
-                Assert.AreEqual(CreateFixedSource(BaseLength * LinearCostVerifier.GrowthFactor, endOfLine), await ApplyAsync(codeFixProvider, longInput).ConfigureAwait(false));
+                Assert.AreEqual(CreateFixedSource(BaseLength * LinearCostVerifier.GrowthFactor, endOfLine),
+                                await ApplyAsync(codeFixProvider, longInput).ConfigureAwait(false));
 
                 await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                                   $"{diagnosticId} {endingName}",
@@ -316,7 +329,8 @@ public class ParameterListLayoutCodeFixCostTests
                                                                   LongRepetitions,
                                                                   true,
                                                                   () => ApplyAsync(codeFixProvider, baseInput),
-                                                                  () => ApplyAsync(codeFixProvider, longInput)).ConfigureAwait(false);
+                                                                  () => ApplyAsync(codeFixProvider, longInput))
+                                        .ConfigureAwait(false);
             }
         }
     }

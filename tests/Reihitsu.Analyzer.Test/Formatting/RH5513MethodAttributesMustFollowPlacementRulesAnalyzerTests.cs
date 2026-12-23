@@ -1244,7 +1244,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<BlockSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<BlockSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                  scope => scope.CloseBraceToken);
     }
 
     /// <summary>
@@ -1279,7 +1280,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<SwitchStatementSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<SwitchStatementSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                            scope => scope.OpenBraceToken);
     }
 
     /// <summary>
@@ -1310,7 +1312,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                         break;
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<SwitchStatementSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<SwitchStatementSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                            scope => scope.CloseBraceToken);
     }
 
     /// <summary>
@@ -1351,7 +1354,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                  scope => scope.CloseBraceToken);
     }
 
     /// <summary>
@@ -1388,7 +1392,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                  scope => scope.CloseBraceToken);
     }
 
     /// <summary>
@@ -1424,7 +1429,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                  scope => scope.CloseBraceToken);
     }
 
     /// <summary>
@@ -1464,7 +1470,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 internal sealed record Config(Action Handler);
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<InitializerExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                  scope => scope.CloseBraceToken);
     }
 
     /// <summary>
@@ -1501,7 +1508,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<AnonymousObjectCreationExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<AnonymousObjectCreationExpressionSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                              scope => scope.CloseBraceToken);
     }
 
     /// <summary>
@@ -1812,9 +1820,11 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
 
         await Verify(testCode,
                      fixedCode,
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
-                                                                                      : solution));
+                     test => test.SolutionTransforms.Add((solution,
+                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                            ? solution.WithProjectParseOptions(projectId,
+                                                                                                               parseOptions.WithDocumentationMode(documentationMode))
+                                                                            : solution));
     }
 
     /// <summary>

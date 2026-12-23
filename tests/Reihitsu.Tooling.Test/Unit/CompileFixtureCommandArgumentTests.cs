@@ -162,7 +162,8 @@ public sealed class CompileFixtureCommandArgumentTests
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.Contains("== D.cs == compiles", output);
-            Assert.AreEqual($"compile-fixture: Warning: C# language version '{value}' is newer than the newest supported version 15.0; compiling for 15.0.{Environment.NewLine}", error);
+            Assert.AreEqual($"compile-fixture: Warning: C# language version '{value}' is newer than the newest supported version 15.0; compiling for 15.0.{Environment.NewLine}",
+                            error);
         }
     }
 

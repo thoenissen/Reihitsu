@@ -443,9 +443,11 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
                      test =>
                      {
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", LimitOne));
-                         test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                  ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
-                                                                                  : solution);
+                         test.SolutionTransforms.Add((solution,
+                                                      projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                        ? solution.WithProjectParseOptions(projectId,
+                                                                                                           parseOptions.WithDocumentationMode(documentationMode))
+                                                                        : solution);
                      },
                      LineLimit(0, 2, 1),
                      LineLimit(1, 5, 1));
@@ -603,7 +605,10 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     [Requirement("RH2008-001")]
     public async Task TestSettingAppliesToTestCode()
     {
-        await VerifyLines(TwoAndThreeLineMethods, """{ "design": { "maximumTestMethodLines": 2 } }""", "build_property.IsTestProject = true", LineLimit(0, 3, 2));
+        await VerifyLines(TwoAndThreeLineMethods,
+                          """{ "design": { "maximumTestMethodLines": 2 } }""",
+                          "build_property.IsTestProject = true",
+                          LineLimit(0, 3, 2));
     }
 
     /// <summary>
@@ -2040,7 +2045,8 @@ public class RH2008MethodsShouldNotExceedTheLineLimitAnalyzerTests : AnalyzerTes
     /// <returns>Expected diagnostic</returns>
     private static DiagnosticResult LineLimit(int markupKey, int count, int limit)
     {
-        return Diagnostic(RH2008MethodsShouldNotExceedTheLineLimitAnalyzer.DiagnosticId).WithLocation(markupKey, DiagnosticLocationOptions.InterpretAsMarkupKey)
+        return Diagnostic(RH2008MethodsShouldNotExceedTheLineLimitAnalyzer.DiagnosticId).WithLocation(markupKey,
+                                                                                                      DiagnosticLocationOptions.InterpretAsMarkupKey)
                                                                                         .WithMessage(string.Format(MessageFormat, count, limit));
     }
 

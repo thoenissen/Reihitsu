@@ -144,7 +144,9 @@ internal static class ExpressionBodyCodeFixUtilities
 
         var lastSignatureToken = bodyStartToken.GetPreviousToken();
         var formattedLastSignatureToken = formattedBodyStartToken.GetPreviousToken();
-        var fixedMember = withBodyOf(member.ReplaceToken(lastSignatureToken, lastSignatureToken.WithTrailingTrivia(formattedLastSignatureToken.TrailingTrivia)), formattedMember);
+        var fixedMember = withBodyOf(member.ReplaceToken(lastSignatureToken,
+                                                         lastSignatureToken.WithTrailingTrivia(formattedLastSignatureToken.TrailingTrivia)),
+                                     formattedMember);
 
         return fixedMember == null
                    ? document

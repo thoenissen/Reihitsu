@@ -90,7 +90,8 @@ public class RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzerTests : Batc
 
         await Verify(ConvertEndOfLine(testCode, endOfLine),
                      ConvertEndOfLine(fixedCode, endOfLine),
-                     test => test.FixedState.ExpectedDiagnostics.AddRange(Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)),
+                     test => test.FixedState.ExpectedDiagnostics.AddRange(Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
+                                                                                      MessageFormat)),
                      Diagnostics(RH5418EmptyUnionsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 

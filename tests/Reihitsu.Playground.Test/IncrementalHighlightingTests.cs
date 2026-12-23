@@ -34,7 +34,26 @@ public class IncrementalHighlightingTests
     /// <summary>
     /// The texts inserted at every position of a source: each can change the syntax of text behind it that it leaves as it is
     /// </summary>
-    private static readonly string[] _insertions = ["/*", "*/", "\"", "\"\"\"", "'", "@", "$", "{", "}", "x", " ", "///", "\n", "\r\n", "#if A\n", "#else\n", "#endif\n", "#region R\n"];
+    private static readonly string[] _insertions = [
+                                                       "/*",
+                                                       "*/",
+                                                       "\"",
+                                                       "\"\"\"",
+                                                       "'",
+                                                       "@",
+                                                       "$",
+                                                       "{",
+                                                       "}",
+                                                       "x",
+                                                       " ",
+                                                       "///",
+                                                       "\n",
+                                                       "\r\n",
+                                                       "#if A\n",
+                                                       "#else\n",
+                                                       "#endif\n",
+                                                       "#region R\n"
+                                                   ];
 
     #endregion // Fields
 
@@ -210,7 +229,9 @@ public class IncrementalHighlightingTests
 
             Assert.IsNotEmpty(PlaygroundMarkup.GetMarks(copy), "The format must mark the errors of the invalid input.");
             Assert.AreEqual(invalid, copy.TextContent);
-            Assert.AreSequenceEqual(GetFreshCategories(context, invalid), PlaygroundMarkup.GetCharacterCategories(copy), "The marks must not change the colours.");
+            Assert.AreSequenceEqual(GetFreshCategories(context, invalid),
+                                    PlaygroundMarkup.GetCharacterCategories(copy),
+                                    "The marks must not change the colours.");
 
             PlaygroundMarkup.Type(page, edited);
 
@@ -313,7 +334,9 @@ public class IncrementalHighlightingTests
         var copy = PlaygroundMarkup.GetInputCopy(page);
 
         Assert.AreEqual(text, copy.TextContent, "The coloured copy must hold the input's text.");
-        Assert.AreSequenceEqual(GetFreshCategories(context, text), PlaygroundMarkup.GetCharacterCategories(copy), $"The colours of the copy must be those a fresh page shows for: {Escape(text)}");
+        Assert.AreSequenceEqual(GetFreshCategories(context, text),
+                                PlaygroundMarkup.GetCharacterCategories(copy),
+                                $"The colours of the copy must be those a fresh page shows for: {Escape(text)}");
         Assert.AreEqual(RenderFresh(context, text), copy.InnerHtml, $"The copy must be the one a fresh page shows for: {Escape(text)}");
     }
 
@@ -350,11 +373,15 @@ public class IncrementalHighlightingTests
     {
         var forward = PlaygroundHighlighter.Highlight(edited, [], original);
 
-        Assert.AreEqual(RenderFresh(context, edited), context.Render(forward.Content).Markup, $"Editing {Escape(source)} into {Escape(edited)} must give a fresh page's highlighting.");
+        Assert.AreEqual(RenderFresh(context, edited),
+                        context.Render(forward.Content).Markup,
+                        $"Editing {Escape(source)} into {Escape(edited)} must give a fresh page's highlighting.");
 
         var back = PlaygroundHighlighter.Highlight(source, [], forward);
 
-        Assert.AreEqual(RenderFresh(context, source), context.Render(back.Content).Markup, $"Editing {Escape(edited)} back into {Escape(source)} must give a fresh page's highlighting.");
+        Assert.AreEqual(RenderFresh(context, source),
+                        context.Render(back.Content).Markup,
+                        $"Editing {Escape(edited)} back into {Escape(source)} must give a fresh page's highlighting.");
     }
 
     /// <summary>

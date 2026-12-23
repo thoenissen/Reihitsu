@@ -32,7 +32,12 @@ public class RH6021ColonsMustBeSpacedCorrectlyCodeFixProvider : CommentSafeSpanR
     #region CommentSafeSpanReplacementCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetReplacement(SyntaxNode root, SourceText sourceText, TextSpan diagnosticSpan, out TextSpan guardSpan, out TextSpan replacementSpan, out string replacementText)
+    protected override bool TryGetReplacement(SyntaxNode root,
+                                              SourceText sourceText,
+                                              TextSpan diagnosticSpan,
+                                              out TextSpan guardSpan,
+                                              out TextSpan replacementSpan,
+                                              out string replacementText)
     {
         var token = root.FindToken(diagnosticSpan.Start);
         var previousToken = token.GetPreviousToken();

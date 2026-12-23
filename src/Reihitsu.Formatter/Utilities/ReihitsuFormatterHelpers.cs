@@ -8,6 +8,7 @@ using Microsoft.CodeAnalysis.Text;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
+using Reihitsu.Formatter.Pipeline.Core.WidthWrap;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
@@ -134,15 +135,16 @@ internal static class ReihitsuFormatterHelpers
         return GetOutermostConditionalGroups(root).Any(group => root.DescendantTokens(group)
                                                                     .Any(token => IsHidingCarrier(token, group)
                                                                                   || token.LeadingTrivia.Any(trivia => IsHidingCarrier(trivia, group))
-                                                                                  || token.TrailingTrivia.Any(trivia => IsHidingCarrier(trivia, group))));
+                                                                                  || token.TrailingTrivia.Any(trivia => IsHidingCarrier(trivia,
+                                                                                                                                        group))));
     }
 
     /// <summary>
-    /// Captures the facts about the construct a target stands in in its document (FMT-PIPE-024), one flag for each decision
-    /// of the line-break phase that reads the target's ancestors. Each flag is the answer that decision's own predicate gives
-    /// for the target while it is still part of its document
+    /// Captures the facts about the construct a target or a context stands in in its document (FMT-PIPE-024), one flag for each
+    /// decision of the line-break phase that reads the node's ancestors. Each flag is the answer that decision's own predicate
+    /// gives for the node while it is still part of its document
     /// </summary>
-    /// <param name="target">The target, still part of its document</param>
+    /// <param name="target">The target or the context, still part of its document</param>
     /// <returns>The facts</returns>
     internal static RootConstruct CaptureRootConstruct(SyntaxNode target)
     {
@@ -180,6 +182,23 @@ internal static class ReihitsuFormatterHelpers
             && LineBreakInitializerRewriter.IsAssignedCollectionInitializer(initializer, RootConstruct.None))
         {
             facts |= RootConstruct.AssignedCollectionInitializer;
+        }
+
+        var surroundings = WidthConstructSurroundings.Of(target);
+
+        if (surroundings.IsInTuple || surroundings.IsInForHeader)
+        {
+            facts |= RootConstruct.JoinedConstruct;
+        }
+
+        if (surroundings.IsInForHeader)
+        {
+            facts |= RootConstruct.ForHeader;
+        }
+
+        if (surroundings.IsInIndexOrSize)
+        {
+            facts |= RootConstruct.IndexOrSize;
         }
 
         return facts;

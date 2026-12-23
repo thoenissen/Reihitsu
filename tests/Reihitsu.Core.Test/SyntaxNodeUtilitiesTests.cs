@@ -131,7 +131,8 @@ public class SyntaxNodeUtilitiesTests
                                                   "second");
                                            """);
 
-        Assert.IsFalse(SyntaxNodeUtilities.IsSingleLineSpan(argumentList.SyntaxTree, TextSpan.FromBounds(argumentList.SpanStart, argumentList.Span.End)));
+        Assert.IsFalse(SyntaxNodeUtilities.IsSingleLineSpan(argumentList.SyntaxTree,
+                                                            TextSpan.FromBounds(argumentList.SpanStart, argumentList.Span.End)));
     }
 
     /// <summary>
@@ -375,8 +376,12 @@ public class SyntaxNodeUtilitiesTests
                                              }
                                              """);
 
-        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia), attributeList.CloseBracketToken.TrailingTrivia, "The token must be skipped behind the list's closing bracket.");
-        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, attributeList.GetDiagnostics(), "The skipped token must be reported as an error on the list's trivia.");
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia),
+                        attributeList.CloseBracketToken.TrailingTrivia,
+                        "The token must be skipped behind the list's closing bracket.");
+        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error,
+                        attributeList.GetDiagnostics(),
+                        "The skipped token must be reported as an error on the list's trivia.");
         Assert.IsFalse(SyntaxNodeUtilities.InteriorContainsSyntaxError(attributeList));
     }
 
@@ -401,8 +406,12 @@ public class SyntaxNodeUtilitiesTests
                                         .OfType<FieldDeclarationSyntax>()
                                         .Last();
 
-        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.ConflictMarkerTrivia), field.GetLeadingTrivia(), "The merge-conflict marker must lie in the field's leading trivia.");
-        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, field.GetDiagnostics(), "The merge-conflict marker must be reported as an error on the field's trivia.");
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.ConflictMarkerTrivia),
+                        field.GetLeadingTrivia(),
+                        "The merge-conflict marker must lie in the field's leading trivia.");
+        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error,
+                        field.GetDiagnostics(),
+                        "The merge-conflict marker must be reported as an error on the field's trivia.");
         Assert.IsFalse(SyntaxNodeUtilities.InteriorContainsSyntaxError(field));
     }
 
@@ -418,7 +427,9 @@ public class SyntaxNodeUtilitiesTests
                                              internal class TestClass;
                                              """);
 
-        Assert.Contains(diagnostic => diagnostic.Id == "CS8848" && diagnostic.Severity == DiagnosticSeverity.Warning, attributeList.GetDiagnostics(), "The list must hold the parser warning.");
+        Assert.Contains(diagnostic => diagnostic.Id == "CS8848" && diagnostic.Severity == DiagnosticSeverity.Warning,
+                        attributeList.GetDiagnostics(),
+                        "The list must hold the parser warning.");
         Assert.IsFalse(SyntaxNodeUtilities.InteriorContainsSyntaxError(attributeList));
     }
 

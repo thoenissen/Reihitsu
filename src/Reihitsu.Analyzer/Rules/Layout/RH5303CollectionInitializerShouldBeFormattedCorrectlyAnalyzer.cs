@@ -59,11 +59,21 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer : Dia
         switch (collectionInitializer.Parent)
         {
             case ObjectCreationExpressionSyntax { Initializer: not null } objectCreationExpression:
-                AnalyzeCollectionInitializer(context, objectCreationExpression, objectCreationExpression.NewKeyword, objectCreationExpression.Initializer);
+                {
+                    AnalyzeCollectionInitializer(context,
+                                                 objectCreationExpression,
+                                                 objectCreationExpression.NewKeyword,
+                                                 objectCreationExpression.Initializer);
+                }
                 break;
 
             case ImplicitObjectCreationExpressionSyntax { Initializer: not null } implicitObjectCreationExpression:
-                AnalyzeCollectionInitializer(context, implicitObjectCreationExpression, implicitObjectCreationExpression.NewKeyword, implicitObjectCreationExpression.Initializer);
+                {
+                    AnalyzeCollectionInitializer(context,
+                                                 implicitObjectCreationExpression,
+                                                 implicitObjectCreationExpression.NewKeyword,
+                                                 implicitObjectCreationExpression.Initializer);
+                }
                 break;
         }
     }
@@ -75,7 +85,10 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer : Dia
     /// <param name="diagnosticNode">Node used for diagnostics</param>
     /// <param name="newKeyword">The <c>new</c> keyword</param>
     /// <param name="collectionInitializer">Collection initializer</param>
-    private void AnalyzeCollectionInitializer(SyntaxNodeAnalysisContext context, SyntaxNode diagnosticNode, SyntaxToken newKeyword, InitializerExpressionSyntax collectionInitializer)
+    private void AnalyzeCollectionInitializer(SyntaxNodeAnalysisContext context,
+                                              SyntaxNode diagnosticNode,
+                                              SyntaxToken newKeyword,
+                                              InitializerExpressionSyntax collectionInitializer)
     {
         var newKeywordPosition = newKeyword.GetLocation().GetLineSpan().StartLinePosition;
 
@@ -93,7 +106,10 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer : Dia
     /// <param name="diagnosticNode">Node used for diagnostics</param>
     /// <param name="collectionInitializer">Collection initializer</param>
     /// <returns>Are all braces valid?</returns>
-    private bool CheckBraces(SyntaxNodeAnalysisContext context, LinePosition newKeywordPosition, SyntaxNode diagnosticNode, InitializerExpressionSyntax collectionInitializer)
+    private bool CheckBraces(SyntaxNodeAnalysisContext context,
+                             LinePosition newKeywordPosition,
+                             SyntaxNode diagnosticNode,
+                             InitializerExpressionSyntax collectionInitializer)
     {
         if (InitializerLayoutAnalysisUtilities.IsAlignedAt(collectionInitializer.OpenBraceToken, newKeywordPosition.Character)
             && InitializerLayoutAnalysisUtilities.IsAlignedAt(collectionInitializer.CloseBraceToken, newKeywordPosition.Character))
@@ -126,7 +142,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer : Dia
             if (expressionLine <= openBraceLine
                 || expressionLine >= closeBraceLine
                 || expressionLines.Add(expressionLine) == false
-                || InitializerLayoutAnalysisUtilities.IsAlignedAt(firstToken, anchorPosition.Character + SyntaxIndentationUtilities.IndentSize) == false)
+                || InitializerLayoutAnalysisUtilities.IsAlignedAt(firstToken,
+                                                                  anchorPosition.Character + SyntaxIndentationUtilities.IndentSize) == false)
             {
                 // Report at the offending element so multiple misaligned elements do not produce duplicate
                 // diagnostics that all share the whole creation expression's span
@@ -138,7 +155,9 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer : Dia
             if (expression is InitializerExpressionSyntax complexElement
                 && complexElement.IsKind(SyntaxKind.ComplexElementInitializerExpression))
             {
-                var misalignment = InitializerLayoutAnalysisUtilities.FindFirstComplexElementMisalignment(complexElement, anchorPosition.Character + SyntaxIndentationUtilities.IndentSize);
+                var misalignment = InitializerLayoutAnalysisUtilities.FindFirstComplexElementMisalignment(complexElement,
+                                                                                                          anchorPosition.Character
+                                                                                                          + SyntaxIndentationUtilities.IndentSize);
 
                 if (misalignment != null)
                 {

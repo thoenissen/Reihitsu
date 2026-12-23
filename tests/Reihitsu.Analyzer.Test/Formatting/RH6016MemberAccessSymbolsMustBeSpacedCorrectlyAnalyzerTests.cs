@@ -512,7 +512,10 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                  }
                                  """;
 
-        await Verify(testData, fixedData, AllowUnsafe, Diagnostics(RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     AllowUnsafe,
+                     Diagnostics(RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

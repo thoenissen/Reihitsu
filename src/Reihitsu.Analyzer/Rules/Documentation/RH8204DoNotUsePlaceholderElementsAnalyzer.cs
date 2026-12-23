@@ -45,7 +45,9 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzer : DiagnosticAnalyzerBase
     private void OnXmlElement(SyntaxNodeAnalysisContext context)
     {
         if (context.Node is not XmlNodeSyntax xmlNode
-            || string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(xmlNode), "placeholder", StringComparison.OrdinalIgnoreCase) == false)
+            || string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(xmlNode),
+                             "placeholder",
+                             StringComparison.OrdinalIgnoreCase) == false)
         {
             return;
         }

@@ -15,11 +15,12 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a leading comma of a tuple expression, which no requirement moves behind the element in front of it, stays
-    /// aligned with the tuple's first element
+    /// Verifies that a comma that starts a line of a tuple expression joins the element in front of it, like every token of a tuple
+    /// that can stand on one line
     /// </summary>
     [TestMethod]
-    public void TupleLeadingCommaStaysAligned()
+    [Requirement("FMT-BREAK-100")]
+    public void TupleLeadingCommaIsJoined()
     {
         // Arrange
         const string input = """
@@ -35,31 +36,6 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
                              }
                              """;
 
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that a leading comma of a tuple expression placed at the block column is moved under the tuple's first element
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-012")]
-    public void TupleLeadingCommaAtBlockColumnIsAlignedWithTheElements()
-    {
-        // Arrange
-        const string input = """
-                             namespace Demo;
-
-                             internal class Example
-                             {
-                                 internal void M()
-                                 {
-                                     var pair = (1
-                                     , 2);
-                                 }
-                             }
-                             """;
-
         const string expected = """
                                 namespace Demo;
 
@@ -67,8 +43,7 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
                                 {
                                     internal void M()
                                     {
-                                        var pair = (1
-                                                    , 2);
+                                        var pair = (1, 2);
                                     }
                                 }
                                 """;
@@ -78,9 +53,11 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line inside a tuple element that a line comment holds is aligned with the element's first token
+    /// Verifies that a line inside a tuple element that a line comment holds is aligned with the element's first token, and that
+    /// the element behind it starts a line of its own under the first one
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-100")]
     [Requirement("FMT-INDENT-013")]
     public void TupleElementInteriorLineHeldByLineCommentIsAlignedWithTheElement()
     {
@@ -106,7 +83,8 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
                                     internal void M()
                                     {
                                         var pair = (( // keep
-                                                    1), 2);
+                                                    1),
+                                                    2);
                                     }
                                 }
                                 """;

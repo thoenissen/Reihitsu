@@ -22,7 +22,9 @@ public class RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedCodeFixProvi
     /// Constructor
     /// </summary>
     public RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedCodeFixProvider()
-        : base(RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, CodeFixResources.RH3206Title, new RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzer())
+        : base(RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzer.DiagnosticId,
+               CodeFixResources.RH3206Title,
+               new RH3206ExpressionStyleConversionOperatorsShouldNotBeUsedAnalyzer())
     {
     }
 

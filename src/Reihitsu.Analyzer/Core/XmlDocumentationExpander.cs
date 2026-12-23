@@ -23,7 +23,9 @@ internal static class XmlDocumentationExpander
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The expanded XML documentation root, when available</returns>
-    internal static XElement GetExpandedDocumentation(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static XElement GetExpandedDocumentation(MemberDeclarationSyntax declaration,
+                                                      SemanticModel semanticModel,
+                                                      CancellationToken cancellationToken)
     {
         var declaredSymbol = GetDeclaredSymbol(declaration, semanticModel, cancellationToken);
 
@@ -37,7 +39,9 @@ internal static class XmlDocumentationExpander
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The expanded XML documentation root, when available</returns>
-    internal static XElement GetExpandedDocumentation(EnumMemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static XElement GetExpandedDocumentation(EnumMemberDeclarationSyntax declaration,
+                                                      SemanticModel semanticModel,
+                                                      CancellationToken cancellationToken)
     {
         var declaredSymbol = semanticModel.GetDeclaredSymbol(declaration, cancellationToken);
 
@@ -85,7 +89,9 @@ internal static class XmlDocumentationExpander
     /// front of a placeholder type, with the tree's path and the compilation's options, so the compiler resolves every
     /// <c>&lt;include&gt;</c> element as it does for the part itself
     /// </remarks>
-    internal static XElement GetExpandedDocumentationOfPart(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static XElement GetExpandedDocumentationOfPart(MemberDeclarationSyntax declaration,
+                                                            SemanticModel semanticModel,
+                                                            CancellationToken cancellationToken)
     {
         var documentationText = string.Concat(DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration)
                                                                               .Select(obj => obj.ToFullString() + "\n"));
@@ -97,7 +103,10 @@ internal static class XmlDocumentationExpander
             return null;
         }
 
-        var placeholderTree = CSharpSyntaxTree.ParseText(documentationText + "class P\n{\n}\n", parseOptions, declaration.SyntaxTree.FilePath, cancellationToken: cancellationToken);
+        var placeholderTree = CSharpSyntaxTree.ParseText(documentationText + "class P\n{\n}\n",
+                                                         parseOptions,
+                                                         declaration.SyntaxTree.FilePath,
+                                                         cancellationToken: cancellationToken);
         var placeholderCompilation = CSharpCompilation.Create(semanticModel.Compilation.AssemblyName, [placeholderTree], options: compilationOptions);
 
         return ParseExpandedDocumentation(placeholderCompilation.GetTypeByMetadataName("P"), cancellationToken);
@@ -139,7 +148,8 @@ internal static class XmlDocumentationExpander
     /// <returns>The first matching element, when present</returns>
     internal static XElement GetFirstExpandedElement(XElement expandedDocumentation, string tagName)
     {
-        return expandedDocumentation?.Elements().FirstOrDefault(obj => string.Equals(obj.Name.LocalName, tagName, StringComparison.OrdinalIgnoreCase));
+        return expandedDocumentation?.Elements()
+                                    .FirstOrDefault(obj => string.Equals(obj.Name.LocalName, tagName, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

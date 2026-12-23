@@ -27,7 +27,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     /// Constructor
     /// </summary>
     public RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider()
-        : base(RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer.DiagnosticId, CodeFixResources.RH3208Title, new RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer())
+        : base(RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer.DiagnosticId,
+               CodeFixResources.RH3208Title,
+               new RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer())
     {
     }
 
@@ -109,10 +111,16 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
 
         if (contextNode == localFunction)
         {
-            return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, localFunction, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
+            return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, localFunction, cancellationToken, CodeFixLineLength.NoLimit)
+                                           .ConfigureAwait(false)).Output;
         }
 
-        return (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, localFunction, contextNode, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                             localFunction,
+                                                                             contextNode,
+                                                                             cancellationToken,
+                                                                             CodeFixLineLength.NoLimit)
+                                       .ConfigureAwait(false)).Output;
     }
 
     /// <summary>
@@ -155,7 +163,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
     }
 
     /// <inheritdoc/>
-    protected override async Task<Document> ApplyCodeFixAsync(Document document, LocalFunctionStatementSyntax node, CancellationToken cancellationToken)
+    protected override async Task<Document> ApplyCodeFixAsync(Document document,
+                                                              LocalFunctionStatementSyntax node,
+                                                              CancellationToken cancellationToken)
     {
         // Formatting a single node never decides the gap below it, while the blank-line-after-closing-brace rule does.
         // When the closing brace this conversion creates ends directly above the next statement of the same list, the
@@ -196,7 +206,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
             return formattedDocument;
         }
 
-        return formattedDocument.WithSyntaxRoot(BlankLineCodeFixUtilities.InsertBlankLineBefore(formattedRoot, formattedNextStatement.GetFirstToken(), behindLeadingDirectives: true));
+        return formattedDocument.WithSyntaxRoot(BlankLineCodeFixUtilities.InsertBlankLineBefore(formattedRoot,
+                                                                                                formattedNextStatement.GetFirstToken(),
+                                                                                                behindLeadingDirectives: true));
     }
 
     #endregion // ExpressionBodyToBlockCodeFixProviderBase

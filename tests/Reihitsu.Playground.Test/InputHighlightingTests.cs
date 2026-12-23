@@ -107,19 +107,33 @@ public class InputHighlightingTests
                 var input = document.QuerySelector("#playground-input");
                 var copy = PlaygroundMarkup.GetInputCopy(document);
 
-                Assert.IsFalse(string.IsNullOrEmpty(PlaygroundStyles.GetComputed(document, copy, "font-family")), "The coloured copy must have a font.");
+                Assert.IsFalse(string.IsNullOrEmpty(PlaygroundStyles.GetComputed(document, copy, "font-family")),
+                               "The coloured copy must have a font.");
 
                 foreach (var property in new[] { "font-family", "font-size", "line-height", "letter-spacing", "tab-size" })
                 {
-                    Assert.AreEqual(PlaygroundStyles.GetComputed(document, input, property), PlaygroundStyles.GetComputed(document, copy, property), $"'{property}' must be the same for the text area and its coloured copy.");
+                    Assert.AreEqual(PlaygroundStyles.GetComputed(document, input, property),
+                                    PlaygroundStyles.GetComputed(document, copy, property),
+                                    $"'{property}' must be the same for the text area and its coloured copy.");
                 }
 
-                foreach (var property in new[] { "box-sizing", "margin-top", "margin-left", "border-top-width", "border-left-width", "padding-top", "padding-left" })
+                foreach (var property in new[]
+                                         {
+                                             "box-sizing",
+                                             "margin-top",
+                                             "margin-left",
+                                             "border-top-width",
+                                             "border-left-width",
+                                             "padding-top",
+                                             "padding-left"
+                                         })
                 {
                     var inputValue = PlaygroundStyles.GetComputed(document, input, property);
 
                     Assert.IsFalse(string.IsNullOrEmpty(inputValue), $"'{property}' must be declared for the text area.");
-                    Assert.AreEqual(inputValue, PlaygroundStyles.GetComputed(document, copy, property), $"'{property}' must be the same for the text area and its coloured copy.");
+                    Assert.AreEqual(inputValue,
+                                    PlaygroundStyles.GetComputed(document, copy, property),
+                                    $"'{property}' must be the same for the text area and its coloured copy.");
                 }
             }
         }

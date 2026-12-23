@@ -98,7 +98,8 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// <returns><see langword="true"/> if the tree holds a hiding carrier; otherwise, <see langword="false"/></returns>
     private static bool HoldsHidingCarrier(SyntaxTree syntaxTree, CancellationToken cancellationToken)
     {
-        return _hidingCarrierVerdicts.GetValue(syntaxTree, tree => new StrongBox<bool>(ReihitsuFormatter.HoldsHidingCarrier(tree, cancellationToken))).Value;
+        return _hidingCarrierVerdicts.GetValue(syntaxTree,
+                                               tree => new StrongBox<bool>(ReihitsuFormatter.HoldsHidingCarrier(tree, cancellationToken))).Value;
     }
 
     /// <summary>

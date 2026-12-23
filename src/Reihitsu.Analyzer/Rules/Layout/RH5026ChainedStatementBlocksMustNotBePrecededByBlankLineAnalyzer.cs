@@ -59,7 +59,8 @@ public class RH5026ChainedStatementBlocksMustNotBePrecededByBlankLineAnalyzer : 
                 continue;
             }
 
-            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree,
+                                                                      TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
         }
     }
 

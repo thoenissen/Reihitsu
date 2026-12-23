@@ -2523,7 +2523,9 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedArrayElementTest
                                   }
                                   """;
 
-        return new FixAllScenario(testData, resultData, Diagnostics(RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer.DiagnosticId, MessageFormat, 4));
+        return new FixAllScenario(testData,
+                                  resultData,
+                                  Diagnostics(RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer.DiagnosticId, MessageFormat, 4));
     }
 
     #endregion // BatchCodeFixTestsBase

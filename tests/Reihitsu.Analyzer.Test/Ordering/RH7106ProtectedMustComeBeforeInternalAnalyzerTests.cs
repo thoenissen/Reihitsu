@@ -992,8 +992,14 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
                                      }
                                      """;
 
-        Assert.AreEqual(propertyFixed, await TryApplyCodeFixAtAsync(source, RH7106ProtectedMustComeBeforeInternalAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.ProtectedKeyword, 0).GetLocation()));
-        Assert.AreEqual(accessorFixed, await TryApplyCodeFixAtAsync(source, RH7106ProtectedMustComeBeforeInternalAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.PrivateKeyword, 0).GetLocation()));
+        Assert.AreEqual(propertyFixed,
+                        await TryApplyCodeFixAtAsync(source,
+                                                     RH7106ProtectedMustComeBeforeInternalAnalyzer.DiagnosticId,
+                                                     root => FindToken(root, SyntaxKind.ProtectedKeyword, 0).GetLocation()));
+        Assert.AreEqual(accessorFixed,
+                        await TryApplyCodeFixAtAsync(source,
+                                                     RH7106ProtectedMustComeBeforeInternalAnalyzer.DiagnosticId,
+                                                     root => FindToken(root, SyntaxKind.PrivateKeyword, 0).GetLocation()));
     }
 
     /// <summary>

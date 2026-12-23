@@ -102,7 +102,10 @@ public class CodeFixMaximumLineLengthTests
         var projectDirectory = Path.Combine(RepositoryRoot.Find(), "src", "Reihitsu.Analyzer.CodeFixes");
         var syntaxTrees = Directory.EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories)
                                    .Where(path => IsBuildOutput(projectDirectory, path) == false)
-                                   .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path), ParseOptions, path, cancellationToken: TestContext.CancellationToken))
+                                   .Select(path => CSharpSyntaxTree.ParseText(File.ReadAllText(path),
+                                                                              ParseOptions,
+                                                                              path,
+                                                                              cancellationToken: TestContext.CancellationToken))
                                    .ToList();
 
         var compilation = CreateCompilation(syntaxTrees);
@@ -110,7 +113,8 @@ public class CodeFixMaximumLineLengthTests
                                 .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
                                 .ToList();
 
-        Assert.IsEmpty(errors, $"The scanned code-fix project must compile, so every call binds:{Environment.NewLine}{string.Join(Environment.NewLine, errors)}");
+        Assert.IsEmpty(errors,
+                       $"The scanned code-fix project must compile, so every call binds:{Environment.NewLine}{string.Join(Environment.NewLine, errors)}");
 
         var violations = FindCallsThatDoNotPassTheLargestLength(compilation, projectDirectory, out var callCount);
         var writtenCallCount = CountCallsWrittenOnTheFormatter(syntaxTrees);
@@ -366,7 +370,11 @@ public class CodeFixMaximumLineLengthTests
     /// <returns>The compilation</returns>
     private static CSharpCompilation CreateFixtureCompilation(string statement, out List<Diagnostic> errors)
     {
-        var compilation = CreateCompilation([CSharpSyntaxTree.ParseText(FixtureTemplate.Replace("STATEMENT", statement, StringComparison.Ordinal), ParseOptions, "Fixture.cs")]);
+        var compilation = CreateCompilation([
+                                                CSharpSyntaxTree.ParseText(FixtureTemplate.Replace("STATEMENT", statement, StringComparison.Ordinal),
+                                                                           ParseOptions,
+                                                                           "Fixture.cs")
+                                            ]);
 
         errors = [.. compilation.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)];
 

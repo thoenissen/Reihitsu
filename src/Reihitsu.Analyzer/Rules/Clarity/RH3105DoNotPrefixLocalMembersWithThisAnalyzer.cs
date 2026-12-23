@@ -49,10 +49,15 @@ public class RH3105DoNotPrefixLocalMembersWithThisAnalyzer : DiagnosticAnalyzerB
             return;
         }
 
-        SpeculativeRebindingHelper.BuildComparisonExpressions(memberAccessExpression, memberAccessExpression.Name.WithTriviaFrom(memberAccessExpression), out var originalExpression, out var replacementExpression);
+        SpeculativeRebindingHelper.BuildComparisonExpressions(memberAccessExpression,
+                                                              memberAccessExpression.Name.WithTriviaFrom(memberAccessExpression),
+                                                              out var originalExpression,
+                                                              out var replacementExpression);
 
         var originalSymbolInfo = context.SemanticModel.GetSymbolInfo(originalExpression, context.CancellationToken);
-        var speculativeSymbolInfo = context.SemanticModel.GetSpeculativeSymbolInfo(originalExpression.SpanStart, replacementExpression, SpeculativeBindingOption.BindAsExpression);
+        var speculativeSymbolInfo = context.SemanticModel.GetSpeculativeSymbolInfo(originalExpression.SpanStart,
+                                                                                   replacementExpression,
+                                                                                   SpeculativeBindingOption.BindAsExpression);
 
         if (SpeculativeRebindingHelper.AreEquivalent(originalSymbolInfo, speculativeSymbolInfo))
         {

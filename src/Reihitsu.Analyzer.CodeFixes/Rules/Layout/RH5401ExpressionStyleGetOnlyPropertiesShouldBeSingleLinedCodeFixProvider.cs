@@ -32,7 +32,9 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedCodeFixPro
     /// <param name="propertyDeclaration">Property declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static Task<Document> ApplyCodeFixAsync(Document document, PropertyDeclarationSyntax propertyDeclaration, CancellationToken cancellationToken)
+    private static Task<Document> ApplyCodeFixAsync(Document document,
+                                                    PropertyDeclarationSyntax propertyDeclaration,
+                                                    CancellationToken cancellationToken)
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, propertyDeclaration, cancellationToken);
     }
@@ -50,7 +52,9 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedCodeFixPro
     /// <returns><see langword="true"/> when formatting puts the property's own code on one line and keeps the blank lines behind its attribute lists; otherwise, <see langword="false"/></returns>
     private static bool FormatsOnOneLineKeepingBlankLines(PropertyDeclarationSyntax propertyDeclaration, CancellationToken cancellationToken)
     {
-        return ReihitsuFormatter.FormatNode(propertyDeclaration, cancellationToken: cancellationToken, maximumLineLength: CodeFixLineLength.NoLimit).Output is PropertyDeclarationSyntax formatted
+        return ReihitsuFormatter.FormatNode(propertyDeclaration,
+                                            cancellationToken: cancellationToken,
+                                            maximumLineLength: CodeFixLineLength.NoLimit).Output is PropertyDeclarationSyntax formatted
                && AttributeListCodeFixUtilities.StandsOnOneLineKeepingBlankLines(propertyDeclaration, formatted);
     }
 

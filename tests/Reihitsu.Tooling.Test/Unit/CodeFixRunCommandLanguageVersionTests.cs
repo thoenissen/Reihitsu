@@ -309,7 +309,8 @@ public sealed class CodeFixRunCommandLanguageVersionTests
             // Assert
             Assert.AreEqual(defaultExitCode, exitCode);
             Assert.AreEqual(defaultOutput, output);
-            Assert.AreEqual($"apply-fix: Warning: C# language version '{value}' is newer than the newest supported version 15.0; formatting for 15.0.{Environment.NewLine}", error);
+            Assert.AreEqual($"apply-fix: Warning: C# language version '{value}' is newer than the newest supported version 15.0; formatting for 15.0.{Environment.NewLine}",
+                            error);
         }
     }
 
@@ -333,13 +334,26 @@ public sealed class CodeFixRunCommandLanguageVersionTests
     [DataRow("--lang-version", "10", "--lang-version", "10", "apply-fix: --lang-version may only be specified once.")]
     [DataRow("--lang-version", "10", "--lang-version", "99", "apply-fix: --lang-version may only be specified once.")]
     [DataRow("--lang-version", "10", "--lang-version", null, "apply-fix: --lang-version may only be specified once.")]
-    public async Task ExecuteAsyncInvalidLangVersionArgumentsReturnError(string first, string second, string third, string fourth, string expectedMessage)
+    public async Task ExecuteAsyncInvalidLangVersionArgumentsReturnError(string first,
+                                                                         string second,
+                                                                         string third,
+                                                                         string fourth,
+                                                                         string expectedMessage)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
             var missingDirectory = Path.Combine(fixture.Path, "does-not-exist");
-            var arguments = new[] { ExpressionBodiedMethodDiagnosticId, missingDirectory, first, second, third, fourth }.Where(argument => argument != null).ToArray();
+            var arguments = new[]
+                            {
+                                ExpressionBodiedMethodDiagnosticId,
+                                missingDirectory,
+                                first,
+                                second,
+                                third,
+                                fourth
+                            }.Where(argument => argument != null)
+                             .ToArray();
 
             // Act
             var output = new StringWriter();
@@ -368,7 +382,10 @@ public sealed class CodeFixRunCommandLanguageVersionTests
         var error = new StringWriter();
 
         // Act
-        var exitCode = await CodeFixRunCommand.ExecuteAsync([ExpressionBodiedMethodDiagnosticId, "--", "--lang-version"], output, error, TestContext.CancellationToken);
+        var exitCode = await CodeFixRunCommand.ExecuteAsync([ExpressionBodiedMethodDiagnosticId, "--", "--lang-version"],
+                                                            output,
+                                                            error,
+                                                            TestContext.CancellationToken);
 
         // Assert
         Assert.AreEqual(ExitCodes.Error, exitCode);

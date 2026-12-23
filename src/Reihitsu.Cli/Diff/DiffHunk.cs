@@ -10,4 +10,8 @@ namespace Reihitsu.Cli.Diff;
 /// <param name="FormattedStart">The starting line index in the formatted content</param>
 /// <param name="FormattedCount">The number of lines from the formatted content</param>
 /// <param name="Operations">The edit operations within this hunk</param>
-internal readonly record struct DiffHunk(int OriginalStart, int OriginalCount, int FormattedStart, int FormattedCount, List<EditOperation> Operations);
+internal readonly record struct DiffHunk(int OriginalStart,
+                                         int OriginalCount,
+                                         int FormattedStart,
+                                         int FormattedCount,
+                                         List<EditOperation> Operations);

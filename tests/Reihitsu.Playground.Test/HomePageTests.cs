@@ -138,7 +138,8 @@ public class HomePageTests
             Assert.IsNotNull(output, "The output must be in the second column.");
             Assert.AreNotEqual("TEXTAREA", output.TagName, "The output must be a code view, not a text area.");
             Assert.AreNotEqual("INPUT", output.TagName, "The output must be a code view, not an input.");
-            Assert.IsEmpty(output.QuerySelectorAll("textarea, input, [contenteditable]:not([contenteditable='false'])"), "The output must not be editable.");
+            Assert.IsEmpty(output.QuerySelectorAll("textarea, input, [contenteditable]:not([contenteditable='false'])"),
+                           "The output must not be editable.");
             Assert.IsTrue(output.GetAttribute("contenteditable") is null or "false", "The output must not be editable.");
 
             var button = page.Find("button");
@@ -178,7 +179,9 @@ public class HomePageTests
 
                 foreach (var element in output.GetDescendants().OfType<IElement>().Prepend(output))
                 {
-                    Assert.AreNotEqual("none", PlaygroundStyles.GetComputed(document, element, "user-select"), "The output's text must be selectable.");
+                    Assert.AreNotEqual("none",
+                                       PlaygroundStyles.GetComputed(document, element, "user-select"),
+                                       "The output's text must be selectable.");
                 }
             }
         }
@@ -311,7 +314,8 @@ public class HomePageTests
             var message = page.Find(".playground-message");
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.AreSequenceEqual(new[] { "The input contains syntax the formatter does not support and was left unchanged: line 5, column 13 — a comment between a variable declaration's own tokens." }, PlaygroundMarkup.GetMessageLines(page));
+            Assert.AreSequenceEqual(new[] { "The input contains syntax the formatter does not support and was left unchanged: line 5, column 13 — a comment between a variable declaration's own tokens." },
+                                    PlaygroundMarkup.GetMessageLines(page));
             Assert.AreEqual("BUTTON", message.PreviousElementSibling?.TagName, "The message must appear below the button.");
         }
     }
@@ -451,7 +455,9 @@ public class HomePageTests
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.AreSequenceEqual(new[] { GeneratedMessage }, PlaygroundMarkup.GetMessageLines(page), "Input marked as generated must show the generated-input message, not the hidden-code message.");
+            Assert.AreSequenceEqual(new[] { GeneratedMessage },
+                                    PlaygroundMarkup.GetMessageLines(page),
+                                    "Input marked as generated must show the generated-input message, not the hidden-code message.");
             Assert.IsEmpty(PlaygroundMarkup.GetMarks(PlaygroundMarkup.GetInputCopy(page)));
         }
     }
@@ -495,7 +501,9 @@ public class HomePageTests
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
-            Assert.AreSequenceEqual(new[] { SyntaxErrorMessage, "line 15, column 10 — CS1513: } expected" }, PlaygroundMarkup.GetMessageLines(page), "Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
+            Assert.AreSequenceEqual(new[] { SyntaxErrorMessage, "line 15, column 10 — CS1513: } expected" },
+                                    PlaygroundMarkup.GetMessageLines(page),
+                                    "Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
         }
     }
 
@@ -646,7 +654,18 @@ public class HomePageTests
         var explicitRole = element.GetAttribute("role")?.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
         var role = explicitRole ?? (element.LocalName is "div" or "pre" or "span" ? "generic" : null);
 
-        return role is "caption" or "code" or "deletion" or "emphasis" or "generic" or "insertion" or "none" or "paragraph" or "presentation" or "strong" or "subscript" or "superscript";
+        return role is "caption"
+                    or "code"
+                    or "deletion"
+                    or "emphasis"
+                    or "generic"
+                    or "insertion"
+                    or "none"
+                    or "paragraph"
+                    or "presentation"
+                    or "strong"
+                    or "subscript"
+                    or "superscript";
     }
 
     /// <summary>

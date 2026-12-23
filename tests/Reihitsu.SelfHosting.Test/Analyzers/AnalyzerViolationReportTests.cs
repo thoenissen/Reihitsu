@@ -149,7 +149,10 @@ public sealed class AnalyzerViolationReportTests
         var compilation = CreateCompilation(("Sample/Holder.cs", source));
 
         // Act
-        var violations = AnalyzerViolationReport.Collect(new RH4106PrivateFieldCasingAnalyzer(), [compilation], _solutionRoot, TestContext.CancellationToken);
+        var violations = AnalyzerViolationReport.Collect(new RH4106PrivateFieldCasingAnalyzer(),
+                                                         [compilation],
+                                                         _solutionRoot,
+                                                         TestContext.CancellationToken);
 
         // Assert
         Assert.HasCount(1, violations);
@@ -176,7 +179,10 @@ public sealed class AnalyzerViolationReportTests
         var compilation = CreateCompilation(("Sample/Holder.cs", source));
 
         // Act
-        var violations = AnalyzerViolationReport.Collect(new RH4106PrivateFieldCasingAnalyzer(), [compilation], _solutionRoot, TestContext.CancellationToken);
+        var violations = AnalyzerViolationReport.Collect(new RH4106PrivateFieldCasingAnalyzer(),
+                                                         [compilation],
+                                                         _solutionRoot,
+                                                         TestContext.CancellationToken);
 
         // Assert
         Assert.IsEmpty(violations);
@@ -214,7 +220,10 @@ public sealed class AnalyzerViolationReportTests
         var earlierCompilation = CreateCompilation(("Sample/A.cs", earlierFile));
 
         // Act
-        var violations = AnalyzerViolationReport.Collect(new RH4106PrivateFieldCasingAnalyzer(), [laterCompilation, earlierCompilation], _solutionRoot, TestContext.CancellationToken);
+        var violations = AnalyzerViolationReport.Collect(new RH4106PrivateFieldCasingAnalyzer(),
+                                                         [laterCompilation, earlierCompilation],
+                                                         _solutionRoot,
+                                                         TestContext.CancellationToken);
 
         // Assert
         Assert.AreSequenceEqual(new[]
@@ -250,7 +259,9 @@ public sealed class AnalyzerViolationReportTests
                               }
                               """;
         var compilation = CreateCompilation(("Sample/Holder.cs", source));
-        var analyzers = ImmutableArray.Create<DiagnosticAnalyzer>(new RH4106PrivateFieldCasingAnalyzer(), new RH8027PrivateFieldsMustBeDocumentedAnalyzer(), new RH2008MethodsShouldNotExceedTheLineLimitAnalyzer());
+        var analyzers = ImmutableArray.Create<DiagnosticAnalyzer>(new RH4106PrivateFieldCasingAnalyzer(),
+                                                                  new RH8027PrivateFieldsMustBeDocumentedAnalyzer(),
+                                                                  new RH2008MethodsShouldNotExceedTheLineLimitAnalyzer());
 
         // Act
         var violations = AnalyzerViolationReport.CollectAll(analyzers, [compilation], _ => null, _solutionRoot, TestContext.CancellationToken);
@@ -258,9 +269,11 @@ public sealed class AnalyzerViolationReportTests
         // Assert
         Assert.HasCount(3, violations);
         Assert.HasCount(1, violations[nameof(RH4106PrivateFieldCasingAnalyzer)]);
-        Assert.StartsWith($"{Path.Combine("Sample", "Holder.cs")}:8 [RH4106] (RH4106PrivateFieldCasingAnalyzer) ", violations[nameof(RH4106PrivateFieldCasingAnalyzer)][0]);
+        Assert.StartsWith($"{Path.Combine("Sample", "Holder.cs")}:8 [RH4106] (RH4106PrivateFieldCasingAnalyzer) ",
+                          violations[nameof(RH4106PrivateFieldCasingAnalyzer)][0]);
         Assert.HasCount(1, violations[nameof(RH8027PrivateFieldsMustBeDocumentedAnalyzer)]);
-        Assert.StartsWith($"{Path.Combine("Sample", "Holder.cs")}:10 [RH8027] (RH8027PrivateFieldsMustBeDocumentedAnalyzer) ", violations[nameof(RH8027PrivateFieldsMustBeDocumentedAnalyzer)][0]);
+        Assert.StartsWith($"{Path.Combine("Sample", "Holder.cs")}:10 [RH8027] (RH8027PrivateFieldsMustBeDocumentedAnalyzer) ",
+                          violations[nameof(RH8027PrivateFieldsMustBeDocumentedAnalyzer)][0]);
         Assert.IsEmpty(violations[nameof(RH2008MethodsShouldNotExceedTheLineLimitAnalyzer)]);
     }
 
@@ -300,9 +313,15 @@ public sealed class AnalyzerViolationReportTests
     /// <returns>The compilation</returns>
     private static CSharpCompilation CreateCompilation(params (string RelativePath, string Source)[] files)
     {
-        var syntaxTrees = files.Select(file => CSharpSyntaxTree.ParseText(file.Source, path: Path.Combine(_solutionRoot, file.RelativePath.Replace('/', Path.DirectorySeparatorChar))));
+        var syntaxTrees = files.Select(file => CSharpSyntaxTree.ParseText(file.Source,
+                                                                          path: Path.Combine(_solutionRoot,
+                                                                                             file.RelativePath.Replace('/',
+                                                                                                                       Path.DirectorySeparatorChar))));
 
-        return CSharpCompilation.Create("SelfHostingReportSample", syntaxTrees, HostMetadataReferences.Create(), new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        return CSharpCompilation.Create("SelfHostingReportSample",
+                                        syntaxTrees,
+                                        HostMetadataReferences.Create(),
+                                        new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
     }
 
     #endregion // Methods

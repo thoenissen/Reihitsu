@@ -415,7 +415,9 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     /// <param name="previousToken">The facts about the token that precedes <paramref name="token"/></param>
     /// <param name="context">The formatting context, which carries the detected line ending and the facts about the formatting root</param>
     /// <returns>The updated token</returns>
-    private static SyntaxToken RemoveBlankLinesBehindLastOwnLineComment(SyntaxToken token, PrecedingTokenFacts previousToken, FormattingContext context)
+    private static SyntaxToken RemoveBlankLinesBehindLastOwnLineComment(SyntaxToken token,
+                                                                        PrecedingTokenFacts previousToken,
+                                                                        FormattingContext context)
     {
         var trivia = token.LeadingTrivia;
         var lastContentIndex = FindLastContentIndexBefore(trivia, trivia.Count);
@@ -423,7 +425,10 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
         if (lastContentIndex < 0
             || TriviaListUtilities.IsOrdinaryComment(trivia[lastContentIndex]) == false
             || BraceBlankLinePolicy.FindTokenLineStartIndex(token) >= 0
-            || TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, TriviaListUtilities.FindFirstContentIndexOnLine(trivia, lastContentIndex + 1), previousToken.Exists, previousToken.TrailingTrivia) == false)
+            || TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token,
+                                                               TriviaListUtilities.FindFirstContentIndexOnLine(trivia, lastContentIndex + 1),
+                                                               previousToken.Exists,
+                                                               previousToken.TrailingTrivia) == false)
         {
             return token;
         }

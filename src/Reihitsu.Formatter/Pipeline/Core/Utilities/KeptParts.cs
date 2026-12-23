@@ -117,7 +117,11 @@ internal sealed class KeptParts
     /// <param name="keepsLineBreaks">Whether every line break inside a part stays in its gap (FMT-PIPE-038)</param>
     /// <param name="keptParts">The parts</param>
     /// <returns>The target with its parts marked, as a node without a parent</returns>
-    public static SyntaxNode Mark(SyntaxNode target, IReadOnlyList<TextSpan> partSpans, IReadOnlyCollection<TextSpan> linesAboveSpans, bool keepsLineBreaks, out KeptParts keptParts)
+    public static SyntaxNode Mark(SyntaxNode target,
+                                  IReadOnlyList<TextSpan> partSpans,
+                                  IReadOnlyCollection<TextSpan> linesAboveSpans,
+                                  bool keepsLineBreaks,
+                                  out KeptParts keptParts)
     {
         var spans = partSpans.OrderBy(static span => span.Start).ToArray();
         var spanTokens = GetTokensBySpan(target, spans);
@@ -157,10 +161,12 @@ internal sealed class KeptParts
 
         var markedTarget = TokenRewriter.RewriteTokensAndNodes(target,
                                                                token => tokens.TryGetValue(token, out var data)
-                                                                            ? token.WithAdditionalAnnotations(new SyntaxAnnotation(TokenAnnotationKind, data))
+                                                                            ? token.WithAdditionalAnnotations(new SyntaxAnnotation(TokenAnnotationKind,
+                                                                                                                                   data))
                                                                             : token,
                                                                (original, rewritten) => nodes.TryGetValue(original, out var data)
-                                                                                            ? rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(NodeAnnotationKind, data))
+                                                                                            ? rewritten.WithAdditionalAnnotations(new SyntaxAnnotation(NodeAnnotationKind,
+                                                                                                                                                       data))
                                                                                             : rewritten);
 
         keptParts.Snapshot(markedTarget);
@@ -387,7 +393,8 @@ internal sealed class KeptParts
     /// put back as written, whatever the rewriter wrote on the other side of the removed line break. A part in which the
     /// rewriter moved a line break across two or more tokens on one line and across a single token on neither side, such
     /// as the chain layout's move in front of <c>?.</c> (FMT-BREAK-019), is recorded as a part that cannot keep its code.
-    /// Every other gap of the part is put back, so a line break the rewriter wrote into a part is not written. Where every
+    /// Every other gap of the part is put back, so a line break the rewriter wrote into a part is not written; one it wrote into
+    /// a joined gap puts the gap back as written, since the layout keeps a line break there. Where every
     /// line break inside a part stays (FMT-PIPE-038), no gap is joined and no part is recorded for a move: every gap is put
     /// back as written
     /// </summary>
@@ -453,8 +460,12 @@ internal sealed class KeptParts
             var lastTokenAfter = previousAfter[previousAfter.Length - 1];
             var firstTokenAfter = nextAfter[0];
 
-            replacements[lastTokenAfter] = (replacements.TryGetValue(lastTokenAfter, out var replacedLastToken) ? replacedLastToken : lastTokenAfter).WithTrailingTrivia(lastTokenBefore.TrailingTrivia);
-            replacements[firstTokenAfter] = (replacements.TryGetValue(firstTokenAfter, out var replacedFirstToken) ? replacedFirstToken : firstTokenAfter).WithLeadingTrivia(nextBefore[0].LeadingTrivia);
+            replacements[lastTokenAfter] = (replacements.TryGetValue(lastTokenAfter, out var replacedLastToken)
+                                                ? replacedLastToken
+                                                : lastTokenAfter).WithTrailingTrivia(lastTokenBefore.TrailingTrivia);
+            replacements[firstTokenAfter] = (replacements.TryGetValue(firstTokenAfter, out var replacedFirstToken)
+                                                 ? replacedFirstToken
+                                                 : firstTokenAfter).WithLeadingTrivia(nextBefore[0].LeadingTrivia);
         }
 
         return Restore(Replace(after, replacements));
@@ -721,7 +732,9 @@ internal sealed class KeptParts
             if (keepsLeadingTrivia || keepsLinesAbove || keepsTrailingTrivia)
             {
                 replacements[token] = token.WithLeadingTrivia(keepsLeadingTrivia ? FromValues(part.LeadingTrivia[tokenIndex]) : leadingTrivia)
-                                           .WithTrailingTrivia(keepsTrailingTrivia ? FromValues(part.TrailingTrivia[tokenIndex]) : token.TrailingTrivia);
+                                           .WithTrailingTrivia(keepsTrailingTrivia
+                                                                   ? FromValues(part.TrailingTrivia[tokenIndex])
+                                                                   : token.TrailingTrivia);
             }
         }
     }
@@ -779,6 +792,14 @@ internal sealed class KeptParts
 
         for (var gapIndex = 0; gapIndex < gapCount; gapIndex++)
         {
+            if (part.Joined[gapIndex]
+                && breaksAfter[gapIndex])
+            {
+                part.Joined[gapIndex] = false;
+
+                continue;
+            }
+
             if (breaksBefore[gapIndex] == false
                 || breaksAfter[gapIndex]
                 || part.Joined[gapIndex])

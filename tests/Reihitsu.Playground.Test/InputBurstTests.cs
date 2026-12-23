@@ -58,7 +58,11 @@ public class InputBurstTests
     /// <summary>
     /// The message lines of PLAY-006's second example
     /// </summary>
-    private static readonly string[] _missingSemicolonAndBraceLines = ["The input contains syntax errors and was left unchanged.", "line 1, column 59 — CS1002: ; expected", "line 1, column 60 — CS1513: } expected"];
+    private static readonly string[] _missingSemicolonAndBraceLines = [
+                                                                          "The input contains syntax errors and was left unchanged.",
+                                                                          "line 1, column 59 — CS1002: ; expected",
+                                                                          "line 1, column 60 — CS1513: } expected"
+                                                                      ];
 
     /// <summary>
     /// The marks of PLAY-006's second example (PLAY-014)
@@ -112,7 +116,9 @@ public class InputBurstTests
 
             PlaygroundMarkup.Settle(page);
 
-            Assert.AreEqual(ToMarkupValue(texts[^1]), page.Find("#playground-input").GetAttribute("value"), "Once the page is done, the text area must hold the burst's last text.");
+            Assert.AreEqual(ToMarkupValue(texts[^1]),
+                            page.Find("#playground-input").GetAttribute("value"),
+                            "Once the page is done, the text area must hold the burst's last text.");
             AssertCopyMatchesFreshPage(context, page, texts[^1]);
         }
     }
@@ -219,7 +225,11 @@ public class InputBurstTests
     [Requirement("PLAY-014")]
     public void FormatPressedDuringABurstMarksTheErrorsOfTheLastText(int count, bool startWithMarks)
     {
-        AssertFormatDuringBurstMarksTheLastText(MissingSemicolonAndBraceSource, startWithMarks ? UnsupportedSource : null, count, _missingSemicolonAndBraceLines, _missingSemicolonAndBraceMarks);
+        AssertFormatDuringBurstMarksTheLastText(MissingSemicolonAndBraceSource,
+                                                startWithMarks ? UnsupportedSource : null,
+                                                count,
+                                                _missingSemicolonAndBraceLines,
+                                                _missingSemicolonAndBraceMarks);
     }
 
     /// <summary>
@@ -241,7 +251,11 @@ public class InputBurstTests
     [Requirement("PLAY-014")]
     public void FormatPressedDuringABurstMarksTheUnsupportedShapeOfTheLastText(int count, bool startWithMarks)
     {
-        AssertFormatDuringBurstMarksTheLastText(UnsupportedSource, startWithMarks ? MissingSemicolonAndBraceSource : null, count, _unsupportedLines, _unsupportedMarks);
+        AssertFormatDuringBurstMarksTheLastText(UnsupportedSource,
+                                                startWithMarks ? MissingSemicolonAndBraceSource : null,
+                                                count,
+                                                _unsupportedLines,
+                                                _unsupportedMarks);
     }
 
     /// <summary>
@@ -330,7 +344,10 @@ public class InputBurstTests
             PlaygroundMarkup.Settle(page);
 
             Assert.AreEqual(source, PlaygroundMarkup.GetOutputText(page), "Typing after \"Format\" must not change the output.");
-            Assert.AreSequenceEqual(expectedLines, PlaygroundMarkup.GetMessageLines(page), "Typing after \"Format\" must not change the message box. Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
+            Assert.AreSequenceEqual(expectedLines,
+                                    PlaygroundMarkup.GetMessageLines(page),
+                                    "Typing after \"Format\" must not change the message box. Actual: "
+                                    + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
             Assert.IsEmpty(page.FindAll(".playground-mark"), "A change of the text after \"Format\" must remove every mark.");
             AssertCopyMatchesFreshPage(context, page, lastText);
         }
@@ -417,7 +434,11 @@ public class InputBurstTests
     /// <param name="count">The number of events in the burst</param>
     /// <param name="expectedLines">The message lines of the source</param>
     /// <param name="expectedMarks">The marks of the source</param>
-    private static void AssertFormatDuringBurstMarksTheLastText(string source, string before, int count, string[] expectedLines, string[] expectedMarks)
+    private static void AssertFormatDuringBurstMarksTheLastText(string source,
+                                                                string before,
+                                                                int count,
+                                                                string[] expectedLines,
+                                                                string[] expectedMarks)
     {
         using (var context = new BunitContext())
         {
@@ -436,9 +457,14 @@ public class InputBurstTests
             var copy = PlaygroundMarkup.GetInputCopy(page);
 
             Assert.AreEqual(source, PlaygroundMarkup.GetOutputText(page), "\"Format\" must show the burst's last text unchanged.");
-            Assert.AreSequenceEqual(expectedLines, PlaygroundMarkup.GetMessageLines(page), "Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
+            Assert.AreSequenceEqual(expectedLines,
+                                    PlaygroundMarkup.GetMessageLines(page),
+                                    "Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
             Assert.AreEqual(source, copy.TextContent, "The coloured copy must hold the burst's last text.");
-            Assert.AreSequenceEqual(expectedMarks, PlaygroundMarkup.GetMarks(copy), "The marks of the format must stay once the page is done. Actual: " + string.Join(" | ", PlaygroundMarkup.GetMarks(copy)));
+            Assert.AreSequenceEqual(expectedMarks,
+                                    PlaygroundMarkup.GetMarks(copy),
+                                    "The marks of the format must stay once the page is done. Actual: "
+                                    + string.Join(" | ", PlaygroundMarkup.GetMarks(copy)));
         }
     }
 
@@ -450,7 +476,9 @@ public class InputBurstTests
     /// <param name="states">The state of the page after each event of the burst</param>
     /// <param name="texts">The input's text after each event of the burst</param>
     /// <param name="rendersBefore">The page's render count before the burst</param>
-    private static void AssertRendersWroteTheLatestText(IReadOnlyList<(string Value, string Output, int Renders)> states, IReadOnlyList<string> texts, int rendersBefore)
+    private static void AssertRendersWroteTheLatestText(IReadOnlyList<(string Value, string Output, int Renders)> states,
+                                                        IReadOnlyList<string> texts,
+                                                        int rendersBefore)
     {
         Assert.HasCount(texts.Count, states);
 
@@ -463,7 +491,9 @@ public class InputBurstTests
             {
                 renderedEvents++;
 
-                Assert.AreEqual(ToMarkupValue(texts[index]), states[index].Value, $"The render after event {index + 1} of the burst must write that event's text into the text area, not an older one.");
+                Assert.AreEqual(ToMarkupValue(texts[index]),
+                                states[index].Value,
+                                $"The render after event {index + 1} of the burst must write that event's text into the text area, not an older one.");
             }
 
             renders = states[index].Renders;

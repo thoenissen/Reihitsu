@@ -265,7 +265,8 @@ public class RH5519EventAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                     [Obsolete] internal event Action E;
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                             scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

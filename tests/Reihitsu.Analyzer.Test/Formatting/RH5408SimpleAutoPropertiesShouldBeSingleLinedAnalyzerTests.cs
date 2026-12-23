@@ -2383,7 +2383,8 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
                                                         RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId,
                                                         order.Select(name => (Func<SyntaxNode, Location>)(root => root.DescendantNodes()
                                                                                                                       .OfType<PropertyDeclarationSyntax>()
-                                                                                                                      .Single(property => property.Identifier.ValueText == name.ToString())
+                                                                                                                      .Single(property => property.Identifier.ValueText
+                                                                                                                                          == name.ToString())
                                                                                                                       .GetLocation()))
                                                              .ToArray());
 

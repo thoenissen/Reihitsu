@@ -43,7 +43,8 @@ public class CodeFixWarningWaveCheckTests
     /// <param name="source">Source text with markup</param>
     /// <param name="fixedSource">Expected fixed source text with markup</param>
     /// <returns>The verifier</returns>
-    private static CSharpCodeFixVerifierTest<ParenthesisRemovalProbeAnalyzer, ParenthesisRemovalProbeCodeFixProvider> CreateTest(string source, string fixedSource)
+    private static CSharpCodeFixVerifierTest<ParenthesisRemovalProbeAnalyzer, ParenthesisRemovalProbeCodeFixProvider> CreateTest(string source,
+                                                                                                                                 string fixedSource)
     {
         return new CSharpCodeFixVerifierTest<ParenthesisRemovalProbeAnalyzer, ParenthesisRemovalProbeCodeFixProvider>
                {
@@ -67,7 +68,8 @@ public class CodeFixWarningWaveCheckTests
 
                                         return options == null
                                                    ? solution
-                                                   : solution.WithProjectCompilationOptions(projectId, ((CSharpCompilationOptions)options).WithWarningLevel(9999));
+                                                   : solution.WithProjectCompilationOptions(projectId,
+                                                                                            ((CSharpCompilationOptions)options).WithWarningLevel(9999));
                                     });
     }
 
@@ -619,7 +621,8 @@ public class CodeFixWarningWaveCheckTests
 
                                                   return parseOptions == null
                                                              ? solution
-                                                             : solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols("PROBE"));
+                                                             : solution.WithProjectParseOptions(projectId,
+                                                                                                parseOptions.WithPreprocessorSymbols("PROBE"));
                                               });
 
         await VerifyAsync(testWithSymbol);

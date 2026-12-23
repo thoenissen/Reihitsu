@@ -332,7 +332,10 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
     /// <param name="selectElement">Selects the element in the document's root</param>
     /// <param name="lineEndings">The line endings to run under</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertLaysOut(string inputWithLf, string expectedWithLf, Func<SyntaxNode, XmlElementSyntax> selectElement, IEnumerable<string> lineEndings)
+    private async Task AssertLaysOut(string inputWithLf,
+                                     string expectedWithLf,
+                                     Func<SyntaxNode, XmlElementSyntax> selectElement,
+                                     IEnumerable<string> lineEndings)
     {
         foreach (var endOfLine in lineEndings)
         {
@@ -345,7 +348,9 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
 
                 Assert.IsNotNull(root);
 
-                var result = await ReihitsuFormatter.FormatDocumentationElementInDocumentAsync(document, selectElement(root), TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentationElementInDocumentAsync(document,
+                                                                                               selectElement(root),
+                                                                                               TestContext.CancellationToken);
                 var text = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
                 var expected = NormalizeLineEndings(expectedWithLf, endOfLine);
 
@@ -355,7 +360,9 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
 
                 Assert.IsNotNull(resultRoot);
 
-                var secondPass = await ReihitsuFormatter.FormatDocumentationElementInDocumentAsync(result, selectElement(resultRoot), TestContext.CancellationToken);
+                var secondPass = await ReihitsuFormatter.FormatDocumentationElementInDocumentAsync(result,
+                                                                                                   selectElement(resultRoot),
+                                                                                                   TestContext.CancellationToken);
                 var secondPassText = (await secondPass.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(expected, secondPassText, $"Second pass changed the element under {DescribeLineEnding(endOfLine)} line endings.");

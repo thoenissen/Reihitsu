@@ -57,7 +57,11 @@ public class RH3104DoNotUseDefaultValueTypeConstructorCodeFixProvider : Reihitsu
     /// <returns>Expression syntax</returns>
     private static ExpressionSyntax TryGetExpressionSyntax(SyntaxNode root, Diagnostic diagnostic)
     {
-        return root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<ExpressionSyntax>().FirstOrDefault(node => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax);
+        return root.FindToken(diagnostic.Location.SourceSpan.Start)
+                   .Parent
+                   ?.AncestorsAndSelf()
+                   .OfType<ExpressionSyntax>()
+                   .FirstOrDefault(node => node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax);
     }
 
     #endregion // Methods
