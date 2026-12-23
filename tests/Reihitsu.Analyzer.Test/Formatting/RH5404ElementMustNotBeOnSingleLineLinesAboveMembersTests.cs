@@ -1896,6 +1896,174 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the FMT-CLEAN-011 example of a code fix: the pragma lines above the members lose the whitespace at their end as the
+    /// line of the field does, the region directive keeps it, and the fix is offered although it changes that whitespace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-PIPE-028")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixRemovesTheWhitespaceAtTheEndOfPragmaLinesAboveMembersAndKeepsItOnARegionLine(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _a;
+                                    #region R···
+                                #pragma warning disable CS0169···
+                                    int _b;···
+                                #pragma warning restore CS0169→
+                                    int _c;
+                                    #endregion
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     #region R···
+                                 #pragma warning disable CS0169
+                                     int _b;
+                                 #pragma warning restore CS0169
+                                     int _c;
+
+                                     #endregion
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that conditional directives, a shebang in a branch the build does not compile, and a comment on an <c>#endif</c>
+    /// above a member lose the whitespace at the end of their lines, also where it is part of a directive token's own text, and that
+    /// the directive lines above and below the declaration stay as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-PIPE-018")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixRemovesTheWhitespaceAtTheEndOfDirectiveLinesAboveMembersAndKeepsItAroundTheDeclaration(string endOfLine)
+    {
+        const string testData = """
+                                #pragma warning disable CS0169···
+                                class {|RH5404:C|} { int _a;
+                                #if NEVER···
+                                #:x···
+                                #!y···
+                                #endif // z···
+                                #pragma foo "a···
+                                    int _b;
+                                }
+                                #pragma warning restore CS0169···
+                                """;
+        const string fixedData = """
+                                 #pragma warning disable CS0169···
+                                 class C
+                                 {
+                                     int _a;
+                                 #if NEVER
+                                 #:x
+                                 #!y
+                                 #endif // z
+                                 #pragma foo "a
+                                     int _b;
+                                 }
+                                 #pragma warning restore CS0169···
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the directive lines inside the body of a member the fix keeps as written lose the whitespace at their end, as
+    /// the member's code lines do, while the spaces between the tokens of its code and between the words of a message stay
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task FixRemovesTheWhitespaceAtTheEndOfDirectiveLinesInsideAMember(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:C|} { int _a;
+                                    void M()
+                                    {
+                                #pragma warning disable CS0168···
+                                        int  x;···
+                                #warning a  b···
+                                #if NEVER // c···
+                                        int y;···
+                                #endif→
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a;
+                                     void M()
+                                     {
+                                 #pragma warning disable CS0168
+                                         int  x;
+                                 #warning a  b
+                                 #if NEVER // c
+                                         int y;···
+                                 #endif
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is applied when a pragma line above a member ends in an identifier whose last character is
+    /// <c>U+FEFF</c>: the identifier stays as written, and the whitespace behind it is removed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-CLEAN-011")]
+    public async Task FixKeepsTheByteOrderMarkOfAnIdentifierAtTheEndOfAPragmaLine(string endOfLine)
+    {
+        const string byteOrderMark = "\uFEFF";
+        const string testData = $$"""
+                                  class {|RH5404:C|} { int _a;
+                                  #pragma warning disable CS0169{{byteOrderMark}}
+                                      int _b;
+                                  #pragma warning restore CS0169{{byteOrderMark}}···
+                                      int _c;
+                                  }
+                                  """;
+        const string fixedData = $$"""
+                                   class C
+                                   {
+                                       int _a;
+                                   #pragma warning disable CS0169{{byteOrderMark}}
+                                       int _b;
+                                   #pragma warning restore CS0169{{byteOrderMark}}
+                                       int _c;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

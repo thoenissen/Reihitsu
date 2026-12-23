@@ -283,15 +283,18 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Characterizes the whitespace behind an <c>#endif</c> that ends a file without a final line break, which is part of the
-    /// directive's structure and stays
+    /// Verifies that the whitespace behind an <c>#endif</c> that ends a file without a final line break is removed, while the
+    /// disabled text in front of it keeps its whitespace
     /// </summary>
     [TestMethod]
-    public void WhitespaceBehindAnEndIfThatEndsTheFileIsKept()
+    [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-CLEAN-011")]
+    public void WhitespaceBehindAnEndIfThatEndsTheFileIsRemoved()
     {
         const string input = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;   \n#endif   ";
+        const string expected = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;   \n#endif";
 
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
