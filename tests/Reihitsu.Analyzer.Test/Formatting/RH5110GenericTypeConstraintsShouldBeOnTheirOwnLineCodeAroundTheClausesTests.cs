@@ -1737,6 +1737,126 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the RH5110-003 example of a raw string literal in the body whose closing quotes stand behind tabs: it does
+    /// not move, its indentation is written as spaces, and its value stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifySpecificationExampleOfARawStringIndentedWithTabsIsWrittenWithSpaces(string endOfLine)
+    {
+        const string source = """"
+                              class E<T> {|RH5110:where|} T : class
+                              {
+                                  string _s = """
+                              →→a
+                              →→""";
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class E<T>
+                                       where T : class
+                                   {
+                                       string _s = """
+                                     a
+                                     """;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in disabled text of a body that moves withholds nothing, and that the line stays as written, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyATabInDisabledTextOfABodyIsKept(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M<T>() {|RH5110:where|} T : class
+                                      {
+                              #if NEVER
+                              →→a++;→// b
+                              #endif
+                                          return;
+                                      }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M<T>()
+                                           where T : class
+                                       {
+                                   #if NEVER
+                                   →→a++;→// b
+                                   #endif
+                                           return;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the expression of an expression body, which then becomes a block body, is laid out as formatting lays it
+    /// out where the target's line starts in column 0 and the lines of the raw string literal would start left of it, so the
+    /// literal keeps its value, with the literal indented with spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C {
+                              string F<T>() {|RH5110:where|} T : class => """
+                              →→a
+                              →→  b
+                              →→""";
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C {
+                                   string F<T>()
+                                       where T : class
+                                   {
+                                       return """
+                                              a
+                                                b
+                                              """;
+                                   }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

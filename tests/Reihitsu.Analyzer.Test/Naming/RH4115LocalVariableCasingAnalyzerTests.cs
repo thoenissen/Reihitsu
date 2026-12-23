@@ -2295,6 +2295,33 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a tab in the document withholds the rename, although it lays out nothing, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabWithholdsTheRename(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a)
+                                  {
+                              →→int {|RH4115:Local|} = a;
+
+                                      return Local;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
     #endregion // Tests
 
     #region Methods

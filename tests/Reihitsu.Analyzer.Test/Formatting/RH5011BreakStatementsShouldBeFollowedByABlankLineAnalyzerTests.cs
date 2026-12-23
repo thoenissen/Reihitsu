@@ -2546,6 +2546,52 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
         await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the statement the fix moves off the line of the <c>break</c> starts behind one space for the tab and
+    /// four spaces where the line of the opening brace begins inside a comment, behind a tab, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5011-005")]
+    [Requirement("SHARED-STMT-007")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task SameLineFixCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      while (true)
+                                      /* a
+                              →*/ {
+                                          {|RH5011:break|}; a++;
+                                      }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           while (true)
+                                           /* a
+                                   →*/ {
+                                               break;
+
+                                        a++;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

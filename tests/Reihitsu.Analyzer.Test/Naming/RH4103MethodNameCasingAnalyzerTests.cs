@@ -1855,6 +1855,70 @@ public class RH4103MethodNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4103M
                      });
     }
 
+    /// <summary>
+    /// Verifies that a Fix All, at every scope, renames the method of the document without a tab, also where a document that
+    /// holds a tab uses it, keeps that document's tabs, and leaves the method declared there as it is, with its diagnostic
+    /// still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixAllLeavesTheDiagnosticsOfADocumentWithATabAndRenamesUsesThere()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  public int {|RH4103:compute|}(int value)
+                                  {
+                                      return value;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public class C
+                                   {
+                                       public int Compute(int value)
+                                       {
+                                           return value;
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   public class D
+                                   {
+                                   →public int {|RH4103:use|}(C c)
+                                   →{
+                                   →→return c.compute(1);
+                                   →}
+                                   }
+                                   """;
+        const string fixedOtherSource = """
+                                        public class D
+                                        {
+                                        →public int {|RH4103:use|}(C c)
+                                        →{
+                                        →→return c.Compute(1);
+                                        →}
+                                        }
+                                        """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(fixedOtherSource)));
+
+                         // The diagnostic in the document that holds the tab stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

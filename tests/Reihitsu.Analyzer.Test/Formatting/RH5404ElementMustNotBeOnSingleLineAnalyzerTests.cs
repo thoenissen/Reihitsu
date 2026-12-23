@@ -3653,6 +3653,251 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
     }
 
+    /// <summary>
+    /// Verifies that a member is laid out as formatting lays it out where the target's line starts in column 0 and the lines
+    /// of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              namespace N;
+
+                              class {|RH5404:E|} { string _s = """
+                              →→a
+                              →→  b
+                              →→"""; int _y; }
+                              """";
+        const string fixedSource = """"
+                                   namespace N;
+
+                                   class E
+                                   {
+                                       string _s = """
+                                                   a
+                                                     b
+                                                   """;
+                                       int _y;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a member is laid out as formatting lays it out where the target's line starts in column 0 and the lines
+    /// of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task AnInterpolatedRawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              namespace N;
+
+                              class {|RH5404:E|} { string _s = $"""
+                              →→a{1}
+                              →→  b
+                              →→"""; int _y; }
+                              """";
+        const string fixedSource = """"
+                                   namespace N;
+
+                                   class E
+                                   {
+                                       string _s = $"""
+                                                    a{1}
+                                                      b
+                                                    """;
+                                       int _y;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a member is laid out as formatting lays it out where the target's line starts in column 0 and the lines
+    /// of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task AUtf8RawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              namespace N;
+
+                              class {|RH5404:E|} { byte[] _s = """
+                              →→a
+                              →→  b
+                              →→"""u8.ToArray(); int _y; }
+                              """";
+        const string fixedSource = """"
+                                   namespace N;
+
+                                   class E
+                                   {
+                                       byte[] _s = """
+                                                   a
+                                                     b
+                                                   """u8.ToArray();
+                                       int _y;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a member with an empty content line and with a tab behind the whitespace the compiler strips is laid out
+    /// as formatting lays it out where the target's line starts in column 0 and the lines of the raw string literal would
+    /// start left of it, so the literal keeps its value, with the literal indented with spaces and with tabs, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringWithAnEmptyLineAndATabInItsTextKeepsItsValueWhereItWouldStartLeftOfColumnZero(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              namespace N;
+
+                              class {|RH5404:E|} { string _s = """
+                              →→a
+
+                              →→{TAB}b
+                              →→"""; int _y; }
+                              """";
+        const string fixedSource = """"
+                                   namespace N;
+
+                                   class E
+                                   {
+                                       string _s = """
+                                                   a
+
+                                                   {TAB}b
+                                                   """;
+                                       int _y;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation).Replace("{TAB}", "\t"), fixedSource.Replace("{TAB}", "\t"), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: the lines of the raw string literal move six columns to the left and start exactly in column
+    /// 0, the column of the target's line, so the member keeps its code and the literal its value, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task ARawStringThatWouldStartExactlyInColumnZeroKeepsItsCode(string endOfLine)
+    {
+        const string source = """"
+                              namespace N;
+
+                              class {|RH5404:E|} { string _s = """
+                                    a
+                                      b
+                                    """; int _y; }
+                              """";
+        const string fixedSource = """"
+                                   namespace N;
+
+                                   class E
+                                   {
+                                       string _s = """
+                                   a
+                                     b
+                                   """;
+                                       int _y;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a member whose raw string literal would start left of an indented type is laid out as formatting lays it
+    /// out, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task ARawStringThatWouldStartLeftOfAnIndentedTargetKeepsItsValue(string endOfLine)
+    {
+        const string source = """"
+                              namespace N
+                              {
+                                  class {|RH5404:E|} { string _s = """
+                                a
+                                  b
+                                """; int _y; }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   namespace N
+                                   {
+                                       class E
+                                       {
+                                           string _s = """
+                                                       a
+                                                         b
+                                                       """;
+                                           int _y;
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -553,6 +553,45 @@ public class RH5411FinalCollectionInitializerItemsMustNotHaveTrailingCommasAnaly
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that the closing brace that takes the place of the comma starts behind one space where the line of the
+    /// opening brace begins inside a comment, behind a tab, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-TRAIL-003")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task TheBraceCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              class C
+                              {
+                                  /* a
+                              →*/ List<int> _x = new List<int> {
+                                      1
+                                      {|RH5411:,|} };
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Collections.Generic;
+
+                                   class C
+                                   {
+                                       /* a
+                                   →*/ List<int> _x = new List<int> {
+                                           1
+                                    };
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

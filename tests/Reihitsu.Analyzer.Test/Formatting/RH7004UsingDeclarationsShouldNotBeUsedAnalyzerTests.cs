@@ -3343,6 +3343,51 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
         await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifying the specification example: the line of the declaration begins inside a comment, behind a tab, so each new
+    /// brace starts behind one space, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task SpecExampleTheNewBracesCopyATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              using System.IO;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      /* a
+                              →*/ {|RH7004:using|} var s = new MemoryStream();
+                                      s.Flush();
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           /* a
+                                   →*/ using (var s = new MemoryStream())
+                                    {
+                                               s.Flush();
+                                    }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

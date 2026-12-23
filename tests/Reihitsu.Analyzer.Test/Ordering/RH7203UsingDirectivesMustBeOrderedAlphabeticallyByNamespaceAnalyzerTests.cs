@@ -3576,6 +3576,59 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     }
 
     /// <summary>
+    /// Verifies that a Fix All, at every scope, which rewrites a document without registering its fixes, corrects the
+    /// diagnostic of the document without a tab and leaves the one of the document that holds a tab, with its diagnostic
+    /// still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixAllLeavesADocumentWithATabUnchanged()
+    {
+        const string source = """
+                              using System.Linq;
+                              using {|RH7203:System.Collections.Generic|};
+
+                              class C
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Collections.Generic;
+                                   using System.Linq;
+
+                                   class C
+                                   {
+                                   }
+                                   """;
+        const string otherSource = """
+                                   using System.Linq;
+                                   using {|RH7203:System.Collections.Generic|};
+
+                                   class D
+                                   {
+                                   →int _x;
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+
+                         // The diagnostic in the document that holds the tab stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
+    /// <summary>
     /// Verifies the code fix for a single-line documentation comment, an empty line, and a comment above the original first
     /// directive, in the documentation mode the configuration sets
     /// </summary>

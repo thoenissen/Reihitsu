@@ -3092,6 +3092,94 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example of a raw string literal indented with tabs: it moves with its argument, its
+    /// indentation is written as spaces, and its value stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleARawStringArgumentIndentedWithTabsIsWrittenWithSpaces(string endOfLine)
+    {
+        const string source = """"
+                              class C
+                              {
+                                  void N(int a, string s, int b)
+                                  {
+                                  }
+
+                                  void M()
+                                  {
+                                      N{|RH5102:(1, """
+                              →→x
+                              →→""",
+                                                   3)|};
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       void N(int a, string s, int b)
+                                       {
+                                       }
+
+                                       void M()
+                                       {
+                                           N(1,
+                                             """
+                                             x
+                                             """,
+                                             3);
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an argument is laid out as formatting lays it out where the target's line starts in column 0 and the
+    /// lines of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C { static string F(int a, int b, string c) => c;
+                              string _x = F{|RH5102:(1, 2, """
+                              →→a
+                              →→  b
+                              →→""")|}; }
+                              """";
+        const string fixedSource = """"
+                                   class C { static string F(int a, int b, string c) => c;
+                                   string _x = F(1,
+                                                 2,
+                                                 """
+                                                 a
+                                                   b
+                                                 """); }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

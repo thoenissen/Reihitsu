@@ -1912,6 +1912,36 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
         await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(source), DocumentationMode.None);
     }
 
+    /// <summary>
+    /// Verifies that a tab in front of a later line of a comment that spans lines, inside a member that moves, withholds
+    /// nothing, and that the line stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabInsideACommentThatSpansLinesInsideAMemberStays(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:K|} { void M(int a) { a++; /* a
+                              →b */ a--; }
+                                        int _b; }
+                              """;
+        const string fixedSource = """
+                                   class K
+                                   {
+                                       void M(int a) { a++; /* a
+                                   →b */ a--; }
+                                       int _b;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods
