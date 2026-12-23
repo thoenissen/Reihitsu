@@ -283,12 +283,12 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a comment before a member access that is not a call is reported
+    /// Verifies that a comment before a later member access that is not a call is not reported, since a link stands in front of it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-009")]
-    public async Task VerifyCommentBeforeMemberAccessThatIsNotCalledIsReported()
+    public async Task VerifyNoDiagnosticForCommentBeforeLaterMemberAccessThatIsNotCalled()
     {
         const string testData = """
                                 using System.Linq;
@@ -298,7 +298,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         Run(items.Where(value => value > 0).ToList()
-                                            {|#0:// size|}
+                                            // size
                                             .Count);
                                     }
 
@@ -306,7 +306,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>
@@ -894,12 +894,12 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a comment between the arrow and the block of a lambda inside an argument list is not reported
+    /// Verifies that a comment between the arrow and the block of a lambda inside an argument list is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-006")]
-    public async Task VerifyNoDiagnosticForCommentBeforeLambdaBlock()
+    public async Task VerifyCommentBeforeLambdaBlockIsReported()
     {
         const string testData = """
                                 using System;
@@ -909,7 +909,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         Run((Action)(() =>
-                                            // body
+                                            {|#0:// body|}
                                             {
                                             }));
                                     }
@@ -918,16 +918,16 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
-    /// Verifies that a comment before the switch keyword of a switch expression inside an argument list is not reported
+    /// Verifies that a comment before the switch keyword of a switch expression inside an argument list is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-006")]
-    public async Task VerifyNoDiagnosticForCommentBeforeSwitchKeyword()
+    public async Task VerifyCommentBeforeSwitchKeywordIsReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -935,7 +935,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         Run(o
-                                            // classify
+                                            {|#0:// classify|}
                                             switch
                                             {
                                                 _ => 1
@@ -946,7 +946,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -978,12 +978,12 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a comment between new and the braces of an anonymous object inside an argument list is not reported
+    /// Verifies that a comment between new and the braces of an anonymous object inside an argument list is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-006")]
-    public async Task VerifyNoDiagnosticForCommentBetweenNewAndAnonymousObjectBraces()
+    public async Task VerifyCommentBetweenNewAndAnonymousObjectBracesIsReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -991,7 +991,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         Run(new
-                                            // values
+                                            {|#0:// values|}
                                             {
                                                 First = 1
                                             });
@@ -1001,7 +1001,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1030,12 +1030,12 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a comment before a collection initializer inside an argument list is not reported
+    /// Verifies that a comment before a collection initializer inside an argument list is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-006")]
-    public async Task VerifyNoDiagnosticForCommentBeforeCollectionInitializer()
+    public async Task VerifyCommentBeforeCollectionInitializerIsReported()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -1045,7 +1045,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         Run(new List<int>()
-                                            // values
+                                            {|#0:// values|}
                                             {
                                                 1
                                             });
@@ -1055,16 +1055,16 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
-    /// Verifies that a comment before the braces of a property pattern inside an argument list is not reported
+    /// Verifies that a comment before the braces of a property pattern inside an argument list is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-006")]
-    public async Task VerifyNoDiagnosticForCommentBeforeRecursivePatternBraces()
+    public async Task VerifyCommentBeforeRecursivePatternBracesIsReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -1072,7 +1072,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         Run(o is string
-                                            // single character
+                                            {|#0:// single character|}
                                             { Length: 1 });
                                     }
 
@@ -1080,7 +1080,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1109,12 +1109,12 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a comment before a parenthesized pattern inside an argument list is not reported
+    /// Verifies that a comment before a parenthesized pattern inside an argument list is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-006")]
-    public async Task VerifyNoDiagnosticForCommentBeforeParenthesizedPattern()
+    public async Task VerifyCommentBeforeParenthesizedPatternIsReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -1122,7 +1122,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         Run(o is
-                                            // small
+                                            {|#0:// small|}
                                             (1 or 2));
                                     }
 
@@ -1130,7 +1130,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1212,11 +1212,40 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a comment in front of a conditional element access that follows a call inside an argument is not reported
+    /// Verifies that a comment in front of a conditional element access that follows a call inside an argument is reported, since an element access is no link
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoDiagnosticForCommentBeforeConditionalElementAccessInArgument()
+    [Requirement("SHARED-COMMENT-009")]
+    public async Task VerifyCommentBeforeConditionalElementAccessInArgumentIsReported()
+    {
+        const string testData = """
+                                internal class TestClass
+                                {
+                                    object Method(dynamic a)
+                                    {
+                                        return Use(a.B()
+                                                   {|#0:// Comment|}
+                                                   ?[0]);
+                                    }
+
+                                    static object Use(object value)
+                                    {
+                                        return value;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of a property access that follows a call inside an argument is not reported, since the call anchors the chain
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-009")]
+    public async Task VerifyNoDiagnosticForCommentBeforePropertyAfterCallInArgument()
     {
         const string testData = """
                                 internal class TestClass
@@ -1225,7 +1254,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     {
                                         return Use(a.B()
                                                    // Comment
-                                                   ?[0]);
+                                                   .Name);
                                     }
 
                                     static object Use(object value)
@@ -1239,12 +1268,12 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a comment in front of a property access that follows a call inside an argument is reported, since the property access is not one of the links the chain rules exempt
+    /// Verifies that a comment in front of a later link written as <c>!?.</c> inside an argument is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-009")]
-    public async Task VerifyCommentBeforePropertyAfterCallInArgumentIsReported()
+    public async Task VerifyNoDiagnosticForCommentBeforeNullForgivingConditionalLinkInArgument()
     {
         const string testData = """
                                 internal class TestClass
@@ -1252,34 +1281,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     object Method(dynamic a)
                                     {
                                         return Use(a.B()
-                                                   {|#0:// Comment|}
-                                                   .Name);
-                                    }
-
-                                    static object Use(object value)
-                                    {
-                                        return value;
-                                    }
-                                }
-                                """;
-
-        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifies that a comment in front of a later link written as <c>!?.</c> inside an argument is reported
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task VerifyCommentBeforeNullForgivingConditionalLinkInArgumentIsReported()
-    {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    object Method(dynamic a)
-                                    {
-                                        return Use(a.B()
-                                                   {|#0:// Comment|}
+                                                   // Comment
                                                    !?.C());
                                     }
 
@@ -1290,16 +1292,16 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Verifies that a comment in front of a second property access ahead of the first call inside an argument is reported
+    /// Verifies that a comment in front of a second property access ahead of the first call inside an argument is not reported, since the first property access anchors the chain
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-009")]
-    public async Task VerifyCommentBeforeSecondPrefixLinkInArgumentIsReported()
+    public async Task VerifyNoDiagnosticForCommentBeforeSecondPrefixLinkInArgument()
     {
         const string testData = """
                                 internal class TestClass
@@ -1307,7 +1309,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     object Method(dynamic a)
                                     {
                                         return Use(a.P
-                                                   {|#0:// Comment|}
+                                                   // Comment
                                                    .Q.C());
                                     }
 
@@ -1318,7 +1320,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>
@@ -1755,13 +1757,12 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a comment before the is of a type test is not reported
+    /// Verifies that a comment before the is of a type test is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-007")]
-    [Requirement("SHARED-COMMENT-008")]
-    public async Task VerifyNoDiagnosticForCommentBeforeTypeTest()
+    public async Task VerifyCommentBeforeTypeTestIsReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -1769,7 +1770,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(object o)
                                     {
                                         Run(o
-                                            // text check
+                                            {|#0:// text check|}
                                             is string);
                                     }
 
@@ -1777,17 +1778,16 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
-    /// Verifies that a comment before the as of a conversion is not reported
+    /// Verifies that a comment before the as of a conversion is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-007")]
-    [Requirement("SHARED-COMMENT-008")]
-    public async Task VerifyNoDiagnosticForCommentBeforeAsOperator()
+    public async Task VerifyCommentBeforeAsOperatorIsReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -1795,7 +1795,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                     void Method(object o)
                                     {
                                         Run(o
-                                            // conversion
+                                            {|#0:// conversion|}
                                             as string);
                                     }
 
@@ -1803,7 +1803,7 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -2095,6 +2095,61 @@ public class RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzerTests : Anal
                                 """;
 
         await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of what counts as a binary operator: a comment before one is not reported, while one
+    /// before <c>is</c>, <c>as</c>, or a pattern operator is
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-007")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task VerifySpecificationExampleOfBinaryOperators(string endOfLine)
+    {
+        const string source = """
+                              enum Color
+                              {
+                                  Red
+                              }
+
+                              class C
+                              {
+                                  int M(params object[] values) => 0;
+
+                                  void N(object o, int x)
+                                  {
+                                      M(x
+                                          // shifted
+                                          << 2);
+                                      M(o
+                                          // fallback
+                                          ?? x);
+                                      M(o
+                                          {|RH5038:// text check|}
+                                          is string);
+                                      M(o
+                                          {|RH5038:// red|}
+                                          is Color.Red);
+                                      M(o
+                                          {|RH5038:// null check|}
+                                          is null);
+                                      M(o
+                                          {|RH5038:// conversion|}
+                                          as string);
+                                      M(o is int
+                                          {|RH5038:// or long|}
+                                          or long);
+                                      M(x
+                                          {|RH5038:// end|}
+                                          ..2);
+                                  }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
     }
 
     #endregion // Tests

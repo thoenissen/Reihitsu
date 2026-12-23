@@ -577,5 +577,56 @@ public class ArgumentContinuationLineAlignmentTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the specification example of a line a comment keeps in front of an opening delimiter: the parenthesis of
+    /// <c>checked</c> aligns with the element, the brace of an anonymous object with its <c>new</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-INDENT-013")]
+    public void SpecExampleKeptLineInFrontOfAnOpeningDelimiterIsPlacedByTheElementOrItsConstruct()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(object o, long a)
+                                 {
+                                     Use(o ?? (object)checked // c
+                                     ((int)a));
+                                     Use(o ?? new // c
+                                     {
+                                         A = 1
+                                     });
+                                 }
+
+                                 void Use(object value)
+                                 {
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    void M(object o, long a)
+                                    {
+                                        Use(o ?? (object)checked // c
+                                            ((int)a));
+                                        Use(o ?? new // c
+                                                 {
+                                                     A = 1
+                                                 });
+                                    }
+
+                                    void Use(object value)
+                                    {
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }
