@@ -6,8 +6,8 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | repair round 1 of 3: auditor on the repair (15), then validator (16), publish |
-| Audited | 2732875, findings; repair round 1 of 3 running |
+| Next step | repair round 2 of 3, finding 3 of `15-auditor.md`: test implementer (16), implementer (17), cleaner (18), spec checker (19), auditor on the repair (20), validator (21), publish |
+| Audited | c5fb100: findings 1 and 2 closed, finding 3 new; repair round 2 of 3 running |
 
 ## Lane
 
@@ -63,6 +63,7 @@ Third batch (finding 1 of `09-auditor.md`). The maintainer delegated the choice 
 | 12 | Audit | Finding 2, quadratic analysis | Repair in round 1, with cost tests | Introduced by this run | No output changes | — |
 | 13 | Repair 1 | `/* */`, then an empty multi-line comment, then `/* */` | The last comment is not reported, as `10-spec-author.md` recommends | Its reason is the third answer's, and reporting it breaks SHARED-FIX-002; list it in the PR's review notes | Decided on the recommendation, as the maintainer asked (third batch) | 6eb803d |
 | 14 | Repair 1 | Several empty multi-line comments in a row | Taken together; the empty comments behind the last one are not reported | Follows the third answer's reason; list it in the PR's review notes | Answered pattern | 6eb803d |
+| 15 | Repair 2 | Finding 3 of `15-auditor.md` | Repaired, with a test; the row `14-spec-checker.md` notes as missing is added with it | PR-introduced, brings the code back to RH3201-002 | The spec decides the output | — |
 | 10 | Implementation | A new analyzer-only type and a split of the shared `IsDocumentingComment` with other consumers | Accepted; the auditor judges the design and the size | It implements the issue's own change, runs in analysis code only, and keeps one owner for the documentation rule; the consumers' tests pass | The consumers' output does not change | 5fb66d0 |
 
 ## Follow-up candidates
