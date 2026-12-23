@@ -71,4 +71,4 @@ None.
 
 ## Next step
 
-Cleaner (`06-cleaner.md`), then spec checker, then section 6 of `squad/lead.md` and the auditor, then the validator. Spawn the roles by their `subagent_type`.
+Spec checker (`07-spec-checker.md`), then section 6 of `squad/lead.md` and the auditor, then the validator. Spawn the roles by their `subagent_type`.
