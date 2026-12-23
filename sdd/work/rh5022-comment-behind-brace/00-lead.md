@@ -13,7 +13,7 @@
 
 ## Maintainer answers
 
-- Output question 1 (batch 1): the maintainer picked neither option as drafted: all of the shown blank lines should be reported (the one in front of `#region` and the one below the comment on its own line included), and the comment should not stand behind the brace at all. This states a rule of its own, so it is confirmed with concrete outputs before anything is built (batch 2: region line, own-line comment, comment behind a brace as such). Facts: `format.sh` keeps both of these blank lines today; no rule reports a comment behind a brace.
+- Output question 1 (batch 1): the maintainer picked neither option as drafted: all of the shown blank lines should be reported (the one in front of `#region` and the one below the comment on its own line included), and the comment should not stand behind the brace at all. This states a rule of its own, so it is confirmed with concrete outputs before anything is built (batch 2: region line, own-line comment, comment behind a brace as such). Facts: `format.sh` keeps both of these blank lines today. (Corrected: RH5104 does report an ordinary comment behind a brace; the question behind 3B said that no such rule was found, which was wrong.)
 - Confirmation (batch 2), answered `1A, 2C, 3B`, all as recommended; it replaces the literal reading of the first answer:
   - Question 1 as asked first: the blank lines below `{ // note` (`M`) and `{ /* a⏎b */` (`N`) are reported and deleted by the fix, for every comment kind behind the brace.
   - 1A: the blank line between `{ // note` and `#region` is reported as well. The RH5022 fix and the formatter both delete it, and RH5031 no longer asks for it behind `{ // note`. The same applies in front of `#endregion`. Reason given with the option: `{ // note` then behaves exactly like `{`.
@@ -30,11 +30,16 @@
 | 4 | Skeptic | RH5022-005 | Superseded by answer 1A: the exception goes, and its ID with it, since it never reached `main` | Answer 1A | Decided by the maintainer | pending |
 | 5 | Spec rework | `{ /** Doc */` (and `{ /// doc`) in front of a region directive, not named by answer 1A | Answered pattern of 1A: like `{ // note`, no blank line; listed in the PR with its input and output | 1A's reason, "`{ // note` then behaves exactly like `{`", and question 1's complete list of comment kinds give exactly one output | Covered by the answer's reason | b8e5c1f |
 | 6 | Spec rework | The RH5404 fix's result below the reported type's brace changes with 1A | Follows 1A: the fix lays out as the formatter does | SHARED-FIX-007 | Unchanged requirement demands it | b8e5c1f |
+| 7 | Skeptic 2 | The formatter keeps the blank line below `{ /** a */ // b` and its relatives (documentation comment followed by an ordinary one on the brace's line) | Answered pattern of question 1: removed; formatter change in this run, listed in the PR | FMT-BLANK-007 on `main` demands the removal, and answer 1 covers "several on the line" | Unchanged requirement and answer decide it | pending |
+| 8 | Skeptic 2 | Extends decision 2 to the formatter: removal behind the brace and insertion in front of a region directive both follow SHARED-BLANK-010 | Same shared decision, read by the formatter's blank-line phase | One statement of the rule; common shapes (`{ // note`) are affected | Decided by answers 1 and 1A | pending |
+| 9 | Skeptic 2 | The change doc says the comment behind the brace gets a new rule | Correct it: RH5104 exists | Fact check | No output changes | pending |
 
 ## Follow-up candidates
 
-- F1 (maintainer's answer 3B; passes "the maintainer asked for it") — `issue`: a new analyzer rule that reports a comment standing behind an opening brace on its line. Open in that issue: where the comment goes, whether there is a code fix, which comment kinds and braces count. Today no rule reports the comment.
+- F1 — **dropped as an issue**: RH5104 (*Comments must be on their own line*) already reports `{ // note` and `{ /* a */`, and its fix moves the comment above the brace (`04-skeptic.md`; confirmed by the lead). The maintainer is told of the correction.
+- F2 (`04-skeptic.md`) — `register`, unless the formatter change closes it and it gets a test here: `a++; /** d */ // b` followed by a blank line and `}` keeps the blank line that RH5024 reports. No user code damaged, no hit in `src/`.
+- F3 — `register`: a `///` or `/** */` comment behind an opening brace is not reported by RH5104. No user code damaged, no hit in `src/`.
 
 ## Next step
 
-Second skeptic on the reworked part (`04-skeptic.md`), then the test implementer.
+Spec author amends the draft for `04-skeptic.md` (`05-spec-author.md`), then the test implementer.
