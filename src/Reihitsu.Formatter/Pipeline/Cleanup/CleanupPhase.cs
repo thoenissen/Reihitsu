@@ -97,7 +97,8 @@ internal sealed class CleanupPhase : IFormattingPhase
     /// <summary>
     /// Removes the whitespace at the end of a directive's line. The compiler keeps it as whitespace trivia, which is
     /// dropped, or as the end of a text, which is shortened: the message, a <c>//</c> comment, or the directive's last token,
-    /// such as a string that is not closed
+    /// such as a string that is not closed. An identifier stays as written: a character the compiler reads as part of its text,
+    /// such as <c>U+FEFF</c> directly behind the name, belongs to the identifier, although it is whitespace between two tokens
     /// </summary>
     /// <param name="trivia">The directive trivia</param>
     /// <param name="directive">The structure of the directive trivia</param>
@@ -112,7 +113,9 @@ internal sealed class CleanupPhase : IFormattingPhase
                                        .ToArray();
 
         var tokensAtLineEnd = directive.DescendantTokens(descendIntoTrivia: true)
-                                       .Where(item => item.SpanStart < contentEnd && item.Span.End > contentEnd)
+                                       .Where(item => item.SpanStart < contentEnd
+                                                      && item.Span.End > contentEnd
+                                                      && item.IsKind(SyntaxKind.IdentifierToken) == false)
                                        .ToArray();
 
         if (triviaAtLineEnd.Length == 0 && tokensAtLineEnd.Length == 0)
@@ -147,10 +150,11 @@ internal sealed class CleanupPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Removes the whitespace at the end of the text and of the value of a directive's token. Only a string literal token,
-    /// as which the compiler also reads the content of a <c>#:</c> line, can end in whitespace
+    /// Removes the whitespace at the end of the text and of the value of a directive's token. Apart from an identifier, which
+    /// keeps its characters, only a string literal token, as which the compiler also reads the content of a <c>#:</c> line,
+    /// can end in whitespace
     /// </summary>
-    /// <param name="token">The token whose text reaches behind the directive's content</param>
+    /// <param name="token">The token whose text reaches behind the directive's content, not an identifier</param>
     /// <returns>The shortened token</returns>
     private static SyntaxToken TrimEnd(SyntaxToken token)
     {
