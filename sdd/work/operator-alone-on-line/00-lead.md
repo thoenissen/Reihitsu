@@ -52,4 +52,6 @@
 - Spec author repair done (05f09d3, handover 12): RH5308-004, RH5302-004, and the change doc's tuple sentence reworded, no output changes. Two stated cases have no test.
 - Test implementer done (7669552, handover 13): 8 rows added, green.
 - Cleaner done (a4536d0, handover 14): nothing to change, Release build 0 warnings.
-- Next: spec checker on the second repair (15), merge main if behind, auditor (16, full), validator (17).
+- Spec checker done (7038326, handover 15): consistent, no finding.
+- Release build green at the cleaner's head (handover 14); only Markdown changed since.
+- Next: auditor (16, full audit), validator (17), then publishing.
