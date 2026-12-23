@@ -5,14 +5,14 @@
 | ID prefix | FMT-DOC |
 | Status | Active |
 | Code owners | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities` |
-| Uses | FMT-BLANK-010, FMT-BLANK-012, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-014, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, SHARED-COMMENT-001, SHARED-DOC-017 |
+| Uses | FMT-BLANK-010, FMT-BLANK-012, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
 
 This spec covers what the documentation-comment phase decides about documentation comments: moving a single-line (`///`) or delimited (`/** … */`) documentation comment that documents a declaration and is written behind other source text onto a new line, leaving one that documents nothing where it was written, and, for single-line comments only, the separator after each `///` exterior and the line layout of the XML elements inside the comment. It is the normalization of documentation-comment text that FMT-PIPE-002 allows. The code fixes of RH8305 and RH8307 lay out the one element they fix through `ReihitsuFormatter.FormatDocumentationElementInDocumentAsync`, which gives that element the text this phase gives it and changes nothing else (FMT-PIPE-032), so the element layout of FMT-DOC-008 to FMT-DOC-011 is also their output.
 
 ## Non-goals
 
 - The text of delimited documentation comments (`/** … */`). This phase decides only where such a comment starts its line (FMT-DOC-001, FMT-DOC-002, FMT-DOC-003) and leaves its text alone (FMT-DOC-012).
-- Blank lines around a documentation comment, including the blank line that appears above a relocated comment — FMT-BLANK.
+- Blank lines around a documentation comment, including the blank line that appears above a relocated comment — FMT-BLANK, and FMT-USING-006 above a comment that sorting puts on a line of its own.
 - The column of the `///` exterior and of the documented code — FMT-INDENT.
 - The line-break sequence of the lines this phase writes — FMT-PIPE-007 and FMT-EOL.
 - XML validity and content: the formatter does not add, remove, reorder, or rename elements or attributes, does not check `cref` targets, and does not reflow prose.
@@ -27,7 +27,7 @@ When a documentation comment — single-line (`///`) or delimited (`/** … */`)
 
 The other source text is whatever stands in front of the comment on its line, a token or another comment: the `;` or `}` of a member, the comma behind an enum member, the opening brace of a type, an enum, or a namespace, an ordinary comment, or an earlier documentation comment. What stands there does not matter, and neither does what follows the comment on its line. FMT-DOC-002 states where the line break goes when the text in front is a comment.
 
-What decides is whether the comment documents a declaration, not the token behind it: a comment in front of any other code documents nothing, and so does a comment in front of a declaration when an ordinary comment or a directive stands between it and a later documentation comment (SHARED-COMMENT-001). FMT-DOC-003 decides such a comment.
+What decides is whether the comment documents a declaration, not the token behind it: a comment in front of any other code documents nothing, and so does a comment in front of a declaration when an ordinary comment or a directive stands between it and a later documentation comment (SHARED-COMMENT-001). FMT-DOC-003 decides such a comment. Whether a comment documents a declaration is read on the code as the structural transforms leave it, which run before this phase (FMT-PIPE-001): a comment between a declaration's closing brace and a semicolon that FMT-STRUCT-031 removes stands in front of the next declaration once the semicolon is gone, documents it, and moves.
 
 Why: The compiler attaches a documentation comment to the declaration that follows it, so a comment behind `int A;` documents `B`, not `A`. Starting a new line in front of it makes the layout say what the compiler already does. Moving the comment is this phase's decision for both forms, so it is taken once, before any phase that places lines or blank lines sees the comment; the blank line above the moved comment is FMT-BLANK-012's doing. A node-level entry point keeps a documentation comment that leads its target where it stands (FMT-PIPE-018). Both forms document alike, so both move, behind a brace and behind an earlier comment as behind a member. A delimited comment does not end its line, so the declaration behind it stays where the author wrote it, and the comment and the declaration share the new line; the comment's text is not rewritten (FMT-DOC-012).
 
@@ -140,6 +140,33 @@ class D
 }
 ```
 
+A comment in front of a semicolon that FMT-STRUCT-031 removes documents the declaration behind it:
+
+```csharp
+class A
+{
+    int _a;
+} /** x */ ;
+
+class E
+{
+    int _e;
+}
+```
+
+```csharp
+class A
+{
+    int _a;
+}
+
+/** x */
+class E
+{
+    int _e;
+}
+```
+
 The other side — the comment behind `_a` documents nothing, because `// note` stands between it and the documentation comment of `_b`, and the comment behind the brace of `N` stands in front of a namespace:
 
 ```csharp
@@ -244,11 +271,11 @@ is left unchanged.
 
 ### FMT-DOC-003 — A comment that documents nothing stays as it was written
 
-The formatter MUST NOT move a documentation comment, single-line or delimited, that is written behind other source text on its line and documents nothing (SHARED-COMMENT-001), and MUST leave the text of every line of that comment as written: FMT-DOC-005 to FMT-DOC-011 do not apply to it. The one exception is a comment behind a using directive that FMT-USING-006 keeps from documenting a type: it starts its own line. This holds wherever the comment stands: what decides is that the compiler does not read it as the documentation of a declaration, not the token behind it. As explanation only, such a comment stands behind a statement or a using directive, inside an expression, a list, or a query, in front of an accessor, a clause, or a namespace, behind an attribute list, or in front of a token that closes or continues a construct, such as a `;`, a `)`, a `}`, or the `.` of a member access.
+The formatter MUST NOT move a documentation comment, single-line or delimited, that is written behind other source text on its line and documents nothing (SHARED-COMMENT-001), and MUST leave the text of every line of that comment as written: FMT-DOC-005 to FMT-DOC-011 do not apply to it. This holds wherever the comment stands: what decides is that the compiler does not read it as the documentation of a declaration, not the token behind it, read on the code as the structural transforms leave it (FMT-DOC-001). The one exception is a comment behind a using directive that sorting would turn into the documentation of a type; FMT-USING-006 states where it goes. As explanation only, such a comment stands behind a statement or a using directive, inside an expression, a list, or a query, in front of an accessor, a clause, or a namespace, behind an attribute list, or in front of a token that closes or continues a construct, such as a `;`, a `)`, a `}`, or the `.` of a member access.
 
-A run of `///` lines that starts behind other source text is one comment, so its later lines are text of that comment and keep their columns. The line that starts behind the comment is not part of it and is placed like any other line (FMT-INDENT-002, FMT-INDENT-034). FMT-DOC-014 states how the code around the comment is laid out.
+A run of `///` lines that starts behind other source text is one comment, so its later lines are text of that comment and keep the columns they were written in, also where the code the comment stands behind moves to another column. The line that starts behind the comment is not part of it and is placed like any other line (FMT-INDENT-002, FMT-INDENT-034). FMT-DOC-014 states how the code around the comment is laid out.
 
-Why: Such a comment documents nothing; the compiler reports CS1587 wherever it stands and does not read it as documentation, so it is an ordinary comment whose text the formatter keeps (FMT-PIPE-002). Moving it would tear expressions and lists apart and turn a remark on one line into a remark on the next without giving the comment a meaning, and laying out its elements would rewrite text that documents nothing, so the formatter keeps it as it is and leaves the decision to the author.
+Why: Such a comment documents nothing; the compiler reports CS1587 wherever it stands and does not read it as documentation, so it is an ordinary comment whose text the formatter keeps (FMT-PIPE-002). Moving it would tear expressions and lists apart and turn a remark on one line into a remark on the next without giving the comment a meaning, and laying out its elements would rewrite text that documents nothing, so the formatter keeps it as it is and leaves the decision to the author. The formatter reads a run of `///` lines as one comment, as the parser does, although the rules that report a comment's position report each line of the run on its own (SHARED-COMMENT-003): a rule counts what the author has to move, line by line, while the formatter has to place the run without tearing apart what is written across its lines, such as an XML element.
 
 Example:
 
@@ -332,7 +359,33 @@ class C
 }
 ```
 
-is left unchanged. Its elements are not laid out, and its separators are not normalized, in front of a closing brace either:
+is left unchanged. The later lines keep their columns when the code in front of the comment is indented:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+    a++; /// one
+    /// two
+    a--;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// one
+    /// two
+        a--;
+    }
+}
+```
+
+Its elements are not laid out, and its separators are not normalized, in front of a closing brace either:
 
 ```csharp
 class C
@@ -353,9 +406,9 @@ are left unchanged.
 
 ### FMT-DOC-004 — Relocated documentation is normalized in the same run
 
-A single-line documentation comment that FMT-DOC-001 or FMT-DOC-002 moves MUST also receive the element and exterior normalization of FMT-DOC-005 to FMT-DOC-011 in the same run, unless FMT-DOC-013 leaves its text as written.
+A single-line documentation comment that FMT-DOC-001 or FMT-DOC-002 moves MUST also receive the element and exterior normalization of FMT-DOC-005 to FMT-DOC-011 in the same run, unless FMT-DOC-013 leaves its text as written. The same holds for a single-line documentation comment that FMT-USING-006 puts on a line of its own above its using directive.
 
-Why: A single run must produce the final shape (FMT-PIPE-004); a moved comment that is normalized only on the next run would make the formatter non-idempotent.
+Why: A single run must produce the final shape (FMT-PIPE-004); a moved comment that is normalized only on the next run would make the formatter non-idempotent. A comment that starts its own line is normalized whether or not it documents a declaration, so one that sorting puts there is normalized too.
 
 Example:
 
@@ -376,6 +429,32 @@ class C
     /// Gets B.
     /// </summary>
     int B;
+}
+```
+
+A comment that sorting puts on a line of its own (FMT-USING-006):
+
+```csharp
+using System.Text; ///<summary>a</summary>
+using System.Linq;
+
+class C
+{
+    int A;
+}
+```
+
+```csharp
+using System.Linq;
+
+/// <summary>
+/// a
+/// </summary>
+using System.Text;
+
+class C
+{
+    int A;
 }
 ```
 
@@ -663,7 +742,7 @@ When an XML element of a single-line documentation comment has no end tag of its
 
 End-tag names are compared as the compiler reads XML: exactly, prefix and local name, so `</returns>` is no end tag of its own for `<Returns>`. The text is what follows the indentation of each line; the column of each line is FMT-INDENT's, as for an ordinary comment.
 
-This requirement covers a documentation comment that starts its own line and one that FMT-DOC-001 or FMT-DOC-002 moves; a comment that FMT-DOC-003 keeps behind code is left as written by FMT-DOC-003.
+This requirement covers a documentation comment that starts its own line and one that FMT-DOC-001 or FMT-DOC-002 moves; a comment that FMT-DOC-003 keeps behind code is left as written by FMT-DOC-003, and one that FMT-USING-006 puts on a line of its own is moved with its text as written when this requirement covers it.
 
 Why: The parser lets an element without an end tag run to the end of the comment, and an end tag with another name is not the element's end, so the comment is not well-formed and where the author meant the element to end is unknown. Laying it out would either guess that end or take the code that follows into the comment, and laying out only the rest of the comment would leave half-normalized documentation. Incomplete documentation is corrected by hand. Moving the comment changes none of its text and keeps it documenting the declaration below it.
 
@@ -741,9 +820,11 @@ The formatter MUST lay out the code around a documentation comment that FMT-DOC-
 
 - **Line breaks.** Where a requirement starts a new line for the token behind the comment, the line break goes between the comment and that token (FMT-BREAK-001), also where a transform inserts a brace there (FMT-STRUCT-026). Where no requirement does, the token stays on the comment's line: the comment is no line break and wraps no list, no clause, and no expression.
 - **Blank lines.** The comment does not start its line, so no blank line goes in front of it. The blank lines behind it are decided as behind an ordinary comment: a blank line a requirement asks for goes behind it, and the author's stays where it would stay behind an ordinary comment (FMT-BLANK-010).
-- **Moved code.** Where the formatter moves the source text in front of the comment, such as a using directive or a comma that starts a line, the comment goes with it (FMT-USING-006, FMT-BREAK-012, FMT-BREAK-038). FMT-USING-006 states the one exception, a place where the moved comment would document a declaration.
+- **Moved code.** Where the formatter moves the source text in front of the comment, such as a using directive or a comma that starts a line, the comment goes with it (FMT-USING-006, FMT-BREAK-012, FMT-BREAK-038), unless it would then document a declaration (FMT-DOC-015).
+- **Spaces.** In a gap that stays on one line, a run of whitespace in front of a `/** */` comment becomes one space, and none is inserted where the author wrote none (FMT-SPACE-014). In front of a comment that ends its line in the output, the whitespace stays as written (FMT-SPACE-001).
+- **The end of the file.** Behind a comment that ends the file, the final line break goes, also behind a `///` comment (FMT-CLEAN-005).
 
-What another requirement states for a documentation comment itself takes precedence, such as: the whitespace in front of a delimited comment stays as written (FMT-SPACE-014), and the bodies of `if` and `else` in an interpolation of a non-verbatim interpolated string before C# 11 stay unbraced when the interpolation holds a documentation comment (FMT-BREAK-044). This requirement also decides no conversion of a member: an accessor block or an accessor list with such a comment in front of its closing brace keeps its braces (FMT-STRUCT-012, FMT-STRUCT-015).
+What another requirement states for a documentation comment itself takes precedence, such as: the bodies of `if` and `else` in an interpolation of a non-verbatim interpolated string before C# 11 stay unbraced when the interpolation holds a documentation comment (FMT-BREAK-044). Two conversions differ from those next to an ordinary comment, because the parser puts a documentation comment in front of a closing brace into that brace's leading trivia, which the conversion would delete: an accessor block with such a comment in front of its closing brace keeps its braces (FMT-STRUCT-012), and a get-only property or indexer with one in front of the closing brace of its accessor list keeps the list (FMT-STRUCT-015, FMT-DOC-015).
 
 Why: A comment that documents nothing is a remark on the code it was written behind, however its delimiters are written. One layout for every such remark needs no list of positions, and the remark stays next to what it describes. Which token's trivia holds the comment is a detail of the parser that a reader does not see.
 
@@ -934,7 +1015,97 @@ class C
 }
 ```
 
-Example — an accessor list with such a comment in front of its closing brace is kept:
+Example — an accessor block with such a comment in front of its closing brace is kept, and one with the comment behind its closing brace is converted:
+
+```csharp
+class C
+{
+    int P { get { return 1; /** x */ } set { } }
+
+    int Q { get { return 1; } /** y */ set { } }
+}
+```
+
+```csharp
+class C
+{
+    int P
+    {
+        get
+        {
+            return 1; /** x */
+        }
+        set
+        {
+        }
+    }
+
+    int Q
+    {
+        get => 1; /** y */
+        set
+        {
+        }
+    }
+}
+```
+
+Example — several spaces in front of a comment in a gap on one line become one, and none is inserted; in front of a comment that ends its line they stay:
+
+```csharp
+class C
+{
+    void N(int a, int b)
+    {
+        N(1,    /** x */ 2);
+        N(1    /** y */, 2);
+        N(1,/** z */ 2);
+        a++;    /** e */
+        a++;    /** f */ a--;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N(int a, int b)
+    {
+        N(1, /** x */ 2);
+        N(1 /** y */, 2);
+        N(1,/** z */ 2);
+        a++;    /** e */
+        a++;    /** f */
+        a--;
+    }
+}
+```
+
+Example — not shown as blocks because the difference is the final line break: a file whose last line is `} /// x`, followed by a line break, ends with `} /// x`, as a file whose last line is `} // x` ends with `} // x`.
+
+### FMT-DOC-015 — No rewrite turns a comment that documents nothing into documentation
+
+A rewrite of the formatter that moves, removes, or converts code MUST NOT make a documentation comment that documents nothing document a declaration. What decides is SHARED-COMMENT-001, read on the code as the rewrite would leave it: the comment then stands in front of a declaration, and nothing detaches it from that declaration. The requirement of each rewrite states what the formatter does instead:
+
+- **Sorted using directives.** A comment behind a directive that becomes the last one of its block, in front of a type, gets a line of its own above its directive (FMT-USING-006).
+- **A get-only property or indexer converted to an expression body.** A comment in front of the closing brace of its accessor list would stand behind the member, in front of the next one, so the list stays (FMT-STRUCT-015).
+
+The one exception is a semicolon behind a declaration's closing brace: FMT-STRUCT-031 removes it, and a comment in front of it then documents the declaration that follows, as it would had the author not written the semicolon (FMT-DOC-001).
+
+An accessor block with such a comment in front of its closing brace is not a case of this requirement: behind an accessor no declaration follows. It stays because the conversion would delete the brace whose trivia holds the comment (FMT-STRUCT-012).
+
+Why: The comment is a remark on the code it was written behind. Turned into documentation, it would change what the compiler and the editor show for a declaration the author did not describe, and the next run would move it once more (FMT-DOC-001, FMT-PIPE-004). A removed semicolon declares nothing, so the code without it is the code the author meant.
+
+Example — `/** s */` is kept from documenting `B`, while `/** t */`, behind the closing brace of `B`'s accessor list and in front of no member, documents nothing either way:
+
+```csharp
+class C
+{
+    int A { get { return 1; } /** s */ }
+
+    int B { get { return 1; } } /** t */
+}
+```
 
 ```csharp
 class C
@@ -943,7 +1114,9 @@ class C
     {
         get => 1; /** s */
     }
+
+    int B => 1; /** t */
 }
 ```
 
-is left unchanged.
+FMT-USING-006 shows the using directives, and FMT-DOC-001 shows the removed semicolon.

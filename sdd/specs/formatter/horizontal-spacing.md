@@ -734,9 +734,9 @@ class C
 
 ### FMT-SPACE-014 — A comment the right token carries is not moved
 
-When the right token carries a comment in its own leading trivia on the same line (a delimited documentation comment `/** */` written between two tokens), the formatter MUST NOT change the whitespace in front of that comment, also when the left token carries a comment of its own in the gap (FMT-SPACE-013); the gap behind a label's colon is the exception, where FMT-SPACE-042 makes it one space. When a spacing rule decides the token pair, the formatter MUST apply that decision to the whitespace between the comment and the right token, apart from a gap behind an opening bracket or a `->`, where FMT-SPACE-045 decides the whitespace behind the comment: it MUST remove that whitespace when the rule allows no space, and it MUST make it exactly the number of spaces the rule demands otherwise, inserting the space where the author wrote none.
+When the right token carries a comment in its own leading trivia on the same line (a delimited documentation comment `/** */` written between two tokens), whitespace in front of that comment, and between two comments of the gap, MUST only be collapsed to a single space; the phase MUST NOT insert or remove it, as FMT-SPACE-013 states for a comment the left token carries, and also when the left token carries a comment of its own in the gap. The gap behind a label's colon is the exception, where FMT-SPACE-042 also inserts the space. A gap with a line break outside the text of a comment stays as written (FMT-SPACE-001), so the spaces in front of a `/** */` comment that ends its line stay. When a spacing rule decides the token pair, the formatter MUST apply that decision to the whitespace between the comment and the right token, apart from a gap behind an opening bracket or a `->`, where FMT-SPACE-045 decides the whitespace behind the comment: it MUST remove that whitespace when the rule allows no space, and it MUST make it exactly the number of spaces the rule demands otherwise, inserting the space where the author wrote none.
 
-Why: The rules see only the token pair, not the comment. Applying a "no space before `,`" decision to the whitespace in front of the comment would glue the comment to the left token (`b/** x */,`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep the pair wider than the rule allows (`/** x */ ,`), and leaving it out would keep it tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
+Why: The comment documents nothing between two tokens (FMT-DOC-003), so the space in front of it is decided as in front of a `/* */` comment. The rules see only the token pair, not the comment. Applying a "no space before `,`" decision to the whitespace in front of the comment would glue the comment to the left token (`b/** x */,`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep the pair wider than the rule allows (`/** x */ ,`), and leaving it out would keep it tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
 
 Example:
 
@@ -771,14 +771,44 @@ class C
         var h = Math.Max(b /** y */, b);
         var d = b /** sum */ + b;
         var e = b /** sum */ + b;
-        var f = b  /** sum */ + b;
+        var f = b /** sum */ + b;
 
         return c ? b /** yes */ : b;
     }
 }
 ```
 
-The two spaces in front of the comment in `f` stay; the rule for commas and brackets (FMT-SPACE-004), the operator rule (FMT-SPACE-010), and the conditional-operator rule (FMT-SPACE-018) decide the gap behind each comment. The comment in front of each comma stands on the argument's line, which FMT-UNSUP-009 does not refuse.
+The two spaces in front of the comment in `f` become one; the rule for commas and brackets (FMT-SPACE-004), the operator rule (FMT-SPACE-010), and the conditional-operator rule (FMT-SPACE-018) decide the gap behind each comment. The comment in front of each comma stands on the argument's line, which FMT-UNSUP-009 does not refuse.
+
+Example — several spaces in front of a comment and between two comments, no space in front of one, and a comment that ends its line:
+
+```csharp
+class C
+{
+    void N(int a, int b)
+    {
+        N(1,    /** x */ 2);
+        N(1    /** p */    /** q */, 2);
+        N(1 /* c */    /** r */, 2);
+        N(1,/** z */ 2);
+        a++;    /** e */
+    }
+}
+```
+
+```csharp
+class C
+{
+    void N(int a, int b)
+    {
+        N(1, /** x */ 2);
+        N(1 /** p */ /** q */, 2);
+        N(1 /* c */ /** r */, 2);
+        N(1,/** z */ 2);
+        a++;    /** e */
+    }
+}
+```
 
 ### FMT-SPACE-015 — Indentation after a single-line documentation comment is kept
 
@@ -3151,7 +3181,7 @@ The formatter MUST put exactly one space between the colon of a label and the fi
 - **The colon of a label.** The rule decides the colon that ends a switch label — a `case` label, a pattern `case` label with or without `when`, and a `default` label — and the colon that ends the label of a labeled statement (`L:`, the target of `goto L;`). A colon that ends no label is not this rule's: a named argument's colon is a name colon (FMT-SPACE-019), and the colon of a conditional expression is FMT-SPACE-018's.
 - **A statement behind it.** The rule decides the gap when the token behind the colon is the first token of a statement: the statement a labeled statement labels, whatever its kind — an expression statement, an empty statement, a declaration, an `if` statement, another labeled statement (`F:E:;` becomes `F: E: ;`) — and the first statement of a switch section behind the section's last label. It decides the `;` of an empty statement before the no-space rule does (FMT-SPACE-004), so `case 1:;` and `L:;` become `case 1: ;` and `L: ;`. The token behind a switch label that is not the section's last label is the next label's keyword, not a statement, and that gap is not this rule's; the line-break phase gives the next label its own line (FMT-BREAK-034). Behind a switch label, the line-break phase gives the section's first statement its own line, except an empty statement, which stays where it was written (FMT-BREAK-035); so in formatted code the rule writes the space behind a switch label only in front of an empty statement. That empty statement stays on the label's line only while its section has no block: once one section of the switch is multi-line, every section gets one (FMT-SWITCH-001), and `case 2:; break;` becomes `case 2:` with the `;` in a block on its own line, where no gap on one line is left behind the colon.
 - **Written on one line.** The rule decides a gap that stays on one line. A line break between the colon and the statement is kept, and the gap is not this phase's (FMT-SPACE-001): `H:⏎M(x);` keeps the statement on its own line, and the line-break phase joins no such gap. A block behind a labeled statement's colon does not stay on the label's line: its `{` gets a line of its own, so `G:{ }` has no gap on one line for this rule.
-- **A comment in the gap.** When comments stand between the colon and the statement on one line — carried by the colon (FMT-SPACE-013) or by the statement's first token, as a `/** */` comment is (FMT-SPACE-014) — the formatter MUST make every run of whitespace in the gap exactly one space, inserting it where the author wrote none: in front of the first comment, between two comments, and behind the last one. This is the exception to FMT-SPACE-013 and FMT-SPACE-014, which leave the whitespace in front of a comment as written: `case 1:/* c */; break;` becomes `case 1: /* c */ ; break;`, `case 2:/** d */; break;` becomes `case 2: /** d */ ; break;`, `G:/* c */M(x);` and `F:  /* c */  M(x);` become `G: /* c */ M(x);` and `F: /* c */ M(x);`, and `D: /* c */ M(x);` stays. A gap that holds a line break is not on one line, so it is kept as written, the whitespace in front of the comment included (FMT-SPACE-001): a `//` comment ends its line, so `H:// c⏎M(x);` and `H: // c⏎M(x);` stay. A line break inside the text of a multi-line `/* */` comment is not a line break of the gap (FMT-SPACE-001).
+- **A comment in the gap.** When comments stand between the colon and the statement on one line — carried by the colon (FMT-SPACE-013) or by the statement's first token, as a `/** */` comment is (FMT-SPACE-014) — the formatter MUST make every run of whitespace in the gap exactly one space, inserting it where the author wrote none: in front of the first comment, between two comments, and behind the last one. This is the exception to FMT-SPACE-013 and FMT-SPACE-014, which insert no space in front of a comment: `case 1:/* c */; break;` becomes `case 1: /* c */ ; break;`, `case 2:/** d */; break;` becomes `case 2: /** d */ ; break;`, `G:/* c */M(x);` and `F:  /* c */  M(x);` become `G: /* c */ M(x);` and `F: /* c */ M(x);`, and `D: /* c */ M(x);` stays. A gap that holds a line break is not on one line, so it is kept as written, the whitespace in front of the comment included (FMT-SPACE-001): a `//` comment ends its line, so `H:// c⏎M(x);` and `H: // c⏎M(x);` stay. A line break inside the text of a multi-line `/* */` comment is not a line break of the gap (FMT-SPACE-001).
 
 Why: A label names the statement behind it, as the name of a named argument labels its value, and the form `name: value` already gets one space behind the colon (FMT-SPACE-019). Behind a labeled statement's colon, the gap kept what the author wrote, so `J:M(x);` and `K: M(x);` stood side by side; behind every label's colon, the no-space rule for `;` glued an empty statement to the label (`case 1:;`), the only statement behind a switch label that lost the space. The maintainer chose one space behind every label's colon in front of an empty statement, switch label and labeled statement alike, and one space behind a labeled statement's colon in front of any statement on its line, while a statement on the next line stays there. With a comment in the gap, the maintainer chose one space on each side of the comment, so the comment stands apart from the label and from the statement alike.
 
@@ -3566,7 +3596,7 @@ class C
 
 ### FMT-SPACE-045 — One space behind a comment that follows an opening bracket or a `->`
 
-When a comment stands behind a `(`, of a `[`, of the `<` of a type argument list, a type parameter list, or a function pointer's parameter list, or of the `->` of a pointer member access, the formatter MUST put exactly one space between the last such comment and the token behind it, also where the author wrote no space there. It MUST instead write no space there when the token behind the comment itself takes no space in front of it, such as a `)`, a `]`, a `,`, or a `;` (FMT-SPACE-004).
+When a comment stands on the line of a `(`, a `[`, the `<` of a type argument list, a type parameter list, or a function pointer's parameter list, or the `->` of a pointer member access, directly behind that token, the formatter MUST put exactly one space between the last such comment and the token behind it, also where the author wrote no space there. It MUST instead write no space there when the token behind the comment itself takes no space in front of it, such as a `)`, a `]`, a `,`, or a `;` (FMT-SPACE-004).
 
 What decides is which of the two tokens asks for the missing space, not what the bracket opens:
 
@@ -3576,7 +3606,7 @@ What decides is which of the two tokens asks for the missing space, not what the
 
 The whitespace in front of the comment and between two comments is only collapsed, as FMT-SPACE-013 states: `M( /* c */ a)` keeps the space behind its `(`. A comment whose text spans several lines is a comment like any other, so the space stands behind its closing `*/`. A gap with a line break outside the text of a comment stays as written (FMT-SPACE-001).
 
-A `/** */` comment behind one of these tokens documents nothing and stays there (FMT-DOC-003), so this requirement decides the gap behind it as well, although the parser puts the comment into the trivia of the token behind it. The whitespace in front of it stays as written (FMT-SPACE-014).
+A `/** */` comment behind one of these tokens documents nothing and stays there (FMT-DOC-003), so this requirement decides the gap behind it as well, although the parser puts the comment into the trivia of the token behind it. The whitespace in front of it is only collapsed as well (FMT-SPACE-014).
 
 Why: The bracket is tight because it belongs to the code it encloses. A comment behind it already separates the two, and the maintainer chose one space between that comment and the code: the first argument or parameter then reads like every later one (`M(a, /* c */ b)`), and the output does not depend on how the author typed it. A closing bracket, a comma, and a semicolon belong to what stands in front of them, whether that is a comment or code.
 

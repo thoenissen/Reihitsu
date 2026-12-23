@@ -5,7 +5,7 @@
 | ID prefix | SHARED-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingUtilities`, `UsingDirectiveOrderingSafety`, `UsingDirectiveOrderingGroup` |
-| Uses | SHARED-DIAG-002, SHARED-DIAG-003, SHARED-DIAG-008, SHARED-DIAG-010, FMT-USING-004, FMT-USING-012, FMT-BLANK-013, FMT-UNSUP-002, FMT-UNSUP-017 |
+| Uses | SHARED-DIAG-002, SHARED-DIAG-003, SHARED-DIAG-008, SHARED-DIAG-010, FMT-USING-004, FMT-USING-012, FMT-BLANK-013, FMT-UNSUP-002, FMT-UNSUP-017, FMT-DOC-003 |
 
 This spec covers the using-directive policy that the analyzer and the formatter must agree on: which using blocks may be reordered at all, how directives are grouped, the order of the groups, and the order within a group. The analyzer rules RH7201 (System directives first), RH7202 (alias directives last), RH7203 (alphabetical by namespace), RH7204 (aliases alphabetical by alias name), RH7205 (static directives between regular and alias directives), RH7206 (static directives alphabetical), and RH7207 (organized into groups) report against this policy; their code fixes and the formatter's FMT-USING phase produce it.
 
@@ -463,9 +463,9 @@ class C
 
 ### SHARED-USING-008 — A blank line between groups, none within a group
 
-In an organized block, a directive that starts a new group (SHARED-USING-004) MUST be preceded by a blank line, and a directive that continues the group of its predecessor MUST NOT be, except where SHARED-USING-011 allows one above a comment that leads it. Only the line breaks before the first comment that leads the directive count; a comment attached to the directive stays directly above it.
+In an organized block, a directive that starts a new group (SHARED-USING-004) MUST be preceded by a blank line, and a directive that continues the group of its predecessor MUST NOT be, except where SHARED-USING-011 allows one above a comment that leads it. Only the line breaks before the first comment that leads the directive count; a comment attached to the directive stays directly above it. A documentation comment (`///`, `/** */`) that starts on the line of the previous directive, behind it, trails that directive like an ordinary comment there, and so does every comment behind it on that line, although the parser gives them to the directive behind them (FMT-DOC-003): they lead nothing, and the line breaks behind them count.
 
-Why: The blank line makes the group structure visible, and RH7207 checks exactly this. Counting only the space before an attached comment lets a group-starting directive keep its comment while still being separated from the group above.
+Why: The blank line makes the group structure visible, and RH7207 checks exactly this. Counting only the space before an attached comment lets a group-starting directive keep its comment while still being separated from the group above. A comment behind a directive documents nothing in front of the next one and is a remark on the directive it was written behind, so the blank line below it is the one between the two directives, whatever the comment's delimiters are.
 
 Example:
 
@@ -485,6 +485,43 @@ class C
 using System;
 using System.Linq;
 
+using Microsoft.CodeAnalysis;
+
+class C
+{
+    int x;
+}
+```
+
+Example — a documentation comment behind a directive trails it, so this block is organized:
+
+```csharp
+using System; /// x
+using System.Linq; /** y */
+
+using Microsoft.CodeAnalysis;
+
+class C
+{
+    int x;
+}
+```
+
+while neither of these is: a blank line stands between two directives of one group in the first, and none stands between two groups in the second:
+
+```csharp
+using System; /// x
+
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System; /** x */
 using Microsoft.CodeAnalysis;
 
 class C
@@ -732,7 +769,7 @@ Why: The whitespace in front of a directive that did not start its line is the g
 
 ### SHARED-USING-011 — A blank line may stand above a comment that leads a directive of the same group
 
-In an organized block, a directive that continues the group of its predecessor MAY be preceded by one or more blank lines when a comment leads it — any comment in its leading trivia, single-line or delimited, ordinary or documentation, on a line of its own or on the directive's line. As in SHARED-USING-008, only the line breaks in front of the first comment that leads the directive count; the blank lines between that comment and the directive, and between two of its comments, are not decided by the using rules. The same directive without a blank line above its comment is organized too. A directive without a leading comment MUST NOT be preceded by a blank line, as SHARED-USING-008 states.
+In an organized block, a directive that continues the group of its predecessor MAY be preceded by one or more blank lines when a comment leads it — any comment in its leading trivia, single-line or delimited, ordinary or documentation, on a line of its own or on the directive's line — except the comments on the previous directive's line, which trail that directive (SHARED-USING-008). As in SHARED-USING-008, only the line breaks in front of the first comment that leads the directive count; the blank lines between that comment and the directive, and between two of its comments, are not decided by the using rules. The same directive without a blank line above its comment is organized too. A directive without a leading comment MUST NOT be preceded by a blank line, as SHARED-USING-008 states.
 
 Why: A comment introduces the directive below it, and the blank line above it separates the comment from the directive above; it does not split the group. The blank-line rules ask for that blank line above a comment that starts its line, and RH5020 reports an ordinary comment without it; if the using rules rejected it, such a comment would have no layout that every rule accepts, and the formatter's phases and the code fixes would undo each other. The blank line is allowed rather than required, because whether a comment needs it is the blank-line rules' decision, not the using rules'.
 
