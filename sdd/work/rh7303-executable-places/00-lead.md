@@ -23,7 +23,11 @@ The goal does not hold yet. The base list is named only by the second issue comm
 
 ## Maintainer answers
 
-Asked, waiting for the answer (first batch, `01-spec-author.md`, *Output questions*, options as labeled there): 1 — a region inside a member or a type's header outside executable code; 2 — a region that starts inside a member and ends directly behind it; 3 — regions in a file with top-level statements.
+Batch 1 (`01-spec-author.md`, *Output questions*; options as labeled there). The maintainer answered "as recommended": 1A, 2A, 3A.
+
+- **1A** — RH7303 reports every region directive behind the first and in front of the last token of a member, or in the header of a type, an extension block, or a namespace. The table's rows were given as examples, not as a complete list. Regions between the members of a nested type or an extension block are not reported.
+- **2A** — a region that starts inside a member and ends directly behind it, with no other member in between: both directives are reported and the fix is offered, also for a block body. A region that ends behind the next member, or that starts above a member and ends inside it: only the directive inside is reported, no fix. These rows were given as complete for a region with exactly one directive inside a member.
+- **3A** — in a file with top-level statements, a region is reported when it holds a top-level statement or stands between two of them; both directives, and the fix removes both. Regions only around usings, only around types, and between the members of a type are not reported. The rows were given as examples.
 
 ## Decisions taken
 
@@ -37,4 +41,4 @@ None yet.
 
 ## Next step
 
-Wait for the maintainer's answers to batch 1. Then record them above and continue the spec author (or spawn a fresh one by the table in `squad/lead.md`, section 4) for the change doc and the full spec diff.
+The spec author writes the change doc and the full spec diff on these answers; then the skeptic.
