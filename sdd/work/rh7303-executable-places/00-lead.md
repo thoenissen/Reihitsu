@@ -29,6 +29,14 @@ Batch 1 (`01-spec-author.md`, *Output questions*; options as labeled there). The
 - **2A** — a region that starts inside a member and ends directly behind it, with no other member in between: both directives are reported and the fix is offered, also for a block body. A region that ends behind the next member, or that starts above a member and ends inside it: only the directive inside is reported, no fix. These rows were given as complete for a region with exactly one directive inside a member.
 - **3A** — in a file with top-level statements, a region is reported when it holds a top-level statement or stands between two of them; both directives, and the fix removes both. Regions only around usings, only around types, and between the members of a type are not reported. The rows were given as examples.
 
+Batch 2 (`04-spec-author.md`, *Output questions* 1 to 5; options as labeled there). The maintainer answered "as recommended": 1A, 2A, 3A, 4A, 5A. Written below as **batch 2, 1A** and so on, since the numbers repeat.
+
+- **1A** — a region that starts in a declaration's header and ends directly behind that declaration: both directives reported, fix offered.
+- **2A** — a region that holds only a part of a top-level statement: both directives reported, fix offered.
+- **3A** — a region directive inside a using or extern alias directive is reported; these two kinds are the complete list.
+- **4A** — the rules that read a type's regions leave a crossing region out as a pair, so the outer region ends where the compiler ends it. The header-region rows were shown as consequences of batch 1.
+- **5A** — the RH7303 and RH7310 fixes leave no blank line at the start and no line break at the end of the file.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -50,10 +58,6 @@ Batch 1 (`01-spec-author.md`, *Output questions*; options as labeled there). The
 
 None yet.
 
-## Open output questions (batch 2)
-
-Asked, waiting for the answers: questions 1 to 5 of `04-spec-author.md`, options as labeled there.
-
 ## Next step
 
-Record the answers above. When any differs from the recommendation, a spec author amends the change doc and the specs first; `Status: Accepted` is set with that follow-up or in a status-only one before the spec checker. Then the test implementer.
+The specs already state every answer. Test implementer, then implementer. Before the spec checker, a spec author records the batch 2 answers in the change doc's `Decisions` and sets `Status: Accepted`, unless an earlier spec-author follow-up does.
