@@ -70,6 +70,7 @@ Batch 3 (asked after `main` changed the formatter at a file's end; the maintaine
 | 23 | Repair 1 | Changes 22 to 24 of the change doc: does the doc stay `Accepted`, and is the text of the RH7303 rule page an output question? | Accepted; no question. The page's text is listed in the PR | 22 follows from the unchanged RH7310-005, 23 from the unchanged SHARED-FIX-002; the page says in general words what 1A and 3A of batch 1 decided and nothing beyond it | Answered pattern (1A, 3A) and unchanged requirements | 9363a62 |
 | 24 | Repair 1 | Change 23 is pinned only at the end of a file. | The test implementer pins it inside a type and inside a method body | A visible change without a test | An unchanged requirement decides it | – |
 | 25 | Batch 3 spec | A final directive that stands behind the removed region, not directly in front of it: does its line break go? | It stays as written | The removal does not leave it there, and the fix leaves every other line unchanged, as for code there | RH7303-004's statement decides it; batch 3, A speaks of what the removal leaves | c56966c |
+| 26 | Batch 3 | Does the cleaner run again after 17 and 18? | No | Both roles ran `scripts/format.sh` over their files, which changed nothing in the end, and the Release build has 0 warnings; the production change is +2 / -3 lines | Process only | – |
 
 ## Follow-up candidates
 
@@ -81,4 +82,4 @@ None yet.
 
 ## Next step
 
-Carry out batch 3, A: spec author (SHARED-FIX-007 with its example, every place that repeats the exception, change doc 20 and its `Decisions`), test implementer, implementer, cleaner, spec checker; then the full audit. Not a repair round: it carries out an answer.
+Batch 3, A is built (7318dcb). A fresh spec checker on it (fa6eed8..HEAD), then the full audit of the whole diff.
