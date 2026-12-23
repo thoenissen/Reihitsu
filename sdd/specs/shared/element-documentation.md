@@ -1630,7 +1630,9 @@ Which parts a rule can report is not changed. The defining part of a partial con
 
 This requirement covers a part whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `summary`, `param`, `typeparam`, `returns`, and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace; an included file is covered when it is well-formed XML and writes the tag names the same way. The parts of a partial type are not covered.
 
-Why: Each part of a partial member carries a documentation comment of its own, written and read where that part stands, and both can be incomplete independently. The compiler documents the member with only one of the two comments — the implementing part's whenever that part has one — so a verdict read from the member marks a parameter as undocumented directly below the `<param>` element that describes it, stays silent about a part whose comment describes nothing, and gives the same two comments a different result when the parts swap them. Judged by its own comment, each part gets the verdict its reader can check in front of it. The price is that a member that inherits no documentation needs its full description on both hand-written parts: each part needs a comment with a summary, and `<inheritdoc/>` stands for the description only where there is one to inherit (RH8203).
+Which documentation a declaration has when an ordinary comment, a preprocessor directive, or disabled text stands between two of its documentation comments is not covered by SHARED-DOC-004, and this requirement does not decide it either. It covers a part with such leading trivia in one respect: the part MUST be reported exactly when the rule would report a declaration in one part that has the same leading trivia, whatever the other part carries.
+
+Why: Each part of a partial member carries a documentation comment of its own, written and read where that part stands, and both can be incomplete independently. The compiler documents the member with only one of the two comments — the implementing part's whenever that part has one — so a verdict read from the member marks a parameter as undocumented directly below the `<param>` element that describes it, stays silent about a part whose comment describes nothing, and gives the same two comments a different result when the parts swap them. Judged by its own comment, each part gets the verdict its reader can check in front of it. Where something other than white space stands between two documentation comments, the compiler reads only the comments behind it; a part whose comments were all joined would count elements that the compiler ignores, and moving a member's comment to a part would change its verdict. The price is that a member that inherits no documentation needs its full description on both hand-written parts: each part needs a comment with a summary, and `<inheritdoc/>` stands for the description only where there is one to inherit (RH8203).
 
 Example — RH8101, RH8105, and RH8108:
 
@@ -2087,5 +2089,74 @@ public partial class C
 
     /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
     public partial int Count => 0;
+}
+```
+
+Example — RH8101, with an ordinary comment between two documentation comments; each part of `Start` gets the verdict of `Run`, and each part of `Stop` the verdict of `Close`:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public void Run(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Starts
+    /// </summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void Start(int {|RH8101:value|});
+
+    /// <summary>
+    /// Starts
+    /// </summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void Start(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Closes
+    /// </summary>
+    // Note
+    /// <param name="value">Value</param>
+    public void Close(int value)
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    // Note
+    /// <param name="value">Value</param>
+    public partial void Stop(int value);
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    // Note
+    /// <param name="value">Value</param>
+    public partial void Stop(int value)
+    {
+    }
 }
 ```

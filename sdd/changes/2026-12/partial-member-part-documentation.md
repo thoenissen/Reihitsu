@@ -13,10 +13,15 @@ A rule that reports a declaration because its documentation lacks an element jud
 - RH8101 (`<param>`), RH8105 (`<returns>`), and RH8108 (`<typeparam>`);
 - RH8020 to RH8025, RH8028, and RH8029, which require a summary on a method, property, indexer, or event.
 
-The specs left the parts of a partial member uncovered for these rules until now. Only verdicts on the defining part change. The implementing part was already judged by its own comment:
+The specs left the parts of a partial member uncovered for these rules until now. For these rules, only verdicts on the defining part change, because the implementing part was already judged by its own comment:
 
 - a defining part whose comment lacks an element is reported also when the implementing part has the element or `<inheritdoc/>`;
 - a defining part whose comment has every required element is no longer reported because the implementing part's comment lacks one.
+
+The same principle holds where an ordinary comment, a preprocessor directive, or disabled text stands between two documentation comments of a part. The compiler reads only the documentation comments behind the last of them, and SHARED-DOC-004 leaves open what such a declaration is judged by. SHARED-DOC-020 now states that a part gets the verdict of a declaration in one part with the same leading trivia:
+
+- the rules above keep every verdict on the implementing part; on the defining part, the verdict now follows its own leading trivia instead of the implementing part's comment;
+- RH8203 no longer reports a part, defining or implementing, only because an `<include>` element in front of such a separator brings in an `<inheritdoc>` element, as it does not report a declaration in one part for it. RH8203-001 covers no such leading trivia and stays as it is.
 
 Nothing changes for these neighbours:
 
@@ -314,6 +319,240 @@ public partial class C
 
 The other rules that require a summary change the same way.
 
+### An ordinary comment or a directive between two documentation comments
+
+```csharp
+public partial class C
+{
+    /// <summary>Runs</summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>Remarks</remarks>
+    public partial void Run(int value);
+
+    /// <summary>Runs</summary>
+    /// <param name="value">Value</param>
+    public partial void Run(int value) { }
+
+    /// <summary>Stops</summary>
+    // Note
+    /// <param name="value">Value</param>
+    public partial void Stop(int value);
+
+    /// <summary>Stops</summary>
+    public partial void Stop(int value) { }
+
+    /// <remarks>Remarks</remarks>
+    // Note
+    /// <summary>Closes</summary>
+    public partial void Close();
+
+    /// <remarks>Remarks</remarks>
+    public partial void Close() { }
+
+    /// <remarks>Remarks</remarks>
+
+    /// <summary>Resets</summary>
+    // Note
+    /// <remarks>Remarks</remarks>
+    public partial void Reset();
+
+    /// <summary>Resets</summary>
+    public partial void Reset() { }
+}
+```
+
+Before:
+
+```csharp
+public partial class C
+{
+    /// <summary>Runs</summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>Remarks</remarks>
+    public partial void Run(int value);
+
+    /// <summary>Runs</summary>
+    /// <param name="value">Value</param>
+    public partial void Run(int value) { }
+
+    /// <summary>Stops</summary>
+    // Note
+    /// <param name="value">Value</param>
+    public partial void Stop(int {|RH8101:value|});
+
+    /// <summary>Stops</summary>
+    public partial void Stop(int {|RH8101:value|}) { }
+
+    /// <remarks>Remarks</remarks>
+    // Note
+    /// <summary>Closes</summary>
+    public partial void {|RH8020:Close|}();
+
+    /// <remarks>Remarks</remarks>
+    public partial void {|RH8020:Close|}() { }
+
+    /// <remarks>Remarks</remarks>
+
+    /// <summary>Resets</summary>
+    // Note
+    /// <remarks>Remarks</remarks>
+    public partial void Reset();
+
+    /// <summary>Resets</summary>
+    public partial void Reset() { }
+}
+```
+
+After:
+
+```csharp
+public partial class C
+{
+    /// <summary>Runs</summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>Remarks</remarks>
+    public partial void Run(int {|RH8101:value|});
+
+    /// <summary>Runs</summary>
+    /// <param name="value">Value</param>
+    public partial void Run(int value) { }
+
+    /// <summary>Stops</summary>
+    // Note
+    /// <param name="value">Value</param>
+    public partial void Stop(int value);
+
+    /// <summary>Stops</summary>
+    public partial void Stop(int {|RH8101:value|}) { }
+
+    /// <remarks>Remarks</remarks>
+    // Note
+    /// <summary>Closes</summary>
+    public partial void Close();
+
+    /// <remarks>Remarks</remarks>
+    public partial void {|RH8020:Close|}() { }
+
+    /// <remarks>Remarks</remarks>
+
+    /// <summary>Resets</summary>
+    // Note
+    /// <remarks>Remarks</remarks>
+    public partial void {|RH8020:Reset|}();
+
+    /// <summary>Resets</summary>
+    public partial void Reset() { }
+}
+```
+
+An implementing part with such leading trivia keeps its result, because it was already judged like a declaration in one part. A block comment, a preprocessor directive, and disabled text in place of `// Note` give the same results. RH8105, RH8108, and the other rules that require a summary change the same way.
+
+### RH8203: an included `<inheritdoc>` in front of an ordinary comment or a directive
+
+The file `docs.xml` next to the source:
+
+```xml
+<doc>
+    <inheritdoc/>
+</doc>
+```
+
+```csharp
+public partial class C
+{
+    /// <include file='docs.xml' path='doc/*'/>
+    // Note
+    /// <summary>Runs</summary>
+    public partial void Run();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <include file='docs.xml' path='doc/*'/>
+    // Note
+    /// <summary>Stops</summary>
+    public partial void Stop() { }
+
+    /// <summary>Closes</summary>
+    // Note
+    /// <include file='docs.xml' path='doc/*'/>
+    public partial void Close();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+}
+```
+
+Before:
+
+```csharp
+public partial class C
+{
+    /// <include file='docs.xml' path='doc/*'/>
+    // Note
+    /// <summary>Runs</summary>
+    public partial void {|RH8203:Run|}();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <include file='docs.xml' path='doc/*'/>
+    // Note
+    /// <summary>Stops</summary>
+    public partial void {|RH8203:Stop|}() { }
+
+    /// <summary>Closes</summary>
+    // Note
+    /// <include file='docs.xml' path='doc/*'/>
+    public partial void {|RH8203:Close|}();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+}
+```
+
+After:
+
+```csharp
+public partial class C
+{
+    /// <include file='docs.xml' path='doc/*'/>
+    // Note
+    /// <summary>Runs</summary>
+    public partial void Run();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <include file='docs.xml' path='doc/*'/>
+    // Note
+    /// <summary>Stops</summary>
+    public partial void Stop() { }
+
+    /// <summary>Closes</summary>
+    // Note
+    /// <include file='docs.xml' path='doc/*'/>
+    public partial void {|RH8203:Close|}();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+}
+```
+
+The result is the same when the other part has no documentation comment, and with a block comment, a preprocessor directive, or disabled text in place of `// Note`.
+
 ## Decisions
 
 ### RH8101, RH8105, and RH8108 judge each part by its own comment
@@ -343,6 +582,10 @@ is not reported.
 
 Maintainer answer (question 2, option A): RH8020 to RH8025, RH8028, and RH8029 follow the same principle. A defining part without a summary of its own is reported, and one whose summary comes from an `<include>` element is not.
 
+### A separator between two documentation comments gives a part the verdict of a declaration in one part
+
+This follows the pattern of both answers. They judge a part by its own comment, and the verdict of a declaration in one part with the same leading trivia is the only one that does so without the other part. It is also the verdict the implementing part already had for the rules that require an element. For an `<inheritdoc>` element that an `<include>` element brings in, RH8203 follows the same principle on both parts, because each part is judged on its own ([Documentation rules: which elements and parts are reported](../2026-11/documentation-rules-reported-elements.md)); its other reports stay.
+
 ### The neighbouring shapes stay as they are
 
 Both answers include that a part without a comment, a partial constructor, a partial type, and a member with `[GeneratedCode]` on either part keep their results.
@@ -353,6 +596,8 @@ The rules differ only in the element they require. SHARED-DOC-020 states whose d
 
 ## Alternatives considered
 
+- **Join all documentation comments of a part, also across an ordinary comment or a directive** — rejected: elements the compiler ignores would count on a part and not on a declaration in one part, and reports on implementing parts would disappear.
+- **Keep the RH8203 report on an included `<inheritdoc>` in front of such a separator** — rejected: it reports content that the compiler ignores and that is not reported on a declaration in one part.
 - **Judge the member once, by the comment the compiler writes to the documentation file** — rejected: the implementing part's comment then decides alone, so an incomplete comment on the defining part stays unreported, and RH8201 and RH8203 judge the same two comments part by part.
 - **Count an element that either part has for both parts** — rejected: the compiler joins the comments of a partial type, but not those of a partial member; a `<param>` on the defining part is missing from the documentation file when the implementing part has a comment without it, and no diagnostic would say so.
 - **Remove only the wrong reports**, so that a complete part is no longer reported and nothing new is — rejected: an incomplete comment on the defining part would still be reported or not depending on the other part's comment.
