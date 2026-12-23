@@ -38,4 +38,5 @@
 - First batch of output questions posted in the chat: 1 base case, 2 comment/directive behind the operator, 3 comment in front of the operator, 4 rule-page texts.
 - Answers received: A for all four.
 - Spec author's amendment done (f936b34, handover 03); change doc Accepted.
-- Next: test implementer (handover 04), then implementer (05), cleaner, spec checker, auditor, validator.
+- Test implementer done (1608dfa, handover 04): 112 cases, 95 red for the missing report.
+- Next: implementer (05), then cleaner, spec checker, auditor, validator.
