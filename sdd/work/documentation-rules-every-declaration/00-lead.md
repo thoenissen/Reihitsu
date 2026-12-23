@@ -69,5 +69,7 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Watch: `DocumentationAnalysisUtilities` is close to the 500-line limit of a type (about 488 by the implementer's count); check the Release build again after every merge of `main`.
 - Done: cleaner, `07-cleaner.md` at 52a717a, no file changed, Release build green.
 - Done: spec checker, `08-spec-checker.md` at c600d7b, verdict consistent, no findings. No open output question before the audit.
-- Next step: auditor, full audit, `09-auditor.md`; then the validator.
+- Audited SHA: 9acee93 (full audit, `origin/main` dedcf31), `09-auditor.md` at e42bfc9, verdict findings; no production defect, no output question, no architecture finding.
+- Repair round 1 of 3, open worklist, both to the test implementer: #1 (medium, same requirement: the SHARED-DOC-020 tests for comments without a documentation entry leave 13 of 20 rule/place cells uncovered) and #2 (low, PR-introduced: five test summaries of RH8202). The wording hint on SHARED-DIAG-004 is not taken up; its meaning is clear.
+- Next step: test implementer, `10-test-implementer.md`; then cleaner, spec checker, auditor on the repair only (base 9acee93), validator.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
