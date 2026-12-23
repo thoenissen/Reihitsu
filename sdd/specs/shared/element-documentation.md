@@ -5,9 +5,9 @@
 | ID prefix | SHARED-DOC |
 | Status | Active |
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
-| Uses | FMT-DOC-013, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
+| Uses | FMT-DOC-013, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-013, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
-This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, and when a description lacks a name. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
+This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, and when a description lacks a name. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
 ## Non-goals
 
@@ -686,7 +686,7 @@ public class H
 
 ### SHARED-DOC-011 — Parameters are checked only on documentation without `<inheritdoc>`
 
-A rule that requires each parameter or type parameter of an element to be documented MUST NOT report any of them when the element's declaration has no documentation comment, as SHARED-DOC-004 defines its documentation comments. It MUST NOT report any of them either when the element's documentation has an `<inheritdoc>` element at its top level, whether in its first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies.
+A rule that requires each parameter or type parameter of an element to be documented MUST NOT report any of them when the element's declaration has no documentation comment, as SHARED-DOC-004 defines its documentation comments. It MUST NOT report any of them either when the element's documentation has an `<inheritdoc>` element at its top level, whether in its first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies. For a part of a partial member, the documentation is the one SHARED-DOC-020 gives that part.
 
 This requirement covers documentation comments placed as SHARED-DOC-004 covers that are well-formed XML, with the tag name `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace.
 
@@ -754,7 +754,7 @@ public static class Extensions
 
 ### SHARED-DOC-012 — A parameter is documented by a top-level element with its name
 
-A parameter MUST count as documented when the element's documentation has a `<param>` element at its top level whose `name` attribute equals the parameter's name, compared character by character and case-sensitively; a type parameter MUST count as documented when it has such a `<typeparam>` element. The parameter's name is the value of its identifier: without the `@` of a verbatim identifier, with a Unicode escape sequence decoded, and with format characters (Unicode category Cf) removed. So `name="class"` documents `@class` and `name="@class"` does not, and `name="a"` documents a parameter declared as `\u0061`. The element MUST count whether it is in the first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies, and whether or not it has text. An element nested inside another element, and one whose `name` differs from the parameter's name, MUST NOT count.
+A parameter MUST count as documented when the element's documentation has a `<param>` element at its top level whose `name` attribute equals the parameter's name, compared character by character and case-sensitively; a type parameter MUST count as documented when it has such a `<typeparam>` element. The parameter's name is the value of its identifier: without the `@` of a verbatim identifier, with a Unicode escape sequence decoded, and with format characters (Unicode category Cf) removed. So `name="class"` documents `@class` and `name="@class"` does not, and `name="a"` documents a parameter declared as `\u0061`. The element MUST count whether it is in the first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies, and whether or not it has text. An element nested inside another element, and one whose `name` differs from the parameter's name, MUST NOT count. For a part of a partial member, the documentation is the one SHARED-DOC-020 gives that part.
 
 This requirement covers a parameter or type parameter with a name, a `name` attribute without white space before or after the name and without a C# Unicode escape sequence (such as `\u0061`) or a format character (Unicode category Cf, such as `&#x200B;`) in it, and documentation comments placed as SHARED-DOC-004 covers that are well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace. An included file is covered when it is well-formed XML and writes the tag names the same way.
 
@@ -1621,3 +1621,178 @@ public union Result<T>(T, string);
 ```
 
 is not reported: RH8035 does not report `Shape`, although it has no `<summary>`; RH8203 reports neither `<inheritdoc/>`; RH8108 reports nothing for `Result`. With the tag names in lower case the outcome is the same; without the parameter elements, RH8035 reports `Shape` and RH8203 reports the `<inheritdoc/>` of `Holder`.
+
+### SHARED-DOC-020 — A part of a partial member is judged by its own documentation
+
+A rule that requires the parameters, the type parameters, or the return value of an element to be documented MUST judge each part of a method, indexer, or constructor that is declared with the `partial` modifier in a defining and an implementing part by that part's own documentation, as the second paragraph of SHARED-DIAG-004 states: the documentation comments of that part, as SHARED-DOC-004 defines them, and the content their `<include>` elements bring in. What the other part carries — a full documentation comment, a comment without the required element, `<inheritdoc>`, or no comment — MUST NOT change whether a part is reported, and neither MUST whether the other part lies in generated code. A part whose own documentation lacks the required element MUST be reported, located on that part, unless its own documentation has an `<inheritdoc>` element at its top level; when this holds for both parts, both are reported. A part without a documentation comment MUST NOT be reported. The names that a part's `<param>` and `<typeparam>` elements have to match are the names that part declares.
+
+Which parts a rule can report is not changed: a part in generated code is never reported (SHARED-DIAG-001), and the defining part of a partial constructor is not reported (SHARED-DIAG-013).
+
+This requirement covers a part whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `param`, `typeparam`, `returns`, and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace; an included file is covered when it is well-formed XML and writes the tag names the same way. The parts of a partial type are not covered.
+
+Why: Each part of a partial member carries a documentation comment of its own, written and read in its own file, and both can be incomplete independently. The compiler documents the member with only one of the two comments — the implementing part's whenever that part has one — so a verdict read from the member marks a parameter as undocumented directly below the `<param>` element that describes it, and stays silent about a part whose comment describes nothing. The implementing part is often written by a source generator with a comment of its own, which the author of the defining part cannot change. Which part has to describe the parameters is not for a rule to guess: a part that leaves the description to the member it inherits from says so with `<inheritdoc/>`, and a part that needs no documentation of its own carries no comment.
+
+Example — RH8101, RH8105, and RH8108:
+
+```csharp
+/// <summary>
+/// Contract
+/// </summary>
+public interface I
+{
+    /// <summary>
+    /// Reads
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    int Read<T>(int value);
+
+    /// <summary>
+    /// Writes
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    int Write<T>(int value);
+}
+
+/// <summary>
+/// Service
+/// </summary>
+public partial class C : I
+{
+    /// <summary>
+    /// Converts
+    /// </summary>
+    public partial {|RH8105:int|} Convert<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <summary>
+    /// Converts
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    public partial int Convert<T>(int value) => 0;
+
+    /// <summary>
+    /// Parses
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    public partial int Parse<T>(int value);
+
+    /// <summary>
+    /// Parses
+    /// </summary>
+    public partial {|RH8105:int|} Parse<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+    /// <summary>
+    /// Reads
+    /// </summary>
+    public partial {|RH8105:int|} Read<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <inheritdoc/>
+    public partial int Read<T>(int value) => 0;
+
+    /// <inheritdoc/>
+    public partial int Write<T>(int value);
+
+    /// <summary>
+    /// Writes
+    /// </summary>
+    public partial {|RH8105:int|} Write<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+    /// <summary>
+    /// Counts
+    /// </summary>
+    public partial {|RH8105:int|} Count<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <summary>
+    /// Counts
+    /// </summary>
+    public partial {|RH8105:int|} Count<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+    /// <summary>
+    /// Sums
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    public partial int Sum<T>(int value);
+
+    public partial int Sum<T>(int value) => 0;
+}
+```
+
+Example — RH8101, RH8105, and RH8108, with a file `docs.xml` next to the source:
+
+```xml
+<doc>
+    <members>
+        <member name="Full">
+            <summary>From the file</summary>
+            <typeparam name="T">Element</typeparam>
+            <param name="value">Value</param>
+            <returns>Result</returns>
+        </member>
+        <member name="Summary">
+            <summary>From the file</summary>
+        </member>
+    </members>
+</doc>
+```
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+    public partial int Convert<T>(int value);
+
+    /// <summary>
+    /// Converts
+    /// </summary>
+    public partial {|RH8105:int|} Convert<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+    /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+    public partial {|RH8105:int|} Parse<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+    public partial int Parse<T>(int value) => 0;
+}
+```
+
+Example — RH8101, where the implementing part of `Run` lies in a generated file of its own:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="value">Value</param>
+    public partial void Run(int value);
+}
+```
+
+```csharp
+// <auto-generated/>
+public partial class C
+{
+    /// <remarks>
+    /// Generated
+    /// </remarks>
+    public partial void Run(int value)
+    {
+    }
+}
+```
+
+is not reported.
