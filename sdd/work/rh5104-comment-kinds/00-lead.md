@@ -44,6 +44,8 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
 | 6 | Skeptic | Fix for a `///` behind the first top-level statement | Keep the draft (fix offered) | CS1587 means it documents nothing; answer 3A offers the fix there; the `Why` of RH5104-008 is corrected | Follows answer 3A | - |
 | 7 | Skeptic | Change doc overstates RH8303 and which comments in front of a string are exempt today | Correct the text | Facts checked by the skeptic | Text only; answer 1A names `/** */` and every member | - |
 | 8 | Skeptic | Last sentence of RH5104-008 (documentation mode) | Keep; test the fix in `Parse` and `Diagnose` | No known host passes `None` to a code fix | Not reachable | - |
+| 9 | Implementer | `CommentPositionUtilities` changes although other rules use it | Accept: `GetDocumentationStartIndex` extracted, `GetDeclarationStartingWith` linear in depth | The cost tests need both, and a private copy would restate the shared rule | Answers for the other consumers are meant to stay the same and their tests pass; the auditor checks it | 487603b |
+| 10 | Implementer | Adjacent fix: `SyntaxTriviaUtilities.FindTrivia` in the RH5104 fix | Not taken; sighting in the register entry `per-line-findtrivia-without-shared-helper.md` | Four other callers stay, so the entry stays; the fix makes one lookup per diagnostic | Cost only | - |
 
 ## Follow-up candidates
 
@@ -56,4 +58,4 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
 
 ## Next step
 
-Implementer (handovers 04 and 05 are current); then the cleaner.
+Cleaner, then the spec checker, then section 6 (merge main, build) and the auditor.
