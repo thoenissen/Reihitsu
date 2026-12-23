@@ -49,47 +49,54 @@ internal static class CommentPositionUtilities
 
     /// <summary>
     /// Determines whether the trivia is a documentation comment that documents a declaration, as the compiler reads it
-    /// (SHARED-COMMENT-001): it stands in the leading trivia of the first token of a type, a delegate, a member, or an enum
-    /// member, and no later documentation comment follows it there with an ordinary comment or a directive between the
-    /// two
+    /// (SHARED-COMMENT-001): it is one of the comments that start at <see cref="GetDocumentingCommentsStart"/>. A caller
+    /// that checks every comment in front of a token gets that position once instead
     /// </summary>
     /// <param name="trivia">Trivia</param>
     /// <returns><see langword="true"/> if the trivia documents a declaration</returns>
     internal static bool IsDocumentingComment(SyntaxTrivia trivia)
     {
-        if (IsDocumentationComment(trivia) == false
-            || GetDeclarationStartingWith(trivia.Token) == null)
+        return IsDocumentationComment(trivia)
+               && trivia.FullSpan.Start < trivia.Token.SpanStart
+               && GetDocumentingCommentsStart(trivia.Token) is int start
+               && trivia.FullSpan.Start >= start;
+    }
+
+    /// <summary>
+    /// Gets the position the documentation of a declaration starts at, as the compiler reads it (SHARED-COMMENT-001). Every
+    /// documentation comment from this position up to the token documents the declaration: it stands in the leading trivia of
+    /// the first token of a type, a delegate, a member, or an enum member, and no later documentation comment follows it there
+    /// with an ordinary comment or a directive between the two
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns>
+    /// The start of the first documentation comment that documents the declaration, or <see langword="null"/> if the token
+    /// does not start a documentable declaration or no documentation comment stands in front of it
+    /// </returns>
+    internal static int? GetDocumentingCommentsStart(SyntaxToken token)
+    {
+        int? start = null;
+        var leadingTrivia = token.LeadingTrivia;
+
+        for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
         {
-            return false;
-        }
+            var trivia = leadingTrivia[triviaIndex];
 
-        var leadingTrivia = trivia.Token.LeadingTrivia;
-        var commentIndex = leadingTrivia.IndexOf(trivia);
-        var isSeparated = false;
-
-        if (commentIndex < 0)
-        {
-            return false;
-        }
-
-        for (var triviaIndex = commentIndex + 1; triviaIndex < leadingTrivia.Count; triviaIndex++)
-        {
-            var followingTrivia = leadingTrivia[triviaIndex];
-
-            if (IsDocumentationComment(followingTrivia))
+            if (IsDocumentationComment(trivia))
             {
-                if (isSeparated)
-                {
-                    return false;
-                }
+                start = trivia.FullSpan.Start;
             }
-            else
+            else if (start != null
+                     && (SyntaxTriviaUtilities.IsCommentTrivia(trivia) || trivia.IsDirective))
             {
-                isSeparated |= SyntaxTriviaUtilities.IsCommentTrivia(followingTrivia) || followingTrivia.IsDirective;
+                break;
             }
         }
 
-        return true;
+        return start != null
+               && GetDeclarationStartingWith(token) != null
+                   ? start
+                   : null;
     }
 
     /// <summary>
