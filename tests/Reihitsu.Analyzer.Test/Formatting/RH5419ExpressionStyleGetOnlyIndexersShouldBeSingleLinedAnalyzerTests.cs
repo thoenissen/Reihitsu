@@ -2212,11 +2212,15 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5419-004")]
+    [Requirement("FMT-DOC-014")]
     public async Task VerifyFixIsOfferedForADocumentationCommentInsideAWrappedListTheFormatterPutsOnOneLine(string endOfLine)
     {
         const string testCode = """
                                 class C
                                 {
+                                    {|RH5419:int this[
+                                        int a, /** c */ int b] => a;|}
+
                                     {|RH5419:int this[long a /** c */, long b
                                         ] => 1;|}
                                 }
@@ -2224,16 +2228,18 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
         const string fixedCode = """
                                  class C
                                  {
+                                     int this[int a, /** c */ int b] => a;
+
                                      int this[long a /** c */, long b] => 1;
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
     /// Verifies that a delimited documentation comment inside a wrapped parameter list withholds the fix where the formatter
-    /// keeps the list on several lines: it places the comment on a line of its own in front of its parameter
+    /// keeps the list on several lines: the line break between the two parameters stays behind the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2246,8 +2252,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
         const string source = """
                               class C
                               {
-                                  {|RH5419:int this[
-                                      int a, /** c */ int b] => a;|}
+                                  {|RH5419:int this[int a, /** c */
+                                           int b] => a;|}
                               }
                               """;
 

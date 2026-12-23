@@ -69,25 +69,31 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineFormatterTests : Form
 
     /// <summary>
     /// Verifies that the formatter removes the blank line below an ordinary comment that follows a documentation comment behind the
-    /// opening brace of a type, a block, an accessor list, an initializer, and an enum
+    /// opening brace of a block, an accessor list, and an initializer, where the comments stay behind the brace. Behind the opening
+    /// brace of a type and an enum, the documentation comment documents the member below it and starts a new line
     /// </summary>
     /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="documentation">The opening brace of the type or the enum and the text behind it as laid out</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("/** a */ // b")]
-    [DataRow("/** a */ /* b */")]
-    [DataRow("/** a\n     b */ // c")]
-    [DataRow("/** a */ /* b\n     c */")]
-    [DataRow("/* a */ /** b */ // c")]
+    [DataRow("/** a */ // b", "{\n    /** a */ // b")]
+    [DataRow("/** a */ /* b */", "{\n    /** a */ /* b */")]
+    [DataRow("/** a\n     b */ // c", "{\n    /** a\n     b */ // c")]
+    [DataRow("/** a */ /* b\n     c */", "{\n    /** a */ /* b\n     c */")]
+    [DataRow("/* a */ /** b */ // c", "{ /* a */\n    /** b */ // c")]
     [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-BLANK-012")]
+    [Requirement("FMT-DOC-001")]
+    [Requirement("FMT-DOC-002")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-DOC-014")]
     [Requirement("SHARED-BLANK-010")]
-    public async Task VerifyFormatterRemovesBlankLineBelowOrdinaryCommentThatFollowsDocumentationComment(string comment)
+    public async Task VerifyFormatterRemovesBlankLineBelowOrdinaryCommentThatFollowsDocumentationComment(string comment, string documentation)
     {
         var input = $$"""
                       class C
                       { {{comment}}
-                      {|RH5022:
-                      |}    private int[] _a = new[]
+                          private int[] _a = new[]
                                              { {{comment}}
                       {|RH5022:
                       |}                           1,
@@ -110,14 +116,13 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineFormatterTests : Form
 
                       enum E
                       { {{comment}}
-                      {|RH5022:
-                      |}    A,
+                          A,
                           B
                       }
                       """;
         var fixedData = $$"""
                           class C
-                          { {{comment}}
+                          {{documentation}}
                               private int[] _a = new[]
                                                  { {{comment}}
                                                      1,
@@ -137,7 +142,7 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineFormatterTests : Form
                           }
 
                           enum E
-                          { {{comment}}
+                          {{documentation}}
                               A,
                               B
                           }

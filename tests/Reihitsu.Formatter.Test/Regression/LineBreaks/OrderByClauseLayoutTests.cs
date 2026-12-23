@@ -499,19 +499,23 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies a documentation comment behind a comma in the documentation modes the specification example does not show: where it is
-    /// parsed, it goes onto a new line and wraps the clause; where it is not, it is an ordinary comment
+    /// Verifies that a documentation comment behind a comma stays there in every documentation mode, as an ordinary comment does: a
+    /// delimited comment does not wrap the clause, and a single-line comment keeps the line break behind it
     /// </summary>
     /// <param name="orderings">The orderings of the clause as written</param>
     /// <param name="expected">The orderings as laid out</param>
     /// <param name="documentationMode">The documentation mode of the parse</param>
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
-    [DataRow("y, /** c */ -y", $"y,\n{AlignedBreak}/** c */ -y", DocumentationMode.Diagnose, DisplayName = "Delimited comment, parsed and diagnosed")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-DOC-014")]
+    [DataRow("y, /** c */ -y", "y, /** c */ -y", DocumentationMode.Diagnose, DisplayName = "Delimited comment, parsed and diagnosed")]
     [DataRow("y, /** c */ -y", "y, /** c */ -y", DocumentationMode.None, DisplayName = "Delimited comment, not parsed")]
-    [DataRow($"y, /// c{InputBreak}-y", $"y,\n{AlignedBreak}/// c{AlignedBreak}-y", DocumentationMode.Parse, DisplayName = "Single-line comment, parsed")]
+    [DataRow($"y, /// c{InputBreak}-y", $"y, /// c{AlignedBreak}-y", DocumentationMode.Parse, DisplayName = "Single-line comment, parsed")]
     [DataRow($"y, /// c{InputBreak}-y", $"y, /// c{AlignedBreak}-y", DocumentationMode.None, DisplayName = "Single-line comment, not parsed")]
-    public void DocumentationCommentBehindACommaDependsOnTheDocumentationMode(string orderings, string expected, DocumentationMode documentationMode)
+    public void DocumentationCommentBehindACommaStaysThereInEveryDocumentationMode(string orderings,
+                                                                                   string expected,
+                                                                                   DocumentationMode documentationMode)
     {
         AssertRuleResult(WrapInQuery(orderings), WrapInQuery(expected), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
@@ -577,7 +581,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a clause in a hole that cannot hold a line break stays on one line before C# 11, although an ordering holds a
-    /// block, or a documentation comment stands behind a comma, that wraps the clause elsewhere
+    /// block that wraps the clause elsewhere, or a documentation comment stands behind a comma
     /// </summary>
     /// <param name="orderings">The orderings of the clause</param>
     [TestMethod]
