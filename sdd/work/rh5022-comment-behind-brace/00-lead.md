@@ -60,6 +60,8 @@
 
 Worklist: finding 1 as decision 11 (spec author, test implementer, implementer), findings 2 and 3 as decision 13 (test implementer, implementer), decision 14 (test implementer, implementer). Then cleaner, spec checker, auditor on the repair.
 
+Second audit: pass, text cleanup (`21-auditor.md`), audited SHA `0db2e379`. Open: finding 4 (two documentation comments), cleaner (`22-cleaner.md`), proven with `scripts/verify-text-only.sh --base 0db2e379`.
+
 ## Next step
 
-Test implementer for decision 21 (`18`), cleaner (`19`), spec checker (`20`), auditor on the repair (`21`), validator (`22`).
+Cleaner and issue manager (F5; `23-issue-manager.md`), then the validator (`24-validator.md`), then publish.
