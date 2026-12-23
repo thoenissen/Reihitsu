@@ -18,8 +18,8 @@
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | skeptic | New requirement per rule or a wider existing one? | Keep RH5302-006 and RH5308-008 | Disjoint from the existing ones, own IDs for the tests, both rules parallel | Same report either way | 19708d3 |
-| 2 | skeptic | FMT-BREAK-017's `Why` lists what RH5302 reports | Replace the list by a pointer to RH5302-001, -002, -006 and add them to `Uses` | One rule, one statement | Spec wording only | open |
-| 3 | skeptic | Change-doc wording | State withheld fixes by their cause (any unchanged requirement that withholds), show the one-line result in a `for` header and a tuple, and name P11 plus the maintainer's answer of this run as the decision's source | The list misses SHARED-FIX-013; the per-rule decisions exist only in comments with the agent footer | Outputs decided by unchanged requirements | open |
+| 2 | skeptic | FMT-BREAK-017's `Why` lists what RH5302 reports | Replace the list by a pointer to RH5302-001, -002, -006 and add them to `Uses` | One rule, one statement | Spec wording only | f936b34 |
+| 3 | skeptic | Change-doc wording | State withheld fixes by their cause (any unchanged requirement that withholds), show the one-line result in a `for` header and a tuple, and name P11 plus the maintainer's answer of this run as the decision's source | The list misses SHARED-FIX-013; the per-rule decisions exist only in comments with the agent footer | Outputs decided by unchanged requirements | f936b34 |
 | 4 | skeptic | Is the base case (a lone operator in its column is reported) already decided? | Ask it in the batch | #1212 Q2 and #1218 Q3 are recorded only in agent-footer comments, which `sdd/policy.md`, *Issue intake*, does not count as an answer | It is asked | - |
 | 5 | skeptic | Amend the spec diff before or after the first batch of questions? | After, in one fresh spec-author spawn with the answers | The amendment is wording only and the answers may rewrite the same text; the author's cache is cold and its context large | No output changes through the amendment | - |
 
@@ -37,4 +37,5 @@
 - Skeptic done (a1692b9, handover 02): proceed, no new output question.
 - First batch of output questions posted in the chat: 1 base case, 2 comment/directive behind the operator, 3 comment in front of the operator, 4 rule-page texts.
 - Answers received: A for all four.
-- Next: a fresh spec author carries out the answers and decisions 2 and 3; then the test implementer.
+- Spec author's amendment done (f936b34, handover 03); change doc Accepted.
+- Next: test implementer (handover 04), then implementer (05), cleaner, spec checker, auditor, validator.
