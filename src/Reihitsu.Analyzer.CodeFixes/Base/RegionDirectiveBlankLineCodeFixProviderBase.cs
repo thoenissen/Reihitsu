@@ -79,11 +79,9 @@ public abstract class RegionDirectiveBlankLineCodeFixProviderBase : ReihitsuCode
 
         if (_insertPrecedingBlankLine)
         {
-            var openBraceEndLineIndices = FormattingTextAnalysisUtilities.GetLineIndicesEndingWithToken(root,
-                                                                                                        sourceText,
-                                                                                                        static token => token.IsKind(SyntaxKind.OpenBraceToken));
+            var openBraceLineEndIndices = FormattingTextAnalysisUtilities.GetOpeningBraceLineEndIndices(root, sourceText);
 
-            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(sourceText, directiveLineIndex, openBraceEndLineIndices)
+            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(sourceText, directiveLineIndex, openBraceLineEndIndices)
                        ? document.WithText(sourceText.Replace(new TextSpan(sourceText.Lines[directiveLineIndex].Start, 0), endOfLine))
                        : document;
         }

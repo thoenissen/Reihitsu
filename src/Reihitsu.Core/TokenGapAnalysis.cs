@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -156,6 +157,57 @@ public readonly struct TokenGapAnalysis
         }
 
         return sawLineBreak && lineHasContent == false;
+    }
+
+    /// <summary>
+    /// Finds the line break that ends the line of an opening brace, and so the line directly below the brace. This is the one
+    /// statement of the rule (SHARED-BLANK-010): the brace ends its line when nothing but whitespace and comments of any kind
+    /// stands between it and the first line break outside the text of a delimited comment. A <c>///</c> comment ends with its
+    /// line, so a further <c>///</c> line is a line of its own, although the parser may join both lines in one trivia. The
+    /// analyzers and code fixes read the rule through
+    /// <see cref="FormattingTextAnalysisUtilities.GetOpeningBraceLineEndIndices"/>, the formatter reads it from the trivia
+    /// </summary>
+    /// <param name="braceTrailingTrivia">The trailing trivia of the brace</param>
+    /// <param name="nextTokenLeadingTrivia">The leading trivia of the token behind the brace</param>
+    /// <param name="lineEnd">The trivia whose first line break ends the brace's line; it starts on the line that break ends</param>
+    /// <param name="lineBelowStartIndex">
+    /// The index in <paramref name="nextTokenLeadingTrivia"/> at which the line directly below the brace starts; <c>-1</c>
+    /// when the brace does not end its line, or when that line is a further line of <paramref name="lineEnd"/>
+    /// </param>
+    /// <returns><see langword="true"/> if the brace ends its line; otherwise, <see langword="false"/></returns>
+    public static bool TryFindOpeningBraceLineEnd(SyntaxTriviaList braceTrailingTrivia, SyntaxTriviaList nextTokenLeadingTrivia, out SyntaxTrivia lineEnd, out int lineBelowStartIndex)
+    {
+        lineEnd = default;
+        lineBelowStartIndex = -1;
+
+        for (var gapIndex = 0; gapIndex < braceTrailingTrivia.Count + nextTokenLeadingTrivia.Count; gapIndex++)
+        {
+            var leadingIndex = gapIndex - braceTrailingTrivia.Count;
+            var trivia = leadingIndex < 0
+                             ? braceTrailingTrivia[gapIndex]
+                             : nextTokenLeadingTrivia[leadingIndex];
+            var isComment = SyntaxTriviaUtilities.IsCommentTrivia(trivia);
+
+            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                || (isComment && SyntaxTriviaUtilities.EndsWithLineBreak(trivia)))
+            {
+                var holdsFurtherLine = isComment
+                                       && LineEndingUtilities.SplitLines(trivia.ToFullString()).Count > 2;
+
+                lineEnd = trivia;
+                lineBelowStartIndex = holdsFurtherLine ? -1 : Math.Max(leadingIndex + 1, 0);
+
+                return true;
+            }
+
+            if (isComment == false
+                && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
+            {
+                return false;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

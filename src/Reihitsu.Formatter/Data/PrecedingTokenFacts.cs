@@ -29,15 +29,13 @@ internal readonly struct PrecedingTokenFacts
     /// <param name="isSwitchLabelColon">Whether the preceding token is the colon of a switch label</param>
     /// <param name="trailingTrivia">The kind and text of each trailing trivia of the preceding token, in order</param>
     /// <param name="endsLine">Whether a trailing trivia of the preceding token ends its line</param>
-    /// <param name="hasTrailingComment">Whether a trailing trivia of the preceding token is a comment</param>
-    private PrecedingTokenFacts(SyntaxKind kind, bool opensContent, bool isSwitchLabelColon, ImmutableArray<TriviaFact> trailingTrivia, bool endsLine, bool hasTrailingComment)
+    private PrecedingTokenFacts(SyntaxKind kind, bool opensContent, bool isSwitchLabelColon, ImmutableArray<TriviaFact> trailingTrivia, bool endsLine)
     {
         Kind = kind;
         OpensContent = opensContent;
         IsSwitchLabelColon = isSwitchLabelColon;
         TrailingTriviaFacts = trailingTrivia;
         EndsLine = endsLine;
-        HasTrailingComment = hasTrailingComment;
     }
 
     #endregion // Constructor
@@ -101,11 +99,6 @@ internal readonly struct PrecedingTokenFacts
     /// </summary>
     public bool EndsLine { get; }
 
-    /// <summary>
-    /// Whether the trailing trivia of the preceding token contains a comment
-    /// </summary>
-    public bool HasTrailingComment { get; }
-
     #endregion // Properties
 
     #region Methods
@@ -131,8 +124,7 @@ internal readonly struct PrecedingTokenFacts
                                        SyntaxTriviaUtilities.IsContentOpeningToken(previousToken),
                                        previousToken.IsKind(SyntaxKind.ColonToken) && previousToken.Parent is SwitchLabelSyntax,
                                        trailingTriviaFacts,
-                                       trailingTrivia.Any(SyntaxTriviaUtilities.EndsLine),
-                                       trailingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia));
+                                       trailingTrivia.Any(SyntaxTriviaUtilities.EndsLine));
     }
 
     #endregion // Methods

@@ -1,5 +1,4 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -46,11 +45,9 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineAnalyzer : Diagnostic
     {
         var root = context.Tree.GetRoot(context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
-        var openBraceLineIndices = FormattingTextAnalysisUtilities.GetLineIndicesEndingWithToken(root,
-                                                                                                 sourceText,
-                                                                                                 static token => token.IsKind(SyntaxKind.OpenBraceToken));
+        var openBraceLineEndIndices = FormattingTextAnalysisUtilities.GetOpeningBraceLineEndIndices(root, sourceText);
 
-        foreach (var blankLine in FormattingTextAnalysisUtilities.EnumerateFollowingBlankLines(sourceText, openBraceLineIndices))
+        foreach (var blankLine in FormattingTextAnalysisUtilities.EnumerateFollowingBlankLines(sourceText, openBraceLineEndIndices))
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
         }

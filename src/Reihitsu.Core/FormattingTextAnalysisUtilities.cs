@@ -131,28 +131,33 @@ public static class FormattingTextAnalysisUtilities
     }
 
     /// <summary>
-    /// Gets the line indices whose last non-whitespace token matches the specified predicate
+    /// Gets the indices of the lines whose line break ends the line of an opening brace, so that the line behind each of them
+    /// is the line directly below a brace (<see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/>). Behind a delimited
+    /// comment that spans lines, it is the comment's last line, not the line on which the brace stands
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="sourceText">Source text</param>
-    /// <param name="predicate">Predicate evaluated for each token</param>
-    /// <returns>The matching line indices</returns>
-    public static HashSet<int> GetLineIndicesEndingWithToken(SyntaxNode root, SourceText sourceText, Func<SyntaxToken, bool> predicate)
+    /// <returns>The line indices</returns>
+    public static HashSet<int> GetOpeningBraceLineEndIndices(SyntaxNode root, SourceText sourceText)
     {
         var lineIndices = new HashSet<int>();
 
         foreach (var token in root.DescendantTokens())
         {
-            if (predicate(token) == false)
+            if (token.IsKind(SyntaxKind.OpenBraceToken) == false)
             {
                 continue;
             }
 
-            var line = sourceText.Lines.GetLineFromPosition(token.Span.End);
+            // The token behind the brace is needed only when the brace's own trivia does not end the line. It is found by
+            // position, so a token without text that carries the trivia, such as the end of the file, is found as well
+            var nextTokenLeadingTrivia = token.TrailingTrivia.Any(SyntaxKind.EndOfLineTrivia)
+                                             ? default
+                                             : root.FindToken(token.FullSpan.End).LeadingTrivia;
 
-            if (string.IsNullOrWhiteSpace(sourceText.ToString(TextSpan.FromBounds(token.Span.End, line.End))))
+            if (TokenGapAnalysis.TryFindOpeningBraceLineEnd(token.TrailingTrivia, nextTokenLeadingTrivia, out var lineEnd, out _))
             {
-                lineIndices.Add(line.LineNumber);
+                lineIndices.Add(sourceText.Lines.GetLineFromPosition(lineEnd.FullSpan.Start).LineNumber);
             }
         }
 
