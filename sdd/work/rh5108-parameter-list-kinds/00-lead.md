@@ -55,4 +55,4 @@ First batch, answered 2026-12-23: the recommended option, A, for every question.
 
 Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Last step: cleaner (`08-cleaner.md`; nothing changed, Release build without warnings). Next: spec checker (`09-spec-checker.md`), auditor (`10-auditor.md`), validator (`11-validator.md`).
+Last step: spec checker (`09-spec-checker.md`; consistent, no findings). No output question is open. Next: auditor, full audit (`10-auditor.md`), then validator (`11-validator.md`).
