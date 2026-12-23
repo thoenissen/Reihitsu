@@ -370,7 +370,8 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
                                                                            var project = solution.GetProject(projectId);
 
                                                                            return project?.ParseOptions is Microsoft.CodeAnalysis.CSharp.CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols("FEATURE"))
+                                                                                      ? solution.WithProjectParseOptions(projectId,
+                                                                                                                         parseOptions.WithPreprocessorSymbols("FEATURE"))
                                                                                       : solution;
                                                                        }),
                      Diagnostics(RH3001NotOperatorShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
@@ -402,7 +403,11 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
 
         var actions = await GetCodeFixActionsAsync(testCode,
                                                    RH3001NotOperatorShouldNotBeUsedAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes().OfType<PrefixUnaryExpressionSyntax>().Single().OperatorToken.GetLocation(),
+                                                   root => root.DescendantNodes()
+                                                               .OfType<PrefixUnaryExpressionSyntax>()
+                                                               .Single()
+                                                               .OperatorToken
+                                                               .GetLocation(),
                                                    "FEATURE");
 
         Assert.IsEmpty(actions);
@@ -428,7 +433,11 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
 
         var actions = await GetCodeFixActionsAsync(testCode,
                                                    RH3001NotOperatorShouldNotBeUsedAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes().OfType<PrefixUnaryExpressionSyntax>().Single().OperatorToken.GetLocation());
+                                                   root => root.DescendantNodes()
+                                                               .OfType<PrefixUnaryExpressionSyntax>()
+                                                               .Single()
+                                                               .OperatorToken
+                                                               .GetLocation());
 
         Assert.IsEmpty(actions);
     }

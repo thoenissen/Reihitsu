@@ -36,7 +36,10 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesCodeFixProvider : R
     /// <param name="directive">Using directive to move</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, UsingDirectiveSyntax previousDirective, UsingDirectiveSyntax directive, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          UsingDirectiveSyntax previousDirective,
+                                                          UsingDirectiveSyntax directive,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 

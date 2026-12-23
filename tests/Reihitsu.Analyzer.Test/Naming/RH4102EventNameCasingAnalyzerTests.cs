@@ -1178,21 +1178,28 @@ public class RH4102EventNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4102Ev
 
                         if (fixAllAction != null)
                         {
-                            var operation = (await fixAllAction.GetOperationsAsync(CancellationToken.None).ConfigureAwait(false)).OfType<ApplyChangesOperation>()
-                                                                                                                                 .Single();
+                            var operation = (await fixAllAction.GetOperationsAsync(CancellationToken.None)
+                                                               .ConfigureAwait(false)).OfType<ApplyChangesOperation>()
+                                                                                      .Single();
 
                             fixedSolution = operation.ChangedSolution;
                         }
 
-                        var fixedText = (await fixedSolution.GetDocument(documentId).GetTextAsync(CancellationToken.None).ConfigureAwait(false)).ToString();
+                        var fixedText = (await fixedSolution.GetDocument(documentId)
+                                                            .GetTextAsync(CancellationToken.None)
+                                                            .ConfigureAwait(false)).ToString();
 
                         Assert.AreEqual(expected,
                                         fixedText,
                                         $"Fix All of {provider.GetType().Name} in scope {scope}, started from '{startName}', produced another text.");
 
-                        var compilation = await fixedSolution.GetDocument(documentId).Project.GetCompilationAsync(CancellationToken.None).ConfigureAwait(false);
+                        var compilation = await fixedSolution.GetDocument(documentId)
+                                                             .Project
+                                                             .GetCompilationAsync(CancellationToken.None)
+                                                             .ConfigureAwait(false);
 
-                        Assert.IsEmpty(compilation.GetDiagnostics(CancellationToken.None).Where(static item => item.Severity == DiagnosticSeverity.Error),
+                        Assert.IsEmpty(compilation.GetDiagnostics(CancellationToken.None)
+                                                  .Where(static item => item.Severity == DiagnosticSeverity.Error),
                                        $"Fix All of {provider.GetType().Name} in scope {scope}, started from '{startName}', added a compile error.");
 
                         fixAllRuns++;
@@ -1219,7 +1226,9 @@ public class RH4102EventNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4102Ev
     /// <param name="documentId">ID of the document</param>
     /// <param name="providers">Code fix providers</param>
     /// <returns>The text of the document after every single fix</returns>
-    private static async Task<string> ApplySingleFixesOneAfterAnotherAsync(Solution solution, DocumentId documentId, IReadOnlyList<CodeFixProvider> providers)
+    private static async Task<string> ApplySingleFixesOneAfterAnotherAsync(Solution solution,
+                                                                           DocumentId documentId,
+                                                                           IReadOnlyList<CodeFixProvider> providers)
     {
         for (var iteration = 0; iteration < 10; iteration++)
         {
@@ -1269,7 +1278,8 @@ public class RH4102EventNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4102Ev
     {
         return typeof(RH4102EventNameCasingCodeFixProvider).Assembly
                                                            .GetTypes()
-                                                           .Where(static type => typeof(CodeFixProvider).IsAssignableFrom(type) && type.IsAbstract == false)
+                                                           .Where(static type => typeof(CodeFixProvider).IsAssignableFrom(type)
+                                                                                 && type.IsAbstract == false)
                                                            .Select(static type => (CodeFixProvider)Activator.CreateInstance(type, nonPublic: true))
                                                            .Where(static provider => provider.FixableDiagnosticIds.Contains(RH4102EventNameCasingAnalyzer.DiagnosticId))
                                                            .OrderBy(static provider => provider.GetType().Name, StringComparer.Ordinal)

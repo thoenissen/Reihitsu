@@ -1188,7 +1188,11 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
 
         var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
                                                         RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
-                                                        root => root.DescendantNodes().OfType<BlockSyntax>().First(block => block.Parent is IfStatementSyntax).OpenBraceToken.GetLocation());
+                                                        root => root.DescendantNodes()
+                                                                    .OfType<BlockSyntax>()
+                                                                    .First(block => block.Parent is IfStatementSyntax)
+                                                                    .OpenBraceToken
+                                                                    .GetLocation());
 
         Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
 
@@ -2968,7 +2972,11 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
 
         var fixedByElseIf = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
                                                          RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
-                                                         root => root.DescendantNodes().OfType<BlockSyntax>().Single(block => block.Parent is IfStatementSyntax { Parent: ElseClauseSyntax }).OpenBraceToken.GetLocation());
+                                                         root => root.DescendantNodes()
+                                                                     .OfType<BlockSyntax>()
+                                                                     .Single(block => block.Parent is IfStatementSyntax { Parent: ElseClauseSyntax })
+                                                                     .OpenBraceToken
+                                                                     .GetLocation());
 
         Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByElseIfData, endOfLine)), fixedByElseIf);
 
@@ -3315,7 +3323,11 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
 
         var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
                                                         RH5403StatementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
-                                                        root => root.DescendantNodes().OfType<BlockSyntax>().Single(block => block.Parent is IfStatementSyntax { Parent: ElseClauseSyntax }).OpenBraceToken.GetLocation());
+                                                        root => root.DescendantNodes()
+                                                                    .OfType<BlockSyntax>()
+                                                                    .Single(block => block.Parent is IfStatementSyntax { Parent: ElseClauseSyntax })
+                                                                    .OpenBraceToken
+                                                                    .GetLocation());
 
         Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
 

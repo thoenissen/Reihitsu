@@ -57,7 +57,8 @@ public class PropertyLayoutLineBreakRewriterTests
         var getExpressionBody = new Func<PropertyDeclarationSyntax, ArrowExpressionClauseSyntax>(static declaration => declaration.ExpressionBody);
 
         // Act
-        var result = (PropertyDeclarationSyntax)method.MakeGenericMethod(typeof(PropertyDeclarationSyntax)).Invoke(null, [property, getExpressionBody]);
+        var result = (PropertyDeclarationSyntax)method.MakeGenericMethod(typeof(PropertyDeclarationSyntax))
+                                                      .Invoke(null, [property, getExpressionBody]);
 
         // Assert
         Assert.IsNotNull(result, "An accessor-list property must be returned unchanged, not deleted.");

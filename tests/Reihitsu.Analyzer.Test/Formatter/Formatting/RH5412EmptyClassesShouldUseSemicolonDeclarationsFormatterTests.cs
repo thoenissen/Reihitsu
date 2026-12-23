@@ -130,7 +130,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsFormatterTests : Fo
                              {
                              }
                              """;
-        var tree = CSharpSyntaxTree.ParseText(input, new CSharpParseOptions(LanguageVersion.CSharp11), cancellationToken: TestContext.CancellationToken);
+        var tree = CSharpSyntaxTree.ParseText(input,
+                                              new CSharpParseOptions(LanguageVersion.CSharp11),
+                                              cancellationToken: TestContext.CancellationToken);
         var actual = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
                                       .Output
                                       .GetRoot(TestContext.CancellationToken)

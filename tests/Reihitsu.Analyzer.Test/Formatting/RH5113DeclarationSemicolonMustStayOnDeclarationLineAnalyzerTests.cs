@@ -481,7 +481,9 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
                                  }
                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1159,7 +1161,8 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     [DataRow(DocumentationMode.None, "\n")]
     [DataRow(DocumentationMode.None, "\r\n")]
     [Requirement("RH5113-005")]
-    public async Task FixIsOfferedForADeclarationWithADocumentationStyleCommentInsideItsVariableDeclaration(DocumentationMode documentationMode, string endOfLine)
+    public async Task FixIsOfferedForADeclarationWithADocumentationStyleCommentInsideItsVariableDeclaration(DocumentationMode documentationMode,
+                                                                                                            string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1343,12 +1346,15 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
                                                         RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId,
                                                         order.Select(name => (Func<SyntaxNode, Location>)(root => root.DescendantNodes()
                                                                                                                       .OfType<FieldDeclarationSyntax>()
-                                                                                                                      .Single(field => field.Declaration.Variables.Single().Identifier.ValueText == "_" + name)
+                                                                                                                      .Single(field => field.Declaration.Variables.Single().Identifier.ValueText
+                                                                                                                                       == "_" + name)
                                                                                                                       .SemicolonToken
                                                                                                                       .GetLocation()))
                                                              .ToArray());
 
-        Assert.AreEqual(ConvertEndOfLine(FieldsChainedBehindTheirSemicolonsFixed, endOfLine), actual, $"The fixes applied in the order {order} must give the result of Fix All.");
+        Assert.AreEqual(ConvertEndOfLine(FieldsChainedBehindTheirSemicolonsFixed, endOfLine),
+                        actual,
+                        $"The fixes applied in the order {order} must give the result of Fix All.");
 
         await Verify(actual);
     }
@@ -1429,7 +1435,9 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
         var currentSource = RemoveMarkup(sourceWithEndOfLine);
 
-        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, CSharpSyntaxTree.ParseText(currentSource).GetDiagnostics(), "The source must hold a syntax error.");
+        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error,
+                        CSharpSyntaxTree.ParseText(currentSource).GetDiagnostics(),
+                        "The source must hold a syntax error.");
 
         await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
 
@@ -1457,7 +1465,8 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         var errors = tree.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToList();
 
         Assert.IsNotEmpty(errors, "The source must hold a syntax error.");
-        Assert.IsTrue(errors.All(diagnostic => diagnostic.Location.SourceSpan.End <= identifier.SpanStart), "Every syntax error must lie in front of the identifier.");
+        Assert.IsTrue(errors.All(diagnostic => diagnostic.Location.SourceSpan.End <= identifier.SpanStart),
+                      "Every syntax error must lie in front of the identifier.");
     }
 
     /// <summary>
@@ -1472,7 +1481,9 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         var root = await CSharpSyntaxTree.ParseText(RemoveMarkup(ConvertEndOfLine(source, endOfLine))).GetRootAsync();
         var semicolon = root.DescendantNodes().OfType<FieldDeclarationSyntax>().Single().SemicolonToken;
 
-        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia), semicolon.TrailingTrivia, "The skipped token must be trailing trivia of the semicolon.");
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia),
+                        semicolon.TrailingTrivia,
+                        "The skipped token must be trailing trivia of the semicolon.");
     }
 
     /// <summary>
@@ -1488,10 +1499,15 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
         var tree = CSharpSyntaxTree.ParseText(RemoveMarkup(sourceWithEndOfLine));
         var root = await tree.GetRootAsync();
-        var declaration = root.DescendantNodes().OfType<MemberDeclarationSyntax>().Last(node => node is BaseFieldDeclarationSyntax or BasePropertyDeclarationSyntax or DelegateDeclarationSyntax);
+        var declaration = root.DescendantNodes()
+                              .OfType<MemberDeclarationSyntax>()
+                              .Last(node => node is BaseFieldDeclarationSyntax or BasePropertyDeclarationSyntax or DelegateDeclarationSyntax);
         var declarationSpan = TextSpan.FromBounds(declaration.SpanStart, declaration.GetLastToken().Span.End);
 
-        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && declarationSpan.IntersectsWith(diagnostic.Location.SourceSpan), tree.GetDiagnostics(), "The declaration must hold a syntax error.");
+        Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error
+                                      && declarationSpan.IntersectsWith(diagnostic.Location.SourceSpan),
+                        tree.GetDiagnostics(),
+                        "The declaration must hold a syntax error.");
 
         await VerifyNoCodeFixIsOffered(sourceWithEndOfLine, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
@@ -1512,7 +1528,12 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     /// declaration holds no syntax error in either case
     /// </param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyCodeFixInDocumentationMode(string source, string fixedSource, string endOfLine, DocumentationMode documentationMode, CompilerDiagnostics compilerDiagnostics, bool? warningInsideDeclaration)
+    private static async Task VerifyCodeFixInDocumentationMode(string source,
+                                                               string fixedSource,
+                                                               string endOfLine,
+                                                               DocumentationMode documentationMode,
+                                                               CompilerDiagnostics compilerDiagnostics,
+                                                               bool? warningInsideDeclaration)
     {
         var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
         var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
@@ -1526,8 +1547,14 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
             var declarationSpan = TextSpan.FromBounds(declaration.SpanStart, declaration.SemicolonToken.Span.End);
             var diagnostics = tree.GetDiagnostics().ToList();
 
-            Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Warning && declarationSpan.Contains(diagnostic.Location.SourceSpan) == warningInsideDeclaration.Value, diagnostics, "The source must hold the parser warning where the test expects it.");
-            Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error && declarationSpan.IntersectsWith(diagnostic.Location.SourceSpan), diagnostics, "The declaration must hold no syntax error.");
+            Assert.Contains(diagnostic => diagnostic.Severity == DiagnosticSeverity.Warning
+                                          && declarationSpan.Contains(diagnostic.Location.SourceSpan) == warningInsideDeclaration.Value,
+                            diagnostics,
+                            "The source must hold the parser warning where the test expects it.");
+            Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error
+                                                && declarationSpan.IntersectsWith(diagnostic.Location.SourceSpan),
+                                  diagnostics,
+                                  "The declaration must hold no syntax error.");
         }
 
         await Verify(sourceWithEndOfLine,
@@ -1535,12 +1562,16 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
                      test =>
                      {
                          test.CompilerDiagnostics = compilerDiagnostics;
-                         test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode));
+                         test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                  projectId,
+                                                                                                                  documentationMode));
                      });
 
         var actions = await GetCodeFixActionsAsync(plainSource,
                                                    RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId,
-                                                   root => root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.SemicolonToken) && token.IsMissing == false).GetLocation(),
+                                                   root => root.DescendantTokens()
+                                                               .Last(token => token.IsKind(SyntaxKind.SemicolonToken) && token.IsMissing == false)
+                                                               .GetLocation(),
                                                    documentationMode);
 
         Assert.IsNotEmpty(actions, "The code fix must be offered.");

@@ -34,7 +34,9 @@ public class DocumentationAnalysisUtilitiesTests
                               """;
 
         var declaration = GetSingleMethodDeclaration(source);
-        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, semanticModel: null, CancellationToken.None);
+        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
+                                                                                               semanticModel: null,
+                                                                                               CancellationToken.None);
 
         Assert.IsTrue(hasRequiredDocumentation);
     }
@@ -56,7 +58,9 @@ public class DocumentationAnalysisUtilitiesTests
                               """;
 
         var declaration = GetSingleMethodDeclaration(source);
-        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, semanticModel: null, CancellationToken.None);
+        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
+                                                                                               semanticModel: null,
+                                                                                               CancellationToken.None);
 
         Assert.IsFalse(hasRequiredDocumentation);
     }
@@ -78,7 +82,9 @@ public class DocumentationAnalysisUtilitiesTests
                               """;
 
         var declaration = GetSingleMethodDeclaration(source);
-        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, semanticModel: null, CancellationToken.None);
+        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
+                                                                                               semanticModel: null,
+                                                                                               CancellationToken.None);
 
         Assert.IsFalse(hasRequiredDocumentation);
     }
@@ -100,7 +106,9 @@ public class DocumentationAnalysisUtilitiesTests
                               """;
 
         var declaration = GetSingleMethodDeclaration(source);
-        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, semanticModel: null, CancellationToken.None);
+        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
+                                                                                               semanticModel: null,
+                                                                                               CancellationToken.None);
 
         Assert.IsTrue(hasRequiredDocumentation);
     }
@@ -120,7 +128,9 @@ public class DocumentationAnalysisUtilitiesTests
                               """;
 
         var declaration = GetSingleEnumMemberDeclaration(source);
-        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, semanticModel: null, CancellationToken.None);
+        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
+                                                                                               semanticModel: null,
+                                                                                               CancellationToken.None);
 
         Assert.IsTrue(hasRequiredDocumentation);
     }
@@ -140,7 +150,9 @@ public class DocumentationAnalysisUtilitiesTests
                               """;
 
         var declaration = GetSingleEnumMemberDeclaration(source);
-        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, semanticModel: null, CancellationToken.None);
+        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
+                                                                                               semanticModel: null,
+                                                                                               CancellationToken.None);
 
         Assert.IsTrue(hasRequiredDocumentation);
     }
@@ -160,7 +172,9 @@ public class DocumentationAnalysisUtilitiesTests
                               """;
 
         var declaration = GetSingleEnumMemberDeclaration(source);
-        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, semanticModel: null, CancellationToken.None);
+        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
+                                                                                               semanticModel: null,
+                                                                                               CancellationToken.None);
 
         Assert.IsFalse(hasRequiredDocumentation);
     }
@@ -180,7 +194,9 @@ public class DocumentationAnalysisUtilitiesTests
                               """;
 
         var declaration = GetSingleEnumMemberDeclaration(source);
-        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, semanticModel: null, CancellationToken.None);
+        var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
+                                                                                               semanticModel: null,
+                                                                                               CancellationToken.None);
 
         Assert.IsFalse(hasRequiredDocumentation);
     }

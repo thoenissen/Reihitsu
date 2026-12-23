@@ -33,7 +33,9 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedCodeFixProvider : R
     /// <param name="constructorDeclaration">Constructor declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static Task<Document> ApplyCodeFixAsync(Document document, ConstructorDeclarationSyntax constructorDeclaration, CancellationToken cancellationToken)
+    private static Task<Document> ApplyCodeFixAsync(Document document,
+                                                    ConstructorDeclarationSyntax constructorDeclaration,
+                                                    CancellationToken cancellationToken)
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                           constructorDeclaration,

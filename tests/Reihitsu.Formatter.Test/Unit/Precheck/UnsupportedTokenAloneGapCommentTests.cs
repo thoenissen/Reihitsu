@@ -49,19 +49,74 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     /// it, the reason, and a name
     /// </summary>
     private static readonly string[][] _statementGaps = [
-                                                            ["        yield", "return 1;", StatementHeadKeywordCommentReason, "yield of a yield return statement"],
-                                                            ["        yield", "break;", StatementHeadKeywordCommentReason, "yield of a yield break statement"],
-                                                            ["        switch (x)\n        {\n            case 1:\n                goto", "case 2;\n            case 2:\n                break;\n        }", StatementHeadKeywordCommentReason, "goto of a goto case statement"],
-                                                            ["        switch (x)\n        {\n            case 1:\n                goto", "default;\n            default:\n                break;\n        }", StatementHeadKeywordCommentReason, "goto of a goto default statement"],
-                                                            ["        goto", "L;\n    L:\n        yield break;", GotoTargetCommentReason, "goto of a goto statement with a label"],
-                                                            ["        switch (x)\n        {\n            case 1:\n                goto case", "2;\n            case 2:\n                break;\n        }", GotoTargetCommentReason, "case of a goto case statement"],
+                                                            [
+                                                                "        yield",
+                                                                "return 1;",
+                                                                StatementHeadKeywordCommentReason,
+                                                                "yield of a yield return statement"
+                                                            ],
+                                                            [
+                                                                "        yield",
+                                                                "break;",
+                                                                StatementHeadKeywordCommentReason,
+                                                                "yield of a yield break statement"
+                                                            ],
+                                                            [
+                                                                "        switch (x)\n        {\n            case 1:\n                goto",
+                                                                "case 2;\n            case 2:\n                break;\n        }",
+                                                                StatementHeadKeywordCommentReason,
+                                                                "goto of a goto case statement"
+                                                            ],
+                                                            [
+                                                                "        switch (x)\n        {\n            case 1:\n                goto",
+                                                                "default;\n            default:\n                break;\n        }",
+                                                                StatementHeadKeywordCommentReason,
+                                                                "goto of a goto default statement"
+                                                            ],
+                                                            [
+                                                                "        goto",
+                                                                "L;\n    L:\n        yield break;",
+                                                                GotoTargetCommentReason,
+                                                                "goto of a goto statement with a label"
+                                                            ],
+                                                            [
+                                                                "        switch (x)\n        {\n            case 1:\n                goto case",
+                                                                "2;\n            case 2:\n                break;\n        }",
+                                                                GotoTargetCommentReason,
+                                                                "case of a goto case statement"
+                                                            ],
                                                             ["        var r = 1", "..2;", RangeOperatorCommentReason, "left operand of a range"],
                                                             ["        var r = 1..", "2;", RangeOperatorCommentReason, "operator of a range"],
-                                                            ["        var r = ..", "^1;", RangeOperatorCommentReason, "operator of a range without a left operand"],
-                                                            ["        var r = 1", "..;", RangeOperatorCommentReason, "left operand of a range without a right operand"],
-                                                            ["        var t = xs[i", "..j];", RangeOperatorCommentReason, "left operand of a range in an element access"],
-                                                            ["        int[] g = [..", "xs];", SpreadOrSliceCommentReason, "operator of a spread element"],
-                                                            ["        var h = o is [1, ..", "var rest];", SpreadOrSliceCommentReason, "operator of a slice pattern"]
+                                                            [
+                                                                "        var r = ..",
+                                                                "^1;",
+                                                                RangeOperatorCommentReason,
+                                                                "operator of a range without a left operand"
+                                                            ],
+                                                            [
+                                                                "        var r = 1",
+                                                                "..;",
+                                                                RangeOperatorCommentReason,
+                                                                "left operand of a range without a right operand"
+                                                            ],
+                                                            [
+                                                                "        var t = xs[i",
+                                                                "..j];",
+                                                                RangeOperatorCommentReason,
+                                                                "left operand of a range in an element access"
+                                                            ],
+                                                            [
+                                                                "        int[] g = [..",
+                                                                "xs];",
+                                                                SpreadOrSliceCommentReason,
+                                                                "operator of a spread element"
+                                                            ],
+                                                            [
+                                                                "        var h = o is [1, ..",
+                                                                "var rest];",
+                                                                SpreadOrSliceCommentReason,
+                                                                "operator of a slice pattern"
+                                                            ]
                                                         ];
 
     /// <summary>
@@ -70,15 +125,50 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     /// </summary>
     private static readonly string[][] _directiveGaps = [
                                                             ["extern", "alias Foo;", DirectiveHeadKeywordCommentReason, "extern of an extern alias"],
-                                                            ["global", "using System;", DirectiveHeadKeywordCommentReason, "global of a global using directive"],
-                                                            ["using", "static System.Math;", DirectiveHeadKeywordCommentReason, "using of a using static directive"],
-                                                            ["using", "unsafe P = int*;", DirectiveHeadKeywordCommentReason, "using of a using unsafe directive"],
-                                                            ["using unsafe", "P = int*;", DirectiveHeadKeywordCommentReason, "unsafe of a using unsafe directive"],
-                                                            ["using", "X = System.Text;", DirectiveHeadKeywordCommentReason, "using of a using alias"],
+                                                            [
+                                                                "global",
+                                                                "using System;",
+                                                                DirectiveHeadKeywordCommentReason,
+                                                                "global of a global using directive"
+                                                            ],
+                                                            [
+                                                                "using",
+                                                                "static System.Math;",
+                                                                DirectiveHeadKeywordCommentReason,
+                                                                "using of a using static directive"
+                                                            ],
+                                                            [
+                                                                "using",
+                                                                "unsafe P = int*;",
+                                                                DirectiveHeadKeywordCommentReason,
+                                                                "using of a using unsafe directive"
+                                                            ],
+                                                            [
+                                                                "using unsafe",
+                                                                "P = int*;",
+                                                                DirectiveHeadKeywordCommentReason,
+                                                                "unsafe of a using unsafe directive"
+                                                            ],
+                                                            [
+                                                                "using",
+                                                                "X = System.Text;",
+                                                                DirectiveHeadKeywordCommentReason,
+                                                                "using of a using alias"
+                                                            ],
                                                             ["extern alias", "Foo;", DirectiveNameCommentReason, "alias of an extern alias"],
                                                             ["using", "System.Text;", DirectiveNameCommentReason, "using of a using directive"],
-                                                            ["global using", "System;", DirectiveNameCommentReason, "using of a global using directive"],
-                                                            ["using static", "System.Math;", DirectiveNameCommentReason, "static of a using static directive"]
+                                                            [
+                                                                "global using",
+                                                                "System;",
+                                                                DirectiveNameCommentReason,
+                                                                "using of a global using directive"
+                                                            ],
+                                                            [
+                                                                "using static",
+                                                                "System.Math;",
+                                                                DirectiveNameCommentReason,
+                                                                "static of a using static directive"
+                                                            ]
                                                         ];
 
     /// <summary>
@@ -90,15 +180,27 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
                                                        [" // c\n            ", "// c", "line comment at the end of the line"],
                                                        ["\n            // c\n            ", "// c", "comment line"],
                                                        ["\n\n            // c\n            ", "// c", "comment line behind a blank line"],
-                                                       [" /* c\n               d */\n            ", "/* c\n               d */", "multi-line block comment"]
+                                                       [
+                                                           " /* c\n               d */\n            ",
+                                                           "/* c\n               d */",
+                                                           "multi-line block comment"
+                                                       ]
                                                    ];
 
     /// <summary>
     /// The directives placed into a gap, each as the text that replaces the gap, the text that is reported, and a name
     /// </summary>
     private static readonly string[][] _directives = [
-                                                         ["\n#pragma warning disable CS0168\n            ", "#pragma warning disable CS0168", "pragma directive"],
-                                                         ["\n#if false\n            junk\n#endif\n            ", "#if false", "fully inactive group with disabled text"],
+                                                         [
+                                                             "\n#pragma warning disable CS0168\n            ",
+                                                             "#pragma warning disable CS0168",
+                                                             "pragma directive"
+                                                         ],
+                                                         [
+                                                             "\n#if false\n            junk\n#endif\n            ",
+                                                             "#if false",
+                                                             "fully inactive group with disabled text"
+                                                         ],
                                                          ["\n#nullable disable\n            ", "#nullable disable", "nullable directive"]
                                                      ];
 
@@ -108,7 +210,10 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     private static readonly string[][] _documentationComments = [
                                                                     [" /** c */ ", "/** c */"],
                                                                     [" /// x\n            ", "/// x"],
-                                                                    ["\n            /// <summary>x</summary>\n            ", "/// <summary>x</summary>"]
+                                                                    [
+                                                                        "\n            /// <summary>x</summary>\n            ",
+                                                                        "/// <summary>x</summary>"
+                                                                    ]
                                                                 ];
 
     /// <summary>
@@ -118,35 +223,135 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     /// </summary>
     private static readonly string[][] _declarationSemicolons = [
                                                                     ["using System", ";", DeclarationSemicolonCommentReason, "using directive"],
-                                                                    ["using static System.Math", ";", DeclarationSemicolonCommentReason, "using static directive"],
+                                                                    [
+                                                                        "using static System.Math",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "using static directive"
+                                                                    ],
                                                                     ["using X = System.Text", ";", DeclarationSemicolonCommentReason, "using alias"],
                                                                     ["extern alias Foo", ";", DeclarationSemicolonCommentReason, "extern alias"],
                                                                     ["namespace N", ";", DeclarationSemicolonCommentReason, "file-scoped namespace"],
                                                                     ["delegate void D()", ";", DeclarationSemicolonCommentReason, "delegate"],
                                                                     ["record R(int X)", ";", DeclarationSemicolonCommentReason, "record"],
-                                                                    ["record struct S(int Y)", ";", DeclarationSemicolonCommentReason, "record struct"],
-                                                                    ["class F : System.Object", ";", DeclarationSemicolonCommentReason, "class with a base list"],
-                                                                    ["class G<T>\n    where T : class", ";", DeclarationSemicolonCommentReason, "class with a constraint clause"],
+                                                                    [
+                                                                        "record struct S(int Y)",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "record struct"
+                                                                    ],
+                                                                    [
+                                                                        "class F : System.Object",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "class with a base list"
+                                                                    ],
+                                                                    [
+                                                                        "class G<T>\n    where T : class",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "class with a constraint clause"
+                                                                    ],
                                                                     ["struct H", ";", DeclarationSemicolonCommentReason, "struct"],
                                                                     ["interface J", ";", DeclarationSemicolonCommentReason, "interface"],
-                                                                    ["interface I\n{\n    void N()", ";\n}", DeclarationSemicolonCommentReason, "method of an interface"],
-                                                                    ["partial class K\n{\n    partial void O()", ";\n}", DeclarationSemicolonCommentReason, "partial method"],
-                                                                    ["    int Q { get; } = 5", ";", DeclarationSemicolonCommentReason, "property with an initializer"],
-                                                                    ["    public abstract void M()", ";", DeclarationSemicolonCommentReason, "abstract method"],
-                                                                    ["    public abstract void G<T>()\n        where T : class", ";", DeclarationSemicolonCommentReason, "abstract method with a constraint clause"],
-                                                                    ["    public extern C()", ";", DeclarationSemicolonCommentReason, "extern constructor"],
+                                                                    [
+                                                                        "interface I\n{\n    void N()",
+                                                                        ";\n}",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "method of an interface"
+                                                                    ],
+                                                                    [
+                                                                        "partial class K\n{\n    partial void O()",
+                                                                        ";\n}",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "partial method"
+                                                                    ],
+                                                                    [
+                                                                        "    int Q { get; } = 5",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "property with an initializer"
+                                                                    ],
+                                                                    [
+                                                                        "    public abstract void M()",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "abstract method"
+                                                                    ],
+                                                                    [
+                                                                        "    public abstract void G<T>()\n        where T : class",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "abstract method with a constraint clause"
+                                                                    ],
+                                                                    [
+                                                                        "    public extern C()",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "extern constructor"
+                                                                    ],
                                                                     ["    extern ~C()", ";", DeclarationSemicolonCommentReason, "extern finalizer"],
-                                                                    ["    public static extern C operator -(C c)", ";", DeclarationSemicolonCommentReason, "extern operator"],
-                                                                    ["    public static extern implicit operator int(C c)", ";", DeclarationSemicolonCommentReason, "extern conversion operator"],
-                                                                    ["    int P => 1", ";", DeclarationSemicolonCommentReason, "expression body of a property"],
-                                                                    ["    int this[int i] => i", ";", DeclarationSemicolonCommentReason, "expression body of an indexer"],
-                                                                    ["    int A\n    {\n        get => 1", ";\n    }", DeclarationSemicolonCommentReason, "expression body of a get accessor"],
-                                                                    ["    event System.Action E2\n    {\n        add => Use()", ";\n        remove => Use();\n    }", DeclarationSemicolonCommentReason, "expression body of an add accessor"],
-                                                                    ["    int B { get", "; set; }", DeclarationSemicolonCommentReason, "accessor without a body in a one-line accessor list"],
-                                                                    ["    int B\n    {\n        get;\n        set", ";\n    }", DeclarationSemicolonCommentReason, "accessor without a body in a multi-line accessor list"],
-                                                                    ["    int B { [System.Obsolete] get", "; set; }", DeclarationSemicolonCommentReason, "attributed accessor without a body"],
+                                                                    [
+                                                                        "    public static extern C operator -(C c)",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "extern operator"
+                                                                    ],
+                                                                    [
+                                                                        "    public static extern implicit operator int(C c)",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "extern conversion operator"
+                                                                    ],
+                                                                    [
+                                                                        "    int P => 1",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "expression body of a property"
+                                                                    ],
+                                                                    [
+                                                                        "    int this[int i] => i",
+                                                                        ";",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "expression body of an indexer"
+                                                                    ],
+                                                                    [
+                                                                        "    int A\n    {\n        get => 1",
+                                                                        ";\n    }",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "expression body of a get accessor"
+                                                                    ],
+                                                                    [
+                                                                        "    event System.Action E2\n    {\n        add => Use()",
+                                                                        ";\n        remove => Use();\n    }",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "expression body of an add accessor"
+                                                                    ],
+                                                                    [
+                                                                        "    int B { get",
+                                                                        "; set; }",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "accessor without a body in a one-line accessor list"
+                                                                    ],
+                                                                    [
+                                                                        "    int B\n    {\n        get;\n        set",
+                                                                        ";\n    }",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "accessor without a body in a multi-line accessor list"
+                                                                    ],
+                                                                    [
+                                                                        "    int B { [System.Obsolete] get",
+                                                                        "; set; }",
+                                                                        DeclarationSemicolonCommentReason,
+                                                                        "attributed accessor without a body"
+                                                                    ],
                                                                     ["    int _f", ";", VariableDeclarationCommentReason, "field"],
-                                                                    ["    event System.Action E", ";", VariableDeclarationCommentReason, "event field"]
+                                                                    [
+                                                                        "    event System.Action E",
+                                                                        ";",
+                                                                        VariableDeclarationCommentReason,
+                                                                        "event field"
+                                                                    ]
                                                                 ];
 
     /// <summary>
@@ -203,12 +408,24 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
                 {
                     foreach (var gap in _statementGaps)
                     {
-                        yield return [WrapInMethod($"{gap[0]}{comment[0]}{gap[1]}"), gap[2], comment[1], mode, $"{comment[1]} behind the {gap[3]}, {mode}"];
+                        yield return [
+                                         WrapInMethod($"{gap[0]}{comment[0]}{gap[1]}"),
+                                         gap[2],
+                                         comment[1],
+                                         mode,
+                                         $"{comment[1]} behind the {gap[3]}, {mode}"
+                                     ];
                     }
 
                     foreach (var gap in _directiveGaps)
                     {
-                        yield return [WrapDirective($"{gap[0]}{comment[0]}{gap[1]}"), gap[2], comment[1], mode, $"{comment[1]} behind the {gap[3]}, {mode}"];
+                        yield return [
+                                         WrapDirective($"{gap[0]}{comment[0]}{gap[1]}"),
+                                         gap[2],
+                                         comment[1],
+                                         mode,
+                                         $"{comment[1]} behind the {gap[3]}, {mode}"
+                                     ];
                     }
                 }
             }
@@ -249,7 +466,12 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
             {
                 foreach (var comment in _semicolonComments)
                 {
-                    yield return [WrapDeclaration($"{declaration[0]}{comment[0]}{declaration[1]}"), declaration[2], comment[1], $"{comment[2]} in front of the semicolon of a {declaration[3]}"];
+                    yield return [
+                                     WrapDeclaration($"{declaration[0]}{comment[0]}{declaration[1]}"),
+                                     declaration[2],
+                                     comment[1],
+                                     $"{comment[2]} in front of the semicolon of a {declaration[3]}"
+                                 ];
                 }
             }
         }
@@ -269,7 +491,13 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
                 {
                     foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
                     {
-                        yield return [WrapDeclaration($"{declaration[0]}{comment[0]}{declaration[1]}"), declaration[2], comment[1], mode, $"{comment[1]} in front of the semicolon of a {declaration[3]}, {mode}"];
+                        yield return [
+                                         WrapDeclaration($"{declaration[0]}{comment[0]}{declaration[1]}"),
+                                         declaration[2],
+                                         comment[1],
+                                         mode,
+                                         $"{comment[1]} in front of the semicolon of a {declaration[3]}, {mode}"
+                                     ];
                     }
                 }
             }
@@ -286,13 +514,25 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
         {
             foreach (var declaration in _declarationSemicolons)
             {
-                yield return [WrapDeclaration($"{declaration[0]}\n#pragma warning disable CS0168\n        {declaration[1]}"), false, $"pragma directive in front of the semicolon of a {declaration[3]}"];
+                yield return [
+                                 WrapDeclaration($"{declaration[0]}\n#pragma warning disable CS0168\n        {declaration[1]}"),
+                                 false,
+                                 $"pragma directive in front of the semicolon of a {declaration[3]}"
+                             ];
 
-                yield return [WrapDeclaration($"{declaration[0]}\n#if false\n        junk\n#endif\n        {declaration[1]}"), false, $"inactive group with disabled text in front of the semicolon of a {declaration[3]}"];
+                yield return [
+                                 WrapDeclaration($"{declaration[0]}\n#if false\n        junk\n#endif\n        {declaration[1]}"),
+                                 false,
+                                 $"inactive group with disabled text in front of the semicolon of a {declaration[3]}"
+                             ];
 
                 foreach (var defineX in new[] { false, true })
                 {
-                    yield return [WrapDeclaration($"{declaration[0]}\n#if X\n#endif\n        {declaration[1]}"), defineX, $"empty conditional group in front of the semicolon of a {declaration[3]}, X defined: {defineX}"];
+                    yield return [
+                                     WrapDeclaration($"{declaration[0]}\n#if X\n#endif\n        {declaration[1]}"),
+                                     defineX,
+                                     $"empty conditional group in front of the semicolon of a {declaration[3]}, X defined: {defineX}"
+                                 ];
                 }
             }
         }
@@ -520,7 +760,11 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-UNSUP-017")]
     [DynamicData(nameof(DocumentationCommentCases))]
-    public void DocumentationCommentInEachGapIsUnsupportedInEveryDocumentationMode(string input, string reason, string reported, DocumentationMode documentationMode, string name)
+    public void DocumentationCommentInEachGapIsUnsupportedInEveryDocumentationMode(string input,
+                                                                                   string reason,
+                                                                                   string reported,
+                                                                                   DocumentationMode documentationMode,
+                                                                                   string name)
     {
         AssertUnsupportedFor(reason, input, reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
@@ -573,7 +817,11 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     [Requirement("FMT-UNSUP-004")]
     [DynamicData(nameof(DeclarationSemicolonDocumentationCommentCases))]
-    public void DocumentationCommentInFrontOfTheSemicolonOfEveryDeclarationIsUnsupported(string input, string reason, string reported, DocumentationMode documentationMode, string name)
+    public void DocumentationCommentInFrontOfTheSemicolonOfEveryDeclarationIsUnsupported(string input,
+                                                                                         string reason,
+                                                                                         string reported,
+                                                                                         DocumentationMode documentationMode,
+                                                                                         string name)
     {
         AssertUnsupportedFor(reason, input, reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
@@ -605,8 +853,12 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     [Requirement("FMT-BREAK-051")]
     public void CommentInFrontOfTheSemicolonOfALocalFunctionWithoutABodyGivesTheStatementsReason()
     {
-        AssertUnsupportedFor(StatementSemicolonCommentReason, "class C\n{\n    void M()\n    {\n        static extern int X() /* c */;\n    }\n}", "/* c */");
-        AssertUnsupportedFor(StatementSemicolonCommentReason, "class C\n{\n    void M()\n    {\n        static extern int X() // c\n            ;\n    }\n}", "// c");
+        AssertUnsupportedFor(StatementSemicolonCommentReason,
+                             "class C\n{\n    void M()\n    {\n        static extern int X() /* c */;\n    }\n}",
+                             "/* c */");
+        AssertUnsupportedFor(StatementSemicolonCommentReason,
+                             "class C\n{\n    void M()\n    {\n        static extern int X() // c\n            ;\n    }\n}",
+                             "// c");
     }
 
     /// <summary>
@@ -618,7 +870,9 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-011")]
     public void CommentInFrontOfTheDotDotOfARangeGivesTheRangesReason()
     {
-        AssertUnsupportedFor(RangeOperatorCommentReason, "class C\n{\n    System.Range M()\n    {\n        return 1 /* c */ ..2;\n    }\n}", "/* c */");
+        AssertUnsupportedFor(RangeOperatorCommentReason,
+                             "class C\n{\n    System.Range M()\n    {\n        return 1 /* c */ ..2;\n    }\n}",
+                             "/* c */");
     }
 
     /// <summary>
@@ -755,7 +1009,10 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -763,7 +1020,9 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -780,7 +1039,8 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var text = NormalizeLineEndings("using /* c1 */ System.Text;\n\nclass C\n{\n    int P => 1 /* c2 */;\n\n    void M()\n    {\n        var r = 1.. /* c3 */ 2;\n        goto /* c4 */ L;\n    L:\n        return;\n    }\n}", endOfLine);
+            var text = NormalizeLineEndings("using /* c1 */ System.Text;\n\nclass C\n{\n    int P => 1 /* c2 */;\n\n    void M()\n    {\n        var r = 1.. /* c3 */ 2;\n        goto /* c4 */ L;\n    L:\n        return;\n    }\n}",
+                                            endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var directive = root.DescendantNodes().OfType<UsingDirectiveSyntax>().Single();
             var property = root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single();
@@ -949,12 +1209,15 @@ public class UnsupportedTokenAloneGapCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

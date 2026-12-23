@@ -98,7 +98,12 @@ public sealed class ScriptBuildWarningTests
                                                                });
 
             // Act
-            var (exitCode, output, error) = await RepositoryScriptRunner.RunAsync(bash, script, [.. scriptArguments, "--no-install"], fixture.Path, environment, TestContext.CancellationToken);
+            var (exitCode, output, error) = await RepositoryScriptRunner.RunAsync(bash,
+                                                                                  script,
+                                                                                  [.. scriptArguments, "--no-install"],
+                                                                                  fixture.Path,
+                                                                                  environment,
+                                                                                  TestContext.CancellationToken);
 
             var reportingProjects = diagnostic.GetReportingProjects();
 
@@ -118,7 +123,9 @@ public sealed class ScriptBuildWarningTests
             }
 
             // The lane check keeps only the verdict line of the proof it runs, so a warning of the proof's own build is dropped
-            foreach (var projectName in reportingProjects.Where(projectName => script != "lane-check.sh" || projectName.StartsWith(ProofProject, StringComparison.Ordinal) == false))
+            foreach (var projectName in reportingProjects.Where(projectName => script != "lane-check.sh"
+                                                                               || projectName.StartsWith(ProofProject,
+                                                                                                         StringComparison.Ordinal) == false))
             {
                 Assert.Contains($"warning {InjectedBuildDiagnostic.Code}: {InjectedBuildDiagnostic.CreateText(projectName)}", error);
             }

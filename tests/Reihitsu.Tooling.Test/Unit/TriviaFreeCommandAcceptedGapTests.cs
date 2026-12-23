@@ -114,16 +114,16 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     private const string JoinedMemberAccessChainSource = "class C\n{\n    void M()\n    {\n        var a = b\n            .C()\n\n            .D();\n    }\n}\n";
 
     /// <summary>
-    /// Length of the first operand of <see cref="CreateOperatorWrapSource"/> and of the first argument of
+    /// Length of the first element type of <see cref="CreateTupleTypeWrapSource"/> and of the first argument of
     /// <see cref="CreateArgumentListWrapSource"/>
     /// </summary>
     private const int FirstElementLength = 63;
 
     /// <summary>
-    /// Length of the joined line of <see cref="CreateOperatorWrapSource"/> without its second operand:
-    /// <c>        var x = </c>, the first operand, <c> || </c>, and <c>;</c>
+    /// Length of the joined line of <see cref="CreateTupleTypeWrapSource"/> without its second element type:
+    /// <c>        (</c>, the first element type, <c> a, </c>, and <c> b) x = c;</c>
     /// </summary>
-    private const int OperatorLineLengthWithoutSecondOperand = 21 + FirstElementLength;
+    private const int TupleTypeLineLengthWithoutSecondElement = 23 + FirstElementLength;
 
     /// <summary>
     /// Length of the joined line of <see cref="CreateArgumentListWrapSource"/> without its second argument:
@@ -162,7 +162,9 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     [DataRow(CollectionExpressionElementsSource, "blank-missing in CollectionExpression", "\r\n")]
     [DataRow(CollectionInitializerElementsSource, "blank-missing in CollectionInitializerExpression", "\n")]
     [DataRow(CollectionInitializerElementsSource, "blank-missing in CollectionInitializerExpression", "\r\n")]
-    public async Task ExecuteAsyncAcceptsAnAuthoredBlankLineBetweenStatementsArmsOrCollectionElements(string source, string gapClass, string lineEnding)
+    public async Task ExecuteAsyncAcceptsAnAuthoredBlankLineBetweenStatementsArmsOrCollectionElements(string source,
+                                                                                                      string gapClass,
+                                                                                                      string lineEnding)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -208,7 +210,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains("passed: 0 / 1 (0.0 %)", output);
             Assert.Contains("TRIVIA-FREE: 0 / 1 passed (0.0 %), 0 accepted gaps", output);
-            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, DifferingHeader), 2));
+            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)",
+                            GetFirstLines(GetSection(output, DifferingHeader), 2));
             Assert.AreEqual($"{AcceptedHeader} 0", GetSection(output, AcceptedHeader));
         }
     }
@@ -232,7 +235,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 2 accepted gaps", output);
-            Assert.AreEqual($"{AcceptedHeader} 1\n  blank-missing in Block: 2 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+            Assert.AreEqual($"{AcceptedHeader} 1\n  blank-missing in Block: 2 occurrence(s) in 1 file(s)",
+                            GetFirstLines(GetSection(output, AcceptedHeader), 2));
         }
     }
 
@@ -270,9 +274,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     /// <summary>
     /// Verifies that an authored wrap is accepted when the line of the trivia-free output that holds the joined gap fits the
     /// line limit of 150 characters, the limit itself included, and is a differing gap when that line is longer, under LF and
-    /// CRLF; the line's length counts its indentation and not its line ending. The wrap stands in front of a binary operator,
-    /// which the formatter does not wrap because of the line's length. Should it start to, the test needs another construct
-    /// that stays on a line over the limit
+    /// CRLF; the line's length counts its indentation and not its line ending. The wrap stands between two elements of a
+    /// tuple type, which the formatter does not wrap because of the line's length
     /// </summary>
     /// <param name="lineLength">Length of the line of the trivia-free output that holds the gap</param>
     /// <param name="lineEnding">Line ending of the written file</param>
@@ -290,7 +293,10 @@ public sealed class TriviaFreeCommandAcceptedGapTests
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile("C.cs", CreateOperatorWrapSource(lineLength - OperatorLineLengthWithoutSecondOperand).Replace("\n", lineEnding, StringComparison.Ordinal));
+            fixture.CreateFile("C.cs",
+                               CreateTupleTypeWrapSource(lineLength - TupleTypeLineLengthWithoutSecondElement).Replace("\n",
+                                                                                                                       lineEnding,
+                                                                                                                       StringComparison.Ordinal));
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
@@ -298,7 +304,7 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
 
-            var gapClassLine = "  break-missing in LogicalOrExpression: 1 occurrence(s) in 1 file(s)";
+            var gapClassLine = "  break-missing in TupleType: 1 occurrence(s) in 1 file(s)";
 
             if (isAccepted)
             {
@@ -335,7 +341,10 @@ public sealed class TriviaFreeCommandAcceptedGapTests
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
         {
-            fixture.CreateFile("C.cs", CreateArgumentListWrapSource(lineLength - ArgumentListLineLengthWithoutSecondArgument).Replace("\n", lineEnding, StringComparison.Ordinal));
+            fixture.CreateFile("C.cs",
+                               CreateArgumentListWrapSource(lineLength - ArgumentListLineLengthWithoutSecondArgument).Replace("\n",
+                                                                                                                              lineEnding,
+                                                                                                                              StringComparison.Ordinal));
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
@@ -347,7 +356,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             if (isAcceptedGap)
             {
                 Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 1 accepted gaps", output);
-                Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArgumentList: 1 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+                Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArgumentList: 1 occurrence(s) in 1 file(s)",
+                                GetFirstLines(GetSection(output, AcceptedHeader), 2));
             }
             else
             {
@@ -375,7 +385,10 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     [DataRow(JoinedArgumentsSource, "break-missing in ArgumentList", 0, "\r\n")]
     [DataRow(JoinedMemberAccessChainSource, "break-missing in SimpleMemberAccessExpression", 0, "\n")]
     [DataRow(JoinedMemberAccessChainSource, "break-missing in SimpleMemberAccessExpression", 0, "\r\n")]
-    public async Task ExecuteAsyncDoesNotAcceptAJoinedBlankLineOutsideStatementsArmsAndCollectionElements(string source, string gapClass, int acceptedGaps, string lineEnding)
+    public async Task ExecuteAsyncDoesNotAcceptAJoinedBlankLineOutsideStatementsArmsAndCollectionElements(string source,
+                                                                                                          string gapClass,
+                                                                                                          int acceptedGaps,
+                                                                                                          string lineEnding)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())
@@ -389,7 +402,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
             Assert.Contains("passed: 0 / 1 (0.0 %)", output);
             Assert.Contains($"TRIVIA-FREE: 0 / 1 passed (0.0 %), {acceptedGaps} accepted gaps", output);
-            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, DifferingHeader), 2));
+            Assert.AreEqual($"{DifferingHeader} 1\n  {gapClass}: 1 occurrence(s) in 1 file(s)",
+                            GetFirstLines(GetSection(output, DifferingHeader), 2));
 
             if (acceptedGaps == 0)
             {
@@ -397,7 +411,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             }
             else
             {
-                Assert.AreEqual($"{AcceptedHeader} 1\n  {gapClass}: {acceptedGaps} occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+                Assert.AreEqual($"{AcceptedHeader} 1\n  {gapClass}: {acceptedGaps} occurrence(s) in 1 file(s)",
+                                GetFirstLines(GetSection(output, AcceptedHeader), 2));
             }
         }
     }
@@ -427,7 +442,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             Assert.Contains("passed: 1 / 1 (100.0 %)", output);
             Assert.Contains("TRIVIA-FREE: 1 / 1 passed (100.0 %), 3 accepted gaps", output);
             Assert.AreEqual($"{DifferingHeader} 0", GetSection(output, DifferingHeader));
-            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in CollectionExpression: 3 occurrence(s) in 1 file(s)", GetFirstLines(GetSection(output, AcceptedHeader), 2));
+            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in CollectionExpression: 3 occurrence(s) in 1 file(s)",
+                            GetFirstLines(GetSection(output, AcceptedHeader), 2));
         }
     }
 
@@ -459,7 +475,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             Assert.Contains("  indent in ObjectInitializerExpression: 2 occurrence(s) in 1 file(s)", differing);
             Assert.Contains("  indent in ObjectCreationExpression: 1 occurrence(s) in 1 file(s)", differing);
             Assert.DoesNotContain("break-missing", differing);
-            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArrayInitializerExpression: 1 occurrence(s) in 1 file(s)", GetFirstLines(accepted, 2));
+            Assert.AreEqual($"{AcceptedHeader} 1\n  break-missing in ArrayInitializerExpression: 1 occurrence(s) in 1 file(s)",
+                            GetFirstLines(accepted, 2));
         }
     }
 
@@ -493,15 +510,15 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     }
 
     /// <summary>
-    /// Creates a file whose single statement wraps a condition in front of its operator; on one line, the statement has
-    /// <see cref="OperatorLineLengthWithoutSecondOperand"/> characters plus the length of the second operand, and both lines
-    /// of the written file stay within the limit for every second operand the tests use
+    /// Creates a file whose single statement wraps a tuple type behind its first element; on one line, the statement has
+    /// <see cref="TupleTypeLineLengthWithoutSecondElement"/> characters plus the length of the second element type, and both
+    /// lines of the written file stay within the limit for every second element type the tests use
     /// </summary>
-    /// <param name="secondOperandLength">Length of the second operand</param>
+    /// <param name="secondElementTypeLength">Length of the type of the second element</param>
     /// <returns>The written file, with line feeds</returns>
-    private static string CreateOperatorWrapSource(int secondOperandLength)
+    private static string CreateTupleTypeWrapSource(int secondElementTypeLength)
     {
-        return $"class C\n{{\n    void M()\n    {{\n        var x = {new string('a', FirstElementLength)}\n                || {new string('b', secondOperandLength)};\n    }}\n}}\n";
+        return $"class C\n{{\n    void M()\n    {{\n        ({new string('a', FirstElementLength)} a,\n         {new string('b', secondElementTypeLength)} b) x = c;\n    }}\n}}\n";
     }
 
     /// <summary>

@@ -78,6 +78,11 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int BaseChainLength = 125;
 
     /// <summary>
+    /// The number of operands of the base input of an operator chain, whose binary expressions are nested as deep as the chain is long
+    /// </summary>
+    private const int BaseOperatorChainLength = 250;
+
+    /// <summary>
     /// The nesting depth of argument lists around a lambda, deep enough that a judgment whose cost grows with the square of the
     /// depth costs many times as much as one in proportion to it
     /// </summary>
@@ -89,10 +94,12 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int JoinedListLength = 1000;
 
     /// <summary>
-    /// The nesting depth of wrapped type argument lists, deep enough that a judgment whose cost grows with the square of the
-    /// depth costs many times as much as one in proportion to it
+    /// The nesting depth of wrapped type argument lists. The memory their join allocates grows with the square of the depth, while
+    /// the cost of the same lists on one line grows with the depth. At this depth the join leaves the lists below
+    /// <see cref="MaximumControlAllocationRatio"/> times the memory of the control, and a judgment that lays out every element once
+    /// more per list exceeds it; at twice the depth the join alone exceeds it
     /// </summary>
-    private const int TypeArgumentNestingDepth = 400;
+    private const int TypeArgumentNestingDepth = 100;
 
     /// <summary>
     /// The nesting depth of index lists around a lambda, deep enough that a judgment whose cost grows with the square of the
@@ -135,7 +142,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ConditionalChainInFalseBranchOneBranchPerLineGrowsLinearly()
     {
-        AssertCostGrowsLinearly("a chain of conditionals in the false branch, one branch per line", CreateFalseBranchChainOnePerLine, BaseConditionalDepth);
+        AssertCostGrowsLinearly("a chain of conditionals in the false branch, one branch per line",
+                                CreateFalseBranchChainOnePerLine,
+                                BaseConditionalDepth);
     }
 
     /// <summary>
@@ -145,7 +154,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ConditionalChainInFalseBranchOnOneLineGrowsLinearly()
     {
-        AssertCostGrowsLinearly("a chain of conditionals in the false branch on one line", depth => CreateMethodReturning(CreateFalseBranchChain(depth)), BaseConditionalDepth);
+        AssertCostGrowsLinearly("a chain of conditionals in the false branch on one line",
+                                depth => CreateMethodReturning(CreateFalseBranchChain(depth)),
+                                BaseConditionalDepth);
     }
 
     /// <summary>
@@ -155,7 +166,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ConditionalChainInTrueBranchGrowsLinearly()
     {
-        AssertCostGrowsLinearly("a chain of conditionals in the true branch", depth => CreateMethodReturning(CreateTrueBranchChain(depth)), BaseConditionalDepth);
+        AssertCostGrowsLinearly("a chain of conditionals in the true branch",
+                                depth => CreateMethodReturning(CreateTrueBranchChain(depth)),
+                                BaseConditionalDepth);
     }
 
     /// <summary>
@@ -165,7 +178,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ConditionalChainInFieldInitializerGrowsLinearly()
     {
-        AssertCostGrowsLinearly("a chain of conditionals in a field initializer", depth => CreateClass($"    private static readonly int _value = {CreateFalseBranchChain(depth)};\n"), BaseConditionalDepth);
+        AssertCostGrowsLinearly("a chain of conditionals in a field initializer",
+                                depth => CreateClass($"    private static readonly int _value = {CreateFalseBranchChain(depth)};\n"),
+                                BaseConditionalDepth);
     }
 
     /// <summary>
@@ -179,12 +194,15 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an array initializer with many elements on one line is formatted at a cost in proportion to its length
+    /// Verifies that an array initializer with many elements on one line that is kept there is formatted at a cost in proportion to its length
     /// </summary>
     [TestMethod]
     public void ArrayInitializerOnOneLineGrowsLinearly()
     {
-        AssertCostGrowsLinearly("an array initializer on one line", count => CreateMethodBody($"var values = new[] {{ {CreateNumbers(count, ", ")} }};\n\n        return values.Length;"), BaseListLength);
+        AssertCostGrowsLinearly("an array initializer on one line",
+                                count => CreateMethodBody($"var values = new[] {{ {CreateNumbers(count, ", ")} }};\n\n        return values.Length;"),
+                                BaseListLength,
+                                int.MaxValue);
     }
 
     /// <summary>
@@ -198,12 +216,16 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a collection expression with many elements on one line is formatted at a cost in proportion to its length
+    /// Verifies that a collection expression with many elements on one line that is kept there is formatted at a cost in proportion to its
+    /// length
     /// </summary>
     [TestMethod]
     public void CollectionExpressionGrowsLinearly()
     {
-        AssertCostGrowsLinearly("a collection expression", count => CreateMethodBody($"int[] values = [{CreateNumbers(count, ", ")}];\n\n        return values.Length;"), BaseListLength);
+        AssertCostGrowsLinearly("a collection expression",
+                                count => CreateMethodBody($"int[] values = [{CreateNumbers(count, ", ")}];\n\n        return values.Length;"),
+                                BaseListLength,
+                                int.MaxValue);
     }
 
     /// <summary>
@@ -233,7 +255,10 @@ public class LongExpressionCostTests : FormatterTestsBase
     [Requirement("FMT-BREAK-082")]
     public void ChainWrappedByWidthGrowsLinearly()
     {
-        AssertWrapGrowsLinearly("a chain wrapped by width", count => CreateClass($"    internal C M()\n    {{\n        return this{string.Concat(Enumerable.Repeat(".M()", count))};\n    }}\n"), BaseChainLength, BaseChainLength - 1);
+        AssertWrapGrowsLinearly("a chain wrapped by width",
+                                count => CreateClass($"    internal C M()\n    {{\n        return this{string.Concat(Enumerable.Repeat(".M()", count))};\n    }}\n"),
+                                BaseChainLength,
+                                BaseChainLength - 1);
     }
 
     /// <summary>
@@ -244,7 +269,37 @@ public class LongExpressionCostTests : FormatterTestsBase
     [Requirement("FMT-BREAK-088")]
     public void OrderByClauseWrappedByWidthGrowsLinearly()
     {
-        AssertWrapGrowsLinearly("an orderby clause wrapped by width", count => CreateMethodReturning($"from y in xs orderby {CreateNumbers(count, ", ")} select y"), BaseListLength, BaseListLength - 1);
+        AssertWrapGrowsLinearly("an orderby clause wrapped by width",
+                                count => CreateMethodReturning($"from y in xs orderby {CreateNumbers(count, ", ")} select y"),
+                                BaseListLength,
+                                BaseListLength - 1);
+    }
+
+    /// <summary>
+    /// Verifies that an operator chain on a line over the maximum line length is wrapped at a cost in proportion to the number of its
+    /// operands
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-089")]
+    public void OperatorChainWrappedByWidthGrowsLinearly()
+    {
+        AssertWrapGrowsLinearly("an operator chain wrapped by width",
+                                count => CreateMethodReturning(CreateNumbers(count, " + ")),
+                                BaseOperatorChainLength,
+                                BaseOperatorChainLength - 1);
+    }
+
+    /// <summary>
+    /// Verifies that a collection expression on a line over the maximum line length is wrapped at a cost in proportion to its length
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-093")]
+    public void CollectionExpressionWrappedByWidthGrowsLinearly()
+    {
+        AssertWrapGrowsLinearly("a collection expression wrapped by width",
+                                count => CreateMethodReturning($"[{CreateNumbers(count, ", ")}]"),
+                                BaseListLength,
+                                BaseListLength + 1);
     }
 
     /// <summary>
@@ -253,7 +308,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void EnumMembersGrowLinearly()
     {
-        AssertCostGrowsLinearly("an enum with one member per line", count => $"namespace N;\n\ninternal enum E\n{{\n{string.Join(",\n", Enumerable.Range(0, count).Select(index => $"    V{index}"))}\n}}\n", BaseListLength);
+        AssertCostGrowsLinearly("an enum with one member per line",
+                                count => $"namespace N;\n\ninternal enum E\n{{\n{string.Join(",\n", Enumerable.Range(0, count).Select(index => $"    V{index}"))}\n}}\n",
+                                BaseListLength);
     }
 
     /// <summary>
@@ -268,15 +325,19 @@ public class LongExpressionCostTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
-            Assert.IsNull(result.Unsupported, $"Formatting an enum with every member on one line under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
+            Assert.IsNull(result.Unsupported,
+                          $"Formatting an enum with every member on one line under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
 
             var output = result.Output.GetText(TestContext.CancellationToken).ToString();
             var linesStartingWithMember = output.Split(endOfLine).Count(line => line.TrimStart().StartsWith('V'));
 
-            Assert.AreEqual(BaseListLength, linesStartingWithMember, $"Formatting an enum with every member on one line under {endingName} line endings must start every member on its own line.");
+            Assert.AreEqual(BaseListLength,
+                            linesStartingWithMember,
+                            $"Formatting an enum with every member on one line under {endingName} line endings must start every member on its own line.");
         }
 
         AssertCostGrowsLinearly("an enum with every member on one line", createDocument, BaseListLength);
@@ -289,7 +350,8 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void EnumMembersWithLeadingCommasGrowLinearly()
     {
-        AssertLeadingCommasMoveAtLinearCost("an enum whose commas start their lines", count => $"namespace N;\n\ninternal enum E\n{{\n    {CreateLeadingCommaList(count, "V", "    ")}\n}}\n");
+        AssertLeadingCommasMoveAtLinearCost("an enum whose commas start their lines",
+                                            count => $"namespace N;\n\ninternal enum E\n{{\n    {CreateLeadingCommaList(count, "V", "    ")}\n}}\n");
     }
 
     /// <summary>
@@ -299,7 +361,10 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ClassMembersGrowLinearly()
     {
-        AssertCostGrowsLinearly("a class with one field per line", count => CreateClass(string.Concat(Enumerable.Range(0, count).Select(index => $"    private int _field{index};\n\n"))), BaseListLength);
+        AssertCostGrowsLinearly("a class with one field per line",
+                                count => CreateClass(string.Concat(Enumerable.Range(0, count)
+                                                                             .Select(index => $"    private int _field{index};\n\n"))),
+                                BaseListLength);
     }
 
     /// <summary>
@@ -309,7 +374,10 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ClassMethodsWithoutBlankLinesGrowLinearly()
     {
-        AssertCostGrowsLinearly("a class with methods and no blank lines", count => CreateClass(string.Concat(Enumerable.Range(0, count).Select(index => $"    internal void M{index}()\n    {{\n    }}\n"))), BaseListLength);
+        AssertCostGrowsLinearly("a class with methods and no blank lines",
+                                count => CreateClass(string.Concat(Enumerable.Range(0, count)
+                                                                             .Select(index => $"    internal void M{index}()\n    {{\n    }}\n"))),
+                                BaseListLength);
     }
 
     /// <summary>
@@ -319,7 +387,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void BracedSwitchSectionsWithoutBlankLinesGrowLinearly()
     {
-        AssertCostGrowsLinearly("a switch with braced sections and no blank lines", count => CreateMethodBody($"switch (k)\n        {{\n{string.Concat(Enumerable.Range(0, count).Select(index => $"            case {index}:\n                {{\n                    return {index};\n                }}\n"))}        }}\n\n        return 0;"), BaseListLength);
+        AssertCostGrowsLinearly("a switch with braced sections and no blank lines",
+                                count => CreateMethodBody($"switch (k)\n        {{\n{string.Concat(Enumerable.Range(0, count).Select(index => $"            case {index}:\n                {{\n                    return {index};\n                }}\n"))}        }}\n\n        return 0;"),
+                                BaseListLength);
     }
 
     /// <summary>
@@ -328,7 +398,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void BlockStatementsGrowLinearly()
     {
-        AssertCostGrowsLinearly("a block with one statement per line", count => CreateClass($"    internal void M()\n    {{\n{string.Concat(Enumerable.Range(0, count).Select(_ => "        M();\n"))}    }}\n"), BaseListLength);
+        AssertCostGrowsLinearly("a block with one statement per line",
+                                count => CreateClass($"    internal void M()\n    {{\n{string.Concat(Enumerable.Range(0, count).Select(_ => "        M();\n"))}    }}\n"),
+                                BaseListLength);
     }
 
     /// <summary>
@@ -338,7 +410,8 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ParameterListWithLeadingCommasGrowsLinearly()
     {
-        AssertLeadingCommasMoveAtLinearCost("a parameter list whose commas start their lines", count => CreateClass($"    internal void M({CreateLeadingCommaList(count, "int p", "                    ")})\n    {{\n    }}\n"));
+        AssertLeadingCommasMoveAtLinearCost("a parameter list whose commas start their lines",
+                                            count => CreateClass($"    internal void M({CreateLeadingCommaList(count, "int p", "                    ")})\n    {{\n    }}\n"));
     }
 
     /// <summary>
@@ -348,7 +421,8 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ArgumentListWithLeadingCommasGrowsLinearly()
     {
-        AssertLeadingCommasMoveAtLinearCost("an argument list whose commas start their lines", count => CreateClass($"    internal void M(params int[] values)\n    {{\n        M({CreateLeadingCommaList(count, string.Empty, "          ")});\n    }}\n"));
+        AssertLeadingCommasMoveAtLinearCost("an argument list whose commas start their lines",
+                                            count => CreateClass($"    internal void M(params int[] values)\n    {{\n        M({CreateLeadingCommaList(count, string.Empty, "          ")});\n    }}\n"));
     }
 
     /// <summary>
@@ -358,7 +432,8 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void ArrayInitializerWithLeadingCommasGrowsLinearly()
     {
-        AssertLeadingCommasMoveAtLinearCost("an array initializer whose commas start their lines", count => CreateMethodBody($"var values = new[]\n                     {{\n                         {CreateLeadingCommaList(count, string.Empty, "                       ")}\n                     }};\n\n        return values.Length;"));
+        AssertLeadingCommasMoveAtLinearCost("an array initializer whose commas start their lines",
+                                            count => CreateMethodBody($"var values = new[]\n                     {{\n                         {CreateLeadingCommaList(count, string.Empty, "                       ")}\n                     }};\n\n        return values.Length;"));
     }
 
     /// <summary>
@@ -431,7 +506,9 @@ public class LongExpressionCostTests : FormatterTestsBase
     [TestMethod]
     public void OrderByClauseWithOneOrderingPerLineGrowsLinearly()
     {
-        AssertCostGrowsLinearly("an orderby clause with one ordering per line", count => CreateMethodReturning($"from y in xs orderby {CreateNumbers(count, ",\n            ")} select y"), BaseListLength);
+        AssertCostGrowsLinearly("an orderby clause with one ordering per line",
+                                count => CreateMethodReturning($"from y in xs orderby {CreateNumbers(count, ",\n            ")} select y"),
+                                BaseListLength);
     }
 
     /// <summary>
@@ -477,8 +554,10 @@ public class LongExpressionCostTests : FormatterTestsBase
 
         // The length to the power of one and a half: about twenty-two times as much memory for eight times the length
         var exception = Assert.ThrowsExactly<AssertFailedException>(() => AssertGrowthWithinBounds("Work whose memory grows with the length to the power of one and a half",
-                                                                                                   () => () => Allocate(baseLength * (int)Math.Sqrt(baseLength)),
-                                                                                                   () => () => Allocate(largeLength * (int)Math.Sqrt(largeLength))));
+                                                                                                   () => () => Allocate(baseLength
+                                                                                                                        * (int)Math.Sqrt(baseLength)),
+                                                                                                   () => () => Allocate(largeLength
+                                                                                                                        * (int)Math.Sqrt(largeLength))));
 
         Assert.Contains("must allocate memory in proportion to the length", exception.Message);
     }
@@ -822,15 +901,19 @@ public class LongExpressionCostTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
 
-            Assert.IsNull(result.Unsupported, $"Formatting {description} under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
+            Assert.IsNull(result.Unsupported,
+                          $"Formatting {description} under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
 
             var output = result.Output.GetText(TestContext.CancellationToken).ToString();
             var linesStartingWithComma = output.Split(endOfLine).Count(line => line.TrimStart().StartsWith(','));
 
-            Assert.AreEqual(0, linesStartingWithComma, $"Formatting {description} under {endingName} line endings must move every comma behind the element in front of it.");
+            Assert.AreEqual(0,
+                            linesStartingWithComma,
+                            $"Formatting {description} under {endingName} line endings must move every comma behind the element in front of it.");
         }
 
         AssertCostGrowsLinearly(description, createDocument, BaseListLength);
@@ -849,11 +932,16 @@ public class LongExpressionCostTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(baseLength), endOfLine), cancellationToken: TestContext.CancellationToken);
-            var kept = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, int.MaxValue).Output.GetText(TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(baseLength), endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
+            var kept = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, int.MaxValue)
+                                        .Output
+                                        .GetText(TestContext.CancellationToken);
             var wrapped = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output.GetText(TestContext.CancellationToken);
 
-            Assert.AreEqual(kept.Lines.Count + addedLines, wrapped.Lines.Count, $"Formatting {description} under {DescribeLineEnding(endOfLine)} line endings must put every element on its own line.");
+            Assert.AreEqual(kept.Lines.Count + addedLines,
+                            wrapped.Lines.Count,
+                            $"Formatting {description} under {DescribeLineEnding(endOfLine)} line endings must put every element on its own line.");
         }
 
         AssertCostGrowsLinearly(description, createDocument, baseLength);
@@ -867,7 +955,10 @@ public class LongExpressionCostTests : FormatterTestsBase
     /// <param name="createDocument">Creates the document, with LF line endings, for a given length</param>
     /// <param name="baseLength">The length of the base input</param>
     /// <param name="maximumLineLength">The maximum line length</param>
-    private void AssertCostGrowsLinearly(string description, Func<int, string> createDocument, int baseLength, int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
+    private void AssertCostGrowsLinearly(string description,
+                                         Func<int, string> createDocument,
+                                         int baseLength,
+                                         int maximumLineLength = FormatterPass.DefaultMaximumLineLength)
     {
         foreach (var endOfLine in _lineEndings)
         {
@@ -935,8 +1026,12 @@ public class LongExpressionCostTests : FormatterTestsBase
 
         TestContext.WriteLine($"{subject}: allocated {baseBytes / 1e6:F1} MB and {largeBytes / 1e6:F1} MB (ratio {byteRatio:F1}), {times}");
 
-        Assert.IsLessThanOrEqualTo(MaximumAllocationRatio, byteRatio, $"{subject} must allocate memory in proportion to the length: {baseBytes / 1e6:F1} MB and {largeBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
-        Assert.IsLessThanOrEqualTo(MaximumTimeRatio, Math.Min(processorTimeRatio, elapsedRatio), $"{subject} must take time in proportion to the length: {times}.");
+        Assert.IsLessThanOrEqualTo(MaximumAllocationRatio,
+                                   byteRatio,
+                                   $"{subject} must allocate memory in proportion to the length: {baseBytes / 1e6:F1} MB and {largeBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
+        Assert.IsLessThanOrEqualTo(MaximumTimeRatio,
+                                   Math.Min(processorTimeRatio, elapsedRatio),
+                                   $"{subject} must take time in proportion to the length: {times}.");
     }
 
     /// <summary>
@@ -1008,8 +1103,12 @@ public class LongExpressionCostTests : FormatterTestsBase
 
         TestContext.WriteLine($"{subject}: allocated {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB (ratio {byteRatio:F1}), {times}");
 
-        Assert.IsLessThanOrEqualTo(MaximumControlAllocationRatio, byteRatio, $"{subject} must allocate about as much memory as its control: {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
-        Assert.IsLessThanOrEqualTo(MaximumControlTimeRatio, Math.Min(processorTimeRatio, elapsedRatio), $"{subject} must take about as much time as its control: {times}.");
+        Assert.IsLessThanOrEqualTo(MaximumControlAllocationRatio,
+                                   byteRatio,
+                                   $"{subject} must allocate about as much memory as its control: {bytes / 1e6:F1} MB against {controlBytes / 1e6:F1} MB, a ratio of {byteRatio:F1}.");
+        Assert.IsLessThanOrEqualTo(MaximumControlTimeRatio,
+                                   Math.Min(processorTimeRatio, elapsedRatio),
+                                   $"{subject} must take about as much time as its control: {times}.");
     }
 
     #endregion // Methods

@@ -105,7 +105,11 @@ public sealed class FormatCommandHandlerAliasTests
     private static async Task<int> RunWriteModeOverBothPaths(SharedFileFileSystem fileSystem, bool utf8Bom)
     {
         var console = new CapturedConsoleOutput();
-        var dependencies = new FormatCommandDependencies(fileSystem, console, Substitute.For<IConsoleInput>(), CreateFormatter(), Substitute.For<IDiffGenerator>());
+        var dependencies = new FormatCommandDependencies(fileSystem,
+                                                         console,
+                                                         Substitute.For<IConsoleInput>(),
+                                                         CreateFormatter(),
+                                                         Substitute.For<IDiffGenerator>());
         var handler = new FormatCommandHandler([RealPath, LinkPath],
                                                checkOnly: false,
                                                dryRun: false,

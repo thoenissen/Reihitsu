@@ -69,7 +69,12 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, 6, 9, 6, 12, MessageFormat));
+                              ExpectedDiagnostic(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+                                                 6,
+                                                 9,
+                                                 6,
+                                                 12,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -183,8 +188,18 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, 6, 9, 6, 12, MessageFormat),
-                              ExpectedDiagnostic(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, 9, 9, 9, 10, MessageFormat));
+                              ExpectedDiagnostic(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+                                                 6,
+                                                 9,
+                                                 6,
+                                                 12,
+                                                 MessageFormat),
+                              ExpectedDiagnostic(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+                                                 9,
+                                                 9,
+                                                 9,
+                                                 10,
+                                                 MessageFormat));
     }
 
     /// <summary>

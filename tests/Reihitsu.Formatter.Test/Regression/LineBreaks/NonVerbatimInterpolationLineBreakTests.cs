@@ -1008,7 +1008,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertRuleResult(Build("var s = $\"a {F(() => { var a = 1; /** d */ return a; })} b\";", string.Empty), expected, At(LanguageVersion.CSharp11));
+        AssertRuleResult(Build("var s = $\"a {F(() => { var a = 1; /** d */ return a; })} b\";", string.Empty),
+                         expected,
+                         At(LanguageVersion.CSharp11));
     }
 
     /// <summary>
@@ -1046,7 +1048,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertRuleResult(Build("var s = $\"a {F(() => { if (b) /** d */ return 1; return 2; })} b\";", "bool b"), expected, At(LanguageVersion.CSharp11));
+        AssertRuleResult(Build("var s = $\"a {F(() => { if (b) /** d */ return 1; return 2; })} b\";", "bool b"),
+                         expected,
+                         At(LanguageVersion.CSharp11));
     }
 
     /// <summary>
@@ -1087,7 +1091,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertRuleResult(Build("var s = $\"a {F(() => { if (a) if (b) return 1; /** d */ return 2; })} b\";", "bool a, bool b"), expected, At(LanguageVersion.CSharp11));
+        AssertRuleResult(Build("var s = $\"a {F(() => { if (a) if (b) return 1; /** d */ return 2; })} b\";", "bool a, bool b"),
+                         expected,
+                         At(LanguageVersion.CSharp11));
     }
 
     /// <summary>
@@ -1144,7 +1150,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine), resultText, $"FormatDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine),
+                                resultText,
+                                $"FormatDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -1171,7 +1179,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine), resultText, $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine),
+                                resultText,
+                                $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -1249,7 +1259,10 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     /// <param name="expectedStatements">The expected statements, one per line, indented relative to the method body</param>
     /// <param name="parameters">The parameter list of <c>M</c></param>
     /// <param name="languageVersion">The language version</param>
-    private static void AssertResult(string statements, string expectedStatements, string parameters = "", LanguageVersion languageVersion = LanguageVersion.CSharp10)
+    private static void AssertResult(string statements,
+                                     string expectedStatements,
+                                     string parameters = "",
+                                     LanguageVersion languageVersion = LanguageVersion.CSharp10)
     {
         AssertRuleResult(Build(statements, parameters), Build(expectedStatements, parameters), At(languageVersion));
     }

@@ -84,7 +84,9 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedCodeFixProvider : Reihit
                     && ExpressionBodyCodeFixUtilities.BracesWouldSplitDirectivePair(root, methodDeclaration) == false)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3202Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, methodDeclaration, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     methodDeclaration,
+                                                                                                     cancellationToken),
                                                               nameof(RH3202ExpressionStyleMethodsShouldNotBeUsedCodeFixProvider)),
                                             diagnostic);
                 }

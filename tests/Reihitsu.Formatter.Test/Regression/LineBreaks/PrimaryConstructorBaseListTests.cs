@@ -186,7 +186,6 @@ public class PrimaryConstructorBaseListTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-081")]
-    [Requirement("FMT-BREAK-086")]
     public void SpecExampleAnOperatorInTheBaseListDoesNotHoldTheParameterListBack()
     {
         // Arrange
@@ -286,11 +285,12 @@ public class PrimaryConstructorBaseListTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-081")]
-    [Requirement("FMT-BREAK-086")]
     [Requirement("FMT-BREAK-087")]
     public void ParameterListBreaksInFrontOfTwoBaseTypes()
     {
-        AssertRuleResult(AtTopLevel("record Payment(int a, int bcde) : IA, IB;"), AtTopLevel("record Payment(int a,\n               int bcde)\n    : IA, IB;"), maximumLineLength: MaximumLineLength);
+        AssertRuleResult(AtTopLevel("record Payment(int a, int bcde) : IA, IB;"),
+                         AtTopLevel("record Payment(int a,\n               int bcde)\n    : IA, IB;"),
+                         maximumLineLength: MaximumLineLength);
     }
 
     /// <summary>
@@ -300,7 +300,9 @@ public class PrimaryConstructorBaseListTests : FormatterTestsBase
     [Requirement("FMT-BREAK-081")]
     public void ArgumentsOfTheBaseTypeBreakWhenTheirOwnLineIsTooLong()
     {
-        AssertRuleResult(AtTopLevel("class C(int a, int b) : Base(first, second, third, fourthArg);"), AtTopLevel("class C(int a,\n        int b)\n    : Base(first,\n           second,\n           third,\n           fourthArg);"), maximumLineLength: MaximumLineLength);
+        AssertRuleResult(AtTopLevel("class C(int a, int b) : Base(first, second, third, fourthArg);"),
+                         AtTopLevel("class C(int a,\n        int b)\n    : Base(first,\n           second,\n           third,\n           fourthArg);"),
+                         maximumLineLength: MaximumLineLength);
     }
 
     /// <summary>

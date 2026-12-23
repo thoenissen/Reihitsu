@@ -44,7 +44,8 @@ public class RH2105NestedInterfacesShouldNotBeUsedAnalyzer : DiagnosticAnalyzerB
     /// <param name="context">Context</param>
     private void OnInterfaceDeclaration(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not InterfaceDeclarationSyntax interfaceDeclaration || NestedTypeAnalyzerHelper.IsNestedType(interfaceDeclaration) is false)
+        if (context.Node is not InterfaceDeclarationSyntax interfaceDeclaration
+            || NestedTypeAnalyzerHelper.IsNestedType(interfaceDeclaration) is false)
         {
             return;
         }

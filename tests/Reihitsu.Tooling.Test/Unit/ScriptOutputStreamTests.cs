@@ -133,7 +133,10 @@ public sealed class ScriptOutputStreamTests
             fixture.SetBuildResult(BuildWarning, 0);
 
             // Act
-            var (exitCode, _, error) = await fixture.RunAsync(bash, "lane-check.sh", ["tooling", "--base", "HEAD", "--head", "HEAD"], TestContext.CancellationToken);
+            var (exitCode, _, error) = await fixture.RunAsync(bash,
+                                                              "lane-check.sh",
+                                                              ["tooling", "--base", "HEAD", "--head", "HEAD"],
+                                                              TestContext.CancellationToken);
 
             var calls = fixture.ReadCalls();
 

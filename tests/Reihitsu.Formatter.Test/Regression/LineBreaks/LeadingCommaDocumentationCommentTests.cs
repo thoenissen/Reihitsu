@@ -313,7 +313,9 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
                                 """;
 
         // Act & Assert
-        AssertRuleResult($"class C\n{{\n    void M()\n    {{\n        var b = {initializer}\n        int[] d = {collection}\n    }}\n}}", expected, CreateParseOptions(DocumentationMode.Parse));
+        AssertRuleResult($"class C\n{{\n    void M()\n    {{\n        var b = {initializer}\n        int[] d = {collection}\n    }}\n}}",
+                         expected,
+                         CreateParseOptions(DocumentationMode.Parse));
     }
 
     /// <summary>

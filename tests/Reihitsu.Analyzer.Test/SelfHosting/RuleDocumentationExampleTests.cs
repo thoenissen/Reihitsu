@@ -64,7 +64,8 @@ public class RuleDocumentationExampleTests
                                .Select(result => $"{result.Example.DiagnosticId} ({result.Example.DocumentPath}) [{result.Outcome}]: {result.Detail}")
                                .ToArray();
 
-        Assert.IsEmpty(failures, $"The following rule documents failed example verification and are not opted out:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
+        Assert.IsEmpty(failures,
+                       $"The following rule documents failed example verification and are not opted out:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
     /// <summary>
@@ -84,13 +85,15 @@ public class RuleDocumentationExampleTests
                                     .OrderBy(diagnosticId => diagnosticId, StringComparer.Ordinal)
                                     .ToArray();
 
-        Assert.IsEmpty(nowPassing, $"The following rule documents are opted out but now pass verification; remove them from {nameof(RuleDocumentationExampleOptOuts)}.{nameof(RuleDocumentationExampleOptOuts.Reasons)}:{Environment.NewLine}{string.Join(Environment.NewLine, nowPassing)}");
+        Assert.IsEmpty(nowPassing,
+                       $"The following rule documents are opted out but now pass verification; remove them from {nameof(RuleDocumentationExampleOptOuts)}.{nameof(RuleDocumentationExampleOptOuts.Reasons)}:{Environment.NewLine}{string.Join(Environment.NewLine, nowPassing)}");
 
         var unknownOptOuts = optedOutIds.Where(diagnosticId => resultsByDiagnosticId.ContainsKey(diagnosticId) == false)
                                         .OrderBy(diagnosticId => diagnosticId, StringComparer.Ordinal)
                                         .ToArray();
 
-        Assert.IsEmpty(unknownOptOuts, $"The following opt-out entries do not match any discovered rule document:{Environment.NewLine}{string.Join(Environment.NewLine, unknownOptOuts)}");
+        Assert.IsEmpty(unknownOptOuts,
+                       $"The following opt-out entries do not match any discovered rule document:{Environment.NewLine}{string.Join(Environment.NewLine, unknownOptOuts)}");
     }
 
     #endregion // Tests

@@ -85,7 +85,8 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(4, 8), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(4, 8),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -158,7 +159,8 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(defineNet ? 6 : 8, 0), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(defineNet ? 6 : 8, 0),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -210,7 +212,8 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(5, 0), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(5, 0),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -375,7 +378,10 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     {
         foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
         {
-            AssertUnsupportedFor(KeywordOperandCommentReason, WrapInMethod(statement), reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
+            AssertUnsupportedFor(KeywordOperandCommentReason,
+                                 WrapInMethod(statement),
+                                 reported,
+                                 parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
         }
     }
 
@@ -394,7 +400,10 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
         var parseOptions = defineX ? CSharpParseOptions.Default.WithPreprocessorSymbols("X") : CSharpParseOptions.Default;
         var reported = defineX ? "#else" : "#endif";
 
-        AssertUnsupportedFor(ModifierCommentReason, WrapInClass("#if X\n    public\n#else\n    internal\n#endif\n    static int M2()\n    {\n        return 1;\n    }"), reported, parseOptions: parseOptions);
+        AssertUnsupportedFor(ModifierCommentReason,
+                             WrapInClass("#if X\n    public\n#else\n    internal\n#endif\n    static int M2()\n    {\n        return 1;\n    }"),
+                             reported,
+                             parseOptions: parseOptions);
         AssertUnsupportedFor(ModifierCommentReason, "#if X\npublic\n#else\ninternal\n#endif\nclass Foo\n{\n}", reported, parseOptions: parseOptions);
 
         var single = WrapInClass("#if X\n    public\n#endif\n    int M2()\n    {\n        return 1;\n    }");
@@ -422,7 +431,8 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     {
         var parseOptions = defineX ? CSharpParseOptions.Default.WithPreprocessorSymbols("X") : CSharpParseOptions.Default;
 
-        AssertSupported(WrapInClass("#if X\n    public static int M2()\n    {\n        return 1;\n    }\n#else\n    internal static int M2()\n    {\n        return 1;\n    }\n#endif"), parseOptions);
+        AssertSupported(WrapInClass("#if X\n    public static int M2()\n    {\n        return 1;\n    }\n#else\n    internal static int M2()\n    {\n        return 1;\n    }\n#endif"),
+                        parseOptions);
     }
 
     /// <summary>
@@ -515,7 +525,9 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
         AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInClass("    private /* c */ int _f;"), "/* c */");
         AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInClass("    private /* c */ static int _g;"), "/* c */");
         AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInMethod("        const /* c */ int k = 1;"), "/* c */");
-        AssertUnsupportedFor(FieldDeclarationDirectiveReason, WrapInClass("    private\n#pragma warning disable CS0168\n    int _f, _g;"), "#pragma warning disable CS0168");
+        AssertUnsupportedFor(FieldDeclarationDirectiveReason,
+                             WrapInClass("    private\n#pragma warning disable CS0168\n    int _f, _g;"),
+                             "#pragma warning disable CS0168");
         AssertUnsupportedFor(VariableDeclarationCommentReason, WrapInMethod("        await /* c */ using var e = d;"), "/* c */");
         AssertUnsupportedFor(KeywordOperandCommentReason, WrapInMethod("        int v = await /* c */ t;"), "/* c */");
         AssertUnsupportedFor(ForHeaderCommentReason, WrapInMethod("        for (var i = 0; /* c */ i < 3; i++)\n        {\n        }"), "/* c */");
@@ -619,7 +631,10 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text, "// c");
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text, "// c");
@@ -627,7 +642,9 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -644,7 +661,8 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var text = NormalizeLineEndings("class B;\n\nclass D // c1\n    : B\n{\n    int M(int x, object o)\n    {\n        var p = o is /* c2 */ not null;\n\n        return // c3\n            x;\n    }\n}", endOfLine);
+            var text = NormalizeLineEndings("class B;\n\nclass D // c1\n    : B\n{\n    int M(int x, object o)\n    {\n        var p = o is /* c2 */ not null;\n\n        return // c3\n            x;\n    }\n}",
+                                            endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var returnStatement = root.DescendantNodes().OfType<ReturnStatementSyntax>().Single();
             var isPattern = root.DescendantNodes().OfType<IsPatternExpressionSyntax>().Single();
@@ -778,12 +796,15 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

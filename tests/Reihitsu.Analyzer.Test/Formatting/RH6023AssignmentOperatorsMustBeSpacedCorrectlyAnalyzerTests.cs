@@ -360,7 +360,8 @@ public class RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                 .Where(SyntaxFacts.IsAssignmentExpression)
                                 .OrderBy(static kind => (int)kind)
                                 .ToImmutableArray();
-        var registeredKinds = RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer.AssignmentExpressionKinds.OrderBy(static kind => (int)kind).ToImmutableArray();
+        var registeredKinds = RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer.AssignmentExpressionKinds.OrderBy(static kind => (int)kind)
+                                                                                                              .ToImmutableArray();
 
         Assert.AreSequenceEqual(expectedKinds, registeredKinds);
     }
@@ -1095,7 +1096,9 @@ public class RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzerTests : Batch
     private static async Task VerifyUnderBothLineEndings(string testData, string fixedData)
     {
         await Verify(testData, fixedData, Diagnostics(RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(fixedData), Diagnostics(RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(fixedData),
+                     Diagnostics(RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

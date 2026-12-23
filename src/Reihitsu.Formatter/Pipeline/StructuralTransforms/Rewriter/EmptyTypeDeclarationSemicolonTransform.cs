@@ -113,7 +113,11 @@ internal sealed class EmptyTypeDeclarationSemicolonTransform : KeptPartSkippingR
     private bool CanConvert(TypeDeclarationSyntax declaration, LanguageVersion minimumLanguageVersion)
     {
         return KeptParts.IsKeptToken(declaration.OpenBraceToken) == false
-               && EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(declaration, declaration.Kind(), minimumLanguageVersion, _languageVersion, _isRootFollowedByDisabledText);
+               && EmptyTypeDeclarationSemicolonAnalysisUtilities.CanConvertSafely(declaration,
+                                                                                  declaration.Kind(),
+                                                                                  minimumLanguageVersion,
+                                                                                  _languageVersion,
+                                                                                  _isRootFollowedByDisabledText);
     }
 
     #endregion // Methods

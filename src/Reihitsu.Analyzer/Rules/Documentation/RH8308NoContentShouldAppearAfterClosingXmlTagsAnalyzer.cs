@@ -161,7 +161,8 @@ public class RH8308NoContentShouldAppearAfterClosingXmlTagsAnalyzer : Diagnostic
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia, SyntaxKind.SingleLineDocumentationCommentTrivia);
+        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia,
+                                                                         SyntaxKind.SingleLineDocumentationCommentTrivia);
     }
 
     #endregion // DiagnosticAnalyzer

@@ -122,7 +122,10 @@ internal static class KeptLinesAbove
     /// <param name="writtenLines">The lines from the first that holds text through the last, as the phase wrote them</param>
     /// <param name="keptTextLines">The kept lines that hold text, as many as <paramref name="writtenLines"/> holds</param>
     /// <returns><see langword="true"/> if a line differs from the kept line in its place</returns>
-    private static bool AddTextLines(List<SyntaxTrivia> result, SyntaxTriviaList triviaList, List<(int Start, int End, bool IsBlank)> writtenLines, (SyntaxKind Kind, string Text)[][] keptTextLines)
+    private static bool AddTextLines(List<SyntaxTrivia> result,
+                                     SyntaxTriviaList triviaList,
+                                     List<(int Start, int End, bool IsBlank)> writtenLines,
+                                     (SyntaxKind Kind, string Text)[][] keptTextLines)
     {
         var changed = false;
         var textLineIndex = 0;

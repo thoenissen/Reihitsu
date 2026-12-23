@@ -311,8 +311,10 @@ public class RH5603FileMustNotEndWithANewlineAnalyzerTests : BatchCodeFixTestsBa
         return new FixAllScenario(testCode,
                                   fixedCode,
                                   [
-                                      Diagnostic(RH5603FileMustNotEndWithANewlineAnalyzer.DiagnosticId).WithSpan("/0/Test0.cs", 3, 2, 4, 1).WithMessage(MessageFormat),
-                                      Diagnostic(RH5603FileMustNotEndWithANewlineAnalyzer.DiagnosticId).WithSpan("/0/Test1.cs", 3, 2, 4, 1).WithMessage(MessageFormat)
+                                      Diagnostic(RH5603FileMustNotEndWithANewlineAnalyzer.DiagnosticId).WithSpan("/0/Test0.cs", 3, 2, 4, 1)
+                                                                                                       .WithMessage(MessageFormat),
+                                      Diagnostic(RH5603FileMustNotEndWithANewlineAnalyzer.DiagnosticId).WithSpan("/0/Test1.cs", 3, 2, 4, 1)
+                                                                                                       .WithMessage(MessageFormat)
                                   ],
                                   config =>
                                   {

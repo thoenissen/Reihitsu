@@ -34,7 +34,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     private static bool IsCanonicalElement(XmlNodeSyntax node)
     {
         return node is XmlElementSyntax or XmlEmptyElementSyntax
-               && XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node)) != XmlDocumentationElementOrderingUtilities.UnknownElementRank;
+               && XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node))
+                  != XmlDocumentationElementOrderingUtilities.UnknownElementRank;
     }
 
     /// <summary>
@@ -82,7 +83,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     {
         var diagnosticNode = root.FindNode(diagnosticSpan, findInsideTrivia: true, getInnermostNodeForTie: true);
         var reportedComment = diagnosticNode.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>();
-        var declaration = diagnosticNode.AncestorsAndSelf().FirstOrDefault(static node => node is MemberDeclarationSyntax or EnumMemberDeclarationSyntax);
+        var declaration = diagnosticNode.AncestorsAndSelf()
+                                        .FirstOrDefault(static node => node is MemberDeclarationSyntax or EnumMemberDeclarationSyntax);
 
         if (reportedComment == null
             || declaration == null)

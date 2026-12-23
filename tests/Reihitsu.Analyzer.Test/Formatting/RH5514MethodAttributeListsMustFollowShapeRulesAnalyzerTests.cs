@@ -607,7 +607,9 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                      NormalizeToCarriageReturnLineFeed(fixedData),
                      Diagnostics(RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
 
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData), await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(RemoveMarkup(testData))), "Every line break the fix inserts must be CRLF.");
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedData),
+                        await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(RemoveMarkup(testData))),
+                        "Every line break the fix inserts must be CRLF.");
     }
 
     /// <summary>
@@ -1187,7 +1189,10 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
 
         var expected = NormalizeToCarriageReturnLineFeed(fixedData + AttributeDeclarations).Replace("LF\r\n", "\n", System.StringComparison.Ordinal);
 
-        Assert.AreEqual(expected, await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testData + AttributeDeclarations).Replace("LF\r\n", "\n", System.StringComparison.Ordinal)));
+        Assert.AreEqual(expected,
+                        await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testData + AttributeDeclarations).Replace("LF\r\n",
+                                                                                                                            "\n",
+                                                                                                                            System.StringComparison.Ordinal)));
     }
 
     /// <summary>
@@ -2571,7 +2576,8 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
         var root = SyntaxFactory.ParseCompilationUnit(source);
 
         Assert.IsTrue(root.ContainsDiagnostics, "The file must hold a syntax error.");
-        Assert.IsFalse(root.DescendantNodes().OfType<AttributeListSyntax>().First().ContainsDiagnostics, "The reported list must hold no syntax error.");
+        Assert.IsFalse(root.DescendantNodes().OfType<AttributeListSyntax>().First().ContainsDiagnostics,
+                       "The reported list must hold no syntax error.");
 
         Assert.AreEqual(ConvertEndOfLine(fixedData + OptionalArgumentAttributeDeclarations, endOfLine), await ApplyCodeFixAsync(source));
     }
@@ -2623,7 +2629,9 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                         .OfType<AttributeListSyntax>()
                                         .First();
 
-        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia), reportedList.CloseBracketToken.TrailingTrivia, "The token must be skipped behind the list's closing bracket.");
+        Assert.Contains(trivia => trivia.IsKind(SyntaxKind.SkippedTokensTrivia),
+                        reportedList.CloseBracketToken.TrailingTrivia,
+                        "The token must be skipped behind the list's closing bracket.");
         Assert.IsTrue(reportedList.ContainsDiagnostics, "The skipped token must be reported on the trivia of the list's closing bracket.");
 
         await Verify(source, fixedSource, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
@@ -2729,8 +2737,12 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                                    .GetDiagnostics()
                                                    .ToList();
 
-        Assert.Contains(diagnostic => diagnostic.Id == "CS8848" && diagnostic.Severity == DiagnosticSeverity.Warning, reportedListDiagnostics, "The reported list must hold the parser warning.");
-        Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error, reportedListDiagnostics, "The reported list must hold no syntax error.");
+        Assert.Contains(diagnostic => diagnostic.Id == "CS8848" && diagnostic.Severity == DiagnosticSeverity.Warning,
+                        reportedListDiagnostics,
+                        "The reported list must hold the parser warning.");
+        Assert.DoesNotContain(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error,
+                              reportedListDiagnostics,
+                              "The reported list must hold no syntax error.");
 
         await Verify(source, fixedSource, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
 
@@ -2895,14 +2907,18 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifySplitFixInDocumentationMode(string testData, string fixedData, DocumentationMode documentationMode, string endOfLine)
+    private static async Task VerifySplitFixInDocumentationMode(string testData,
+                                                                string fixedData,
+                                                                DocumentationMode documentationMode,
+                                                                string endOfLine)
     {
         var source = ConvertEndOfLine(testData + AttributeDeclarations, endOfLine);
         var fixedSource = ConvertEndOfLine(fixedData + AttributeDeclarations, endOfLine);
 
         await Verify(source,
                      fixedSource,
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.WithProjectParseOptions(projectId, ((CSharpParseOptions)solution.GetProject(projectId).ParseOptions).WithDocumentationMode(documentationMode))));
+                     test => test.SolutionTransforms.Add((solution, projectId) => solution.WithProjectParseOptions(projectId,
+                                                                                                                   ((CSharpParseOptions)solution.GetProject(projectId).ParseOptions).WithDocumentationMode(documentationMode))));
 
         Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(RemoveMarkup(source)));
     }

@@ -106,7 +106,8 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
 
         return semicolon.IsMissing
                || tokenBeforeSemicolon.IsKind(SyntaxKind.None)
-               || SyntaxNodeUtilities.IsSingleLineSpan(propertyDeclaration.SyntaxTree, TextSpan.FromBounds(tokenBeforeSemicolon.Span.End, semicolon.SpanStart))
+               || SyntaxNodeUtilities.IsSingleLineSpan(propertyDeclaration.SyntaxTree,
+                                                       TextSpan.FromBounds(tokenBeforeSemicolon.Span.End, semicolon.SpanStart))
                || SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(tokenBeforeSemicolon, semicolon) == false;
     }
 

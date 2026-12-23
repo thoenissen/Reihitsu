@@ -3164,12 +3164,19 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     /// <param name="reportedDeclaratorName">Name of the declarator the diagnostic is reported on</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task AssertSingleFixUnderBothLineEndings(string source, string fixedSource, string reportedDeclaratorName, DocumentationMode documentationMode)
+    private static async Task AssertSingleFixUnderBothLineEndings(string source,
+                                                                  string fixedSource,
+                                                                  string reportedDeclaratorName,
+                                                                  DocumentationMode documentationMode)
     {
         TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> _);
 
-        Assert.AreEqual(fixedSource, await ApplyFixOfDeclarationAsync(plainSource, reportedDeclaratorName, documentationMode), "Unexpected fix result under LF line endings.");
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource), await ApplyFixOfDeclarationAsync(NormalizeToCarriageReturnLineFeed(plainSource), reportedDeclaratorName, documentationMode), "Unexpected fix result under CRLF line endings.");
+        Assert.AreEqual(fixedSource,
+                        await ApplyFixOfDeclarationAsync(plainSource, reportedDeclaratorName, documentationMode),
+                        "Unexpected fix result under LF line endings.");
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource),
+                        await ApplyFixOfDeclarationAsync(NormalizeToCarriageReturnLineFeed(plainSource), reportedDeclaratorName, documentationMode),
+                        "Unexpected fix result under CRLF line endings.");
     }
 
     /// <summary>
@@ -3218,7 +3225,9 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
 
         Assert.AreEqual(formattedSource, Format(plainSource), "Formatting the source must give the formatted source.");
         Assert.AreEqual(formattedSource, Format(fixedSource), "Formatting the fix result must give the formatted source.");
-        Assert.AreEqual(fixedSource, string.Join("\n", formattedSource.Split('\n').Where(line => line.Trim().Length > 0)), "The fix result must differ from the formatted source only by blank lines.");
+        Assert.AreEqual(fixedSource,
+                        string.Join("\n", formattedSource.Split('\n').Where(line => line.Trim().Length > 0)),
+                        "The fix result must differ from the formatted source only by blank lines.");
     }
 
     #endregion // Methods

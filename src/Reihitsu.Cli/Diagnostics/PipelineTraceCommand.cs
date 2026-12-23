@@ -46,7 +46,13 @@ internal static class PipelineTraceCommand
                                                  TextWriter error,
                                                  CancellationToken cancellationToken = default)
     {
-        if (TryParseArguments(args, out var filePath, out var passes, out var languageVersion, out var maximumLineLength, out var showHelp, out var parseError) == false)
+        if (TryParseArguments(args,
+                              out var filePath,
+                              out var passes,
+                              out var languageVersion,
+                              out var maximumLineLength,
+                              out var showHelp,
+                              out var parseError) == false)
         {
             await error.WriteLineAsync($"trace: {parseError}", cancellationToken).ConfigureAwait(false);
             PrintUsage(error);
@@ -65,12 +71,20 @@ internal static class PipelineTraceCommand
         {
             var newestVersion = languageVersion.Resolved.ToDisplayString();
 
-            await error.WriteLineAsync($"trace: Warning: C# language version '{languageVersion.ExceedingValue}' is newer than the newest supported version {newestVersion}; formatting for {newestVersion}.", cancellationToken).ConfigureAwait(false);
+            await error.WriteLineAsync($"trace: Warning: C# language version '{languageVersion.ExceedingValue}' is newer than the newest supported version {newestVersion}; formatting for {newestVersion}.",
+                                       cancellationToken)
+                       .ConfigureAwait(false);
         }
 
         try
         {
-            return await ExecuteCoreAsync(filePath, passes, languageVersion.Resolved, maximumLineLength, output, error, cancellationToken).ConfigureAwait(false);
+            return await ExecuteCoreAsync(filePath,
+                                          passes,
+                                          languageVersion.Resolved,
+                                          maximumLineLength,
+                                          output,
+                                          error,
+                                          cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -147,7 +161,14 @@ internal static class PipelineTraceCommand
 
         await output.WriteLineAsync($"Tracing {fullPath} (maximum passes: {passes})", cancellationToken).ConfigureAwait(false);
 
-        return TracePasses(fileRead.Content, fullPath, passes, languageVersion, maximumLineLength ?? FormattingContext.DefaultMaximumLineLength, output, error, cancellationToken);
+        return TracePasses(fileRead.Content,
+                           fullPath,
+                           passes,
+                           languageVersion,
+                           maximumLineLength ?? FormattingContext.DefaultMaximumLineLength,
+                           output,
+                           error,
+                           cancellationToken);
     }
 
     /// <summary>
@@ -240,22 +261,37 @@ internal static class PipelineTraceCommand
         switch (reason)
         {
             case DocumentSkipReason.SyntaxErrors:
-                WriteInvalidPassMessage(pass, fullPath, "syntax errors", "syntax-invalid source", output, error);
+                {
+                    WriteInvalidPassMessage(pass, fullPath, "syntax errors", "syntax-invalid source", output, error);
+                }
                 break;
 
             case DocumentSkipReason.Generated:
-                WriteInvalidPassMessage(pass, fullPath, "generated", "generated source", output, error);
+                {
+                    WriteInvalidPassMessage(pass, fullPath, "generated", "generated source", output, error);
+                }
                 break;
 
             case DocumentSkipReason.HiddenCode:
-                WriteInvalidPassMessage(pass, fullPath, "code hidden in another build configuration", "source with code hidden in another build configuration", output, error);
+                {
+                    WriteInvalidPassMessage(pass,
+                                            fullPath,
+                                            "code hidden in another build configuration",
+                                            "source with code hidden in another build configuration",
+                                            output,
+                                            error);
+                }
                 break;
 
             case DocumentSkipReason.None:
-                return null;
+                {
+                    return null;
+                }
 
             default:
-                throw new UnreachableException($"The pipeline trace does not handle the document skip reason '{reason}'.");
+                {
+                    throw new UnreachableException($"The pipeline trace does not handle the document skip reason '{reason}'.");
+                }
         }
 
         return pass == 1 ? ExitCodes.Success : ExitCodes.Error;

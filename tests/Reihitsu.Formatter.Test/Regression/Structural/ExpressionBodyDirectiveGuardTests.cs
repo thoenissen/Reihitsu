@@ -42,7 +42,10 @@ public class ExpressionBodyDirectiveGuardTests : FormatterTestsBase
 
         // Act & Assert
         AssertUnsupportedFor(ExpressionBodyArrowCommentReason, input, directive);
-        AssertUnsupportedFor(ExpressionBodyArrowCommentReason, input, directive, parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG"));
+        AssertUnsupportedFor(ExpressionBodyArrowCommentReason,
+                             input,
+                             directive,
+                             parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG"));
     }
 
     /// <summary>

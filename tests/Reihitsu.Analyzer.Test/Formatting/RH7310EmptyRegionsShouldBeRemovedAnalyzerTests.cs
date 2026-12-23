@@ -724,7 +724,8 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     [Requirement("SHARED-FIX-007")]
     public async Task CodeFixKeepsASingleBlankLineAndRemovesADoubledOneBetweenMembersWithCarriageReturnLineFeed()
     {
-        await Verify(NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersTestCode), NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersFixedCode));
+        await Verify(NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersTestCode),
+                     NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersFixedCode));
 
         AssertFormattingChangesNothing(NormalizeToCarriageReturnLineFeed(RegionsBetweenMembersFixedCode));
     }

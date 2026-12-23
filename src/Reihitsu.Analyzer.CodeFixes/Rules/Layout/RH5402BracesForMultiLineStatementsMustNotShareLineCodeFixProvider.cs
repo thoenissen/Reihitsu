@@ -34,14 +34,20 @@ public class RH5402BracesForMultiLineStatementsMustNotShareLineCodeFixProvider :
     #region CommentSafeSpanReplacementCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetReplacement(SyntaxNode root, SourceText sourceText, TextSpan diagnosticSpan, out TextSpan guardSpan, out TextSpan replacementSpan, out string replacementText)
+    protected override bool TryGetReplacement(SyntaxNode root,
+                                              SourceText sourceText,
+                                              TextSpan diagnosticSpan,
+                                              out TextSpan guardSpan,
+                                              out TextSpan replacementSpan,
+                                              out string replacementText)
     {
         var token = root.FindToken(diagnosticSpan.Start);
         var owner = token.Parent?.FirstAncestorOrSelf<BlockSyntax>()?.Parent ?? token.Parent;
         var line = sourceText.Lines.GetLineFromPosition(owner?.SpanStart ?? token.SpanStart);
 
         guardSpan = replacementSpan = TextSpan.FromBounds(token.GetPreviousToken().Span.End, token.SpanStart);
-        replacementText = ReihitsuFormatterHelpers.DetectEndOfLine(root) + FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
+        replacementText = ReihitsuFormatterHelpers.DetectEndOfLine(root)
+                          + FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
 
         return true;
     }

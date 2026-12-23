@@ -54,7 +54,9 @@ public class RH5201MethodChainsShouldBeAlignedCodeFixProvider : ReihitsuCodeFixP
                     && FluentChainCodeFixHelper.IsFormattingRefused(chainNode) == false)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5201Title,
-                                                              cancellationToken => FluentChainCodeFixHelper.FormatChainAsync(context.Document, chainNode, cancellationToken),
+                                                              cancellationToken => FluentChainCodeFixHelper.FormatChainAsync(context.Document,
+                                                                                                                             chainNode,
+                                                                                                                             cancellationToken),
                                                               nameof(RH5201MethodChainsShouldBeAlignedCodeFixProvider)),
                                             diagnostic);
                 }

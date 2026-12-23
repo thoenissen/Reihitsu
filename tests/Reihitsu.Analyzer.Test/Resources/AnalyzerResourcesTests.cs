@@ -31,7 +31,8 @@ public class AnalyzerResourcesTests
         // Act
         var analyzersWithoutText = AnalyzerMetadataDiscovery.DiscoverAnalyzers()
                                                             .Select(analyzer => CreateAnalyzer(analyzer.AnalyzerType))
-                                                            .Where(analyzer => string.IsNullOrEmpty(analyzer.Title) || string.IsNullOrEmpty(analyzer.MessageFormat))
+                                                            .Where(analyzer => string.IsNullOrEmpty(analyzer.Title)
+                                                                               || string.IsNullOrEmpty(analyzer.MessageFormat))
                                                             .Select(analyzer => analyzer.GetType().Name)
                                                             .ToList();
 
@@ -50,10 +51,14 @@ public class AnalyzerResourcesTests
         // Act
         var mismatches = AnalyzerMetadataDiscovery.DiscoverAnalyzers()
                                                   .Select(discovered => (discovered.DiagnosticId, Analyzer: CreateAnalyzer(discovered.AnalyzerType)))
-                                                  .Where(entry => entry.Analyzer.Title != AnalyzerResources.ResourceManager.GetString($"{entry.DiagnosticId}Title")
-                                                                  || entry.Analyzer.MessageFormat != AnalyzerResources.ResourceManager.GetString($"{entry.DiagnosticId}MessageFormat")
-                                                                  || entry.Analyzer.SupportedDiagnostics.Single().Title.ToString() != entry.Analyzer.Title
-                                                                  || entry.Analyzer.SupportedDiagnostics.Single().MessageFormat.ToString() != entry.Analyzer.MessageFormat)
+                                                  .Where(entry => entry.Analyzer.Title
+                                                                  != AnalyzerResources.ResourceManager.GetString($"{entry.DiagnosticId}Title")
+                                                                  || entry.Analyzer.MessageFormat
+                                                                     != AnalyzerResources.ResourceManager.GetString($"{entry.DiagnosticId}MessageFormat")
+                                                                  || entry.Analyzer.SupportedDiagnostics.Single().Title.ToString()
+                                                                     != entry.Analyzer.Title
+                                                                  || entry.Analyzer.SupportedDiagnostics.Single().MessageFormat.ToString()
+                                                                     != entry.Analyzer.MessageFormat)
                                                   .Select(entry => $"{entry.DiagnosticId} ({entry.Analyzer.GetType().Name})")
                                                   .ToList();
 

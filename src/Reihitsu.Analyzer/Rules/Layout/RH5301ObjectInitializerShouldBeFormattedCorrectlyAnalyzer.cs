@@ -57,11 +57,21 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer : Diagnos
         switch (objectInitializer.Parent)
         {
             case ObjectCreationExpressionSyntax { Initializer: not null } objectCreationExpression:
-                AnalyzeObjectInitializer(context, objectCreationExpression, objectCreationExpression.NewKeyword, objectCreationExpression.Initializer);
+                {
+                    AnalyzeObjectInitializer(context,
+                                             objectCreationExpression,
+                                             objectCreationExpression.NewKeyword,
+                                             objectCreationExpression.Initializer);
+                }
                 break;
 
             case ImplicitObjectCreationExpressionSyntax { Initializer: not null } implicitObjectCreationExpression:
-                AnalyzeObjectInitializer(context, implicitObjectCreationExpression, implicitObjectCreationExpression.NewKeyword, implicitObjectCreationExpression.Initializer);
+                {
+                    AnalyzeObjectInitializer(context,
+                                             implicitObjectCreationExpression,
+                                             implicitObjectCreationExpression.NewKeyword,
+                                             implicitObjectCreationExpression.Initializer);
+                }
                 break;
         }
     }
@@ -73,7 +83,10 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer : Diagnos
     /// <param name="diagnosticNode">Node used for diagnostics</param>
     /// <param name="newKeyword">The <c>new</c> keyword</param>
     /// <param name="objectInitializer">Object initializer</param>
-    private void AnalyzeObjectInitializer(SyntaxNodeAnalysisContext context, SyntaxNode diagnosticNode, SyntaxToken newKeyword, InitializerExpressionSyntax objectInitializer)
+    private void AnalyzeObjectInitializer(SyntaxNodeAnalysisContext context,
+                                          SyntaxNode diagnosticNode,
+                                          SyntaxToken newKeyword,
+                                          InitializerExpressionSyntax objectInitializer)
     {
         var newKeywordPosition = newKeyword.GetLocation().GetLineSpan().StartLinePosition;
 
@@ -91,7 +104,10 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer : Diagnos
     /// <param name="diagnosticNode">Node used for diagnostics</param>
     /// <param name="objectInitializer">Object initializer</param>
     /// <returns>Are all braces valid?</returns>
-    private bool CheckBraces(SyntaxNodeAnalysisContext context, LinePosition newKeywordPosition, SyntaxNode diagnosticNode, InitializerExpressionSyntax objectInitializer)
+    private bool CheckBraces(SyntaxNodeAnalysisContext context,
+                             LinePosition newKeywordPosition,
+                             SyntaxNode diagnosticNode,
+                             InitializerExpressionSyntax objectInitializer)
     {
         if (InitializerLayoutAnalysisUtilities.IsAlignedAt(objectInitializer.OpenBraceToken, newKeywordPosition.Character)
             && InitializerLayoutAnalysisUtilities.IsAlignedAt(objectInitializer.CloseBraceToken, newKeywordPosition.Character))
@@ -116,7 +132,8 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer : Diagnos
         {
             var firstToken = memberInitializer.Left.GetFirstToken();
 
-            if (InitializerLayoutAnalysisUtilities.IsAlignedAt(firstToken, newKeywordPosition.Character + SyntaxIndentationUtilities.IndentSize) == false)
+            if (InitializerLayoutAnalysisUtilities.IsAlignedAt(firstToken,
+                                                               newKeywordPosition.Character + SyntaxIndentationUtilities.IndentSize) == false)
             {
                 // Report at the offending member so multiple misaligned members do not produce duplicate
                 // diagnostics that all share the whole creation expression's span

@@ -29,7 +29,9 @@ internal static class PhaseTreeRoundTrip
     /// <param name="context">The formatting context</param>
     /// <param name="parseOptions">The parse options of the tree the formatter was given</param>
     /// <returns>The result of the pipeline, with its final output or its refusal, and one description per phase that does not round-trip or adds elastic trivia</returns>
-    public static (FormattingResult<SyntaxNode> Result, IReadOnlyList<string> Failures) ExecuteAndCompare(SyntaxNode root, FormattingContext context, CSharpParseOptions parseOptions)
+    public static (FormattingResult<SyntaxNode> Result, IReadOnlyList<string> Failures) ExecuteAndCompare(SyntaxNode root,
+                                                                                                          FormattingContext context,
+                                                                                                          CSharpParseOptions parseOptions)
     {
         var failures = new List<string>();
         var checksElasticTrivia = FindElasticTrivia(root) == null;

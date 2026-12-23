@@ -218,7 +218,9 @@ public class DocumentationCommentFormattingPhaseTests
         var secondPass = Format(normalized);
 
         // Assert
-        Assert.AreEqual(lineCount, CountOccurrences(normalized, "/// Documentation line"), "Every documentation line must carry the canonical separator.");
+        Assert.AreEqual(lineCount,
+                        CountOccurrences(normalized, "/// Documentation line"),
+                        "Every documentation line must carry the canonical separator.");
         Assert.AreEqual(0, CountOccurrences(normalized, "///Documentation line"), "No documentation line may keep a missing separator.");
         Assert.AreEqual(normalized, secondPass, "A second pass over the normalized comment must be a no-op.");
     }
@@ -252,7 +254,9 @@ public class DocumentationCommentFormattingPhaseTests
     {
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
         var context = new FormattingContext(Environment.NewLine);
-        var result = new DocumentationCommentFormattingPhase().Execute(tree.GetRoot(TestContext.CancellationToken), context, TestContext.CancellationToken);
+        var result = new DocumentationCommentFormattingPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                                       context,
+                                                                       TestContext.CancellationToken);
 
         return result.ToFullString();
     }

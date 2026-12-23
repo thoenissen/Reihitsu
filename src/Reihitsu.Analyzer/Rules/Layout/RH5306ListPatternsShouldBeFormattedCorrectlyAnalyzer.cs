@@ -64,7 +64,8 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer : DiagnosticAn
 
         var openBracketPosition = listPattern.OpenBracketToken.GetLocation().GetLineSpan().StartLinePosition;
         var closeBracketPosition = listPattern.CloseBracketToken.GetLocation().GetLineSpan().StartLinePosition;
-        var patternLinePositions = listPattern.Patterns.Select(pattern => pattern.GetFirstToken().GetLocation().GetLineSpan().StartLinePosition).ToArray();
+        var patternLinePositions = listPattern.Patterns.Select(pattern => pattern.GetFirstToken().GetLocation().GetLineSpan().StartLinePosition)
+                                                       .ToArray();
         var isSingleLinePattern = openBracketPosition.Line == closeBracketPosition.Line;
 
         // Rule 1: Single-line list patterns are always allowed, because every inner pattern is

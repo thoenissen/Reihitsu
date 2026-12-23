@@ -105,7 +105,9 @@ public class RelationalPatternJoinTests : FormatterTestsBase
         {
             var output = FormatterPass.Format(NormalizeLineEndings(input, endOfLine), endOfLine, null);
 
-            Assert.Contains(joined, output, $"The value must join its operator under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.Contains(joined,
+                            output,
+                            $"The value must join its operator under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
         }
 
         AssertSupported(input);

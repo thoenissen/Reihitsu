@@ -52,7 +52,10 @@ public class RH4103MethodNameCasingAnalyzer : CasingAnalyzerBase
     }
 
     /// <inheritdoc/>
-    private protected override bool IsDictatedName(SyntaxNode node, Location location, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private protected override bool IsDictatedName(SyntaxNode node,
+                                                   Location location,
+                                                   SemanticModel semanticModel,
+                                                   CancellationToken cancellationToken)
     {
         return node is MethodDeclarationSyntax declaration
                && (IsDictatedMember(semanticModel.GetDeclaredSymbol(declaration, cancellationToken))

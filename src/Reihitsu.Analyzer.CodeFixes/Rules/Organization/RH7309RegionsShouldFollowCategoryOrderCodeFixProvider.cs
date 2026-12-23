@@ -35,7 +35,9 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
     /// <param name="typeDeclaration">Type declaration whose regions should be reordered</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task<Document> ReorderRegionsAsync(Document document, TypeDeclarationSyntax typeDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ReorderRegionsAsync(Document document,
+                                                            TypeDeclarationSyntax typeDeclaration,
+                                                            CancellationToken cancellationToken)
     {
         var semanticModel = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
@@ -63,7 +65,12 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
     /// <param name="blocks">Region blocks in written order</param>
     /// <param name="order">For each block position, the index of the block that the fix puts there</param>
     /// <returns><see langword="true"/> if the reorder can be offered</returns>
-    private static bool TryCreateReorder(TypeDeclarationSyntax typeDeclaration, SemanticModel semanticModel, SourceText sourceText, CancellationToken cancellationToken, out List<(TextSpan Span, string Text)> blocks, out IReadOnlyList<int> order)
+    private static bool TryCreateReorder(TypeDeclarationSyntax typeDeclaration,
+                                         SemanticModel semanticModel,
+                                         SourceText sourceText,
+                                         CancellationToken cancellationToken,
+                                         out List<(TextSpan Span, string Text)> blocks,
+                                         out IReadOnlyList<int> order)
     {
         blocks = [];
         order = [];
@@ -122,7 +129,11 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
     /// <param name="order">For each block position, the index of the block that the fix puts there</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if a moved block holds another line break</returns>
-    private static bool MovesOtherLineBreak(TypeDeclarationSyntax typeDeclaration, SourceText sourceText, IReadOnlyList<(TextSpan Span, string Text)> blocks, IReadOnlyList<int> order, CancellationToken cancellationToken)
+    private static bool MovesOtherLineBreak(TypeDeclarationSyntax typeDeclaration,
+                                            SourceText sourceText,
+                                            IReadOnlyList<(TextSpan Span, string Text)> blocks,
+                                            IReadOnlyList<int> order,
+                                            CancellationToken cancellationToken)
     {
         var endOfLine = LineEndingUtilities.DetectEndOfLine(typeDeclaration.SyntaxTree.GetRoot(cancellationToken));
 
@@ -207,7 +218,8 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
                               .Select(member => (LeadingTrivia: member.GetLeadingTrivia(), Start: member.SpanStart))
                               .Append((LeadingTrivia: typeDeclaration.CloseBraceToken.LeadingTrivia, Start: typeDeclaration.CloseBraceToken.SpanStart))
                               .Any(owner => owner.LeadingTrivia.Any(trivia => SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)
-                                                                              && layout.KeepsSequenceBetween(trivia.SpanStart, owner.Start) == false));
+                                                                              && layout.KeepsSequenceBetween(trivia.SpanStart,
+                                                                                                             owner.Start) == false));
     }
 
     /// <summary>
@@ -223,7 +235,9 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
     /// <param name="regions">Top-level region pairs of the type</param>
     /// <param name="sourceText">Source text of the document</param>
     /// <returns><see langword="true"/> if the regions can be reordered safely</returns>
-    private static bool CanReorderSafely(TypeDeclarationSyntax typeDeclaration, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions, SourceText sourceText)
+    private static bool CanReorderSafely(TypeDeclarationSyntax typeDeclaration,
+                                         IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> regions,
+                                         SourceText sourceText)
     {
         if (regions.Count < 2)
         {
@@ -267,7 +281,10 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
     private static bool ContainsUnsafeDirectives(TypeDeclarationSyntax typeDeclaration, TextSpan span, int firstBlockStart)
     {
         return SyntaxTriviaUtilities.ContainsUnbalancedConditionalDirectives(typeDeclaration, span)
-               || OrderingMoveSafety.ContainsPositionSensitiveDirectivesThatBlockRelocation(typeDeclaration, span, typeDeclaration.Members, firstBlockStart);
+               || OrderingMoveSafety.ContainsPositionSensitiveDirectivesThatBlockRelocation(typeDeclaration,
+                                                                                            span,
+                                                                                            typeDeclaration.Members,
+                                                                                            firstBlockStart);
     }
 
     /// <summary>
@@ -333,7 +350,9 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
             if (canReorder)
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7309Title,
-                                                          cancellationToken => ReorderRegionsAsync(context.Document, typeDeclaration, cancellationToken),
+                                                          cancellationToken => ReorderRegionsAsync(context.Document,
+                                                                                                   typeDeclaration,
+                                                                                                   cancellationToken),
                                                           nameof(RH7309RegionsShouldFollowCategoryOrderCodeFixProvider)),
                                         diagnostic);
             }

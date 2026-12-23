@@ -173,7 +173,9 @@ internal sealed class SelfHostingProject
         }
 
         return projectElement.Descendants(namespaceName + "PackageReference")
-                             .Any(packageReference => string.Equals(packageReference.Attribute("Include")?.Value, "Microsoft.NET.Test.Sdk", StringComparison.OrdinalIgnoreCase));
+                             .Any(packageReference => string.Equals(packageReference.Attribute("Include")?.Value,
+                                                                    "Microsoft.NET.Test.Sdk",
+                                                                    StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

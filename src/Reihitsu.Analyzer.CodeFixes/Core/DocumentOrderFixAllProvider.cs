@@ -85,7 +85,10 @@ internal sealed class DocumentOrderFixAllProvider : FixAllProvider
     /// <param name="diagnostics">Diagnostics of the document</param>
     /// <param name="keepsSolution">Whether each fix keeps the changes of its whole solution (solution-scoped mode)</param>
     /// <returns>The changed document, whether a fix was applied, and whether a fix changed code that held a later diagnostic</returns>
-    private static async Task<(Document Document, bool HasFixed, bool HasLostDiagnostic)> ApplyPassAsync(FixAllContext context, Document document, ImmutableArray<Diagnostic> diagnostics, bool keepsSolution)
+    private static async Task<(Document Document, bool HasFixed, bool HasLostDiagnostic)> ApplyPassAsync(FixAllContext context,
+                                                                                                         Document document,
+                                                                                                         ImmutableArray<Diagnostic> diagnostics,
+                                                                                                         bool keepsSolution)
     {
         var cancellationToken = context.CancellationToken;
         var orderedDiagnostics = diagnostics.Where(static diagnostic => diagnostic.Location.IsInSource)
@@ -107,15 +110,20 @@ internal sealed class DocumentOrderFixAllProvider : FixAllProvider
             }
 
             var diagnostic = orderedDiagnostics[diagnosticIndex];
-            var changedDocument = await GetFixedDocumentAsync(context, currentDocument, Diagnostic.Create(diagnostic.Descriptor, Location.Create(currentTree, currentSpan), diagnostic.Properties)).ConfigureAwait(false);
+            var changedDocument = await GetFixedDocumentAsync(context,
+                                                              currentDocument,
+                                                              Diagnostic.Create(diagnostic.Descriptor,
+                                                                                Location.Create(currentTree, currentSpan),
+                                                                                diagnostic.Properties)).ConfigureAwait(false);
 
             if (changedDocument == null)
             {
                 continue;
             }
 
-            var changes = (await changedDocument.GetTextChangesAsync(currentDocument, cancellationToken).ConfigureAwait(false)).OrderBy(static change => change.Span.Start)
-                                                                                                                               .ToList();
+            var changes = (await changedDocument.GetTextChangesAsync(currentDocument, cancellationToken)
+                                                .ConfigureAwait(false)).OrderBy(static change => change.Span.Start)
+                                                                       .ToList();
 
             if (changes.Count == 0)
             {
@@ -180,7 +188,8 @@ internal sealed class DocumentOrderFixAllProvider : FixAllProvider
                                             diagnostic,
                                             (action, _) =>
                                             {
-                                                if (context.CodeActionEquivalenceKey == null || action.EquivalenceKey == context.CodeActionEquivalenceKey)
+                                                if (context.CodeActionEquivalenceKey == null
+                                                    || action.EquivalenceKey == context.CodeActionEquivalenceKey)
                                                 {
                                                     matchingActions.Add(action);
                                                 }
@@ -232,7 +241,9 @@ internal sealed class DocumentOrderFixAllProvider : FixAllProvider
     /// <param name="document">Starting document</param>
     /// <param name="diagnostics">Diagnostics of the document</param>
     /// <returns>The diagnostics whose fix is offered</returns>
-    private static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsWithOfferedFixAsync(FixAllContext context, Document document, ImmutableArray<Diagnostic> diagnostics)
+    private static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsWithOfferedFixAsync(FixAllContext context,
+                                                                                            Document document,
+                                                                                            ImmutableArray<Diagnostic> diagnostics)
     {
         var offered = ImmutableArray.CreateBuilder<Diagnostic>(diagnostics.Length);
 
@@ -303,10 +314,15 @@ internal sealed class DocumentOrderFixAllProvider : FixAllProvider
             return ImmutableArray<Diagnostic>.Empty;
         }
 
-        var compilationWithAnalyzers = compilation.WithAnalyzers([_analyzer], new CompilationWithAnalyzersOptions(document.Project.AnalyzerOptions, null, false, false));
+        var compilationWithAnalyzers = compilation.WithAnalyzers([_analyzer],
+                                                                 new CompilationWithAnalyzersOptions(document.Project.AnalyzerOptions,
+                                                                                                     null,
+                                                                                                     false,
+                                                                                                     false));
         var semanticModel = compilation.GetSemanticModel(syntaxTree);
         var syntaxDiagnostics = await compilationWithAnalyzers.GetAnalyzerSyntaxDiagnosticsAsync(syntaxTree, cancellationToken).ConfigureAwait(false);
-        var semanticDiagnostics = await compilationWithAnalyzers.GetAnalyzerSemanticDiagnosticsAsync(semanticModel, null, cancellationToken).ConfigureAwait(false);
+        var semanticDiagnostics = await compilationWithAnalyzers.GetAnalyzerSemanticDiagnosticsAsync(semanticModel, null, cancellationToken)
+                                                                .ConfigureAwait(false);
 
         return syntaxDiagnostics.Concat(semanticDiagnostics)
                                 .Where(diagnostic => context.DiagnosticIds.Contains(diagnostic.Id))

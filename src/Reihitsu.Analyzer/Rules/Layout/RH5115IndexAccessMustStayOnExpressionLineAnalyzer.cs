@@ -122,7 +122,9 @@ public class RH5115IndexAccessMustStayOnExpressionLineAnalyzer : DiagnosticAnaly
     {
         var errorVerdicts = new SyntaxTreeErrorVerdictCache();
 
-        context.RegisterSyntaxNodeAction(nodeContext => OnAccess(nodeContext, errorVerdicts), SyntaxKind.ElementAccessExpression, SyntaxKind.ConditionalAccessExpression);
+        context.RegisterSyntaxNodeAction(nodeContext => OnAccess(nodeContext, errorVerdicts),
+                                         SyntaxKind.ElementAccessExpression,
+                                         SyntaxKind.ConditionalAccessExpression);
     }
 
     #endregion // Methods

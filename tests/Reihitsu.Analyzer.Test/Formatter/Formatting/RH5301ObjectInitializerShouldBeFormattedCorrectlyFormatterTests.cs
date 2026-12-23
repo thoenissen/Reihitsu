@@ -53,7 +53,12 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, 5, 21, 8, 10, MessageFormat));
+                              ExpectedDiagnostic(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                 5,
+                                                 21,
+                                                 8,
+                                                 10,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -94,7 +99,12 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, 5, 25, 8, 10, MessageFormat));
+                              ExpectedDiagnostic(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                                 5,
+                                                 25,
+                                                 8,
+                                                 10,
+                                                 MessageFormat));
     }
 
     /// <summary>

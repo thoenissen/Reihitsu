@@ -269,7 +269,9 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
                                        static (initializer, token) => initializer.WithCloseBraceToken(token));
         }
 
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static initializer => initializer.Expressions, _context.EndOfLine);
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node,
+                                                                                static initializer => initializer.Expressions,
+                                                                                _context.EndOfLine);
 
         if (node.IsKind(SyntaxKind.ArrayInitializerExpression))
         {
@@ -306,7 +308,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 
         if (node.Initializer != null)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node,
+                                                               node.Initializer.OpenBraceToken,
+                                                               static (owner,
+                                                                       token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
             node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
         }
 
@@ -327,7 +332,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 
         if (node.Initializer != null)
         {
-            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node,
+                                                               node.Initializer.OpenBraceToken,
+                                                               static (owner,
+                                                                       token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
             node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
         }
 
@@ -350,7 +358,10 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.Initializer.OpenBraceToken, static (owner, token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node,
+                                                           node.Initializer.OpenBraceToken,
+                                                           static (owner,
+                                                                   token) => owner.WithInitializer(owner.Initializer.WithOpenBraceToken(token)));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.Initializer.OpenBraceToken);
 
         return node;
@@ -420,7 +431,9 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static switchExpression => switchExpression.Arms, _context.EndOfLine);
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node,
+                                                                                static switchExpression => switchExpression.Arms,
+                                                                                _context.EndOfLine);
 
         for (var armIndex = 1; armIndex < node.Arms.Count; armIndex++)
         {

@@ -77,7 +77,8 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : KeptPar
     /// <returns>The closing brace with its new trailing trivia</returns>
     private SyntaxToken RemoveSemicolonBehind(SyntaxToken closeBrace, SyntaxToken semicolon)
     {
-        var (closeBraceTrailingTrivia, nextTokenLeadingTrivia) = EmptyTypeDeclarationSemicolonAnalysisUtilities.SplitTriviaAroundRemovedSemicolon(closeBrace, semicolon);
+        var (closeBraceTrailingTrivia, nextTokenLeadingTrivia) = EmptyTypeDeclarationSemicolonAnalysisUtilities.SplitTriviaAroundRemovedSemicolon(closeBrace,
+                                                                                                                                                  semicolon);
 
         _pendingLeadingTrivia = nextTokenLeadingTrivia;
 

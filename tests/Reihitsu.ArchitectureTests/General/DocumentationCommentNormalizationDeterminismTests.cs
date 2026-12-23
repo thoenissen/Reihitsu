@@ -25,8 +25,16 @@ public sealed class DocumentationCommentNormalizationDeterminismTests
     /// </summary>
     private static readonly string[] _guardedPaths = [
                                                          Path.Combine("src", "Reihitsu.Core", "DocumentationCommentUtilities.cs"),
-                                                         Path.Combine("src", "Reihitsu.Formatter", "Pipeline", "DocumentationComments", "DocumentationCommentFormattingPhase.cs"),
-                                                         Path.Combine("src", "Reihitsu.Analyzer.CodeFixes", "Rules", "Documentation", "RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixProvider.cs")
+                                                         Path.Combine("src",
+                                                                      "Reihitsu.Formatter",
+                                                                      "Pipeline",
+                                                                      "DocumentationComments",
+                                                                      "DocumentationCommentFormattingPhase.cs"),
+                                                         Path.Combine("src",
+                                                                      "Reihitsu.Analyzer.CodeFixes",
+                                                                      "Rules",
+                                                                      "Documentation",
+                                                                      "RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixProvider.cs")
                                                      ];
 
     #endregion // Constants

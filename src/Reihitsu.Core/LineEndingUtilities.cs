@@ -218,7 +218,9 @@ public static class LineEndingUtilities
     /// <returns><see langword="true"/> when the span holds another line break; otherwise, <see langword="false"/></returns>
     public static bool HoldsOtherLineBreak(SourceText text, TextSpan span, string endOfLine)
     {
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].End < span.End; lineNumber++)
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber;
+             lineNumber < text.Lines.Count && text.Lines[lineNumber].End < span.End;
+             lineNumber++)
         {
             var line = text.Lines[lineNumber];
 

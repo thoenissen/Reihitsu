@@ -21,7 +21,8 @@ public class TokenSeparationUtilitiesTests
     [Requirement("RH3002-008")]
     public void WouldMergeReturnsTrueForTwoRangeOperators()
     {
-        Assert.IsTrue(TokenSeparationUtilities.WouldMergeIntoOneToken("..", ".."), "Two '..' written together do not parse back as the same two tokens, so they need a space.");
+        Assert.IsTrue(TokenSeparationUtilities.WouldMergeIntoOneToken("..", ".."),
+                      "Two '..' written together do not parse back as the same two tokens, so they need a space.");
     }
 
     /// <summary>
@@ -32,7 +33,8 @@ public class TokenSeparationUtilitiesTests
     [Requirement("RH3002-008")]
     public void WouldMergeReturnsTrueForRangeOperatorInFrontOfRealLiteralWithoutIntegerPart()
     {
-        Assert.IsTrue(TokenSeparationUtilities.WouldMergeIntoOneToken("..", ".5"), "'..' and '.5' written together do not read back as the same two tokens, so they need a space.");
+        Assert.IsTrue(TokenSeparationUtilities.WouldMergeIntoOneToken("..", ".5"),
+                      "'..' and '.5' written together do not read back as the same two tokens, so they need a space.");
     }
 
     /// <summary>
@@ -47,7 +49,8 @@ public class TokenSeparationUtilitiesTests
     [DataRow("^", DisplayName = "Hat operator")]
     public void WouldMergeReturnsFalseForRangeOperatorInFrontOfTokenWithoutDot(string right)
     {
-        Assert.IsFalse(TokenSeparationUtilities.WouldMergeIntoOneToken("..", right), $"'..' and '{right}' written together parse back as the same two tokens.");
+        Assert.IsFalse(TokenSeparationUtilities.WouldMergeIntoOneToken("..", right),
+                       $"'..' and '{right}' written together parse back as the same two tokens.");
     }
 
     /// <summary>

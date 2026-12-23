@@ -339,7 +339,8 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
                      fixedCode,
                      Diagnostics(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, MessageFormat));
 
-        var crlfFixed = await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testCode.Replace("{|#0:", string.Empty).Replace("|}", string.Empty)));
+        var crlfFixed = await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testCode.Replace("{|#0:", string.Empty)
+                                                                                          .Replace("|}", string.Empty)));
 
         Assert.Contains("break;\r\n\r\n            Consume();", crlfFixed);
         Assert.DoesNotContain("\n", crlfFixed.Replace("\r\n", string.Empty));
@@ -1647,7 +1648,9 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
                                 """;
 
         var source = ConvertEndOfLine(testCode, "\r");
-        var expected = source.Replace("                break;\r            default:", "                break;\n\r            default:", System.StringComparison.Ordinal);
+        var expected = source.Replace("                break;\r            default:",
+                                      "                break;\n\r            default:",
+                                      System.StringComparison.Ordinal);
 
         Assert.AreEqual(expected, await ApplyCodeFixAsync(source));
     }
@@ -2047,7 +2050,9 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
     [Requirement("RH5011-005")]
     public async Task VerifyLabeledBreakFollowedByStatementOnTheSameLineIsReportedAndFixedWithLineFeed()
     {
-        await VerifyCodeFixWithEndOfLine(LabeledBreakFollowedByStatementOnTheSameLineSource, LabeledBreakFollowedByStatementOnTheSameLineFixedSource, "\n");
+        await VerifyCodeFixWithEndOfLine(LabeledBreakFollowedByStatementOnTheSameLineSource,
+                                         LabeledBreakFollowedByStatementOnTheSameLineFixedSource,
+                                         "\n");
     }
 
     /// <summary>
@@ -2060,7 +2065,9 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
     [Requirement("RH5011-005")]
     public async Task VerifyLabeledBreakFollowedByStatementOnTheSameLineIsReportedAndFixedWithCarriageReturnLineFeed()
     {
-        await VerifyCodeFixWithEndOfLine(LabeledBreakFollowedByStatementOnTheSameLineSource, LabeledBreakFollowedByStatementOnTheSameLineFixedSource, "\r\n");
+        await VerifyCodeFixWithEndOfLine(LabeledBreakFollowedByStatementOnTheSameLineSource,
+                                         LabeledBreakFollowedByStatementOnTheSameLineFixedSource,
+                                         "\r\n");
     }
 
     /// <summary>

@@ -659,7 +659,10 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
         // Act & Assert
         foreach (var mode in new[] { DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose })
         {
-            AssertUnsupportedFor(LambdaParameterListCommentReason, input, "/// x", parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
+            AssertUnsupportedFor(LambdaParameterListCommentReason,
+                                 input,
+                                 "/// x",
+                                 parseOptions: CSharpParseOptions.Default.WithDocumentationMode(mode));
         }
     }
 

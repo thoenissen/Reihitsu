@@ -235,7 +235,9 @@ public class ReihitsuFormatterLineEndingIndependenceTests
         var documentOutput = await FormatDocument(file);
 
         Assert.AreEqual(Escape(copyOutput), Escape(documentOutput), "FormatDocumentAsync should give the file the output of its copy.");
-        Assert.AreEqual(Escape(documentOutput), Escape(await FormatDocument(documentOutput)), "FormatDocumentAsync is not idempotent on the file's output.");
+        Assert.AreEqual(Escape(documentOutput),
+                        Escape(await FormatDocument(documentOutput)),
+                        "FormatDocumentAsync is not idempotent on the file's output.");
 
         PhaseStabilityCheck.AssertNoPhaseChanges(treeOutputTree);
     }
