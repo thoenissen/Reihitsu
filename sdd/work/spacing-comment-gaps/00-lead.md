@@ -42,6 +42,9 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 | 7 | Implementer | Do the three new public `Reihitsu.Core` methods get direct tests? | Yes, in `AdjacentTokenSpacingUtilitiesTests` | The one shared decision deserves its own tests in the project that owns it | Internal API | 3b68b5b |
 | 8 | Spec checker | SHARED-SPACING-001 does not open with its normative sentence | The spec author reorders it, same meaning | The spec format asks for it | Wording only | 3ba1541 |
 | 9 | Spec checker | No added or newly tagged test carries SHARED-WS-002 or SHARED-GAP-001 | No change | Unchanged tagged tests pin the changed examples (10-spec-checker.md), and `squad/coverage-first.md` asks for no new test then | Tests only | none |
+| 10 | Auditor | Finding 1: the shared comment check costs quadratic time in the number of siblings | Repair in this run, cost test first | PR-introduced | No diagnostic changes (the auditor's differential run) | repair, pending |
+| 11 | Auditor | RH6002 is quadratic in list length on `main` too, without comments | Taken in as an adjacent fix, with its own cost test | A few lines in a component the run changes, same symptom as finding 1, cheaper here than alone | No diagnostic changes | repair, pending |
+| 12 | Auditor | `squad/deferred/horizontal-whitespace-skip-copies.md` is out of date after this run | Corrected in the note commit | The run moved the code it names | Internal register | note commit, pending |
 
 ## Follow-up candidates
 
@@ -49,6 +52,6 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 ## State
 
-Repair round 1 done (11-spec-author.md, 3ba1541). No C# or build file changed since the clean Release build of e40913d. Running in parallel: a fresh spec checker on the repair (12-spec-checker.md) and the full audit (13-auditor.md). Then the validator (14).
+Spec recheck consistent (12). First audit of 3737713: one medium finding (13-auditor.md), no undecided visible output. Repair round 2, rows 10 and 11: fresh test implementer (14-test-implementer.md, cost tests), then fresh implementer (15), cleaner (16), spec checker (17), auditor on the repair (18), validator (19).
 
 thoenissen/Reihitsu#2445 is open and changes the formatter's spacing behind a comment that follows an opening bracket or `->`. Checked with that branch's formatter: no comma output changes, and `git merge-tree` shows no conflict. When it merges, merge `main` before the auditor.
