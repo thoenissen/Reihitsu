@@ -24,9 +24,9 @@
 - First batch, answered:
   - 01-spec-author question 2 (whitespace behind a `//` comment on a directive line; chat number 1): option **A**, it is removed; a comment behind code keeps it.
   - 01-spec-author question 3 (directive lines inside a construct a code fix formats; chat number 2): option **A**, they lose the whitespace; `#region` / `#endregion` lines and directive lines above the construct stay as written.
-- Second batch (from 10-auditor), asked, answer open:
-  - Chat number 1 (finding 1): blank lines behind the last directive of a file that holds only directives. A (recommended): removed, as today; B: the file stays unchanged.
-  - Chat number 2 (finding 2): whitespace inside a directive token's own text (`#pragma foo "a   `, inactive `#:package x   `). A (recommended): the formatter removes it too, RH5602 keeps reporting it; B: formatter keeps it, RH5602 keeps reporting it; C: formatter keeps it, RH5602 no longer reports it.
+- Second batch (from 10-auditor), answered "as recommended":
+  - Chat number 1 (finding 1): option **A**. In a file that holds only directives, the blank lines behind the last directive are removed, as today; the spec says so. Whitespace at the end of the directive lines is removed.
+  - Chat number 2 (finding 2): option **A**. The formatter also removes the whitespace the compiler counts as part of a directive token's own text (`#pragma foo "a   `, inactive `#:package x   `); RH5602 reports these lines as today.
 
 ## Decisions taken
 
@@ -40,6 +40,7 @@
 | 6 | Skeptic | Item 5: RH5602-001 does not say that directive lines are reported | Taken into the run as an adjacent clarification | RH5602 is the analyzer counterpart, and the change doc argues with its behavior | The behavior exists and is pinned by a test | amendment |
 | 7 | Skeptic | #960's "message text stays" and its list of nine directives; #1579's surface | Replaced by the cause; code fixes included | `agent-filed` goals | Answers 7 and chat question 2 | amendment |
 | 8 | Spec author (03) | A seed example in RH5602-001; the token-text condition also in FMT-PIPE-037 | Both accepted | One rule, stated without contradiction | Existing RH5602 behavior; FMT-PIPE-037 follows decision 3 | amendment |
+| 9 | Audit repair | Decision 3's token-text part | Superseded by the answer to chat number 2 of the second batch: no exception for a token's own text | Maintainer answer | Decided by the maintainer | repair 2 |
 
 ## Follow-up candidates
 
@@ -54,4 +55,4 @@ Audited SHA: da4470c (verdict: findings, 10-auditor). Repair round 2, worklist, 
 - Finding 3 (medium), spec author: SHARED-DIAG-003 needs the exception for RH5602 on a comment on a directive line, and the change doc's list of affected requirements names it.
 - Finding 4 (medium), test implementer: the cost tests let a quadratic variant pass, or catch it only by a factor of two; the `_budget` summary is wrong for the first test. The hint on a test summary in 10-auditor goes along.
 
-Next: wait for the answers, record them, route the worklist, then cleaner, spec checker, auditor on the repair, validator.
+Answers recorded: 1A, 2A. Next: spec author (11), test implementer (12), implementer (13), then cleaner, spec checker, auditor on the repair, validator.
