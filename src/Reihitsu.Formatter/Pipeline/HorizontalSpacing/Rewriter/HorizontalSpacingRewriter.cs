@@ -12,7 +12,8 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rewriter;
 /// trivia edit to <see cref="TrailingWhitespaceWriter"/> for every gap except the one behind a label's colon: there the
 /// decided count applies to every run of whitespace in the gap, also in front of and between comments (FMT-SPACE-042), so
 /// the rewriter rebuilds that gap's trivia itself. The space a comment lacks next to code is no decision about the gap, but
-/// about the comment and the token it touches, so <see cref="CommentSpaceWriter"/> inserts it last (FMT-SPACE-046)
+/// about the comment and the token it touches, so <see cref="CommentSpaceWriter"/> inserts it last (FMT-SPACE-046).
+/// The gaps between the tokens in front of the first token the entry point writes back stay as written
 /// </summary>
 internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
 {
@@ -24,10 +25,10 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
     private readonly CancellationToken _cancellationToken;
 
     /// <summary>
-    /// The token whose leading trivia the entry point writes back as it stands in the document, or
-    /// <see langword="default"/> when there is none
+    /// The first token the entry point writes back, or <see langword="default"/> when it writes back everything. The text in
+    /// front of it, its leading trivia included, stays as it stands in the document
     /// </summary>
-    private readonly SyntaxToken _tokenWithKeptLeadingTrivia;
+    private readonly SyntaxToken _firstWrittenToken;
 
     #endregion // Fields
 
@@ -36,14 +37,14 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name="tokenWithKeptLeadingTrivia">
-    /// The token whose leading trivia the entry point writes back as it stands in the document, or <see langword="default"/>
-    /// when there is none. A comment in it gets no missing space (FMT-PIPE-010)
+    /// <param name="firstWrittenToken">
+    /// The first token the entry point writes back, or <see langword="default"/> when it writes back everything. The tokens
+    /// in front of it keep their spacing, and a comment in its leading trivia gets no missing space (FMT-PIPE-010)
     /// </param>
     /// <param name="cancellationToken">Cancellation token</param>
-    public HorizontalSpacingRewriter(SyntaxToken tokenWithKeptLeadingTrivia, CancellationToken cancellationToken)
+    public HorizontalSpacingRewriter(SyntaxToken firstWrittenToken, CancellationToken cancellationToken)
     {
-        _tokenWithKeptLeadingTrivia = tokenWithKeptLeadingTrivia;
+        _firstWrittenToken = firstWrittenToken;
         _cancellationToken = cancellationToken;
     }
 
@@ -235,7 +236,10 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
 
         token = base.VisitToken(token);
 
-        if (token.RawKind == 0)
+        // The entry point keeps the text in front of its first written token as it stands in the document, so a gap changed
+        // there would only move the tokens the indentation phase aligns the written lines to
+        if (token.RawKind == 0
+            || token.SpanStart < _firstWrittenToken.SpanStart)
         {
             return token;
         }
@@ -247,7 +251,7 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
 
         token = NormalizeGapBehindLeadingComment(token);
 
-        if (originalToken != _tokenWithKeptLeadingTrivia)
+        if (originalToken != _firstWrittenToken)
         {
             token = CommentSpaceWriter.InsertMissingSpaceInFront(token, originalToken);
         }
