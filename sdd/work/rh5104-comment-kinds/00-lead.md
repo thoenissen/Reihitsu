@@ -56,4 +56,4 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
 
 ## Next step
 
-Test implementer (handover 04-spec-author.md is current); then the implementer.
+Implementer (handovers 04 and 05 are current); then the cleaner.
