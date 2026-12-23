@@ -44,6 +44,12 @@ Batch 1, before the test implementer: the maintainer chose the recommended optio
 
 The neighbour tables shown with the questions belong to the answers: a part without a comment, a partial constructor, a partial type, and a member with `[GeneratedCode]` on either part stay as they are today.
 
+Batch 2, in repair round 1: the maintainer chose the recommended option.
+
+| Question | Answer |
+|---|---|
+| RH8203 on a part whose comments hold content the compiler ignores, more than one `<inheritdoc>`, or malformed XML | A: every part gets the verdict of a declaration in one part with the same comments. The table shown with the question (members `One` to `Five`) belongs to the answer; it names `Three` and `Four` as new reports and `One`, `Two`, and `Five` as reports that go. |
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -71,20 +77,14 @@ The neighbour tables shown with the questions belong to the answers: a part with
 
 ## Open output questions
 
-Asked in the chat, waiting for the answer (`A` or `B`). It replaces decisions 12 and 14, which are provisional until then, because `12-spec-author.md` shows that the change also adds RH8203 reports on inputs without a separator, and RH8203 is not one of the issue's rules:
-
-- RH8203, comments of a part of a partial member that hold content the compiler ignores, more than one `<inheritdoc>`, or malformed XML. A (recommended): every part gets the verdict of a declaration in one part. B: every RH8203 report stays as on `main`.
+None. The answer of batch 2 replaces decisions 12 to 14: RH8203's outputs are the maintainer's, no longer an answered pattern.
 
 ## Open worklist — repair round 1
 
-- Done: spec author (`09`), test implementer (`10`), implementer (`11`: findings 1 and 2).
-- Decision 14: spec author (`12`), test implementer (`13`), implementer (`14`).
+- Spec author (`14`): the change doc names the answer of batch 2 as the reason of its RH8203 changes.
+- Test implementer (`15`): the cases of the answer without a test (`Three`, `Five`).
+- Implementer (`16`): the RH8203 tests of `13` and `15`.
 
 ## Next step
 
-Wait for the answer to the open output question. The test implementer (`13`) may still finish its stage; push it and start no further role.
-
-- A: record it, extend the tests by the second new RH8203 section of the change doc, implementer (`14`), then cleaner, spec checker, auditor on the repair only, validator.
-- B: record it, take the RH8203 sections out of the change doc, turn the RH8203 tests of `10` and `13` to `main`'s output, implementer brings RH8203 back to `main`'s reports, then the same roles.
-
-Spawn the roles by their `subagent_type`.
+After the worklist: cleaner (`17`), spec checker (`18`), auditor on the repair only (`19`), validator (`20`). Spawn the roles by their `subagent_type`.
