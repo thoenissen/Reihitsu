@@ -41,4 +41,6 @@
 - Test implementer done (1608dfa, handover 04): 112 cases, 95 red for the missing report.
 - Implementer done (6d05668, handover 05): focused tests green, only the two analyzers changed.
 - Cleaner done (993fc95, handover 06): nothing to change, Release build 0 warnings.
-- Next: spec checker (07), then merge main if behind, auditor (08, full), validator.
+- Spec checker done (0b56814, handover 07): two low findings, both text.
+- Repair round 1, worklist: finding 1 (RH5308-004 and the one-line result in a `for` header and a tuple) and finding 2 (change doc, first `Decisions` entry, what decides the tuple) to the spec author (08). The cleaner runs again only when the repair touches more than Markdown.
+- Next: spec author repair (08), spec checker again (09), merge main if behind, auditor (10, full), validator.
