@@ -70,20 +70,26 @@ internal sealed class BlankLineEditor
     /// <param name="lineStartIndex">The index in <paramref name="trivia"/> at which the directive's line starts, in front of its indentation</param>
     /// <param name="hasTokenBefore">Whether a token stands in front of <paramref name="trivia"/>; without one the list starts the file</param>
     /// <param name="tokenBeforeEndsLine">Whether the trivia of the token in front of <paramref name="trivia"/> ends that token's line</param>
-    /// <param name="tokenBeforeIsOpenBraceWithoutComment">
-    /// Whether the token in front of <paramref name="trivia"/> is an opening brace with no comment behind it on its line
+    /// <param name="openBraceLineBelowStartIndex">
+    /// The index in <paramref name="trivia"/> at which the line directly below the opening brace in front of the list starts
+    /// (<see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/>); <c>-1</c> when no such line starts in the list
     /// </param>
     /// <returns><see langword="true"/> when a blank line must be inserted at <paramref name="lineStartIndex"/></returns>
     public static bool IsMissingRequiredBlankLineBeforeRegionDirective(SyntaxTriviaList trivia,
                                                                        int lineStartIndex,
                                                                        bool hasTokenBefore,
                                                                        bool tokenBeforeEndsLine,
-                                                                       bool tokenBeforeIsOpenBraceWithoutComment)
+                                                                       int openBraceLineBelowStartIndex)
     {
+        if (lineStartIndex == openBraceLineBelowStartIndex)
+        {
+            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true, false, true);
+        }
+
         if (lineStartIndex == 0)
         {
             // The directive's line starts the list, so the line above is the line of the token in front of it
-            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(hasTokenBefore, false, tokenBeforeIsOpenBraceWithoutComment);
+            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(hasTokenBefore, false, false);
         }
 
         if (trivia[lineStartIndex - 1].IsKind(SyntaxKind.EndOfLineTrivia) == false)
@@ -109,11 +115,7 @@ internal sealed class BlankLineEditor
 
         // The line above starts the list: it is blank when the list starts a line, and otherwise it continues the line of
         // the token in front of the list
-        var isLineAboveBlank = hasTokenBefore == false || tokenBeforeEndsLine;
-
-        return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true,
-                                                                                  isLineAboveBlank,
-                                                                                  isLineAboveBlank == false && tokenBeforeIsOpenBraceWithoutComment);
+        return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true, hasTokenBefore == false || tokenBeforeEndsLine, false);
     }
 
     /// <summary>
@@ -233,8 +235,12 @@ internal sealed class BlankLineEditor
     {
         var trivia = token.LeadingTrivia;
         var isChanged = false;
-        var tokenBeforeIsOpenBraceWithoutComment = previousToken.Kind == SyntaxKind.OpenBraceToken
-                                                   && previousToken.HasTrailingComment == false;
+        var openBraceLineBelowStartIndex = -1;
+
+        if (previousToken.Kind == SyntaxKind.OpenBraceToken)
+        {
+            TokenGapAnalysis.TryFindOpeningBraceLineEnd(previousToken.TrailingTrivia, trivia, out _, out openBraceLineBelowStartIndex);
+        }
 
         for (var directiveIndex = trivia.Count - 1; directiveIndex >= 0; directiveIndex--)
         {
@@ -258,7 +264,7 @@ internal sealed class BlankLineEditor
                                                                 lineStartIndex,
                                                                 previousToken.Exists,
                                                                 previousToken.EndsLine,
-                                                                tokenBeforeIsOpenBraceWithoutComment))
+                                                                openBraceLineBelowStartIndex))
             {
                 trivia = trivia.Insert(lineStartIndex, SyntaxFactory.EndOfLine(_context.EndOfLine));
                 isChanged = true;
