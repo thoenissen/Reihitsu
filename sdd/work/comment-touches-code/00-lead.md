@@ -45,6 +45,13 @@ Batch 1 (questions 1 to 6 of `01-spec-author.md`, with the option labels used th
 | 5 — interpolation braces and format colon | A: exceptions |
 | 6 — a comment behind a comma that takes no space | C: such a comma is treated like the comma of an argument list: `$"{a, /* c */ 5}"`, `int[, /* c */]`. This replaces, for a comment behind the comma, the earlier decision of thoenissen/Reihitsu#2445 that `{a,/* d */3}` stays tight |
 
+Batch 2: the maintainer chose the recommended option for both questions.
+
+| Question | Answer |
+|---|---|
+| 1 of `03-skeptic.md` — a glued comment directly behind the code a fix changes | A: the fix adds the space only inside the code it changes; the comment behind it stays glued and keeps its own diagnostic and fix (`}// d`) |
+| 1 of `02-spec-author.md` — texts and rule page | A: title and message `Comments must not touch code`, code-fix title `Fix comment spacing`; the rule page as drafted |
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -65,8 +72,6 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: skeptic (`03-skeptic.md`), verdict output question; findings decided as rows 5 to 8
-- Batch 2 asked in the chat: 1 = `03-skeptic.md` question 1 (glued comment behind the code a fix changes); 2 = `02-spec-author.md` question 1 (texts and rule page)
-- Worklist for the fresh spec author after the answers: row 7, the change doc's code-fix section on answer 1, `Status: Accepted`; name `Reihitsu.sln`, `.editorconfig`, `RuleSeverityTests`, and the resources for the implementer and test implementer
+- Last step: batch 2 answered; no output question is open
+- Next: spec author amendment (`04-spec-author.md`), test implementer (`05-test-implementer.md`), implementer
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies
-- Next: record the answers, spec author (`04-spec-author.md`), test implementer
