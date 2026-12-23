@@ -42,11 +42,15 @@ First batch, the questions of `01-spec-author.md`, answered "1a 2a 3a 4a":
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Architecture finding: RH5601's analyzer and its fix each combine the same two checks, and SHARED-FIX-015 would be a third user | One owner of "a tab RH5601 reports", used by the analyzer, its fix, and the condition for every fix; changed in this run | A third copy would let the statements drift apart | The reported tabs and RH5601's fix stay as they are | _pending_ |
+| 2 | Spec author | Architecture finding: the existing whole-document check is asked for each document a fix changes | The tab condition is checked for the diagnostic's own document only, the casing Fix All and RH2001 included | Answer 4A | Answer 4A decides it | _pending_ |
+| 3 | Spec author | The deferred entry `tab-refusal-for-kept-parts-stated-twice.md` describes two checks this change deletes | The run deletes the entry with its note, once the code is gone | `findings.md`, *Scope* | Internal | _pending_ |
+| 4 | Spec author | The other internal choices of `02-spec-author.md` | Accepted as proposed | They follow the answers or state existing behavior | None changes an output beyond the change doc, which is asked in the next batch | 5d43531 |
 
 ## Follow-up candidates
 
-_None yet._
+- RH5110 and the other fixes that keep the code of a part: the later lines of a misaligned `///` comment inside a part follow the first marker, against FMT-PIPE-035 (`02-spec-author.md`) — `register`: no damage to user code, no corpus hit.
 
 ## State
 
-First batch answered. Next step: a fresh spec author writes the change doc and the full spec diff (`02-spec-author.md`), then the skeptic.
+Full draft written (`02-spec-author.md`, 5d43531). Its five output questions are open and wait for the skeptic, so that one batch holds both roles' questions. Next step: skeptic (`03-skeptic.md`), any amendment, then the second batch.
