@@ -33,13 +33,19 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | Must change doc entry 2 say that RH5201 or RH5203 can report code behind a list once the fix joined the list? | Yes, one sentence, written by the spec author together with the maintainer's answers | It completes the record | RH5108-003 decides the output unchanged | open |
+| 2 | Skeptic | Is the column of the code behind a lambda's list (item 3 of `01-spec-author.md`) an output question? | No, left out of the batch | RH5108-003, unchanged, gives exactly one output | Same | - |
+
+How the analyzer picks the lists (no owner list, or one) is decided after the answers.
 
 ## Follow-up candidates
 
-_None yet._
+- `02-skeptic.md`: `ParameterListParentPolicy.IsClosingParenthesisCovered` names every owner and never returns `false` - `register` (cleanup).
 
 ## State
 
 Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Last step: spec author (`01-spec-author.md`, commit 89ea186d; change doc `Draft`, five output questions open: 1, 2, 4, 5, 6). Next: skeptic (`02-skeptic.md`), then any amendment, then the first batch of output questions before the test implementer.
+Last step: skeptic (`02-skeptic.md`; both issues: proceed). Waiting for the maintainer's answers to the first batch. Its numbers, with the number in `01-spec-author.md`: 1 = 1 (class, struct), 2 = 2 (lambda, anonymous method), 3 = 4 (extension block), 4 = 5 (interface), 5 = 6 (rule page). Option letters are the same.
+
+Next: record the answers, spec author with the answers and decision 1 (large and cold: fresh agent), `Status: Accepted`, then the test implementer.
