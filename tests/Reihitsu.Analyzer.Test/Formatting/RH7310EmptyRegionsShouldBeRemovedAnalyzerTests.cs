@@ -1695,23 +1695,90 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that, where a directive ends the file after the removal, its own line break stays and only the blank lines below
-    /// it go, and that a comment that ends the file keeps no line break
+    /// Verifies that, where a directive of any kind or a comment ends the file after the removal, the file ends with that line,
+    /// without its line break, whether or not a blank line stands in front of the region or a line break behind it
     /// </summary>
-    /// <param name="lastLines">Lines behind the type, without the line break of the last one</param>
-    /// <param name="endOfFile">What stands behind them after the removal</param>
+    /// <param name="keptText">Text of the file after the removal</param>
+    /// <param name="lineBreaks">Line breaks between that text and the region</param>
+    /// <param name="end">Text behind the <c>#endregion</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("#if A\n#endif", "\n", DisplayName = "Directive")]
-    [DataRow("// The end", "", DisplayName = "Comment")]
+    [DataRow("class C\n{\n}\n\n#pragma warning restore CS1591 // end", "\n\n", "", DisplayName = "Pragma with a comment")]
+    [DataRow("class C\n{\n}\n\n#pragma warning restore CS1591 // end", "\n\n", "\n", DisplayName = "Pragma with a comment, line break behind the region")]
+    [DataRow("class C\n{\n}\n#if A\n#endif", "\n\n", "", DisplayName = "End of an empty conditional block")]
+    [DataRow("class C\n{\n}\n#if A\nint x;\n#endif", "\n", "", DisplayName = "End of disabled text, no blank line")]
+    [DataRow("class C\n{\n}\n#if A\nint x;\n#endif", "\n", "\n", DisplayName = "End of disabled text, no blank line, line break behind the region")]
+    [DataRow("#region Types\nclass C\n{\n}\n#endregion // Types", "\n\n", "", DisplayName = "End of another region")]
+    [DataRow("#nullable enable", "\n\n", "", DisplayName = "File without code")]
+    [DataRow("class C\n{\n}\n// The end", "\n\n", "", DisplayName = "Comment")]
+    [Requirement("RH7310-004")]
     [Requirement("SHARED-FIX-007")]
-    public async Task CodeFixKeepsTheLineBreakOfADirectiveThatEndsTheFile(string lastLines, string endOfFile)
+    public async Task CodeFixLeavesNoLineBreakBehindADirectiveOrCommentThatEndsTheFile(string keptText, string lineBreaks, string end)
     {
-        var testData = $"class C\n{{\n}}\n{lastLines}\n\n{{|RH7310:#region Types|}}\n\n#endregion";
-        var fixedData = $"class C\n{{\n}}\n{lastLines}{endOfFile}";
+        var testData = $"{keptText}{lineBreaks}{{|RH7310:#region Empty|}}\n\n#endregion{end}";
+
+        await VerifyCodeFixWithEndOfLine(testData, keptText, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, keptText, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that the end of the file stays as written where the removed region stands in front of the directive that ends it
+    /// </summary>
+    /// <param name="end">Text behind the last directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "With a line break")]
+    [DataRow("", DisplayName = "Without a line break")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task CodeFixKeepsTheEndOfTheFileBehindADirectiveThatFollowsTheRegion(string end)
+    {
+        var testData = $"class C\n{{\n}}\n\n{{|RH7310:#region Empty|}}\n\n#endregion\n\n#pragma warning restore CS1591{end}";
+        var fixedData = $"class C\n{{\n}}\n\n#pragma warning restore CS1591{end}";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application over two empty regions behind the directive that then ends the file leaves no line
+    /// break behind it, as the single fixes do
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllLeavesNoLineBreakBehindADirectiveThatEndsTheFile(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                }
+
+                                #pragma warning restore CS1591
+
+                                {|RH7310:#region First|}
+                                #endregion
+
+                                {|RH7310:#region Second|}
+                                #endregion
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                 }
+
+                                 #pragma warning restore CS1591
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     static test => test.NumberOfFixAllIterations = 1);
     }
 
     #endregion // Tests

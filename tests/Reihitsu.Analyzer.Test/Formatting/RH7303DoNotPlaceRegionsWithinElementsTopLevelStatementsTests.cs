@@ -464,6 +464,38 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
     }
 
     /// <summary>
+    /// Verifies that the file ends with a directive, without its line break, where the removal of the <c>#endregion</c> leaves that
+    /// directive as the last line
+    /// </summary>
+    /// <param name="end">Text behind the <c>#endregion</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("", DisplayName = "Without a line break behind the region")]
+    [DataRow("\n", DisplayName = "With a line break behind the region")]
+    [Requirement("RH7303-004")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task CodeFixLeavesNoLineBreakBehindADirectiveThatEndsTheFile(string end)
+    {
+        const string testData = """
+                                System.Console.WriteLine(1);
+                                {|RH7303:#region Setup|}
+                                System.Console.WriteLine(2);
+                                #pragma warning restore CS0168
+
+                                {|RH7303:#endregion|}
+                                """;
+
+        const string fixedData = """
+                                 System.Console.WriteLine(1);
+                                 System.Console.WriteLine(2);
+                                 #pragma warning restore CS0168
+                                 """;
+
+        await VerifyTopLevelCodeFix(ConvertEndOfLine($"{testData}{end}", "\n"), ConvertEndOfLine(fixedData, "\n"));
+        await VerifyTopLevelCodeFix(ConvertEndOfLine($"{testData}{end}", "\r\n"), ConvertEndOfLine(fixedData, "\r\n"));
+    }
+
+    /// <summary>
     /// Verifies that the fix of a region inside a type leaves the blank line at the start and the line break at the end of the file
     /// as written
     /// </summary>
