@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: 9779c94e9d3c (production code of 556d9801); the tests are in the commit that adds this file
+Commit: 9779c94e6b02b071effb41ed46e4da4231921c06 (production code of 556d9801); the tests are in the commit that adds this file
 Verdict: tests written
 
 Repair round 1, decision 14: 5 methods with 45 rows added to `tests/Reihitsu.Analyzer.Test/Documentation/PartialMemberDocumentationTests.cs`. 19 new rows fail and 26 pass; the 171 rows that were there pass. No existing test changed.
@@ -30,7 +30,7 @@ The 18 rows fail with 4 diagnostics where 0 are expected: the 4 parts, never the
 | later `<inheritdoc/>`, separator, `<inheritdoc cref="C"/>` | not reported | reported |
 | `<summary>a & b</summary>` (malformed), blank line, `<inheritdoc/>`, no separator | not reported | reported |
 
-With "the verdict of a declaration in one part", the first row adds a report that `main` does not make, and the third changes an output without any separator.
+With "the verdict of a declaration in one part", the first row adds a report that today's code does not make (`main` was not run), and the third changes an output without any separator.
 
 ## Not covered, and why
 - **Direct `<inheritdoc/>` in a later comment, no separator, no `<include>`**: pinned by `VerifyInheritdocInLaterCommentOfPartial{Method,Property,Indexer,Event}PartIsJudgedPartByPart` and `VerifyDiagnosticIsOnNameOfDeclarationsDocumentedByLaterComment` in the RH8203 test class; with `cref` by `VerifyInheritdocWithCrefInLaterCommentOfPartialMethodPartIsNotReported`.
