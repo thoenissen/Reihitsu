@@ -2003,7 +2003,7 @@ Where a construct around the argument list is laid out by whether it spans sever
 
 A comment, a preprocessor directive, or disabled text in the gap between the token in front of the parenthesis and the parenthesis keeps the line break (FMT-BREAK-001): the parenthesis stays at the start of its line. That gap holds a `//` or a `/* */` comment behind the last argument on its line, and a comment or a directive on a line of its own in front of the parenthesis. A comment in front of the last argument, or inside it, is not in the gap and does not keep the parenthesis on its own line.
 
-The bracketed argument list of an element access is joined by FMT-BREAK-014, and the closing parenthesis or bracket of a parameter list is placed by FMT-BREAK-011. This requirement specifies the closing parenthesis only of the argument lists it names and leaves every other parenthesized construct as the requirements that name it decide, such as FMT-BREAK-099 for the closing parenthesis of a `for` header and FMT-BREAK-100 for that of a tuple expression.
+The bracketed argument list of an element access is joined by FMT-BREAK-014, and the closing parenthesis or bracket of a parameter list is placed by FMT-BREAK-011. This requirement specifies the closing parenthesis only of the argument lists it names and leaves every other parenthesized construct as the requirements that name it decide, such as FMT-BREAK-099 for the closing parenthesis of a `for` header and FMT-BREAK-100 for that of a tuple expression or a tuple type.
 
 Why: A closing parenthesis alone on a line carries nothing and makes a call look unfinished on the line above it. A parameter list keeps its closing parenthesis on the line of the last parameter (FMT-BREAK-011), and the commas of an argument list already follow the parameter list (FMT-BREAK-012); the closing parenthesis follows them, so an argument list and a parameter list end alike. A `//` comment ends its line, and a directive must start one, so the parenthesis cannot join across either; a block comment in the gap stays where the author put it, as everywhere else this phase joins (FMT-BREAK-001). The removed line break counts for a surrounding construct as every join's does (FMT-BREAK-063), so an argument list split in front of either of its parentheses lays out alike; the maintainer decided this for the list around the argument list, at every depth. RH5102 does not report a closing parenthesis on its own line, and no rule reports it; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
@@ -4094,16 +4094,17 @@ class C
 
 ### FMT-BREAK-100 — A tuple is on one line or one element per line
 
-A tuple expression and the parenthesized names behind a `var` — in a deconstruction, a `foreach` statement, or a pattern — MUST stand on one line when it can, however long that line is, and MUST get one element per line when it cannot. From the opening through the closing parenthesis, every line break between two tokens MUST be removed, and the blank lines of its gap with it, and the formatter MUST NOT break a line there because of its length (FMT-BREAK-077), neither between two elements nor inside one, at any depth, apart from the code between braces the last bullet names. The join takes precedence over every requirement that keeps or completes a line break the author wrote inside an element, as in a `for` header (FMT-BREAK-099).
+A tuple expression, a tuple type, and the parenthesized names behind a `var` — in a deconstruction, a `foreach` statement, or a pattern — MUST stand on one line when it can, however long that line is, and a tuple expression and the names behind a `var` MUST get one element per line when they cannot. From the opening through the closing parenthesis, every line break between two tokens MUST be removed, and the blank lines of its gap with it, and the formatter MUST NOT break a line there because of its length (FMT-BREAK-077), neither between two elements nor inside one, at any depth, apart from the code between braces the last bullet names. The join takes precedence over every requirement that keeps or completes a line break the author wrote inside an element, as in a `for` header (FMT-BREAK-099).
 
 - **Wherever the tuple stands.** The tuple may be a value, an argument, an operand, or the target of a deconstruction, whether its elements are existing variables (`(first, second) = …`) or declare them (`(string first, string second) = …`). The names behind a `var` are those of `var (first, second) = …`, `foreach (var (first, second) in …)`, and `is var (first, second)`.
-- **A tuple expression, not a tuple type.** `(string First, string Second) pair` is a type, which FMT-BREAK-097 leaves as written, and a positional pattern (`is (1, 2)`) is FMT-BREAK-022's and FMT-BREAK-093's.
+- **A tuple type, wherever it stands.** The type `(string First, string Second)` is joined as the type of a member, a parameter, a local, or a loop variable, as a return type, as a type argument, a base type, or a part of a constraint, in a cast, a `typeof`, a `default`, an object or array creation, or a using alias, and inside every other type, another tuple type included. A positional pattern (`is (1, 2)`) is no tuple; it is FMT-BREAK-022's and FMT-BREAK-093's.
+- **A comment in a tuple type.** The line break of a gap that holds a comment, a directive, or disabled text stays (FMT-BREAK-001), as in `new List<(int A, // c⏎int B)>()`. Where the tuple type is the type of a declaration or a parameter, or a part of one, the formatter refuses the input instead (FMT-UNSUP-004, FMT-UNSUP-024), as for `(int X, // c⏎int Y) A { get; set; }`.
 - **A construct around the tuple.** It is a break point like any other, and it counts a line break the join removes as FMT-BREAK-063 states: an argument list, an array initializer, and a conditional expression are judged on the line the tuple becomes, and a collection expression gets one element per line.
-- **A tuple that cannot stand on one line.** Every element behind the first MUST start a line of its own — under the first one in a tuple expression (FMT-INDENT-012), and as a continuation line, one level deeper than the line its construct starts on, for the names behind a `var` (FMT-INDENT-034) — however the author wrote the tuple, when a line break is left between its parentheses after the joins: the line break of a gap that holds a comment, a directive, or disabled text, a line break of a construct that spans several lines also when it is written on one line, or one inside the text of a string or of a comment, as FMT-BREAK-099 names them. The other line breaks inside the elements are still removed, but in a tuple inside a `for` header, a construct that holds a line break which has to stay is stacked as FMT-BREAK-099 states. A construct around the tuple counts it as one that spans several lines (FMT-BREAK-013).
+- **A tuple expression, or names behind a `var`, that cannot stand on one line.** Every element behind the first MUST start a line of its own — under the first one in a tuple expression (FMT-INDENT-012), and as a continuation line, one level deeper than the line its construct starts on, for the names behind a `var` (FMT-INDENT-034) — however the author wrote the tuple, when a line break is left between its parentheses after the joins: the line break of a gap that holds a comment, a directive, or disabled text, a line break of a construct that spans several lines also when it is written on one line, or one inside the text of a string or of a comment, as FMT-BREAK-099 names them. The other line breaks inside the elements are still removed, but in a tuple inside a `for` header, a construct that holds a line break which has to stay is stacked as FMT-BREAK-099 states. A construct around the tuple counts it as one that spans several lines (FMT-BREAK-013).
 - **The other side of a deconstruction.** What stands behind the `=` of a deconstruction and is no tuple is laid out as on the right side of any other assignment: a wrap the author wrote there stays, and a break point on a line that is too long is broken. The same holds for the collection a `foreach` statement iterates.
 - **Code between braces.** The code between the braces of a block, of an initializer FMT-BREAK-021 always lays out over several lines, or of a switch expression inside the tuple is laid out as anywhere else: a wrap the author wrote there stays, and a line that is too long is wrapped.
 
-Why: The elements of a tuple are read as one value, and the names of a deconstruction as one target. The maintainer decided that a tuple and a deconstruction are not on several lines because of an authored wrap or their length, also when the line becomes too long, and that nothing inside a tuple is wrapped because of its length. A tuple that has to span lines is stacked like the arguments of a call, since a mix of one line and stacked is neither. Code between braces has lines of its own, so a wrap there does not split the tuple, and what stands behind the `=` is no part of the names in front of it. No rule reports a wrapped tuple; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: The elements of a tuple are read as one value, and the names of a deconstruction as one target. The maintainer decided that a tuple and a deconstruction are not on several lines because of an authored wrap or their length, also when the line becomes too long, and that nothing inside a tuple is wrapped because of its length. The maintainer decided the same for a tuple type, wherever it stands and however long its line becomes: a type reads as one word of its declaration (FMT-BREAK-097), and tuples are not wrapped in general. A tuple that has to span lines is stacked like the arguments of a call, since a mix of one line and stacked is neither. Code between braces has lines of its own, so a wrap there does not split the tuple, and what stands behind the `=` is no part of the names in front of it. No rule reports a wrapped tuple; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example — with the maximum line length 80; the tuples of the first two statements and those of `entry` and `found` stay long, and every wrapped one is joined, the call inside `other` included:
 
@@ -4225,7 +4226,7 @@ class C
 }
 ```
 
-Example — constructs around a wrapped tuple, and a tuple type that keeps its line break:
+Example — constructs around a wrapped tuple, and the tuple type of a local:
 
 ```csharp
 class C
@@ -4263,8 +4264,7 @@ class C
                                 (height, width)
                             ];
         var size = isWide ? (width, height) : (height, width);
-        (int Width,
-         int Height) box = (width, height);
+        (int Width, int Height) box = (width, height);
     }
 
     void Register((int, int) size, bool isWide)
@@ -4272,6 +4272,118 @@ class C
     }
 }
 ```
+
+Example — tuple types in the positions a type can take; the parameter list of `M` is judged on the line its first parameter becomes (FMT-BREAK-063), and the blank line in the type of `_first` goes with the join:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+using Pair = (int First,
+              int Second);
+
+class Base<T>
+{
+    protected T Value;
+}
+
+class C : Base<(int A,
+                int B)>
+{
+    private (int X,
+
+             int Y) _first;
+    private (
+        int X, int Y
+        )[] _second;
+
+    public (int X,
+            int Y) A
+    {
+        get;
+        set;
+    }
+
+    (int X,
+     int Y) M((int A,
+               int B) p, int q)
+    {
+        (int L,
+         (int M,
+          int N) K) t = default;
+        var list = new List<(int A,
+                             int B)>();
+        var type = typeof((int,
+                           int));
+
+        foreach ((int A,
+                  int B) item in list)
+        {
+        }
+
+        return ((int A,
+                 int B))p;
+    }
+}
+
+delegate (int A,
+          int B) Handler<T>()
+    where T : Base<(int,
+                    int)>;
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+using Pair = (int First, int Second);
+
+class Base<T>
+{
+    protected T Value;
+}
+
+class C : Base<(int A, int B)>
+{
+    private (int X, int Y) _first;
+    private (int X, int Y)[] _second;
+
+    public (int X, int Y) A { get; set; }
+
+    (int X, int Y) M((int A, int B) p, int q)
+    {
+        (int L, (int M, int N) K) t = default;
+        var list = new List<(int A, int B)>();
+        var type = typeof((int, int));
+
+        foreach ((int A, int B) item in list)
+        {
+        }
+
+        return ((int A, int B))p;
+    }
+}
+
+delegate (int A, int B) Handler<T>()
+    where T : Base<(int, int)>;
+```
+
+Example — a comment keeps its line break in a tuple type inside an expression:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    object M()
+    {
+        return new List<(int A, // c
+                         int B)>();
+    }
+}
+```
+
+is left unchanged.
 
 Example — with the maximum line length 80; an initializer, a multi-line string, and a comment keep a line break in their tuple, which then gets one element per line; `area` can stand on one line, and the calls outside the braces of `other` stay on theirs:
 

@@ -2305,11 +2305,11 @@ class LoggedOrderService(IOrderRepository orders,
 
 ### FMT-BREAK-097 — A tuple type is not broken because of its length
 
-A tuple type is no break point: the formatter MUST NOT break it because of its line's length. A break point behind it on the line breaks like any other. A line break the author wrote between two elements of a tuple type stays; FMT-BREAK-100, which joins a tuple expression, does not name the type.
+A tuple type is no break point: the formatter MUST NOT break it because of its line's length. A break point behind it on the line breaks like any other. FMT-BREAK-100 joins the line breaks an author wrote inside it.
 
 Why: A type reads as one word of its declaration, and a type argument list stays on its line as well (FMT-BREAK-083); the parameter list behind a return type usually makes the line short enough. The maintainer decided it.
 
-Example — with the maximum line length 80; the argument list of `LoadLatestEntry` has one element, so the line of `entry` stays long; the author's line break in the type of `other` stays:
+Example — with the maximum line length 80; the argument list of `LoadLatestEntry` has one element, so the line of `entry` stays long; the author's line break in the type of `other` is joined (FMT-BREAK-100):
 
 ```csharp
 class C
@@ -2334,8 +2334,7 @@ class C
     void M(dynamic access)
     {
         (string Repository, string Owner, int Revision) entry = access.LoadLatestEntry(1);
-        (string Repository,
-         string Owner) other = access.LoadLatestEntry(2);
+        (string Repository, string Owner) other = access.LoadLatestEntry(2);
     }
 
     (string Repository, string Owner, int Revision) Find(dynamic access,
