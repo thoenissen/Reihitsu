@@ -63,6 +63,8 @@ Batch 2 (`04-spec-author.md`, *Output questions* 1 to 5; options as labeled ther
 | 20 | Implementer | A `#endregion` that no `#region` opens is now reported inside an element; `main` never reported it, so decision 7's "as on `main`" was wrong for it. | The report stays; the change doc lists it, and no text claims it is as before. Named in the PR | RH7303-001 on `main` already demands a report for every `#endregion` inside executable code, each on its own, so `main` fell short of it; answer 1A gives the same for the new places | An unchanged requirement gives exactly this output. The code does not compile (CS1028) | – |
 | 21 | Implementer | Fix All of RH7303 and RH7310 removes the lines of all regions in one step instead of merging single fixes; nothing pins it for RH7310. | Accepted; a test with one Fix All application over two empty regions at the end of a file pins RH7310 | Fix All gives what the single fixes give (SHARED-FIX-002) | An unchanged requirement decides it | – |
 | 22 | Spec amendment | Does the change doc stay `Accepted` with the added change 21? | Yes | It lists a report an unchanged requirement demands (decision 20) | As decision 20 | 6e7c24b |
+| 23 | Repair 1 | Changes 22 to 24 of the change doc: does the doc stay `Accepted`, and is the text of the RH7303 rule page an output question? | Accepted; no question. The page's text is listed in the PR | 22 follows from the unchanged RH7310-005, 23 from the unchanged SHARED-FIX-002; the page says in general words what 1A and 3A of batch 1 decided and nothing beyond it | Answered pattern (1A, 3A) and unchanged requirements | 9363a62 |
+| 24 | Repair 1 | Change 23 is pinned only at the end of a file. | The test implementer pins it inside a type and inside a method body | A visible change without a test | An unchanged requirement decides it | – |
 
 ## Follow-up candidates
 
@@ -74,4 +76,4 @@ None yet.
 
 ## Next step
 
-Spec author (round 1), then a fresh spec checker on the repair, then the full audit. Text only, so no cleaner.
+Test implementer (decision 24), then a fresh spec checker on the repair, then the full audit.
