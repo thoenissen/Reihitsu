@@ -165,25 +165,6 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies a block statement chain moves each statement to the tab in front of the line of the block's opening brace,
-    /// followed by four spaces
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5103-003")]
-    [Requirement("SHARED-STMT-007")]
-    public async Task TabIndentedBlockChainFixAllKeepsTabOfOpeningBraceLineAndAddsFourSpaces()
-    {
-        const string testData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint first = 1; {|#0:int second = 2;|} {|#1:int third = 3;|}\n\t}\n}";
-        const string fixedData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint first = 1;\n\t    int second = 2;\n\t    int third = 3;\n\t}\n}";
-
-        await Verify(testData,
-                     fixedData,
-                     static config => config.NumberOfFixAllIterations = 1,
-                     Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 2));
-    }
-
-    /// <summary>
     /// Verifies that a switch-section statement chain sharing its case label's line inside an object initializer moves each
     /// statement one level below that label's line as written, where the label stands off its depth, under Fix All in one
     /// iteration as under the single fixes

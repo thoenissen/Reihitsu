@@ -151,7 +151,7 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces, a tab, and a run at the end of the line after an opening attribute bracket
+    /// Verifies that the fix deletes a space, two spaces, and a run at the end of the line after an opening attribute bracket
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -165,7 +165,7 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
                                 [{|RH6013: |}Obsolete]
                                 class C
                                 {
-                                    [{|RH6013:→|}Obsolete]
+                                    [{|RH6013:··|}Obsolete]
                                     void M()
                                     {
                                     }
@@ -214,7 +214,7 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
                                 [{|RH6013: |}Obsolete]
                                 class C
                                 {
-                                    [{|RH6013:→|}Obsolete]
+                                    [{|RH6013:··|}Obsolete]
                                     void M()
                                     {
                                     }
@@ -372,7 +372,7 @@ public class RH6013OpeningAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     {
         const string testData = """
                                 [{|#0: |}System.Obsolete]
-                                [{|#1:	|}System.CLSCompliant(true)]
+                                [{|#1:  |}System.CLSCompliant(true)]
                                 internal class TestClass
                                 {
                                 }

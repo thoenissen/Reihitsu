@@ -98,7 +98,7 @@ public class RH5028CodeMustNotContainBlankLinesAtStartOfFileAnalyzerTests : Batc
     [Requirement("RH5028-003")]
     public async Task VerifyWhitespaceOnlyFileIsReportedOverWholeFileAndEmptied()
     {
-        const string testCode = "{|RH5028:  \n\t\n    |}";
+        const string testCode = "{|RH5028:  \n  \n    |}";
 
         await Verify(testCode, string.Empty);
     }

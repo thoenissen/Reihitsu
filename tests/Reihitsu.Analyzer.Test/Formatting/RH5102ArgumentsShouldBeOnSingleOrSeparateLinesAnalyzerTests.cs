@@ -2644,7 +2644,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfALaterLineOfAnArgument(string endOfLine)
     {
         const string testData = """
@@ -2666,79 +2666,51 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld when a verbatim string argument has a tab in front of its later line, and that the
-    /// diagnostic is still reported
+    /// Verifies the SHARED-FIX-013 example of a tab in front of a later line of a verbatim string argument: the fix is
+    /// offered and the line stays as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixIsWithheldForATabInFrontOfALaterLineOfAVerbatimStringArgument(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabInFrontOfALaterLineOfAVerbatimStringArgumentStaysAsWritten(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    void M(int a, string b, int c)
-                                    {
-                                    }
+        const string source = """
+                              class C
+                              {
+                                  void N(int a, string s, int b)
+                                  {
+                                  }
 
-                                    void N()
-                                    {
-                                        M{|RH5102:(1, @"x
-                                →y",
-                                            3)|};
-                                    }
-                                }
-                                """;
+                                  void M()
+                                  {
+                                      N{|RH5102:(1, @"x
+                              →y",
+                                                   3)|};
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void N(int a, string s, int b)
+                                       {
+                                       }
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
-    }
+                                       void M()
+                                       {
+                                           N(1,
+                                             @"x
+                                   →y",
+                                             3);
+                                       }
+                                   }
+                                   """;
 
-    /// <summary>
-    /// Verifies that a tab between two tokens of an argument on one line is the argument's code: the fix is offered and keeps
-    /// it
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixKeepsATabBetweenTwoTokensOfAnArgumentOnOneLine(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void N()
-                                    {
-                                        M{|RH5102:(1+→2, 3,
-                                          4)|};
-                                    }
-
-                                    void M(params int[] values)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void N()
-                                     {
-                                         M(1+→2,
-                                           3,
-                                           4);
-                                     }
-
-                                     void M(params int[] values)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>

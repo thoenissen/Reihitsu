@@ -1763,7 +1763,7 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfTheFirstLineOfAnArgumentThatSpansLines(string endOfLine)
     {
         const string testData = """
@@ -1784,53 +1784,6 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                 """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies the other side of the tab withholding: a tab between two tokens of an argument that spans lines is the
-    /// argument's code, so the fix is offered and keeps it
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixKeepsATabBetweenTwoTokensOfAnArgumentThatSpansLines(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void N(int a, int b, int c)
-                                    {
-                                        M(
-                                            {|RH5101:a+→b
-                                                + c|},
-                                            3);
-                                    }
-
-                                    void M(int x, int y)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void N(int a, int b, int c)
-                                     {
-                                         M(a+→b
-                                               + c,
-                                           3);
-                                     }
-
-                                     void M(int x, int y)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
     /// <summary>

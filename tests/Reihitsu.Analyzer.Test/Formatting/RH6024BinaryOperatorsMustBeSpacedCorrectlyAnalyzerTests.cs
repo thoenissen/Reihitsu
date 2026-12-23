@@ -994,7 +994,7 @@ public class RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCode
                                     {
                                         var x = a{|RH6024:+|}b;
                                         var z = a  {|RH6024:+|}  b;
-                                        var w = a→{|RH6024:*|} b;
+                                        var w = a··{|RH6024:*|} b;
 
                                         return a{|RH6024:-|} -b;
                                     }

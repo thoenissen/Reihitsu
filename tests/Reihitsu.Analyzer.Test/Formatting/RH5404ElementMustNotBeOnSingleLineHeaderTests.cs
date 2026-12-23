@@ -230,29 +230,6 @@ public class RH5404ElementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies the change doc's example of a rare class: a header that spans lines with a tab in front of one of its lines
-    /// withholds the fix, while the diagnostic stays
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5404-003")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task VerifyNoFixIsOfferedForAHeaderThatSpansLinesWithATabInFrontOfALine(string endOfLine)
-    {
-        const string testCode = """
-                                using System;
-
-                                class {|RH5404:A|} :
-                                →IDisposable { public void Dispose() { } }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
-    }
-
-    /// <summary>
     /// Verifies that a record's parameter list that spans lines is kept in the header: its spacing and the column of its second
     /// line stay, and only the body is laid out
     /// </summary>

@@ -77,34 +77,26 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifies that a tab immediately before a semicolon is detected and fixed
+    /// Verifies that a tab immediately before a semicolon is reported, and that no fix is offered, because RH5601
+    /// reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6003-001")]
-    [Requirement("RH6003-004")]
-    public async Task VerifyTabBeforeSemicolonIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyTabBeforeSemicolonIsDetectedAndNotFixed()
     {
         const string testData = """
                                 internal class TestClass
                                 {
                                     void Method()
                                     {
-                                        var value = 0{|#0:	|};
+                                        var value = 0{|RH6003:	|};
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     void Method()
-                                     {
-                                         var value = 0;
-                                     }
-                                 }
-                                 """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -733,7 +725,7 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
                                     void Method()
                                     {
                                         int first = 1{|#0: |};
-                                        int second = 2{|#1:	|};
+                                        int second = 2{|#1:  |};
                                     }
                                 }
                                 """;

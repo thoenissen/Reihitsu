@@ -3044,7 +3044,8 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the tab that indents a namespace with a body in front of every directive below a header
+    /// Verifies that the fix keeps the two spaces that indent a namespace with a body in front of every directive below
+    /// a header
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3053,7 +3054,7 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     [Requirement("FMT-USING-011")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task CodeFixKeepsTabIndentationBelowAHeader(string endOfLine)
+    public async Task CodeFixKeepsAnIndentationOfTwoSpacesBelowAHeader(string endOfLine)
     {
         const string testCode = """
                                 namespace N
@@ -3081,7 +3082,7 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testCode.Replace("    ", "\t"), fixedCode.Replace("    ", "\t"), endOfLine);
+        await VerifyCodeFixWithEndOfLine(testCode.Replace("    ", "  "), fixedCode.Replace("    ", "  "), endOfLine);
     }
 
     /// <summary>
@@ -3305,16 +3306,15 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     }
 
     /// <summary>
-    /// Verifies that the code fix takes a line that holds only a tab as the end of the header and keeps the tab as written
+    /// Verifies that no fix is offered where a line below the header holds only a tab, because RH5601 reports the tab
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-USING-009")]
-    [Requirement("FMT-USING-011")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task CodeFixTakesLineOfTabAsEndOfHeader(string endOfLine)
+    public async Task NoCodeFixIsOfferedForALineOfATabBelowAHeader(string endOfLine)
     {
         const string testCode = """
                                 // Header
@@ -3329,21 +3329,7 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
                                 }
                                 """;
 
-        const string fixedCode = """
-                                 // Header
-                                 →
-                                 using System;
-
-                                 // About Linq
-                                 using System.Linq;
-
-                                 class C
-                                 {
-                                     int x;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ReplacePlaceholders(testCode), ReplacePlaceholders(fixedCode), endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
     }
 
     /// <summary>

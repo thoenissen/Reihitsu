@@ -2428,11 +2428,11 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     }
 
     /// <summary>
-    /// Verifies the spec example: no fix is offered when a tab stands in front of the if
+    /// Verifies that no fix is offered when a tab stands in front of the if, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BRACE-003")]
+    [Requirement("SHARED-FIX-015")]
     public async Task NoFixIsOfferedForATabInFrontOfTheIf()
     {
         var testCode = ExpandWhitespaceMarkers("""
@@ -2450,48 +2450,12 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     }
 
     /// <summary>
-    /// Verifies that a tab in front of a body below its if, with spaces in front of the if, does not withhold the fix, and
-    /// the body line keeps its tabs
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-BRACE-002")]
-    [Requirement("SHARED-BRACE-003")]
-    public async Task FixIsOfferedForATabInFrontOfABodyBelowItsIf()
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               class C
-                                               {
-                                                   void M(bool a, int b)
-                                                   {
-                                                       if (a)
-                                               →→→{|RH5405:M(a, b);|}
-                                                   }
-                                               }
-                                               """);
-        var fixedCode = ExpandWhitespaceMarkers("""
-                                                class C
-                                                {
-                                                    void M(bool a, int b)
-                                                    {
-                                                        if (a)
-                                                        {
-                                                →→→M(a, b);
-                                                        }
-                                                    }
-                                                }
-                                                """);
-
-        await Verify(testCode, fixedCode);
-    }
-
-    /// <summary>
     /// Verifies that a tab inside a string literal of the body does not withhold the fix and stays in the literal
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BRACE-002")]
-    [Requirement("SHARED-BRACE-003")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsOfferedForATabInsideAStringLiteralOfTheBody()
     {
         var testCode = ExpandWhitespaceMarkers("""

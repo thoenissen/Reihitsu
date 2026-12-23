@@ -197,7 +197,7 @@ public class RH5603FileMustNotEndWithANewlineAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies that several whitespace-only lines of spaces and tabs between the trailing line breaks all belong to them
+    /// Verifies that several whitespace-only lines of spaces between the trailing line breaks all belong to them
     /// and are deleted in one application
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -207,7 +207,7 @@ public class RH5603FileMustNotEndWithANewlineAnalyzerTests : BatchCodeFixTestsBa
     [Requirement("RH5603-004")]
     public async Task VerifySeveralWhitespaceOnlyLinesInTheTrailingLineBreaksArePartOfTheDiagnosticAndAreDeleted()
     {
-        const string testData = "class C\n{\n}{|#0:\n  \n\t\n\n|}";
+        const string testData = "class C\n{\n}{|#0:\n  \n    \n\n|}";
         const string fixedData = "class C\n{\n}";
 
         await Verify(testData, fixedData, Diagnostics(RH5603FileMustNotEndWithANewlineAnalyzer.DiagnosticId, MessageFormat));

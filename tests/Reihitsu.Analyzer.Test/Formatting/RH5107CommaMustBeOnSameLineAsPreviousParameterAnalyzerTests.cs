@@ -266,7 +266,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a tab following the comma is collapsed like any other whitespace, not just the single space
+    /// Verifies that several spaces following the comma are collapsed, not just the single space
     /// the previous implementation special-cased, and that the fix preserves the document's carriage-return/
     /// line-feed end-of-line style rather than introducing a bare line feed. Uses the raw-text code fix helper
     /// instead of the markup verifier, because that verifier normalizes line endings during comparison and could
@@ -275,9 +275,9 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5107-003")]
-    public async Task VerifyTabAfterCommaIsCollapsedWithCarriageReturnLineFeedPreserved()
+    public async Task VerifySpacesAfterCommaAreCollapsedWithCarriageReturnLineFeedPreserved()
     {
-        const string testData = "internal class TestClass\r\n{\r\n    void Method(int first\r\n                ,\tint second)\r\n    {\r\n    }\r\n}";
+        const string testData = "internal class TestClass\r\n{\r\n    void Method(int first\r\n                ,    int second)\r\n    {\r\n    }\r\n}";
         const string expectedFixedData = "internal class TestClass\r\n{\r\n    void Method(int first,\r\n                int second)\r\n    {\r\n    }\r\n}";
 
         var fixedSource = await ApplyCodeFixAsync(testData);
@@ -2143,73 +2143,10 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
     [DataRow("(int a\n           {|RH5107:,|} int b = 1 +\n→→→→→ 2)", "\r\n", DisplayName = "Later line, CRLF")]
     [DataRow("(int a\n           {|RH5107:,|}\n→→→int b = 1 +\n                     2)", "\n", DisplayName = "First line, LF")]
     [DataRow("(int a\n           {|RH5107:,|}\n→→→int b = 1 +\n                     2)", "\r\n", DisplayName = "First line, CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfAMovingLineOfAParameterThatSpansLines(string list, string endOfLine)
     {
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers($"class C\n{{\n    void M{list}\n    {{\n    }}\n}}"), endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a parameter on one line withholds nothing: the fix is offered and aligns the parameter,
-    /// where the parameter starts the line and where the reported comma does, under LF and CRLF line endings
-    /// </summary>
-    /// <param name="list">The parameter list behind <c>void M</c>, with the reported comma marked and tabs written as arrows</param>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("(int a\n           {|RH5107:,|}\n→→→int b)", "\n", DisplayName = "Parameter starts the line, LF")]
-    [DataRow("(int a\n           {|RH5107:,|}\n→→→int b)", "\r\n", DisplayName = "Parameter starts the line, CRLF")]
-    [DataRow("(int a\n→→→{|RH5107:,|} int b)", "\n", DisplayName = "Comma starts the line, LF")]
-    [DataRow("(int a\n→→→{|RH5107:,|} int b)", "\r\n", DisplayName = "Comma starts the line, CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixAlignsAParameterOnOneLineWithATabInFrontOfIt(string list, string endOfLine)
-    {
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(int a,
-                                            int b)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers($"class C\n{{\n    void M{list}\n    {{\n    }}\n}}"), fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of the line on which the opening parenthesis stands counts as one column: the parameters
-    /// align one column right of the parenthesis counted that way, and the tab stays, under LF and CRLF line endings
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixCountsATabInFrontOfTheLineOfTheOpeningParenthesisAsOneColumn(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                →void M(int x, int a
-                                →       {|RH5107:,|} int b)
-                                →{
-                                →}
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                 →void M(int x,
-                                         int a,
-                                         int b)
-                                 →{
-                                 →}
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
     /// <summary>

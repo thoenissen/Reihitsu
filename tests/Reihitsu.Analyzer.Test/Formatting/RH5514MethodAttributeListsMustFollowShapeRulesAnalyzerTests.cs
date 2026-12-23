@@ -1053,17 +1053,16 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the spec example: the further list of a tab-indented list starts behind a tab, and the tabs in front of
-    /// the declaration and the method braces stay, under LF and CRLF line endings
+    /// Verifies that no fix is offered for a tab-indented list, because RH5601 reports the tab, under LF and CRLF line
+    /// endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5514-004")]
-    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task SplitFixCopiesTheTabInFrontOfTheReportedList(string endOfLine)
+    public async Task NoSplitFixIsOfferedForATabIndentedList(string endOfLine)
     {
         var testData = ExpandWhitespaceMarkers("""
                                                class C
@@ -1073,52 +1072,17 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                                →{
                                                →}
                                                }
-                                               """);
-        var fixedData = ExpandWhitespaceMarkers("""
-                                                class C
-                                                {
-                                                →[A]
-                                                →[B]
-                                                →void M()
-                                                →{
-                                                →}
-                                                }
-                                                """);
 
-        await VerifySplitFix(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies the spec example: the further list of a list behind a tab and four spaces starts behind a tab and four
-    /// spaces
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5514-004")]
-    [Requirement("SHARED-ATTR-017")]
-    public async Task SplitFixCopiesATabAndFourSpacesInFrontOfTheReportedList()
-    {
-        var testData = ExpandWhitespaceMarkers("""
-                                               class C
+                                               class AAttribute : System.Attribute
                                                {
-                                               →····{|RH5514:[A, B]|}
-                                               →····void M()
-                                               →····{
-                                               →····}
+                                               }
+
+                                               class BAttribute : System.Attribute
+                                               {
                                                }
                                                """);
-        var fixedData = ExpandWhitespaceMarkers("""
-                                                class C
-                                                {
-                                                →····[A]
-                                                →····[B]
-                                                →····void M()
-                                                →····{
-                                                →····}
-                                                }
-                                                """);
 
-        await VerifySplitFix(testData, fixedData, "\n");
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>

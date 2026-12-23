@@ -91,7 +91,7 @@ public class RH6007OpeningSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
                                 + "{\n"
                                 + "    void Method(int[] arr)\n"
                                 + "    {\n"
-                                + "        int[{|#0: |}] e = [{|#1:\t|}1, 2];\n"
+                                + "        int[{|#0: |}] e = [{|#1:  |}1, 2];\n"
                                 + "        int[{|#2: |},] g = null;\n"
                                 + "        var y = new int[{|#3: |}2];\n"
                                 + "        var p = arr is [{|#4: |}1, ..];\n"

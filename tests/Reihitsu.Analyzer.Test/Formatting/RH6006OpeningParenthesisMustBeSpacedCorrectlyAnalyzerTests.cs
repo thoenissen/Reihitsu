@@ -115,7 +115,7 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
                                 + "{\n"
                                 + "    void Method(int a)\n"
                                 + "    {\n"
-                                + "        Method({|#0:\t|}a);\n"
+                                + "        Method({|#0:  |}a);\n"
                                 + "        Other({|#1: |});\n"
                                 + "        Method({|#2:   |}\n"
                                 + "            a);\n"

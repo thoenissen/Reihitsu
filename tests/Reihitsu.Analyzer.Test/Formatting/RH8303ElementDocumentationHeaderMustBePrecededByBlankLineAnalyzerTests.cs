@@ -1166,7 +1166,7 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that the fix removes every white-space character between the code and the moved comment, tabs included
+    /// Verifies that the fix removes every white-space character between the code and the moved comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1176,7 +1176,7 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
         var testData = ExpandWhitespaceMarkers("""
                                                class C
                                                {
-                                                   int A;··→ {|RH8303:///|} <summary>B</summary>
+                                                   int A;····{|RH8303:///|} <summary>B</summary>
                                                    int B;
                                                }
                                                """);

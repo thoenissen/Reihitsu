@@ -606,15 +606,15 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the tab indentation in front of the field and does not repeat the field
+    /// Verifies that the fix keeps the indentation in front of the field and does not repeat the field
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8304-004")]
-    public async Task VerifyFixKeepsTabIndentationInFrontOfCode()
+    public async Task VerifyFixKeepsTheIndentationInFrontOfCode()
     {
-        const string testData = "class C\n{\n\tint A; /// <summary>S</summary><remarks>R</remarks>\n\tint B;\n}";
-        const string fixedData = "class C\n{\n\tint A; /// <summary>S</summary>\n\t/// <remarks>R</remarks>\n\tint B;\n}";
+        const string testData = "class C\n{\n    int A; /// <summary>S</summary><remarks>R</remarks>\n    int B;\n}";
+        const string fixedData = "class C\n{\n    int A; /// <summary>S</summary>\n    /// <remarks>R</remarks>\n    int B;\n}";
 
         var actual = await ApplyCodeFixAsync(testData);
 

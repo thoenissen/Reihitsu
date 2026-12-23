@@ -1021,22 +1021,17 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that two tabs in front of the declaration's value count as one column each, so the fix lays out the braces from
-    /// <c>new</c> in its character column, and its result is not reported again
+    /// Verifies that no fix is offered for an object creation in a document indented with tabs, because RH5601 reports
+    /// the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyCreationBehindTabsIsFixedFromNewInItsCharacterColumn()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyNoFixIsOfferedForACreationBehindTabs()
     {
-        const string testData = "using System.Collections.Generic;\n\nclass C\n{\n\tvoid M()\n\t{\n\t\tvar d = {|#0:new List<int>\n\t\t  {\n\t\t\t1\n\t\t  }|};\n\t}\n}";
-        const string fixedData = "using System.Collections.Generic;\n\nclass C\n{\n\tvoid M()\n\t{\n\t\tvar d = new List<int>\n          {\n              1\n          };\n\t}\n}";
+        const string testData = "using System.Collections.Generic;\n\nclass C\n{\n\tvoid M()\n\t{\n\t\tvar d = {|RH5303:new List<int>\n\t\t  {\n\t\t\t1\n\t\t  }|};\n\t}\n}";
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -3462,45 +3457,6 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a comment above an element withholds nothing, because the lines above the elements do
-    /// not stay with them, and the comment is laid out with the elements
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5303-005")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixIsOfferedForATabInFrontOfACommentAboveAnElement(string endOfLine)
-    {
-        const string testData = """
-                                using System.Collections.Generic;
-                                class C
-                                {
-                                    List<int> M() => {|RH5303:new List<int> { 1,
-                                →→→// c
-                                        2 }|};
-                                }
-                                """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
-                                 class C
-                                 {
-                                     List<int> M() => new List<int>
-                                                      {
-                                                          1,
-
-                                                          // c
-                                                          2
-                                                      };
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
     #endregion // Tests

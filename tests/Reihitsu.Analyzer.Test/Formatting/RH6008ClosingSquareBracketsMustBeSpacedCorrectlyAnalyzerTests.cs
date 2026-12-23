@@ -234,7 +234,7 @@ public class RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
                                 + "    void Method()\n"
                                 + "    {\n"
                                 + "        int[,{|#0: |}] g = null;\n"
-                                + "        int[] e = [1, 2{|#1:\t|}];\n"
+                                + "        int[] e = [1, 2{|#1:  |}];\n"
                                 + "        var y = new int[2{|#2: |}];\n"
                                 + "    }\n"
                                 + "}";

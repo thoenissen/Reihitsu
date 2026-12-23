@@ -2645,8 +2645,8 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the SHARED-STMT-007 example of a line on which the list opens that is indented with a tab: the moved
-    /// statement starts with the tab in front of the block's opening brace, followed by four spaces, under LF and CRLF
+    /// Verifies the SHARED-STMT-007 example of a line on which the list opens that begins inside a comment, behind a tab: the
+    /// moved statement starts behind one space for the tab and four spaces, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2654,27 +2654,45 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("SHARED-STMT-007")]
-    public async Task SpecExampleMovedStatementKeepsTabOfOpeningLineAndAddsFourSpaces(string endOfLine)
+    [Requirement("SHARED-FIX-016")]
+    public async Task SpecExampleMovedStatementCopiesTheTabInFrontOfTheOpeningLineAsASpace(string endOfLine)
     {
-        const string testCode = "class C\n{\n\tvoid M(int a)\n\t{\n\t\ta++; {|RH5002:if|} (a > 0) { }\n\t}\n}";
-        const string fixedCode = "class C\n{\n\tvoid M(int a)\n\t{\n\t\ta++;\n\n\t    if (a > 0) { }\n\t}\n}";
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  /* a
+                              →*/ { a++; {|RH5002:if|} (a > 0) { }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       /* a
+                                   →*/ { a++;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+                                        if (a > 0) { }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a line on which the list opens that is indented with a tab followed by spaces is repeated as written,
-    /// tab and spaces, followed by four spaces
+    /// Verifies that no fix is offered where the line on which the list opens is indented with a tab followed by
+    /// spaces, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-STMT-007")]
-    public async Task MovedStatementKeepsTabAndSpacesOfOpeningLineAndAddsFourSpaces()
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedWhereTheOpeningLineIsIndentedWithATabAndSpaces()
     {
         const string testCode = "class C\n{\n\tvoid M(int a)\n\t  {\n\t\ta++; {|RH5002:if|} (a > 0) { }\n\t  }\n}";
-        const string fixedCode = "class C\n{\n\tvoid M(int a)\n\t  {\n\t\ta++;\n\n\t      if (a > 0) { }\n\t  }\n}";
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
     /// <summary>

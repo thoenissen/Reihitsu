@@ -1645,8 +1645,9 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
     }
 
     /// <summary>
-    /// Verifying that a tab at the start of a moving line counts as one column: the continuation line starts with one
-    /// tab, fewer whitespace characters than the shift of four columns to the left removes, so no code fix is offered
+    /// Verifying that a tab at the start of a moving line counts as one column: the later line of the member's
+    /// documentation comment starts with one tab, fewer whitespace characters than the shift of four columns to the
+    /// left removes, so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1658,8 +1659,9 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
                               class C
                               {
                                   private int _a;
-                                      private readonly int {|RH7109:_b|} = 1
-                              {TAB}+ 2;
+                                      /// <summary>b
+                              {TAB}/// </summary>
+                                      private readonly int {|RH7109:_b|} = 1;
                               }
                               """;
 
@@ -1669,7 +1671,7 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
     /// <summary>
     /// Verifying that a shift to the right writes spaces in front of a moving line that starts with a tab and keeps the
     /// tab: the field is indented two columns less than its slot, so every one of its lines moves two columns to the
-    /// right
+    /// right, the later line of its documentation comment included
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1677,22 +1679,25 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-FIX-015")]
     public async Task RightShiftWritesSpacesInFrontOfATabAtTheStartOfAMovingLine(string endOfLine)
     {
         const string source = """
                               class C
                               {
                                   private int _a;
-                                private readonly int {|RH7109:_b|} = 1
-                              {TAB}+ 2;
+                                /// <summary>b
+                              {TAB}/// </summary>
+                                private readonly int {|RH7109:_b|} = 1;
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       private readonly int _b = 1
-                                     {TAB}+ 2;
+                                       /// <summary>b
+                                     {TAB}/// </summary>
+                                       private readonly int _b = 1;
                                        private int _a;
                                    }
                                    """;
