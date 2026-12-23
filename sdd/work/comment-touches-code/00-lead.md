@@ -48,5 +48,5 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: claim, intake check
-- Next: spec author
+- Last step: spec author handed over shape questions 1 to 6 (`01-spec-author.md`), asked in the chat as batch 1
+- Next: record the answers above, then continue or respawn the spec author for the full draft
