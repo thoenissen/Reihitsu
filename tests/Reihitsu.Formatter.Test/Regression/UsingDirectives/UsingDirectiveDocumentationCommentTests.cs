@@ -631,5 +631,348 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the example of FMT-USING-006: the comment in front of an ordinary comment moves above its directive too, because it
+    /// would document the type once the comment behind the ordinary one has moved
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public void BothCommentsAroundAnOrdinaryCommentArePlacedAboveTheirDirective()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /** a */ /* b */ /// c
+                             using System.Linq;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System.Linq;
+
+                                /** a */
+                                /// c
+                                using System.Text; /* b */
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that two <c>/** */</c> comments around an ordinary comment both move above their directive
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public void BothDelimitedCommentsAroundAnOrdinaryCommentArePlacedAboveTheirDirective()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /** a */ /* b */ /** c */
+                             using System.Linq;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System.Linq;
+
+                                /** a */
+                                /** c */
+                                using System.Text; /* b */
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that each of three documentation comments moves above its directive, although an ordinary comment stands behind each
+    /// of the first two, and that the ordinary comments stay
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public void EveryCommentIsPlacedAboveItsDirectiveWhereOrdinaryCommentsStandBetweenThem()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /** a */ /* b */ /** c */ /* d */ /// e
+                             using System.Linq;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System.Linq;
+
+                                /** a */
+                                /** c */
+                                /// e
+                                using System.Text; /* b */ /* d */
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the comments around an ordinary comment move above their directive at its indentation inside a block-scoped
+    /// namespace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public void BothCommentsAroundAnOrdinaryCommentArePlacedAboveTheirDirectiveInsideANamespace()
+    {
+        // Arrange
+        const string input = """
+                             namespace N
+                             {
+                                 using System.Text; /** a */ /* b */ /// c
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                     int _x;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                namespace N
+                                {
+                                    using System.Linq;
+
+                                    /** a */
+                                    /// c
+                                    using System.Text; /* b */
+
+                                    class C
+                                    {
+                                        int _x;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the comment in front of an ordinary comment stays behind its directive when the type has a documentation comment
+    /// of its own, from which the ordinary comment detaches it, while the comment behind the ordinary one moves
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public void CommentDetachedFromTheCommentOfTheTypeStaysWhileTheOneBehindTheOrdinaryCommentMoves()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /** a */ /* b */ /// c
+                             using System.Linq;
+
+                             /// S
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System.Linq;
+
+                                /// c
+                                using System.Text; /** a */ /* b */
+
+                                /// S
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that all comments stay behind their directive when an ordinary comment on its own line detaches them from the
+    /// documentation comment of the type
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    public void EveryCommentStaysBehindItsDirectiveWhenACommentLineDetachesThemFromTheCommentOfTheType()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /** a */ /* b */ /// c
+                             using System.Linq;
+
+                             // note
+                             /// S
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System.Linq;
+                                using System.Text; /** a */ /* b */ /// c
+
+                                // note
+                                /// S
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that several comments travel with their directive in front of a namespace, and that the comment on a line of its own
+    /// below them leads the next directive
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-014")]
+    public void SeveralCommentsMoveWithTheirDirectiveInFrontOfANamespace()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /** a */ /* b */ /// c
+                             // d
+                             using System.Linq;
+
+                             namespace N;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                // d
+                                using System.Linq;
+                                using System.Text; /** a */ /* b */ /// c
+
+                                namespace N;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a comment on a line of its own below several comments leads the next directive, while the documentation comments
+    /// move above their own directive in front of a type
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public void CommentLineBelowCommentsThatMoveAboveTheirDirectiveLeadsTheNextDirective()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /** a */ /* b */ /// c
+                             // d
+                             using System.Linq;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                // d
+                                using System.Linq;
+
+                                /** a */
+                                /// c
+                                using System.Text; /* b */
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that one space stands in front of the ordinary comment that stays behind a directive when the documentation comment in
+    /// front of it moves above the directive
+    /// </summary>
+    /// <param name="comments">The text behind the directive</param>
+    /// <param name="moved">The comments above the directive as laid out</param>
+    /// <param name="kept">The text behind the directive as laid out</param>
+    [TestMethod]
+    [DataRow(" /** a */ // b", "/** a */", " // b", DisplayName = "Single-line comment behind it")]
+    [DataRow(" /** a */ /* b */", "/** a */", " /* b */", DisplayName = "Delimited comment behind it")]
+    [DataRow(" /* x */ /** a */ // b", "/** a */", " /* x */ // b", DisplayName = "Ordinary comments on both sides")]
+    [DataRow(" /** a */ /** c */ // b", "/** a */\n/** c */", " // b", DisplayName = "Two comments that move")]
+    [DataRow(" /** a */// b", "/** a */", " // b", DisplayName = "Space in front only")]
+    [DataRow("/** a */ // b", "/** a */", " // b", DisplayName = "Space behind only")]
+    [Requirement("FMT-USING-006")]
+    public void OneSpaceStaysWhereACommentMovesAwayInFrontOfAnOrdinaryComment(string comments, string moved, string kept)
+    {
+        // Arrange
+        var input = $$"""
+                      using System.Text;{{comments}}
+                      using System.Linq;
+
+                      class C
+                      {
+                          int x;
+                      }
+                      """;
+        var expected = $$"""
+                         using System.Linq;
+
+                         {{moved}}
+                         using System.Text;{{kept}}
+
+                         class C
+                         {
+                             int x;
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }

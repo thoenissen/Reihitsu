@@ -508,5 +508,166 @@ public class CommentBehindOpeningBraceTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the example of FMT-BLANK-007: the blank line below the brace goes when a documentation comment moves off the brace with
+    /// an ordinary comment behind it, while the one below such comments on a line of their own and the one above a region directive stay
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-BLANK-010")]
+    [Requirement("FMT-DOC-001")]
+    [Requirement("FMT-DOC-002")]
+    public void BlankLineBelowCommentsMovedOffTheBraceIsRemoved()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             { /** a */ // b
+
+                                 int _a;
+                             }
+
+                             enum E
+                             { /* x */ /** a */ /* b */
+
+                                 First
+                             }
+
+                             class D
+                             {
+                                 /** a */ // b
+
+                                 int _a;
+                             }
+
+                             class F
+                             { /** a */ // b
+
+                                 #region R
+
+                                 int _a;
+
+                                 #endregion // R
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /** a */ // b
+                                    int _a;
+                                }
+
+                                enum E
+                                { /* x */
+                                    /** a */ /* b */
+                                    First
+                                }
+
+                                class D
+                                {
+                                    /** a */ // b
+
+                                    int _a;
+                                }
+
+                                class F
+                                {
+                                    /** a */ // b
+
+                                    #region R
+
+                                    int _a;
+
+                                    #endregion // R
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line stands below a documentation comment that moves off the brace, whether the input holds none, one, or
+    /// two, in a namespace, a type, and an enum, also in front of a comment line and of a directive that is no region directive
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="blankLines">Blank lines below the brace's line in the input</param>
+    [TestMethod]
+    [DataRow("/** a */ // b", "")]
+    [DataRow("/** a */ // b", "\n")]
+    [DataRow("/** a */ // b", "\n\n")]
+    [DataRow("/** a */ /* b */", "")]
+    [DataRow("/** a */ /* b */", "\n")]
+    [DataRow("/** a */ /* b */", "\n\n")]
+    [DataRow("/** a */", "")]
+    [DataRow("/** a */", "\n")]
+    [DataRow("/** a */", "\n\n")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-DOC-001")]
+    public void NoBlankLineStandsBelowCommentsMovedOffTheBrace(string comment, string blankLines)
+    {
+        // Arrange
+        var input = $$"""
+                      namespace N
+                      { {{comment}}
+                      {{blankLines}}    struct S
+                          { {{comment}}
+                      {{blankLines}}        int _a;
+                          }
+
+                          enum E
+                          { {{comment}}
+                      {{blankLines}}        A
+                          }
+
+                          class C
+                          { {{comment}}
+                      {{blankLines}}        // own line
+                              int _a;
+                          }
+
+                          class D
+                          { {{comment}}
+                      {{blankLines}}#pragma warning disable CS0169
+                              int _a;
+                          }
+                      }
+                      """;
+        var expected = $$"""
+                         namespace N
+                         {
+                             {{comment}}
+                             struct S
+                             {
+                                 {{comment}}
+                                 int _a;
+                             }
+
+                             enum E
+                             {
+                                 {{comment}}
+                                 A
+                             }
+
+                             class C
+                             {
+                                 {{comment}}
+                                 // own line
+                                 int _a;
+                             }
+
+                             class D
+                             {
+                                 {{comment}}
+                         #pragma warning disable CS0169
+                                 int _a;
+                             }
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }

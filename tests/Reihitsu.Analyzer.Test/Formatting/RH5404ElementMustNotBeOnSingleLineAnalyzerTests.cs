@@ -3653,6 +3653,35 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
     }
 
+    /// <summary>
+    /// Verifies that the fix leaves no blank line below a documentation comment that it moves off the opening brace together with the
+    /// ordinary comment behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-DOC-001")]
+    public async Task VerifyFixRemovesTheBlankLineBelowCommentsMovedOffTheBrace()
+    {
+        const string testData = """
+                                class {|RH5404:C|}
+                                { /** a */ // b
+
+                                    int _a; }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     /** a */ // b
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
     #endregion // Tests
 
     #region Methods

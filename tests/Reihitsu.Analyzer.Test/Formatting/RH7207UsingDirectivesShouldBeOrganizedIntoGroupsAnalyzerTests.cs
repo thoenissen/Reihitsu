@@ -3644,6 +3644,103 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzerTests : Bat
         await Verify(testData, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the fix places both documentation comments around an ordinary comment above their directive when the directive
+    /// becomes the last one in front of a type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public async Task FixPlacesBothCommentsAroundAnOrdinaryCommentAboveTheirDirective()
+    {
+        const string testData = """
+                                using {|RH7207:System.Text|}; /** a */ /* b */ /// c
+                                using System.Linq;
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Linq;
+
+                                 /** a */
+                                 /// c
+                                 using System.Text; /* b */
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix places both <c>/** */</c> comments around an ordinary comment above their directive when the directive
+    /// becomes the last one in front of a type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public async Task FixPlacesBothDelimitedCommentsAroundAnOrdinaryCommentAboveTheirDirective()
+    {
+        const string testData = """
+                                using {|RH7207:System.Text|}; /** a */ /* b */ /** c */
+                                using System.Linq;
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Linq;
+
+                                 /** a */
+                                 /** c */
+                                 using System.Text; /* b */
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that one space stands in front of the ordinary comment that stays behind the directive when the fix places the
+    /// documentation comment in front of it above the directive
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    public async Task FixKeepsOneSpaceInFrontOfTheOrdinaryCommentBehindACommentThatMoves()
+    {
+        const string testData = """
+                                using {|RH7207:System.Text|}; /** a */ // b
+                                using System.Linq;
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Linq;
+
+                                 /** a */
+                                 using System.Text; // b
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

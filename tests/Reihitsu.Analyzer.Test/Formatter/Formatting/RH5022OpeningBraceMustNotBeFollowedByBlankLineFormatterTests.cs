@@ -69,8 +69,8 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineFormatterTests : Form
 
     /// <summary>
     /// Verifies that the formatter removes the blank line below an ordinary comment that follows a documentation comment behind the
-    /// opening brace of a block, an accessor list, and an initializer, where the comments stay behind the brace. Behind the opening
-    /// brace of a type and an enum, the documentation comment documents the member below it and starts a new line
+    /// opening brace of a block, an accessor list, and an initializer, where the comments stay behind the brace, and of a type and an
+    /// enum, where the documentation comment documents the member below it and starts a new line
     /// </summary>
     /// <param name="comment">Text behind the opening brace</param>
     /// <param name="documentation">The opening brace of the type or the enum and the text behind it as laid out</param>
@@ -93,7 +93,8 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineFormatterTests : Form
         var input = $$"""
                       class C
                       { {{comment}}
-                          private int[] _a = new[]
+                      {|RH5022:
+                      |}    private int[] _a = new[]
                                              { {{comment}}
                       {|RH5022:
                       |}                           1,
@@ -116,7 +117,8 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineFormatterTests : Form
 
                       enum E
                       { {{comment}}
-                          A,
+                      {|RH5022:
+                      |}    A,
                           B
                       }
                       """;
