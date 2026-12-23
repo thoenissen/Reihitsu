@@ -32,6 +32,7 @@ Batch 1 (questions as in 01-spec-author.md), answered in the chat on 2026-12-23:
 | 4 | Later roles | Role agents are registered since the spec author's hand-back | Spawn later roles by their `subagent_type` | Ends decision 1 | Process only | - |
 | 5 | Spec author | Is the change doc accepted? | Yes, with the skeptic's amendments; the spec author sets the status | Every visible output change follows from answers 1A, 2A, 3A | Each is covered by a recorded answer | - |
 | 6 | Skeptic | Are the four wording findings of 03 taken? | All four | They correct statements about unchanged behavior and complete the list of affected requirements | Wording only | - |
+| 7 | Audit 1 | Is finding #1 (RH5111 reads the kind list from RH6023's analyzer class) repaired in this run? | Yes, repair round 1: one neutral owner in `Reihitsu.Analyzer/Core` that both analyzers read. Production goes to the implementer first, then the completeness test to the test implementer if it names the old owner | PR-introduced coupling, small, no output changes; analysis-only code, so escalation 9 does not apply | No output changes | - |
 
 ## Follow-up candidates
 
@@ -39,7 +40,7 @@ Batch 1 (questions as in 01-spec-author.md), answered in the chat on 2026-12-23:
 
 ## State
 
-- Audited SHA: none. Open worklist: none.
-- Last step: spec checker (08), consistent. Next step: full audit (09), then validator, then publishing.
+- Audited SHA: eb7a8ef5 (audit 1, one medium finding). Open worklist: #1 (repair round 1).
+- Last step: audit 1 (09). Next step: repair round 1: implementer (10), cleaner, spec checker, auditor on the repair, then validator.
 - To do at publishing: delete `squad/deferred/rh5111-nested-simple-assignment.md`; add the sighting to `anonymous-member-and-let-equals-on-own-line.md` and correct its option of widening RH5111.
 - Usage: the run was taken over by a second session on 2026-12-23. The usage of the first session (its lead and the first spec author pass) is missing from the usage table; the run's note says so.
