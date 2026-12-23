@@ -489,13 +489,14 @@ class C
 A rule that checks a region MUST NOT report a comment directly before a link of a member-access chain when at least one other link of the same chain stands in front of the comment. That earlier link is the chain's anchor, whether or not it is a call. For this requirement:
 
 - A link is a member access or a member binding together with its operator `.`, `?.`, `!.`, `!?.`, or `->`. The comment is directly before the link when it stands before the first character of the operator: the `.`, the `?` of `?.`, the `!` of `!.` and `!?.`, or the `-` of `->`.
+- The dots of a dotted name are link operators where the name is, or starts, an expression outside a pattern, such as an argument or the receiver of a call: in `System.Math.Abs(1)`, `System` is the root and `.Math` the first link, whether a name denotes a namespace, a type, or a value. They are none where the syntax takes only a type, such as behind `new`, in `typeof`, in a cast, or in a type argument. The `::` behind an alias is no link operator: `global::System` is a root. This requirement decides a dotted name in these positions only.
 - An argument list and an element access, plain (`[0]`) or conditional (`?[0]`), belong to the element in front of them and are not links, and neither is a null-forgiving `!` that no link operator contains.
 - A postfix `++` or `--` is an operator and not a link. The chain goes on behind it, so a link in front of it still anchors a link behind it.
 - A chain starts at its root, the expression in front of its first link that is itself no member access, no argument list, no element access, and no postfix operator, such as a name, `this`, an object creation, or an expression in parentheses. A link inside the root, inside an argument, or inside an index belongs to another chain and anchors nothing here.
 
 A comment between the root and the first link, a comment directly before an argument list, an element access, a null-forgiving `!` that no link operator contains, or a postfix `++` or `--`, a comment between two tokens of a link operator, and a comment between the operator and the member name are not kept valid by this requirement; SHARED-COMMENT-004 and SHARED-COMMENT-006 decide them like any other comment of the region.
 
-Why: A wrapped chain aligns its links with the anchor on the first line, so a comment above a later link's line describes that link and leaves the anchor in place. A comment in front of the first link separates the receiver from the anchor and destroys the chain's layout. An element access or a postfix operator is part of the element before it, so a comment in front of it splits that element.
+Why: A wrapped chain aligns its links with the anchor on the first line, so a comment above a later link's line describes that link and leaves the anchor in place. A comment in front of the first link separates the receiver from the anchor and destroys the chain's layout. An element access or a postfix operator is part of the element before it, so a comment in front of it splits that element. Whether a name in an expression denotes a namespace, a type, or a value is not visible in the syntax, so its dots count alike; a name where only a type can stand is one name and no chain.
 
 Example — RH5038:
 
@@ -558,6 +559,37 @@ class C
         M((p.B())
             {|RH5038:// next|}
             .Next);
+    }
+}
+```
+
+Example — RH5038, for dotted names:
+
+```csharp
+class C
+{
+    int M(params object[] values) => 0;
+
+    void N(int x)
+    {
+        M(System.Math
+                // absolute
+                .Abs(x));
+        M(System
+            {|RH5038:// first|}
+            .Math.Abs(x));
+        M(global::System.Math
+                        // absolute
+                        .Abs(x));
+        M(global::System
+            {|RH5038:// first|}
+            .Math.Abs(x));
+        M(new System.Text
+            {|RH5038:// type|}
+            .StringBuilder());
+        M(typeof(System.Text
+            {|RH5038:// type|}
+            .StringBuilder));
     }
 }
 ```
