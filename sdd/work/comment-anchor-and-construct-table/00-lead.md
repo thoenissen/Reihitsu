@@ -45,6 +45,7 @@ Batch 2 (questions 1 to 3 of *Open output questions* below), answered "as recomm
 | 13 | Spec author | Placement of the amended rules: FMT-BREAK-046 states the brace join, FMT-PIPE-024 decides by the root's first token, a type-position name is stated by its cause | As drafted | One statement per rule | No output beyond the decided ones | 541838c |
 | 14 | Spec author | 2A's "anywhere in a pattern" also covers a relational pattern's value and a name inside an expression of the pattern | Reported, as on `main` | Answered pattern of 2A: a dotted name in a pattern is a name | Covered by answer 2A, and no change against `main`; listed in the PR | fd3dcd1 |
 | 15 | Lead | Accept the change doc | Accepted | Skeptic ran, amendments and answers are in | Every listed output is decided | fd3dcd1 |
+| 16 | Test implementer | A 17th existing test (`IsOwnedByNestedConstructReturnsTheOwnershipOfEachConstruct`) asserts the old boundary, and its assertion on `ListElementInteriorUtilities.FindOwningConstruct` is dropped | Accept both | The visible behavior of both boundaries is pinned by formatter tests | Its verdicts follow #1098 and 3A | 0186fec |
 
 ## Open output questions
 
@@ -57,7 +58,8 @@ None open. Batch 2, answered above, was: `04-spec-author.md` names the places ea
 ## Follow-up candidates
 
 - RH5206, two switch expressions behind each other on one line: the fix makes no progress (`03-skeptic.md`) — `register`: damages no code, no corpus hit.
+- Analyzer cost of a comment in front of every link of a long chain, more than linear on `main` already (`06-test-implementer.md`) — `register` unless the run's change removes or worsens it: damages no code, no corpus hit named.
 
 ## State
 
-Spec final (05), change doc accepted. Test implementer (06) running, then the implementer (07). `origin/main` moved to cfbcf32; merge before the auditor.
+Tests written (06). Implementer (07) running, then the cleaner (08). `origin/main` moved; merge before the auditor.
