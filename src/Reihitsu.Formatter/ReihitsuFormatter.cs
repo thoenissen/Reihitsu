@@ -345,9 +345,8 @@ public static partial class ReihitsuFormatter
 
         formattedTarget = formattedTarget.ReplaceToken(formattedFirstToken, updatedFirstToken);
 
-        var originalLastToken = targetNode.GetLastToken();
         var formattedLastToken = formattedTarget.GetLastToken();
-        var trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(originalLastToken.TrailingTrivia,
+        var trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(targetNode.GetLastToken().TrailingTrivia,
                                                                                ReihitsuFormatterHelpers.DetectEndOfLine(root));
 
         formattedTarget = formattedTarget.ReplaceToken(formattedLastToken, formattedLastToken.WithTrailingTrivia(trailingTrivia));
@@ -880,8 +879,9 @@ public static partial class ReihitsuFormatter
     /// Runs the pipeline on a copy of the context in which the target is marked, without the members FMT-PIPE-039 leaves out
     /// when the field split splits the target, with the facts the context entry point gives the phases, each read from the
     /// context as it stands in the document: the document column of the context's first token and the line-start column of its
-    /// line, the code-fix structural transforms, the project's language version, no region requirement, the target-position
-    /// fact, and whether disabled text follows the context (FMT-PIPE-017, FMT-PIPE-024, FMT-PIPE-028, FMT-STRUCT-018)
+    /// line, the facts about the construct the context stands in, the code-fix structural transforms, the project's language
+    /// version, no region requirement, the target-position fact, and whether disabled text follows the context (FMT-PIPE-017,
+    /// FMT-PIPE-024, FMT-PIPE-028, FMT-STRUCT-018)
     /// </summary>
     /// <param name="document">The Roslyn Document containing both nodes</param>
     /// <param name="root">The document's root</param>
@@ -921,6 +921,7 @@ public static partial class ReihitsuFormatter
                                             disabledStructuralTransforms: CodeFixDisabledStructuralTransforms,
                                             languageVersion: LanguageVersionResolver.Resolve(document.Project.ParseOptions),
                                             rootFirstTokenColumn: rootFirstTokenColumn,
+                                            rootConstruct: ReihitsuFormatterHelpers.CaptureRootConstruct(contextNode),
                                             formatsRegionDirectives: false,
                                             targetAnnotation: targetTokenAnnotation,
                                             targetFirstTokenColumn: targetFirstTokenColumn,

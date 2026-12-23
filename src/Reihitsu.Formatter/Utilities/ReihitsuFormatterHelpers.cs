@@ -140,11 +140,11 @@ internal static class ReihitsuFormatterHelpers
     }
 
     /// <summary>
-    /// Captures the facts about the construct a target stands in in its document (FMT-PIPE-024), one flag for each decision
-    /// of the line-break phase that reads the target's ancestors. Each flag is the answer that decision's own predicate gives
-    /// for the target while it is still part of its document
+    /// Captures the facts about the construct a target or a context stands in in its document (FMT-PIPE-024), one flag for each
+    /// decision of the line-break phase that reads the node's ancestors. Each flag is the answer that decision's own predicate
+    /// gives for the node while it is still part of its document
     /// </summary>
-    /// <param name="target">The target, still part of its document</param>
+    /// <param name="target">The target or the context, still part of its document</param>
     /// <returns>The facts</returns>
     internal static RootConstruct CaptureRootConstruct(SyntaxNode target)
     {
