@@ -56,4 +56,4 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
 
 ## Next step
 
-A spec author amends the draft (batch 2 answers, decisions 5-7) and sets the change doc to Accepted; then the test implementer.
+Test implementer (handover 04-spec-author.md is current); then the implementer.
