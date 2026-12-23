@@ -31,6 +31,4 @@ None yet.
 
 ## Next step
 
-The run moves to a new session, at the maintainer's request, because this one started without the repository attached. That session takes over this branch and thoenissen/Reihitsu#2461; it makes no new claim. Decision 2 ends with this session: the new one spawns the roles by their `subagent_type`.
-
-The spec author was stopped before it finished. It wrote no handover and gave no verdict. The change doc, the edit of `RH8203.md`, and the ledger line on this branch are its unfinished, unchecked draft. Next: a fresh spec author, which may use or discard that draft and writes `01-spec-author.md`.
+Second session, took over the claim. Decision 2 has ended: roles are spawned by their `subagent_type`. The unfinished draft of the change doc, `RH8203.md`, and the ledger line (commit 7281e57) is unchecked. Running: a fresh spec author, which may use or discard it and writes `01-spec-author.md`. Then: the skeptic, output questions, the test implementer.
