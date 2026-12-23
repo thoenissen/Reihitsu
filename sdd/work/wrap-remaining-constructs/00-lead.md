@@ -156,5 +156,6 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - Test implementer 17 (ecedae9): tests of FMT-BREAK-101 and 13B written. The row `Size of an array` in `WrapByWidthOperatorTests` changes when 14 is answered with A.
 - Implementer 18 (562469f, 34d98c5, 53e1c97, ecce73a), spec author 19 (393efe0), test implementer 20 (fcc0d13): answers 12A and 14A are in spec, tests, and code; the broken indexes of the repository are joined. `origin/main` (1787428) has not moved.
 - Cleaner 21: clean, nothing to format, Release build without warnings.
-- Running: spec checker (22). Then merge when behind, auditor (full), validator, publish. No question is open.
+- Spec checker 22: one finding (two CLI README sentences), repaired by spec author 23 (b12ca8f).
+- Running: auditor (24-auditor.md, full audit). Then repair rounds if needed, validator, lane check, publish. No question is open.
 - For the PR: joined tuples now stand on lines of up to about 460 characters in the RH8402 tests (answers 4.2 A, 4.4 A).
