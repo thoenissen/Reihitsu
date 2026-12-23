@@ -22,6 +22,12 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 1. Which spacing rules stop reporting a gap that touches a comment (question 1 of 01-spec-author.md): **1A** — every spacing rule, RH6001 to RH6024 (complete list), in both directions (whitespace that should not be there, and missing whitespace). A gap without a comment, and whitespace that a line break separates from the comment, stay reported. Accepted with it: RH6001, RH6002, RH6005, RH6009, and RH6010 lose the fixes they offer next to a comment today, no rule reports the missing space until thoenissen/Reihitsu#1160 is built, and the formatter does not change.
 2. RH6016 and RH6021 (complete list), a comment on one side of the token and wrong spacing on the other: **2A** — the token stays reported for the side without the comment, and the fix is offered and corrects only that side (`class D:/* c */ B` gives `class D :/* c */ B`; `s . /* c */ Length` gives `s. /* c */ Length`).
+3. The general rule, confirmed by the maintainer with a table of inputs (they replied "looks good" to it and to the recommended options 4A and 5A; the lead told them it reads this as choosing both):
+   - A spacing rule is about the whitespace between code; a comment counts like whitespace. `M(a,/* c */b)` is therefore no error of RH6002.
+   - That a comment does not stick to code is the separate rule of thoenissen/Reihitsu#1160, not part of this run. A comment directly behind `(` and a `,` directly behind a comment are its exceptions.
+   - Code without an error of either rule: `M(a, /* c */ b)`, `M(a /* c */, b)`, `M(/* c */ a, b)`.
+4. RH6002, a comment on one side of the comma and wrong spacing on the other: **4A** — the comma is reported, and the fix corrects only the side without the comment: `M(a ,/* c */b)` gives `M(a,/* c */b)`, `M(a ,/** c */b)` gives `M(a,/** c */b)`.
+5. RH6002, a space between a comment and the comma: **5A** — `M(a /* c */ , b)` is not reported, and `M(a /* c */ ,b)` is reported for its right side and the fix gives `M(a /* c */ , b)`. The formatter still writes `M(a /* c */, b)`.
 
 ## Decisions taken
 
@@ -35,24 +41,10 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 ## Follow-up candidates
 
-None yet.
+- `issue` (the maintainer asked for it; answer 3) — extend thoenissen/Reihitsu#1160 with the confirmed exceptions: a comment directly behind `(` and a `,` directly behind a comment are not reported. Its text expects `M(/* c */ 1)` to become `M( /* c */ 1)`; the maintainer's rule accepts `M(/* c */ 1)`. Other exceptions, such as `[`, are open there.
 
 ## State
 
-Skeptic done (03-skeptic.md, 29aea53): premise real, proceed. Second batch asked in the chat, waiting for the answer:
+Second batch answered (answers 3 to 5). Next: fresh spec author for the amendment (04-spec-author.md): answers 3 to 5, decisions 1 and 2, `Status: Accepted`. Then the test implementer (reads 02, 03, 04).
 
-3. RH6002, a comment on one side of the comma and wrong spacing on the other: 3A (recommended) the fix corrects only the side without the comment, as answer 2 decides for RH6016 and RH6021; 3B the fix writes both sides as on `main`.
-
-Next, with the answer: one fresh spec author for the amendment (decisions 1 and 2, the answer, `Status: Accepted`), then the test implementer (reads 02, 03, 04).
-
-The maintainer has not picked an option for 3 yet: they asked that it fits thoenissen/Reihitsu#2445 (open; one space behind a comment that follows an opening bracket or `->`) and whether the aim is that a comment touches neither the comma nor the variable. Checked with that branch's formatter: it changes no comma output (`M(a ,/* c */b)` gives `M(a,/* c */ b)` on both), and `git merge-tree` shows no conflict with this branch. A third option was added and asked: 3C, the RH6002 fix also puts one space on each side of the comment (`M(a, /* c */ b)`). When #2445 merges, merge `main` before the auditor.
-
-The maintainer answered question 3 with a rule of their own, not an option; it is not confirmed yet, so nothing is built on it:
-
-- Comma rule (RH6002): it is about the whitespace between code; a comment counts like whitespace.
-- Comment rule (thoenissen/Reihitsu#1160, not this run): a comment does not touch code, with exceptions "such as" `(` and `,`; a `,` directly behind a comment is fine.
-- Code without an error of either rule looks like column 3C: `M(a, /* c */ b)`, `M(a /* c */, b)`, `M(a, /** c */ b)`.
-
-Asked back in the chat: 4A (recommended) the RH6002 fix corrects only the comma's side without the comment and the comment rule writes the rest, or 4B the RH6002 fix writes the 3C result itself; 5A (recommended) `M(a /* c */ , b)` is not reported, or 5B RH6002 reports and removes the space between the comment and the comma, as an exception to answer 1.
-
-Follow-up candidate for thoenissen/Reihitsu#1160 once confirmed: its text expects `M( /* c */ 1)`, the maintainer's rule accepts `M(/* c */ 1)`, which thoenissen/Reihitsu#2445 also writes.
+thoenissen/Reihitsu#2445 is open and changes the formatter's spacing behind a comment that follows an opening bracket or `->`. Checked with that branch's formatter: no comma output changes, and `git merge-tree` shows no conflict. When it merges, merge `main` before the auditor.
