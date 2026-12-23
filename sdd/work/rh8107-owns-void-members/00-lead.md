@@ -41,4 +41,4 @@ None yet.
 
 ## Next step
 
-A spec-author follow-up amends the change doc (`03-spec-author.md`): the answers under `Decisions` and `Status: Accepted`. Then the test implementer. The RH8106-003 example needs unsafe code allowed in its test.
+Change doc accepted (`03-spec-author.md`). Next: the test implementer (`04-test-implementer.md`), then the implementer.
