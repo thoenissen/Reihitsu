@@ -5,7 +5,7 @@
 | ID prefix | SHARED-DIAG |
 | Status | Active |
 | Code owners | `DiagnosticAnalyzerBase`, `PartialMemberUtilities`, `ValueTransparencyUtilities` |
-| Uses | FMT-BREAK-058, FMT-CLEAN-011, FMT-DOC-012, FMT-UNSUP-001, FMT-UNSUP-008, RH2109-004, RH5308-005, RH5419-003, RH5419-004, RH5602-001, RH8306-001, SHARED-BLANK-011, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-009, SHARED-FIX-010, SHARED-JOIN-001, SHARED-NESTED-002 |
+| Uses | FMT-BREAK-058, FMT-CLEAN-011, FMT-DOC-012, FMT-UNSUP-001, FMT-UNSUP-008, RH2109-004, RH5308-005, RH5419-003, RH5419-004, RH5602-001, SHARED-BLANK-011, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-009, SHARED-FIX-010, SHARED-JOIN-001, SHARED-NESTED-002 |
 
 This spec covers what holds for every analyzer rule, so a rule spec states only what the rule itself reports. It applies to every rule without being listed under `Uses`.
 
@@ -210,7 +210,7 @@ Example — in `Counter.razor`, the `@code` in the HTML comment, in the Razor co
 
 A rule that judges a type or a member declared in several parts with the `partial` modifier as a whole — what the declaration is — MUST judge it by its symbol — by the modifiers of all its parts together, so that it is `async`, `static`, or of an accessibility when any part declares it so — and MUST report it at most once. A code fix that would have to change more than one part to give a correct result MUST NOT be offered (SHARED-FIX-003); the diagnostic is still reported.
 
-A rule whose subject is text that one part writes independently of the other parts is not covered by the first paragraph. Such text is the accessibility modifier that one part of a partial type writes or omits, as RH7104 judges it, the order of the modifiers that one part carries, as RH7105 and RH7106 judge it, and the documentation comment that one part of a partial member carries, as RH8201 and RH8203 judge whether it uses `<inheritdoc>`. Such a rule MUST judge each part on its own: it MUST report each part whose own text breaks the rule, located on that part, also when another part of the same declaration writes what this part omits, and its code fix MUST change only that part. A fact such a rule needs about the declaration as a whole, such as whether a member inherits documentation, is still decided by the symbol.
+A rule whose subject is text that one part writes independently of the other parts is not covered by the first paragraph. Such text is the accessibility modifier that one part of a partial type writes or omits, as RH7104 judges it, the order of the modifiers that one part carries, as RH7105 and RH7106 judge it, and the documentation comment that one part of a partial member carries, as RH8201 and RH8203 judge whether it uses `<inheritdoc>` and as RH8306 judges the wording of its summary. Such a rule MUST judge each part on its own: it MUST report each part whose own text breaks the rule, located on that part, also when another part of the same declaration writes what this part omits, and its code fix MUST change only that part. A fact such a rule needs about the declaration as a whole, such as whether a member inherits documentation, is still decided by the symbol.
 
 A rule that reports a nested type because its declaration has to move, such as RH2101, is not limited to one report by the first paragraph: it reports each part of a nested partial type as its own declaration, as SHARED-NESTED-002 states. What such a rule needs to know about the type as a whole, such as whether it is `static`, is still decided by the symbol.
 
@@ -218,7 +218,7 @@ Which accessibility one part of a partial member — a method, property, indexer
 
 The region in which a part of a partial member lies does not make that part a declaration of its own. A rule that decides whether a member lies in the right region, as RH7401 to RH7412 do, judges the region of each part, but its verdict is on the member as a whole: the member is reported at most once under the first paragraph, on the part SHARED-DIAG-012 selects.
 
-A verdict on the name or the parameters that one part declares, or on the members that one part of a type holds and the regions in its body, is not covered by this requirement. Neither is the wording of the summary that one part of a partial property carries, although each part writes its own: RH8306-001 states that RH8306 checks the summary of each part and reports the property once.
+A verdict on the name or the parameters that one part declares, or on the members that one part of a type holds and the regions in its body, is not covered by this requirement.
 
 Why: The compiler builds one type or member from all its parts, and every caller, tooltip, and reader sees that one symbol. Judging one part alone gives it a verdict the declaration does not deserve — the part of an `async` method that does not repeat `async` is still an `async` method — and reporting every part repeats one finding. A change that every part has to carry cannot be made on one part without a compile error. The modifiers a part writes independently are different: they are text of that part, read in the file that holds it. A part of a partial type that omits its accessibility leaves the reader of that file guessing whatever another part says, and writing it on that part alone compiles, because the compiler only forbids the parts of a type to state different accessibilities; the order of a part's modifiers is that part's own as well. The parts of a partial member, in contrast, have to state the same accessibility, so adding an accessibility to a single part does not compile, and which accessibility the member has is a verdict on the member as a whole; only the order in which a part writes the keywords of that accessibility, such as `internal protected` for `protected internal`, is free, and it is that part's own. The documentation comment of a part is that part's own text as well: each part of a partial member carries one, both can be wrong independently, and replacing one of them compiles. A nested type is reported because its declaration has to move, and each part is a declaration that has to move, so a report on one part does not repeat the report on another.
 
@@ -310,6 +310,25 @@ public partial class C
 ```
 
 The fix swaps the keywords of the reported part and leaves the second part as it is.
+
+Example — RH8306 judges the wording of the summary that each part of a partial property writes, so it reports both parts of `P`, and only the implementing part of `Q`:
+
+```csharp
+public partial class C
+{
+    /// {|RH8306:<summary>Gets the value.</summary>|}
+    public partial int P { get; }
+
+    /// {|RH8306:<summary>Gets the value.</summary>|}
+    public partial int P => 0;
+
+    /// <summary>Value</summary>
+    public partial int Q { get; }
+
+    /// {|RH8306:<summary>Gets the value.</summary>|}
+    public partial int Q => 0;
+}
+```
 
 ### SHARED-DIAG-005 — Parentheses, `!`, and a `throw` branch do not change a value
 
@@ -682,7 +701,7 @@ is reported, and no code fix is offered: `x is (true == false)` is valid at that
 A rule that reports a partial member — a method, property, indexer, event, or constructor declared in a defining part and an implementing part — at most once, under the first paragraph of SHARED-DIAG-004 or because its own spec says so, MUST place that one diagnostic on one part, at the position where the rule places it on a declaration in one part, and MUST choose the part in this order:
 
 1. A part in generated code (SHARED-DIAG-001) is never chosen. When every part is in generated code, nothing is reported.
-2. Of the other parts, a part that the rule would report if it judged that part alone, by what that part writes, such as its modifiers, its documentation comment, or the region it lies in; the defining part before the implementing part.
+2. Of the other parts, a part that the rule would report if it judged that part alone, by what that part writes, such as its modifiers or the region it lies in; the defining part before the implementing part.
 3. When no part qualifies under 2, the defining part, or the implementing part when the defining part is in generated code.
 
 The defining part is the part without an implementation: the method or constructor without a body, the property or indexer whose accessors have no bodies, the event without `add` and `remove` accessors. The order of the parts in a file, and the files that hold them, do not change the choice.
@@ -713,19 +732,6 @@ public partial class P
     partial int Prop { get => 1; set { } }
 
     partial int {|RH2004:Prop|} { get; set; }
-}
-```
-
-Example — RH8306 judges the summary each part writes; only the implementing part's summary reads as a sentence, so it carries the diagnostic:
-
-```csharp
-public partial class C
-{
-    /// <summary>Value</summary>
-    public partial int P { get; }
-
-    /// {|RH8306:<summary>Gets the value.</summary>|}
-    public partial int P => 0;
 }
 ```
 
