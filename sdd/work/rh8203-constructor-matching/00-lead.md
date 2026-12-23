@@ -39,7 +39,7 @@ Behavior change, not the issue's proposed bug lane: RH8203-001 excludes from its
 | 12 | Implementer | A new internal type of 127 lines | In scope; not escalation 9 | It implements the issue's own change, in analyzer-only code | Internal structure | 49c0cfb |
 | 13 | Implementer | The `Code owners` row of `RH8203.md` does not name the new type | The spec author adds it | RH8203-003 specifies the type's behavior (`sdd/README.md`, *Code owners*) | Spec header only | 7ac4c4c, f468ef8 |
 | 14 | Repair round 1 | The spec checker's only finding: the change doc omits `D(__arglist)` over `B()` or `object()` | Routed to the spec author; no cleaner run, since no C# file changes; the re-check and the auditor run side by side | Text only; a further text finding needs no second audit | Output already decided by row 4 | 57e1138 |
-| 15 | Repair round 2 | The auditor's two findings (`12-auditor.md`, audited SHA 649ab74): a missing test row for the order of unmanaged calling conventions, and a summary that does not name `__arglist` | Finding 1 to the test implementer, finding 2 to the cleaner, which runs after it | Both within RH8203-003; the production code is right | No output changes | `13-test-implementer.md`, `14-cleaner.md` |
+| 15 | Repair round 2 | The auditor's two findings (`12-auditor.md`, audited SHA 649ab74): a missing test row for the order of unmanaged calling conventions, and a summary that does not name `__arglist` | Finding 1 to the test implementer, finding 2 to the cleaner, which runs after it | Both within RH8203-003; the production code is right | No output changes | a103e41, 5fff019 |
 | 16 | Auditor | Hint: `int[*]` in a base constructor from hand-written IL matches `int[]` | Dropped, no follow-up | No known caller reaches it (`sdd/policy.md`, *Supported inputs*) | Output no caller reaches | none |
 
 ## Follow-up candidates
@@ -48,4 +48,4 @@ None yet.
 
 ## Next step
 
-Repair round 2, worklist in row 15. Running: the test implementer (13). Then: the cleaner (14), the spec checker (15) next to the auditor on the repair only (16), the validator (17), publishing.
+Repair round 2 is written (a103e41, 5fff019). Running side by side: the spec checker (`15-spec-checker.md`) and the auditor on the repair only (`16-auditor.md`). Then: the validator (17), publishing.
