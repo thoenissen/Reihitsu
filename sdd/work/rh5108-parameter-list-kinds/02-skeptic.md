@@ -2,7 +2,7 @@ Role: skeptic
 Commit: 22a68cbf (production code equals `main` at dedcf313; spec diff and change doc from 89ea186d)
 Verdict: #1158: proceed; #1843: proceed. The spec author's output questions 1, 2, 4, 5, and 6 stay open; no new one.
 
-Every fixture quoted here was run under LF and CRLF with the same result. RH5108 does not check the new lists yet, so its fix could not be run on them. Fix results below come from the RH5106 fix, with the closing parenthesis on a line of its own. That fix calls the same helper with the same parts (`ConstructPartsCodeFixUtilities.FormatAroundPartsAsync`, `GetParameterParts`, `keepsLinesAboveParts: true`) and has the same guard (`MayLayOutParameterList`).
+The `scripts/apply-fix.sh` runs covered LF and CRLF with the same result; the `scripts/format.sh` runs covered LF only. RH5108 does not check the new lists yet, so its fix could not be run on them. Fix results below come from the RH5106 fix, with the closing parenthesis on a line of its own. That fix calls the same helper with the same parts (`ConstructPartsCodeFixUtilities.FormatAroundPartsAsync`, `GetParameterParts`, `keepsLinesAboveParts: true`) and has the same guard (`MayLayOutParameterList`).
 
 The prompt and the handovers carried no intended fix or hoped-for verdict. "Why A" in the spec author's questions was not used as evidence.
 
@@ -164,7 +164,7 @@ As for thoenissen/Reihitsu#1158.
 
 ### Refuse option
 
-Question 1, option B: costs nothing, and leaves class and struct as the only type declarations that compile with such a list and are skipped by RH5108.
+Question 1, option B: costs nothing, and RH5108 goes on reporting a record's list but not a class's or a struct's.
 
 ### Output questions
 
