@@ -66,6 +66,8 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 | 13 | Test implementer | The agent was ended by the session's usage limit mid-stage, with uncommitted work in the tree | Continued instead of spawned fresh, although it is large and its cache is cold | Its uncommitted changes to 68 test files are known only to it | Internal | _none_ |
 | 14 | Test implementer | The interrupted work removes 107 test methods, all about tabs | Each removal is accounted for in the handover with the test that covers it, or the test is restored | A test of behavior that stays specified is not dropped silently | Internal | _pending_ |
 | 15 | Test implementer | 70 test names are deleted without a successor, of 118 removed | Accepted: 50 asserted a fix the change withholds, 20 are duplicates pinned by a named test and the one-call-site proof | `coverage-first.md`; the accounting is in `05-test-implementer.md` | Every asserted output is decided by answer 1A | bee6131 |
+| 16 | Implementer | The casing Fix All now also skips a document with a hiding carrier from the start, so its diagnostic no longer blocks another that wants the same name | Accepted; the auditor checks it | One condition for every fix, asked of the diagnostic's own document | SHARED-FIX-012 already offers no fix there | 73b8ecd |
+| 17 | Implementer | Asking the open output question while the cleaner runs, instead of after it | Asked with the cleaner's spawn | The cleaner changes form only, so no answer affects it, and the maintainer waits less | Internal | _none_ |
 
 ## Follow-up candidates
 
@@ -74,8 +76,14 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 
 ## State
 
-Tests written (`05-test-implementer.md`, a4b6330 to bee6131). Next step: implementer (`06-implementer.md`), then the cleaner.
+Code written (`06-implementer.md`, 73b8ecd). The cleaner runs (`07-cleaner.md`). Third batch asked in the chat: `04-spec-author.md`, question 1 (RH8304, RH8305, RH8307; A as today, B one space per tab).
 
-Open for the batch before the auditor: `04-spec-author.md`, question 1 (RH8304, RH8305, RH8307; A as today, B one space per tab).
+Next step after the answer: one spec author for this worklist, then the spec checker, then the auditor:
 
-Open worklist for the spec author, sent together with the answer to that question: the two RH5102 examples of SHARED-FIX-013 mark the argument, but the diagnostic covers the argument list; code owners for SHARED-FIX-015 when the implementer adds a type.
+- the answer; under A, SHARED-FIX-016 and the change doc's `Decisions` name the case as decided;
+- the two RH5102 examples of SHARED-FIX-013 mark the argument, but the diagnostic covers the argument list;
+- code owners in `shared/code-fixes.md` and `sdd/specs/README.md`: `ReihitsuCodeFixProviderBase` (SHARED-FIX-015), `BlankLineCodeFixUtilities` (SHARED-FIX-016).
+
+Under B the test implementer and the implementer run again for these three fixes; under A the test implementer adds tests that pin the kept tab where none does.
+
+With the run's note: delete `squad/deferred/tab-refusal-for-kept-parts-stated-twice.md`; update the entry `argument-list-parts-and-guard-copies.md`, which quotes a deleted check.
