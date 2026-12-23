@@ -919,6 +919,92 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                      Diagnostics(RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
+    /// <summary>
+    /// Verifies that only the first of several returns elements of a <c>void</c> member is reported, with or without text,
+    /// and that each following one is reported and removed once the elements before it are gone
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8107-001")]
+    [Requirement("RH8107-005")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyOnlyTheFirstOfSeveralReturnsElementsIsReported()
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// First
+                                  /// </summary>
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  /// <returns/>
+                                  public void F()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Second
+                                  /// </summary>
+                                  /// {|RH8107:<returns></returns>|}
+                                  /// <returns/>
+                                  public void G()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Third
+                                  /// </summary>
+                                  /// {|RH8107:<returns/>|}
+                                  /// <returns>Nothing</returns>
+                                  /// <returns></returns>
+                                  public void H()
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// First
+                                       /// </summary>
+                                       public void F()
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Second
+                                       /// </summary>
+                                       public void G()
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Third
+                                       /// </summary>
+                                       public void H()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     static test =>
+                            {
+                                // One iteration per element, and with Fix All one per element of the member that has the most
+                                test.NumberOfIncrementalIterations = 7;
+                                test.NumberOfFixAllIterations = 3;
+                            });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
