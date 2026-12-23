@@ -52,6 +52,13 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzer : DiagnosticAnalyz
 
         var firstParameterFirstToken = parameterList.Parameters[0].GetFirstToken();
 
+        // While code is being typed, the first parameter can hold no token at all, so there is no place in the source to
+        // report (SHARED-DIAG-007)
+        if (firstParameterFirstToken.IsKind(SyntaxKind.None))
+        {
+            return;
+        }
+
         if (parameterList.OpenParenToken.GetLocation().GetLineSpan().StartLinePosition.Line
             == firstParameterFirstToken.GetLocation().GetLineSpan().StartLinePosition.Line)
         {
