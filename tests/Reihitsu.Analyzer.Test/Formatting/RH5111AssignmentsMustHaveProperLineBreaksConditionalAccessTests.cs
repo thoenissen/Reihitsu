@@ -1720,6 +1720,127 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     /// <summary>
+    /// Verifies that a comment that touches code in front of the assignment stays as written and takes no part in the layout:
+    /// the wrapped member stands under the <c>?</c> of the written line, not one column right of it for each missing space
+    /// </summary>
+    /// <param name="receiver">The code in front of the <c>?</c></param>
+    /// <param name="link">The link behind the <c>?</c></param>
+    /// <param name="wrappedLink">The assigned member on its own line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-006")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-017")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("a/* c */", ".B", ".C", DisplayName = "Behind the receiver")]
+    [DataRow("a/** d */", ".B", ".C", DisplayName = "Documentation comment behind the receiver")]
+    [DataRow("v[0/* c */]", ".B", ".C", DisplayName = "Inside the receiver's brackets")]
+    [DataRow("v[/* c */0]", ".B", ".C", DisplayName = "Behind the opening bracket of the receiver")]
+    [DataRow("a.B/* c */", ".B", ".C", DisplayName = "Behind a member access")]
+    [DataRow("a?.B/* c */", ".B", ".C", DisplayName = "Behind the outer conditional access")]
+    [DataRow("a/* c */.B", ".B", ".C", DisplayName = "In front of a member access")]
+    [DataRow("a/* c */", ".B[0]", ".B.C", DisplayName = "In front of an element access")]
+    [DataRow("a/* c *//* d */", ".B", ".C", DisplayName = "Two comments in one gap")]
+    [DataRow("v[0/* c */]/* d */", ".B", ".C", DisplayName = "Two missing spaces")]
+    public async Task VerifyFixAlignsAWrappedMemberUnderTheAnchorBehindACommentThatTouchesCode(string receiver, string link, string wrappedLink)
+    {
+        var anchorColumn = new string(' ', 8 + receiver.Length);
+
+        await VerifyStatementUnderBothLineEndings($"{receiver}?{{|RH5111:{link}\n          {wrappedLink} =\n            5|}};",
+                                                  $"{receiver}?{link}\n{anchorColumn}{wrappedLink} = 5;");
+    }
+
+    /// <summary>
+    /// Verifies that a comment inside the assignment gets its missing space and the lines aligned to a token behind it follow
+    /// that token, while a comment in front of the assignment stays as written and moves no line
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked</param>
+    /// <param name="fixedStatement">The fixed statement</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-006")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-017")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("a/* c */?{|RH5111:.B[0/* i */]\n          .C =\n            5|};",
+             "a/* c */?.B[0 /* i */]\n                .C = 5;",
+             DisplayName = "Comments in front of and inside the assignment")]
+    [DataRow("a/* c */?{|RH5111:.B\n          .C =\n            1/* i */ + N(1,\n              2)|};",
+             "a/* c */?.B\n                .C = 1 /* i */ + N(1,\n                                   2);",
+             DisplayName = "Wrapped member and wrapped argument")]
+    [DataRow("a?{|RH5111:.B[0/* i */]\n          .C =\n            5|};",
+             "a?.B[0 /* i */]\n         .C = 5;",
+             DisplayName = "Comment inside the assignment alone")]
+    public async Task VerifyFixInsertsTheMissingSpaceOfACommentInsideTheAssignmentOnly(string statement, string fixedStatement)
+    {
+        await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out the assignment as in place when no space is missing between the assignment and the start
+    /// of its chain, or when no line of the assignment is aligned to code in front of it
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked</param>
+    /// <param name="fixedStatement">The fixed statement</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-006")]
+    [Requirement("FMT-PIPE-017")]
+    [DataRow("a /* c */?{|RH5111:.B\n          .C =\n            5|};",
+             "a /* c */?.B\n                 .C = 5;",
+             DisplayName = "Space written")]
+    [DataRow("/* c */a?{|RH5111:.B\n          .C =\n            5|};",
+             "/* c */a?.B\n                .C = 5;",
+             DisplayName = "Comment in front of the chain")]
+    [DataRow("a/* c */?{|RH5111:.B.C =\n            1/* i */ + N(1,\n              2)|};",
+             "a/* c */?.B.C = 1 /* i */ + N(1,\n                                      2);",
+             DisplayName = "Wrapped argument alone")]
+    public async Task VerifyFixKeepsTheLayoutBesideACommentThatMovesNoAnchor(string statement, string fixedStatement)
+    {
+        await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
+    }
+
+    /// <summary>
+    /// Verifies the diagnostic marked in a statement and the exact fix result under LF and under CRLF
+    /// </summary>
+    /// <param name="statement">The statement with LF line endings, with markup for the diagnostic</param>
+    /// <param name="fixedStatement">The fixed statement with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyStatementUnderBothLineEndings(string statement, string fixedStatement)
+    {
+        const string document = """
+                                class A
+                                {
+                                    public A B { get; set; }
+
+                                    public int C { get; set; }
+
+                                    public A this[int i] => null;
+                                }
+
+                                class T
+                                {
+                                    void M(A a, A[] v)
+                                    {
+                                        $statement$
+                                    }
+
+                                    int N(int x, int y)
+                                    {
+                                        return x + y;
+                                    }
+                                }
+                                """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine(document.Replace("$statement$", statement),
+                                             document.Replace("$statement$", fixedStatement),
+                                             endOfLine);
+        }
+    }
+
+    /// <summary>
     /// Verifies the one diagnostic marked in the source and the fix result under LF and under CRLF
     /// </summary>
     /// <param name="testData">The source with LF line endings</param>
