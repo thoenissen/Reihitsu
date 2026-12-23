@@ -32,7 +32,7 @@ Batch 1 (questions as in 01-spec-author.md), answered in the chat on 2026-12-23:
 | 4 | Later roles | Role agents are registered since the spec author's hand-back | Spawn later roles by their `subagent_type` | Ends decision 1 | Process only | - |
 | 5 | Spec author | Is the change doc accepted? | Yes, with the skeptic's amendments; the spec author sets the status | Every visible output change follows from answers 1A, 2A, 3A | Each is covered by a recorded answer | - |
 | 6 | Skeptic | Are the four wording findings of 03 taken? | All four | They correct statements about unchanged behavior and complete the list of affected requirements | Wording only | - |
-| 7 | Audit 1 | Is finding #1 (RH5111 reads the kind list from RH6023's analyzer class) repaired in this run? | Yes, repair round 1: one neutral owner in `Reihitsu.Analyzer/Core` that both analyzers read. Production goes to the implementer first, then the completeness test to the test implementer if it names the old owner | PR-introduced coupling, small, no output changes; analysis-only code, so escalation 9 does not apply | No output changes | - |
+| 7 | Audit 1 | Is finding #1 (RH5111 reads the kind list from RH6023's analyzer class) repaired in this run? | Yes, repair round 1: one neutral owner in `Reihitsu.Analyzer/Core` that both analyzers read. The implementer also lets the completeness test of RH6023 name the new owner, so the tree compiles in one step; its assertion, input, and expected value stay | PR-introduced coupling, small, no output changes; analysis-only code, so escalation 9 does not apply | No output changes | - |
 
 ## Follow-up candidates
 
