@@ -45,7 +45,8 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBase
     /// <param name="token">Comma token</param>
     /// <param name="sourceText">Source text backing the token</param>
     /// <returns>The previous token together with the normalized previous and comma tokens</returns>
-    internal static (SyntaxToken PreviousToken, SyntaxToken NormalizedPreviousToken, SyntaxToken NormalizedCommaToken) AnalyzeSpacing(SyntaxToken token, SourceText sourceText)
+    internal static (SyntaxToken PreviousToken, SyntaxToken NormalizedPreviousToken, SyntaxToken NormalizedCommaToken) AnalyzeSpacing(SyntaxToken token,
+                                                                                                                                      SourceText sourceText)
     {
         var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
         var normalizedPreviousToken = previousToken;

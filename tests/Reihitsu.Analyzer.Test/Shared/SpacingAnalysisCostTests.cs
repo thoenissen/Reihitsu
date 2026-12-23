@@ -144,7 +144,9 @@ public class SpacingAnalysisCostTests
     /// <param name="compilation">The compilation</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The identifiers of the diagnostics</returns>
-    private static async Task<List<string>> AnalyzeAsync(DiagnosticAnalyzer analyzer, CSharpCompilation compilation, CancellationToken cancellationToken)
+    private static async Task<List<string>> AnalyzeAsync(DiagnosticAnalyzer analyzer,
+                                                         CSharpCompilation compilation,
+                                                         CancellationToken cancellationToken)
     {
         var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation,
                                                                     [analyzer],
@@ -194,7 +196,8 @@ public class SpacingAnalysisCostTests
                                                               1,
                                                               false,
                                                               () => AnalyzeAsync(analyzer, baseInput, cancellationToken),
-                                                              () => AnalyzeAsync(analyzer, largeInput, cancellationToken)).ConfigureAwait(false);
+                                                              () => AnalyzeAsync(analyzer, largeInput, cancellationToken))
+                                    .ConfigureAwait(false);
         }
     }
 

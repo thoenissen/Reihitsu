@@ -64,7 +64,14 @@ public class SpacingNextToCommentsTests
     /// <summary>
     /// The gaps with a comment that only stand behind a token, because the comment ends its line
     /// </summary>
-    private static readonly string[] _lineEndingCommentGaps = ["// c\n    ", " // c\n    ", "  // c\n    ", " \f// c\n    ", "/// c\n    ", " /// c\n    "];
+    private static readonly string[] _lineEndingCommentGaps = [
+                                                                  "// c\n    ",
+                                                                  " // c\n    ",
+                                                                  "  // c\n    ",
+                                                                  " \f// c\n    ",
+                                                                  "/// c\n    ",
+                                                                  " /// c\n    "
+                                                              ];
 
     /// <summary>
     /// The gaps with a comment that only stand in front of a token, because the comment starts its line
@@ -298,12 +305,14 @@ public class SpacingNextToCommentsTests
                     }
                 }
 
-                Assert.IsTrue(reports.All(report => spans.Any(span => report.Location.SourceSpan.Start >= span.Start && report.Location.SourceSpan.Start < span.End)),
+                Assert.IsTrue(reports.All(report => spans.Any(span => report.Location.SourceSpan.Start >= span.Start
+                                                                      && report.Location.SourceSpan.Start < span.End)),
                               "A diagnostic is reported outside the copies.");
             }
         }
 
-        Assert.IsEmpty(failures, $"Expected [{string.Join(", ", expectedIds)}] for each copy:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
+        Assert.IsEmpty(failures,
+                       $"Expected [{string.Join(", ", expectedIds)}] for each copy:{Environment.NewLine}{string.Join(Environment.NewLine, failures)}");
     }
 
     /// <summary>
@@ -387,7 +396,9 @@ public class SpacingNextToCommentsTests
         return [
                    .. anchor.Assembly
                             .GetTypes()
-                            .Where(type => type.Namespace == anchor.Namespace && type.IsAbstract == false && typeof(DiagnosticAnalyzer).IsAssignableFrom(type))
+                            .Where(type => type.Namespace == anchor.Namespace
+                                           && type.IsAbstract == false
+                                           && typeof(DiagnosticAnalyzer).IsAssignableFrom(type))
                             .Select(type => (DiagnosticAnalyzer)Activator.CreateInstance(type))
                ];
     }
