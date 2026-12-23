@@ -64,8 +64,8 @@ Kept: `BlankLineTriviaBoundaryRewriter.IsInlineDocumentation`. I removed it and 
 All in Debug.
 
 - Before the change, on an unmodified worktree of d33eccd, the classes of the test handover: formatter 307 failed of 1347, analyzer 17 failed of 551, as the handover says.
-- After the change, those classes plus the classes whose text holds a documentation comment behind code (`--filter`, 148 formatter and more analyzer classes): formatter 2 failed, 7752 passed; analyzer 7 failed, 8178 passed. All nine are the disputed cases below.
-- `--project core`: 1126 passed, at 9901cbe's code. `--project architecture`: 367 passed, at 2a90afb.
+- After the change, those classes plus the classes whose text holds a documentation comment behind code (`--filter`, 145 formatter and 148 analyzer classes in total): formatter 2 failed, 7752 passed; analyzer 7 failed, 8178 passed. All nine are the disputed cases below.
+- `--project core`: 1126 passed, at 2a90afb. `--project architecture`: 367 passed, at 2a90afb.
 - By hand with the CLI: two files with such comments in many positions against a copy with ordinary comments. They differ only where a comment documents a declaration or keeps an accessor block. `--check` on the output reports nothing.
 
 The two broad filters are large, but neither is a whole project. No default run was made, and the run time of the formatter was not measured.
@@ -92,6 +92,6 @@ _None new._ Both findings of the skeptic are resolved: finding 1 by the owner in
 
 ## Follow-up candidates
 
-- `/// x` on its own line at the end of a file keeps the final line break, against FMT-CLEAN-005 (still so, checked with the CLI; the `//` form loses it). Damages no code; no corpus hit searched. The end-of-file change of this run covers only a comment behind code.
+- `/// x` on its own line at the end of a file keeps the final line break, against FMT-CLEAN-005 (still so, checked with the CLI; the `//` form loses it). Damages no code; the corpus was not searched. The end-of-file change of this run covers only a comment behind code.
 - RH5405 fix on `if (a > 0) a++; /// x` in front of `b++;` (already in `00-lead.md`): not rechecked.
 - `squad/deferred/three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` name members of `CommentPositionUtilities` that are now in `DocumentationCommentUtilities`; their component lines need the new name.
