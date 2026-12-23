@@ -5,7 +5,7 @@
 | ID prefix | FMT-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| Uses | SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007 |
+| Uses | SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, SHARED-COMMENT-001 |
 
 This spec covers what the `UsingDirectiveOrderingPhase` decides on its own: how a using block is rebuilt once its canonical order is known — blank lines between groups, one directive per line, and where header, leading, and trailing comments end up. The order itself and the safety guard are the shared policy in SHARED-USING. The code fixes of RH7201–RH7207 organize the one block they fix through `ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync`, which runs this phase alone on the block's scope (FMT-PIPE-030), so its output is also their output.
 
@@ -235,9 +235,11 @@ is left unchanged.
 
 ### FMT-USING-006 — Trailing comments travel with their directive
 
-A comment that trails a directive on its line MUST stay on that directive's line when the directive moves. When the moved directive is no longer the last of the block, a single-line comment it carries MUST be followed by a line break, and when it shares a line with a following directive, a block comment it carries MUST stay on its line and the line break MUST come after the comment.
+A comment that trails a directive on its line MUST stay on that directive's line when the directive moves. When the moved directive is no longer the last of the block, a single-line comment it carries MUST be followed by a line break, and when it shares a line with a following directive, a block comment it carries MUST stay on its line and the line break MUST come after the comment. A documentation comment that trails a directive documents nothing in front of another directive, an attribute list, or a namespace, so it is such a comment: a `///` comment travels like a `//` comment and a `/** */` comment like a `/* */` comment (FMT-DOC-003, FMT-DOC-014). Behind the last directive, one that documents the type below it moves to that type (FMT-DOC-001).
 
-Why: A trailing comment describes the directive it trails, so it moves with it. A `//` comment runs to the end of its line, so it must be closed before the next directive or it would swallow that directive.
+A documentation comment MUST NOT travel to a place where it would document a declaration. When the reorder would make its directive the last of the block and the comment would then document the type below the block (SHARED-COMMENT-001), the comment, together with everything behind it in front of the next directive, MUST start its own line and lead the directive that followed it in the source instead, and travel with that directive (FMT-USING-008).
+
+Why: A trailing comment describes the directive it trails, so it moves with it. A `//` comment runs to the end of its line, so it must be closed before the next directive or it would swallow that directive. A comment that documents nothing must not become the documentation of a type by being moved: that would change the documentation the compiler reads, and the next run would move the comment again (FMT-DOC-001, FMT-PIPE-004).
 
 Example:
 
@@ -278,6 +280,58 @@ class C
 using System; /* note */
 
 using Microsoft.CodeAnalysis;
+
+class C
+{
+    int x;
+}
+```
+
+Example — documentation comments that trail directives:
+
+```csharp
+using System.Text; /// text
+using System.Linq; /** linq */
+using System; /** sys */ using System.IO;
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System; /** sys */
+using System.IO;
+using System.Linq; /** linq */
+using System.Text; /// text
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+Example — sorting makes `using System.Text;` the last directive, where its comment would document `C`, so the comment leads the directive it was written in front of:
+
+```csharp
+using System.Text; /// text
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+/// text
+using System.Linq;
+using System.Text;
 
 class C
 {
