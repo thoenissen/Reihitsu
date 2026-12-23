@@ -18,12 +18,19 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 ## Maintainer answers
 
 - Batch 1, questions 1 to 5 of 01: the maintainer approved the recommended options, so 1A, 2A, 3A, 4A, 5A.
-- With them the maintainer stated a rule of their own: tuples are generally not wrapped. Tuple expressions already follow it (FMT-BREAK-100); tuple types do not (FMT-BREAK-097 leaves them as written). **Not confirmed yet**: the reading that an authored wrap in a tuple type is joined too, however long the line, was asked back with inputs and outputs. It changes the tuple rows of question 1 and the example of question 4.
+- With them the maintainer stated a rule of their own: tuples are generally not wrapped. Confirmed as option A of a question of its own: the formatter puts every wrapped tuple type on one line, wherever it stands and however long the line becomes, as it already does with tuple values. Inputs and outputs shown with the answer (`⏎` is a line break):
+  - `public (int X,⏎int Y) A⏎{⏎get;⏎set;⏎}` becomes `public (int X, int Y) A { get; set; }`; `(int X,⏎int Y) M((int A,⏎int B) p)` becomes `(int X, int Y) M((int A, int B) p)`; the local `(int L,⏎int K) t = p;` becomes `(int L, int K) t = p;`; `new List<(int A,⏎int B)>()` becomes `new List<(int A, int B)>()`.
+  - `new List<(int A, // c⏎int B)>()` keeps its wrap, because the comment needs it.
+  - `(int X, // c⏎int Y) A { get; set; }` stays refused as unsupported syntax.
+- The confirmation changes answers of batch 1. Question 1: `(int X,⏎int Y) A { get; set; }` is reported by RH5408, fix `(int X, int Y) A { get; set; }`; `(int X,⏎int Y) B => (1, 2);` is reported by RH5401, fix `(int X, int Y) B => (1, 2);`. Question 4: the example is reported as a whole declaration, fix `public (int X, int Y) A { get; set; }`, and its neighbour `B` is reported too.
+- The maintainer accepted that the formatter change is made in this run and its pull request.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | 01 | How the changed requirements are stated | By their cause, "a line break the formatter joins", not as a list of gaps | A list misses members | The outputs are those the maintainer answered | |
+| 2 | 01 | One change doc or two | One for both issues and the tuple-type join | They share the cause, and the rules build on the join | Change-doc structure | |
 
 ## Follow-up candidates
 
@@ -34,5 +41,4 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: claim, intake check.
 - The first session was started without the repository attached and was stopped at the maintainer's request. Its spec author was stopped before it wrote anything, so there is no 01 handover. A new session takes over this branch and draft PR; its lead spawns the roles by their `subagent_type`.
 - Done: spec author, `shape question` (01). `scripts/prepare.sh` ran; SDK 11.0.101.
-- Waiting: the maintainer's confirmation of the tuple rule. When confirmed, the join of tuple types is done in this run, unless the maintainer asks for a run of its own.
-- Next: record the answer under *Maintainer answers*, then hand them to the spec author for the full draft (continue or fresh by `lead.md` section 4), then the skeptic.
+- Next: spec author, full draft (02), then the skeptic.
