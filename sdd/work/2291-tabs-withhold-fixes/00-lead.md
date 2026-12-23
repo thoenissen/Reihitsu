@@ -44,4 +44,6 @@ _None yet._
 
 ## State
 
-Next step: spec author, first pass (shape questions).
+Spec author's first pass done (`01-spec-author.md`, shape question). Output questions 1 to 4 of that handover are asked in the chat as the first batch, labels unchanged; the run waits for the answers.
+
+Next step: record the answers above, then a spec author for the full draft (a fresh one: the first agent used about 159 thousand tokens and its cache will be cold).
