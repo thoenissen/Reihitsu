@@ -31,6 +31,14 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 |---|---|---|---|---|---|---|
 | 1 | 01 | How the changed requirements are stated | By their cause, "a line break the formatter joins", not as a list of gaps | A list misses members | The outputs are those the maintainer answered | |
 | 2 | 01 | One change doc or two | One for both issues and the tuple-type join | They share the cause, and the rules build on the join | Change-doc structure | |
+| 3 | 02 | A comment or directive at a line break inside the type or behind a modifier | Follows answer 3A: reported, no fix offered | 1A counts line breaks from the first modifier to the name, and 3A reports one that holds a comment | Answered pattern (3A); list in the PR | cd77d5c |
+| 4 | 02 | A block comment that itself spans the line break in the head | Follows answer 3A: reported, no fix offered | It is a comment at that line break | Answered pattern (3A); list in the PR | cd77d5c |
+| 5 | 02 | A line break in front of a wrapped initializer value, or of the `;` behind it | Follows answer 5A: RH5408 reports it, the fix joins it | Only line breaks inside the value do not count | Answered pattern (5A); list in the PR | cd77d5c |
+| 6 | 02 | `M((int A,⏎int B) p, int q)` | Follows the tuple rule: the parameter list ends on one line | The tuple is joined, so nothing keeps the list wrapped (FMT-BREAK-063) | Answered pattern (tuple rule); list in the PR | cd77d5c |
+
+## Open output questions (next batch, before the test implementer)
+
+- 02, question 1: a tuple type of three or more elements that a comment keeps wrapped. Tell the maintainer with it that the tuple rule makes four lines of `tests/Reihitsu.Analyzer.Test/Naming/RH4115LocalVariableCasingAnalyzerTests.cs` 236 to 282 columns long.
 
 ## Follow-up candidates
 
@@ -41,4 +49,5 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: claim, intake check.
 - The first session was started without the repository attached and was stopped at the maintainer's request. Its spec author was stopped before it wrote anything, so there is no 01 handover. A new session takes over this branch and draft PR; its lead spawns the roles by their `subagent_type`.
 - Done: spec author, `shape question` (01). `scripts/prepare.sh` ran; SDK 11.0.101.
-- Next: spec author, full draft (02), then the skeptic.
+- Done: spec author, full draft (02), cd77d5c; change doc `sdd/changes/2026-12/tuple-types-and-wrapped-heads.md`, Draft.
+- Next: skeptic (03), then the next batch of output questions, then the test implementer.
