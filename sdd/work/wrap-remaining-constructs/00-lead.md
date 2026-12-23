@@ -100,6 +100,32 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
   - 12: A. An operator directly in an index `[ ]` never breaks because of length; a call inside an index still wraps. At 80, `tokens[tokens.Count - 1] = previousToken.WithTrailingTriviaOfTheModuleAndItsOwner;` and `var entry = values[module.FirstPosition + module.Owner.Offset + module.Owner.Width + column];` stay as they are.
   - 13: B, not as recommended. Outside an index an operator with a number on its right breaks like any other (`… + 1`, `….Length - 1`); operators break anyway, and a line that starts with the operator shows better what still follows. Comparisons keep answer 1B.
 - Batch 7, question 14, answered A: an operator directly in the size of an array (`new int[…]`, `stackalloc int[…]`, a fixed buffer; the list is complete) never breaks because of length, as in an index; a call inside the size still wraps. At 80, `var widths = new int[module.PublicMembers.Count + module.InternalMembers.Count + 1];` and `var table = new int[module.DisplayNameOfTheOwner.Length + 1, module.FullName.Length + 1];` stay as they are. Decisions 17 and 18 hold for a size as well.
+- Batch 8, question 15, answered A: an operator chain, a method chain, or an array initializer (complete list; the other constructs already behave so) in a `for` header that cannot stand on one line, because of code between braces or a comment that keeps a line break, is stacked completely, however short its lines are. `if`, `while`, `foreach`, and statements are unchanged. Inputs and outputs at 80, statements at column 8:
+  - `for (var index = 0; index < limit && orders.Skip(index).Any(order => { return access.Permits(order.Owner, module.Owner, module.Name); }); index++)`, `for (var index = 0; index < limit && orders.Any(order => { return order.IsActive; }); index++)`, and `for (var index = 0; module.IsActive /* c */ && access.Permits(module.Name) && module.IsKnown; index++)` become
+    ```csharp
+    for (var index = 0;
+         index < limit
+         && orders.Skip(index)
+                  .Any(order =>
+                       {
+                           return access.Permits(order.Owner,
+                                                 module.Owner,
+                                                 module.Name);
+                       });
+         index++)
+    for (var index = 0;
+         index < limit
+         && orders.Any(order =>
+                       {
+                           return order.IsActive;
+                       });
+         index++)
+    for (var index = 0;
+         module.IsActive /* c */
+         && access.Permits(module.Name)
+         && module.IsKnown;
+         index++)
+    ```
 
 ## Decisions taken
 
@@ -123,6 +149,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 | 16 | Implementer 11 | The CLI reports "Insufficient stack" for the trace fixture from a nesting of about 5000 instead of about 6500 | Accepted | Only generated code nests that deep; the file is reported and left unchanged | Same report as before, at another depth of generated code | – |
 | 17 | Lead | Reach of answer 12A | "Operator" is every operator construct of the change: binary chains, `? :`, and pattern chains; "directly in an index" also through parentheses, a unary operator, or a range. It covers element accesses, conditional ones (`?[ ]`), and the index of an object initializer (`[a + b] = …`). What stands in a call's arguments or between braces inside the index wraps as anywhere else. A collection expression is no index. Listed in the PR | Answered pattern 12A: breaking an index tears it apart and hardly shortens the line | Covered by answer 12A | – |
 | 18 | Spec author 16 | A call inside a `? :` in an index | The call wraps, and `?` and `:` then stand on lines of their own (option A of `16-spec-author.md`, question 2). Listed in the PR | Answer 12A wraps a call in an index; FMT-BREAK-018 is unchanged | The answer and an unchanged requirement decide it | – |
+| 19 | Auditor 24 | The architecture finding on FMT-BREAK-099 and 077 | Structure stays; one rule by its cause (answer 15A) makes the layout of a header independent of the breaks an earlier run wrote | In a joined header only the syntax and the breaks that must stay may decide | The maintainer chose the output | – |
 
 ## Follow-up candidates
 
@@ -159,6 +186,5 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - Cleaner 21: clean, nothing to format, Release build without warnings.
 - Spec checker 22: one finding (two CLI README sentences), repaired by spec author 23 (b12ca8f).
 - Auditor 24 (8827730, audited cee1aa1): one finding, high, FC-010: a second run changes some `for` headers with code between braces or a `/* */` in them (operator chain, method chain, array initializer). Everything else holds; 19ae016 and 34d98c5 confirmed mechanically. The auditor's files stay in `/tmp/aud`: the permission check denied their removal, so nobody deletes them.
-- Batch 8, asked in the chat, waiting for the answer: 15, an operator chain, a method chain, or an array initializer (complete list) in a `for` header that cannot stand on one line because of code between braces or a comment. A (recommended): it is stacked completely, however short its lines are. B: only the length of its own lines counts, code between braces not. `if`, `while`, `foreach`, and statements are unchanged by either.
-- After the answer, repair round 1 (squad/repairs.md): spec author 25 (FMT-BREAK-099, 077, change doc), test implementer 26 (the auditor's matrix with a second pass, all three parts), implementer 27, cleaner, re-audit, validator, lane check, publish.
+- Repair round 1 (answer 15A). Running: spec author 25 (FMT-BREAK-099, 077, change doc) and test implementer 26 (the auditor's matrix with a second pass). Then implementer 27, cleaner 28, spec checker 29, re-audit 30, validator, lane check, publish. No question is open.
 - For the PR: joined tuples now stand on lines of up to about 460 characters in the RH8402 tests (answers 4.2 A, 4.4 A).
