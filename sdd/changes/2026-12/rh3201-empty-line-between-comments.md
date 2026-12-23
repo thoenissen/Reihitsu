@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Accepted |
+| Status | Draft |
 | Date | 2026-12 |
 | Affected requirements | RH3201-001, RH3201-002 |
 
@@ -13,7 +13,7 @@ RH3201 does not report an empty comment that is the paragraph break of a comment
 - the empty line may be a `//` or a `/* */` comment;
 - the lines around it may hold `//` comments, `/* */` comments, and `///` or `/** */` comments that document nothing, on one line or as part of a comment that spans several lines.
 
-In return, the exception reaches only a line that holds nothing but empty comments, each of which starts and ends on it. An empty `//` behind code, behind a directive, or behind a comment that has text is reported by RH3201-001 also when the lines above and below it are `//` comments. A neighbouring comment that follows code or shares its last line with code does not count.
+In return, the exception reaches only a line that holds nothing but empty comments, each of which starts and ends on it, and the empty comments that form such a line once the empty comments that span several lines in front of them are removed. An empty `//` behind code, behind a directive, or behind a comment that has text is reported by RH3201-001 also when the lines above and below it are `//` comments. A neighbouring comment that follows code or shares its last line with code does not count.
 
 RH3201-001 reports every empty comment that RH3201-002 does not exempt, so the boundary is stated once.
 
@@ -487,6 +487,181 @@ class C
 }
 ```
 
+### Diagnostic and code fix — empty comments behind an empty comment that spans several lines
+
+```csharp
+class C
+{
+    // First.
+    /*
+    */ /* */
+    // Second.
+    int _a;
+
+    // First.
+    /*
+    */ //
+    // Second.
+    int _b;
+
+    // First.
+    /*
+    */ /* */ //
+    // Second.
+    int _c;
+
+    // First.
+    /*
+    */ /*
+    */ /* */
+    // Second.
+    int _d;
+
+    // First.
+    /* */ /*
+    */ /* */
+    // Second.
+    int _e;
+}
+```
+
+Before, every empty comment is reported:
+
+```csharp
+class C
+{
+    // First.
+    {|RH3201:/*
+    */|} {|RH3201:/* */|}
+    // Second.
+    int _a;
+
+    // First.
+    {|RH3201:/*
+    */|} {|RH3201://|}
+    // Second.
+    int _b;
+
+    // First.
+    {|RH3201:/*
+    */|} {|RH3201:/* */|} {|RH3201://|}
+    // Second.
+    int _c;
+
+    // First.
+    {|RH3201:/*
+    */|} {|RH3201:/*
+    */|} {|RH3201:/* */|}
+    // Second.
+    int _d;
+
+    // First.
+    {|RH3201:/* */|} {|RH3201:/*
+    */|} {|RH3201:/* */|}
+    // Second.
+    int _e;
+}
+```
+
+and Fix All removes them all. The single fixes, applied one after another from the top, give the same result for `_a`, `_d`, and `_e`, but leave the `//` of `_b` and of `_c`, which then stands between two `//` lines:
+
+```csharp
+class C
+{
+    // First.
+    // Second.
+    int _a;
+
+    // First.
+    //
+    // Second.
+    int _b;
+
+    // First.
+    //
+    // Second.
+    int _c;
+
+    // First.
+    // Second.
+    int _d;
+
+    // First.
+    // Second.
+    int _e;
+}
+```
+
+After, the comments behind the last one that spans several lines are not reported:
+
+```csharp
+class C
+{
+    // First.
+    {|RH3201:/*
+    */|} /* */
+    // Second.
+    int _a;
+
+    // First.
+    {|RH3201:/*
+    */|} //
+    // Second.
+    int _b;
+
+    // First.
+    {|RH3201:/*
+    */|} /* */ //
+    // Second.
+    int _c;
+
+    // First.
+    {|RH3201:/*
+    */|} {|RH3201:/*
+    */|} /* */
+    // Second.
+    int _d;
+
+    // First.
+    {|RH3201:/* */|} {|RH3201:/*
+    */|} /* */
+    // Second.
+    int _e;
+}
+```
+
+and the single fixes and Fix All give the same result, which holds the paragraph break that is left:
+
+```csharp
+class C
+{
+    // First.
+    /* */
+    // Second.
+    int _a;
+
+    // First.
+    //
+    // Second.
+    int _b;
+
+    // First.
+    /* */ //
+    // Second.
+    int _c;
+
+    // First.
+    /* */
+    // Second.
+    int _d;
+
+    // First.
+    /* */
+    // Second.
+    int _e;
+}
+```
+
 ### Diagnostic — an empty line below a comment whose last line starts with `//`
 
 ```csharp
@@ -643,6 +818,14 @@ class C
 
 The maintainer decided that a line that holds nothing but empty comments, each starting and ending on it, counts as an empty line, and that none of its comments is reported between comment lines. The line separates the two paragraphs, and the result does not depend on whether the comments are fixed together or one at a time. A `///` or `/** */` comment is not an empty comment in the sense of RH3201-001, so a line that holds one is not such a line.
 
+### Behind an empty comment that spans several lines, the empty comments are the paragraph break that is left
+
+The maintainer left this choice to the run's recommendation, which was taken: between comment lines, only the comment that spans several lines is reported, and the empty comments that follow it on its last line are not, for `/* */` and `//` alike. They are the paragraph break that is left once it is gone, and Fix All and the single fixes then give the same result, as SHARED-FIX-002 requires. All empty comments stay reported where the lines also hold code or a comment that has text, or where the line above or below is no comment line of the block; there, the comments left over separate no paragraphs.
+
+Several such comments in a row (`_d` under *empty comments behind an empty comment that spans several lines*) follow for the same reason: each is removed in turn, and what stands behind the last one is left.
+
+An empty comment in front of the one that spans several lines stays reported. Where empty comments also follow behind (`_e`), those are not reported: the fixes remove everything in front of them, so any other answer would make Fix All and the single fixes differ.
+
 ### A `///` comment that documents nothing counts, one that documents a declaration does not (answer 3A)
 
 The maintainer decided that the first is an ordinary comment. SHARED-COMMENT-001 states which comments document a declaration, so RH3201 refers to it instead of defining it again.
@@ -664,4 +847,5 @@ The maintainer decided the sentence shown under *Rule page*, with its exception 
 - **Leave an empty `//` behind code unreported between two `//` lines** — rejected by the maintainer. It would be reported or not depending on lines it has nothing to do with.
 - **Do not count a line next to the empty one only when that line itself holds code** — rejected by the maintainer. A remark that starts behind code would then count as a paragraph as soon as it runs on to the next line.
 - **Report every empty comment that shares its line with another empty one** — rejected by the maintainer. Fixing one of the two would leave the other as an unreported paragraph break, while Fix All would remove both.
+- **Report the empty comments behind an empty comment that spans several lines as well** — rejected with the recommendation the maintainer left the choice to. The single fixes would leave them as an unreported paragraph break, while Fix All would remove them.
 - **Say on the rule page only that an empty line between two comment lines is not reported** — rejected by the maintainer. The sentence would promise that for a line next to a `/// <summary>` line, which is reported.
