@@ -40,6 +40,6 @@ _None yet._
 
 ## State
 
-Last step: claim and intake check. Next: spec author; no role has run yet.
+Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Blocked: the session was started without the repository, so the subagent types under `.claude/agents/` were not registered and `spec-author` could not be spawned (two attempts, "Agent type not found"). A session started with this repository continues here, on this branch and with the open draft PR, which is this run's own claim.
+Last step: claim and intake check. Next: spec author (handover `01-spec-author.md`).
