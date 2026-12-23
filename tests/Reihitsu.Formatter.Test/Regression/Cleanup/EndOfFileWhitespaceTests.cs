@@ -130,6 +130,9 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     [DataRow("class C\n{\n    int x;\n}\n\n/* end */   ")]
     [DataRow("class C\n{\n    int x;\n}\n\n/* a */\n/* b */   ")]
     [DataRow("/* only */   ")]
+    [DataRow("class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591   ")]
+    [DataRow("class C\n{\n    int x;\n}\n\n/// x")]
+    [DataRow("#nullable enable\n#pragma warning restore CS1591")]
     public void OutputWithoutFinalLineBreakEqualsOutputWithFinalLineBreak(string input)
     {
         foreach (var endOfLine in _lineEndings)
@@ -268,16 +271,16 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the requirement's condition: a whitespace-only last line behind a directive that ends the file is removed, and the
-    /// directive keeps its line break
+    /// Verifies the requirement's condition: a whitespace-only last line behind a directive that ends the file is removed together with
+    /// the directive's line break
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-005")]
     [Requirement("FMT-CLEAN-007")]
-    public void WhitespaceOnlyLastLineBehindATrailingDirectiveIsRemovedAndTheDirectiveKeepsItsLineBreak()
+    public void WhitespaceOnlyLastLineBehindATrailingDirectiveIsRemovedWithTheDirectivesLineBreak()
     {
         const string input = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591\n   ";
-        const string expected = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591\n";
+        const string expected = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591";
 
         AssertRuleResult(input, expected);
     }

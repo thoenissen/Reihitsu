@@ -90,7 +90,7 @@ Runs of the `cost` project appear as one Analyzer and one Formatter line each; o
 
 ## Decisions taken
 
-Six, none about visible output: a requirement of its own per rule, a pointer instead of a restated rule in FMT-BREAK-017, the change doc's wording, asking the base case although issue comments call it decided (they carry the agent footer), amending the draft after the answers in one spawn instead of before, and merging the commits of `main` that arrived after the audit without a second audit: one changes another requirement of a spec file this run also changes, the others touch nothing the run changes apart from the requirement-ID list, and CI checks the merged tree.
+Six, none about visible output: a requirement of its own per rule, a pointer instead of a restated rule in FMT-BREAK-017, the change doc's wording, asking the base case although issue comments call it decided (they carry the agent footer), amending the draft after the answers in one spawn instead of before, and merging the commits of `main` that arrived after the audit without a second audit: one changes another requirement of a spec file this run also changes, the others touch nothing the run changes apart from the requirement-ID list and the list of cost test classes, and CI checks the merged tree.
 
 ## Suggestions
 
