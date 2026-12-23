@@ -72,3 +72,9 @@ _None._
 ## Checks
 
 `scripts/test.sh --project architecture`: 366 of 367 passed; the one failure is `EveryRequirementOfAnEnforcedSpecIsCovered` for RH5308-007, as expected until its test exists.
+
+## Correction after `34-test-implementer.md`
+
+The first example of RH5308-007 marked the `?` of the two conditionals in parentheses; the analyzer reports their `:`, since each `?` starts its line in its column. The marks now stand on the `:`; the code of the example is unchanged. The line above that says the four marked operators were reported was wrong for that example: I had compared the number of diagnostics, not their positions.
+
+Checked again in a clone outside the repository, this time comparing positions: `apply-fix.sh --diagnostics-only` on both examples of RH5308-007 and on the last one of RH5111-004 reports exactly the marked spans. The change doc's copies and the example of FMT-PIPE-024 carry no marks, and the change doc's inputs are the same code, so nothing changes there.
