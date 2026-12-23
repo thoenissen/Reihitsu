@@ -42,7 +42,19 @@ No goal holds yet; each input below was one fixture file.
 
 ## Maintainer answers
 
-_None yet._
+First batch (questions 1 to 7 of `01-spec-author.md`, posted with that handover's inputs and outputs): the maintainer answered "as recommended", which selects option A of every question.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | `///` or `/** */` behind code that documents nothing | A: stays where written, laid out like `/* */` or `//`; its text stays as written, and RH8301, RH8303, RH8304, RH8305, RH8307 no longer report it |
+| 2 | The same, when the code behind it must start a new line | A: the comment stays behind the code in front of it; only the code behind it starts the line |
+| 3 | The same in a switch section | A: 1A and 2A hold there too. The question named the recorded decision in `sdd/changes/2026-11/switch-section-line-start.md` and said that A reverses it |
+| 4 | `/** */` that documents a declaration and ends the line of `{` | A: moves onto its own line, like `///` |
+| 5 | `/** */` with the declaration it documents behind it on its line | A: unchanged from `main` (departs from #1533's option C) |
+| 6 | `/** */` that documents a declaration, behind an earlier comment on its line | A: starts its own line |
+| 7 | Comment between two query clauses | A: not declared unsupported; answer 1 decides |
+
+The message told the maintainer that RH8301, RH8303, and RH8305 were confirmed to report such a comment on `main`, and that RH8304 and RH8307 did not trigger in the lead's fixture.
 
 ## Decisions taken
 
@@ -55,6 +67,4 @@ _None yet._
 
 ## State
 
-Spec author handed over `shape question` (01-spec-author.md). First output-question batch, questions 1 to 7 of that handover with its labels, is posted to the maintainer; all role work waits for the answers. 3A would replace a recorded answer in `sdd/changes/2026-11/switch-section-line-start.md`, so it needs an explicit answer.
-
-Next: record the answers, then the spec author writes the full draft (fresh agent: the first one is large).
+The first batch is answered. Next: a fresh spec author (the first one is large) writes the change doc and the full spec diff as `02-spec-author.md`, then the skeptic.
