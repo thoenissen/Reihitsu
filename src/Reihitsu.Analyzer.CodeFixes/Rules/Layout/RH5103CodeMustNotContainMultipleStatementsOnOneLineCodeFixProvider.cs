@@ -45,7 +45,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider 
 
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var previousToken = statement.GetFirstToken().GetPreviousToken();
-        var replacementText = ReihitsuFormatterHelpers.DetectEndOfLine(root) + BlankLineCodeFixUtilities.GetMovedStatementIndentation(sourceText, statement);
+        var replacementText = ReihitsuFormatterHelpers.DetectEndOfLine(root)
+                              + BlankLineCodeFixUtilities.GetMovedStatementIndentation(sourceText, statement);
         var replacementSpan = TextSpan.FromBounds(previousToken.Span.End, statement.Span.Start);
 
         return document.WithText(sourceText.Replace(replacementSpan, replacementText));

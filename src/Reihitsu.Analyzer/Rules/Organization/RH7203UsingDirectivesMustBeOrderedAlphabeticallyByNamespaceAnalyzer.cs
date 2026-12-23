@@ -48,7 +48,8 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
         var usingDirectives = UsingDirectiveOrderingUtilities.GetUsings(context.Node);
 
         foreach (var usingDirective in UsingDirectiveOrderingUtilities.GetDirectivesOutOfOrderWithinTheirGroup(usingDirectives)
-                                                                      .Where(obj => UsingDirectiveOrderingUtilities.GetUsingDirectiveGroup(obj) is UsingDirectiveOrderingGroup.SystemNamespace or UsingDirectiveOrderingGroup.OtherNamespace))
+                                                                      .Where(obj => UsingDirectiveOrderingUtilities.GetUsingDirectiveGroup(obj) is UsingDirectiveOrderingGroup.SystemNamespace
+                                                                                                                                                or UsingDirectiveOrderingGroup.OtherNamespace))
         {
             context.ReportDiagnostic(CreateDiagnostic(UsingDirectiveOrderingUtilities.GetDiagnosticLocation(usingDirective)));
         }
@@ -63,7 +64,10 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnUsingScope, SyntaxKind.CompilationUnit, SyntaxKind.NamespaceDeclaration, SyntaxKind.FileScopedNamespaceDeclaration);
+        context.RegisterSyntaxNodeAction(OnUsingScope,
+                                         SyntaxKind.CompilationUnit,
+                                         SyntaxKind.NamespaceDeclaration,
+                                         SyntaxKind.FileScopedNamespaceDeclaration);
     }
 
     #endregion // DiagnosticAnalyzer

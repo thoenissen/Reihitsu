@@ -226,12 +226,17 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <param name="indentation">The whitespace in front of the braces</param>
     /// <param name="endOfLine">The document's line ending</param>
     /// <returns>The text change</returns>
-    private static TextChange CreateOpeningChangeOnHeaderLine(SourceText text, SyntaxToken headerEnd, SyntaxToken firstToken, string indentation, string endOfLine)
+    private static TextChange CreateOpeningChangeOnHeaderLine(SourceText text,
+                                                              SyntaxToken headerEnd,
+                                                              SyntaxToken firstToken,
+                                                              string indentation,
+                                                              string endOfLine)
     {
         var gap = TextSpan.FromBounds(headerEnd.Span.End, firstToken.SpanStart);
         var headerTail = text.ToString(gap).TrimEnd(' ', '\t');
 
-        return new TextChange(gap, $"{headerTail}{endOfLine}{indentation}{{{endOfLine}{indentation}{new string(' ', SyntaxIndentationUtilities.IndentSize)}");
+        return new TextChange(gap,
+                              $"{headerTail}{endOfLine}{indentation}{{{endOfLine}{indentation}{new string(' ', SyntaxIndentationUtilities.IndentSize)}");
     }
 
     /// <summary>
@@ -244,7 +249,11 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <param name="indentation">The whitespace in front of the braces</param>
     /// <param name="endOfLine">The document's line ending</param>
     /// <returns>The text change</returns>
-    private static TextChange CreateOpeningChangeBelowHeader(SourceText text, SyntaxTrivia headerLineBreak, SyntaxToken firstToken, string indentation, string endOfLine)
+    private static TextChange CreateOpeningChangeBelowHeader(SourceText text,
+                                                             SyntaxTrivia headerLineBreak,
+                                                             SyntaxToken firstToken,
+                                                             string indentation,
+                                                             string endOfLine)
     {
         var start = headerLineBreak.Span.End;
         var end = start;
@@ -274,7 +283,12 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <param name="indentation">The whitespace in front of the braces</param>
     /// <param name="endOfLine">The document's line ending</param>
     /// <returns>The text change</returns>
-    private static TextChange CreateClosingChange(SourceText text, StatementSyntax body, SyntaxToken lastToken, int trailingLineBreakIndex, string indentation, string endOfLine)
+    private static TextChange CreateClosingChange(SourceText text,
+                                                  StatementSyntax body,
+                                                  SyntaxToken lastToken,
+                                                  int trailingLineBreakIndex,
+                                                  string indentation,
+                                                  string endOfLine)
     {
         if (trailingLineBreakIndex >= 0)
         {

@@ -149,12 +149,18 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
             var normalizedInput = NormalizeLineEndings(input, endOfLine);
             var phases = ObservedPipeline.Run(normalizedInput, endOfLine);
 
-            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName, phases[0].Name, "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
-            Assert.AreEqual(normalizedInput.Replace("\t", "    "), phases[0].Output.ToFullString(), $"The first phase should write four spaces for every tab under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName,
+                            phases[0].Name,
+                            "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
+            Assert.AreEqual(normalizedInput.Replace("\t", "    "),
+                            phases[0].Output.ToFullString(),
+                            $"The first phase should write four spaces for every tab under {DescribeLineEnding(endOfLine)} line endings.");
 
             AssertNoPhaseAfterTheFirstSeesATab(phases, endOfLine);
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), phases[^1].Output.ToFullString(), $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            phases[^1].Output.ToFullString(),
+                            $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -174,11 +180,15 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
         {
             var phases = ObservedPipeline.Run(NormalizeLineEndings(input, endOfLine), endOfLine);
 
-            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName, phases[0].Name, "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
+            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName,
+                            phases[0].Name,
+                            "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
 
             AssertNoPhaseAfterTheFirstSeesATab(phases, endOfLine);
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), phases[^1].Output.ToFullString(), $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            phases[^1].Output.ToFullString(),
+                            $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -199,10 +209,18 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
             var phases = ObservedPipeline.Run(normalizedInput, endOfLine);
             var indentationPhase = phases.Single(phase => phase.Name == IndentationPhaseName);
 
-            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName, phases[0].Name, "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
-            Assert.AreEqual(normalizedInput, phases[0].Output.ToFullString(), "The first phase should keep the tab in front of the continuation line's marker.");
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), indentationPhase.Output.ToFullString(), $"The indentation phase should rewrite the marker's whitespace with spaces under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), phases[^1].Output.ToFullString(), $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName,
+                            phases[0].Name,
+                            "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
+            Assert.AreEqual(normalizedInput,
+                            phases[0].Output.ToFullString(),
+                            "The first phase should keep the tab in front of the continuation line's marker.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            indentationPhase.Output.ToFullString(),
+                            $"The indentation phase should rewrite the marker's whitespace with spaces under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            phases[^1].Output.ToFullString(),
+                            $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -226,7 +244,9 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
             var indentationIndex = phases.ToList().FindIndex(phase => phase.Name == IndentationPhaseName);
 
             Assert.IsGreaterThanOrEqualTo(0, indentationIndex, "The pipeline should run the indentation phase.");
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), phases[^1].Output.ToFullString(), $"Formatter output mismatch under {endingName} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            phases[^1].Output.ToFullString(),
+                            $"Formatter output mismatch under {endingName} line endings.");
 
             for (var index = indentationIndex + 1; index < phases.Count; index++)
             {
@@ -256,8 +276,10 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
             var inputFindings = ObservedPipeline.FindTabsInCodeAndDirectiveWhitespace(phase.Input);
             var outputFindings = ObservedPipeline.FindTabsInCodeAndDirectiveWhitespace(phase.Output);
 
-            Assert.IsEmpty(inputFindings, $"{phase.Name} received a tab under {DescribeLineEnding(endOfLine)} line endings: {string.Join("; ", inputFindings)}");
-            Assert.IsEmpty(outputFindings, $"{phase.Name} returned a tab under {DescribeLineEnding(endOfLine)} line endings: {string.Join("; ", outputFindings)}");
+            Assert.IsEmpty(inputFindings,
+                           $"{phase.Name} received a tab under {DescribeLineEnding(endOfLine)} line endings: {string.Join("; ", inputFindings)}");
+            Assert.IsEmpty(outputFindings,
+                           $"{phase.Name} returned a tab under {DescribeLineEnding(endOfLine)} line endings: {string.Join("; ", outputFindings)}");
         }
     }
 

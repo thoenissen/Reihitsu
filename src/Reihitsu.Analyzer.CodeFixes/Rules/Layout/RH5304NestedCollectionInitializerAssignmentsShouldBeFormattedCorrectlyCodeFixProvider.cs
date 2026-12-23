@@ -35,7 +35,12 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode formatTarget, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, formatTarget, GetParts, keepsLinesAboveParts: false, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
+                                                                           formatTarget,
+                                                                           GetParts,
+                                                                           keepsLinesAboveParts: false,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -111,11 +116,17 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, formatTarget, GetParts, keepsLinesAboveParts: false) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
+                                                                                    text,
+                                                                                    formatTarget,
+                                                                                    GetParts,
+                                                                                    keepsLinesAboveParts: false) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5304Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, formatTarget, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     formatTarget,
+                                                                                                     cancellationToken),
                                                               nameof(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyCodeFixProvider)),
                                             diagnostic);
                 }

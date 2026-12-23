@@ -33,7 +33,9 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
     /// <param name="documentationComment">Documentation comment, parsed with documentation comments from the document's text</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, DocumentationCommentTriviaSyntax documentationComment, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          DocumentationCommentTriviaSyntax documentationComment,
+                                                          CancellationToken cancellationToken)
     {
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var triviaSpan = documentationComment.ParentTrivia.FullSpan;

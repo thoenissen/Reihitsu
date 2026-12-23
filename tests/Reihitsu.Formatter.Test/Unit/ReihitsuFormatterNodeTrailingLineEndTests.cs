@@ -527,7 +527,8 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
                                       PropertyDeclarationSyntax property => property.Identifier.ValueText == name,
                                       BaseTypeDeclarationSyntax type => type.Identifier.ValueText == name,
                                       EnumMemberDeclarationSyntax enumMember => enumMember.Identifier.ValueText == name,
-                                      FieldDeclarationSyntax field => field.Declaration.Variables.Any(variable => variable.Identifier.ValueText == name),
+                                      FieldDeclarationSyntax field => field.Declaration.Variables.Any(variable => variable.Identifier.ValueText
+                                                                                                                  == name),
                                       _ => false
                                   });
     }
@@ -586,13 +587,17 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     {
         var firstPass = await Format(input, targetName, contextName);
 
-        Assert.AreEqual(Escape(expected), Escape(firstPass), $"Unexpected first pass.{Environment.NewLine}Expected: {Escape(expected)}{Environment.NewLine}Actual:   {Escape(firstPass)}");
+        Assert.AreEqual(Escape(expected),
+                        Escape(firstPass),
+                        $"Unexpected first pass.{Environment.NewLine}Expected: {Escape(expected)}{Environment.NewLine}Actual:   {Escape(firstPass)}");
 
         if (assertsSecondPass)
         {
             var secondPass = await Format(firstPass, targetName, contextName);
 
-            Assert.AreEqual(Escape(expected), Escape(secondPass), $"The second pass must not change the output.{Environment.NewLine}Expected: {Escape(expected)}{Environment.NewLine}Actual:   {Escape(secondPass)}");
+            Assert.AreEqual(Escape(expected),
+                            Escape(secondPass),
+                            $"The second pass must not change the output.{Environment.NewLine}Expected: {Escape(expected)}{Environment.NewLine}Actual:   {Escape(secondPass)}");
         }
     }
 
@@ -619,7 +624,10 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
             var target = FindDeclaration(root, targetName);
             var result = contextName == null
                              ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
-                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, FindDeclaration(root, contextName), TestContext.CancellationToken)).Output;
+                             : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                             target,
+                                                                                             FindDeclaration(root, contextName),
+                                                                                             TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

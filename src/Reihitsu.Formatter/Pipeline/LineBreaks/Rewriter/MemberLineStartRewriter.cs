@@ -156,7 +156,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         var modified = false;
         var members = EnsureElementsStartOnSeparateLines(getMembers(node),
                                                          static (elements, index, _) => IsEmptyGlobalStatement(elements[index]) == false
-                                                                                        && (index == 0 || IsEmptyGlobalStatement(elements[index - 1]) == false),
+                                                                                        && (index == 0
+                                                                                            || IsEmptyGlobalStatement(elements[index - 1]) == false),
                                                          ref modified);
 
         return modified
@@ -189,7 +190,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     {
         var externsModified = false;
         var externs = EnsureElementsStartOnSeparateLines(getExterns(node),
-                                                         static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index], previousToken),
+                                                         static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index],
+                                                                                                                           previousToken),
                                                          ref externsModified);
 
         if (externsModified)
@@ -199,7 +201,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
 
         var usingsModified = false;
         var usings = EnsureElementsStartOnSeparateLines(getUsings(node),
-                                                        static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index], previousToken),
+                                                        static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index],
+                                                                                                                          previousToken),
                                                         ref usingsModified);
 
         return usingsModified
@@ -221,7 +224,8 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     {
         var modified = false;
         var attributeLists = EnsureElementsStartOnSeparateLines(node.AttributeLists,
-                                                                static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index], previousToken),
+                                                                static (elements, index, previousToken) => FollowsHeaderSemicolon(elements[index],
+                                                                                                                                  previousToken),
                                                                 ref modified);
 
         return modified
@@ -268,7 +272,10 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        return (EnumDeclarationSyntax)TokenRewriter.RewriteTokens(node, token => replacements.TryGetValue(token, out var replacement) ? replacement : token);
+        return (EnumDeclarationSyntax)TokenRewriter.RewriteTokens(node,
+                                                                  token => replacements.TryGetValue(token, out var replacement)
+                                                                               ? replacement
+                                                                               : token);
     }
 
     #endregion // Methods
@@ -291,7 +298,11 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         _cancellationToken.ThrowIfCancellationRequested();
 
         node = (CompilationUnitSyntax)base.VisitCompilationUnit(node);
-        node = EnsureHeaderDirectivesStartOnSeparateLines(node, static owner => owner.Externs, static (owner, externs) => owner.WithExterns(externs), static owner => owner.Usings, static (owner, usings) => owner.WithUsings(usings));
+        node = EnsureHeaderDirectivesStartOnSeparateLines(node,
+                                                          static owner => owner.Externs,
+                                                          static (owner, externs) => owner.WithExterns(externs),
+                                                          static owner => owner.Usings,
+                                                          static (owner, usings) => owner.WithUsings(usings));
         node = EnsureFileAttributeListsStartOnSeparateLines(node);
 
         return EnsureMembersStartOnSeparateLines(node, static owner => owner.Members, static (owner, members) => owner.WithMembers(members));
@@ -303,7 +314,11 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         _cancellationToken.ThrowIfCancellationRequested();
 
         node = (NamespaceDeclarationSyntax)base.VisitNamespaceDeclaration(node);
-        node = EnsureHeaderDirectivesStartOnSeparateLines(node, static owner => owner.Externs, static (owner, externs) => owner.WithExterns(externs), static owner => owner.Usings, static (owner, usings) => owner.WithUsings(usings));
+        node = EnsureHeaderDirectivesStartOnSeparateLines(node,
+                                                          static owner => owner.Externs,
+                                                          static (owner, externs) => owner.WithExterns(externs),
+                                                          static owner => owner.Usings,
+                                                          static (owner, usings) => owner.WithUsings(usings));
 
         return EnsureMembersStartOnSeparateLines(node, static owner => owner.Members, static (owner, members) => owner.WithMembers(members));
     }
@@ -314,7 +329,11 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         _cancellationToken.ThrowIfCancellationRequested();
 
         node = (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(node);
-        node = EnsureHeaderDirectivesStartOnSeparateLines(node, static owner => owner.Externs, static (owner, externs) => owner.WithExterns(externs), static owner => owner.Usings, static (owner, usings) => owner.WithUsings(usings));
+        node = EnsureHeaderDirectivesStartOnSeparateLines(node,
+                                                          static owner => owner.Externs,
+                                                          static (owner, externs) => owner.WithExterns(externs),
+                                                          static owner => owner.Usings,
+                                                          static (owner, usings) => owner.WithUsings(usings));
 
         return EnsureMembersStartOnSeparateLines(node, static owner => owner.Members, static (owner, members) => owner.WithMembers(members));
     }

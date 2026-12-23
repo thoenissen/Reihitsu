@@ -66,7 +66,11 @@ public sealed class LaneCheckCommandTests
     public void ExecuteConfirmsAMatchingClaim()
     {
         // Act
-        var (exitCode, output, _) = Run("M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\nA\ttests/Reihitsu.Formatter.Test/Unit/SampleTests.cs\n", "--lane", "bug-fix", "--text-only", "fail");
+        var (exitCode, output, _) = Run("M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\nA\ttests/Reihitsu.Formatter.Test/Unit/SampleTests.cs\n",
+                                        "--lane",
+                                        "bug-fix",
+                                        "--text-only",
+                                        "fail");
 
         // Assert
         Assert.AreEqual(ExitCodes.Success, exitCode);
@@ -125,7 +129,11 @@ public sealed class LaneCheckCommandTests
     public void ExecuteRejectsABehaviorChangeClaimWithoutChangeDoc()
     {
         // Act
-        var (exitCode, output, _) = Run("M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\n", "--lane", "behavior-change", "--text-only", "fail");
+        var (exitCode, output, _) = Run("M\tsrc/Reihitsu.Formatter/Pipeline/FormattingPipeline.cs\n",
+                                        "--lane",
+                                        "behavior-change",
+                                        "--text-only",
+                                        "fail");
 
         // Assert
         Assert.AreEqual(ExitCodes.LaneMismatch, exitCode);
@@ -279,7 +287,8 @@ public sealed class LaneCheckCommandTests
     public void ExecuteRejectsAWordingClaimForAWordingChangeWithAChangedTest()
     {
         // Arrange
-        var changes = WordingChangesWithChangeDoc + "M\ttests/Reihitsu.Analyzer.Test/Formatter/Formatting/RH5201CommentExemptChainWithNonInvokedPrefixDotTests.cs\n";
+        var changes = WordingChangesWithChangeDoc
+                      + "M\ttests/Reihitsu.Analyzer.Test/Formatter/Formatting/RH5201CommentExemptChainWithNonInvokedPrefixDotTests.cs\n";
 
         // Act
         var (exitCode, output, _) = Run(changes, "--lane", "wording", "--text-only", "fail");
@@ -521,7 +530,8 @@ public sealed class LaneCheckCommandTests
 
         // Assert
         Assert.AreEqual(ExitCodes.Success, exitCode);
-        Assert.AreEqual($"src/Reihitsu.Analyzer/AnalyzerResources.resx{Environment.NewLine}src/Reihitsu.Analyzer.CodeFixes/CodeFixResources.resx{Environment.NewLine}", output);
+        Assert.AreEqual($"src/Reihitsu.Analyzer/AnalyzerResources.resx{Environment.NewLine}src/Reihitsu.Analyzer.CodeFixes/CodeFixResources.resx{Environment.NewLine}",
+                        output);
         Assert.AreEqual(string.Empty, error);
     }
 

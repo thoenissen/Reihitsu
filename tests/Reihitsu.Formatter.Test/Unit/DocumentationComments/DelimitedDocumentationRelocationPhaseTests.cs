@@ -196,7 +196,9 @@ public class DelimitedDocumentationRelocationPhaseTests
         {
             var actual = Format(Normalize(input, endOfLine), endOfLine);
 
-            Assert.Contains(Normalize(comment, endOfLine), actual, $"The text of the moved comment must stay unchanged under {Describe(endOfLine)} line endings.");
+            Assert.Contains(Normalize(comment, endOfLine),
+                            actual,
+                            $"The text of the moved comment must stay unchanged under {Describe(endOfLine)} line endings.");
         }
     }
 
@@ -390,7 +392,9 @@ public class DelimitedDocumentationRelocationPhaseTests
             var actual = Format(Normalize(inputWithLf, endOfLine), endOfLine);
 
             AssertUsesOnly(actual, endOfLine);
-            Assert.AreEqual(TrimLineStarts(expectedWithLf), TrimLineStarts(actual.Replace("\r\n", "\n")), $"Unexpected phase output under {Describe(endOfLine)} line endings.");
+            Assert.AreEqual(TrimLineStarts(expectedWithLf),
+                            TrimLineStarts(actual.Replace("\r\n", "\n")),
+                            $"Unexpected phase output under {Describe(endOfLine)} line endings.");
         }
     }
 
@@ -418,7 +422,9 @@ public class DelimitedDocumentationRelocationPhaseTests
     {
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
         var context = new FormattingContext(endOfLine);
-        var result = new DocumentationCommentFormattingPhase().Execute(tree.GetRoot(TestContext.CancellationToken), context, TestContext.CancellationToken);
+        var result = new DocumentationCommentFormattingPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                                       context,
+                                                                       TestContext.CancellationToken);
 
         return result.ToFullString();
     }

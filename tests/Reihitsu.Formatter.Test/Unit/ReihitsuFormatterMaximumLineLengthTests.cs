@@ -163,7 +163,8 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
         var contexts = await ObserveContexts(entryPoint, 40);
 
         Assert.IsNotEmpty(contexts);
-        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 40), $"A phase of {entryPoint} received another maximum line length.");
+        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 40),
+                      $"A phase of {entryPoint} received another maximum line length.");
     }
 
     /// <summary>
@@ -185,7 +186,8 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
         var contexts = await ObserveContexts(entryPoint, null);
 
         Assert.IsNotEmpty(contexts);
-        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 150), $"A phase of {entryPoint} received another maximum line length.");
+        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 150),
+                      $"A phase of {entryPoint} received another maximum line length.");
     }
 
     /// <summary>
@@ -205,8 +207,11 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     {
         var contexts = await ObserveContextPath(scenario, 100);
 
-        Assert.HasCount(expectedRuns, contexts.Distinct(ReferenceEqualityComparer.Instance).ToList(), $"The runs of the phases on the path {scenario}.");
-        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 100), $"A phase on the path {scenario} received another maximum line length.");
+        Assert.HasCount(expectedRuns,
+                        contexts.Distinct(ReferenceEqualityComparer.Instance).ToList(),
+                        $"The runs of the phases on the path {scenario}.");
+        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 100),
+                      $"A phase on the path {scenario} received another maximum line length.");
     }
 
     /// <summary>
@@ -226,8 +231,11 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     {
         var contexts = await ObserveContextPath(scenario, null);
 
-        Assert.HasCount(expectedRuns, contexts.Distinct(ReferenceEqualityComparer.Instance).ToList(), $"The runs of the phases on the path {scenario}.");
-        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 150), $"A phase on the path {scenario} received another maximum line length.");
+        Assert.HasCount(expectedRuns,
+                        contexts.Distinct(ReferenceEqualityComparer.Instance).ToList(),
+                        $"The runs of the phases on the path {scenario}.");
+        Assert.IsTrue(contexts.TrueForAll(context => context.MaximumLineLength == 150),
+                      $"A phase on the path {scenario} received another maximum line length.");
     }
 
     /// <summary>
@@ -266,7 +274,11 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
 
             using (FormattingPipeline.ObserveContexts(contexts.Enqueue))
             {
-                await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, cancellationToken: TestContext.CancellationToken, maximumLineLength: 40);
+                await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                  target,
+                                                                  parts,
+                                                                  cancellationToken: TestContext.CancellationToken,
+                                                                  maximumLineLength: 40);
             }
         }
 
@@ -419,7 +431,9 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
 
             var output = await Format(entryPoint, input, int.MaxValue);
 
-            Assert.Contains($"{endOfLine}        var result = {call}{endOfLine}", output, $"{entryPoint} under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains($"{endOfLine}        var result = {call}{endOfLine}",
+                            output,
+                            $"{entryPoint} under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -444,12 +458,16 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var organized = await ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync(document, root, TestContext.CancellationToken);
 
-                Assert.AreEqual(NormalizeLineEndings($"using {name}.A;\nusing {name}.B;\n\n{body}", endOfLine), (await organized.GetTextAsync(TestContext.CancellationToken)).ToString());
+                Assert.AreEqual(NormalizeLineEndings($"using {name}.A;\nusing {name}.B;\n\n{body}", endOfLine),
+                                (await organized.GetTextAsync(TestContext.CancellationToken)).ToString());
 
                 var element = root.DescendantNodes(descendIntoTrivia: true).OfType<XmlElementSyntax>().Single();
                 var laidOut = await ReihitsuFormatter.FormatDocumentationElementInDocumentAsync(document, element, TestContext.CancellationToken);
 
-                Assert.AreEqual(input.Replace($"<summary>{name} and {name}</summary>", $"<summary>{endOfLine}    /// {name} and {name}{endOfLine}    /// </summary>", StringComparison.Ordinal), (await laidOut.GetTextAsync(TestContext.CancellationToken)).ToString());
+                Assert.AreEqual(input.Replace($"<summary>{name} and {name}</summary>",
+                                              $"<summary>{endOfLine}    /// {name} and {name}{endOfLine}    /// </summary>",
+                                              StringComparison.Ordinal),
+                                (await laidOut.GetTextAsync(TestContext.CancellationToken)).ToString());
             }
         }
     }
@@ -532,7 +550,8 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                              .Single(field => field.Declaration.Variables.Count == 2);
                 context = target.Parent;
 
-                Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration((FieldDeclarationSyntax)target), "The structural phase must split the target.");
+                Assert.IsTrue(ReihitsuFormatter.SplitsFieldDeclaration((FieldDeclarationSyntax)target),
+                              "The structural phase must split the target.");
             }
 
             FormattingResult<Document> result;
@@ -541,7 +560,11 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
             {
                 result = maximumLineLength == null
                              ? await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, context, TestContext.CancellationToken)
-                             : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, context, cancellationToken: TestContext.CancellationToken, maximumLineLength: maximumLineLength.Value);
+                             : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                            target,
+                                                                                            context,
+                                                                                            cancellationToken: TestContext.CancellationToken,
+                                                                                            maximumLineLength: maximumLineLength.Value);
             }
 
             Assert.IsNull(result.Unsupported);
@@ -582,10 +605,13 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
 
             case nameof(ReihitsuFormatter.FormatNode):
                 {
-                    var method = GetMethodM(await CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken).GetRootAsync(TestContext.CancellationToken));
+                    var method = GetMethodM(await CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken)
+                                                                  .GetRootAsync(TestContext.CancellationToken));
                     var result = maximumLineLength == null
                                      ? ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken)
-                                     : ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken, maximumLineLength: maximumLineLength.Value);
+                                     : ReihitsuFormatter.FormatNode(method,
+                                                                    cancellationToken: TestContext.CancellationToken,
+                                                                    maximumLineLength: maximumLineLength.Value);
 
                     return result.Output.ToFullString();
                 }
@@ -605,13 +631,23 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                         {
                             result = maximumLineLength == null
                                          ? await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)
-                                         : await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, cancellationToken: TestContext.CancellationToken, maximumLineLength: maximumLineLength.Value);
+                                         : await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                             method,
+                                                                                             cancellationToken: TestContext.CancellationToken,
+                                                                                             maximumLineLength: maximumLineLength.Value);
                         }
                         else
                         {
                             result = maximumLineLength == null
-                                         ? await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, method, context, TestContext.CancellationToken)
-                                         : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, method, context, cancellationToken: TestContext.CancellationToken, maximumLineLength: maximumLineLength.Value);
+                                         ? await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                        method,
+                                                                                                        context,
+                                                                                                        TestContext.CancellationToken)
+                                         : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                        method,
+                                                                                                        context,
+                                                                                                        cancellationToken: TestContext.CancellationToken,
+                                                                                                        maximumLineLength: maximumLineLength.Value);
                         }
 
                         return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
@@ -636,7 +672,9 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
         var result = maximumLineLength == null
                          ? ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
-                         : ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken, maximumLineLength: maximumLineLength.Value);
+                         : ReihitsuFormatter.FormatSyntaxTree(tree,
+                                                              cancellationToken: TestContext.CancellationToken,
+                                                              maximumLineLength: maximumLineLength.Value);
 
         Assert.IsNull(result.Unsupported);
 
@@ -656,7 +694,9 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
             var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
             var result = maximumLineLength == null
                              ? await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)
-                             : await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken, maximumLineLength: maximumLineLength.Value);
+                             : await ReihitsuFormatter.FormatDocumentAsync(document,
+                                                                           cancellationToken: TestContext.CancellationToken,
+                                                                           maximumLineLength: maximumLineLength.Value);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

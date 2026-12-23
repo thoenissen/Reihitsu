@@ -389,7 +389,8 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
     [Requirement("RH7101-008")]
     public async Task DocumentationStyleCommentInFrontBehindAMemberWithARefusedCommentWithholdsTheFixInDocumentationModeNone()
     {
-        await VerifyNoCodeFixIsOffered("class C\n{\n    private int _p = 1 + /* c */ 2; /** d */ private int _x, {|RH7101:_y|};\n}", DocumentationMode.None);
+        await VerifyNoCodeFixIsOffered("class C\n{\n    private int _p = 1 + /* c */ 2; /** d */ private int _x, {|RH7101:_y|};\n}",
+                                       DocumentationMode.None);
     }
 
     /// <summary>
@@ -636,10 +637,17 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
     /// <param name="reportedDeclaratorName">Name of the declarator the diagnostic is reported on</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task AssertSingleFixUnderBothLineEndings(string source, string fixedSource, string reportedDeclaratorName, DocumentationMode documentationMode)
+    private static async Task AssertSingleFixUnderBothLineEndings(string source,
+                                                                  string fixedSource,
+                                                                  string reportedDeclaratorName,
+                                                                  DocumentationMode documentationMode)
     {
-        Assert.AreEqual(fixedSource, await ApplyFixOfDeclarationAsync(source, reportedDeclaratorName, documentationMode), "Unexpected fix result under LF line endings.");
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource), await ApplyFixOfDeclarationAsync(NormalizeToCarriageReturnLineFeed(source), reportedDeclaratorName, documentationMode), "Unexpected fix result under CRLF line endings.");
+        Assert.AreEqual(fixedSource,
+                        await ApplyFixOfDeclarationAsync(source, reportedDeclaratorName, documentationMode),
+                        "Unexpected fix result under LF line endings.");
+        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource),
+                        await ApplyFixOfDeclarationAsync(NormalizeToCarriageReturnLineFeed(source), reportedDeclaratorName, documentationMode),
+                        "Unexpected fix result under CRLF line endings.");
     }
 
     /// <summary>

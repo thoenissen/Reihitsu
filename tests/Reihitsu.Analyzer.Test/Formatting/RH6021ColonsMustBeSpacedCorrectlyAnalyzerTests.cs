@@ -236,7 +236,9 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
 
         var actions = await GetCodeFixActionsAsync(testData,
                                                    RH6021ColonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root => root.DescendantTokens().Single(token => token.IsKind(SyntaxKind.ColonToken)).GetLocation());
+                                                   root => root.DescendantTokens()
+                                                               .Single(token => token.IsKind(SyntaxKind.ColonToken))
+                                                               .GetLocation());
 
         Assert.IsEmpty(actions);
     }
@@ -330,7 +332,9 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
 
         var actions = await GetCodeFixActionsAsync(testData,
                                                    RH6021ColonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root => root.DescendantTokens().Single(token => token.IsKind(SyntaxKind.ColonToken)).GetLocation());
+                                                   root => root.DescendantTokens()
+                                                               .Single(token => token.IsKind(SyntaxKind.ColonToken))
+                                                               .GetLocation());
 
         Assert.IsEmpty(actions);
     }

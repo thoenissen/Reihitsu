@@ -217,7 +217,9 @@ public class ErrorListTests
             PlaygroundMarkup.Format(page, input);
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page), "Input with a syntax error must be shown unchanged.");
-            Assert.AreSequenceEqual(new[] { SyntaxErrorMessage }.Concat(errorLines).ToList(), PlaygroundMarkup.GetMessageLines(page), "Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
+            Assert.AreSequenceEqual(new[] { SyntaxErrorMessage }.Concat(errorLines).ToList(),
+                                    PlaygroundMarkup.GetMessageLines(page),
+                                    "Actual: " + string.Join(" | ", PlaygroundMarkup.GetMessageLines(page)));
         }
     }
 

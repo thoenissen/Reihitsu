@@ -49,7 +49,12 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId, 4, 9, 4, 10, MessageFormat));
+                              ExpectedDiagnostic(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId,
+                                                 4,
+                                                 9,
+                                                 4,
+                                                 10,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -75,7 +80,12 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId, 4, 9, 4, 10, MessageFormat));
+                              ExpectedDiagnostic(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId,
+                                                 4,
+                                                 9,
+                                                 4,
+                                                 10,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -101,7 +111,12 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId, 4, 9, 4, 10, MessageFormat));
+                              ExpectedDiagnostic(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId,
+                                                 4,
+                                                 9,
+                                                 4,
+                                                 10,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -127,7 +142,12 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId, 4, 9, 4, 10, MessageFormat));
+                              ExpectedDiagnostic(RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzer.DiagnosticId,
+                                                 4,
+                                                 9,
+                                                 4,
+                                                 10,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -178,7 +198,8 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineFormatterTests :
 
         await Verify(testData);
 
-        var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(testData, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(testData, cancellationToken: TestContext.CancellationToken),
+                                                        TestContext.CancellationToken);
 
         Assert.IsNotNull(result.Unsupported, "The formatter must refuse a comment in front of the semicolon of a declaration.");
         Assert.AreEqual("a comment in front of the ; of a declaration or a directive", result.Unsupported.Reason);

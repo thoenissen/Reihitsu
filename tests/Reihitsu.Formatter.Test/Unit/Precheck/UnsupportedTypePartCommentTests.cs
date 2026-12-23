@@ -52,11 +52,36 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
     /// and a name
     /// </summary>
     private static readonly string[][] _gaps = [
-                                                   ["        Use((int", "?)o);", NullableTypeQuestionMarkCommentReason, "element type of a nullable type"],
-                                                   ["        Use(typeof(int", "*));", PointerTypeAsteriskCommentReason, "element type of a pointer type"],
-                                                   ["        Use(new List", "<int>());", TypeArgumentListOpenBracketCommentReason, "name of a generic type"],
-                                                   ["        Use(Array.Empty", "<int>());", TypeArgumentListOpenBracketCommentReason, "name of a generic method"],
-                                                   ["        Use(typeof(Dictionary", "<,>));", TypeArgumentListOpenBracketCommentReason, "name in front of omitted type arguments"]
+                                                   [
+                                                       "        Use((int",
+                                                       "?)o);",
+                                                       NullableTypeQuestionMarkCommentReason,
+                                                       "element type of a nullable type"
+                                                   ],
+                                                   [
+                                                       "        Use(typeof(int",
+                                                       "*));",
+                                                       PointerTypeAsteriskCommentReason,
+                                                       "element type of a pointer type"
+                                                   ],
+                                                   [
+                                                       "        Use(new List",
+                                                       "<int>());",
+                                                       TypeArgumentListOpenBracketCommentReason,
+                                                       "name of a generic type"
+                                                   ],
+                                                   [
+                                                       "        Use(Array.Empty",
+                                                       "<int>());",
+                                                       TypeArgumentListOpenBracketCommentReason,
+                                                       "name of a generic method"
+                                                   ],
+                                                   [
+                                                       "        Use(typeof(Dictionary",
+                                                       "<,>));",
+                                                       TypeArgumentListOpenBracketCommentReason,
+                                                       "name in front of omitted type arguments"
+                                                   ]
                                                ];
 
     /// <summary>
@@ -68,16 +93,32 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
                                                        [" // c\n            ", "// c", "line comment at the end of the line"],
                                                        ["\n            // c\n            ", "// c", "comment line"],
                                                        ["\n\n            // c\n            ", "// c", "comment line behind a blank line"],
-                                                       [" /* c\n               d */\n            ", "/* c\n               d */", "multi-line block comment"]
+                                                       [
+                                                           " /* c\n               d */\n            ",
+                                                           "/* c\n               d */",
+                                                           "multi-line block comment"
+                                                       ]
                                                    ];
 
     /// <summary>
     /// The directives placed into a gap, each as the text that replaces the gap, the text that is reported, and a name
     /// </summary>
     private static readonly string[][] _directives = [
-                                                         ["\n#pragma warning disable CS0168\n            ", "#pragma warning disable CS0168", "pragma directive"],
-                                                         ["\n            #region R\n            #endregion\n            ", "#region R", "region directives"],
-                                                         ["\n#if false\n            junk\n#endif\n            ", "#if false", "fully inactive group with disabled text"],
+                                                         [
+                                                             "\n#pragma warning disable CS0168\n            ",
+                                                             "#pragma warning disable CS0168",
+                                                             "pragma directive"
+                                                         ],
+                                                         [
+                                                             "\n            #region R\n            #endregion\n            ",
+                                                             "#region R",
+                                                             "region directives"
+                                                         ],
+                                                         [
+                                                             "\n#if false\n            junk\n#endif\n            ",
+                                                             "#if false",
+                                                             "fully inactive group with disabled text"
+                                                         ],
                                                          ["\n#nullable disable\n            ", "#nullable disable", "nullable directive"]
                                                      ];
 
@@ -87,7 +128,10 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
     private static readonly string[][] _documentationComments = [
                                                                     [" /** c */ ", "/** c */"],
                                                                     [" /// x\n            ", "/// x"],
-                                                                    ["\n            /// <summary>x</summary>\n            ", "/// <summary>x</summary>"]
+                                                                    [
+                                                                        "\n            /// <summary>x</summary>\n            ",
+                                                                        "/// <summary>x</summary>"
+                                                                    ]
                                                                 ];
 
     #endregion // Fields
@@ -186,11 +230,15 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
                              """;
 
         AssertUnsupportedFor(NullableTypeQuestionMarkCommentReason, input, "/* c1 */");
-        AssertUnsupportedFor(NullableTypeQuestionMarkCommentReason, input, "/* c1 */", parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG"));
+        AssertUnsupportedFor(NullableTypeQuestionMarkCommentReason,
+                             input,
+                             "/* c1 */",
+                             parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("DEBUG"));
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(7, 21), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(7, 21),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -249,9 +297,17 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-UNSUP-017")]
     [DynamicData(nameof(DocumentationCommentCases))]
-    public void DocumentationCommentInEachGapIsUnsupportedInEveryDocumentationMode(string left, string right, string reason, string gap, string reported, DocumentationMode documentationMode)
+    public void DocumentationCommentInEachGapIsUnsupportedInEveryDocumentationMode(string left,
+                                                                                   string right,
+                                                                                   string reason,
+                                                                                   string gap,
+                                                                                   string reported,
+                                                                                   DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(reason, WrapInMethod($"{left}{gap}{right}"), reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(reason,
+                             WrapInMethod($"{left}{gap}{right}"),
+                             reported,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -284,7 +340,10 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
     {
         var parseOptions = defineX ? CSharpParseOptions.Default.WithPreprocessorSymbols("X") : CSharpParseOptions.Default;
 
-        AssertUnsupportedFor(TypeArgumentListOpenBracketCommentReason, WrapInMethod("        Use(new List\n#if X\n            <int>());\n#else\n            <long>());\n#endif"), "#if X", parseOptions: parseOptions);
+        AssertUnsupportedFor(TypeArgumentListOpenBracketCommentReason,
+                             WrapInMethod("        Use(new List\n#if X\n            <int>());\n#else\n            <long>());\n#endif"),
+                             "#if X",
+                             parseOptions: parseOptions);
     }
 
     /// <summary>
@@ -432,7 +491,10 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -440,7 +502,9 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -456,10 +520,13 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var text = NormalizeLineEndings(WrapInMethod("        Use(typeof(int /* c1 */ ?));\n        Use(typeof(long /* c2 */ *));\n        Use(new List /* c3 */ <int>());"), endOfLine);
+            var text = NormalizeLineEndings(WrapInMethod("        Use(typeof(int /* c1 */ ?));\n        Use(typeof(long /* c2 */ *));\n        Use(new List /* c3 */ <int>());"),
+                                            endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var nullable = root.DescendantNodes().OfType<NullableTypeSyntax>().Single();
-            var pointer = root.DescendantNodes().OfType<PointerTypeSyntax>().First(type => type.ToString().StartsWith("long", StringComparison.Ordinal));
+            var pointer = root.DescendantNodes()
+                              .OfType<PointerTypeSyntax>()
+                              .First(type => type.ToString().StartsWith("long", StringComparison.Ordinal));
             var name = root.DescendantNodes().OfType<GenericNameSyntax>().Single();
 
             Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(nullable.ElementType));

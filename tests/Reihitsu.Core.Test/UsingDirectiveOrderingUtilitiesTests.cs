@@ -25,7 +25,14 @@ public class UsingDirectiveOrderingUtilitiesTests
     /// <summary>
     /// Expected reordered compilation-unit usings
     /// </summary>
-    private static readonly string[] _compilationUnitReorderedOrder = ["global using A;", "global using B;", "using System;", "using Zeta;", "using static System.Math;", "using Alias = Example.Tools;"];
+    private static readonly string[] _compilationUnitReorderedOrder = [
+                                                                          "global using A;",
+                                                                          "global using B;",
+                                                                          "using System;",
+                                                                          "using Zeta;",
+                                                                          "using static System.Math;",
+                                                                          "using Alias = Example.Tools;"
+                                                                      ];
 
     /// <summary>
     /// Expected reordered namespace usings
@@ -396,7 +403,8 @@ public class UsingDirectiveOrderingUtilitiesTests
                                                                                                             using System;
                                                                                                             """);
         var orderedNamespaceUsings = UsingDirectiveOrderingUtilities.ComputeCanonicalOrder(UsingDirectiveOrderingUtilities.GetUsings(namespaceDeclaration));
-        var updatedNamespaceDeclaration = (FileScopedNamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(namespaceDeclaration, SyntaxFactory.List(orderedNamespaceUsings));
+        var updatedNamespaceDeclaration = (FileScopedNamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(namespaceDeclaration,
+                                                                                                                           SyntaxFactory.List(orderedNamespaceUsings));
 
         Assert.AreSequenceEqual(_compilationUnitReorderedOrder, orderedCompilationUnitUsings.Select(obj => obj.ToString()).ToArray());
         Assert.AreSequenceEqual(_namespaceReorderedOrder, updatedNamespaceDeclaration.Usings.Select(obj => obj.ToString()).ToArray());
@@ -596,7 +604,9 @@ public class UsingDirectiveOrderingUtilitiesTests
     {
         var usingDirectives = CoreSyntaxTestHelper.ParseCompilationUnit("using System;\nusing System.Linq;").Usings;
         var predecessor = usingDirectives[0].WithTrailingTrivia(SyntaxFactory.Space, SyntaxFactory.Comment("/** About Linq */"));
-        var usingDirective = usingDirectives[1].WithLeadingTrivia(SyntaxFactory.EndOfLine("\n"), SyntaxFactory.Comment("// About Linq"), SyntaxFactory.EndOfLine("\n"));
+        var usingDirective = usingDirectives[1].WithLeadingTrivia(SyntaxFactory.EndOfLine("\n"),
+                                                                  SyntaxFactory.Comment("// About Linq"),
+                                                                  SyntaxFactory.EndOfLine("\n"));
 
         Assert.IsFalse(UsingDirectiveOrderingUtilities.HasBlankLineAbove(predecessor, usingDirective));
     }
@@ -610,7 +620,10 @@ public class UsingDirectiveOrderingUtilitiesTests
     {
         var usingDirectives = CoreSyntaxTestHelper.ParseCompilationUnit("using System;\nusing System.Linq;").Usings;
         var predecessor = usingDirectives[0].WithTrailingTrivia(SyntaxFactory.Space, SyntaxFactory.Comment("/** About Linq */"));
-        var usingDirective = usingDirectives[1].WithLeadingTrivia(SyntaxFactory.EndOfLine("\n"), SyntaxFactory.EndOfLine("\n"), SyntaxFactory.Comment("// About Linq"), SyntaxFactory.EndOfLine("\n"));
+        var usingDirective = usingDirectives[1].WithLeadingTrivia(SyntaxFactory.EndOfLine("\n"),
+                                                                  SyntaxFactory.EndOfLine("\n"),
+                                                                  SyntaxFactory.Comment("// About Linq"),
+                                                                  SyntaxFactory.EndOfLine("\n"));
 
         Assert.IsTrue(UsingDirectiveOrderingUtilities.HasBlankLineAbove(predecessor, usingDirective));
     }

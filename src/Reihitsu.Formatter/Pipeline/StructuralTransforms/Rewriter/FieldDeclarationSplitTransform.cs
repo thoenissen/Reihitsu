@@ -51,7 +51,11 @@ internal sealed class FieldDeclarationSplitTransform : KeptPartSkippingRewriter
     internal static bool Splits(FieldDeclarationSyntax fieldDeclaration)
     {
         return fieldDeclaration.Declaration.Variables.Count > 1
-               && fieldDeclaration.Parent is ClassDeclarationSyntax or StructDeclarationSyntax or RecordDeclarationSyntax or InterfaceDeclarationSyntax or UnionDeclarationSyntax
+               && fieldDeclaration.Parent is ClassDeclarationSyntax
+                                          or StructDeclarationSyntax
+                                          or RecordDeclarationSyntax
+                                          or InterfaceDeclarationSyntax
+                                          or UnionDeclarationSyntax
                && HasDisabledTextInLeadingTrivia(fieldDeclaration) == false
                && IsDocumented(fieldDeclaration) == false
                && KeptParts.IsKeptNode(fieldDeclaration) == false;

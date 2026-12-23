@@ -143,7 +143,10 @@ public static class FixtureRunner
             // A fix result is invalid when it parses or compiles worse than the fixture: it carries an error ID the fixture
             // did not have. The fixture parses, so every parse error of the result counts as new. Messages are not compared,
             // because a rename rewrites the symbol names they show, so an ID the fixture already had never counts as new
-            var resultErrors = await GetCompileErrorsAsync(state.Current, state.DocumentPath, languageVersion, cancellationToken).ConfigureAwait(false);
+            var resultErrors = await GetCompileErrorsAsync(state.Current,
+                                                           state.DocumentPath,
+                                                           languageVersion,
+                                                           cancellationToken).ConfigureAwait(false);
 
             if (resultErrors.IsSubsetOf(originalErrors) == false)
             {
@@ -338,16 +341,7 @@ public static class FixtureRunner
 
             if (reported.Any(diagnostic => diagnostic.Id == AnalyzerFailureDiagnosticId))
             {
-                return (Create(FixtureOutcome.AnalyzerFailure,
-                               state.Iterations,
-                               state.RegisteredActions,
-                               normalized,
-                               state.Current,
-                               lineEnding,
-                               state.DocumentPath),
-                        null,
-                        null,
-                        state.RegisteredActions);
+                return (Create(FixtureOutcome.AnalyzerFailure, state.Iterations, state.RegisteredActions, normalized, state.Current, lineEnding, state.DocumentPath), null, null, state.RegisteredActions);
             }
 
             var diagnostics = SelectDiagnostics(reported, target.DiagnosticId);
@@ -366,20 +360,17 @@ public static class FixtureRunner
 
             if (actions.Count == 0)
             {
-                return (Create(FixtureOutcome.NoFixOffered,
-                               state.Iterations,
-                               state.RegisteredActions,
-                               normalized,
-                               state.Current,
-                               lineEnding,
-                               state.DocumentPath),
-                        null,
-                        null,
-                        state.RegisteredActions);
+                return (Create(FixtureOutcome.NoFixOffered, state.Iterations, state.RegisteredActions, normalized, state.Current, lineEnding, state.DocumentPath), null, null, state.RegisteredActions);
             }
 
             var registeredActions = state.Iterations == 0 ? actions.Count : state.RegisteredActions;
-            var applied = await ApplyAsync(actions[0], documentId, projectId, fixturePath, lineEnding, state.DocumentPath, cancellationToken).ConfigureAwait(false);
+            var applied = await ApplyAsync(actions[0],
+                                           documentId,
+                                           projectId,
+                                           fixturePath,
+                                           lineEnding,
+                                           state.DocumentPath,
+                                           cancellationToken).ConfigureAwait(false);
 
             return (null, applied.Source, applied.DocumentPath, registeredActions);
         }
@@ -486,7 +477,8 @@ public static class FixtureRunner
     {
         var compilation = await document.Project.GetCompilationAsync(cancellationToken).ConfigureAwait(false)
                               ?? throw new InvalidOperationException("Failed to compile the fixture document.");
-        var options = compilation.Options.WithSpecificDiagnosticOptions(compilation.Options.SpecificDiagnosticOptions.SetItem(diagnosticId, ReportDiagnostic.Warn));
+        var options = compilation.Options.WithSpecificDiagnosticOptions(compilation.Options.SpecificDiagnosticOptions.SetItem(diagnosticId,
+                                                                                                                              ReportDiagnostic.Warn));
 
         compilation = compilation.WithOptions(options);
 
@@ -632,7 +624,11 @@ public static class FixtureRunner
     /// <param name="languageVersion">C# language version of the project's parse options</param>
     /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
     /// <returns>The created document, its identifier, and its project's identifier</returns>
-    private static (Document Document, DocumentId DocumentId, ProjectId ProjectId) CreateDocument(AdhocWorkspace workspace, string source, string documentPath, LanguageVersion languageVersion, string configurationText)
+    private static (Document Document, DocumentId DocumentId, ProjectId ProjectId) CreateDocument(AdhocWorkspace workspace,
+                                                                                                  string source,
+                                                                                                  string documentPath,
+                                                                                                  LanguageVersion languageVersion,
+                                                                                                  string configurationText)
     {
         var projectId = ProjectId.CreateNewId();
         var documentId = DocumentId.CreateNewId(projectId);
@@ -655,11 +651,17 @@ public static class FixtureRunner
                                                                parseOptions: new CSharpParseOptions(languageVersion),
                                                                metadataReferences: references))
                                 .AddDocument(documentId, name, SourceText.From(source), folders, documentPath)
-                                .AddAnalyzerConfigDocument(configId, ".globalconfig", SourceText.From(DisableGeneratedCodeHeuristicConfig), filePath: AnalyzerConfigPath);
+                                .AddAnalyzerConfigDocument(configId,
+                                                           ".globalconfig",
+                                                           SourceText.From(DisableGeneratedCodeHeuristicConfig),
+                                                           filePath: AnalyzerConfigPath);
 
         if (configurationText != null)
         {
-            solution = solution.AddAdditionalDocument(DocumentId.CreateNewId(projectId), ConfigurationFileName, SourceText.From(configurationText), filePath: ConfigurationFileName);
+            solution = solution.AddAdditionalDocument(DocumentId.CreateNewId(projectId),
+                                                      ConfigurationFileName,
+                                                      SourceText.From(configurationText),
+                                                      filePath: ConfigurationFileName);
         }
 
         var document = solution.GetDocument(documentId)

@@ -1386,6 +1386,56 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
         await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testData));
     }
 
+    /// <summary>
+    /// Verifies that the fix puts the condition of a <c>for</c> header on one line, as formatting the document does, and leaves the rest of
+    /// the header as it is
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-BREAK-099")]
+    public async Task VerifyConditionInsideAForHeaderIsJoined(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int first, int second, bool isActive)
+                                    {
+                                        for (var index = 0; index < first {|RH5302:&&|}
+                                                            isActive; index++)
+                                        {
+                                        }
+                                    }
+
+                                    int Sum(int first, int second, int third)
+                                    {
+                                        return first;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int first, int second, bool isActive)
+                                     {
+                                         for (var index = 0; index < first && isActive; index++)
+                                         {
+                                         }
+                                     }
+
+                                     int Sum(int first, int second, int third)
+                                     {
+                                         return first;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

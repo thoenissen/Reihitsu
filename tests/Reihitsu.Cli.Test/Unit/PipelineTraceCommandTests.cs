@@ -229,7 +229,9 @@ public sealed class PipelineTraceCommandTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.IsGreaterThanOrEqualTo(0, firstPhaseHeader, "The trace should report a phase change in the first pass.");
-            Assert.AreEqual(firstPhaseHeader, trace.IndexOf("== Pass 1: PreparationPhase/TabReplacement ==", StringComparison.Ordinal), "The first phase change of the trace should be the TabReplacement sub-phase.");
+            Assert.AreEqual(firstPhaseHeader,
+                            trace.IndexOf("== Pass 1: PreparationPhase/TabReplacement ==", StringComparison.Ordinal),
+                            "The first phase change of the trace should be the TabReplacement sub-phase.");
             Assert.DoesNotContain("TabReplacementPhase", trace);
             Assert.AreEqual(string.Empty, error.ToString());
         }

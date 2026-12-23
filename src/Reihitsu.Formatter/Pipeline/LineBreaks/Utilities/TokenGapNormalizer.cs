@@ -270,7 +270,9 @@ internal sealed class TokenGapNormalizer
 
         if (trailingRunHasLineBreak
             || SyntaxTriviaUtilities.EndsWithLineBreak(token.LeadingTrivia[lastContentIndex])
-            || TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, TriviaListUtilities.FindFirstContentIndexOnLine(token.LeadingTrivia, lastContentIndex + 1)))
+            || TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token,
+                                                               TriviaListUtilities.FindFirstContentIndexOnLine(token.LeadingTrivia,
+                                                                                                               lastContentIndex + 1)))
         {
             return true;
         }

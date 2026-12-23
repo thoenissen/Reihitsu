@@ -604,7 +604,8 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow("y, /** c */ -y", DisplayName = "Documentation comment")]
     public void ClauseInAHoleThatCannotHoldALineBreakIsUnchanged(string orderings)
     {
-        AssertRuleResult(WrapInMethod($"        var r = $\"{{(from y in xs orderby {orderings} select y).Count()}}\";"), parseOptions: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp10));
+        AssertRuleResult(WrapInMethod($"        var r = $\"{{(from y in xs orderby {orderings} select y).Count()}}\";"),
+                         parseOptions: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp10));
     }
 
     /// <summary>

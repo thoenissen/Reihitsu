@@ -49,7 +49,12 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
-            Assert.AreEqual(new LinePosition(6, 24), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+            Assert.AreEqual(new LinePosition(6, 24),
+                            ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                                             .Unsupported
+                                             .Location
+                                             .GetLineSpan()
+                                             .StartLinePosition);
         }
     }
 
@@ -131,9 +136,16 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
 
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                  parseOptions,
+                                                  cancellationToken: TestContext.CancellationToken);
 
-            Assert.AreEqual(new LinePosition(7, 0), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+            Assert.AreEqual(new LinePosition(7, 0),
+                            ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                                             .Unsupported
+                                             .Location
+                                             .GetLineSpan()
+                                             .StartLinePosition);
         }
     }
 
@@ -173,9 +185,14 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
     [DataRow("1 =>\n                        /// <summary>c</summary>\n                        2,", "/// <summary>c</summary>", DocumentationMode.Parse)]
     [DataRow("1 =>\n                        /// <summary>c</summary>\n                        2,", "/// <summary>c</summary>", DocumentationMode.None)]
     [DataRow("1 =>\n                        /// <summary>c</summary>\n                        2,", "/// <summary>c</summary>", DocumentationMode.Diagnose)]
-    public void DocumentationCommentBehindTheArrowIsUnsupportedInEveryDocumentationMode(string arm, string comment, DocumentationMode documentationMode)
+    public void DocumentationCommentBehindTheArrowIsUnsupportedInEveryDocumentationMode(string arm,
+                                                                                        string comment,
+                                                                                        DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(SwitchArmExpressionCommentReason, WrapInSwitch(arm), comment, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(SwitchArmExpressionCommentReason,
+                             WrapInSwitch(arm),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -274,7 +291,8 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
             Assert.IsNull(ReihitsuFormatter.FormatNode(arm.Expression, cancellationToken: TestContext.CancellationToken).Unsupported);
             Assert.AreEqual(SwitchArmExpressionCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(arm)?.Reason);
             Assert.AreEqual(SwitchArmExpressionCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(arm.Parent)?.Reason);
-            Assert.AreEqual(SwitchArmExpressionCommentReason, ReihitsuFormatter.FormatNode(arm.Parent, cancellationToken: TestContext.CancellationToken).Unsupported?.Reason);
+            Assert.AreEqual(SwitchArmExpressionCommentReason,
+                            ReihitsuFormatter.FormatNode(arm.Parent, cancellationToken: TestContext.CancellationToken).Unsupported?.Reason);
         }
     }
 
@@ -314,12 +332,15 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

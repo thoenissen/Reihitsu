@@ -99,7 +99,11 @@ internal sealed class GitRepositoryFixture : IDisposable
             Assert.Inconclusive("git is not available in this environment.");
         }
 
-        var (exitCode, output, error) = await RepositoryScriptRunner.RunProcessAsync(git, arguments, RepositoryDirectory, Environment, cancellationToken);
+        var (exitCode, output, error) = await RepositoryScriptRunner.RunProcessAsync(git,
+                                                                                     arguments,
+                                                                                     RepositoryDirectory,
+                                                                                     Environment,
+                                                                                     cancellationToken);
 
         Assert.AreEqual(0, exitCode, $"git {string.Join(' ', arguments)} failed: {error}");
 

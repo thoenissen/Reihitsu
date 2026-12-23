@@ -64,7 +64,9 @@ public sealed class PhaseOwnershipDocumentationTests
     /// <summary>
     /// Matches a plain or dotted name, such as <c>IsMultiLineSection</c> or <c>BlankLineEditor.Apply</c>
     /// </summary>
-    private static readonly Regex _namePattern = new(@"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$", RegexOptions.None, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _namePattern = new(@"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$",
+                                                     RegexOptions.None,
+                                                     Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Matches the separator row below the header of a Markdown table
@@ -166,7 +168,9 @@ public sealed class PhaseOwnershipDocumentationTests
             var homes = FindOwnershipMapHomes(fixture.Path);
 
             // Assert
-            Assert.AreSequenceEqual(["AGENTS.md", OwnershipMapFile, TemporaryDocuments.NotesReadme], homes, DescribeFindings("Unexpected homes", homes));
+            Assert.AreSequenceEqual(["AGENTS.md", OwnershipMapFile, TemporaryDocuments.NotesReadme],
+                                    homes,
+                                    DescribeFindings("Unexpected homes", homes));
         }
     }
 
@@ -477,7 +481,9 @@ public sealed class PhaseOwnershipDocumentationTests
             Assert.HasCount(3, findings, DescribeFindings("Findings", findings));
             Assert.Contains(finding => finding.Contains("`CanRewrite`", StringComparison.Ordinal), findings);
             Assert.Contains(finding => finding.Contains("`IsAfterSourceOnSameLine`", StringComparison.Ordinal), findings);
-            Assert.Contains(finding => finding.Contains("`IsRemovedGuard`", StringComparison.Ordinal) && finding.Contains("OtherPhase", StringComparison.Ordinal), findings);
+            Assert.Contains(finding => finding.Contains("`IsRemovedGuard`", StringComparison.Ordinal)
+                                       && finding.Contains("OtherPhase", StringComparison.Ordinal),
+                            findings);
         }
     }
 
@@ -915,16 +921,21 @@ public sealed class PhaseOwnershipDocumentationTests
                           "// IsMentionedOnly is no declaration\ninternal static partial class GuardUtilities\n{\n    private const string Text = \"IsQuotedOnly\";\n    internal static int Threshold;\n    internal static bool IsGuarded() => true;\n}\n\ninternal enum GuardKind\n{\n    Blocking\n}\n");
         fixture.WriteFile("src/Reihitsu.Formatter/Partial/GuardUtilities.Partial.cs",
                           "internal static partial class GuardUtilities\n{\n    internal static bool IsPartialGuard() => true;\n}\n");
-        fixture.WriteFile("src/Reihitsu.Formatter/obj/Generated.cs", "internal static class Generated\n{\n    internal static bool IsGeneratedGuard() => true;\n}\n");
+        fixture.WriteFile("src/Reihitsu.Formatter/obj/Generated.cs",
+                          "internal static class Generated\n{\n    internal static bool IsGeneratedGuard() => true;\n}\n");
         fixture.WriteFile("src/Reihitsu.Core/Reihitsu.Core.csproj",
                           "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <ItemGroup>\n    <ProjectReference Include=\"..\\Reihitsu.Base\\Reihitsu.Base.csproj\" />\n  </ItemGroup>\n</Project>\n");
-        fixture.WriteFile("src/Reihitsu.Core/CoreUtilities.cs", "internal static class CoreUtilities\n{\n    internal static bool AreSeparatedByEndOfLine() => true;\n}\n");
+        fixture.WriteFile("src/Reihitsu.Core/CoreUtilities.cs",
+                          "internal static class CoreUtilities\n{\n    internal static bool AreSeparatedByEndOfLine() => true;\n}\n");
         fixture.WriteFile("src/Reihitsu.Base/Reihitsu.Base.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\">\n</Project>\n");
-        fixture.WriteFile("src/Reihitsu.Base/BaseUtilities.cs", "internal static class BaseUtilities\n{\n    internal static bool IsBaseGuard() => true;\n}\n");
+        fixture.WriteFile("src/Reihitsu.Base/BaseUtilities.cs",
+                          "internal static class BaseUtilities\n{\n    internal static bool IsBaseGuard() => true;\n}\n");
         fixture.WriteFile("src/Reihitsu.Analyzer.CodeFixes/Reihitsu.Analyzer.CodeFixes.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\">\n</Project>\n");
-        fixture.WriteFile("src/Reihitsu.Analyzer.CodeFixes/CodeFixUtilities.cs", "internal static class CodeFixUtilities\n{\n    private static bool CanRewrite() => true;\n}\n");
+        fixture.WriteFile("src/Reihitsu.Analyzer.CodeFixes/CodeFixUtilities.cs",
+                          "internal static class CodeFixUtilities\n{\n    private static bool CanRewrite() => true;\n}\n");
         fixture.WriteFile("tests/Reihitsu.Formatter.Test/Reihitsu.Formatter.Test.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\">\n</Project>\n");
-        fixture.WriteFile("tests/Reihitsu.Formatter.Test/TestUtilities.cs", "internal static class TestUtilities\n{\n    internal static bool IsTestOnlyGuard() => true;\n}\n");
+        fixture.WriteFile("tests/Reihitsu.Formatter.Test/TestUtilities.cs",
+                          "internal static class TestUtilities\n{\n    internal static bool IsTestOnlyGuard() => true;\n}\n");
 
         return fixture;
     }

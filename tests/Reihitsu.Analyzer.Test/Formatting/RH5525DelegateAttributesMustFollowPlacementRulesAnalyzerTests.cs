@@ -163,7 +163,8 @@ public class RH5525DelegateAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                     [Obsolete] internal delegate void D();
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

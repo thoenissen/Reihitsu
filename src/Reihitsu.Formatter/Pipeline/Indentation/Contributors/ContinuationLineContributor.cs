@@ -278,7 +278,10 @@ internal sealed class ContinuationLineContributor : ILayoutContributor
 
             if (TryGetLineColumn(node, constructLine, model, context, out var column))
             {
-                model.SetContinuation(LayoutComputer.GetLine(token), new TokenLayout(column + FormattingContext.IndentSize, "Continuation", GetFirstTokenOnLine(node, constructLine)));
+                model.SetContinuation(LayoutComputer.GetLine(token),
+                                      new TokenLayout(column + FormattingContext.IndentSize,
+                                                      "Continuation",
+                                                      GetFirstTokenOnLine(node, constructLine)));
             }
         }
     }

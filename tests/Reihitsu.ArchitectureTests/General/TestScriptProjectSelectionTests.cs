@@ -225,7 +225,8 @@ public sealed class TestScriptProjectSelectionTests
 
         if (Regex.IsMatch(call.Value, @"--no-build\b"))
         {
-            Assert.IsTrue(Regex.IsMatch(text[..call.Index], @"\bscripts/build\.sh\b|\bdotnet\s+build\b"), $"{name} skips the build in its test call but builds nothing before it.");
+            Assert.IsTrue(Regex.IsMatch(text[..call.Index], @"\bscripts/build\.sh\b|\bdotnet\s+build\b"),
+                          $"{name} skips the build in its test call but builds nothing before it.");
         }
     }
 
@@ -273,7 +274,10 @@ public sealed class TestScriptProjectSelectionTests
         var solutionProjects = SolutionTestProjects(repositoryRoot);
 
         Assert.AreSequenceEqual(_expectedTestProjects, selected, "The all-project order changed.");
-        Assert.AreSequenceEqual(_expectedTestProjects.Append(SelfHostingTestProject).ToArray(), solutionProjects, SequenceOrder.InAnyOrder, "The all branch and the self-hosting project do not match the solution's test projects.");
+        Assert.AreSequenceEqual(_expectedTestProjects.Append(SelfHostingTestProject).ToArray(),
+                                solutionProjects,
+                                SequenceOrder.InAnyOrder,
+                                "The all branch and the self-hosting project do not match the solution's test projects.");
     }
 
     /// <summary>

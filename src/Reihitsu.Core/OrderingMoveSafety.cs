@@ -80,7 +80,10 @@ public static class OrderingMoveSafety
     /// <param name="declarations">Declarations of the list the reorder changes</param>
     /// <param name="spansStart">Start of the reordered spans; the directives in front of it are read in the whole document</param>
     /// <returns><see langword="true"/> if the span holds a directive the relocation may not carry, or when <paramref name="root"/> is <see langword="null"/></returns>
-    public static bool ContainsPositionSensitiveDirectivesThatBlockRelocation(SyntaxNode root, TextSpan span, IEnumerable<SyntaxNode> declarations, int spansStart)
+    public static bool ContainsPositionSensitiveDirectivesThatBlockRelocation(SyntaxNode root,
+                                                                              TextSpan span,
+                                                                              IEnumerable<SyntaxNode> declarations,
+                                                                              int spansStart)
     {
         if (root == null)
         {
@@ -140,7 +143,9 @@ public static class OrderingMoveSafety
             || StartsItsLine(nodeToMove, lines) == false
             || IsLineStart(nodeToMove.FullSpan.Start, lines) == false
             || EndsItsLine(nodeToMove, lines) == false
-            || LineEndingUtilities.HoldsOtherLineBreak(text, TextSpan.FromBounds(targetNode.FullSpan.Start, nodeToMove.FullSpan.End), LineEndingUtilities.DetectEndOfLine(root)))
+            || LineEndingUtilities.HoldsOtherLineBreak(text,
+                                                       TextSpan.FromBounds(targetNode.FullSpan.Start, nodeToMove.FullSpan.End),
+                                                       LineEndingUtilities.DetectEndOfLine(root)))
         {
             return false;
         }
@@ -148,7 +153,11 @@ public static class OrderingMoveSafety
         var shift = GetColumn(targetNode.GetFirstToken(), lines) - GetColumn(nodeToMove.GetFirstToken(), lines);
         var movedBodyStart = GetBodyStart(nodeToMove, lines);
 
-        if (SyntaxIndentationUtilities.TryShiftMovedLines(root, text, TextSpan.FromBounds(movedBodyStart, nodeToMove.FullSpan.End), shift, out var shiftedText) == false)
+        if (SyntaxIndentationUtilities.TryShiftMovedLines(root,
+                                                          text,
+                                                          TextSpan.FromBounds(movedBodyStart, nodeToMove.FullSpan.End),
+                                                          shift,
+                                                          out var shiftedText) == false)
         {
             return false;
         }
@@ -412,12 +421,19 @@ public static class OrderingMoveSafety
     {
         return (opening, closing) switch
                {
-                   (PragmaWarningDirectiveTriviaSyntax disable, PragmaWarningDirectiveTriviaSyntax restore) => disable.DisableOrRestoreKeyword.IsKind(SyntaxKind.DisableKeyword)
-                                                                                                               && restore.DisableOrRestoreKeyword.IsKind(SyntaxKind.RestoreKeyword)
-                                                                                                               && disable.ErrorCodes.Select(code => code.ToString()).SequenceEqual(restore.ErrorCodes.Select(code => code.ToString())),
-                   (NullableDirectiveTriviaSyntax change, NullableDirectiveTriviaSyntax restore) => (change.SettingToken.IsKind(SyntaxKind.EnableKeyword) || change.SettingToken.IsKind(SyntaxKind.DisableKeyword))
-                                                                                                    && restore.SettingToken.IsKind(SyntaxKind.RestoreKeyword)
-                                                                                                    && restore.TargetToken.IsKind(change.TargetToken.Kind()),
+                   (
+                       PragmaWarningDirectiveTriviaSyntax disable,
+                       PragmaWarningDirectiveTriviaSyntax restore
+                   ) => disable.DisableOrRestoreKeyword.IsKind(SyntaxKind.DisableKeyword)
+                        && restore.DisableOrRestoreKeyword.IsKind(SyntaxKind.RestoreKeyword)
+                        && disable.ErrorCodes.Select(code => code.ToString()).SequenceEqual(restore.ErrorCodes.Select(code => code.ToString())),
+                   (
+                       NullableDirectiveTriviaSyntax change,
+                       NullableDirectiveTriviaSyntax restore
+                   ) => (change.SettingToken.IsKind(SyntaxKind.EnableKeyword)
+                         || change.SettingToken.IsKind(SyntaxKind.DisableKeyword))
+                        && restore.SettingToken.IsKind(SyntaxKind.RestoreKeyword)
+                        && restore.TargetToken.IsKind(change.TargetToken.Kind()),
                    _ => false,
                };
     }

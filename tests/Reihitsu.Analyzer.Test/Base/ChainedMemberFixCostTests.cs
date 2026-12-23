@@ -104,7 +104,8 @@ public class ChainedMemberFixCostTests
                                                                   LongRepetitions,
                                                                   true,
                                                                   () => ApplyAsync(baseInput),
-                                                                  () => ApplyAsync(longInput)).ConfigureAwait(false);
+                                                                  () => ApplyAsync(longInput))
+                                        .ConfigureAwait(false);
             }
         }
     }

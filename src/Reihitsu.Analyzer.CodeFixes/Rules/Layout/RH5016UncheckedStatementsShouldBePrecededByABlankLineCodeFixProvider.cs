@@ -21,7 +21,9 @@ public class RH5016UncheckedStatementsShouldBePrecededByABlankLineCodeFixProvide
     /// Constructor
     /// </summary>
     public RH5016UncheckedStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5016UncheckedStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5016Title, new RH5016UncheckedStatementsShouldBePrecededByABlankLineAnalyzer())
+        : base(RH5016UncheckedStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+               CodeFixResources.RH5016Title,
+               new RH5016UncheckedStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

@@ -66,12 +66,16 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     /// <param name="indentation">Indentation to restore if the removal would otherwise join two lines</param>
     /// <param name="endOfLine">The document's detected end-of-line sequence</param>
     /// <returns>The adjusted span to replace and its replacement text</returns>
-    private static (TextSpan SpanToRemove, string Replacement) GetCommentRemoval(SourceText sourceText, TextSpan diagnosticSpan, string indentation, string endOfLine)
+    private static (TextSpan SpanToRemove, string Replacement) GetCommentRemoval(SourceText sourceText,
+                                                                                 TextSpan diagnosticSpan,
+                                                                                 string indentation,
+                                                                                 string endOfLine)
     {
         var startLine = sourceText.Lines.GetLineFromPosition(diagnosticSpan.Start);
         var endPosition = diagnosticSpan.Length == 0 ? diagnosticSpan.End : diagnosticSpan.End - 1;
         var endLine = sourceText.Lines.GetLineFromPosition(endPosition);
-        var hasCodeBeforeComment = string.IsNullOrWhiteSpace(sourceText.ToString(TextSpan.FromBounds(startLine.Start, diagnosticSpan.Start))) == false;
+        var hasCodeBeforeComment = string.IsNullOrWhiteSpace(sourceText.ToString(TextSpan.FromBounds(startLine.Start,
+                                                                                                     diagnosticSpan.Start))) == false;
         var hasCodeAfterComment = string.IsNullOrWhiteSpace(sourceText.ToString(TextSpan.FromBounds(diagnosticSpan.End, endLine.End))) == false;
         var replacementStart = diagnosticSpan.Start;
         var replacementEnd = diagnosticSpan.End;

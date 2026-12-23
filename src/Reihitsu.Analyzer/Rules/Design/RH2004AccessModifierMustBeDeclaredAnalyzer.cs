@@ -161,7 +161,11 @@ public class RH2004AccessModifierMustBeDeclaredAnalyzer : DiagnosticAnalyzerBase
                 continue;
             }
 
-            var reportedPart = PartialMemberUtilities.SelectReportedPart(definingPart, implementingPart, StatesNoAccessibility, context.Compilation, context.CancellationToken);
+            var reportedPart = PartialMemberUtilities.SelectReportedPart(definingPart,
+                                                                         implementingPart,
+                                                                         StatesNoAccessibility,
+                                                                         context.Compilation,
+                                                                         context.CancellationToken);
 
             if (reportedPart != null
                 && StatesNoAccessibility(reportedPart))

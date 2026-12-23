@@ -61,7 +61,10 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="onConfigure">Additional configuration of the test</param>
     /// <param name="expected">The expected diagnostics. These diagnostics are in addition to any diagnostics defined in markup</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    protected static async Task Verify(string source, string fixedSource, Action<CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix>> onConfigure, params DiagnosticResult[] expected)
+    protected static async Task Verify(string source,
+                                       string fixedSource,
+                                       Action<CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix>> onConfigure,
+                                       params DiagnosticResult[] expected)
     {
         var test = new CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix>
                    {
@@ -176,7 +179,10 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="endOfLine">Line break of both texts</param>
     /// <param name="onConfigure">Additional configuration of the markup-based verification, such as the number of Fix All iterations it expects</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    protected static async Task VerifyEachCodeFixWithEndOfLine(string source, string fixedSource, string endOfLine, Action<CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix>> onConfigure = null)
+    protected static async Task VerifyEachCodeFixWithEndOfLine(string source,
+                                                               string fixedSource,
+                                                               string endOfLine,
+                                                               Action<CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix>> onConfigure = null)
     {
         var sourceWithEndOfLine = source.Replace("\r\n", "\n").Replace("\n", endOfLine);
         var fixedSourceWithEndOfLine = fixedSource.Replace("\r\n", "\n").Replace("\n", endOfLine);
@@ -195,7 +201,8 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
 
             var otherLineBreaks = currentSource.Replace(endOfLine, string.Empty);
 
-            Assert.IsFalse(otherLineBreaks.Contains('\r') || otherLineBreaks.Contains('\n'), $"Fix {fixIndex + 1} must keep the line ending of the document.");
+            Assert.IsFalse(otherLineBreaks.Contains('\r') || otherLineBreaks.Contains('\n'),
+                           $"Fix {fixIndex + 1} must keep the line ending of the document.");
         }
 
         Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
@@ -272,9 +279,16 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="locationProvider">Callback that selects the diagnostic location from the parsed syntax root</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
     /// <returns>The registered code actions</returns>
-    protected static async Task<List<CodeAction>> GetCodeFixActionsAsync(string source, string diagnosticId, Func<SyntaxNode, Location> locationProvider, params string[] preprocessorSymbols)
+    protected static async Task<List<CodeAction>> GetCodeFixActionsAsync(string source,
+                                                                         string diagnosticId,
+                                                                         Func<SyntaxNode, Location> locationProvider,
+                                                                         params string[] preprocessorSymbols)
     {
-        return await GetCodeFixActionsAsync(source, diagnosticId, locationProvider, DocumentationMode.Parse, preprocessorSymbols).ConfigureAwait(false);
+        return await GetCodeFixActionsAsync(source,
+                                            diagnosticId,
+                                            locationProvider,
+                                            DocumentationMode.Parse,
+                                            preprocessorSymbols).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -287,7 +301,11 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
     /// <returns>The registered code actions</returns>
-    protected static async Task<List<CodeAction>> GetCodeFixActionsAsync(string source, string diagnosticId, Func<SyntaxNode, Location> locationProvider, DocumentationMode documentationMode, params string[] preprocessorSymbols)
+    protected static async Task<List<CodeAction>> GetCodeFixActionsAsync(string source,
+                                                                         string diagnosticId,
+                                                                         Func<SyntaxNode, Location> locationProvider,
+                                                                         DocumentationMode documentationMode,
+                                                                         params string[] preprocessorSymbols)
     {
         using (var workspace = new AdhocWorkspace())
         {
@@ -409,7 +427,9 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="locationProviders">Callbacks that select, on the current text, the diagnostic location of each fix in turn</param>
     /// <returns>The source text after applying every fix</returns>
-    protected static async Task<string> ApplyCodeFixesAtInOrderAsync(string source, string diagnosticId, params Func<SyntaxNode, Location>[] locationProviders)
+    protected static async Task<string> ApplyCodeFixesAtInOrderAsync(string source,
+                                                                     string diagnosticId,
+                                                                     params Func<SyntaxNode, Location>[] locationProviders)
     {
         var currentSource = source;
 
@@ -481,9 +501,12 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     protected static async Task VerifyNoCodeFixIsOffered(string source, DocumentationMode documentationMode, params string[] preprocessorSymbols)
     {
         await VerifyNoCodeFixIsOffered(source,
-                                       test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                                        ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode).WithPreprocessorSymbols(preprocessorSymbols))
-                                                                                                        : solution),
+                                       test => test.SolutionTransforms.Add((solution,
+                                                                            projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                                              ? solution.WithProjectParseOptions(projectId,
+                                                                                                                                 parseOptions.WithDocumentationMode(documentationMode)
+                                                                                                                                             .WithPreprocessorSymbols(preprocessorSymbols))
+                                                                                              : solution),
                                        documentationMode,
                                        preprocessorSymbols);
     }
@@ -497,14 +520,18 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="onConfigure">Additional configuration of the analyzer verification</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    protected static async Task VerifyNoCodeFixIsOffered(string source, Action<CSharpAnalyzerVerifierTest<TAnalyzer>> onConfigure, params string[] preprocessorSymbols)
+    protected static async Task VerifyNoCodeFixIsOffered(string source,
+                                                         Action<CSharpAnalyzerVerifierTest<TAnalyzer>> onConfigure,
+                                                         params string[] preprocessorSymbols)
     {
         await VerifyNoCodeFixIsOffered(source,
                                        test =>
                                        {
-                                           test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                                    ? solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols(preprocessorSymbols))
-                                                                                                    : solution);
+                                           test.SolutionTransforms.Add((solution,
+                                                                        projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                                          ? solution.WithProjectParseOptions(projectId,
+                                                                                                                             parseOptions.WithPreprocessorSymbols(preprocessorSymbols))
+                                                                                          : solution);
                                            onConfigure?.Invoke(test);
                                        },
                                        DocumentationMode.Parse,
@@ -548,13 +575,15 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         Assert.IsGreaterThanOrEqualTo(0, lastBrace, "The source must end with a closing brace.");
 
         var endOfLine = source.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
-        var withError = await RegisterActionsForEveryDiagnosticAsync(source.Insert(lastBrace, $"    void N({endOfLine}"), preprocessorSymbols).ConfigureAwait(false);
+        var withError = await RegisterActionsForEveryDiagnosticAsync(source.Insert(lastBrace, $"    void N({endOfLine}"),
+                                                                     preprocessorSymbols).ConfigureAwait(false);
 
         Assert.IsNotEmpty(withError, "The analyzer must still report a diagnostic in the file with the syntax error.");
 
         foreach (var (diagnostic, actions) in withError)
         {
-            Assert.IsEmpty(actions, $"No code fix may be offered for the diagnostic at {diagnostic.Location.SourceSpan} in a file with a syntax error.");
+            Assert.IsEmpty(actions,
+                           $"No code fix may be offered for the diagnostic at {diagnostic.Location.SourceSpan} in a file with a syntax error.");
         }
     }
 
@@ -605,14 +634,17 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         Assert.IsNotNull(declaration);
 
         var missingOwnBraces = declaration.ChildTokens()
-                                          .Where(token => (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken)) && token.IsMissing)
+                                          .Where(token => (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken))
+                                                          && token.IsMissing)
                                           .ToList();
 
         Assert.IsNotEmpty(missingOwnBraces, "A brace of the declaration that owns the attribute list must be missing.");
 
         foreach (var ancestor in declaration.Ancestors())
         {
-            Assert.DoesNotContain(token => token.IsMissing && (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken)), ancestor.ChildTokens(), $"No brace of the enclosing {ancestor.Kind()} may be missing.");
+            Assert.DoesNotContain(token => token.IsMissing && (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken)),
+                                  ancestor.ChildTokens(),
+                                  $"No brace of the enclosing {ancestor.Kind()} may be missing.");
         }
 
         var result = await RegisterActionsForEveryDiagnosticAsync(source, []).ConfigureAwait(false);
@@ -658,7 +690,8 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     {
         var missingBraces = attributeList.Ancestors()
                                          .SelectMany(ancestor => ancestor.ChildTokens())
-                                         .Where(token => token.IsMissing && (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken)))
+                                         .Where(token => token.IsMissing
+                                                         && (token.IsKind(SyntaxKind.OpenBraceToken) || token.IsKind(SyntaxKind.CloseBraceToken)))
                                          .ToList();
 
         Assert.HasCount(1, missingBraces, "Exactly one brace around the attribute list must be missing.");
@@ -676,7 +709,11 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="preprocessorSymbols">Preprocessor symbols of the document the code fix is asked for</param>
     /// <param name="languageVersion">Language version of the document the code fix is asked for</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyNoCodeFixIsOffered(string source, Action<CSharpAnalyzerVerifierTest<TAnalyzer>> onConfigure, DocumentationMode documentationMode, string[] preprocessorSymbols, LanguageVersion languageVersion = LanguageVersion.Latest)
+    private static async Task VerifyNoCodeFixIsOffered(string source,
+                                                       Action<CSharpAnalyzerVerifierTest<TAnalyzer>> onConfigure,
+                                                       DocumentationMode documentationMode,
+                                                       string[] preprocessorSymbols,
+                                                       LanguageVersion languageVersion = LanguageVersion.Latest)
     {
         await Verify(source, onConfigure);
 
@@ -720,7 +757,10 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task AssertNoWarningWaveDiagnosticIsIntroducedAsync(Document document, Document changedDocument)
     {
-        var introduced = await WarningWaveDiagnostics.GetIntroducedAsync(document.Project.Solution, changedDocument.Project.Solution, CancellationToken.None).ConfigureAwait(false);
+        var introduced = await WarningWaveDiagnostics.GetIntroducedAsync(document.Project.Solution,
+                                                                         changedDocument.Project.Solution,
+                                                                         CancellationToken.None)
+                                                     .ConfigureAwait(false);
 
         Assert.IsTrue(introduced.IsEmpty, WarningWaveDiagnostics.CreateMessage("fixed document", introduced));
     }
@@ -731,7 +771,8 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="source">The source text without markup</param>
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
     /// <returns>Every fixable diagnostic, in the order the analyzer reports them, with the actions registered for it</returns>
-    private static async Task<List<(Diagnostic Diagnostic, List<CodeAction> Actions)>> RegisterActionsForEveryDiagnosticAsync(string source, string[] preprocessorSymbols)
+    private static async Task<List<(Diagnostic Diagnostic, List<CodeAction> Actions)>> RegisterActionsForEveryDiagnosticAsync(string source,
+                                                                                                                              string[] preprocessorSymbols)
     {
         using (var workspace = new AdhocWorkspace())
         {
@@ -771,7 +812,11 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="preprocessorSymbols">Preprocessor symbols to define for parsing</param>
     /// <param name="languageVersion">Language version of the syntax tree</param>
     /// <returns>The created document and its identifier</returns>
-    private static (Document Document, DocumentId DocumentId) CreateTestDocument(AdhocWorkspace workspace, string source, DocumentationMode documentationMode, string[] preprocessorSymbols, LanguageVersion languageVersion = LanguageVersion.Latest)
+    private static (Document Document, DocumentId DocumentId) CreateTestDocument(AdhocWorkspace workspace,
+                                                                                 string source,
+                                                                                 DocumentationMode documentationMode,
+                                                                                 string[] preprocessorSymbols,
+                                                                                 LanguageVersion languageVersion = LanguageVersion.Latest)
     {
         var projectId = ProjectId.CreateNewId();
         var documentId = DocumentId.CreateNewId(projectId);
@@ -801,7 +846,9 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="locationProvider">Callback that selects the diagnostic location from the parsed syntax root</param>
     /// <returns>The registered code actions</returns>
-    private static async Task<List<CodeAction>> RegisterCodeFixActionsAsync(Document document, string diagnosticId, Func<SyntaxNode, Location> locationProvider)
+    private static async Task<List<CodeAction>> RegisterCodeFixActionsAsync(Document document,
+                                                                            string diagnosticId,
+                                                                            Func<SyntaxNode, Location> locationProvider)
     {
         var root = await document.GetSyntaxRootAsync(CancellationToken.None).ConfigureAwait(false)
                        ?? throw new InvalidOperationException("Failed to parse test document.");

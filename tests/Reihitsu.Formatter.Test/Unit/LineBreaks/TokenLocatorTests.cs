@@ -60,7 +60,9 @@ public class TokenLocatorTests
 
         // Assert
         Assert.IsTrue(found, "The zero-width omitted type argument should be found as the predecessor.");
-        Assert.AreEqual(SyntaxKind.OmittedTypeArgumentToken, previousToken.Kind(), "The predecessor should be the omitted type argument's own token, not a token further back.");
+        Assert.AreEqual(SyntaxKind.OmittedTypeArgumentToken,
+                        previousToken.Kind(),
+                        "The predecessor should be the omitted type argument's own token, not a token further back.");
     }
 
     /// <summary>
@@ -87,7 +89,9 @@ public class TokenLocatorTests
 
         // Assert
         Assert.IsTrue(found, "The predecessor across the region directive should be found.");
-        Assert.AreEqual(SyntaxKind.EndOfDirectiveToken, previousToken.Kind(), "The predecessor should be the region directive's own end-of-directive token.");
+        Assert.AreEqual(SyntaxKind.EndOfDirectiveToken,
+                        previousToken.Kind(),
+                        "The predecessor should be the region directive's own end-of-directive token.");
     }
 
     /// <summary>
@@ -114,7 +118,9 @@ public class TokenLocatorTests
 
         // Assert
         Assert.IsTrue(found, "The predecessor across the pragma directive should be found.");
-        Assert.AreEqual(SyntaxKind.EndOfDirectiveToken, previousToken.Kind(), "The predecessor should be the pragma directive's own end-of-directive token.");
+        Assert.AreEqual(SyntaxKind.EndOfDirectiveToken,
+                        previousToken.Kind(),
+                        "The predecessor should be the pragma directive's own end-of-directive token.");
     }
 
     /// <summary>
@@ -141,11 +147,15 @@ public class TokenLocatorTests
 
         // Assert
         Assert.IsTrue(found, "The predecessor across the disabled region should be found.");
-        Assert.AreEqual(SyntaxKind.EndOfDirectiveToken, previousToken.Kind(), "The predecessor should be the #endif directive's own end-of-directive token.");
+        Assert.AreEqual(SyntaxKind.EndOfDirectiveToken,
+                        previousToken.Kind(),
+                        "The predecessor should be the #endif directive's own end-of-directive token.");
 
         var directive = (EndIfDirectiveTriviaSyntax)previousToken.Parent;
 
-        Assert.AreEqual(SyntaxKind.EndIfDirectiveTrivia, directive.Kind(), "The resolved directive should be the closer #endif, not the farther #if.");
+        Assert.AreEqual(SyntaxKind.EndIfDirectiveTrivia,
+                        directive.Kind(),
+                        "The resolved directive should be the closer #endif, not the farther #if.");
     }
 
     /// <summary>
@@ -173,7 +183,9 @@ public class TokenLocatorTests
 
         // Assert
         Assert.IsTrue(found, "The predecessor across the documentation comment should be found.");
-        Assert.AreEqual(SyntaxKind.EndOfDocumentationCommentToken, previousToken.Kind(), "The predecessor should be the documentation comment's own end-of-documentation-comment token.");
+        Assert.AreEqual(SyntaxKind.EndOfDocumentationCommentToken,
+                        previousToken.Kind(),
+                        "The predecessor should be the documentation comment's own end-of-documentation-comment token.");
     }
 
     /// <summary>
@@ -198,7 +210,9 @@ public class TokenLocatorTests
 
         // Assert
         Assert.IsTrue(found, "The ordinary predecessor should be found.");
-        Assert.AreEqual(SyntaxKind.OpenBraceToken, previousToken.Kind(), "The predecessor should be the class's own open brace, with no structured trivia involved.");
+        Assert.AreEqual(SyntaxKind.OpenBraceToken,
+                        previousToken.Kind(),
+                        "The predecessor should be the class's own open brace, with no structured trivia involved.");
     }
 
     /// <summary>
@@ -238,13 +252,16 @@ public class TokenLocatorTests
         var padding = new string(' ', propertyOpenBrace.SpanStart - classOpenBrace.SpanStart);
         var shifted = declaration.WithKeyword(declaration.Keyword.WithLeadingTrivia(SyntaxFactory.Whitespace(padding)));
 
-        Assert.AreEqual(propertyOpenBrace.SpanStart, shifted.OpenBraceToken.SpanStart, "The padding must align the class open brace with the stale property brace span start.");
+        Assert.AreEqual(propertyOpenBrace.SpanStart,
+                        shifted.OpenBraceToken.SpanStart,
+                        "The padding must align the class open brace with the stale property brace span start.");
 
         // Act
         var result = TokenLocator.GetCurrentToken(shifted, propertyOpenBrace);
 
         // Assert
-        Assert.IsFalse(result == shifted.OpenBraceToken, "The stale property brace must not be resolved to the unrelated class brace that now shares its span start.");
+        Assert.IsFalse(result == shifted.OpenBraceToken,
+                       "The stale property brace must not be resolved to the unrelated class brace that now shares its span start.");
     }
 
     /// <summary>

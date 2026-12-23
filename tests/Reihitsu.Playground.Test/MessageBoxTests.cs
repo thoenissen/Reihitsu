@@ -41,7 +41,13 @@ public class MessageBoxTests
 
             Assert.AreEqual("alert", box.GetAttribute("role"));
             Assert.AreEqual("BUTTON", box.PreviousElementSibling?.TagName, "The box must appear below the button.");
-            Assert.AreSequenceEqual(new[] { "The input contains syntax errors and was left unchanged.", "line 1, column 59 — CS1002: ; expected", "line 1, column 60 — CS1513: } expected" }, PlaygroundMarkup.GetMessageLines(page));
+            Assert.AreSequenceEqual(new[]
+                                    {
+                                        "The input contains syntax errors and was left unchanged.",
+                                        "line 1, column 59 — CS1002: ; expected",
+                                        "line 1, column 60 — CS1513: } expected"
+                                    },
+                                    PlaygroundMarkup.GetMessageLines(page));
         }
     }
 
@@ -100,7 +106,8 @@ public class MessageBoxTests
 
             Assert.AreEqual("alert", box.GetAttribute("role"));
             Assert.AreEqual("BUTTON", box.PreviousElementSibling?.TagName, "The box must appear below the button.");
-            Assert.AreSequenceEqual(new[] { "The input contains syntax the formatter does not support and was left unchanged: line 5, column 13 — a comment between a variable declaration's own tokens." }, PlaygroundMarkup.GetMessageLines(page));
+            Assert.AreSequenceEqual(new[] { "The input contains syntax the formatter does not support and was left unchanged: line 5, column 13 — a comment between a variable declaration's own tokens." },
+                                    PlaygroundMarkup.GetMessageLines(page));
         }
     }
 
@@ -121,7 +128,8 @@ public class MessageBoxTests
 
             Assert.AreEqual("alert", box.GetAttribute("role"));
             Assert.AreEqual("BUTTON", box.PreviousElementSibling?.TagName, "The box must appear below the button.");
-            Assert.AreSequenceEqual(new[] { "The input contains code hidden in another build configuration and was left unchanged." }, PlaygroundMarkup.GetMessageLines(page));
+            Assert.AreSequenceEqual(new[] { "The input contains code hidden in another build configuration and was left unchanged." },
+                                    PlaygroundMarkup.GetMessageLines(page));
         }
     }
 
@@ -170,7 +178,8 @@ public class MessageBoxTests
                                 || PlaygroundStyles.GetComputed(document, box, "border-left-style") is not ("" or "none" or "hidden");
                 var hasBackground = boxBackground is not ("" or "transparent" or "rgba(0, 0, 0, 0)") && boxBackground != pageBackground;
 
-                Assert.IsTrue(hasBorder || hasBackground, $"The box must have a border or a background of its own ({(dark ? "dark" : "light")} scheme).");
+                Assert.IsTrue(hasBorder || hasBackground,
+                              $"The box must have a border or a background of its own ({(dark ? "dark" : "light")} scheme).");
             }
         }
     }

@@ -17,7 +17,7 @@ An unused `using` directive fails every build, in Debug as in Release: the root 
 | `prepare.sh` | Verify the toolchain, installing the SDK only if needed |
 | `build.sh` | `dotnet build Reihitsu.sln`, in Release unless `--configuration Debug`, optionally recorded in the [timing log](#the-timing-log) |
 | `test.sh` | Run one test project or the default set ([The default test run](#the-default-test-run)), with an optional focused filter and configuration, under a [hang timeout](#hang-timeout), reporting every [failing project](#failing-projects) at the end, optionally recorded in the [timing log](#the-timing-log) |
-| `format.sh` | Format the given paths through `Reihitsu.Cli`, with the options `reihitsu-format` takes — for this repository's own files, the one [`AGENTS.md`](../AGENTS.md#workflow-expectations) names; exits with the CLI's exit code, or `2` when the script itself could not run, for example because the build failed |
+| `format.sh` | Format the given paths through `Reihitsu.Cli`, with the options `reihitsu-format` takes; exits with the CLI's exit code, or `2` when the script itself could not run, for example because the build failed |
 | `trace.sh` | Trace source changes at each top-level formatter phase without modifying the input |
 | `benchmark.sh` | Time released `reihitsu-format` versions from NuGet on a fixed corpus, in total and per file |
 | `apply-fix.sh` | Run one diagnostic's code-fix surface over a fixture directory, under LF and CRLF, or list its diagnostics without a fix |
@@ -36,7 +36,7 @@ scripts/test.sh --project analyzer --filter "FullyQualifiedName~RH3204"
 scripts/test.sh --project selfhosting
 scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH2111"
 scripts/test.sh --project cost
-scripts/format.sh --max-line-length 2147483647 src/Reihitsu.Formatter/Pipeline/LineBreaks/Utilities/LineBreakDetection.cs
+scripts/format.sh src/Reihitsu.Formatter/Pipeline/LineBreaks/Utilities/LineBreakDetection.cs
 scripts/trace.sh samples/Example.cs --passes 3 --no-install
 scripts/benchmark.sh --version 1.2.0 --version 1.3.0 --repetitions 5
 scripts/apply-fix.sh RH7101 /tmp/sweep
@@ -197,7 +197,7 @@ Exit codes are `0` when the measurement ran, whatever its pass rate — it is a 
 
 `scripts/test.sh` without `--project`, or with `--project all`, is the default run: it runs every test project of the solution except `Reihitsu.SelfHosting.Test`, the self-hosting scans, and in those projects every test except the tests of the `Cost` test category, the [cost tests](#the-cost-tests). The `all)` branch of `test.sh` defines the set of projects, and `TestScriptProjectSelectionTests` in `Reihitsu.ArchitectureTests` keeps it equal to the solution's test projects minus the scans. This section is the one statement of what the default run covers; every other document that names the run links here instead of listing its projects.
 
-`Reihitsu.SelfHosting.Test` runs the repository's own analyzers and formatter over the repository's own source: one test row per analyzer, and one row per source file for formatter idempotency, for formatter stability, and for the stability of the formatted output under each formatter phase run alone. The formatter stability rows format without a maximum line length, because the repository's own files are not wrapped by width yet; the other rows use the default of 150. It is a second safety net rather than a requirement check, and it takes long enough that the default run leaves it out. CI runs it on every pull request in its own workflow (`.github/workflows/SelfHosting.yml`), apart from the SonarCloud run, and `scripts/test.sh --project selfhosting` runs it locally, narrowed with `--filter` to one analyzer or one file when needed. A violation fails the row of the analyzer or the file that found it and names the file, the line, and the rule.
+`Reihitsu.SelfHosting.Test` runs the repository's own analyzers and formatter over the repository's own source: one test row per analyzer, and one row per source file for formatter idempotency, for formatter stability, and for the stability of the formatted output under each formatter phase run alone. Every row formats with the default maximum line length of 150. It is a second safety net rather than a requirement check, and it takes long enough that the default run leaves it out. CI runs it on every pull request in its own workflow (`.github/workflows/SelfHosting.yml`), apart from the SonarCloud run, and `scripts/test.sh --project selfhosting` runs it locally, narrowed with `--filter` to one analyzer or one file when needed. A violation fails the row of the analyzer or the file that found it and names the file, the line, and the rule.
 
 ### The cost tests
 

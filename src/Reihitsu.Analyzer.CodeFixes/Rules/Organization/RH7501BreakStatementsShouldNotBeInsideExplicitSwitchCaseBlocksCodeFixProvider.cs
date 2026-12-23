@@ -49,7 +49,9 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
 
         SplitLeadingTrivia(breakStatement.GetLeadingTrivia(), out var stayingTrivia, out var movingTrivia);
 
-        var updatedBreakStatement = breakStatement.WithLeadingTrivia(UpdateLeadingTriviaIndentation(movingTrivia, GetIndentationTrivia(sourceText, block.CloseBraceToken)));
+        var updatedBreakStatement = breakStatement.WithLeadingTrivia(UpdateLeadingTriviaIndentation(movingTrivia,
+                                                                                                    GetIndentationTrivia(sourceText,
+                                                                                                                         block.CloseBraceToken)));
         var updatedCloseBraceToken = block.CloseBraceToken.WithLeadingTrivia(stayingTrivia.Concat(block.CloseBraceToken.LeadingTrivia));
         var updatedBlock = block.WithStatements(block.Statements.Remove(breakStatement))
                                 .WithCloseBraceToken(updatedCloseBraceToken);
@@ -98,8 +100,10 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
         var closeBraceToken = block.CloseBraceToken;
         var sourceText = breakStatement.SyntaxTree.GetText();
 
-        if (sourceText.Lines.GetLineFromPosition(previousToken.Span.End).LineNumber == sourceText.Lines.GetLineFromPosition(breakStatement.SpanStart).LineNumber
-            || sourceText.Lines.GetLineFromPosition(lastBreakToken.Span.End).LineNumber == sourceText.Lines.GetLineFromPosition(closeBraceToken.SpanStart).LineNumber
+        if (sourceText.Lines.GetLineFromPosition(previousToken.Span.End).LineNumber
+            == sourceText.Lines.GetLineFromPosition(breakStatement.SpanStart).LineNumber
+            || sourceText.Lines.GetLineFromPosition(lastBreakToken.Span.End).LineNumber
+               == sourceText.Lines.GetLineFromPosition(closeBraceToken.SpanStart).LineNumber
             || closeBraceToken.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine) == false)
         {
             return false;

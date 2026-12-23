@@ -687,7 +687,9 @@ public class PrefixChainAnchorTests : FormatterTestsBase
 
             var actual = ReihitsuFormatter.FormatNode(root, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
 
-            Assert.AreEqual(NormalizeLineEndings(TabPrefixExpected, endOfLine), actual, $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(TabPrefixExpected, endOfLine),
+                            actual,
+                            $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -717,7 +719,9 @@ public class PrefixChainAnchorTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
                 var actual = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(TabPrefixExpected, endOfLine), actual, $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(TabPrefixExpected, endOfLine),
+                                actual,
+                                $"FormatNodeInDocumentAsync output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

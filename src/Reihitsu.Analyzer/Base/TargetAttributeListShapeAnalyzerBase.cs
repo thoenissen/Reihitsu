@@ -99,7 +99,8 @@ public abstract class TargetAttributeListShapeAnalyzerBase : AttributeTargetRule
 
         // Only lists of the same target can be merged, so a sibling of another target neither makes this list a
         // duplicate nor becomes the group's first list
-        var siblings = GetSiblingAttributeLists(attributeList).Where(list => AttributeTargetUtilities.TryResolveLayoutTarget(list, out var siblingTarget)
+        var siblings = GetSiblingAttributeLists(attributeList).Where(list => AttributeTargetUtilities.TryResolveLayoutTarget(list,
+                                                                                                                             out var siblingTarget)
                                                                              && IsAttributeListInScope(list, siblingTarget)
                                                                              && AttributeTargetUtilities.HaveSameTarget(attributeList, list)
                                                                              && ResolveListShapeMode(list) == TargetAttributeListShapeMode.MergedList)

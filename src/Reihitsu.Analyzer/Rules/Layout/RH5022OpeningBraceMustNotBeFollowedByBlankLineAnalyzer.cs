@@ -52,7 +52,8 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineAnalyzer : Diagnostic
 
         foreach (var blankLine in FormattingTextAnalysisUtilities.EnumerateFollowingBlankLines(sourceText, openBraceLineIndices))
         {
-            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree,
+                                                                      TextSpan.FromBounds(blankLine.Start, blankLine.EndIncludingLineBreak))));
         }
     }
 

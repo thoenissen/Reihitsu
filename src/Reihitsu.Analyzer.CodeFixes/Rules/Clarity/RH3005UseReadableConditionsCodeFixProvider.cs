@@ -66,7 +66,9 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     /// <param name="rightOperand">The code of the operand that stood on the right</param>
     /// <param name="leftOperand">The code of the operand that stood on the left</param>
     /// <returns>The swapped comparison expression</returns>
-    private static ExpressionSyntax BuildSwappedExpression(BinaryExpressionSyntax binaryExpression, ExpressionSyntax rightOperand, ExpressionSyntax leftOperand)
+    private static ExpressionSyntax BuildSwappedExpression(BinaryExpressionSyntax binaryExpression,
+                                                           ExpressionSyntax rightOperand,
+                                                           ExpressionSyntax leftOperand)
     {
         var (expressionKind, operatorTokenKind) = GetMirroredKinds(binaryExpression.Kind());
 
@@ -93,7 +95,12 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     /// <param name="indentation">Indentation of the line on which the comparison starts</param>
     /// <param name="movedOperand">The operand with its later lines moved; <see langword="null"/> when it cannot keep its lines</param>
     /// <returns><see langword="true"/> if the operand keeps its lines</returns>
-    private static bool TryMoveOperand(SyntaxNode root, SourceText text, ExpressionSyntax operand, int shift, int indentation, out ExpressionSyntax movedOperand)
+    private static bool TryMoveOperand(SyntaxNode root,
+                                       SourceText text,
+                                       ExpressionSyntax operand,
+                                       int shift,
+                                       int indentation,
+                                       out ExpressionSyntax movedOperand)
     {
         movedOperand = null;
 
@@ -106,7 +113,9 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
             return true;
         }
 
-        for (var lineNumber = firstLine.LineNumber + 1; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < operand.Span.End; lineNumber++)
+        for (var lineNumber = firstLine.LineNumber + 1;
+             lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < operand.Span.End;
+             lineNumber++)
         {
             var line = text.Lines[lineNumber];
 
@@ -132,7 +141,11 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
             }
         }
 
-        if (SyntaxIndentationUtilities.TryShiftWrappedLines(root, text, TextSpan.FromBounds(firstLine.EndIncludingLineBreak, operand.Span.End), shift, out var laterLines) == false)
+        if (SyntaxIndentationUtilities.TryShiftWrappedLines(root,
+                                                            text,
+                                                            TextSpan.FromBounds(firstLine.EndIncludingLineBreak, operand.Span.End),
+                                                            shift,
+                                                            out var laterLines) == false)
         {
             return false;
         }
@@ -159,7 +172,11 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     /// <param name="rightOperand">The code of the operand that stood on the right, moved</param>
     /// <param name="leftOperand">The code of the operand that stood on the left, moved</param>
     /// <returns><see langword="true"/> if both operands keep their lines; <see langword="false"/> if one cannot, which withholds the fix (RH3005-010)</returns>
-    private static bool TryMoveOperands(SyntaxNode root, SourceText text, BinaryExpressionSyntax binaryExpression, out ExpressionSyntax rightOperand, out ExpressionSyntax leftOperand)
+    private static bool TryMoveOperands(SyntaxNode root,
+                                        SourceText text,
+                                        BinaryExpressionSyntax binaryExpression,
+                                        out ExpressionSyntax rightOperand,
+                                        out ExpressionSyntax leftOperand)
     {
         leftOperand = null;
 
@@ -167,7 +184,12 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
         var indentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(comparisonLine.ToString()).Length;
         var comparisonColumn = binaryExpression.SpanStart - comparisonLine.Start;
 
-        if (TryMoveOperand(root, text, binaryExpression.Right, comparisonColumn - text.Lines.GetLinePosition(binaryExpression.Right.SpanStart).Character, indentation, out rightOperand) == false)
+        if (TryMoveOperand(root,
+                           text,
+                           binaryExpression.Right,
+                           comparisonColumn - text.Lines.GetLinePosition(binaryExpression.Right.SpanStart).Character,
+                           indentation,
+                           out rightOperand) == false)
         {
             return false;
         }
@@ -182,7 +204,12 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
         var operatorText = SyntaxFacts.GetText(GetMirroredKinds(binaryExpression.Kind()).OperatorTokenKind);
         var leftColumn = comparisonColumn + binaryExpression.Right.Span.Length + operatorText.Length + 2;
 
-        return TryMoveOperand(root, text, binaryExpression.Left, leftColumn - text.Lines.GetLinePosition(binaryExpression.Left.SpanStart).Character, indentation, out leftOperand);
+        return TryMoveOperand(root,
+                              text,
+                              binaryExpression.Left,
+                              leftColumn - text.Lines.GetLinePosition(binaryExpression.Left.SpanStart).Character,
+                              indentation,
+                              out leftOperand);
     }
 
     /// <summary>
@@ -195,7 +222,9 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     /// <param name="binaryExpression">Binary expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the swap is semantics-preserving</returns>
-    private static bool IsSwapSemanticsPreserving(SemanticModel semanticModel, BinaryExpressionSyntax binaryExpression, CancellationToken cancellationToken)
+    private static bool IsSwapSemanticsPreserving(SemanticModel semanticModel,
+                                                  BinaryExpressionSyntax binaryExpression,
+                                                  CancellationToken cancellationToken)
     {
         // Dynamic operands rebind at runtime, so a matching mirrored operator is not guaranteed to exist
         if (IsDynamic(semanticModel, binaryExpression.Left, cancellationToken)
@@ -206,7 +235,9 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
 
         // Both the original comparison and the swapped comparison must resolve to a built-in operator
         return IsBuiltInComparison(semanticModel.GetSymbolInfo(binaryExpression, cancellationToken))
-               && IsBuiltInComparison(semanticModel.GetSpeculativeSymbolInfo(binaryExpression.SpanStart, BuildSwappedExpression(binaryExpression), SpeculativeBindingOption.BindAsExpression));
+               && IsBuiltInComparison(semanticModel.GetSpeculativeSymbolInfo(binaryExpression.SpanStart,
+                                                                             BuildSwappedExpression(binaryExpression),
+                                                                             SpeculativeBindingOption.BindAsExpression));
     }
 
     /// <summary>
@@ -262,7 +293,9 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
     /// <param name="binaryExpression">Binary expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, BinaryExpressionSyntax binaryExpression, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          BinaryExpressionSyntax binaryExpression,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -289,7 +322,12 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
             return updatedDocument;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(updatedDocument, swappedExpression, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(updatedDocument,
+                                                                           swappedExpression,
+                                                                           GetParts,
+                                                                           keepsLinesAboveParts: true,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     #endregion // Methods
@@ -329,7 +367,11 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                var binaryExpression = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.AncestorsAndSelf().OfType<BinaryExpressionSyntax>().FirstOrDefault();
+                var binaryExpression = root.FindToken(diagnostic.Location.SourceSpan.Start)
+                                           .Parent
+                                           ?.AncestorsAndSelf()
+                                           .OfType<BinaryExpressionSyntax>()
+                                           .FirstOrDefault();
 
                 if (binaryExpression == null)
                 {
@@ -349,7 +391,11 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
                 // the right operand, which the fix cannot read before it formats, so that withholds the fix too (RH3005-011)
                 if (SyntaxNodeUtilities.InteriorContainsCommentOrDirective(binaryExpression) == false
                     && (SyntaxNodeUtilities.IsSingleLine(binaryExpression.Left) || SyntaxNodeUtilities.IsSingleLine(binaryExpression.Right))
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, binaryExpression, GetParts, keepsLinesAboveParts: true) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
+                                                                                    text,
+                                                                                    binaryExpression,
+                                                                                    GetParts,
+                                                                                    keepsLinesAboveParts: true) == false
                     && TryMoveOperands(root, text, binaryExpression, out _, out _)
                     && ReihitsuFormatter.FindUnsupportedSyntax(swappedExpression) == null
                     && IsSwapSemanticsPreserving(semanticModel, binaryExpression, context.CancellationToken)

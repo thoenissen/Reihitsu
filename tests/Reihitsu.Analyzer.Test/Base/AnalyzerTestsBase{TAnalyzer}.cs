@@ -133,9 +133,11 @@ public abstract class AnalyzerTestsBase<TAnalyzer>
     protected static async Task VerifyWithPreprocessorSymbols(string source, params string[] preprocessorSymbols)
     {
         await Verify(source,
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithPreprocessorSymbols(preprocessorSymbols))
-                                                                                      : solution));
+                     test => test.SolutionTransforms.Add((solution,
+                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                            ? solution.WithProjectParseOptions(projectId,
+                                                                                                               parseOptions.WithPreprocessorSymbols(preprocessorSymbols))
+                                                                            : solution));
     }
 
     /// <summary>

@@ -129,14 +129,17 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
 
         // The binder states no type for a lambda bound alone, so the element is bound as the only element of an
         // implicitly typed array, whose element type is then the element's own type, a lambda's natural type included
-        var elementArrayWithoutList = SyntaxFactory.ImplicitArrayCreationExpression(SyntaxFactory.InitializerExpression(SyntaxKind.ArrayInitializerExpression, SyntaxFactory.SingletonSeparatedList(elementWithoutList)));
+        var elementArrayWithoutList = SyntaxFactory.ImplicitArrayCreationExpression(SyntaxFactory.InitializerExpression(SyntaxKind.ArrayInitializerExpression,
+                                                                                                                        SyntaxFactory.SingletonSeparatedList(elementWithoutList)));
 
         if (IsDelegateType(GetSpeculativeElementType(arrayCreation.SpanStart, elementArrayWithoutList, semanticModel)))
         {
             return false;
         }
 
-        return IsDelegateType(GetSpeculativeElementType(arrayCreation.SpanStart, arrayCreation.ReplaceNode(node, nodeWithoutList), semanticModel)) == false;
+        return IsDelegateType(GetSpeculativeElementType(arrayCreation.SpanStart,
+                                                        arrayCreation.ReplaceNode(node, nodeWithoutList),
+                                                        semanticModel)) == false;
     }
 
     /// <summary>
@@ -146,9 +149,13 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// <param name="arrayCreation">Array creation</param>
     /// <param name="semanticModel">Semantic model</param>
     /// <returns>The element type, or <see langword="null"/> when the array creation has no array type</returns>
-    private static ITypeSymbol GetSpeculativeElementType(int position, ImplicitArrayCreationExpressionSyntax arrayCreation, SemanticModel semanticModel)
+    private static ITypeSymbol GetSpeculativeElementType(int position,
+                                                         ImplicitArrayCreationExpressionSyntax arrayCreation,
+                                                         SemanticModel semanticModel)
     {
-        return (semanticModel.GetSpeculativeTypeInfo(position, arrayCreation, SpeculativeBindingOption.BindAsExpression).Type as IArrayTypeSymbol)?.ElementType;
+        return (semanticModel.GetSpeculativeTypeInfo(position,
+                                                     arrayCreation,
+                                                     SpeculativeBindingOption.BindAsExpression).Type as IArrayTypeSymbol)?.ElementType;
     }
 
     /// <summary>
@@ -159,7 +166,8 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     /// <param name="node">Anonymous method</param>
     /// <param name="element">The element of the array the position reaches: the anonymous method itself, or the expression it passed its position on to</param>
     /// <returns>The array creation, or <see langword="null"/> when the position is no element of one</returns>
-    private static ImplicitArrayCreationExpressionSyntax GetImplicitlyTypedArrayCreation(AnonymousMethodExpressionSyntax node, out ExpressionSyntax element)
+    private static ImplicitArrayCreationExpressionSyntax GetImplicitlyTypedArrayCreation(AnonymousMethodExpressionSyntax node,
+                                                                                         out ExpressionSyntax element)
     {
         ExpressionSyntax position = node;
 
@@ -195,7 +203,10 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
 
                 case ReturnStatementSyntax returnStatement when returnStatement.Expression == position:
                     {
-                        var function = returnStatement.FirstAncestorOrSelf<SyntaxNode>(static ancestor => ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax or MemberDeclarationSyntax or AccessorDeclarationSyntax);
+                        var function = returnStatement.FirstAncestorOrSelf<SyntaxNode>(static ancestor => ancestor is AnonymousFunctionExpressionSyntax
+                                                                                                                   or LocalFunctionStatementSyntax
+                                                                                                                   or MemberDeclarationSyntax
+                                                                                                                   or AccessorDeclarationSyntax);
 
                         if (function is not AnonymousFunctionExpressionSyntax anonymousFunction)
                         {
@@ -244,7 +255,9 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer : Empty
     #region EmptyParenthesesAnalyzerBase
 
     /// <inheritdoc/>
-    protected override bool HasUnnecessaryParentheses(AnonymousMethodExpressionSyntax node, SemanticModel semanticModel, CancellationToken cancellationToken)
+    protected override bool HasUnnecessaryParentheses(AnonymousMethodExpressionSyntax node,
+                                                      SemanticModel semanticModel,
+                                                      CancellationToken cancellationToken)
     {
         return node.ParameterList is { Parameters.Count: 0 }
                && TakesNaturalType(node, semanticModel, cancellationToken) == false;

@@ -58,7 +58,8 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzer : DiagnosticAnalyzerBa
         }
 
         if (block.Statements.Count > 0
-            && block.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line == block.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line)
+            && block.OpenBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line
+               == block.CloseBraceToken.GetLocation().GetLineSpan().StartLinePosition.Line)
         {
             context.ReportDiagnostic(CreateDiagnostic(block.OpenBraceToken.GetLocation()));
         }

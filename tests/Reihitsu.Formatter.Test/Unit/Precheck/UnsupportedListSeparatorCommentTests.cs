@@ -175,9 +175,14 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [DataRow("        Foo(1 /** c */\n            , 2);", "/** c */", DocumentationMode.Parse)]
     [DataRow("        Foo(1 /** c */\n            , 2);", "/** c */", DocumentationMode.None)]
     [DataRow("        Foo(1 /** c */\n            , 2);", "/** c */", DocumentationMode.Diagnose)]
-    public void DocumentationCommentInFrontOfACommaIsUnsupportedInEveryDocumentationMode(string statement, string comment, DocumentationMode documentationMode)
+    public void DocumentationCommentInFrontOfACommaIsUnsupportedInEveryDocumentationMode(string statement,
+                                                                                         string comment,
+                                                                                         DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod(statement), comment, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(ListSeparatorCommentReason,
+                             WrapInMethod(statement),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -223,7 +228,10 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     {
         var input = WrapInMethod("        Foo(1\n#if NEVER\n            , 2\n#endif\n            );");
 
-        AssertUnsupportedFor(ListSeparatorCommentReason, input, "#if NEVER", parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("NEVER"));
+        AssertUnsupportedFor(ListSeparatorCommentReason,
+                             input,
+                             "#if NEVER",
+                             parseOptions: CSharpParseOptions.Default.WithPreprocessorSymbols("NEVER"));
         AssertSupported(input);
     }
 
@@ -235,7 +243,9 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-009")]
     public void DisabledTextInFrontOfACommaIsUnsupported()
     {
-        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInClass("    void M(int a\n#if NEVER\n           , int unused\n#endif\n           , int b)\n    {\n    }"), "#if NEVER");
+        AssertUnsupportedFor(ListSeparatorCommentReason,
+                             WrapInClass("    void M(int a\n#if NEVER\n           , int unused\n#endif\n           , int b)\n    {\n    }"),
+                             "#if NEVER");
     }
 
     /// <summary>
@@ -246,7 +256,9 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-009")]
     public void EndIfDirectiveInFrontOfACommaIsUnsupported()
     {
-        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInClass("    void M(\n#if true\n           int a\n#endif\n           ,\n           int b)\n    {\n    }"), "#endif");
+        AssertUnsupportedFor(ListSeparatorCommentReason,
+                             WrapInClass("    void M(\n#if true\n           int a\n#endif\n           ,\n           int b)\n    {\n    }"),
+                             "#endif");
     }
 
     /// <summary>
@@ -368,7 +380,9 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-009")]
     public void FirstOfTwoCommentsIsReported()
     {
-        AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod("        Foo(1 /* first */\n            , 2);\n        Foo(1 /* second */\n            , 2);"), "/* first */");
+        AssertUnsupportedFor(ListSeparatorCommentReason,
+                             WrapInMethod("        Foo(1 /* first */\n            , 2);\n        Foo(1 /* second */\n            , 2);"),
+                             "/* first */");
         AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod("        Foo(1 /* first */ // second\n            , 2);"), "/* first */");
         AssertUnsupportedFor(ListSeparatorCommentReason, WrapInMethod("        Foo(1 // first\n            /* second */ , 2);"), "// first");
     }
@@ -451,7 +465,10 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await listResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(listResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -459,7 +476,9 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -497,7 +516,8 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-007")]
     public void FindUnsupportedSyntaxAnswersForTheListAndNotForPartOfIt()
     {
-        var root = CSharpSyntaxTree.ParseText(RefusedMethodBesideFormattableMethod, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText(RefusedMethodBesideFormattableMethod, cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
         var argumentList = root.DescendantNodes().OfType<ArgumentListSyntax>().Single();
 
         AssertReportsComment(ReihitsuFormatter.FindUnsupportedSyntax(argumentList), RefusedMethodBesideFormattableMethod);
@@ -548,12 +568,15 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings.");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

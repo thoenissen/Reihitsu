@@ -2616,7 +2616,9 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedLambdaReturnTest
                                   }
                                   """;
 
-        return new FixAllScenario(testData, resultData, Diagnostics(RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer.DiagnosticId, MessageFormat, 3));
+        return new FixAllScenario(testData,
+                                  resultData,
+                                  Diagnostics(RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     #endregion // BatchCodeFixTestsBase

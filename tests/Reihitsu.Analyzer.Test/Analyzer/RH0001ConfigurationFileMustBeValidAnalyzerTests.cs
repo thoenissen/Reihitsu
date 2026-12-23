@@ -503,7 +503,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
 
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                      },
-                     InvalidConfiguration("The placeholder 'companyName' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 2, 16));
+                     InvalidConfiguration("The placeholder 'companyName' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                          2,
+                                          16));
     }
 
     /// <summary>
@@ -529,7 +531,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
 
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                      },
-                     InvalidConfiguration("The placeholder 'companyName' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 2, 16),
+                     InvalidConfiguration("The placeholder 'companyName' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                          2,
+                                          16),
                      InvalidConfiguration("The 'copyright.companyName' setting must be a string.", 4, 21));
     }
 
@@ -581,7 +585,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
 
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                      },
-                     InvalidConfiguration("The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.", 2, 16));
+                     InvalidConfiguration("The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
+                                          2,
+                                          16));
     }
 
     /// <summary>
@@ -592,7 +598,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     {
         var codeFixProviders = AnalyzerMetadataDiscovery.DiscoverCodeFixProviders();
 
-        Assert.DoesNotContain(codeFixProvider => codeFixProvider.DiagnosticId == RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId, codeFixProviders);
+        Assert.DoesNotContain(codeFixProvider => codeFixProvider.DiagnosticId == RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId,
+                              codeFixProviders);
     }
 
     /// <summary>
@@ -834,9 +841,13 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
         await VerifyConfiguration(configuration,
                                   InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 37),
                                   InvalidConfiguration("The 'design.maximumTypeLines' setting must be a whole number from 1 to 2147483647.", 1, 64),
-                                  InvalidConfiguration("The 'design.maximumTestTypeLines' setting must be a whole number from 1 to 2147483647.", 1, 94),
+                                  InvalidConfiguration("The 'design.maximumTestTypeLines' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       94),
                                   InvalidConfiguration("Unknown configuration setting 'design.maximumFileLines'.", 1, 98),
-                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.", 1, 149),
+                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       149),
                                   InvalidConfiguration("Unknown configuration setting 'design.maximumTestMethodComplexity'.", 1, 154));
     }
 
@@ -861,7 +872,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task NonWholeNumberComplexityLimitIsReported(string value)
     {
         await VerifyConfiguration($$"""{ "design": { "maximumMethodComplexity": {{value}} } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.", 1, 42));
+                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       42));
     }
 
     /// <summary>
@@ -874,7 +887,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task StringComplexityLimitIsReported()
     {
         await VerifyConfiguration("""{ "design": { "maximumMethodComplexity": "15" } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.", 1, 43));
+                                  InvalidConfiguration("The 'design.maximumMethodComplexity' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       43));
     }
 
     /// <summary>
@@ -905,7 +920,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task NonWholeNumberValueIsReported(string value)
     {
         await VerifyConfiguration($$"""{ "design": { "maximumMethodLines": {{value}} } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 37));
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       37));
     }
 
     /// <summary>
@@ -921,7 +938,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task StringValueIsReported(string value)
     {
         await VerifyConfiguration($$"""{ "design": { "maximumMethodLines": "{{value}}" } }""",
-                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.", 1, 38));
+                                  InvalidConfiguration("The 'design.maximumMethodLines' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       38));
     }
 
     /// <summary>
@@ -941,7 +960,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task InvalidValueIsReportedForEverySetting(string settingName, int column)
     {
         await VerifyConfiguration($$"""{ "design": { "{{settingName}}": 0 } }""",
-                                  InvalidConfiguration($"The 'design.{settingName}' setting must be a whole number from 1 to 2147483647.", 1, column));
+                                  InvalidConfiguration($"The 'design.{settingName}' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       column));
     }
 
     /// <summary>
@@ -1055,7 +1076,10 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task DesignSettingWrittenTwiceIsReportedOnSecondName(string settingName, int column)
     {
         await VerifyConfiguration($$"""{ "design": { "{{settingName}}": 40, "{{settingName}}": 80 } }""",
-                                  InvalidConfiguration($"The 'design.{settingName}' setting appears more than once.", 1, column, column + settingName.Length));
+                                  InvalidConfiguration($"The 'design.{settingName}' setting appears more than once.",
+                                                       1,
+                                                       column,
+                                                       column + settingName.Length));
     }
 
     /// <summary>
@@ -1220,7 +1244,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task LaterCopyrightSectionIsNotMergedIntoFirst()
     {
         await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}" }, "copyright": { "company": "A" } }""",
-                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 1, 16),
+                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                                       1,
+                                                       16),
                                   InvalidConfiguration("The 'copyright' section appears more than once.", 1, 54, 63));
     }
 
@@ -1463,7 +1489,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task NameRepeatedInsideWrongTypedValueIsNotReported()
     {
         await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {company}", "company": { "x": 1, "x": 2 } } }""",
-                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.", 1, 16),
+                                  InvalidConfiguration("The placeholder 'company' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                                       1,
+                                                       16),
                                   InvalidConfiguration("The 'copyright.company' setting must be a string.", 1, 62));
     }
 
@@ -1804,7 +1832,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-010")]
     public async Task UnpairedSurrogateEscapeOnLaterLineWithCarriageReturnLineFeedIsReportedOnThatLine()
     {
-        await VerifyConfiguration("{\r\n  \"naming\": {\r\n    \"allowedNamespaceDeclarations\": [ \"Ä\", \"\\uD800\" ]\r\n  }\r\n}\r\n", InvalidJsonAt(3, 45));
+        await VerifyConfiguration("{\r\n  \"naming\": {\r\n    \"allowedNamespaceDeclarations\": [ \"Ä\", \"\\uD800\" ]\r\n  }\r\n}\r\n",
+                                  InvalidJsonAt(3, 45));
     }
 
     /// <summary>
@@ -1876,7 +1905,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task InvalidMaximumLineLengthAndUnknownFormattingSettingAreReported()
     {
         await VerifyConfiguration("""{ "formatting": { "maximumLineLength": 0, "maximumLineWidth": 120 } }""",
-                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.", 1, 40),
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       40),
                                   InvalidConfiguration("Unknown configuration setting 'formatting.maximumLineWidth'.", 1, 44));
     }
 
@@ -1904,7 +1935,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task NonWholeNumberMaximumLineLengthIsReported(string value)
     {
         await VerifyConfiguration($$"""{ "formatting": { "maximumLineLength": {{value}} } }""",
-                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.", 1, 40));
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       40));
     }
 
     /// <summary>
@@ -1920,7 +1953,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task StringMaximumLineLengthIsReported(string value)
     {
         await VerifyConfiguration($$"""{ "formatting": { "maximumLineLength": "{{value}}" } }""",
-                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.", 1, 41));
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       41));
     }
 
     /// <summary>
@@ -1953,7 +1988,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [DataRow("null")]
     public async Task FormattingSectionMustBeObject(string value)
     {
-        await VerifyConfiguration($$"""{ "formatting": {{value}} }""", InvalidConfiguration("The 'formatting' section must be a JSON object.", 1, 17));
+        await VerifyConfiguration($$"""{ "formatting": {{value}} }""",
+                                  InvalidConfiguration("The 'formatting' section must be a JSON object.", 1, 17));
     }
 
     /// <summary>
@@ -1976,7 +2012,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     [Requirement("RH0001-004")]
     public async Task FormattingSectionNameDifferingInCaseIsUnknownSection()
     {
-        await VerifyConfiguration("""{ "Formatting": { "maximumLineLength": 120 } }""", InvalidConfiguration("Unknown configuration section 'Formatting'.", 1, 4));
+        await VerifyConfiguration("""{ "Formatting": { "maximumLineLength": 120 } }""",
+                                  InvalidConfiguration("Unknown configuration section 'Formatting'.", 1, 4));
     }
 
     /// <summary>
@@ -2007,7 +2044,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task InvalidFirstMaximumLineLengthIsValidatedNextToLaterValidValue()
     {
         await VerifyConfiguration("""{ "formatting": { "maximumLineLength": 0, "maximumLineLength": 120 } }""",
-                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.", 1, 40),
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       40),
                                   InvalidConfiguration("The 'formatting.maximumLineLength' setting appears more than once.", 1, 44, 61));
     }
 
@@ -2034,7 +2073,9 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     public async Task FormattingSectionNameWrittenWithJsonEscapeIsFormattingSection()
     {
         await VerifyConfiguration("""{ "formattin\u0067": { "maximumLineLength": 0 } }""",
-                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.", 1, 45));
+                                  InvalidConfiguration("The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.",
+                                                       1,
+                                                       45));
     }
 
     /// <summary>
@@ -2087,7 +2128,8 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     private static DiagnosticResult InvalidJsonAt(int line, int column)
     {
         return Diagnostic(RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId).WithSpan("reihitsu.json", line, column, line, column)
-                                                                                  .WithMessage(string.Format(MessageFormat, "The configuration file contains invalid JSON syntax."));
+                                                                                  .WithMessage(string.Format(MessageFormat,
+                                                                                                             "The configuration file contains invalid JSON syntax."));
     }
 
     /// <summary>

@@ -325,7 +325,9 @@ public class ArgumentAlignmentContributorTests
 
         Assert.IsTrue(LayoutComputer.IsFirstOnLine(keyFirstToken), "Key body should be first on its line");
         Assert.IsTrue(model.TryGetLayout(keyLine, out var keyLayout), "Expected layout for key body line");
-        Assert.AreEqual(openColumn + FormattingContext.IndentSize, keyLayout.Column, "Key body should be indented one level deeper than open bracket");
+        Assert.AreEqual(openColumn + FormattingContext.IndentSize,
+                        keyLayout.Column,
+                        "Key body should be indented one level deeper than open bracket");
 
         var closeLine = LayoutComputer.GetLine(bracketedList.CloseBracketToken);
 

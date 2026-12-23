@@ -21,7 +21,9 @@ public class RH5006ForeachStatementsShouldBePrecededByABlankLineCodeFixProvider 
     /// Constructor
     /// </summary>
     public RH5006ForeachStatementsShouldBePrecededByABlankLineCodeFixProvider()
-        : base(RH5006ForeachStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, CodeFixResources.RH5006Title, new RH5006ForeachStatementsShouldBePrecededByABlankLineAnalyzer())
+        : base(RH5006ForeachStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+               CodeFixResources.RH5006Title,
+               new RH5006ForeachStatementsShouldBePrecededByABlankLineAnalyzer())
     {
     }
 

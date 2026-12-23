@@ -333,9 +333,16 @@ internal sealed class StandInDotnetFixture : IDisposable
     /// <param name="arguments">Arguments passed to the script</param>
     /// <param name="cancellationToken">Token that cancels waiting for the script</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    internal Task<(int ExitCode, string Output, string Error)> RunAsync(string bash, string scriptName, string[] arguments, CancellationToken cancellationToken)
+    internal Task<(int ExitCode, string Output, string Error)> RunAsync(string bash,
+                                                                        string scriptName,
+                                                                        string[] arguments,
+                                                                        CancellationToken cancellationToken)
     {
-        return RepositoryScriptRunner.RunProcessAsync(bash, [Path.Combine(_checkoutDirectory, "scripts", scriptName), .. arguments], _root.Path, _environment, cancellationToken);
+        return RepositoryScriptRunner.RunProcessAsync(bash,
+                                                      [Path.Combine(_checkoutDirectory, "scripts", scriptName), .. arguments],
+                                                      _root.Path,
+                                                      _environment,
+                                                      cancellationToken);
     }
 
     /// <summary>

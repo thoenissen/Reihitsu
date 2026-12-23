@@ -23,7 +23,9 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsCodeFixProvider
     /// Constructor
     /// </summary>
     public RH7103StaticElementsMustAppearBeforeInstanceElementsCodeFixProvider()
-        : base(new RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzer(), RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzer.DiagnosticId, CodeFixResources.RH7103Title)
+        : base(new RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzer(),
+               RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzer.DiagnosticId,
+               CodeFixResources.RH7103Title)
     {
     }
 
@@ -32,7 +34,9 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsCodeFixProvider
     #region TypeMemberOrderingCodeFixProviderBase
 
     /// <inheritdoc/>
-    protected override bool TryGetTargetMember(TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberDeclaration, out MemberDeclarationSyntax targetMember)
+    protected override bool TryGetTargetMember(TypeDeclarationSyntax typeDeclaration,
+                                               MemberDeclarationSyntax memberDeclaration,
+                                               out MemberDeclarationSyntax targetMember)
     {
         targetMember = null;
 

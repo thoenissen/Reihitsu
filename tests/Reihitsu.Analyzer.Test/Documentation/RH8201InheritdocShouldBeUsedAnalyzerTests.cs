@@ -1671,7 +1671,9 @@ public class RH8201InheritdocShouldBeUsedAnalyzerTests : BatchCodeFixTestsBase<R
     [Requirement("RH8201-005")]
     public async Task VerifySpecificationExampleKeepsIndentationDirectivesAndMemberBehindDelimitedComment()
     {
-        await Verify(IndentedSpecificationExampleSource, IndentedSpecificationExampleFixedSource, Diagnostics(RH8201InheritdocShouldBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(IndentedSpecificationExampleSource,
+                     IndentedSpecificationExampleFixedSource,
+                     Diagnostics(RH8201InheritdocShouldBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -2205,7 +2207,9 @@ public class RH8201InheritdocShouldBeUsedAnalyzerTests : BatchCodeFixTestsBase<R
 
         var actual = await TryApplyCodeFixAtAsync(testData,
                                                   RH8201InheritdocShouldBeUsedAnalyzer.DiagnosticId,
-                                                  root => Microsoft.CodeAnalysis.Location.Create(root.SyntaxTree, new Microsoft.CodeAnalysis.Text.TextSpan(implementingStart, implementingComment.Length)));
+                                                  root => Microsoft.CodeAnalysis.Location.Create(root.SyntaxTree,
+                                                                                                 new Microsoft.CodeAnalysis.Text.TextSpan(implementingStart,
+                                                                                                                                          implementingComment.Length)));
 
         Assert.AreEqual(RemoveMarkup(fixedData), actual);
 

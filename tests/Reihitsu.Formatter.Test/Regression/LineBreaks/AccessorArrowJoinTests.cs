@@ -172,7 +172,8 @@ public class AccessorArrowJoinTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var text = NormalizeLineEndings(WrapInClass("    public int P\n    {\n        get\n            => _v;\n        set =>\n            _v = value;\n    }"), endOfLine);
+            var text = NormalizeLineEndings(WrapInClass("    public int P\n    {\n        get\n            => _v;\n        set =>\n            _v = value;\n    }"),
+                                            endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var property = root.DescendantNodes().OfType<PropertyDeclarationSyntax>().Single(declaration => declaration.Identifier.ValueText == "P");
 

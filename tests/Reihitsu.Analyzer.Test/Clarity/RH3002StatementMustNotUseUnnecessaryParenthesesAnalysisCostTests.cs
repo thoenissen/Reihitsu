@@ -640,10 +640,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
             var baseInput = Parse(createSource(baseSize), endOfLine);
             var largeInput = Parse(createSource(largeSize), endOfLine);
 
-            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, getExpectedCount(baseSize)).ToList(),
+            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId,
+                                                      getExpectedCount(baseSize))
+                                              .ToList(),
                                     await AnalyzeAsync(baseInput, cancellationToken).ConfigureAwait(false),
                                     $"The diagnostics of the base input under {endingName} line endings.");
-            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, getExpectedCount(largeSize)).ToList(),
+            Assert.AreSequenceEqual(Enumerable.Repeat(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId,
+                                                      getExpectedCount(largeSize))
+                                              .ToList(),
                                     await AnalyzeAsync(largeInput, cancellationToken).ConfigureAwait(false),
                                     $"The diagnostics of the large input under {endingName} line endings.");
 
@@ -656,7 +660,8 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
                                                               1,
                                                               false,
                                                               () => AnalyzeAsync(baseInput, cancellationToken),
-                                                              () => AnalyzeAsync(largeInput, cancellationToken)).ConfigureAwait(false);
+                                                              () => AnalyzeAsync(largeInput, cancellationToken))
+                                    .ConfigureAwait(false);
         }
     }
 

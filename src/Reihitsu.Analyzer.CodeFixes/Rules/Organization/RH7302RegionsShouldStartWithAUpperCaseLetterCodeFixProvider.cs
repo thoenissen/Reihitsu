@@ -65,7 +65,9 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterCodeFixProvider : Reihi
             && string.Equals(RegionDirectiveUtilities.GetEndRegionDescription(endRegionDirective), description, StringComparison.Ordinal))
         {
             // Only the description is renamed: the keyword, the "//", and the whitespace around the description stay
-            var textBehindKeyword = sourceText.ToString(TextSpan.FromBounds(endRegionDirective.EndRegionKeyword.Span.End, endRegionDirective.EndOfDirectiveToken.SpanStart)).TrimEnd();
+            var textBehindKeyword = sourceText.ToString(TextSpan.FromBounds(endRegionDirective.EndRegionKeyword.Span.End,
+                                                                            endRegionDirective.EndOfDirectiveToken.SpanStart))
+                                              .TrimEnd();
             var descriptionStart = endRegionDirective.EndRegionKeyword.Span.End + textBehindKeyword.Length - description.Length;
 
             replacements.Add((new TextSpan(descriptionStart, description.Length), $"{char.ToUpperInvariant(description[0])}{description.Substring(1)}"));
@@ -121,7 +123,10 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterCodeFixProvider : Reihi
 
             var messageText = leadingTrivia[triviaIndex].ToString();
 
-            if (TryCapitalizeFirstNonWhitespaceLetter(messageText, out var updatedMessageText, out originalRegionName, out updatedRegionName) == false)
+            if (TryCapitalizeFirstNonWhitespaceLetter(messageText,
+                                                      out var updatedMessageText,
+                                                      out originalRegionName,
+                                                      out updatedRegionName) == false)
             {
                 break;
             }

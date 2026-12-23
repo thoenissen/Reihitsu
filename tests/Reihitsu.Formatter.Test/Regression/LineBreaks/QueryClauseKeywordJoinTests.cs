@@ -170,7 +170,9 @@ public class QueryClauseKeywordJoinTests : FormatterTestsBase
     [Requirement("FMT-BREAK-048")]
     public void GapBetweenTwoClausesOfANestedQueryKeepsItsLineBreak()
     {
-        AssertLineBreakIsKept(WrapInMethod("        var q = from v in a\n                where (from w in b\n                       select w).Any()\n                select v;"), "where (from w in b", "select w).Any()");
+        AssertLineBreakIsKept(WrapInMethod("        var q = from v in a\n                where (from w in b\n                       select w).Any()\n                select v;"),
+                              "where (from w in b",
+                              "select w).Any()");
     }
 
     /// <summary>

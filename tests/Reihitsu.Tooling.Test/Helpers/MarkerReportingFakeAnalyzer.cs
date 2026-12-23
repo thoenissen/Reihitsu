@@ -35,7 +35,8 @@ internal sealed class MarkerReportingFakeAnalyzer : DiagnosticAnalyzer
         {
             if (token.ValueText.StartsWith(Marker, StringComparison.Ordinal))
             {
-                context.ReportDiagnostic(Diagnostic.Create(SupportedDiagnostics[0], Location.Create(context.Tree, TextSpan.FromBounds(token.SpanStart, token.Span.End))));
+                context.ReportDiagnostic(Diagnostic.Create(SupportedDiagnostics[0],
+                                                           Location.Create(context.Tree, TextSpan.FromBounds(token.SpanStart, token.Span.End))));
             }
         }
     }
@@ -45,7 +46,14 @@ internal sealed class MarkerReportingFakeAnalyzer : DiagnosticAnalyzer
     #region DiagnosticAnalyzer
 
     /// <inheritdoc/>
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [new DiagnosticDescriptor(FakeDiagnostic.Id, "Title", "Message", "Testing", DiagnosticSeverity.Warning, isEnabledByDefault: true)];
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [
+                                                                                     new DiagnosticDescriptor(FakeDiagnostic.Id,
+                                                                                                              "Title",
+                                                                                                              "Message",
+                                                                                                              "Testing",
+                                                                                                              DiagnosticSeverity.Warning,
+                                                                                                              isEnabledByDefault: true)
+                                                                                 ];
 
     /// <inheritdoc/>
     public override void Initialize(AnalysisContext context)

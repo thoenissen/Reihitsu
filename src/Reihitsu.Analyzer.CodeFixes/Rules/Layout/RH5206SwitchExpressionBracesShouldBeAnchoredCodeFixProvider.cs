@@ -33,7 +33,8 @@ public class RH5206SwitchExpressionBracesShouldBeAnchoredCodeFixProvider : Reihi
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxNode formatTarget, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formatTarget, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formatTarget, cancellationToken, CodeFixLineLength.NoLimit)
+                                       .ConfigureAwait(false)).Output;
     }
 
     /// <summary>
@@ -85,7 +86,9 @@ public class RH5206SwitchExpressionBracesShouldBeAnchoredCodeFixProvider : Reihi
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5206Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, formatTarget, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     formatTarget,
+                                                                                                     cancellationToken),
                                                               nameof(RH5206SwitchExpressionBracesShouldBeAnchoredCodeFixProvider)),
                                             diagnostic);
                 }

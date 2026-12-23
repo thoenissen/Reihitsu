@@ -156,7 +156,8 @@ internal sealed class RawStringLineShifts
         }
 
         return root.ReplaceSyntax(leadingTexts.Keys,
-                                  (originalNode, rewrittenNode) => InsertLeadingText((InterpolatedStringExpressionSyntax)rewrittenNode, leadingTexts[(InterpolatedStringExpressionSyntax)originalNode]),
+                                  (originalNode, rewrittenNode) => InsertLeadingText((InterpolatedStringExpressionSyntax)rewrittenNode,
+                                                                                     leadingTexts[(InterpolatedStringExpressionSyntax)originalNode]),
                                   edits.Keys,
                                   (originalToken, _) => ApplyEdits(originalToken, edits[originalToken]),
                                   [],
@@ -205,7 +206,13 @@ internal sealed class RawStringLineShifts
     /// <param name="edits">Receives the edits, by the token they change</param>
     /// <param name="leadingTexts">Receives the number of spaces of the text element to insert in front of the first hole, by the literal that receives it</param>
     /// <param name="spacesWidths">The number of leading characters written as spaces on the lines of each literal's own text, by the literal, filled as the literals are met</param>
-    private static void CollectEdits(SyntaxNode root, SyntaxNode node, SourceText text, Func<int, int, int> getColumnAfterMove, Dictionary<SyntaxToken, List<(int LineStart, int OldLength, int NewLength, int SpacesWidth)>> edits, Dictionary<InterpolatedStringExpressionSyntax, int> leadingTexts, Dictionary<SyntaxNode, int> spacesWidths)
+    private static void CollectEdits(SyntaxNode root,
+                                     SyntaxNode node,
+                                     SourceText text,
+                                     Func<int, int, int> getColumnAfterMove,
+                                     Dictionary<SyntaxToken, List<(int LineStart, int OldLength, int NewLength, int SpacesWidth)>> edits,
+                                     Dictionary<InterpolatedStringExpressionSyntax, int> leadingTexts,
+                                     Dictionary<SyntaxNode, int> spacesWidths)
     {
         var openingLineNumber = text.Lines.GetLineFromPosition(node.SpanStart).LineNumber;
         var closingLineNumber = text.Lines.GetLineFromPosition(node.Span.End).LineNumber;
@@ -354,7 +361,10 @@ internal sealed class RawStringLineShifts
     /// <param name="leadingTrivia">The token's leading trivia, with the later edits already applied</param>
     /// <param name="triviaStarts">The start positions of the token's leading trivia in the indented tree</param>
     /// <param name="edit">The edit: the position the line starts at, the number of characters of indentation it has, the column it has after the move, and the number of leading characters to write as spaces after it</param>
-    private static void ApplyLeadingTriviaEdit(SyntaxToken token, List<SyntaxTrivia> leadingTrivia, List<int> triviaStarts, (int LineStart, int OldLength, int NewLength, int SpacesWidth) edit)
+    private static void ApplyLeadingTriviaEdit(SyntaxToken token,
+                                               List<SyntaxTrivia> leadingTrivia,
+                                               List<int> triviaStarts,
+                                               (int LineStart, int OldLength, int NewLength, int SpacesWidth) edit)
     {
         var triviaIndex = triviaStarts.FindIndex(triviaStart => triviaStart >= edit.LineStart);
 
@@ -366,7 +376,9 @@ internal sealed class RawStringLineShifts
         if (triviaIndex > 0
             && edit.LineStart < token.LeadingTrivia[triviaIndex - 1].FullSpan.End)
         {
-            leadingTrivia[triviaIndex - 1] = MoveLineInsideTrivia(leadingTrivia[triviaIndex - 1], edit.LineStart - triviaStarts[triviaIndex - 1], edit);
+            leadingTrivia[triviaIndex - 1] = MoveLineInsideTrivia(leadingTrivia[triviaIndex - 1],
+                                                                  edit.LineStart - triviaStarts[triviaIndex - 1],
+                                                                  edit);
 
             return;
         }
@@ -410,7 +422,9 @@ internal sealed class RawStringLineShifts
     /// <param name="offset">The offset of the line's start in the trivia's text</param>
     /// <param name="edit">The edit: the position the line starts at, the number of characters of indentation it has, the column it has after the move, and the number of leading characters to write as spaces after it</param>
     /// <returns>The trivia with the line moved</returns>
-    private static SyntaxTrivia MoveLineInsideTrivia(SyntaxTrivia trivia, int offset, (int LineStart, int OldLength, int NewLength, int SpacesWidth) edit)
+    private static SyntaxTrivia MoveLineInsideTrivia(SyntaxTrivia trivia,
+                                                     int offset,
+                                                     (int LineStart, int OldLength, int NewLength, int SpacesWidth) edit)
     {
         var movedText = ReplaceIndentation(trivia.ToFullString(), offset, edit);
 
@@ -440,7 +454,9 @@ internal sealed class RawStringLineShifts
     /// <returns>The text with the line moved</returns>
     private static string ReplaceIndentation(string text, int offset, (int LineStart, int OldLength, int NewLength, int SpacesWidth) edit)
     {
-        var shiftedIndentation = RawStringLiteralUtilities.GetShiftedIndentation(text.Substring(offset, edit.OldLength), edit.NewLength - edit.OldLength, edit.SpacesWidth);
+        var shiftedIndentation = RawStringLiteralUtilities.GetShiftedIndentation(text.Substring(offset, edit.OldLength),
+                                                                                 edit.NewLength - edit.OldLength,
+                                                                                 edit.SpacesWidth);
 
         return text.Remove(offset, edit.OldLength)
                    .Insert(offset, shiftedIndentation);
@@ -462,7 +478,11 @@ internal sealed class RawStringLineShifts
     /// <param name="getColumnAfterMove">Gets the column a line has after the move from its 0-based number and the column its text starts at in the indented tree</param>
     /// <param name="spacesWidths">The widths already computed, by the literal they belong to</param>
     /// <returns>The number of leading whitespace characters to write as spaces after the move</returns>
-    private static int GetSpacesWidth(SyntaxToken token, int lineStart, SourceText text, Func<int, int, int> getColumnAfterMove, Dictionary<SyntaxNode, int> spacesWidths)
+    private static int GetSpacesWidth(SyntaxToken token,
+                                      int lineStart,
+                                      SourceText text,
+                                      Func<int, int, int> getColumnAfterMove,
+                                      Dictionary<SyntaxNode, int> spacesWidths)
     {
         if (HoldsRawStringText(token) == false
             || token.SpanStart > lineStart)
@@ -486,7 +506,9 @@ internal sealed class RawStringLineShifts
             var closingLineText = closingLine.ToString();
             var closingWhitespaceLength = RawStringLiteralUtilities.GetLeadingWhitespaceLength(closingLineText);
 
-            spacesWidth = RawStringLiteralUtilities.GetStrippedIndentationSpacesWidth(closingLineText, getColumnAfterMove(closingLine.LineNumber, closingWhitespaceLength));
+            spacesWidth = RawStringLiteralUtilities.GetStrippedIndentationSpacesWidth(closingLineText,
+                                                                                      getColumnAfterMove(closingLine.LineNumber,
+                                                                                                         closingWhitespaceLength));
             spacesWidths[literal] = spacesWidth;
         }
 

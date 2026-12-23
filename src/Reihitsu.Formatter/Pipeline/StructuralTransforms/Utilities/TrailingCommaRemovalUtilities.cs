@@ -42,7 +42,8 @@ internal static class TrailingCommaRemovalUtilities
 
         if (ContainsNonFormattingTrivia(separator.LeadingTrivia))
         {
-            updatedCloseBraceToken = closeBraceToken.WithLeadingTrivia(separator.LeadingTrivia.AddRange(separator.TrailingTrivia).AddRange(closeBraceToken.LeadingTrivia));
+            updatedCloseBraceToken = closeBraceToken.WithLeadingTrivia(separator.LeadingTrivia.AddRange(separator.TrailingTrivia)
+                                                                                              .AddRange(closeBraceToken.LeadingTrivia));
 
             return;
         }

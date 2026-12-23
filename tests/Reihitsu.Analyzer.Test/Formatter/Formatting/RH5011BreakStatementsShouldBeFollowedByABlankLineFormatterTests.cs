@@ -60,7 +60,12 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 7, 13, 7, 18, MessageFormat));
+                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 7,
+                                                 13,
+                                                 7,
+                                                 18,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -113,7 +118,12 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 7, 13, 7, 18, MessageFormat));
+                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 7,
+                                                 13,
+                                                 7,
+                                                 18,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -273,7 +283,12 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 9, 17, 9, 22, MessageFormat));
+                              ExpectedDiagnostic(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 9,
+                                                 17,
+                                                 9,
+                                                 22,
+                                                 MessageFormat));
     }
 
     #endregion // Tests

@@ -104,7 +104,9 @@ internal static class TrailingCommaCodeFixHelper
         {
             var openBraceLine = sourceText.Lines.GetLineFromPosition(openBrace.SpanStart);
 
-            return sourceText.Replace(TextSpan.FromBounds(start, end), FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, openBraceLine)));
+            return sourceText.Replace(TextSpan.FromBounds(start, end),
+                                      FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText,
+                                                                                                                                       openBraceLine)));
         }
 
         return sourceText.Replace(commaToken.Span, string.Empty);

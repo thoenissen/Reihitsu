@@ -139,7 +139,8 @@ public sealed class TestScriptFailureReportTests
             Assert.Contains("Reihitsu.Analyzer.Test", error);
             Assert.Contains("Reihitsu.Cli.Test", error);
 
-            foreach (var passingProject in _defaultRunProjects.Where(project => project != "Reihitsu.Analyzer.Test" && project != "Reihitsu.Cli.Test"))
+            foreach (var passingProject in _defaultRunProjects.Where(project => project != "Reihitsu.Analyzer.Test"
+                                                                                && project != "Reihitsu.Cli.Test"))
             {
                 Assert.DoesNotContain(passingProject, error);
             }

@@ -54,7 +54,13 @@ internal static class TargetWriteBackUtilities
                                           targetTokenAnnotation,
                                           targetFieldAnnotation);
 
-        return ReplaceTargetByFields(members, targetIndex, fields, sharesLineWithPrecedingMember, sharesLineWithFollowingMember, memberIndentation, lineBreak);
+        return ReplaceTargetByFields(members,
+                                     targetIndex,
+                                     fields,
+                                     sharesLineWithPrecedingMember,
+                                     sharesLineWithFollowingMember,
+                                     memberIndentation,
+                                     lineBreak);
     }
 
     /// <summary>
@@ -65,7 +71,10 @@ internal static class TargetWriteBackUtilities
     /// <param name="targetFieldAnnotation">The annotation that marks every field the split makes of the target</param>
     /// <param name="formattedFields">One field per declarator of the target</param>
     /// <returns><see langword="true"/> if the copy holds one single-declarator field per declarator of the target; otherwise, <see langword="false"/></returns>
-    internal static bool TryGetSplitFields(SyntaxNode formattedContext, FieldDeclarationSyntax targetField, SyntaxAnnotation targetFieldAnnotation, out List<FieldDeclarationSyntax> formattedFields)
+    internal static bool TryGetSplitFields(SyntaxNode formattedContext,
+                                           FieldDeclarationSyntax targetField,
+                                           SyntaxAnnotation targetFieldAnnotation,
+                                           out List<FieldDeclarationSyntax> formattedFields)
     {
         formattedFields = formattedContext.GetAnnotatedNodes(targetFieldAnnotation)
                                           .OfType<FieldDeclarationSyntax>()
@@ -169,7 +178,8 @@ internal static class TargetWriteBackUtilities
                 // The target's leading trivia is written back as it stands in the document (FMT-PIPE-018); behind another
                 // member, the line break in front of it puts it where the phases place a member
                 var leadingTrivia = sharesLineWithPrecedingMember
-                                        ? SyntaxFactory.TriviaList(memberIndentation).AddRange(TrimLeadingWhitespace(originalFirstToken.LeadingTrivia))
+                                        ? SyntaxFactory.TriviaList(memberIndentation)
+                                                       .AddRange(TrimLeadingWhitespace(originalFirstToken.LeadingTrivia))
                                         : originalFirstToken.LeadingTrivia;
                 var firstToken = field.GetFirstToken();
 
@@ -229,7 +239,9 @@ internal static class TargetWriteBackUtilities
                 // A comment that trails the member in front stays behind it; only the whitespace behind it ends the line
                 var lastToken = member.GetLastToken();
 
-                updatedMembers.Add(member.ReplaceToken(lastToken, lastToken.WithTrailingTrivia(TriviaListUtilities.RemoveTrailingWhitespace(lastToken.TrailingTrivia).Add(lineBreak))));
+                updatedMembers.Add(member.ReplaceToken(lastToken,
+                                                       lastToken.WithTrailingTrivia(TriviaListUtilities.RemoveTrailingWhitespace(lastToken.TrailingTrivia)
+                                                                                                       .Add(lineBreak))));
             }
             else if (memberIndex == targetIndex + 1
                      && sharesLineWithFollowingMember)
@@ -237,7 +249,9 @@ internal static class TargetWriteBackUtilities
                 // The member behind keeps its leading trivia, a documentation comment included, and starts the next line
                 var firstToken = member.GetFirstToken();
 
-                updatedMembers.Add(member.ReplaceToken(firstToken, firstToken.WithLeadingTrivia(SyntaxFactory.TriviaList(memberIndentation).AddRange(TrimLeadingWhitespace(firstToken.LeadingTrivia)))));
+                updatedMembers.Add(member.ReplaceToken(firstToken,
+                                                       firstToken.WithLeadingTrivia(SyntaxFactory.TriviaList(memberIndentation)
+                                                                                                 .AddRange(TrimLeadingWhitespace(firstToken.LeadingTrivia)))));
             }
             else
             {

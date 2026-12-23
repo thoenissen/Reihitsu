@@ -487,7 +487,9 @@ public sealed class SelfReferentialTrackerReferenceTests
 
                     if (nameMatch.Success)
                     {
-                        findings.Add(new TrackerReference(relativePath, token.GetLocation().GetLineSpan().StartLinePosition.Line + 1, nameMatch.Value));
+                        findings.Add(new TrackerReference(relativePath,
+                                                          token.GetLocation().GetLineSpan().StartLinePosition.Line + 1,
+                                                          nameMatch.Value));
                     }
                 }
             }
