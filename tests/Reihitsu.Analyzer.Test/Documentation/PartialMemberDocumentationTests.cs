@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -21,6 +23,33 @@ namespace Reihitsu.Analyzer.Test.Documentation;
 public class PartialMemberDocumentationTests : AnalyzerTestsBase<RH8101ElementParametersMustBeDocumentedAnalyzer>
 {
     #region Constants
+
+    /// <summary>
+    /// The included file of the tests with a separator between two documentation comments
+    /// </summary>
+    private const string SeparatorDocumentation = """
+                                                  <doc>
+                                                      <members>
+                                                          <member name="Full">
+                                                              <summary>From the file</summary>
+                                                              <typeparam name="T">Element</typeparam>
+                                                              <param name="value">Value</param>
+                                                              <returns>Result</returns>
+                                                          </member>
+                                                          <member name="Summary">
+                                                              <summary>From the file</summary>
+                                                          </member>
+                                                          <member name="Inheritdoc">
+                                                              <inheritdoc/>
+                                                          </member>
+                                                      </members>
+                                                  </doc>
+                                                  """;
+
+    /// <summary>
+    /// The line of a source that a test replaces with what stands between two documentation comments
+    /// </summary>
+    private const string SeparatorPlaceholder = "// Separator";
 
     /// <summary>
     /// The specification example of the parts of non-private members
@@ -151,6 +180,38 @@ public class PartialMemberDocumentationTests : AnalyzerTestsBase<RH8101ElementPa
                                                   """;
 
     #endregion // Constants
+
+    #region Properties
+
+    /// <summary>
+    /// What makes the compiler ignore the documentation comments in front of it when another one follows
+    /// </summary>
+    private static string[] Separators => [
+                                              "// Note",
+                                              "/* Note */",
+                                              "#pragma warning disable CS1591",
+                                              "#region Note\n#endregion // Note",
+                                              "#if UNDEFINED\n#endif",
+                                              "#if UNDEFINED\nint Removed;\n#endif"
+                                          ];
+
+    /// <summary>
+    /// The rules about the elements of a method, each with every separator
+    /// </summary>
+    private static IEnumerable<object[]> ElementRulesAndSeparators => new[] { "RH8101", "RH8105", "RH8108", "RH8020" }.SelectMany(_ => Separators,
+                                                                                                                                  (diagnosticId,
+                                                                                                                                   separator) => new object[]
+                                                                                                                                                 {
+                                                                                                                                                     diagnosticId,
+                                                                                                                                                     separator
+                                                                                                                                                 });
+
+    /// <summary>
+    /// The rule about the <c>inheritdoc</c> element, with every separator
+    /// </summary>
+    private static IEnumerable<object[]> InheritdocRuleAndSeparators => Separators.Select(separator => new object[] { "RH8203", separator });
+
+    #endregion // Properties
 
     #region Tests
 
@@ -1817,6 +1878,1047 @@ public class PartialMemberDocumentationTests : AnalyzerTestsBase<RH8101ElementPa
                               """;
 
         await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of an ordinary comment between two documentation comments
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifySpecificationExampleOrdinaryCommentBetweenDocumentationCommentsIsJudgedAsInOnePart(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public partial class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param name="value">Value</param>
+                                  // Note
+                                  /// <remarks>
+                                  /// Remarks
+                                  /// </remarks>
+                                  public void Run(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Starts
+                                  /// </summary>
+                                  /// <param name="value">Value</param>
+                                  // Note
+                                  /// <remarks>
+                                  /// Remarks
+                                  /// </remarks>
+                                  public partial void Start(int {|RH8101:value|});
+
+                                  /// <summary>
+                                  /// Starts
+                                  /// </summary>
+                                  /// <param name="value">Value</param>
+                                  // Note
+                                  /// <remarks>
+                                  /// Remarks
+                                  /// </remarks>
+                                  public partial void Start(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Closes
+                                  /// </summary>
+                                  // Note
+                                  /// <param name="value">Value</param>
+                                  public void Close(int value)
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Stops
+                                  /// </summary>
+                                  // Note
+                                  /// <param name="value">Value</param>
+                                  public partial void Stop(int value);
+
+                                  /// <summary>
+                                  /// Stops
+                                  /// </summary>
+                                  // Note
+                                  /// <param name="value">Value</param>
+                                  public partial void Stop(int value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies content that an include element brings in does not count for a part when an ordinary comment, a
+    /// directive, or disabled text separates it from a later documentation comment, as for a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the documentation comments</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ElementRulesAndSeparators))]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyIncludedContentInFrontOfSeparatorDoesNotCountForEitherPart(string diagnosticId, string separator)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public {|RH8105:int|} {|RH8020:Elements|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:ElementsAndComplete|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int ElementsAndComplete<T>(int value) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int CompleteAndElements<T>(int value);
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:CompleteAndElements|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public {|RH8105:int|} {|RH8020:Inheritdoc|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:InheritdocAndComplete|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int InheritdocAndComplete<T>(int value) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int CompleteAndInheritdoc<T>(int value);
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:CompleteAndInheritdoc|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal),
+                         documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies the elements of a part do not count in a comment that an ordinary comment separates from a later
+    /// documentation comment, as for a declaration in one part: neither in the first comment nor between two separators
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    [DataRow("RH8105")]
+    [DataRow("RH8108")]
+    [DataRow("RH8020")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyElementsInFrontOfSeparatorDoNotCountForEitherPart(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public {|RH8105:int|} Direct<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} DirectAndComplete<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int DirectAndComplete<T>(int value) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int CompleteAndDirect<T>(int value);
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} CompleteAndDirect<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Note
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public {|RH8105:int|} {|RH8020:Between|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Note
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:BetweenAndComplete|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int BetweenAndComplete<T>(int value) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int CompleteAndBetween<T>(int value);
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Note
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:CompleteAndBetween|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the elements in front of an ordinary comment that a later documentation comment follows do not count
+    /// when they stand in the second of two comments, and when another ordinary comment stands behind the last
+    /// documentation comment
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    [DataRow("RH8105")]
+    [DataRow("RH8108")]
+    [DataRow("RH8020")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyFurtherCommentOrSeparatorDoesNotMakeElementsInFrontOfSeparatorCount(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public {|RH8105:int|} {|RH8020:Later|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:LaterAndComplete|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int LaterAndComplete<T>(int value) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int CompleteAndLater<T>(int value);
+
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:CompleteAndLater|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  // Note
+                                  public {|RH8105:int|} {|RH8020:Enclosed|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  // Note
+                                  public partial {|RH8105:int|} {|RH8020:EnclosedAndComplete|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int EnclosedAndComplete<T>(int value) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int CompleteAndEnclosed<T>(int value);
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  // Note
+                                  public partial {|RH8105:int|} {|RH8020:CompleteAndEnclosed|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source, documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies documentation behind an ordinary comment, a directive, or disabled text counts for its own part and not
+    /// for the other one, direct and from an include element
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the documentation comments</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ElementRulesAndSeparators))]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDocumentationBehindSeparatorCountsForItsOwnPart(string diagnosticId, string separator)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public int Direct<T>(int value) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int DirectAndRemarks<T>(int value);
+
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:DirectAndRemarks|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:RemarksAndDirect|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int RemarksAndDirect<T>(int value) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  public int Included<T>(int value) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  public partial int IncludedAndRemarks<T>(int value);
+
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:IncludedAndRemarks|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:RemarksAndIncluded|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+                                  public partial int RemarksAndIncluded<T>(int value) => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal),
+                         documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies documentation behind an ordinary comment, a directive, or disabled text counts for its own part when it
+    /// stands in the second of two comments, and when another separator stands behind it
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the documentation comments</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ElementRulesAndSeparators))]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyFurtherCommentOrSeparatorDoesNotMakeDocumentationBehindSeparatorIgnored(string diagnosticId, string separator)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public int Later<T>(int value) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int LaterAndRemarks<T>(int value);
+
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:LaterAndRemarks|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:RemarksAndLater|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  public partial int RemarksAndLater<T>(int value) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Separator
+                                  public int Enclosed<T>(int value) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Separator
+                                  public partial int EnclosedAndRemarks<T>(int value);
+
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:EnclosedAndRemarks|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8105:int|} {|RH8020:RemarksAndEnclosed|}<{|RH8108:T|}>(int {|RH8101:value|});
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="value">Value</param>
+                                  /// <returns>Result</returns>
+                                  // Separator
+                                  public partial int RemarksAndEnclosed<T>(int value) => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies a summary that an include element brings in does not count for either part of a non-private
+    /// constructor, method, or property when an ordinary comment separates it from a later documentation comment, as
+    /// for a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8017")]
+    [DataRow("RH8020")]
+    [DataRow("RH8022")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyIncludedSummaryInFrontOfSeparatorDoesNotCountForPartsOfNonPrivateConstructorsMethodsAndProperties(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public {|RH8017:C|}(int a)
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial C(string a);
+
+                                  /// <summary>Summary</summary>
+                                  public partial C(string a)
+                                  {
+                                  }
+
+                                  /// <summary>Summary</summary>
+                                  public partial C(bool a);
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial {|RH8017:C|}(bool a)
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public void {|RH8020:ShownOne|}()
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void {|RH8020:ShownA|}();
+
+                                  /// <summary>Summary</summary>
+                                  public partial void ShownA()
+                                  {
+                                  }
+
+                                  /// <summary>Summary</summary>
+                                  public partial void ShownB();
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void {|RH8020:ShownB|}()
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public int {|RH8022:ShownPropertyOne|} => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial int {|RH8022:ShownPropertyA|} { get; }
+
+                                  /// <summary>Summary</summary>
+                                  public partial int ShownPropertyA => 0;
+
+                                  /// <summary>Summary</summary>
+                                  public partial int ShownPropertyB { get; }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial int {|RH8022:ShownPropertyB|} => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source, documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies a summary that an include element brings in does not count for either part of a non-private indexer or
+    /// event when an ordinary comment separates it from a later documentation comment, as for a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8024")]
+    [DataRow("RH8028")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyIncludedSummaryInFrontOfSeparatorDoesNotCountForPartsOfNonPrivateIndexersAndEvents(string diagnosticId)
+    {
+        const string source = """
+                              using System;
+
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public int {|RH8024:this|}[int a] => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial int {|RH8024:this|}[string a] { get; }
+
+                                  /// <summary>Summary</summary>
+                                  public partial int this[string a] => 0;
+
+                                  /// <summary>Summary</summary>
+                                  public partial int this[bool a] { get; }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial int {|RH8024:this|}[bool a] => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public event EventHandler {|RH8028:ShownEventOne|} { add { } remove { } }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial event EventHandler {|RH8028:ShownEventA|};
+
+                                  /// <summary>Summary</summary>
+                                  public partial event EventHandler ShownEventA { add { } remove { } }
+
+                                  /// <summary>Summary</summary>
+                                  public partial event EventHandler ShownEventB;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  public partial event EventHandler {|RH8028:ShownEventB|} { add { } remove { } }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source, documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies a summary that an include element brings in does not count for either part of a private constructor,
+    /// method, or property when an ordinary comment separates it from a later documentation comment, as for a
+    /// declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8018")]
+    [DataRow("RH8021")]
+    [DataRow("RH8023")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyIncludedSummaryInFrontOfSeparatorDoesNotCountForPartsOfPrivateConstructorsMethodsAndProperties(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private {|RH8018:C|}(int a, int b)
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial C(string a, int b);
+
+                                  /// <summary>Summary</summary>
+                                  private partial C(string a, int b)
+                                  {
+                                  }
+
+                                  /// <summary>Summary</summary>
+                                  private partial C(bool a, int b);
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial {|RH8018:C|}(bool a, int b)
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private void {|RH8021:HiddenOne|}()
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial void {|RH8021:HiddenA|}();
+
+                                  /// <summary>Summary</summary>
+                                  private partial void HiddenA()
+                                  {
+                                  }
+
+                                  /// <summary>Summary</summary>
+                                  private partial void HiddenB();
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial void {|RH8021:HiddenB|}()
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private int {|RH8023:HiddenPropertyOne|} => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial int {|RH8023:HiddenPropertyA|} { get; }
+
+                                  /// <summary>Summary</summary>
+                                  private partial int HiddenPropertyA => 0;
+
+                                  /// <summary>Summary</summary>
+                                  private partial int HiddenPropertyB { get; }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial int {|RH8023:HiddenPropertyB|} => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source, documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies a summary that an include element brings in does not count for either part of a private indexer or
+    /// event when an ordinary comment separates it from a later documentation comment, as for a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8025")]
+    [DataRow("RH8029")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyIncludedSummaryInFrontOfSeparatorDoesNotCountForPartsOfPrivateIndexersAndEvents(string diagnosticId)
+    {
+        const string source = """
+                              using System;
+
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private int {|RH8025:this|}[int a, int b] => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial int {|RH8025:this|}[string a, int b] { get; }
+
+                                  /// <summary>Summary</summary>
+                                  private partial int this[string a, int b] => 0;
+
+                                  /// <summary>Summary</summary>
+                                  private partial int this[bool a, int b] { get; }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial int {|RH8025:this|}[bool a, int b] => 0;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private event EventHandler {|RH8029:HiddenEventOne|} { add { } remove { } }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial event EventHandler {|RH8029:HiddenEventA|};
+
+                                  /// <summary>Summary</summary>
+                                  private partial event EventHandler HiddenEventA { add { } remove { } }
+
+                                  /// <summary>Summary</summary>
+                                  private partial event EventHandler HiddenEventB;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+                                  // Note
+                                  /// <remarks>Remarks</remarks>
+                                  private partial event EventHandler {|RH8029:HiddenEventB|} { add { } remove { } }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source, documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies an included inheritdoc element is not reported on either part when an ordinary comment, a directive, or
+    /// disabled text separates it from a later documentation comment, as on a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the documentation comments</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(InheritdocRuleAndSeparators))]
+    public async Task VerifyIncludedInheritdocInFrontOfSeparatorIsNotReportedOnEitherPart(string diagnosticId, string separator)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public void Included()
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void IncludedAndComment();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void IncludedAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndIncluded();
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void CommentAndIncluded()
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void IncludedAndBare();
+
+                                  public partial void IncludedAndBare()
+                                  {
+                                  }
+
+                                  public partial void BareAndIncluded();
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void BareAndIncluded()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal),
+                         documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies an included inheritdoc element behind an ordinary comment, a directive, or disabled text is reported on
+    /// its own part, as on a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the documentation comments</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(InheritdocRuleAndSeparators))]
+    public async Task VerifyIncludedInheritdocBehindSeparatorIsReportedOnItsOwnPart(string diagnosticId, string separator)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  public void {|RH8203:Included|}()
+                                  {
+                                  }
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  public partial void {|RH8203:IncludedAndComment|}();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void IncludedAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndIncluded();
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  public partial void {|RH8203:CommentAndIncluded|}()
+                                  {
+                                  }
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  public partial void {|RH8203:IncludedAndBare|}();
+
+                                  public partial void IncludedAndBare()
+                                  {
+                                  }
+
+                                  public partial void BareAndIncluded();
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Separator
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Inheritdoc"]/*'/>
+                                  public partial void {|RH8203:BareAndIncluded|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal),
+                         documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies a direct inheritdoc element of the first documentation comment is reported on its own part when an
+    /// ordinary comment, a directive, or disabled text separates it from a later documentation comment, as on a
+    /// declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the documentation comments</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(InheritdocRuleAndSeparators))]
+    public async Task VerifyInheritdocOfFirstCommentInFrontOfSeparatorIsReportedOnItsOwnPart(string diagnosticId, string separator)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public void Direct()
+                                  {
+                                  }
+
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void DirectAndComment();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void DirectAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndDirect();
+
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void CommentAndDirect()
+                                  {
+                                  }
+
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void DirectAndBare();
+
+                                  public partial void DirectAndBare()
+                                  {
+                                  }
+
+                                  public partial void BareAndDirect();
+
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  // Separator
+                                  /// <remarks>Remarks</remarks>
+                                  public partial void BareAndDirect()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal));
     }
 
     #endregion // Tests
