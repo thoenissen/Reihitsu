@@ -26,10 +26,12 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+- The formatter keeps the line breaks in `int[⏎]` and beside the parentheses of a tuple type (01, thoenissen/Reihitsu#2120). No damage; no corpus hit in `src/`, Scruffy not searched. `register`: passes no condition of the filter.
 
 ## Progress
 
 - Done: claim, intake check.
 - The first session was started without the repository attached and was stopped at the maintainer's request. Its spec author was stopped before it wrote anything, so there is no 01 handover. A new session takes over this branch and draft PR; its lead spawns the roles by their `subagent_type`.
-- Next: spec author (01), from the start.
+- Done: spec author, `shape question` (01). `scripts/prepare.sh` ran; SDK 11.0.101.
+- Waiting: the maintainer's answers to output questions 1 to 5 of 01 (first batch), asked in the chat with the labels of 01.
+- Next: record the answers under *Maintainer answers*, then hand them to the spec author for the full draft (continue or fresh by `lead.md` section 4), then the skeptic.
