@@ -40,6 +40,6 @@ Batch 1 (questions as in 01-spec-author.md), answered in the chat on 2026-12-23:
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: cleaner (07), clean. Next step: spec checker (08; also compares the message text with answer 3A: no test may pin it), then auditor, validator.
+- Last step: spec checker (08), consistent. Next step: full audit (09), then validator, then publishing.
 - To do at publishing: delete `squad/deferred/rh5111-nested-simple-assignment.md`; add the sighting to `anonymous-member-and-let-equals-on-own-line.md` and correct its option of widening RH5111.
 - Usage: the run was taken over by a second session on 2026-12-23. The usage of the first session (its lead and the first spec author pass) is missing from the usage table; the run's note says so.
