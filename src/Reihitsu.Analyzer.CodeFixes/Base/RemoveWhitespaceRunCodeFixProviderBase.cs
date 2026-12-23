@@ -16,7 +16,9 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// This guard inspects the whole token gap around the deleted span, not only the span itself, so it can
 /// withhold a fix for input the deleted span alone would never touch. Choose
 /// <see cref="WhitespaceSpanRemovalCodeFixProviderBase"/> instead when the fix must stay offered for every
-/// input the analyzer can report and no comment/directive check beyond the deleted span itself is required
+/// input the analyzer can report, or when the rule has to refuse a narrower class than any comment or directive
+/// in the gap: that base refuses, beyond a span that is not whitespace-only, only through its
+/// <c>CanOfferFix</c>
 /// </para>
 /// </summary>
 public abstract class RemoveWhitespaceRunCodeFixProviderBase : CommentSafeSpanReplacementCodeFixProviderBase

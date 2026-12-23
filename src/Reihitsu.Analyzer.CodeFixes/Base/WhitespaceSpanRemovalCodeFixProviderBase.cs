@@ -22,10 +22,11 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// <see cref="BlankLineSpanRemovalCodeFixProviderBase"/>, which widens the span to the whole run of blank lines for
 /// the rules that name the run
 /// <para>
-/// Choose this base when the reported span is already whitespace-only by construction and the fix must stay
-/// offered for every input the analyzer can report. Choose <see cref="RemoveWhitespaceRunCodeFixProviderBase"/>
-/// instead when the deletion also needs to refuse a comment or directive in the *surrounding* token gap, not
-/// only inside the reported span itself
+/// Choose this base when the reported span is already whitespace-only by construction and the fix either must stay
+/// offered for every input the analyzer can report or has to refuse, through <see cref="CanOfferFix"/> only, a
+/// narrower class than any comment or directive in the gap. Choose
+/// <see cref="RemoveWhitespaceRunCodeFixProviderBase"/> instead when the deletion needs to refuse every comment or
+/// directive in the *surrounding* token gap, not only inside the reported span itself
 /// </para>
 /// </summary>
 public abstract class WhitespaceSpanRemovalCodeFixProviderBase : ReihitsuCodeFixProviderBase
