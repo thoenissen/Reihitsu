@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -269,7 +270,7 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
 
     /// <summary>
     /// Verifies an empty comment between two comment lines is reported when its line holds something other than empty
-    /// comments, or when it or another comment on its line spans several lines
+    /// comments, when it spans several lines, or when an empty comment that spans several lines starts behind it on its line
     /// </summary>
     /// <param name="lines">Lines between the two comment lines, with markup</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -288,7 +289,6 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     [DataRow("{|RH3201:/* */|} /// Text.", DisplayName = "Block comment in front of a triple-slash comment")]
     [DataRow("{|RH3201:/*\n*/|}", DisplayName = "Empty comment on two lines")]
     [DataRow("{|RH3201:/* */|} {|RH3201:/*\n*/|}", DisplayName = "Block comment in front of an empty comment on two lines")]
-    [DataRow("{|RH3201:/*\n*/|} {|RH3201://|}", DisplayName = "Slash comment behind an empty comment on two lines")]
     [DataRow("#pragma warning disable CS0169 {|RH3201://|}", DisplayName = "Slash comment behind a pragma")]
     [DataRow("#if true {|RH3201://|}\n// Second.\n#endif", DisplayName = "Slash comment behind an if directive")]
     [DataRow("#if true\n// Second.\n#endif {|RH3201://|}", DisplayName = "Slash comment behind an endif directive")]
@@ -296,6 +296,184 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     public async Task EmptyCommentThatIsNoEmptyLineIsReportedBetweenCommentLines(string lines)
     {
         await VerifyDiagnostics(CreateMembers("// First.", "// Second.").Replace(EmptyCommentPlaceholder, lines));
+    }
+
+    /// <summary>
+    /// Verifies that between two comment lines the empty comments behind the last empty comment that spans several lines are not
+    /// reported, and that the single fixes and Fix All both leave them as the paragraph break, under LF and CRLF
+    /// </summary>
+    /// <param name="lines">Lines between the two comment lines, with markup</param>
+    /// <param name="fixedLines">The lines once nothing is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH3201:/*\n*/|} /* */", "/* */", DisplayName = "Block comment")]
+    [DataRow("{|RH3201:/*\n*/|} //", "//", DisplayName = "Slash comment")]
+    [DataRow("{|RH3201:/*\n*/|} /* */ /* */", "/* */ /* */", DisplayName = "Two block comments")]
+    [DataRow("{|RH3201:/*\n*/|} /* */ //", "/* */ //", DisplayName = "Block comment and slash comment")]
+    [DataRow("{|RH3201:/*\n*/|}/**/", "/**/", DisplayName = "Block comment that touches the comment on two lines")]
+    [DataRow("{|RH3201:/*\n\n*/|} /* */", "/* */", DisplayName = "Block comment behind an empty comment on three lines")]
+    [DataRow("{|RH3201:/*\n*/|} {|RH3201:/*\n*/|} /* */", "/* */", DisplayName = "Block comment behind two comments on two lines")]
+    [DataRow("{|RH3201:/* */|} {|RH3201:/*\n*/|} /* */", "/* */", DisplayName = "Block comments in front of and behind the comment on two lines")]
+    [DataRow("{|RH3201:/*\n*/|} {|RH3201:/* */|} {|RH3201:/*\n*/|} /* */", "/* */", DisplayName = "Block comment between and behind two comments on two lines")]
+    [DataRow("{|RH3201:/*\n*/|} /* */\n//", "/* */\n//", DisplayName = "Empty line below")]
+    [DataRow("//\n{|RH3201:/*\n*/|} /* */", "//\n/* */", DisplayName = "Empty line above")]
+    [DataRow("{|RH3201:/*\n*/|} /* */\n{|RH3201:/*\n*/|} //", "/* */\n//", DisplayName = "Two comments on two lines, each on lines of its own")]
+    [Requirement("RH3201-002")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task EmptyCommentsBehindAnEmptyCommentOnSeveralLinesAreLeftAsTheParagraphBreak(string lines, string fixedLines)
+    {
+        await VerifySingleFixesAndFixAll(CreateBlock($"// First.\n{lines}\n// Second."),
+                                         CreateBlock($"// First.\n{fixedLines}\n// Second."));
+    }
+
+    /// <summary>
+    /// Verifies that behind an empty comment on two lines an empty comment is not reported next to each kind of comment line
+    /// </summary>
+    /// <param name="above">Lines above</param>
+    /// <param name="below">Lines below</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* First,\n   continued. */", "/* Second,\n   continued. */", DisplayName = "Comments on two lines")]
+    [DataRow("/// First.", "/** Second. */", DisplayName = "Documentation comments that document nothing")]
+    [DataRow("/* First. */\n//", "/* Second. */", DisplayName = "Empty comment above, block comment below")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyCommentBehindAnEmptyCommentOnTwoLinesIsNotReportedNextToACommentLine(string above, string below)
+    {
+        await VerifyDiagnostics(CreateStatements(above, below).Replace(EmptyCommentPlaceholder, "{|RH3201:/*\n*/|} /* */"));
+        await VerifyDiagnostics(CreateStatements(above, below).Replace(EmptyCommentPlaceholder, "{|RH3201:/*\n*/|} //"));
+    }
+
+    /// <summary>
+    /// Verifies that the empty comments on the lines of an empty comment that spans several lines are all reported when none
+    /// stands behind the last such comment, when these lines hold something else, or when a line next to them is no comment line
+    /// of the block, and that the single fixes and Fix All both remove them, under LF and CRLF
+    /// </summary>
+    /// <param name="block">Lines of the block, with markup</param>
+    /// <param name="fixedBlock">The lines once nothing is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// First.\n/* a */ {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n/* a */\n// Second.", DisplayName = "Text in front")]
+    [DataRow("// First.\n/* a */ {|RH3201:/*\n*/|} {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n/* a */\n// Second.", DisplayName = "Text in front of two comments on two lines")]
+    [DataRow("// First.\n/* a,\n   continued. */ {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n/* a,\n   continued. */\n// Second.", DisplayName = "Text on two lines in front")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} /* a */ {|RH3201:/* */|}\n// Second.", "// First.\n/* a */\n// Second.", DisplayName = "Text between")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|} // Text.\n// Second.", "// First.\n// Text.\n// Second.", DisplayName = "Text behind")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|} /* a,\n   continued. */\n// Second.", "// First.\n/* a,\n   continued. */\n// Second.", DisplayName = "Text on two lines behind")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|} /** */\n// Second.", "// First.\n/** */\n// Second.", DisplayName = "Empty delimited documentation comment behind")]
+    [DataRow("// First.\nint _a; {|RH3201:/*\n*/|} {|RH3201://|}\n// Second.", "// First.\nint _a;\n// Second.", DisplayName = "Code in front")]
+    [DataRow("// First.\nint _a; {|RH3201:/*\n*/|} {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\nint _a;\n// Second.", DisplayName = "Code in front of two comments on two lines")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|} int _a;\n// Second.", "// First.\nint _a;\n// Second.", DisplayName = "Code behind")]
+    [DataRow("// First.\n{|RH3201:/* */|} {|RH3201:/*\n*/|}\n// Second.", "// First.\n// Second.", DisplayName = "Block comment in front only")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|} {|RH3201:/*\n*/|}\n// Second.", "// First.\n// Second.", DisplayName = "Block comment between two comments on two lines")]
+    [DataRow("// First.\n\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n\n// Second.", DisplayName = "Blank line above")]
+    [DataRow("// First.\n\n{|RH3201:/*\n*/|} {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n\n// Second.", DisplayName = "Blank line above two comments on two lines")]
+    [DataRow("// First.\n\n{|RH3201:/* */|} {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n\n// Second.", DisplayName = "Blank line above, block comments in front and behind")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n\n// Second.", "// First.\n\n// Second.", DisplayName = "Blank line below")]
+    [DataRow("int _a;\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "int _a;\n// Second.", DisplayName = "Code above")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201://|}\nint _a;", "// First.\nint _a;", DisplayName = "Code below")]
+    [DataRow("int _a; // First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "int _a; // First.\n// Second.", DisplayName = "Comment behind code above")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n/* Second. */ int _a;", "// First.\n/* Second. */ int _a;", DisplayName = "Comment in front of code below")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n/// <summary>Second.</summary>", "// First.\n/// <summary>Second.</summary>", DisplayName = "Documentation of a declaration below")]
+    [DataRow("#pragma warning disable CS0169\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "#pragma warning disable CS0169\n// Second.", DisplayName = "Pragma above")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n#pragma warning disable CS0169", "// First.\n#pragma warning disable CS0169", DisplayName = "Pragma below")]
+    [Requirement("RH3201-001")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task EmptyCommentsOnTheLinesOfAnEmptyCommentOnTwoLinesAreReportedAndRemoved(string block, string fixedBlock)
+    {
+        await VerifySingleFixesAndFixAll(CreateBlock(block), CreateBlock(fixedBlock));
+    }
+
+    /// <summary>
+    /// Verifies that an empty comment behind an empty comment on two lines is reported when no line stands above or below them
+    /// </summary>
+    /// <param name="source">Source with markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("{|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.\nclass C\n{\n}", DisplayName = "First lines of the file")]
+    [DataRow("class C\n{\n}\n// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|}", DisplayName = "Last lines of the file")]
+    [DataRow("class C\n{\n}\n// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|}\n", DisplayName = "Last lines of the file with a line break")]
+    [Requirement("RH3201-001")]
+    public async Task EmptyCommentBehindAnEmptyCommentOnTwoLinesIsReportedAtAnEdgeOfTheFile(string source)
+    {
+        await VerifyDiagnostics(source);
+    }
+
+    /// <summary>
+    /// Verifies that several blocks with empty comments behind empty comments that span several lines keep their paragraph
+    /// breaks, one fix at a time and with one Fix All application, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-002")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixesOfSeveralBlocksLeaveTheEmptyCommentsBehindEmptyCommentsOnTwoLines()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    // First.
+                                    {|RH3201:/*
+                                    */|} /* */
+                                    // Second.
+                                    int _a;
+
+                                    // First.
+                                    {|RH3201:/*
+                                    */|} //
+                                    // Second.
+                                    int _b;
+
+                                    // First.
+                                    {|RH3201:/*
+                                    */|} /* */ //
+                                    // Second.
+                                    int _c;
+
+                                    // First.
+                                    {|RH3201:/*
+                                    */|} {|RH3201:/*
+                                    */|} /* */
+                                    // Second.
+                                    int _d;
+
+                                    // First.
+                                    {|RH3201:/* */|} {|RH3201:/*
+                                    */|} /* */
+                                    // Second.
+                                    int _e;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     // First.
+                                     /* */
+                                     // Second.
+                                     int _a;
+
+                                     // First.
+                                     //
+                                     // Second.
+                                     int _b;
+
+                                     // First.
+                                     /* */ //
+                                     // Second.
+                                     int _c;
+
+                                     // First.
+                                     /* */
+                                     // Second.
+                                     int _d;
+
+                                     // First.
+                                     /* */
+                                     // Second.
+                                     int _e;
+                                 }
+                                 """;
+
+        await VerifySingleFixesAndFixAll(testCode, fixedCode);
     }
 
     /// <summary>
@@ -587,6 +765,16 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     }
 
     /// <summary>
+    /// Creates a class with the given lines in front of a field
+    /// </summary>
+    /// <param name="block">Lines</param>
+    /// <returns>The source</returns>
+    private static string CreateBlock(string block)
+    {
+        return $"class C\n{{\n{block}\nint _z;\n}}";
+    }
+
+    /// <summary>
     /// Creates a method with an empty comment between the given lines in front of a statement
     /// </summary>
     /// <param name="above">Lines above the empty comment</param>
@@ -633,6 +821,32 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
 
             await Verify(sourceWithEndOfLine, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
             await Verify(sourceWithEndOfLine, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source as <see cref="VerifyDiagnostics"/> does, and that the single fixes applied
+    /// one after another and one Fix All application give the same result, under LF and CRLF
+    /// </summary>
+    /// <param name="testCode">Source with markup</param>
+    /// <param name="fixedCode">Expected result, on which nothing is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySingleFixesAndFixAll(string testCode, string fixedCode)
+    {
+        await VerifyDiagnostics(testCode);
+
+        var isSingleDiagnostic = testCode.IndexOf("{|", StringComparison.Ordinal) == testCode.LastIndexOf("{|", StringComparison.Ordinal);
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            if (isSingleDiagnostic)
+            {
+                await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+            }
+            else
+            {
+                await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+            }
         }
     }
 
