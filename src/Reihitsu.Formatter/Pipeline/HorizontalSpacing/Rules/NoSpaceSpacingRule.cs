@@ -10,40 +10,44 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 /// Removes spacing between tokens that must stay adjacent, such as inside parentheses and brackets,
 /// before commas and semicolons, around generic angle brackets and a function pointer's parameter-list angle brackets,
 /// member-access symbols (the dot, including that of an explicit interface specifier, the conditional-access question mark
-/// and the pointer arrow), nullable question marks, and tight unary operators
+/// and the pointer arrow), nullable question marks, and tight unary operators. A comment behind an opening bracket or a
+/// pointer arrow separates it from the next token already, so one space follows that comment unless the next token itself
+/// takes no space in front of it (FMT-SPACE-045)
 /// </summary>
 internal sealed class NoSpaceSpacingRule : ISpacingRule
 {
     #region Methods
 
     /// <summary>
-    /// Determines whether spacing must be removed between the two tokens
+    /// Determines whether the token takes no space in front of it, whatever stands there
     /// </summary>
-    /// <param name="current">The current token</param>
-    /// <param name="next">The next token</param>
-    /// <returns><see langword="true"/> if no separating space is allowed; otherwise, <see langword="false"/></returns>
-    private static bool HasNoSpaceAfter(SyntaxToken current, SyntaxToken next)
+    /// <param name="token">The token behind the gap</param>
+    /// <returns><see langword="true"/> if no space is allowed in front of the token; otherwise, <see langword="false"/></returns>
+    private static bool TakesNoSpaceInFront(SyntaxToken token)
     {
-        if (UnaryOperatorSpacingUtilities.WouldGlueIntoDifferentOperator(current, next))
-        {
-            return false;
-        }
+        return token.IsKind(SyntaxKind.CloseParenToken)
+               || token.IsKind(SyntaxKind.CloseBracketToken)
+               || token.IsKind(SyntaxKind.CommaToken)
+               || token.IsKind(SyntaxKind.SemicolonToken)
+               || IsGenericOpeningAngleBracket(token)
+               || IsGenericClosingAngleBracket(token)
+               || IsNullableTypeQuestionToken(token)
+               || IsMemberAccessToken(token)
+               || IsPostfixTightUnaryOperatorToken(token);
+    }
 
-        return current.IsKind(SyntaxKind.OpenParenToken)
-               || current.IsKind(SyntaxKind.OpenBracketToken)
-               || next.IsKind(SyntaxKind.CloseParenToken)
-               || next.IsKind(SyntaxKind.CloseBracketToken)
-               || next.IsKind(SyntaxKind.CommaToken)
-               || next.IsKind(SyntaxKind.SemicolonToken)
-               || IsGenericOpeningAngleBracket(current)
-               || IsGenericOpeningAngleBracket(next)
-               || IsGenericClosingAngleBracket(next)
-               || IsNullableTypeQuestionToken(next)
-               || IsMemberAccessToken(current)
-               || IsMemberAccessToken(next)
-               || IsUnarySignToken(current)
-               || IsPrefixTightUnaryOperatorToken(current)
-               || IsPostfixTightUnaryOperatorToken(next);
+    /// <summary>
+    /// Determines whether the token takes no space behind it, but one space behind a comment that follows it: an opening
+    /// parenthesis or bracket, a generic opening angle bracket, or the arrow of a pointer member access (FMT-SPACE-045)
+    /// </summary>
+    /// <param name="token">The token in front of the gap</param>
+    /// <returns><see langword="true"/> if the token is an opening bracket or a pointer arrow; otherwise, <see langword="false"/></returns>
+    private static bool IsOpeningBracketOrPointerArrow(SyntaxToken token)
+    {
+        return token.IsKind(SyntaxKind.OpenParenToken)
+               || token.IsKind(SyntaxKind.OpenBracketToken)
+               || IsGenericOpeningAngleBracket(token)
+               || IsPointerMemberAccessToken(token);
     }
 
     /// <summary>
@@ -175,7 +179,24 @@ internal sealed class NoSpaceSpacingRule : ISpacingRule
     /// <inheritdoc/>
     public int? DesiredSpacesAfter(SyntaxToken left, SyntaxToken right)
     {
-        if (HasNoSpaceAfter(left, right))
+        if (UnaryOperatorSpacingUtilities.WouldGlueIntoDifferentOperator(left, right))
+        {
+            return null;
+        }
+
+        if (TakesNoSpaceInFront(right))
+        {
+            return 0;
+        }
+
+        if (IsOpeningBracketOrPointerArrow(left))
+        {
+            return left.TrailingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia) ? 1 : 0;
+        }
+
+        if (IsMemberAccessToken(left)
+            || IsUnarySignToken(left)
+            || IsPrefixTightUnaryOperatorToken(left))
         {
             return 0;
         }

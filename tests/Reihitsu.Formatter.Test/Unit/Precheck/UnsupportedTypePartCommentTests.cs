@@ -256,7 +256,7 @@ public class UnsupportedTypePartCommentTests : FormatterTestsBase
                              {
                                  void M(bool b)
                                  {
-                                     var a = new List</* c1 */int>();
+                                     var a = new List</* c1 */ int>();
                                      var c = typeof(int? /* c2 */);
                                      var d = b /* c3 */ ? 1 : 2;
                                  }

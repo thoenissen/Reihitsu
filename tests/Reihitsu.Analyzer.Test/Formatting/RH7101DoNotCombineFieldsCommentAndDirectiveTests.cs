@@ -1768,7 +1768,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     /// <summary>
     /// Verifies the specification example: a comment inside an initializer value does not withhold the fix, and stays in
     /// that value. The space between the comment and the argument is the one the formatter writes behind a comment that
-    /// <c>(</c> carries (FMT-SPACE-013)
+    /// <c>(</c> carries (FMT-SPACE-045)
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1788,7 +1788,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         const string fixedSource = """
                                    class C
                                    {
-                                       private static int _first = Offset(/* c */1);
+                                       private static int _first = Offset(/* c */ 1);
                                        private static int _second;
 
                                        private static int Offset(int value) => value;
@@ -1802,7 +1802,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     /// Verifies the specification example: a comment in front of the declaration stays on the first field, a comment inside
     /// an initializer value stays in that value, and a comment behind the semicolon stays behind the last field. The space
     /// between the comment and the argument is the one the formatter writes behind a comment that <c>(</c> carries
-    /// (FMT-SPACE-013)
+    /// (FMT-SPACE-045)
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1823,7 +1823,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                    class C
                                    {
                                        // The coordinates
-                                       private static int _x = Offset(/* horizontal */1);
+                                       private static int _x = Offset(/* horizontal */ 1);
                                        private static int _y; // vertical
 
                                        private static int Offset(int value) => value;

@@ -37,7 +37,7 @@ public class CliTypePartCommentEndToEndTests
     /// <summary>
     /// The specification's example of the other side, formatted
     /// </summary>
-    private const string NeighboursSource = "using System.Collections.Generic;\n\nclass C\n{\n    void M(bool b)\n    {\n        var a = new List</* c1 */int>();\n        var c = typeof(int? /* c2 */);\n        var d = b /* c3 */ ? 1 : 2;\n    }\n}";
+    private const string NeighboursSource = "using System.Collections.Generic;\n\nclass C\n{\n    void M(bool b)\n    {\n        var a = new List</* c1 */ int>();\n        var c = typeof(int? /* c2 */);\n        var d = b /* c3 */ ? 1 : 2;\n    }\n}";
 
     #endregion // Constants
 

@@ -861,7 +861,7 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
     /// Verifies the specification example: the declaration's leading trivia stays on the first field, a comment inside an
     /// initializer value stays in that value, and the comment behind the semicolon stays behind the last field. The space
     /// between the comment and the argument is the one the formatter writes behind a comment that <c>(</c> carries
-    /// (FMT-SPACE-013)
+    /// (FMT-SPACE-045)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-022")]
@@ -879,7 +879,7 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
                                 class C
                                 {
                                     // The coordinates
-                                    private int _x = Offset(/* horizontal */1);
+                                    private int _x = Offset(/* horizontal */ 1);
                                     private int _y; // vertical
                                 }
                                 """;
@@ -946,7 +946,7 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
     /// Verifies the specification example of the other side of the condition: an ordinary comment in front of the
     /// declaration and a comment inside the first declarator's value do not keep a declaration from being split. The space
     /// between the comment and the argument is the one the formatter writes behind a comment that <c>(</c> carries
-    /// (FMT-SPACE-013)
+    /// (FMT-SPACE-045)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-030")]
@@ -968,7 +968,7 @@ public class FieldDeclarationSplitTests : FormatterTestsBase
                                     // The coordinates
                                     public int X;
                                     public int Y;
-                                    private int _first = Offset(/* c */1);
+                                    private int _first = Offset(/* c */ 1);
                                     private int _second;
                                 }
                                 """;

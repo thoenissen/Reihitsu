@@ -169,7 +169,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             ends here */delegate { return 1; })}
+                             end here */ delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -183,7 +183,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                ends here */delegate
+                                end here */ delegate
                                             {
                                                 return 1;
                                             })}
@@ -215,7 +215,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             ends there */delegate { return 1; })}
+                             end there */ delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -229,7 +229,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                ends there */delegate
+                                end there */ delegate
                                              {
                                                  return 1;
                                              })}
@@ -261,7 +261,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             ends here */delegate { return 1; })}
+                             end here */ delegate { return 1; })}
                                               """;
 
                                      return 0;
@@ -275,7 +275,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                ends here */delegate
+                                end here */ delegate
                                             {
                                                 return 1;
                                             })}
@@ -445,7 +445,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             ends here */() => { return 1; })}
+                             end here */ () => { return 1; })}
                                  """;
 
                                      return 0;
@@ -459,7 +459,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                ends here */() =>
+                                end here */ () =>
                                             {
                                                 return 1;
                                             })}
@@ -491,7 +491,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             ends there */() => { return 1; })}
+                             end there */ () => { return 1; })}
                                  """;
 
                                      return 0;
@@ -505,7 +505,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                ends there */() =>
+                                end there */ () =>
                                              {
                                                  return 1;
                                              })}
@@ -537,7 +537,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             ends here */() => { return 1; })}
+                             end here */ () => { return 1; })}
                                               """;
 
                                      return 0;
@@ -551,7 +551,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                ends here */() =>
+                                end here */ () =>
                                             {
                                                 return 1;
                                             })}
@@ -613,14 +613,14 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an anonymous method behind the end of a multi-line comment in a hole loses the space behind the comment and is aligned under <c>delegate</c> in column 6, measured where the spacing leaves it, when the literal moves 13 columns to the right
+    /// Verifies that an anonymous method behind the end of a multi-line comment in a hole gets a space behind the comment and is aligned under <c>delegate</c> in column 6, measured where the spacing leaves it, when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    [Requirement("FMT-SPACE-013")]
-    public void AnonymousMethodBehindSpacedCommentEndLineLeftOfShiftIsAlignedUnderDelegate()
+    [Requirement("FMT-SPACE-045")]
+    public void AnonymousMethodBehindTightCommentEndLineLeftOfShiftIsAlignedUnderDelegate()
     {
         // Arrange
         const string input = """"
@@ -630,7 +630,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             two */ delegate { return 1; })}
+                             tw */delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -644,7 +644,7 @@ public class HoleAnchorOnUnmovedLineAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                two */delegate
+                                tw */ delegate
                                       {
                                           return 1;
                                       })}

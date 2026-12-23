@@ -917,6 +917,7 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-018")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-045")]
     public void CommentsInsideTheParenthesesOfASpreadNestedConditionalStayBehindTheirTokens()
     {
         // Arrange
@@ -935,9 +936,9 @@ public class ParenthesizedNestedConditionalLayoutTests : FormatterTestsBase
                                     void M(bool a, bool b)
                                     {
                                         var x = a
-                                                    ? ( /* e */b
-                                                                   ? 1
-                                                                   : 2 /* f */)
+                                                    ? ( /* e */ b
+                                                                    ? 1
+                                                                    : 2 /* f */)
                                                     : 3;
                                     }
                                 }

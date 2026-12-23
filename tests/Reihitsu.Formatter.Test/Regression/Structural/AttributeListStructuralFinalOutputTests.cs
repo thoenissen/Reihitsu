@@ -559,7 +559,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 [/* c */A, B]
+                                 [/* c */ A, B]
                                  void M()
                                  {
                                  }

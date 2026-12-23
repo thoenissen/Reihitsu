@@ -687,7 +687,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
         const string resultData = """
                                   class C
                                   {
-                                      private int _value = 2 /* two */ + Offset(/* three */3);
+                                      private int _value = 2 /* two */ + Offset(/* three */ 3);
 
                                       private static int Offset(int value)
                                       {
