@@ -30,10 +30,10 @@ Behavior change, not the issue's proposed bug lane: RH8203-001 excludes from its
 | 3 | Spec | `D()` over a base type whose only parameterless constructor is static (`02-spec-author.md`, change 4) | Reported | Follows the answer to thoenissen/Reihitsu#1200, Q2: the compiler never resolves a static constructor | Answered pattern; listed in the PR | 638a3e7 |
 | 4 | Spec | `D()` against `B(__arglist)`, and the reverse (change 5) | Reported | Same answer: the compiler treats them as different signatures | Answered pattern; listed in the PR | 638a3e7 |
 | 5 | Spec | Function-pointer types that differ only in `ref` against `in` (change 6) | Not reported | Follows 2A: the compiler refuses two constructors in one class that differ only in them | Answered pattern; listed in the PR | 638a3e7 |
-| 6 | Skeptic | `nint` against `IntPtr` where they are two types, e.g. netstandard2.0 (`03-skeptic.md`, finding 1) | Not reported | Follows 2A | Answered pattern; listed in the PR | the amendment |
-| 7 | Skeptic | A `private protected` base constructor of another assembly (finding 2) | Reported | Follows the answer to thoenissen/Reihitsu#1200, Q2: accessibility counts | Answered pattern; listed in the PR | the amendment |
-| 8 | Skeptic | Every other pair of reference kinds inside a function pointer that the compiler refuses to tell apart, returns included (finding 3); extends row 5 | Not reported | Follows 2A | Answered pattern; listed in the PR | the amendment |
-| 9 | Skeptic | The wording recommendations of `03-skeptic.md` for the change doc and RH8203-003 | Accepted; the change doc is accepted with them | They state the lists by cause and close gaps in the wording | Wording only, no output changes | the amendment |
+| 6 | Skeptic | `nint` against `IntPtr` where they are two types, e.g. netstandard2.0 (`03-skeptic.md`, finding 1) | Not reported | Follows 2A | Answered pattern; listed in the PR | 827113d |
+| 7 | Skeptic | A `private protected` base constructor of another assembly (finding 2) | Reported | Follows the answer to thoenissen/Reihitsu#1200, Q2: accessibility counts | Answered pattern; listed in the PR | 827113d |
+| 8 | Skeptic | Every other pair of reference kinds inside a function pointer that the compiler refuses to tell apart, returns included (finding 3); extends row 5 | Not reported | Follows 2A | Answered pattern; listed in the PR | 827113d |
+| 9 | Skeptic | The wording recommendations of `03-skeptic.md` for the change doc and RH8203-003 | Accepted; the change doc is accepted with them | They state the lists by cause and close gaps in the wording | Wording only, no output changes | 827113d |
 | 10 | Skeptic | The issue's example does not compile (CS1729) | The regression test adds an accessible base constructor | The premise holds with it | Test input only | the tests |
 
 ## Follow-up candidates
@@ -42,4 +42,4 @@ None yet.
 
 ## Next step
 
-Running: the spec author's amendment on `03-skeptic.md` with `Status: Accepted` (`04-spec-author.md`). No output question is open, so no stop. Then: the test implementer.
+Running: the test implementer (`05-test-implementer.md`) on the accepted spec (827113d). Then: the implementer, the cleaner, the spec checker, the auditor, the validator.
