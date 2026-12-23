@@ -56,8 +56,8 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var x = a    /** c */.B()
-                                                             .C();
+                                        var x = a /** c */.B()
+                                                          .C();
                                     }
                                 }
                                 """;
@@ -93,10 +93,10 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var s = x    /** d */.Foo("""
-                                                                  a
-                                                                  """.Trim()
-                                                                     .ToUpper());
+                                        var s = x /** d */.Foo("""
+                                                               a
+                                                               """.Trim()
+                                                                  .ToUpper());
                                     }
                                 }
                                 """";
@@ -127,9 +127,7 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        Call(a,
-
-                                             /** c */ b);
+                                        Call(a, /** c */ b);
                                     }
                                 }
                                 """;
@@ -160,12 +158,7 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var x = new[]
-                                                {
-                                                    a,
-
-                                                    /** c */ b
-                                                };
+                                        var x = new[] { a, /** c */ b };
                                     }
                                 }
                                 """;
@@ -213,7 +206,7 @@ public class TabReplacementTests : FormatterTestsBase
     public void FormatNodeAlignsChainLinkBehindTabAndDelimitedDocumentationCommentInOnePass()
     {
         const string input = "class C\n{\n    void M()\n    {\n        var x = a\t/** c */.B()\n.C();\n    }\n}";
-        const string expected = "class C\n{\n    void M()\n    {\n        var x = a    /** c */.B()\n                             .C();\n    }\n}";
+        const string expected = "class C\n{\n    void M()\n    {\n        var x = a /** c */.B()\n                          .C();\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
@@ -238,7 +231,7 @@ public class TabReplacementTests : FormatterTestsBase
     public async Task FormatNodeInDocumentAlignsChainLinkBehindTabAndDelimitedDocumentationCommentInOnePass()
     {
         const string input = "class C\n{\n    void M()\n    {\n        var x = a\t/** c */.B()\n.C();\n    }\n}";
-        const string expected = "class C\n{\n    void M()\n    {\n        var x = a    /** c */.B()\n                             .C();\n    }\n}";
+        const string expected = "class C\n{\n    void M()\n    {\n        var x = a /** c */.B()\n                          .C();\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {

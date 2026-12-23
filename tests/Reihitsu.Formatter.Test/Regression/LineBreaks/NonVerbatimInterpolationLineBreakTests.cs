@@ -977,12 +977,13 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment in front of a statement that follows another statement in an
-    /// interpolation of a non-verbatim interpolated string starts a new line under C# 11
+    /// Verifies that a delimited documentation comment between two statements in an interpolation of a non-verbatim
+    /// interpolated string stays behind the first, and the second starts a new line under C# 11
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
-    public void DocumentationCommentInFrontOfStatementInInterpolationIsBrokenInCSharp11()
+    public void StatementBehindDocumentationCommentInInterpolationIsBrokenInCSharp11()
     {
         const string expected = """
                                 using System;
@@ -998,9 +999,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                     {
                                         var s = $"a {F(() =>
                                                        {
-                                                           var a = 1;
+                                                           var a = 1; /** d */
 
-                                                           /** d */ return a;
+                                                           return a;
                                                        })} b";
 
                                         return s;
@@ -1014,12 +1015,13 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an <c>if</c> body led by a delimited documentation comment in an interpolation of a non-verbatim
-    /// interpolated string gets its braces on lines of their own under C# 11
+    /// Verifies that an <c>if</c> body behind a delimited documentation comment in an interpolation of a non-verbatim
+    /// interpolated string gets its braces on lines of their own under C# 11, while the comment stays behind the header
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
-    public void IfBodyLedByDocumentationCommentInInterpolationIsBracedInCSharp11()
+    public void IfBodyBehindDocumentationCommentInInterpolationIsBracedInCSharp11()
     {
         const string expected = """
                                 using System;
@@ -1035,9 +1037,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                     {
                                         var s = $"a {F(() =>
                                                        {
-                                                           if (b)
+                                                           if (b) /** d */
                                                            {
-                                                               /** d */ return 1;
+                                                               return 1;
                                                            }
 
                                                            return 2;
@@ -1054,10 +1056,11 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that nested <c>if</c> bodies followed by a statement led by a delimited documentation comment in an
-    /// interpolation of a non-verbatim interpolated string get their braces on lines of their own under C# 11
+    /// Verifies that nested <c>if</c> bodies in an interpolation of a non-verbatim interpolated string get their braces on
+    /// lines of their own under C# 11, and a delimited documentation comment behind the inner body stays behind it
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
     public void NestedIfBodyFollowedByDocumentationCommentInInterpolationIsBracedInCSharp11()
     {
@@ -1079,11 +1082,11 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                                            {
                                                                if (b)
                                                                {
-                                                                   return 1;
+                                                                   return 1; /** d */
                                                                }
                                                            }
 
-                                                           /** d */ return 2;
+                                                           return 2;
                                                        })} b";
 
                                         return s;

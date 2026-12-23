@@ -844,13 +844,13 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-073 sentence on a documentation comment in the gap, with documentation comments parsed: the
-    /// documentation-comment phase has already moved the <c>/** */</c> comment onto a line of its own in front of the embedded
-    /// statement, so the gap holds a line break and the requirement adds none
+    /// Verifies the FMT-BREAK-073 sentence on a documentation comment in the gap, with documentation comments parsed: a
+    /// <c>/** */</c> comment there documents nothing and stays behind the header, while the embedded statement starts the
+    /// next line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
-    public void DocumentationCommentInTheGapIsMovedByTheDocumentationPhaseWhenParsed()
+    public void DocumentationCommentInTheGapStaysBehindTheHeaderWhenParsed()
     {
         // Arrange
         const string input = """
@@ -867,9 +867,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                 {
                                     void M(bool a, bool x)
                                     {
-                                        while (a)
-
-                                            /** d */ x = false;
+                                        while (a) /** d */
+                                            x = false;
                                     }
                                 }
                                 """;

@@ -608,16 +608,16 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment between the directive and the attribute list on its line does not keep the attribute
-    /// list on the directive's line: the directive's line ends behind its <c>;</c>, the comment's text survives exactly once
-    /// between the directive and the attribute list with nothing but whitespace between it and the list, and the output is a fixed
-    /// point. No requirement decides on which line the documentation comment ends up or the blank lines around it, so those stay
-    /// unasserted
+    /// Verifies that a <c>/** */</c> comment between the directive and the attribute list on its line, which documents
+    /// nothing, stays on the directive's line without an inserted space and does not keep the attribute list there: the
+    /// comment's text survives exactly once, and the output is a fixed point
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-BREAK-064")]
     [Requirement("FMT-PIPE-002")]
-    public void DelimitedDocumentationCommentInFrontOfAttributeListLeavesTheDirectivesLine()
+    public void AttributeListBehindDelimitedDocumentationCommentLeavesTheDirectivesLine()
     {
         const string input = """
                              using System;/** c */[assembly: CLSCompliant(true)]
@@ -636,9 +636,9 @@ public class HeaderElementLineStartTests : FormatterTestsBase
             Assert.IsGreaterThanOrEqualTo(0,
                                           index,
                                           $"The output under {DescribeLineEnding(endOfLine)} line endings lost the using directive:{endOfLine}{output}");
-            Assert.AreEqual("using System;",
+            Assert.AreEqual("using System;/** c */",
                             lines[index],
-                            $"The using directive's line must end behind its ';' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+                            $"The using directive's line must end behind the documentation comment under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
             Assert.IsGreaterThan(index,
                                  Array.FindIndex(lines, line => line.Contains("[assembly: CLSCompliant(true)]", StringComparison.Ordinal)),
                                  $"The attribute list must follow the directive's line under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");

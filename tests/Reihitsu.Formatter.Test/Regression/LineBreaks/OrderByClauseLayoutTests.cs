@@ -221,13 +221,11 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a documentation comment behind a comma on one line is moved onto a new line and so wraps
-    /// the clause
+    /// Verifies that a documentation comment behind a comma on one line stays there and does not wrap the clause
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
-    [Requirement("FMT-INDENT-041")]
-    public void SpecExampleADocumentationCommentBehindACommaWrapsTheClause()
+    public void ADocumentationCommentBehindACommaDoesNotWrapTheClause()
     {
         // Arrange
         const string input = """
@@ -243,25 +241,9 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                using System.Linq;
-
-                                class C
-                                {
-                                    void M(int[] xs)
-                                    {
-                                        var q = from y in xs
-                                                orderby y,
-
-                                                        /** c */ -y,
-                                                        y + 2
-                                                select y;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>

@@ -562,8 +562,8 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a stray single-line documentation comment behind <c>where</c> blocks the join; it moves to its own line with
-    /// its blank line above, and the type parameter keeps its line
+    /// Verifies that a stray single-line documentation comment behind <c>where</c> blocks the join; it stays behind
+    /// <c>where</c>, and the type parameter keeps its line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-037")]
@@ -583,9 +583,7 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
                                 class C
                                 {
                                     void M<V>()
-                                        where
-
-                                            /// x
+                                        where /// x
                                             V : class
                                     {
                                     }

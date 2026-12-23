@@ -29,15 +29,6 @@ public class CommentBehindOpeningBraceTests : FormatterTestsBase
     [DataRow("/* a\n     b */", "")]
     [DataRow("/* a\n     b */", "\n")]
     [DataRow("/* a\n     b */", "\n\n")]
-    [DataRow("/** a */", "")]
-    [DataRow("/** a */", "\n")]
-    [DataRow("/** a */", "\n\n")]
-    [DataRow("/** a\n     b */", "")]
-    [DataRow("/** a\n     b */", "\n")]
-    [DataRow("/** a\n     b */", "\n\n")]
-    [DataRow("/** a */ // b", "")]
-    [DataRow("/** a */ // b", "\n")]
-    [DataRow("/** a */ // b", "\n\n")]
     [Requirement("FMT-BLANK-007")]
     [Requirement("SHARED-BLANK-005")]
     [Requirement("SHARED-BLANK-010")]
@@ -112,14 +103,112 @@ public class CommentBehindOpeningBraceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the blank line between a delimited documentation comment behind the brace and a region directive
-    /// goes, because the comment stays on the brace's line
+    /// Verifies that a delimited documentation comment behind an opening brace that documents the declaration below the region
+    /// directive moves onto a line of its own, with one blank line between it and the region or end-region directive, whether
+    /// the input holds none, one, or two, in a class, an enum, and a namespace
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="blankLines">Blank lines above the directive in the input</param>
+    [TestMethod]
+    [DataRow("/** a */", "")]
+    [DataRow("/** a */", "\n")]
+    [DataRow("/** a */", "\n\n")]
+    [DataRow("/** a\n     b */", "")]
+    [DataRow("/** a\n     b */", "\n")]
+    [DataRow("/** a\n     b */", "\n\n")]
+    [DataRow("/** a */ // b", "")]
+    [DataRow("/** a */ // b", "\n")]
+    [DataRow("/** a */ // b", "\n\n")]
+    [Requirement("FMT-BLANK-010")]
+    [Requirement("FMT-DOC-001")]
+    [Requirement("SHARED-BLANK-005")]
+    public void OneBlankLineStandsBetweenDocumentationCommentMovedOffTheBraceAndRegionDirective(string comment, string blankLines)
+    {
+        // Arrange
+        var input = $$"""
+                      namespace N
+                      { {{comment}}
+                      {{blankLines}}    #region N
+
+                          class C
+                          { {{comment}}
+                      {{blankLines}}        #region R
+
+                              int _x;
+
+                              #endregion // R
+                          }
+
+                          enum E
+                          { {{comment}}
+                      {{blankLines}}        #region R
+
+                              A
+
+                              #endregion // R
+                          }
+
+                          class D
+                          { {{comment}}
+                      {{blankLines}}        #endregion // N
+
+                              int _x;
+                          }
+                      }
+                      """;
+        var expected = $$"""
+                         namespace N
+                         {
+                             {{comment}}
+
+                             #region N
+
+                             class C
+                             {
+                                 {{comment}}
+
+                                 #region R
+
+                                 int _x;
+
+                                 #endregion // R
+                             }
+
+                             enum E
+                             {
+                                 {{comment}}
+
+                                 #region R
+
+                                 A
+
+                                 #endregion // R
+                             }
+
+                             class D
+                             {
+                                 {{comment}}
+
+                                 #endregion // N
+
+                                 int _x;
+                             }
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment that documents the member below the brace moves onto a line of its own
+    /// and keeps the blank line between it and the region directive
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-001")]
     [Requirement("FMT-BLANK-010")]
     [Requirement("SHARED-BLANK-005")]
-    [Requirement("SHARED-BLANK-010")]
-    public void BlankLineBetweenDelimitedDocumentationCommentBehindBraceAndRegionDirectiveIsRemoved()
+    public void DelimitedDocumentationCommentMovedOffTheBraceKeepsTheBlankLineAboveTheRegionDirective()
     {
         // Arrange
         const string input = """
@@ -135,7 +224,9 @@ public class CommentBehindOpeningBraceTests : FormatterTestsBase
                              """;
         const string expected = """
                                 class C
-                                { /** Doc */
+                                {
+                                    /** Doc */
+
                                     #region A
 
                                     int _a;
@@ -149,23 +240,24 @@ public class CommentBehindOpeningBraceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the blank line below several comments behind the brace goes also when an ordinary comment
-    /// follows a documentation comment
+    /// Verifies that the blank line below several comments behind the brace goes, also when one of them is a documentation
+    /// comment that documents nothing
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BLANK-007")]
     [Requirement("SHARED-BLANK-010")]
-    public void BlankLineBelowOrdinaryCommentBehindDocumentationCommentIsRemoved()
+    public void BlankLineBelowSeveralCommentsBehindBraceIsRemoved()
     {
         // Arrange
         const string input = """
                              class C
-                             { /** a */ // b
+                             { /* a */ // b
 
                                  int _x;
 
                                  void M(int a)
-                                 { /** a */ /* b */
+                                 { /* a */ /** b */
 
                                      a++;
                                  }
@@ -173,11 +265,11 @@ public class CommentBehindOpeningBraceTests : FormatterTestsBase
                              """;
         const string expected = """
                                 class C
-                                { /** a */ // b
+                                { /* a */ // b
                                     int _x;
 
                                     void M(int a)
-                                    { /** a */ /* b */
+                                    { /* a */ /** b */
                                         a++;
                                     }
                                 }
@@ -202,14 +294,14 @@ public class CommentBehindOpeningBraceTests : FormatterTestsBase
         // Arrange
         var input = $$"""
                       class C
-                      { /** a */ // b
+                      { /* a */ // b
                       {{blankLine}}    // own line
                           int _x;
                       }
                       """;
         const string expected = """
                                 class C
-                                { /** a */ // b
+                                { /* a */ // b
                                     // own line
                                     int _x;
                                 }

@@ -530,12 +530,12 @@ public class LabelColonSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment behind a labeled statement's colon, which another phase moves onto a line of its
-    /// own, leaves a gap that holds a line break, and that gap is kept as that phase writes it
+    /// Verifies that a <c>/** */</c> comment between a labeled statement's colon and an empty statement stays on the label's
+    /// line, with one space inserted on each side of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
-    public void DocumentationCommentThatAnotherPhaseMovesOffTheLabelsLineKeepsItsGap()
+    public void DocumentationCommentBehindTheColonGetsOneSpaceOnEachSide()
     {
         // Arrange
         const string input = """
@@ -554,9 +554,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                     void M()
                                     {
                                         goto J;
-                                        J:
-
-                                        /** e */;
+                                        J: /** e */ ;
                                     }
                                 }
                                 """;

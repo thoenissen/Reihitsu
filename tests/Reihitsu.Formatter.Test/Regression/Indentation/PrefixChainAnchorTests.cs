@@ -25,10 +25,10 @@ public class PrefixChainAnchorTests : FormatterTestsBase
     private const string TabPrefixInput = "class C\n{\n    void M()\n    {\n        var x = a\t/** c */.B.B\n.G();\n    }\n}";
 
     /// <summary>
-    /// Expected result of formatting <see cref="TabPrefixInput"/>: the tab becomes four spaces and the wrapped link stands
+    /// Expected result of formatting <see cref="TabPrefixInput"/>: the tab becomes one space and the wrapped link stands
     /// under the second <c>.B</c>
     /// </summary>
-    private const string TabPrefixExpected = "class C\n{\n    void M()\n    {\n        var x = a    /** c */.B.B\n                               .G();\n    }\n}";
+    private const string TabPrefixExpected = "class C\n{\n    void M()\n    {\n        var x = a /** c */.B.B\n                            .G();\n    }\n}";
 
     #endregion // Constants
 
