@@ -46,6 +46,7 @@ First batch, answered 2026-12-23: the recommended option, A, for every question.
 | 3 | Skeptic | Does the analyzer check every `ParameterListSyntax`, or keep a list of owners? | Every `ParameterListSyntax` | RH5108-001 states that the parentheses decide; a list of owners can drift from it | Both give the same diagnostics for every owner (`02-skeptic.md`) | b0205dc |
 | 4 | Implementer | Is the expected text of `VerifyFormatterFixesTheListOfALambdaAnAnonymousMethodAndAnExtensionBlock` wrong? | Yes; the test implementer corrects it | FMT-BLANK-022, FMT-SPACE-043, and FMT-STRUCT-004 decide the three differences against the test | Unchanged requirements demand the output; the formatter is not changed | e2f74a8 |
 | 5 | Implementer | Is the diagnostic without a location, for an empty first parameter in code that does not compile, fixed in this run? | Yes, as an adjacent fix with a test: such a list is not reported | The defect is one condition in the handler this run changes, and the run spreads it to the new lists | SHARED-DIAG-007 forbids a diagnostic without a source location, and RH5108-002 allows no location but the first token of the first parameter, which an empty parameter does not have; so only "not reported" is left | dddd0e2 |
+| 6 | Auditor | Does the RH5108 spec name the case of an empty first parameter? | No, it stays as it is | SHARED-DIAG-007 and RH5108-002 together decide the case, and tests pin it | The output is decided and does not change | - |
 
 ## Follow-up candidates
 
@@ -55,4 +56,6 @@ First batch, answered 2026-12-23: the recommended option, A, for every question.
 
 Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Last step: spec checker (`09-spec-checker.md`; consistent, no findings). No output question is open. Next: auditor, full audit (`10-auditor.md`), then validator (`11-validator.md`).
+Audited SHA: ca35f1a02b0e1c5806c872f1daaf0e0f73a9b969 (`10-auditor.md`, pass, no findings).
+
+Last step: auditor. Next: validator (`11-validator.md`), then publish (`squad/lead.md`, section 8). No candidate is marked `issue`, so the issue manager does not run.
