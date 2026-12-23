@@ -17,7 +17,7 @@ public static class RegionDirectiveBlankLineUtilities
     /// <summary>
     /// Removes whole directive lines from a text, together with the blank lines the removal leaves at the start of a body,
     /// at the end of a body, at the start of the file, or doubled between two lines, and the line breaks it leaves at the end
-    /// of the file, where only a directive keeps its own (SHARED-FIX-007, <i>Removed directive line</i>). The start of a
+    /// of the file, behind a directive as behind code (SHARED-FIX-007, <i>Removed directive line</i>). The start of a
     /// body is the line directly below an opening brace, also with a comment behind the brace (SHARED-BLANK-010), except where a
     /// directive may need the blank line there (SHARED-BLANK-011), which is then one between two lines. Its end is the line
     /// in front of a line whose first token is a closing brace, whatever construct the braces belong to. Where the removal
@@ -60,8 +60,7 @@ public static class RegionDirectiveBlankLineUtilities
         }
 
         if (lastKeptLineIndex >= 0
-            && lastKeptLineIndex < lines.Count - 1
-            && root.FindTrivia(GetContentStart(sourceText, lastKeptLineIndex)).IsDirective == false)
+            && lastKeptLineIndex < lines.Count - 1)
         {
             changes.Add(new TextChange(TextSpan.FromBounds(lines[lastKeptLineIndex].End, lines[lastKeptLineIndex].EndIncludingLineBreak),
                                        string.Empty));
