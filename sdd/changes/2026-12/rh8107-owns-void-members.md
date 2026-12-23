@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH8106-001 (changed), RH8106-003 (added) |
 
@@ -116,7 +116,17 @@ After: "This rule requires the `<returns>` tag to contain descriptive text on me
 
 ### RH8107 owns `void` members
 
-Maintainer answer of 2026-10-20 (thoenissen/Reihitsu#912, option A of question 1 of thoenissen/Reihitsu#1196): RH8107 owns `void` members, and RH8106 skips them. The question showed a single `<returns/>` element on a `void` method; the answer is about the member, so it covers every `<returns>` element of the member and every kind of declaration both rules check.
+Maintainer answer of 2026-10-20 (thoenissen/Reihitsu#912, option A of question 1 of thoenissen/Reihitsu#1196): RH8107 owns `void` members, and RH8106 skips them. The question showed a single `<returns/>` element on a `void` method; the answer is about the member, so it covers every kind of declaration both rules check. What happens to several `<returns>` elements on one member is the next decision.
+
+### Only the first of several `<returns>` elements on a `void` member is reported
+
+Maintainer answer, batch 1 (question 1, option A, for thoenissen/Reihitsu#1293): RH8107 reports the first element and stays unchanged (RH8107-005). An empty element after it has no diagnostic until the first is removed; RH8107 then reports it.
+
+The later answer for thoenissen/Reihitsu#1270 (`sdd/changes/2026-11/documentation-rules-reported-elements.md`) chose one RH8106 diagnostic per `<returns>` element without text, so that no element stays unmarked only because of its position. It still holds for RH8106 on every member that returns a value (RH8106-001, RH8106-002). It does not extend to `void` members: RH8106 does not judge them, and RH8107 reports one diagnostic per member.
+
+### The RH8106 page states the scope, not an exception
+
+Maintainer answer, batch 1 (question 2, option A, for thoenissen/Reihitsu#1293): the sentence of the page ends "... that return a value".
 
 ### "Returns `void`" is decided by the `void` keyword
 
@@ -126,3 +136,5 @@ RH8106 skips exactly the declarations RH8107 checks: those whose return type is 
 
 - **RH8107 skips an element without text, and RH8106 keeps it** — rejected: the remaining advice, to add text, would lead to an element that RH8107 then reports.
 - **RH8106 skips only the element RH8107 reports, and still reports the other empty ones of a `void` member** — rejected: its advice to add text is wrong for every `<returns>` element of a `void` member.
+- **RH8107 reports every `<returns>` element of a `void` member** — rejected by the maintainer's answer (question 1 option B).
+- **The RH8106 page adds "Members that return `void` are not checked; RH8107 reports their `<returns>` tag."** — rejected by the maintainer's answer (question 2 option B).
