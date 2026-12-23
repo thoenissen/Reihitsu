@@ -68,6 +68,10 @@ Batch 2 (`04-spec-author.md`, *Output questions* 1 to 5; options as labeled ther
 
 None yet.
 
+## Repair rounds
+
+1. Spec checker, `12-spec-checker.md`: findings 1 and 2, both in the change doc, to the spec author.
+
 ## Next step
 
-`main` (6ff1143) is merged as cdc27ae without conflicts, and the Release build is green there. Spec checker, then the full audit (no output question is open).
+Spec author (round 1), then a fresh spec checker on the repair, then the full audit. Text only, so no cleaner.
