@@ -187,7 +187,7 @@ internal sealed class FormatCommandHandler
             return ExitCodes.Error;
         }
 
-        var files = CollectFiles();
+        var files = FileSelection.CollectFiles(_paths, _fileSystem);
 
         if (files.Count == 0)
         {
@@ -247,20 +247,6 @@ internal sealed class FormatCommandHandler
     {
         return encoding.CodePage == _utf8BomEncoding.CodePage
                && encoding.GetPreamble().AsSpan().SequenceEqual(_utf8BomEncoding.GetPreamble());
-    }
-
-    /// <summary>
-    /// Adds a file to the collection if it has not already been added
-    /// </summary>
-    /// <param name="fullPath">The full path of the file</param>
-    /// <param name="files">The collection of files being built</param>
-    /// <param name="seen">The set of full paths already added</param>
-    private static void AddFile(string fullPath, List<string> files, HashSet<string> seen)
-    {
-        if (seen.Add(fullPath))
-        {
-            files.Add(fullPath);
-        }
     }
 
     /// <summary>
@@ -792,49 +778,6 @@ internal sealed class FormatCommandHandler
         _console.WriteLine("Formatting aborted. No files were changed.");
 
         return ExitCodes.Success;
-    }
-
-    /// <summary>
-    /// Collects all C# source files from the configured paths
-    /// </summary>
-    /// <returns>A list of file paths to process</returns>
-    private List<string> CollectFiles()
-    {
-        var files = new List<string>();
-
-        // Normalize to full paths and track what has already been added so a file passed both directly and via a
-        // parent directory (overlapping inputs) is formatted and counted only once. Path case sensitivity is
-        // platform-dependent, so dedupe with the CLI's one path comparer.
-        var comparer = PathComparison.Comparer;
-        var seen = new HashSet<string>(comparer);
-
-        foreach (var path in _paths)
-        {
-            if (_fileSystem.FileExists(path))
-            {
-                if (path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
-                {
-                    AddFile(_fileSystem.GetFullPath(path), files, seen);
-                }
-            }
-            else if (_fileSystem.DirectoryExists(path))
-            {
-                var selectionRoot = _fileSystem.GetFullPath(path);
-                var directoryFiles = _fileSystem.EnumerateFiles(path, "*.cs", SearchOption.AllDirectories);
-
-                foreach (var directoryFile in directoryFiles)
-                {
-                    var fullPath = _fileSystem.GetFullPath(directoryFile);
-
-                    if (FileSelection.IsInBuildOutputDirectory(fullPath, selectionRoot) == false)
-                    {
-                        AddFile(fullPath, files, seen);
-                    }
-                }
-            }
-        }
-
-        return files;
     }
 
     /// <summary>

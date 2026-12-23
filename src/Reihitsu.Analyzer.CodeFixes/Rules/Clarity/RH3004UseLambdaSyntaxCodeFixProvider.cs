@@ -281,23 +281,12 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             return originalDocument;
         }
 
-        var content = new StringBuilder();
-
-        content.Append(openBraceTail)
-               .Append(endOfLine);
-
-        if (startsOnOpenBraceLine)
-        {
-            content.Append(new string(' ', GetColumn(originalText, contentStart) + columnDelta))
-                   .Append(originalText.ToString(TextSpan.FromBounds(contentStart, Math.Min(firstLine.EndIncludingLineBreak, contentEnd))));
-        }
-
-        content.Append(laterLinesText)
-               .Append(endOfLine)
-               .Append(closeBraceIndentation);
-
+        var firstLineText = startsOnOpenBraceLine
+                                ? new string(' ', GetColumn(originalText, contentStart) + columnDelta)
+                                  + originalText.ToString(TextSpan.FromBounds(contentStart, Math.Min(firstLine.EndIncludingLineBreak, contentEnd)))
+                                : string.Empty;
         var change = new TextChange(TextSpan.FromBounds(formattedBlock.OpenBraceToken.Span.End, formattedBlock.CloseBraceToken.SpanStart),
-                                    content.ToString());
+                                    string.Concat(openBraceTail, endOfLine, firstLineText, laterLinesText, endOfLine, closeBraceIndentation));
 
         return formattedDocument.WithText(formattedText.WithChanges(change));
     }

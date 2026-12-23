@@ -119,7 +119,7 @@ internal static class ConfigurationManager
         }
         catch (JsonException exception)
         {
-            result.Errors = [CreateValidationError(InvalidJsonSyntaxMessage, GetExceptionSpan(text, exception))];
+            result.Errors = [CreateValidationError(InvalidJsonSyntaxMessage, ConfigurationSpanUtilities.GetExceptionSpan(text, exception))];
         }
 
         return result;
@@ -147,7 +147,7 @@ internal static class ConfigurationManager
         {
             errors.Add(CreateValidationError("The configuration file must not be empty or whitespace-only."));
 
-            ConvertErrorSpansToCharacterPositions(errors, bytes);
+            ConfigurationSpanUtilities.ConvertErrorSpansToCharacterPositions(errors, bytes);
 
             return configuration;
         }
@@ -160,16 +160,17 @@ internal static class ConfigurationManager
         {
             errors.Add(CreateValidationError(InvalidJsonSyntaxMessage, new TextSpan(unpairedSurrogateEscapeOffset, 0)));
 
-            ConvertErrorSpansToCharacterPositions(errors, bytes);
+            ConfigurationSpanUtilities.ConvertErrorSpansToCharacterPositions(errors, bytes);
 
             return null;
         }
 
         if (reader.TokenType != JsonTokenType.StartObject)
         {
-            errors.Add(CreateValidationError("The configuration root must be a JSON object.", GetCurrentValueSpan(ref reader)));
+            errors.Add(CreateValidationError("The configuration root must be a JSON object.",
+                                             ConfigurationSpanUtilities.GetCurrentValueSpan(ref reader)));
 
-            ConvertErrorSpansToCharacterPositions(errors, bytes);
+            ConfigurationSpanUtilities.ConvertErrorSpansToCharacterPositions(errors, bytes);
 
             return configuration;
         }
@@ -189,7 +190,7 @@ internal static class ConfigurationManager
             }
 
             var propertyName = reader.GetString();
-            var propertySpan = GetPropertyNameSpan(ref reader);
+            var propertySpan = ConfigurationSpanUtilities.GetPropertyNameSpan(ref reader);
 
             reader.Read();
 
@@ -206,7 +207,7 @@ internal static class ConfigurationManager
             }
         }
 
-        ConvertErrorSpansToCharacterPositions(errors, bytes);
+        ConfigurationSpanUtilities.ConvertErrorSpansToCharacterPositions(errors, bytes);
 
         return configuration;
     }
@@ -267,51 +268,6 @@ internal static class ConfigurationManager
     }
 
     /// <summary>
-    /// Converts validation-error spans expressed in UTF-8 byte offsets to UTF-16 character offsets
-    /// </summary>
-    /// <param name="errors">Errors whose spans should be converted in place</param>
-    /// <param name="bytes">The UTF-8 byte buffer the spans were computed against</param>
-    /// <remarks>
-    /// The spans produced while reading the configuration are derived from <see cref="Utf8JsonReader"/> byte offsets,
-    /// but diagnostic locations are interpreted against the <see cref="SourceText"/> as UTF-16 character positions.
-    /// Without this conversion, any non-ASCII character before an error shifts every subsequent squiggle
-    /// </remarks>
-    private static void ConvertErrorSpansToCharacterPositions(List<ConfigurationValidationError> errors, byte[] bytes)
-    {
-        if (Array.Exists(bytes, value => value >= 0x80) == false)
-        {
-            return;
-        }
-
-        for (var index = 0; index < errors.Count; index++)
-        {
-            var span = errors[index].Span;
-            var start = ByteOffsetToCharacterOffset(bytes, span.Start);
-            var end = ByteOffsetToCharacterOffset(bytes, span.End);
-
-            errors[index].Span = TextSpan.FromBounds(start, end);
-        }
-    }
-
-    /// <summary>
-    /// Converts a UTF-8 byte offset to the equivalent UTF-16 character offset
-    /// </summary>
-    /// <param name="bytes">The UTF-8 byte buffer</param>
-    /// <param name="byteOffset">The byte offset to convert</param>
-    /// <returns>The UTF-16 character offset</returns>
-    private static int ByteOffsetToCharacterOffset(byte[] bytes, int byteOffset)
-    {
-        if (byteOffset <= 0)
-        {
-            return 0;
-        }
-
-        var clampedByteOffset = Math.Min(byteOffset, bytes.Length);
-
-        return Encoding.UTF8.GetCharCount(bytes, 0, clampedByteOffset);
-    }
-
-    /// <summary>
     /// Parse copyright category. Only the first occurrence of a setting is read; every later occurrence is reported as
     /// appearing more than once and skipped. The reserved <c>fileName</c> is reported as reserved at each occurrence
     /// </summary>
@@ -320,7 +276,7 @@ internal static class ConfigurationManager
     /// <param name="errors">Errors</param>
     private static void ParseCopyright(ref Utf8JsonReader reader, Configuration configuration, List<ConfigurationValidationError> errors)
     {
-        var copyrightSectionSpan = GetCurrentValueSpan(ref reader);
+        var copyrightSectionSpan = ConfigurationSpanUtilities.GetCurrentValueSpan(ref reader);
 
         if (reader.TokenType != JsonTokenType.StartObject)
         {
@@ -348,7 +304,7 @@ internal static class ConfigurationManager
             }
 
             var propertyName = reader.GetString();
-            var propertySpan = GetPropertyNameSpan(ref reader);
+            var propertySpan = ConfigurationSpanUtilities.GetPropertyNameSpan(ref reader);
 
             reader.Read();
 
@@ -398,7 +354,7 @@ internal static class ConfigurationManager
         if (reader.TokenType != JsonTokenType.String)
         {
             errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting must be a string.",
-                                             GetCurrentValueSpan(ref reader)));
+                                             ConfigurationSpanUtilities.GetCurrentValueSpan(ref reader)));
 
             SkipValue(ref reader);
 
@@ -423,7 +379,7 @@ internal static class ConfigurationManager
         if (reader.TokenType != JsonTokenType.String)
         {
             errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{propertyName}' setting must be a string.",
-                                             GetCurrentValueSpan(ref reader)));
+                                             ConfigurationSpanUtilities.GetCurrentValueSpan(ref reader)));
 
             SkipValue(ref reader);
 
@@ -515,7 +471,8 @@ internal static class ConfigurationManager
     {
         if (reader.TokenType != JsonTokenType.StartObject)
         {
-            errors.Add(CreateValidationError($"The '{sectionName}' section must be a JSON object.", GetCurrentValueSpan(ref reader)));
+            errors.Add(CreateValidationError($"The '{sectionName}' section must be a JSON object.",
+                                             ConfigurationSpanUtilities.GetCurrentValueSpan(ref reader)));
 
             SkipValue(ref reader);
 
@@ -558,7 +515,7 @@ internal static class ConfigurationManager
             }
 
             var propertyName = reader.GetString();
-            var propertySpan = GetPropertyNameSpan(ref reader);
+            var propertySpan = ConfigurationSpanUtilities.GetPropertyNameSpan(ref reader);
 
             reader.Read();
 
@@ -701,7 +658,7 @@ internal static class ConfigurationManager
         }
 
         errors.Add(CreateValidationError($"The '{sectionName}.{propertyName}' setting must be a whole number from 1 to 2147483647.",
-                                         GetCurrentValueSpan(ref reader)));
+                                         ConfigurationSpanUtilities.GetCurrentValueSpan(ref reader)));
 
         SkipValue(ref reader);
 
@@ -739,7 +696,7 @@ internal static class ConfigurationManager
         if (reader.TokenType != JsonTokenType.StartArray)
         {
             errors.Add(CreateValidationError($"The '{NamingSectionName}.{AllowedNamespaceDeclarationsPropertyName}' setting must be a JSON array.",
-                                             GetCurrentValueSpan(ref reader)));
+                                             ConfigurationSpanUtilities.GetCurrentValueSpan(ref reader)));
 
             SkipValue(ref reader);
 
@@ -762,7 +719,7 @@ internal static class ConfigurationManager
             else
             {
                 errors.Add(CreateValidationError($"Entries in '{NamingSectionName}.{AllowedNamespaceDeclarationsPropertyName}' must be strings.",
-                                                 GetCurrentValueSpan(ref reader)));
+                                                 ConfigurationSpanUtilities.GetCurrentValueSpan(ref reader)));
 
                 SkipValue(ref reader);
             }
@@ -827,78 +784,6 @@ internal static class ConfigurationManager
                    Message = message,
                    Span = span
                };
-    }
-
-    /// <summary>
-    /// Gets the current property name span
-    /// </summary>
-    /// <param name="reader">Reader</param>
-    /// <returns>Text span</returns>
-    private static TextSpan GetPropertyNameSpan(ref Utf8JsonReader reader)
-    {
-        var start = (int)reader.TokenStartIndex + 1;
-        var length = reader.ValueSpan.Length;
-
-        return new TextSpan(start, length);
-    }
-
-    /// <summary>
-    /// Gets the current value span
-    /// </summary>
-    /// <param name="reader">Reader</param>
-    /// <returns>Text span</returns>
-    private static TextSpan GetCurrentValueSpan(ref Utf8JsonReader reader)
-    {
-        var start = (int)reader.TokenStartIndex;
-
-        if (reader.TokenType is JsonTokenType.StartArray or JsonTokenType.StartObject)
-        {
-            var clonedReader = reader;
-
-            JsonDocument.ParseValue(ref clonedReader).Dispose();
-
-            return TextSpan.FromBounds(start, (int)clonedReader.BytesConsumed);
-        }
-
-        if (reader.TokenType == JsonTokenType.String)
-        {
-            var valueStart = start + 1;
-            var valueLength = reader.ValueSpan.Length;
-
-            return new TextSpan(valueStart, valueLength);
-        }
-
-        var length = reader.ValueSpan.Length;
-
-        if (length == 0)
-        {
-            length = 1;
-        }
-
-        return new TextSpan(start, length);
-    }
-
-    /// <summary>
-    /// Gets the exception span
-    /// </summary>
-    /// <param name="text">Text</param>
-    /// <param name="exception">Exception</param>
-    /// <returns>Span</returns>
-    private static TextSpan GetExceptionSpan(SourceText text, JsonException exception)
-    {
-        var line = exception.LineNumber.GetValueOrDefault();
-        var byteColumn = exception.BytePositionInLine.GetValueOrDefault();
-        var lineIndex = (int)Math.Min(line, text.Lines.Count - 1);
-        var textLine = text.Lines[lineIndex];
-
-        // BytePositionInLine is a UTF-8 byte offset within the line, but the span is interpreted as UTF-16 character
-        // positions. Convert the byte column to a character column so non-ASCII characters before the error column
-        // do not shift the reported location.
-        var lineBytes = Encoding.UTF8.GetBytes(text.ToString(textLine.Span));
-        var characterColumn = ByteOffsetToCharacterOffset(lineBytes, (int)byteColumn);
-        var position = textLine.Start + characterColumn;
-
-        return new TextSpan(Math.Min(position, text.Length), 0);
     }
 
     #endregion // Methods

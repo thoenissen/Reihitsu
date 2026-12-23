@@ -126,21 +126,16 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
         return openToken;
     }
 
-    #endregion // Methods
-
-    #region ILayoutContributor
-
-    /// <inheritdoc/>
-    public void Contribute(SyntaxNode node, LayoutModel model, FormattingContext context)
+    /// <summary>
+    /// Aligns the elements of a list between brackets: the key of a dictionary initializer, the arguments and the parameters of
+    /// an indexer, the calling conventions of a function pointer, and the attributes of an attribute list
+    /// </summary>
+    /// <param name="node">The node; one that is no such list is left alone</param>
+    /// <param name="model">The layout model</param>
+    private static void AlignBracketedList(SyntaxNode node, LayoutModel model)
     {
         switch (node)
         {
-            case ArgumentListSyntax argumentList:
-                {
-                    AlignToOpenToken(argumentList.OpenParenToken, argumentList.CloseParenToken, argumentList.Arguments, model);
-                }
-                break;
-
             case BracketedArgumentListSyntax { Parent: ImplicitElementAccessSyntax } dictionaryKey:
                 {
                     AlignDictionaryKey(dictionaryKey.OpenBracketToken, dictionaryKey.CloseBracketToken, dictionaryKey.Arguments, model);
@@ -156,18 +151,51 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
                 }
                 break;
 
-            case ParameterListSyntax parameterList:
-                {
-                    AlignToOpenToken(parameterList.OpenParenToken, parameterList.CloseParenToken, parameterList.Parameters, model);
-                }
-                break;
-
             case BracketedParameterListSyntax bracketedParameterList:
                 {
                     AlignToOpenToken(bracketedParameterList.OpenBracketToken,
                                      bracketedParameterList.CloseBracketToken,
                                      bracketedParameterList.Parameters,
                                      model);
+                }
+                break;
+
+            case FunctionPointerUnmanagedCallingConventionListSyntax callingConventionList:
+                {
+                    AlignToOpenToken(callingConventionList.OpenBracketToken,
+                                     callingConventionList.CloseBracketToken,
+                                     callingConventionList.CallingConventions,
+                                     model);
+                }
+                break;
+
+            case AttributeListSyntax attributeList:
+                {
+                    ListElementAligner.AlignToFirstElement(attributeList.Attributes, attributeList.CloseBracketToken, "AttributeList", model);
+                    ListElementAligner.AlignContinuations(attributeList.Attributes, model);
+                }
+                break;
+        }
+    }
+
+    #endregion // Methods
+
+    #region ILayoutContributor
+
+    /// <inheritdoc/>
+    public void Contribute(SyntaxNode node, LayoutModel model, FormattingContext context)
+    {
+        switch (node)
+        {
+            case ArgumentListSyntax argumentList:
+                {
+                    AlignToOpenToken(argumentList.OpenParenToken, argumentList.CloseParenToken, argumentList.Arguments, model);
+                }
+                break;
+
+            case ParameterListSyntax parameterList:
+                {
+                    AlignToOpenToken(parameterList.OpenParenToken, parameterList.CloseParenToken, parameterList.Parameters, model);
                 }
                 break;
 
@@ -192,19 +220,9 @@ internal sealed class ArgumentAlignmentContributor : ILayoutContributor
                 }
                 break;
 
-            case FunctionPointerUnmanagedCallingConventionListSyntax callingConventionList:
+            default:
                 {
-                    AlignToOpenToken(callingConventionList.OpenBracketToken,
-                                     callingConventionList.CloseBracketToken,
-                                     callingConventionList.CallingConventions,
-                                     model);
-                }
-                break;
-
-            case AttributeListSyntax attributeList:
-                {
-                    ListElementAligner.AlignToFirstElement(attributeList.Attributes, attributeList.CloseBracketToken, "AttributeList", model);
-                    ListElementAligner.AlignContinuations(attributeList.Attributes, model);
+                    AlignBracketedList(node, model);
                 }
                 break;
         }

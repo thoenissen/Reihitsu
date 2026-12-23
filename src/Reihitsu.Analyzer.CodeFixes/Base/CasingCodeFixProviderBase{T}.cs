@@ -13,7 +13,6 @@ using Microsoft.CodeAnalysis.Rename;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
-using Reihitsu.Analyzer.CodeFixes.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Base;
 
@@ -444,9 +443,9 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 
         // A new name that the rename writes where it is a keyword, with the verbatim prefix or without it, only looks
         // corrected or does not compile (SHARED-CASING-013)
-        if (await CasingRenameSafetyUtilities.HasConflictAnnotationsAsync(namedSolution, renamedSolution, cancellationToken).ConfigureAwait(false)
-            || await CasingRenameSafetyUtilities.WritesNameAsKeywordAsync(namedSolution, renamedSolution, identifier, cancellationToken)
-                                                .ConfigureAwait(false))
+        if (await CasingRenamedCodeUtilities.HasConflictAnnotationsAsync(namedSolution, renamedSolution, cancellationToken).ConfigureAwait(false)
+            || await CasingRenamedCodeUtilities.WritesNameAsKeywordAsync(namedSolution, renamedSolution, identifier, cancellationToken)
+                                               .ConfigureAwait(false))
         {
             return null;
         }
@@ -461,46 +460,14 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
             return null;
         }
 
-        var renamedCascade = await CasingRenameSafetyUtilities.GetRenameCascadeAsync(renamedSolution,
-                                                                                     renamedDeclaration.Value.Symbol,
-                                                                                     cancellationToken)
-                                                              .ConfigureAwait(false);
-        var oldNames = CasingRenameSafetyUtilities.GetOldNames(prepared.Value.Cascade, renamedCascade);
-
-        // The rename may change no binding of a reference to a symbol outside the cascade, whether the renamer rewrites
-        // that reference or leaves it as written (SHARED-CASING-009)
-        if (await CasingRenameSafetyUtilities.RewritesOtherCodeAsync(namedSolution, renamedSolution, oldNames, identifier, cancellationToken)
-                                             .ConfigureAwait(false)
-            || await CasingRenameSafetyUtilities.CountReferenceLocationsAsync(renamedSolution, renamedDeclaration.Value.Symbol, cancellationToken)
-                                                .ConfigureAwait(false)
-               != await CasingRenameSafetyUtilities.CountReferenceLocationsAsync(namedSolution, prepared.Value.Symbol, cancellationToken)
-                                                   .ConfigureAwait(false))
-        {
-            return null;
-        }
-
-        if (CasingRenameSafetyUtilities.GetNativeEntryPoints(prepared.Value.Cascade)
-                                       .SequenceEqual(CasingRenameSafetyUtilities.GetNativeEntryPoints(renamedCascade),
-                                                      StringComparer.Ordinal) == false)
-        {
-            return null;
-        }
-
-        var renamedNames = oldNames.Add(identifier);
-
-        if (CasingRenameSafetyUtilities.HasCallerArgumentExpressionNaming(prepared.Value.Cascade, renamedNames, identifier, cancellationToken)
-            || await ExcludedCodeUtilities.HasExcludedCodeOccurrenceAsync(namedSolution, prepared.Value.Cascade, renamedNames, cancellationToken)
-                                          .ConfigureAwait(false))
-        {
-            return null;
-        }
-
-        if (await CasingRenameSafetyUtilities.ChangesProjectsUnsafelyAsync(namedSolution, renamedSolution, cancellationToken).ConfigureAwait(false))
-        {
-            return null;
-        }
-
-        return renamedSolution;
+        return await CasingRenameSafetyUtilities.KeepsOtherCodeAsync(namedSolution,
+                                                                     renamedSolution,
+                                                                     (prepared.Value.Symbol, prepared.Value.Cascade),
+                                                                     renamedDeclaration.Value.Symbol,
+                                                                     identifier,
+                                                                     cancellationToken).ConfigureAwait(false)
+                   ? renamedSolution
+                   : null;
     }
 
     /// <summary>

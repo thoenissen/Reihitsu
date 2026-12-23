@@ -26,7 +26,9 @@ internal static class WidthWrapper
     /// <summary>
     /// Breaks the first break point of every line that is longer than the maximum line length and that no other of these breaks
     /// can move, and every break point that breaks later in any case, so the number of runs of the phases does not grow with the
-    /// nesting of the code. Any other line that a break can move is measured again once the phases have run (FMT-BREAK-077)
+    /// nesting of the code, apart from that of queries with a wrapped <c>orderby</c> clause nested in each other, whose clause
+    /// the phases join again when a break in front of it moves it (FMT-BREAK-088). Any other line that a break can move is
+    /// measured again once the phases have run (FMT-BREAK-077)
     /// </summary>
     /// <param name="root">The root of the document as the last phase leaves it</param>
     /// <param name="context">The formatting context</param>

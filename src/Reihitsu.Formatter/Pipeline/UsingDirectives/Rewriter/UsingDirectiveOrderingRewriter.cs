@@ -101,20 +101,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
             cancellationToken.ThrowIfCancellationRequested();
 
             var current = canonical[usingIndex];
-            var isLast = usingIndex == canonical.Count - 1;
-            var requiresSeparatingLineBreak = isLast == false
-                                              && UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak(current.GetTrailingTrivia(),
-                                                                                                        canonical[usingIndex + 1].GetLeadingTrivia(),
-                                                                                                        UsingGrouping.AreInSameGroup(current,
-                                                                                                                                     canonical[usingIndex
-                                                                                                                                               + 1]) == false,
-                                                                                                        sourceIndices[canonical[usingIndex + 1]]
-                                                                                                        == sourceIndices[current] + 1);
-            var trailingTrivia = UsingTrailingTriviaBuilder.CreateTrailingTrivia(current,
-                                                                                 isLast,
-                                                                                 requiresSeparatingLineBreak,
-                                                                                 originalBlockTerminalTrivia,
-                                                                                 endOfLine);
+            var trailingTrivia = CreateTrailingTrivia(canonical, usingIndex, sourceIndices, originalBlockTerminalTrivia, endOfLine);
 
             if (usingIndex == 0)
             {
@@ -144,6 +131,44 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
         }
 
         return SyntaxFactory.List(result);
+    }
+
+    /// <summary>
+    /// Creates the trailing trivia of a directive of the organized block. A directive in front of another one gets a line break
+    /// of its own where <see cref="UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak"/> asks for it, which it decides from
+    /// the gap between the two, their groups, and whether they were neighbours in the source
+    /// </summary>
+    /// <param name="canonical">The directives in canonical order</param>
+    /// <param name="usingIndex">The index of the directive in the canonical order</param>
+    /// <param name="sourceIndices">The source index of every directive</param>
+    /// <param name="originalBlockTerminalTrivia">The layout trivia behind the last directive of the source</param>
+    /// <param name="endOfLine">Preferred end-of-line sequence</param>
+    /// <returns>The trailing trivia</returns>
+    private static SyntaxTriviaList CreateTrailingTrivia(List<UsingDirectiveSyntax> canonical,
+                                                         int usingIndex,
+                                                         Dictionary<UsingDirectiveSyntax, int> sourceIndices,
+                                                         SyntaxTriviaList originalBlockTerminalTrivia,
+                                                         string endOfLine)
+    {
+        var current = canonical[usingIndex];
+        var isLast = usingIndex == canonical.Count - 1;
+        var requiresSeparatingLineBreak = false;
+
+        if (isLast == false)
+        {
+            var next = canonical[usingIndex + 1];
+
+            requiresSeparatingLineBreak = UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak(current.GetTrailingTrivia(),
+                                                                                                 next.GetLeadingTrivia(),
+                                                                                                 UsingGrouping.AreInSameGroup(current, next) == false,
+                                                                                                 sourceIndices[next] == sourceIndices[current] + 1);
+        }
+
+        return UsingTrailingTriviaBuilder.CreateTrailingTrivia(current,
+                                                               isLast,
+                                                               requiresSeparatingLineBreak,
+                                                               originalBlockTerminalTrivia,
+                                                               endOfLine);
     }
 
     /// <summary>

@@ -36,6 +36,17 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     #region Methods
 
     /// <summary>
+    /// Gets the spaces and tabs a line starts with
+    /// </summary>
+    /// <param name="text">Source text</param>
+    /// <param name="line">Line</param>
+    /// <returns>The indentation of the line</returns>
+    private static string GetIndentation(SourceText text, TextLine line)
+    {
+        return new string(text.ToString(line.Span).TakeWhile(character => character is ' ' or '\t').ToArray());
+    }
+
+    /// <summary>
     /// Applies the code fix
     /// </summary>
     /// <param name="document">Document</param>
@@ -112,11 +123,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
             return false;
         }
 
-        var indentation = text.ToString(TextSpan.FromBounds(declarationLine.Start,
-                                                            declarationLine.Start
-                                                            + text.ToString(declarationLine.Span)
-                                                                  .TakeWhile(character => character is ' ' or '\t')
-                                                                  .Count()));
+        var indentation = GetIndentation(text, declarationLine);
 
         if (indentation.IndexOf('\t') >= 0)
         {
