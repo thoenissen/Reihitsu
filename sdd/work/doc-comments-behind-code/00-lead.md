@@ -94,6 +94,7 @@ The message also told the maintainer how F1 and F2 of `08-spec-author.md` are re
 | 10 | Implementer | Known limit: where SHARED-BLANK-011 keeps a blank line for a directive, the comments are laid out as on `main` | Accept, and state it in FMT-DOC-014; name the class in the PR | A rare input class (several comments behind code directly above a directive); refused by a cheap existing check, and the parsed form decides whether the directive compiles | Refusing a rare class puts nothing in question (`sdd/policy.md`, *Code-fix coverage*) | pending |
 | 11 | Spec author | Decision 10 does not hold: the refused class is unstable, needs no directive, and matches neither `main` nor FMT-DOC-014 (08-spec-author.md, F1) | Overrule decision 10; repair F1 so the class is stable. Only a limit that is left after the repair and is stable is specified | Safety rail (FMT-PIPE-004), repairable within the scope | FMT-DOC-014 (answers 1 and 2 of batch 1) decides the output | pending |
 | 12 | Spec author | Sorting using directives turns `/** a */` into the documentation of the type (F2) | Repair: every comment that would document the type on the result goes on its own line above its directive. The spec gains the example | Safety rail (FMT-DOC-015, FMT-PIPE-004), repairable within the scope | Answered pattern: batch 2, answer 1 | pending |
+| 13 | Spec author | Continued the spec author with a cold cache above the 50 thousand mark, against the table in `lead.md`, section 4 | Kept; its next follow-up goes to a fresh agent | It had just built the fixtures and findings the answers were about | Process only | aa1b97b |
 
 ## Follow-up candidates
 
@@ -103,4 +104,6 @@ The message also told the maintainer how F1 and F2 of `08-spec-author.md` are re
 
 ## State
 
-All three batches are answered. Order of the repair before the first audit: spec author (`09-spec-author.md`: answers of batch 3 and the F2 example), test implementer (`10-test-implementer.md`), implementer (`11-implementer.md`), then the cleaner. A limit that is left after F1 is specified only when its output is stable.
+The specs carry batch 3 and the F1 and F2 examples (`09-spec-author.md`). Running: test implementer (`10-test-implementer.md`), then the implementer (`11-implementer.md`), then the cleaner.
+
+Open output question for the batch before the auditor (09): `using System.Text;    /** a */ // b`, several spaces in front of a comment that moves above its directive. A one space (recommended), B the author's spaces. The reason of 2B does not decide it.
