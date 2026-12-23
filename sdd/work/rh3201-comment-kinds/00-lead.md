@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | spec author carries out decision 7 and sets `Status: Accepted`; then test implementer, implementer, cleaner, spec checker, auditor, validator |
+| Next step | test implementer (handover 05), then implementer (06) |
 
 ## Lane
 
