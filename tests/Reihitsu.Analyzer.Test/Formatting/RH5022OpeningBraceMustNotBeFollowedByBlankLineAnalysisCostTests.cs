@@ -238,7 +238,8 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineAnalysisCostTests
                                                               1,
                                                               true,
                                                               () => AnalyzeAsync(baseInput, cancellationToken),
-                                                              () => AnalyzeAsync(largeInput, cancellationToken)).ConfigureAwait(false);
+                                                              () => AnalyzeAsync(largeInput, cancellationToken))
+                                    .ConfigureAwait(false);
         }
     }
 

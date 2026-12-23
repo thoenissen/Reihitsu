@@ -231,7 +231,9 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
 
         await Verify(testCode,
                      fixedCode,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -249,9 +251,13 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
     public async Task VerifyBlankLineNotDirectlyBelowTheBraceLineIsNotReported(DocumentationMode documentationMode)
     {
         await Verify(ConvertEndOfLine(NotReportedCode, "\n"),
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
         await Verify(ConvertEndOfLine(NotReportedCode, "\r\n"),
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>

@@ -183,7 +183,10 @@ public readonly struct TokenGapAnalysis
     /// when the brace does not end its line, or when that line is a further line of <paramref name="lineEnd"/>
     /// </param>
     /// <returns><see langword="true"/> if the brace ends its line; otherwise, <see langword="false"/></returns>
-    public static bool TryFindOpeningBraceLineEnd(SyntaxTriviaList braceTrailingTrivia, SyntaxTriviaList nextTokenLeadingTrivia, out SyntaxTrivia lineEnd, out int lineBelowStartIndex)
+    public static bool TryFindOpeningBraceLineEnd(SyntaxTriviaList braceTrailingTrivia,
+                                                  SyntaxTriviaList nextTokenLeadingTrivia,
+                                                  out SyntaxTrivia lineEnd,
+                                                  out int lineBelowStartIndex)
     {
         lineEnd = default;
         lineBelowStartIndex = -1;

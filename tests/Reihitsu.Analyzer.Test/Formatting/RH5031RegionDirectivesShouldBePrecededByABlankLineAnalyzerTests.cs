@@ -419,7 +419,9 @@ public class RH5031RegionDirectivesShouldBePrecededByABlankLineAnalyzerTests : B
                                 """;
 
         await Verify(testCode,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
