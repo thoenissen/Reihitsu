@@ -6,8 +6,8 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | waiting for the maintainer on the third batch (finding 1 of `09-auditor.md`: A the second comment is not reported, recommended; B all stay reported, single fixes and Fix All differ); then repair round 1 with findings 1 and 2: spec author, test implementer, implementer, cleaner, spec checker, auditor on the repair |
-| Audited | 2732875, findings; repair rounds used: 0 of 3 |
+| Next step | repair round 1 of 3, findings 1 and 2 of `09-auditor.md`: spec author (10), test implementer (11), implementer (12), cleaner (13), spec checker (14), auditor on the repair (15), validator (16) |
+| Audited | 2732875, findings; repair round 1 of 3 running |
 
 ## Lane
 
@@ -41,6 +41,10 @@ Second batch. The maintainer chose every recommended option.
 - **1A** (as worded in `03-skeptic.md`) — an empty line next to a comment that starts behind code is reported, as today.
 - **2A** (`02-spec-author.md`) — a line that holds nothing but empty comments, each starting and ending on it, counts as an empty line; between comment lines none of them is reported.
 - **3A** (`03-skeptic.md`) — rule page: "An empty comment line between two other comment lines is a paragraph break and is not reported, unless one of the two belongs to the documentation comment of a declaration."
+
+Third batch (finding 1 of `09-auditor.md`). The maintainer delegated the choice to the lead's recommendation, and asked not to be asked again in this run: further output questions are decided by the lead's recommendation and listed in the PR's review notes.
+
+- **A** — where an empty multi-line comment stands between comment lines and only empty comments that start and end on its last line follow it there, only the multi-line comment is reported; the comments behind it are the paragraph break that is left once it is gone. This holds for `/* */` and `//` alike. Fix All and the single fixes then give the same result. It adds to the second batch's 2A. Shown boundary, unchanged from today, all empty comments reported: `/* */` in front of the multi-line comment on its first line; a comment with text behind them on the last line; code in front of the multi-line comment; a line above or below that is no comment line of the block; and a multi-line comment alone is reported.
 
 ## Decisions taken
 
