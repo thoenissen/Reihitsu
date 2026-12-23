@@ -22,7 +22,7 @@ This spec covers the rules that require one kind of element to be documented. It
 
 A rule MUST check the declarations of the element kind it names wherever they are declared — in a namespace, at file level, or nested in a class, struct, interface, record, record struct, union, enum, or extension block — and MUST decide each declaration on its own: whether a containing declaration is documented MUST NOT change whether a nested one is reported.
 
-This requirement covers an element with a single declaration; a partial element declared in several parts — a type, constructor, method, property, indexer, or event — is not covered.
+This requirement covers an element with a single declaration and each part of a method, property, indexer, event, or constructor declared in a defining and an implementing part, which is a declaration of its own here and is judged as SHARED-DOC-020 specifies. A partial type declared in several parts is not covered.
 
 Why: Each element has its own entry in the generated documentation and its own tooltip in the editor. A documented container says nothing about what a nested element is for, and an undocumented container is reported by its own rule.
 
@@ -388,7 +388,7 @@ is reported, and no code fix is offered.
 
 A declaration MUST count as documented when its first documentation comment has a `<summary>` or an `<inheritdoc>` element at its top level, that is, not nested inside another element; an empty element (`<summary/>`) counts. A declaration without documentation comments, and one whose first documentation comment has neither element at its top level, MUST count as undocumented, unless SHARED-DOC-006 or SHARED-DOC-007 applies.
 
-This requirement covers an element with a single declaration whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `summary` and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace. A partial element declared in several parts — a type, constructor, method, property, indexer, or event — is not covered.
+This requirement covers a declaration whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `summary` and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace. For a part of a partial member, the documentation is the one SHARED-DOC-020 gives that part. A partial type declared in several parts is not covered.
 
 Why: `<summary>` is the element every documentation tool shows, and `<inheritdoc>` takes the whole documentation, summary included, from the element it inherits from. Whether the summary also has text is a separate rule (RH8030). A `<summary>` nested in `<remarks>` or another element is not the element's summary, and other elements such as `<remarks>` alone do not give a reader the one-line description a tooltip shows.
 
@@ -1624,13 +1624,13 @@ is not reported: RH8035 does not report `Shape`, although it has no `<summary>`;
 
 ### SHARED-DOC-020 — A part of a partial member is judged by its own documentation
 
-A rule that requires the parameters, the type parameters, or the return value of an element to be documented MUST judge each part of a method, indexer, or constructor that is declared with the `partial` modifier in a defining and an implementing part by that part's own documentation, as the second paragraph of SHARED-DIAG-004 states: the documentation comments of that part, as SHARED-DOC-004 defines them, and the content their `<include>` elements bring in. What the other part carries — a full documentation comment, a comment without the required element, `<inheritdoc>`, or no comment — MUST NOT change whether a part is reported, and neither MUST whether the other part lies in generated code. A part whose own documentation lacks the required element MUST be reported, located on that part, unless its own documentation has an `<inheritdoc>` element at its top level; when this holds for both parts, both are reported. A part without a documentation comment MUST NOT be reported. The names that a part's `<param>` and `<typeparam>` elements have to match are the names that part declares.
+A rule that reports a declaration because its documentation lacks an element the rule requires — a summary, or the description of a parameter, a type parameter, or the return value — MUST judge each part of a method, property, indexer, event, or constructor that is declared with the `partial` modifier in a defining and an implementing part by that part's own documentation, as the second paragraph of SHARED-DIAG-004 states: the documentation comments of that part, as SHARED-DOC-004 defines them, and the content their `<include>` elements bring in. A part MUST be reported exactly when the rule would report a declaration in one part that carries the same documentation. What the other part's documentation holds — every required element, only some of them, or `<inheritdoc>` — and whether the other part has a documentation comment at all MUST NOT change whether a part is reported; when both parts lack the element, both are reported, each located on itself. A part without a documentation comment is therefore undocumented for a rule that requires a summary (SHARED-DOC-005) and is not reported by a rule that requires the description of a parameter, a type parameter, or the return value. The names that a part's `<param>` and `<typeparam>` elements have to match are the names that part declares.
 
-Which parts a rule can report is not changed: a part in generated code is never reported (SHARED-DIAG-001), and the defining part of a partial constructor is not reported (SHARED-DIAG-013).
+Which parts a rule can report is not changed. The defining part of a partial constructor is not reported (SHARED-DIAG-013), and a part in generated code is not reported (SHARED-DIAG-001). When only the file that holds one part is generated, by its name or its `<auto-generated>` comment, the part in the other file is still judged as the first paragraph states. When either part carries the `[GeneratedCode]` attribute, neither part is reported, because the attribute marks the whole member as generated.
 
-This requirement covers a part whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `param`, `typeparam`, `returns`, and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace; an included file is covered when it is well-formed XML and writes the tag names the same way. The parts of a partial type are not covered.
+This requirement covers a part whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `summary`, `param`, `typeparam`, `returns`, and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace; an included file is covered when it is well-formed XML and writes the tag names the same way. The parts of a partial type are not covered.
 
-Why: Each part of a partial member carries a documentation comment of its own, written and read in its own file, and both can be incomplete independently. The compiler documents the member with only one of the two comments — the implementing part's whenever that part has one — so a verdict read from the member marks a parameter as undocumented directly below the `<param>` element that describes it, and stays silent about a part whose comment describes nothing. The implementing part is often written by a source generator with a comment of its own, which the author of the defining part cannot change. Which part has to describe the parameters is not for a rule to guess: a part that leaves the description to the member it inherits from says so with `<inheritdoc/>`, and a part that needs no documentation of its own carries no comment.
+Why: Each part of a partial member carries a documentation comment of its own, written and read where that part stands, and both can be incomplete independently. The compiler documents the member with only one of the two comments — the implementing part's whenever that part has one — so a verdict read from the member marks a parameter as undocumented directly below the `<param>` element that describes it, stays silent about a part whose comment describes nothing, and gives the same two comments a different result when the parts swap them. Judged by its own comment, each part gets the verdict its reader can check in front of it. The price is that a member that inherits no documentation needs its full description on both hand-written parts: each part needs a comment with a summary, and `<inheritdoc/>` stands for the description only where there is one to inherit (RH8203).
 
 Example — RH8101, RH8105, and RH8108:
 
@@ -1766,7 +1766,7 @@ public partial class C
 }
 ```
 
-Example — RH8101, where the implementing part of `Run` lies in a generated file of its own:
+Example — RH8101, where the implementing parts of `Run` and `Stop` lie in a file that is generated by its `<auto-generated>` comment; the file with the defining parts:
 
 ```csharp
 /// <summary>
@@ -1779,8 +1779,15 @@ public partial class C
     /// </summary>
     /// <param name="value">Value</param>
     public partial void Run(int value);
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    public partial void Stop(int {|RH8101:value|});
 }
 ```
+
+The generated file, in which nothing is reported:
 
 ```csharp
 // <auto-generated/>
@@ -1792,7 +1799,293 @@ public partial class C
     public partial void Run(int value)
     {
     }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    /// <param name="value">Value</param>
+    public partial void Stop(int value)
+    {
+    }
+}
+```
+
+Example — RH8101, where one part carries the `[GeneratedCode]` attribute:
+
+```csharp
+using System.CodeDom.Compiler;
+
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    public partial void Run(int value);
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    [GeneratedCode("Generator", "1.0")]
+    public partial void Run(int value)
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    [GeneratedCode("Generator", "1.0")]
+    public partial void Stop(int value);
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    public partial void Stop(int value)
+    {
+    }
 }
 ```
 
 is not reported.
+
+Example — RH8017, RH8020, RH8022, RH8024, and RH8028; the defining part of a constructor is not reported (SHARED-DIAG-013):
+
+```csharp
+using System;
+
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial C(int size);
+
+    /// <summary>
+    /// Creates
+    /// </summary>
+    public partial C(int size)
+    {
+    }
+
+    /// <summary>
+    /// Creates
+    /// </summary>
+    public partial C(string name);
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial {|RH8017:C|}(string name)
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Run|}();
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    public partial void Run()
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    public partial void Stop();
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Stop|}()
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Reset|}();
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Reset|}()
+    {
+    }
+
+    public partial void {|RH8020:Close|}();
+
+    /// <summary>
+    /// Closes
+    /// </summary>
+    public partial void Close()
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public override partial string {|RH8020:ToString|}();
+
+    /// <inheritdoc/>
+    public override partial string ToString() => "";
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial int {|RH8022:Count|} { get; }
+
+    /// <summary>
+    /// Count
+    /// </summary>
+    public partial int Count => 0;
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial int {|RH8024:this|}[int index] { get; }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    public partial int this[int index] => 0;
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial event Action {|RH8028:Changed|};
+
+    /// <summary>
+    /// Raised after a change
+    /// </summary>
+    public partial event Action Changed
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    }
+}
+```
+
+Example — RH8018, RH8021, RH8023, RH8025, and RH8029, the rules for the private group:
+
+```csharp
+using System;
+
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Creates
+    /// </summary>
+    private partial C(int size);
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    private partial {|RH8018:C|}(int size)
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    partial void {|RH8021:Run|}();
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    partial void Run()
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    private partial int {|RH8023:Count|} { get; }
+
+    /// <summary>
+    /// Count
+    /// </summary>
+    private partial int Count => 0;
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    private partial int {|RH8025:this|}[int index] { get; }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    private partial int this[int index] => 0;
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    private partial event Action {|RH8029:Changed|};
+
+    /// <summary>
+    /// Raised after a change
+    /// </summary>
+    private partial event Action Changed
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    }
+}
+```
+
+Example — RH8020 and RH8022, with a file `docs.xml` next to the source:
+
+```xml
+<doc>
+    <members>
+        <member name="Summary">
+            <summary>From the file</summary>
+        </member>
+        <member name="Remarks">
+            <remarks>From the file</remarks>
+        </member>
+    </members>
+</doc>
+```
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+    public partial void Run();
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Run|}()
+    {
+    }
+
+    /// <include file='docs.xml' path='doc/members/member[@name="Remarks"]/*'/>
+    public partial int {|RH8022:Count|} { get; }
+
+    /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+    public partial int Count => 0;
+}
+```
