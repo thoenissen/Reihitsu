@@ -38,4 +38,10 @@ None yet.
 
 ## State
 
-Next: spec author.
+The first session was stopped on the maintainer's request, because it had started without the repository; a new session continues this run on the same branch and pull request.
+
+- Done: claim, intake check.
+- Interrupted: the spec author, before its handover. Its unfinished, unreviewed draft is committed (`sdd/specs/analyzer/RH8309.md`, `sdd/specs/requirement-ids.txt`, `sdd/changes/2026-12/rh8309-delimited-comments-and-custom-elements.md`). There is no `01-spec-author.md`.
+- Decision 1 applied to the first session only: the new session spawns the roles by their `subagent_type`.
+
+Next: a fresh spec author, which checks and completes or replaces the draft and writes `01-spec-author.md`. No question has been put to the maintainer yet.
