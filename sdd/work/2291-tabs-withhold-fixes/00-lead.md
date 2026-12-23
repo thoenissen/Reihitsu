@@ -38,6 +38,15 @@ First batch, the questions of `01-spec-author.md`, answered "1a 2a 3a 4a":
 3. **3A** — a fix is offered for a tab in front of a later line of a verbatim or a raw string, for every fix that withholds itself for such a tab today, with the outputs the question shows.
 4. **4A** — only a tab in the file that holds the diagnostic withholds the fix, not one in another file the fix changes; for every fix that changes more than one file.
 
+Second batch, numbered as asked in the chat, answered "as recommended":
+
+1. **1A** — a tab in front of a later line of a `///` comment: the fix is offered, for every fix that withholds itself for it today (`03-skeptic.md`, question 1).
+2. **2A** — RH5202's outer fix for a nested tab-indented raw string stays as today, an exception to answer 3A of the first batch (`02-spec-author.md`, question 2).
+3. **3A** — RH5110 and the other fixes that lay out a construct around kept code write the indentation of a tab-indented raw string there as spaces, one per tab; the value stays (`02-spec-author.md`, question 3, with `03-skeptic.md`, question 3).
+4. **4B** — a fix that copies the start of a line that begins inside a comment or a string writes each copied tab as one space, for every such fix (`03-skeptic.md`, question 2).
+5. **5B** — the general notes get the corrected text (`03-skeptic.md`, question 4, option B).
+6. **6A** — the separate-line attribute rules count a tab in front of the enclosing brace as one column: `→*/ {` at depth four none, three spaces and a tab offered (*State* of commit "Record the skeptic's results"; run on `main`: one tab offered, three spaces and a tab none, four spaces offered, one space none).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -60,13 +69,4 @@ First batch, the questions of `01-spec-author.md`, answered "1a 2a 3a 4a":
 
 ## State
 
-Skeptic done (`03-skeptic.md`). Second batch asked in the chat; the run waits. Its numbering:
-
-1. a tab in front of a later `///` line (`03`, question 1)
-2. RH5202, nested raw string (`02`, question 2)
-3. RH5110, a tab-indented raw string elsewhere in the type (`02`, question 3, as `03` amends it)
-4. a fix that copies the start of a line beginning inside a comment or a string (`03`, question 2)
-5. the general notes (`03`, question 4; A is the text of `02`, question 5)
-6. RH5513 and the other separate-line attribute rules, `→*/ {` (the lead's, from the table of section 6 of the change doc): A one column per tab, B four as today. Run on `main` with `namespace N { class C /* a⏎→*/ { [A] void M() …`: one tab offered, four spaces offered, one space none, three spaces and a tab none.
-
-Next step: record the answers; a fresh spec author amends the draft (decisions 5 to 10, the skeptic's findings, the answers); then the test implementer.
+Both batches answered. Next step: a fresh spec author amends the draft (`04-spec-author.md`) with the second batch's answers, the skeptic's findings 1 to 6, and decisions 5 to 10, and sets the change doc to `Status: Accepted`; then the test implementer (`05-test-implementer.md`).
