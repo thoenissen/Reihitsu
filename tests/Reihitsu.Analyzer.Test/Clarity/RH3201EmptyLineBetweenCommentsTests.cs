@@ -1,0 +1,698 @@
+﻿using System.Threading.Tasks;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
+using Reihitsu.Analyzer.Rules.Clarity;
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Clarity;
+
+/// <summary>
+/// Tests which empty comments <see cref="RH3201CommentsMustContainTextAnalyzer"/> takes as the paragraph break of a comment
+/// block, for every kind of line that can stand next to the empty one, and what
+/// <see cref="RH3201CommentsMustContainTextCodeFixProvider"/> leaves of the block
+/// </summary>
+[TestClass]
+public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201CommentsMustContainTextAnalyzer, RH3201CommentsMustContainTextCodeFixProvider>
+{
+    #region Constants
+
+    /// <summary>
+    /// The text that stands for the empty comment in a source
+    /// </summary>
+    private const string EmptyCommentPlaceholder = "EMPTY";
+
+    #endregion // Constants
+
+    #region Tests
+
+    /// <summary>
+    /// Verifies an empty comment line between a comment line of any ordinary kind and a <c>//</c> line is not
+    /// reported, whichever of the two is above
+    /// </summary>
+    /// <param name="neighbour">Comment lines next to the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// text", DisplayName = "Slash comment")]
+    [DataRow("//// text", DisplayName = "Four-slash comment")]
+    [DataRow("/* text */", DisplayName = "Block comment")]
+    [DataRow("/* text,\n   continued. */", DisplayName = "Block comment on two lines")]
+    [DataRow("/* text,\n\n// continued. */", DisplayName = "Block comment whose last line starts with two slashes")]
+    [DataRow("/* a */ // text", DisplayName = "Block comment and slash comment")]
+    [DataRow("/* a */ /* text */", DisplayName = "Two block comments")]
+    [DataRow("/* text,\n   continued. */ /* more,\n   continued. */", DisplayName = "Two block comments that share a line")]
+    [DataRow("/* text,\n   continued. */ // more", DisplayName = "Block comment on two lines and slash comment")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineNextToAnOrdinaryCommentLineIsNotReported(string neighbour)
+    {
+        await VerifyEmptyLineIsNotReported(CreateMembers(neighbour, "// Other."));
+        await VerifyEmptyLineIsNotReported(CreateMembers("// Other.", neighbour));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line between two lines of the same ordinary kind of comment is not reported
+    /// </summary>
+    /// <param name="neighbour">Comment lines above and below the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// text", DisplayName = "Slash comment")]
+    [DataRow("//// text", DisplayName = "Four-slash comment")]
+    [DataRow("/* text */", DisplayName = "Block comment")]
+    [DataRow("/* text,\n   continued. */", DisplayName = "Block comment on two lines")]
+    [DataRow("/* text,\n\n// continued. */", DisplayName = "Block comment whose last line starts with two slashes")]
+    [DataRow("/* a */ // text", DisplayName = "Block comment and slash comment")]
+    [DataRow("/* a */ /* text */", DisplayName = "Two block comments")]
+    [DataRow("/* text,\n   continued. */ /* more,\n   continued. */", DisplayName = "Two block comments that share a line")]
+    [DataRow("/* text,\n   continued. */ // more", DisplayName = "Block comment on two lines and slash comment")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineBetweenTwoOrdinaryCommentLinesOfOneKindIsNotReported(string neighbour)
+    {
+        await VerifyEmptyLineIsNotReported(CreateMembers(neighbour, neighbour));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line next to a <c>///</c> or <c>/** */</c> comment that documents nothing, in front of a
+    /// statement, is not reported, whether or not documentation comments are parsed
+    /// </summary>
+    /// <param name="neighbour">Comment lines next to the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// text", DisplayName = "Triple-slash comment")]
+    [DataRow("/// text\n/// more", DisplayName = "Two triple-slash lines")]
+    [DataRow("///", DisplayName = "Triple-slash comment without text")]
+    [DataRow("/** text */", DisplayName = "Delimited documentation comment")]
+    [DataRow("/** text,\n    continued. */", DisplayName = "Delimited documentation comment on two lines")]
+    [DataRow("/** a */ /* text */", DisplayName = "Delimited documentation comment and block comment")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineNextToADocumentationCommentThatDocumentsNothingIsNotReported(string neighbour)
+    {
+        await VerifyEmptyLineIsNotReported(CreateStatements(neighbour, "// Other."));
+        await VerifyEmptyLineIsNotReported(CreateStatements("// Other.", neighbour));
+        await VerifyEmptyLineIsNotReported(CreateStatements(neighbour, neighbour));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line below a <c>///</c> comment that a later <c>///</c> comment detaches from the declaration
+    /// is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineBelowADetachedDocumentationCommentIsNotReported()
+    {
+        await VerifyEmptyLineIsNotReported(CreateMembers("/// <summary>Old.</summary>", "// Note.\n/// <summary>New.</summary>"));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line is not reported above a comment on two lines whose last line holds a second comment, which
+    /// alone shares its last line with code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineAboveACommentWhoseLastLineHoldsASecondCommentInFrontOfCodeIsNotReported()
+    {
+        await VerifyEmptyLineIsNotReported(CreateMembers("// First.", "/* Second,\n   continued. */ /* More,\n   continued. */ int _a;"));
+    }
+
+    /// <summary>
+    /// Verifies the empty comments of one or more lines that hold nothing but empty comments are not reported between two
+    /// comment lines
+    /// </summary>
+    /// <param name="emptyLines">Lines between the two comment lines</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("//", DisplayName = "Slash comment")]
+    [DataRow("//   ", DisplayName = "Slash comment with whitespace")]
+    [DataRow("/**/", DisplayName = "Block comment without whitespace")]
+    [DataRow("/* */", DisplayName = "Block comment")]
+    [DataRow("/* */ /* */", DisplayName = "Two block comments on one line")]
+    [DataRow("/* */ //", DisplayName = "Block comment and slash comment on one line")]
+    [DataRow("/* */ /**/ /* */ //", DisplayName = "Four empty comments on one line")]
+    [DataRow("//\n//", DisplayName = "Two slash lines")]
+    [DataRow("/* */\n//", DisplayName = "Block line above slash line")]
+    [DataRow("//\n/* */", DisplayName = "Slash line above block line")]
+    [DataRow("/* */\n/* */\n/* */", DisplayName = "Three block lines")]
+    [Requirement("RH3201-002")]
+    public async Task LinesOfNothingButEmptyCommentsBetweenCommentLinesAreNotReported(string emptyLines)
+    {
+        await VerifyDiagnostics(CreateMembers("// First.", "// Second.").Replace(EmptyCommentPlaceholder, emptyLines));
+        await VerifyDiagnostics(CreateMembers("/* First. */", "/* Second. */").Replace(EmptyCommentPlaceholder, emptyLines));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line between two comment lines is not reported, wherever in a file the lines stand
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C\n{\n    void M(int a, int b)\n    {\n        M(1,\n          // First.\n          EMPTY\n          // Second.\n          2);\n    }\n}", DisplayName = "Argument list")]
+    [DataRow("class C\n{\n    void M()\n    {\n        M();\n        // First.\n        EMPTY\n        // Second.\n    }\n}", DisplayName = "In front of a closing brace")]
+    [DataRow("enum E\n{\n    A,\n    // First.\n    EMPTY\n    // Second.\n    B\n}", DisplayName = "Between enum members")]
+    [DataRow("// First.\nEMPTY\n// Second.\nusing System;", DisplayName = "In front of the first using directive")]
+    [DataRow("class C\n{\n}\n// First.\nEMPTY\n// Second.", DisplayName = "End of the file")]
+    [DataRow("class C\n{\n    int _a;\n\n    /// First.\n    EMPTY\n    /// Second.\n}", DisplayName = "Documentation comments behind the last member")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineBetweenCommentLinesIsNotReportedAnywhereInAFile(string source)
+    {
+        await VerifyEmptyLineIsNotReported(source);
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line is reported when a line next to it is blank or holds code, or holds a comment that
+    /// follows code or shares its last line with code
+    /// </summary>
+    /// <param name="above">Lines above the empty comment</param>
+    /// <param name="below">Lines below the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("int _a;", "// Second.", DisplayName = "Code above")]
+    [DataRow("// First.", "int _a;", DisplayName = "Code below")]
+    [DataRow("", "// Second.", DisplayName = "Blank line above")]
+    [DataRow("// First.", "", DisplayName = "Blank line below")]
+    [DataRow("/* First. */ int _a;", "// Second.", DisplayName = "Comment in front of code above")]
+    [DataRow("// First.", "/* Second. */ int _a;", DisplayName = "Comment in front of code below")]
+    [DataRow("int _a; // First.", "// Second.", DisplayName = "Slash comment behind code above")]
+    [DataRow("int _a; /* First. */", "// Second.", DisplayName = "Block comment behind code above")]
+    [DataRow("/* First,\n   continued. */ int _a;", "// Second.", DisplayName = "Comment that shares its last line with code above")]
+    [DataRow("// First.", "/* Second,\n   continued. */ int _a;", DisplayName = "Comment that shares its last line with code below")]
+    [DataRow("int _a; /* First,\n   continued. */", "// Second.", DisplayName = "Comment on two lines that follows code")]
+    [DataRow("int _a; /** First,\n    continued. */", "// Second.", DisplayName = "Delimited documentation comment on two lines that follows code")]
+    [DataRow("int _a; /* First,\n   continued. */ /* More,\n   continued. */", "// Second.", DisplayName = "Second comment that follows code")]
+    [DataRow("int _a; /* First,\n   continued. */ /* More,\n   continued. */ /* Last,\n   continued. */", "// Second.", DisplayName = "Third comment that follows code")]
+    [DataRow("int _a; /* First,\n   continued. */ // More.", "// Second.", DisplayName = "Slash comment behind a comment that follows code")]
+    [DataRow("// First.", "/* Second. */ /* More,\n   continued. */ int _a;", DisplayName = "Second comment below shares its last line with code")]
+    [DataRow("/* First,\n// continued. */ int _a;", "// Second.", DisplayName = "Last line with two slashes shared with code")]
+    [DataRow("int _a; /* First,\n// continued. */", "// Second.", DisplayName = "Last line with two slashes, comment follows code")]
+    [Requirement("RH3201-001")]
+    public async Task EmptyLineNextToALineThatIsNoCommentLineIsReported(string above, string below)
+    {
+        await VerifyEmptyLineIsReported(CreateMembers(above, below));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line next to a comment that documents a declaration is reported, whether or not
+    /// documentation comments are parsed
+    /// </summary>
+    /// <param name="above">Lines above the empty comment</param>
+    /// <param name="below">Lines below the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// First.", "/// <summary>Second.</summary>", DisplayName = "Triple-slash comment below")]
+    [DataRow("// First.", "/** <summary>Second.</summary> */", DisplayName = "Delimited comment below")]
+    [DataRow("/// <summary>First.</summary>", "// Second.", DisplayName = "Triple-slash comment above, ordinary comment behind it")]
+    [DataRow("/** <summary>First.</summary> */", "// Second.", DisplayName = "Delimited comment above, ordinary comment behind it")]
+    [DataRow("/// <summary>First.</summary>", "/// <summary>Second.</summary>", DisplayName = "Detached comment above, documenting comment below")]
+    [DataRow("/** <summary>First,\n// continued.</summary> */", "// Second.", DisplayName = "Last line with two slashes")]
+    [DataRow("/** <summary>First.</summary> */ /* More. */", "// Second.", DisplayName = "Ordinary comment behind the delimited comment above")]
+    [DataRow("// First.", "/* More. */ /** <summary>Second.</summary> */", DisplayName = "Ordinary comment in front of the delimited comment below")]
+    [Requirement("RH3201-001")]
+    public async Task EmptyLineNextToACommentThatDocumentsADeclarationIsReported(string above, string below)
+    {
+        await VerifyEmptyLineIsReported(CreateMembers(above, below));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line next to a preprocessor directive is reported, also when the directive ends in a comment
+    /// or encloses disabled text
+    /// </summary>
+    /// <param name="above">Lines above the empty comment</param>
+    /// <param name="below">Lines below the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("#pragma warning disable CS0169", "// Second.", DisplayName = "Pragma above")]
+    [DataRow("// First.", "#pragma warning disable CS0169", DisplayName = "Pragma below")]
+    [DataRow("#pragma warning disable CS0169 // First.", "// Second.", DisplayName = "Pragma with a comment above")]
+    [DataRow("// First.", "#pragma warning disable CS0169 // Second.", DisplayName = "Pragma with a comment below")]
+    [DataRow("#region First\n#endregion // First", "// Second.", DisplayName = "End of a region above")]
+    [DataRow("// First.", "#region Second\n#endregion // Second", DisplayName = "Region below")]
+    [DataRow("#if NEVER\n// First.\n#endif // NEVER", "// Second.", DisplayName = "End of a conditional group with disabled text above")]
+    [DataRow("// First.", "#if NEVER\n// Second.\n#endif", DisplayName = "Conditional group with disabled text below")]
+    [Requirement("RH3201-001")]
+    public async Task EmptyLineNextToADirectiveIsReported(string above, string below)
+    {
+        await VerifyEmptyLineIsReported(CreateMembers(above, below));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line below the last line of a string literal that starts with <c>//</c> is reported
+    /// </summary>
+    /// <param name="above">Lines above the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("var x = @\"\n// text\";", DisplayName = "Verbatim string")]
+    [DataRow("var x = $@\"\n// text\";", DisplayName = "Interpolated verbatim string")]
+    [DataRow("var x = @\"\n// text\"; // First.", DisplayName = "Comment behind a verbatim string")]
+    [Requirement("RH3201-001")]
+    public async Task EmptyLineBelowAStringLineThatStartsWithSlashesIsReported(string above)
+    {
+        await VerifyEmptyLineIsReported(CreateStatements(above, "// Second."));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line at the edge of a file or of a pair of braces is reported
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("EMPTY\n// Second.\nclass C\n{\n}", DisplayName = "First line of the file")]
+    [DataRow("class C\n{\n}\n// First.\nEMPTY", DisplayName = "Last line of the file")]
+    [DataRow("class C\n{\n}\n// First.\nEMPTY\n", DisplayName = "Last line of the file with a line break")]
+    [DataRow("class C\n{\n    EMPTY\n    // Second.\n    int _a;\n}", DisplayName = "Behind an opening brace")]
+    [DataRow("class C\n{\n    int _a;\n    // First.\n    EMPTY\n}", DisplayName = "In front of a closing brace")]
+    [Requirement("RH3201-001")]
+    public async Task EmptyLineAtAnEdgeIsReported(string source)
+    {
+        await VerifyEmptyLineIsReported(source);
+    }
+
+    /// <summary>
+    /// Verifies an empty comment between two comment lines is reported when its line holds something other than empty
+    /// comments, or when it or another comment on its line spans several lines
+    /// </summary>
+    /// <param name="lines">Lines between the two comment lines, with markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("int _a; {|RH3201://|}", DisplayName = "Slash comment behind code")]
+    [DataRow("int _a; {|RH3201:/* */|}", DisplayName = "Block comment behind code")]
+    [DataRow("{|RH3201:/* */|} int _a;", DisplayName = "Block comment in front of code")]
+    [DataRow("/* a */ {|RH3201://|}", DisplayName = "Slash comment behind a comment with text")]
+    [DataRow("/* a */ {|RH3201:/* */|}", DisplayName = "Block comment behind a comment with text")]
+    [DataRow("{|RH3201:/* */|} /* a */", DisplayName = "Block comment in front of a block comment with text")]
+    [DataRow("{|RH3201:/* */|} // Text.", DisplayName = "Block comment in front of a slash comment with text")]
+    [DataRow("/* a,\n   continued. */ {|RH3201://|}", DisplayName = "Slash comment behind the last line of a comment with text")]
+    [DataRow("{|RH3201:/* */|} /* a,\n   continued. */", DisplayName = "Block comment in front of a comment with text on two lines")]
+    [DataRow("{|RH3201:/* */|} /** */", DisplayName = "Block comment in front of an empty delimited documentation comment")]
+    [DataRow("/** */ {|RH3201://|}", DisplayName = "Slash comment behind an empty delimited documentation comment")]
+    [DataRow("{|RH3201:/* */|} /// Text.", DisplayName = "Block comment in front of a triple-slash comment")]
+    [DataRow("{|RH3201:/*\n*/|}", DisplayName = "Empty comment on two lines")]
+    [DataRow("{|RH3201:/* */|} {|RH3201:/*\n*/|}", DisplayName = "Block comment in front of an empty comment on two lines")]
+    [DataRow("{|RH3201:/*\n*/|} {|RH3201://|}", DisplayName = "Slash comment behind an empty comment on two lines")]
+    [DataRow("#pragma warning disable CS0169 {|RH3201://|}", DisplayName = "Slash comment behind a pragma")]
+    [DataRow("#if true {|RH3201://|}\n// Second.\n#endif", DisplayName = "Slash comment behind an if directive")]
+    [DataRow("#if true\n// Second.\n#endif {|RH3201://|}", DisplayName = "Slash comment behind an endif directive")]
+    [Requirement("RH3201-001")]
+    public async Task EmptyCommentThatIsNoEmptyLineIsReportedBetweenCommentLines(string lines)
+    {
+        await VerifyDiagnostics(CreateMembers("// First.", "// Second.").Replace(EmptyCommentPlaceholder, lines));
+    }
+
+    /// <summary>
+    /// Verifies the fix removes an empty <c>//</c> behind code, behind a comment, and behind a directive between two comment
+    /// lines and keeps the rest of the line, one at a time and with Fix All, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-005")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixRemovesASlashCommentThatSharesItsLineBetweenCommentLines()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    // First.
+                                    int _a; {|RH3201://|}
+                                    // Second.
+                                    int _b;
+
+                                    // Third.
+                                    /* a */ {|RH3201://|}
+                                    // Fourth.
+                                    int _c;
+
+                                    // Fifth.
+                                #pragma warning disable CS0169 {|RH3201://|}
+                                    // Sixth.
+                                    int _d;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     // First.
+                                     int _a;
+                                     // Second.
+                                     int _b;
+
+                                     // Third.
+                                     /* a */
+                                     // Fourth.
+                                     int _c;
+
+                                     // Fifth.
+                                 #pragma warning disable CS0169
+                                     // Sixth.
+                                     int _d;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies the fix removes the line of an empty comment below a comment whose last line starts with <c>//</c>, where that
+    /// comment shares its last line with code, follows code, or documents a declaration, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-005")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task FixRemovesTheEmptyLineBelowACommentWhoseLastLineStartsWithSlashes()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    /* First,
+                                    // continued. */ int _a;
+                                    {|RH3201://|}
+                                    // Second.
+                                    int _b;
+
+                                    int _c; /* First,
+                                    // continued. */
+                                    {|RH3201://|}
+                                    // Second.
+                                    int _d;
+
+                                    /** <summary>First,
+                                    // continued.</summary> */
+                                    {|RH3201://|}
+                                    // Second.
+                                    int _e;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     /* First,
+                                     // continued. */ int _a;
+                                     // Second.
+                                     int _b;
+
+                                     int _c; /* First,
+                                     // continued. */
+                                     // Second.
+                                     int _d;
+
+                                     /** <summary>First,
+                                     // continued.</summary> */
+                                     // Second.
+                                     int _e;
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies the fix removes the line of an empty comment below a string whose last line starts with <c>//</c>, under LF
+    /// and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-005")]
+    public async Task FixRemovesTheEmptyLineBelowAStringLineThatStartsWithSlashes()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var x = @"
+                                // text";
+                                        {|RH3201://|}
+                                        // Second.
+                                        M();
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var x = @"
+                                 // text";
+                                         // Second.
+                                         M();
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that of several empty <c>/* */</c> lines at the edge of a comment block only those without a comment line on both
+    /// sides are reported, and that a second application removes the line left over, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-002")]
+    [Requirement("RH3201-005")]
+    public async Task SeveralEmptyBlockLinesAtTheEdgeOfACommentBlockAreRemovedInTwoApplications()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH3201:/* */|}
+                                    /* */
+                                    {|RH3201:/* */|}
+                                    int _a;
+
+                                    // First.
+                                    /* */
+                                    {|RH3201:/* */|}
+                                    int _b;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a;
+
+                                     // First.
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyFixUntilNothingIsReported(testCode, fixedCode, 5);
+    }
+
+    /// <summary>
+    /// Verifies that of several empty <c>//</c> lines at the edge of a comment block only those without a comment line on both
+    /// sides are reported, and that a second application removes the line left over, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-002")]
+    [Requirement("RH3201-005")]
+    public async Task SeveralEmptySlashLinesAtTheEdgeOfACommentBlockAreRemovedInTwoApplications()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH3201://|}
+                                    //
+                                    {|RH3201://|}
+                                    int _a;
+
+                                    // First.
+                                    //
+                                    {|RH3201://|}
+                                    int _b;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int _a;
+
+                                     // First.
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyFixUntilNothingIsReported(testCode, fixedCode, 5);
+    }
+
+    /// <summary>
+    /// Verifies that next to an empty comment on two lines only that comment is reported, and that a second application removes
+    /// the empty line that then stands behind the opening brace and keeps the one between two comment lines, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineNextToAnEmptyCommentOnTwoLinesIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH3201:/*
+                                    */|}
+                                    //
+                                    // Second.
+                                    int _a;
+
+                                    // First.
+                                    {|RH3201:/*
+                                    */|}
+                                    //
+                                    // Second.
+                                    int _b;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     // Second.
+                                     int _a;
+
+                                     // First.
+                                     //
+                                     // Second.
+                                     int _b;
+                                 }
+                                 """;
+
+        await VerifyFixUntilNothingIsReported(testCode, fixedCode, 3);
+    }
+
+    #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Creates a class with an empty comment between the given lines in front of a field
+    /// </summary>
+    /// <param name="above">Lines above the empty comment</param>
+    /// <param name="below">Lines below the empty comment</param>
+    /// <returns>The source with a placeholder for the empty comment</returns>
+    private static string CreateMembers(string above, string below)
+    {
+        return $"class C\n{{\n{above}\n{EmptyCommentPlaceholder}\n{below}\nint _z;\n}}";
+    }
+
+    /// <summary>
+    /// Creates a method with an empty comment between the given lines in front of a statement
+    /// </summary>
+    /// <param name="above">Lines above the empty comment</param>
+    /// <param name="below">Lines below the empty comment</param>
+    /// <returns>The source with a placeholder for the empty comment</returns>
+    private static string CreateStatements(string above, string below)
+    {
+        return $"class C\n{{\nvoid M()\n{{\n{above}\n{EmptyCommentPlaceholder}\n{below}\nM();\n}}\n}}";
+    }
+
+    /// <summary>
+    /// Verifies neither an empty <c>//</c> nor an empty <c>/* */</c> in the place of the placeholder is reported
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyEmptyLineIsNotReported(string source)
+    {
+        await VerifyDiagnostics(source.Replace(EmptyCommentPlaceholder, "//"));
+        await VerifyDiagnostics(source.Replace(EmptyCommentPlaceholder, "/* */"));
+    }
+
+    /// <summary>
+    /// Verifies an empty <c>//</c> and an empty <c>/* */</c> in the place of the placeholder are reported, and nothing else
+    /// </summary>
+    /// <param name="source">Source with a placeholder for the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyEmptyLineIsReported(string source)
+    {
+        await VerifyDiagnostics(source.Replace(EmptyCommentPlaceholder, "{|RH3201://|}"));
+        await VerifyDiagnostics(source.Replace(EmptyCommentPlaceholder, "{|RH3201:/* */|}"));
+    }
+
+    /// <summary>
+    /// Verifies exactly the diagnostics marked in the source are reported, under LF and CRLF, with documentation comments
+    /// parsed and not parsed
+    /// </summary>
+    /// <param name="source">Source with markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyDiagnostics(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+            await Verify(sourceWithEndOfLine, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+            await Verify(sourceWithEndOfLine, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and the result of applying the fix until nothing is reported, one
+    /// diagnostic at a time and with two Fix All applications, under LF and CRLF
+    /// </summary>
+    /// <param name="testCode">Source with markup</param>
+    /// <param name="fixedCode">Expected result, on which nothing is reported</param>
+    /// <param name="fixCount">Number of single fixes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixUntilNothingIsReported(string testCode, string fixedCode, int fixCount)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testCode, endOfLine),
+                         ConvertEndOfLine(fixedCode, endOfLine),
+                         test =>
+                         {
+                             test.NumberOfIncrementalIterations = fixCount;
+                             test.NumberOfFixAllIterations = 2;
+                         });
+        }
+    }
+
+    #endregion // Methods
+
+    #region BatchCodeFixTestsBase
+
+    /// <inheritdoc/>
+    protected override FixAllScenario GetFixAllScenario()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    // First.
+                                    int _a; {|#0://|}
+                                    // Second.
+                                    /* */
+                                    // Third.
+                                    {|#1:/* */|} int _b;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     // First.
+                                     int _a;
+                                     // Second.
+                                     /* */
+                                     // Third.
+                                     int _b;
+                                 }
+                                 """;
+
+        return new FixAllScenario(testCode,
+                                  fixedCode,
+                                  Diagnostics(RH3201CommentsMustContainTextAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    #endregion // BatchCodeFixTestsBase
+}
