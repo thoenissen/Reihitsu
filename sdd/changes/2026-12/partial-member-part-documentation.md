@@ -818,11 +818,15 @@ Maintainer answer (question 2, option A): RH8020 to RH8025, RH8028, and RH8029 f
 
 ### A separator between two documentation comments gives a part the verdict of a declaration in one part
 
-This follows the pattern of both answers. They judge a part by its own comment, and the verdict of a declaration in one part with the same leading trivia is the only one that does so without the other part. It is also the verdict the implementing part already had for the rules that require an element. RH8203 follows the same principle on both parts, for an `<inheritdoc>` element that is written in a comment and for one that an `<include>` element brings in, because each part is judged on its own ([Documentation rules: which elements and parts are reported](../2026-11/documentation-rules-reported-elements.md)). It then reads a part as it reads a declaration in one part, which also decides the parts whose comments hold a second `<inheritdoc>` element or malformed XML.
+This follows the pattern of the answers to questions 1 and 2. They judge a part by its own comment, and the verdict of a declaration in one part with the same leading trivia is the only one that does so without the other part. It is also the verdict the implementing part already had for the rules that require an element.
+
+### RH8203 gives a part the verdict of a declaration in one part
+
+Maintainer answer (question 3, option A): RH8203 gives every part of a partial member the verdict of a declaration in one part with the same documentation comments, also where they hold content that the compiler ignores, more than one `<inheritdoc>` element, or malformed XML. The answer accepts the new reports as well as the ones that go.
 
 ### The neighbouring shapes stay as they are
 
-Both answers include that a part without a comment, a partial constructor, a partial type, and a member with `[GeneratedCode]` on either part keep their results.
+The answers to questions 1 and 2 include that a part without a comment, a partial constructor, a partial type, and a member with `[GeneratedCode]` on either part keep their results.
 
 ### One shared requirement instead of one per rule
 
@@ -831,7 +835,7 @@ The rules differ only in the element they require. SHARED-DOC-020 states whose d
 ## Alternatives considered
 
 - **Join all documentation comments of a part, also across an ordinary comment or a directive** — rejected: elements the compiler ignores would count on a part and not on a declaration in one part, and reports on implementing parts would disappear.
-- **Keep the RH8203 report on an `<inheritdoc>` in front of such a separator**, written in a later comment or included — rejected: it reports content that the compiler ignores and that is not reported on a declaration in one part, and it needs a reading of its own for the parts of a partial member.
+- **Keep every RH8203 report on a part as it was** (question 3, option B) — rejected: a part would be reported for content that the compiler ignores, or not reported for an `<inheritdoc>` element that is reported on a declaration in one part, and the parts of a partial member would need a reading of their own.
 - **Judge the member once, by the comment the compiler writes to the documentation file** — rejected: the implementing part's comment then decides alone, so an incomplete comment on the defining part stays unreported, and RH8201 and RH8203 judge the same two comments part by part.
 - **Count an element that either part has for both parts** — rejected: the compiler joins the comments of a partial type, but not those of a partial member; a `<param>` on the defining part is missing from the documentation file when the implementing part has a comment without it, and no diagnostic would say so.
 - **Remove only the wrong reports**, so that a complete part is no longer reported and nothing new is — rejected: an incomplete comment on the defining part would still be reported or not depending on the other part's comment.
