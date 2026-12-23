@@ -49,7 +49,7 @@ Release builds, no warning. The whole formatter project was run because the lead
 | `scripts/test.sh --no-build --project analyzer --filter` RH5308, RH5111, and every other fix that passes a context: RH5112, RH5201, RH5115, RH5116, RH3208, RH7101 | 1,232 passed |
 | `scripts/test.sh --no-build --project architecture` | 367 passed |
 
-Not run: the other analyzer tests, and the Core, CLI, tooling, playground, and self-hosting projects. The formatter and architecture runs shared the machine with the output comparison.
+Not run: the cost tests (`TestCategory=Cost`), which `scripts/test.sh` leaves out of these runs, those of the formatter project included; the other analyzer tests; and the Core, CLI, tooling, playground, and self-hosting projects. The formatter and architecture runs shared the machine with the output comparison.
 
 ## Disputed tests or scope
 
