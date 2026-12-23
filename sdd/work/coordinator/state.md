@@ -54,6 +54,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-23 (a): finish started — 1.9.0 has only #2176 open (closes at finish by decision); #2431 #2433 #2437 #2438 merged, #2429 closed by the maintainer; open PRs #2440–#2445 are 1.10.0 (merge after the tag). Release check delegated on origin/main 51ea99d0 → inventory/release-check-1.9.0.md.
 Status 2026-12-22 (ab): 1.10.0 wave 1 given early (6 runs, merge after the v1.9.0 tag); R1 after #2438, R4 R6 after #2431.
 Status 2026-12-22 (aa): #2176 answered 1A, applied. Merge order given: #2438 → #2437; #2433 any time; #2431 after the spec PRs; #2429 after #2431, merged last.
 Status 2026-12-22 (z): asked — close umbrella #2176 by hand: 1A at finish, after the release check's trivia-free measurement shows no line over the limit where a break point exists (its last done-when) / 1B right after #2431 merges; recommended 1A. No PR closes #2176 (#2431 closes only #2229 #2230).
@@ -111,4 +112,4 @@ Status 2026-12-19 (d): finished 1.8.0, notes given, TRIVIA-FREE: 10 / 1868 passe
 
 ## Next
 
-On merges `/coordinator batch`; when #2431 merges, give `/squad #2429` (merged last, re-format after rebase). When all 1.9.0 issues are closed: `/coordinator finish`. An issue from another milestone moves to 1.9.0 when its run is given.
+Wait for the release check (inventory/release-check-1.9.0.md); if it is missing, run `/coordinator finish` again. Then ask about its findings (A/B/C), close #2176 if the trivia-free measurement shows no line over the limit where a break point exists, write the notes, close out.
