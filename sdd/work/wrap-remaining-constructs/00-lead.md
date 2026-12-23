@@ -138,4 +138,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - `origin/main` (1787428) merged after 08, before the rewrite.
 - Test implementer 09 (66b282c): disputes corrected, `KeptParts` and array rows tested; formatter project green. Spec author 10 (b5e37cd): decisions 9 and 10 written.
 - Implementer 11 (6c8141a): slowdown repaired, tooling project complete (629 passed), one disputed cost test (decision 15).
-- Next, side by side: test implementer (12-test-implementer.md: decision 15 and cost tests for nested shapes) and spec author (13-spec-author.md: decision 14). Then the rewrite with its splits, one full default test run, cleaner, spec checker, merge, auditor, validator.
+- Test implementer 12 (d54d8c6): cost test of decision 15 corrected (same control, nesting 100 instead of 400, bounds unchanged; it still fails when the old cost is modelled), `WrapByWidthNestingCostTests` counts phase runs. Accepted. Known gap: no test catches only the cost of one single run at deep nesting.
+- Spec author 13 (64d41fc): FMT-PIPE-042 and FMT-BREAK-077 clauses for decision 14.
+- For the implementer of the rewrite: the summary comment of `WidthWrapper.Wrap` misses the `orderby` exception that `sdd/formatter-architecture.md` names.
+- Next: the rewrite (14-implementer.md: formatting commit and production splits), test implementer (15: test type splits, self-hosting green, one full default test run), cleaner, spec checker, merge, auditor, validator.
