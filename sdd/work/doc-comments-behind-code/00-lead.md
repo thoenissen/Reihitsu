@@ -55,4 +55,6 @@ _None yet._
 
 ## State
 
-Next: spec author.
+Spec author handed over `shape question` (01-spec-author.md). First output-question batch, questions 1 to 7 of that handover with its labels, is posted to the maintainer; all role work waits for the answers. 3A would replace a recorded answer in `sdd/changes/2026-11/switch-section-line-start.md`, so it needs an explicit answer.
+
+Next: record the answers, then the spec author writes the full draft (fresh agent: the first one is large).
