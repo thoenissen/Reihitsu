@@ -31,11 +31,14 @@ First batch, asked in this run and answered with the recommended option A for al
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Retire FMT-REGION-001 or turn it into its opposite | Retire it and add FMT-REGION-008 | An ID keeps its meaning | Requirement IDs are internal | 35237cb |
 | 2 | Spec author | Where the prescribed name is defined | Once, in SHARED-REGGROUP-007 | One statement of the rule | Spec ownership is internal | 35237cb |
-| 3 | Skeptic | Architecture finding: a second owner for "which types a type's members come from" next to `GetOverrideRegionNames` in `NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyzerBase` | One owner in this run: the override names of a type are collected in one shared place that RH7405-RH7408 and the new check both use; no private copy | A narrow fix would itself add a copy, and the components are already in the run | RH7405-RH7408 keep their diagnostics | pending |
-| 4 | Skeptic | What SHARED-REGGROUP-007 names as the source of a name | The cause, a member that a grouping rule checks; record parameters, synthesized record members, and operators prescribe nothing | A list of kinds misses members | The recorded answer covers only names RH7401-RH7412 require; these cases stay as on `main` | pending |
-| 5 | Skeptic | The broad second paragraph of SHARED-REGGROUP-007 | Name the affected rules as a complete list | It contradicts RH7311-001 | Wording only; which rules are on the list is asked | pending |
-| 6 | Skeptic | README row of RH7302 under *Formatter*, and `RH7302RegionsShouldStartWithAUpperCaseLetterFormatterTests` | Change the row and remove the test class in this run (its input moves to the formatter tests); the change doc says so | The formatter no longer clears RH7302 | Follows from the recorded answer on the formatter | pending |
+| 3 | Skeptic | Architecture finding: a second owner for "which types a type's members come from" next to `GetOverrideRegionNames` in `NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyzerBase` | One owner in this run: the override names of a type are collected in one shared place that RH7405-RH7408 and the new check both use; no private copy | A narrow fix would itself add a copy, and the components are already in the run | RH7405-RH7408 keep their diagnostics | ed38dfe (spec and text), code pending |
+| 4 | Skeptic | What SHARED-REGGROUP-007 names as the source of a name | The cause, a member that a grouping rule checks; record parameters, synthesized record members, and operators prescribe nothing | A list of kinds misses members | The recorded answer covers only names RH7401-RH7412 require; these cases stay as on `main` | ed38dfe (spec and text), code pending |
+| 5 | Skeptic | The broad second paragraph of SHARED-REGGROUP-007 | Name the affected rules as a complete list | It contradicts RH7311-001 | Wording only; which rules are on the list is asked | ed38dfe (spec and text), code pending |
+| 6 | Skeptic | README row of RH7302 under *Formatter*, and `RH7302RegionsShouldStartWithAUpperCaseLetterFormatterTests` | Change the row and remove the test class in this run (its input moves to the formatter tests); the change doc says so | The formatter no longer clears RH7302 | Follows from the recorded answer on the formatter | ed38dfe (spec and text), code pending |
 | 7 | Lead | Amendments 3 to 6 before the questions, or together with the answers | Together, in one spec-author pass; a departure from the order in `maintainer.md` | The open answers rewrite the same requirement | Ordering only | - |
+| 8 | Spec author | RH7308: whether other members in a region with a prescribed name (a field in `Created`'s `#region Event`) stay reported | Not reported; follows maintainer answer 1 (the rules ignore the required name). List it in the PR as an input with before and after | The label is a type's name there | Covered by the answered pattern | ed38dfe |
+| 9 | Spec author | Excluded branch: the base interface of an interface counts too | Yes; follows maintainer answer 3 ("any base type or interface of the type"). List it in the PR | The answer names no exception | Covered by the answer | ed38dfe |
+| 10 | Spec author | RH7405-RH7408 count the property of a positional record parameter as an override, SHARED-REGGROUP-007 does not | The shared owner keeps the two uses apart; RH7405-RH7408 keep today's diagnostics, and a test pins that | Decision 3 must not change those rules | Their diagnostics stay as on `main` | pending |
 
 ## Follow-up candidates
 
@@ -44,5 +47,5 @@ First batch, asked in this run and answered with the recommended option A for al
 
 ## State
 
-- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01), skeptic (02), first batch of output questions (answered).
-- Next: one fresh spec-author pass (03) with the answers and decisions 3 to 6, change doc to `Accepted`; then the test implementer (04).
+- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01, 03), skeptic (02), first batch of output questions (answered). Change doc is `Accepted`.
+- Next: test implementer (04), then implementer (05).
