@@ -53,4 +53,4 @@ First batch, answered 2026-12-23: the recommended option, A, for every question.
 
 Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Last step: spec author (`03-spec-author.md`, 85fc82a; change doc `Accepted`, nothing open). Next: test implementer (`04-test-implementer.md`), then the implementer (`05-implementer.md`).
+Last step: test implementer (`04-test-implementer.md`; 17 new tests fail for missing diagnostics, 4 new pass). Next: implementer (`05-implementer.md`), carrying out decision 3, then the cleaner (`06-cleaner.md`).
