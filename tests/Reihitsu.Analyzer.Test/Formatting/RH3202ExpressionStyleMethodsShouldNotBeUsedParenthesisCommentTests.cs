@@ -59,6 +59,35 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
         await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which lays out the body through the formatter, leaves a delimited documentation comment inside an
+    /// argument list where it was written and wraps nothing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-DOC-014")]
+    public async Task FixDoesNotWrapAnArgumentListWithADocumentationCommentThatDocumentsNothing()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int N(int a, int b) {|RH3202:=> N(1, /** x */ 2)|};
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int N(int a, int b)
+                                     {
+                                         return N(1, /** x */ 2);
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

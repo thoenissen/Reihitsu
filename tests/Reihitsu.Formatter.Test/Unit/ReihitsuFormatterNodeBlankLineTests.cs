@@ -2754,6 +2754,36 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that comments inside the target that document nothing stay behind the code they were written behind, while
+    /// the code behind them starts its own line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-DOC-014")]
+    public async Task KeepsDocumentationCommentsThatDocumentNothingBehindTheCodeInsideTheTarget()
+    {
+        const string input = "class C\n{\n    void M(int a)\n    { /** d */ a++; /** e */ a--;\n        a++; /// f\n        a--;\n    }\n}";
+        const string expected = "class C\n{\n    void M(int a)\n    { /** d */\n        a++; /** e */\n        a--;\n        a++; /// f\n        a--;\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectSingle<MethodDeclarationSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that a comment written behind the statement in front of the target statement, which the parser puts into the
+    /// target's leading trivia, stays as written while the target is formatted
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-018")]
+    public async Task KeepsDocumentationCommentBehindTheStatementInFrontOfTheTarget()
+    {
+        const string input = "class C\n{\n    void M(int a, int b)\n    {\n        b++; /** x */\n        a  =  1;\n    }\n}";
+        const string expected = "class C\n{\n    void M(int a, int b)\n    {\n        b++; /** x */\n        a = 1;\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, static root => root.DescendantNodes().OfType<ExpressionStatementSyntax>().Last());
+    }
+
+    /// <summary>
     /// Verifies that a delimited documentation comment written behind the opening brace of a type stays exactly where it is
     /// and that a second node-level pass does not change the result
     /// </summary>

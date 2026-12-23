@@ -538,5 +538,98 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that a <c>#pragma</c> directive between the block and the type detaches no comment: the comment that would
+    /// document the type is placed above its directive
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public void CommentIsPlacedAboveItsDirectiveWhenAPragmaStandsInFrontOfTheType()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /// t
+                             using System.Linq;
+
+                             #pragma warning disable CS1591
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System.Linq;
+
+                                /// t
+                                using System.Text;
+
+                                #pragma warning disable CS1591
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that several comments behind one directive that would document the type each get a line of their own above the
+    /// directive, in their order
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    public void EachOfSeveralCommentsIsPlacedOnALineOfItsOwnAboveItsDirective()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /** a */ /** b */
+                             using System.Linq;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System.Linq;
+
+                                /** a */
+                                /** b */
+                                using System.Text;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that comments behind the directives move with them when the file ends behind the block
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    public void CommentsMoveWithTheirDirectivesAtTheEndOfTheFile()
+    {
+        // Arrange
+        const string input = """
+                             using System.Text; /// t
+                             using System; /// s
+                             """;
+        const string expected = """
+                                using System; /// s
+                                using System.Text; /// t
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }

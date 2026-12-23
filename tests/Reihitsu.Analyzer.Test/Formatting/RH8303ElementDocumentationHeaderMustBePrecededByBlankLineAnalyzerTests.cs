@@ -1564,6 +1564,47 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that <c>///</c> comments behind code that document nothing are not reported behind a using directive, a
+    /// statement, an argument's comma, an accessor, and a field whose comment an ordinary comment detaches
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8303-001")]
+    public async Task SpecExampleCommentsBehindCodeThatDocumentNothingAreNotReported()
+    {
+        const string testData = """
+                                using System.Linq; /// linq
+                                using System.Text;
+
+                                class C
+                                {
+                                    int _a; /// detached
+
+                                    // note
+                                    /// <summary>B</summary>
+                                    int _b;
+
+                                    int P
+                                    {
+                                        get; /// getter
+                                        set;
+                                    }
+
+                                    int M(int a, int b)
+                                    {
+                                        a++; /// one
+                                        a = M(a, /// two
+                                              b);
+
+                                        return a;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

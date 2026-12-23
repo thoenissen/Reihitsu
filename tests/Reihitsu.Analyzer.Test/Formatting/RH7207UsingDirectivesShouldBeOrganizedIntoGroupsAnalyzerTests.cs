@@ -3519,6 +3519,131 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzerTests : Bat
         await Verify(testCode, fixedCode, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
+    /// <summary>
+    /// Verifies that a blank line inside a group is reported also when a documentation comment stands behind the first
+    /// directive, which it trails, and that the fix removes the blank line and keeps the comment there
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("SHARED-USING-008")]
+    [Requirement("FMT-USING-005")]
+    public async Task BlankLineInsideAGroupBehindATrailingDocumentationCommentIsReportedAndFixed()
+    {
+        const string testData = """
+                                using {|RH7207:System|}; /// x
+
+                                using System.Linq;
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System; /// x
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line between two groups behind a documentation comment that trails the directive in front of it is
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-002")]
+    [Requirement("SHARED-USING-008")]
+    public async Task NoDiagnosticForGroupsBehindTrailingDocumentationComments()
+    {
+        const string testData = """
+                                using System; /// x
+                                using System.Linq; /** y */
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a missing blank line between two groups is reported when a delimited documentation comment stands behind
+    /// the first group's directive, and that the fix inserts the blank line behind the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("SHARED-USING-008")]
+    [Requirement("FMT-USING-005")]
+    public async Task MissingBlankLineBetweenGroupsBehindATrailingDocumentationCommentIsReportedAndFixed()
+    {
+        const string testData = """
+                                using {|RH7207:System|}; /** x */
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System; /** x */
+
+                                 using Microsoft.Win32;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies the change of a block with a documentation comment behind each directive: the blank line inside the first group
+    /// is what the rule reports, and the fix removes it, while the one between the groups stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("SHARED-USING-008")]
+    public async Task BlankLineInsideAGroupIsReportedNextToAGroupBehindATrailingDocumentationComment()
+    {
+        const string testData = """
+                                using {|RH7207:System|}; /// x
+
+                                using System.Linq; /** y */
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                    int _a;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System; /// x
+                                 using System.Linq; /** y */
+
+                                 using Microsoft.Win32;
+
+                                 class C
+                                 {
+                                     int _a;
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -2411,6 +2411,36 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                      Diagnostics(RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the fix, which lays out the body through the formatter, leaves a delimited documentation comment behind
+    /// the statement it was written behind and starts a new line for the next statement
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5417-003")]
+    [Requirement("FMT-DOC-014")]
+    public async Task FixKeepsADocumentationCommentThatDocumentsNothingBehindTheStatementInFrontOfIt()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a) {|RH5417:{|} a++; /** x */ a--; }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++; /** x */
+                                         a--;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region Methods
