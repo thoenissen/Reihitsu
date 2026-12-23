@@ -5,7 +5,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
-/// Tests for operators in an index on a line over the maximum line length (FMT-BREAK-101)
+/// Tests for operators in an index or in the size of an array on a line over the maximum line length (FMT-BREAK-101)
 /// </summary>
 [TestClass]
 public class WrapByWidthIndexTests : FormatterTestsBase
@@ -284,6 +284,116 @@ public class WrapByWidthIndexTests : FormatterTestsBase
     public void CallInAConditionalExpressionInAnIndexBreaks(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that the sizes of an array with one dimension and of one with two stay on their line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
+    public void OperatorsInTheSizesOfAnArrayStay()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(dynamic module, int column)
+                                 {
+                                     var sizes = new int[module.FirstPosition + module.Owner.Offset + module.Width + column];
+                                     var table = new int[module.Count + 1, module.Owner.CountOfAllEntriesOfTheModule + 1];
+                                 }
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input, maximumLineLength: 80);
+    }
+
+    /// <summary>
+    /// Verifies that an operator directly in the size of an array stays, whatever stands around it without delimiters of its own
+    /// </summary>
+    /// <param name="statement">The statement</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
+    [DataRow("var x = new int[aaaaaaaa + bbbbbbbbb];", DisplayName = "One dimension")]
+    [DataRow("var x = new int[aaaaa + bbb, cccc + dd];", DisplayName = "Two dimensions")]
+    [DataRow("var x = new int[aaaaa, bbbbbb, cccc + d];", DisplayName = "Three dimensions, the operator in the last one")]
+    [DataRow("var x = new int[aaaaaaa + bbbbbbbb][];", DisplayName = "Array of arrays")]
+    [DataRow("var x = stackalloc int[aaaaaa + bbbbbbb];", DisplayName = "stackalloc")]
+    [DataRow("var x = new int[aaaaaaaaaaaa.Count - 1];", DisplayName = "Number on the right")]
+    [DataRow("var x = new int[aaaaa ? bbbbbb : ccccc];", DisplayName = "Conditional expression")]
+    [DataRow("var x = new int[a is (bb or cc) ? dd : e];", DisplayName = "Pattern chain")]
+    [DataRow("var x = new int[(aaaaa + bbbbb) * ccccc];", DisplayName = "In parentheses")]
+    [DataRow("var x = y[new int[aaaaa + bbbbb].Length];", DisplayName = "Size in an index")]
+    [DataRow("var x = new int[y[aaaaaa + bbbbbb] + cc];", DisplayName = "Index in a size")]
+    [DataRow("var x = new int[aaaaaaa /* c */ + bbbb];", DisplayName = "Behind a comment")]
+    public void OperatorDirectlyInAnArraySizeStays(string statement)
+    {
+        AssertRuleResult(InMethod(statement), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an argument list in the size of an array and an operator between its parentheses break, and that the operator next to it stays
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
+    [DataRow("var x = new int[Get(aaaaaaa + bbbbbbb)];", "var x = new int[Get(aaaaaaa\n                            + bbbbbbb)];", DisplayName = "Operator in an argument")]
+    [DataRow("var x = new int[Get(aaaaaa, bbbbb) + cc];", "var x = new int[Get(aaaaaa,\n                            bbbbb) + cc];", DisplayName = "Argument list")]
+    [DataRow("var x = new int[Get(aaa, bbb), cc + dd, e];", "var x = new int[Get(aaa,\n                            bbb), cc + dd, e];", DisplayName = "Argument list in the first of three dimensions")]
+    [DataRow("var x = new int[a + b, cc, Get(ddd, eee)];", "var x = new int[a + b, cc, Get(ddd,\n                                       eee)];", DisplayName = "Argument list in the last of three dimensions")]
+    [DataRow("var x = stackalloc int[Get(aaaa, bbb) - 1];", "var x = stackalloc int[Get(aaaa,\n                                   bbb) - 1];", DisplayName = "Argument list in a stackalloc")]
+    [DataRow("var x = new int[aa ? Get(bbbb, ccc) : d];", "var x = new int[aa\n                            ? Get(bbbb,\n                                  ccc)\n                            : d];", DisplayName = "Argument list in a conditional expression")]
+    public void BreakPointInAnArraySizeBreaks(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that a construct outside the brackets of a size breaks, and that the operator in the size stays
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
+    [DataRow("var x = new int[aa + bb].Length + cccccc;", "var x = new int[aa + bb].Length\n                + cccccc;", DisplayName = "Operator behind a size")]
+    [DataRow("var x = Get(new int[aaaaaaaaa + bbbbbbbb], cc);", "var x = Get(new int[aaaaaaaaa + bbbbbbbb],\n                    cc);", DisplayName = "Argument list around a size that is still too long")]
+    [DataRow("var x = new int[1] { aaaaaaaa + bbbbbbbb };", "var x = new int[1]\n                {\n                    aaaaaaaa\n                    + bbbbbbbb\n                };", DisplayName = "Operator in an array initializer behind a size")]
+    public void ConstructAroundAnArraySizeBreaks(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an operator chain in the size of an array keeps the author's line break and gets no further one
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
+    [DataRow("var x = new int[aaaa\n                        + bbbbbb + cccccccc];", "var x = new int[aaaa\n                        + bbbbbb + cccccccc];", DisplayName = "Operator chain")]
+    public void OperatorChainTheAuthorBrokeInAnArraySizeIsNotCompleted(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an operator directly in the size of a fixed buffer stays, and that an argument list and an operator in it break
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-101")]
+    [DataRow("fixed int _x[Aaaaaaaaaaa + Bbbbbbbbbb];", "fixed int _x[Aaaaaaaaaaa + Bbbbbbbbbb];", DisplayName = "Operator")]
+    [DataRow("fixed int _x[Aaaaaaa ? Bbbbbbb : Ccccccc];", "fixed int _x[Aaaaaaa ? Bbbbbbb : Ccccccc];", DisplayName = "Conditional expression")]
+    [DataRow("fixed int _x[Get(Aaaaaaaaa + Bbbbbbbb)];", "fixed int _x[Get(Aaaaaaaaa\n                     + Bbbbbbbb)];", DisplayName = "Operator in an argument")]
+    [DataRow("fixed int _x[Get(Aaaaaaaa, Bbbbbb) + C];", "fixed int _x[Get(Aaaaaaaa,\n                     Bbbbbb) + C];", DisplayName = "Argument list")]
+    public void OperatorInTheSizeOfAFixedBufferStays(string input, string expected)
+    {
+        AssertRuleResult($"unsafe struct S\n{{\n    {input}\n}}",
+                         $"unsafe struct S\n{{\n    {expected}\n}}",
+                         maximumLineLength: MaximumLineLength);
     }
 
     /// <summary>

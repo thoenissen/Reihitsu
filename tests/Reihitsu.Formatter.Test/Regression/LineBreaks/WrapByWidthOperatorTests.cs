@@ -388,7 +388,6 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     [DataRow("if (aaaaaaaaaaaaa && bbbbbbbbbbbbbb)\n        {\n        }", "if (aaaaaaaaaaaaa\n            && bbbbbbbbbbbbbb)\n        {\n        }", DisplayName = "Condition of an if statement")]
     [DataRow("while (aaaaaaaaaaaaa && bbbbbbbbbbbb)\n        {\n        }", "while (aaaaaaaaaaaaa\n               && bbbbbbbbbbbb)\n        {\n        }", DisplayName = "Condition of a while statement")]
     [DataRow("try\n        {\n        }\n        catch (E) when (aaaaaaaa && bbbbbbbb)\n        {\n        }", "try\n        {\n        }\n        catch (E) when (aaaaaaaa\n                        && bbbbbbbb)\n        {\n        }", DisplayName = "Exception filter")]
-    [DataRow("var x = new int[aaaaaaaa + bbbbbbbbb];", "var x = new int[aaaaaaaa\n                        + bbbbbbbbb];", DisplayName = "Size of an array")]
     [DataRow("var x = !(aaaaaaaaaaa && bbbbbbbbbbb);", "var x = !(aaaaaaaaaaa\n                  && bbbbbbbbbbb);", DisplayName = "Operand of a negation")]
     [DataRow("var x = (aaaaaaaa + bbbbbbbb).Get(c);", "var x = (aaaaaaaa\n                 + bbbbbbbb).Get(c);", DisplayName = "Root of a chain in parentheses")]
     [DataRow("Run((a, b) => aaaaaaaaa && bbbbbbbbb);", "Run((a, b) => aaaaaaaaa\n                      && bbbbbbbbb);", DisplayName = "Body of a lambda")]
