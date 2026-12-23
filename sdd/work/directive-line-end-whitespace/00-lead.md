@@ -55,4 +55,4 @@ Audited SHA: dc91cfe (verdict: findings, 16-auditor); findings 1-4 of round 2 ar
 - Finding 5 (high, PR-introduced), implementer: decision 11. Spec author states the class in FMT-CLEAN-011 and where the amended draft claims that no exception for a token's own text exists.
 - Finding 6 (medium, PR-introduced), test implementer: whitespace characters directly behind the directive, rows that end in an identifier, and a node-level or code-fix case; expected texts follow decision 11.
 
-Spec author done (17). Test implementer done (18). Implementer done (19). Next: cleaner (20), spec checker (21), auditor on the repair (22), validator (23). A block after this round is resolved by narrowing.
+Spec author done (17). Test implementer done (18). Implementer done (19). Cleaner done (20, clean). Next: spec checker (21), auditor on the repair (22), validator (23). A block after this round is resolved by narrowing.
