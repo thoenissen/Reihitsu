@@ -83,7 +83,7 @@ internal static class UsingTrailingTriviaBuilder
     /// comment already places it on a later line: when both directives were neighbors in the source, any
     /// line break in the gap between them does — the same rule the analyzer applies — and when the rebuild
     /// made them neighbors, the gap was written for other neighbors, so only a block comment in the
-    /// trailing trivia or a documentation comment leading the successor that spans lines does
+    /// trailing trivia that spans lines does
     /// </summary>
     /// <param name="trailingTrivia">Trailing trivia of the directive</param>
     /// <param name="successorLeadingTrivia">Leading trivia of the directive that follows it</param>
@@ -115,9 +115,8 @@ internal static class UsingTrailingTriviaBuilder
             return false;
         }
 
-        return wereSourceNeighbors
-                   ? SpansLine(successorLeadingTrivia) == false
-                   : LeadingDocumentationCommentSpansLine(successorLeadingTrivia) == false;
+        return wereSourceNeighbors == false
+               || SpansLine(successorLeadingTrivia) == false;
     }
 
     /// <summary>
@@ -153,7 +152,7 @@ internal static class UsingTrailingTriviaBuilder
 
         var lastTrivia = trivia[trivia.Count - 1];
 
-        return lastTrivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || lastTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia);
+        return lastTrivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
     }
 
     /// <summary>
@@ -165,44 +164,6 @@ internal static class UsingTrailingTriviaBuilder
     private static bool SpansLine(SyntaxTriviaList trivia)
     {
         return LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString());
-    }
-
-    /// <summary>
-    /// Determines whether the documentation comments at the start of a successor's leading trivia already
-    /// end the line they start on. Whitespace and documentation comments are walked from the first
-    /// significant trivia on: a single-line documentation comment, or a delimited documentation comment
-    /// whose text spans lines, separates the successor from the line; any other trivia — an ordinary
-    /// comment or an end-of-line trivia that a reorder carried in front of the successor — or the end of
-    /// the list does not
-    /// </summary>
-    /// <param name="leadingTrivia">Leading trivia to inspect</param>
-    /// <returns><see langword="true"/> if a leading documentation comment spans a line; otherwise, <see langword="false"/></returns>
-    private static bool LeadingDocumentationCommentSpansLine(SyntaxTriviaList leadingTrivia)
-    {
-        foreach (var trivia in leadingTrivia)
-        {
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                continue;
-            }
-
-            if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
-            {
-                return true;
-            }
-
-            if (trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia) == false)
-            {
-                return false;
-            }
-
-            if (SpansLine(SyntaxFactory.TriviaList(trivia)))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>
