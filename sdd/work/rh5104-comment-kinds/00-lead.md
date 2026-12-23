@@ -27,7 +27,10 @@ Batch 1 (shape questions 1-3 of `01-spec-author.md`), answered `1A, 2A, 3A`:
 2. A documentation comment in front of its own member on the same line: not reported in any documentation mode.
 3. A `///` or `/** */` that documents nothing, but that the fix would move in front of a declaration that takes documentation (behind the last member): reported, no fix offered. Where the moved comment still documents nothing, the fix is offered and keeps the comment's text.
 
-Batch 2 (questions 1 and 2 of `03-skeptic.md`: a comment next to a multi-line interpolated string; a comment that starts with three stars): asked, waiting.
+Batch 2 (questions 1 and 2 of `03-skeptic.md`), answered `1A, 2A`:
+
+1. Every comment outside a multi-line interpolated string that shares a line with code is reported, in front of the string and behind it. Behind the string no fix is offered; in front of it the comment is moved.
+2. A comment that starts with `/***` is an ordinary comment in every documentation mode: reported and moved by the fix, as today, also where it ends up in front of a declaration.
 
 ## Decisions taken
 
@@ -53,4 +56,4 @@ Batch 2 (questions 1 and 2 of `03-skeptic.md`: a comment next to a multi-line in
 
 ## Next step
 
-Wait for the answers to batch 2, record them, then a spec author amends the draft (answers, decisions 5-7) and sets the change doc to Accepted; then the test implementer.
+A spec author amends the draft (batch 2 answers, decisions 5-7) and sets the change doc to Accepted; then the test implementer.
