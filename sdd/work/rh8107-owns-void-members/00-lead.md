@@ -43,4 +43,4 @@ None yet.
 
 ## Next step
 
-Repair round 1: the spec is repaired (`08-spec-author.md`, commit `f74daa2`). Next: a fresh spec checker (`09-spec-checker.md`), then section 6 of `squad/lead.md` and the auditor.
+Spec checker consistent (`09-spec-checker.md`); no open output question. The full audit (`10-auditor.md`) runs next, then the validator and publishing (`squad/lead.md`, section 8).
