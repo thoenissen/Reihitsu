@@ -341,6 +341,41 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a part whose raw string literal would start left of column 0 is laid out as in the other mode where the
+    /// target's line starts in column 0, so the literal keeps its value, with the literal indented with spaces and with tabs,
+    /// and that a second pass changes nothing
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the literal</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [DataRow("  ", DisplayName = "Spaces")]
+    [DataRow("\t\t", DisplayName = "Tabs")]
+    [Requirement("FMT-PIPE-035")]
+    public async Task RawStringThatWouldStartLeftOfColumnZeroIsLaidOutAndKeepsItsValue(string indentation)
+    {
+        const string input = """"
+                             class C { static string Outer(int a, int b, string c) => c;
+                             string _x = Outer(1, 2, """
+                             {INDENT}a
+
+                             {INDENT}  b
+                             {INDENT}"""); }
+                             """";
+        const string expected = """"
+                                class C { static string Outer(int a, int b, string c) => c;
+                                string _x = Outer(1,
+                                                  2,
+                                                  """
+                                                  a
+
+                                                    b
+                                                  """); }
+                                """";
+
+        await AssertFormatsArgumentListOfOuterAroundItsArguments(input.Replace("{INDENT}", indentation), expected);
+    }
+
+    /// <summary>
     /// Formats the argument list of the invocation of <c>Outer</c> in the layout-only mode, with its arguments as parts, under
     /// LF and CRLF, and asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>
