@@ -134,4 +134,4 @@ class C
 }
 ```
 
-It damages no user code; no corpus hit in `src/` for the shape behind a brace, the statement form was not searched, and `thoenissen/Scruffy` was not searched either. For the filter: rare shape, so the deferred register, unless the implementer's change for row 28 closes it anyway; then a test for it belongs in this run.
+It damages no user code; no corpus hit in `src/`; `thoenissen/Scruffy` was not searched. For the filter: rare shape, so the deferred register, unless the implementer's change for row 28 closes it anyway; then a test for it belongs in this run.
