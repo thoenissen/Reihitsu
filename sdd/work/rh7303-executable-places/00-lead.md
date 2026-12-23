@@ -74,6 +74,13 @@ None yet.
 
 1. Spec checker, `12-spec-checker.md`: findings 1 and 2, both in the change doc, to the spec author.
 
+## Open output question (batch 3)
+
+`main` at 2ad336e (merged as e403d43, Release build green) brought `sdd/changes/2026-12/directive-final-line-break.md`: the formatter now removes the final line break behind a trailing directive too, and RH5603 reports it. Batch 2, 5A was asked with the sentence that a directive that ends the file after the removal keeps its own line break; its reason ("`reihitsu-format` removes them anyway") now speaks against that sentence. Asked:
+
+- **A** (recommended) — the RH7303 and RH7310 fixes remove that line break too.
+- **B** — the line break stays, as built; RH5603 reports it.
+
 ## Next step
 
-A fresh spec checker on the repair of round 1, then the full audit.
+Wait for the answer. A: spec author (SHARED-FIX-007, its example, RH7303-004 if needed, change doc 20), test implementer, implementer, cleaner, spec checker; then the full audit. B: the full audit.
