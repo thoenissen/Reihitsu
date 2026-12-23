@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
@@ -237,6 +238,65 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     }
 
     /// <summary>
+    /// Verifies the empty comment between two comment lines is not reported below a line whose code, directive, or skipped text
+    /// ends with that line, also behind an empty comment on two lines. A directive behind other code on its line is an error,
+    /// and the compiler takes it, its line break included, as skipped text
+    /// </summary>
+    /// <param name="above">Lines above the comment block</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("M(); #endregion", DisplayName = "End of a region behind a statement")]
+    [DataRow("{\n} #endregion", DisplayName = "End of a region behind a closing brace")]
+    [DataRow("M(); #region a", DisplayName = "Region behind a statement")]
+    [DataRow("M(); #if true", DisplayName = "If directive behind a statement")]
+    [DataRow("M(); #pragma warning disable CS0169", DisplayName = "Pragma behind a statement")]
+    [DataRow("/* a */ #region a", DisplayName = "Region behind a comment")]
+    [DataRow("M(); #", DisplayName = "Number sign behind a statement")]
+    [DataRow("M(); #region a\n", DisplayName = "Region behind a statement, blank line below")]
+    [DataRow("M(); )", DisplayName = "Skipped token behind a statement")]
+    [DataRow("M(); /// Text.", DisplayName = "Triple-slash comment behind a statement")]
+    [DataRow("#pragma warning disable CS0169", DisplayName = "Pragma at the start of its line")]
+    [DataRow("#if NEVER\nM();\n#endif", DisplayName = "Conditional group with disabled text")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyLineOfACommentBlockBelowALineWithOtherContentIsNotReported(string above)
+    {
+        foreach (var firstComment in new[] { "// First.", "/* First,\n   continued. */" })
+        {
+            var source = CreateStatements($"{above}\n{firstComment}", "// Second.");
+
+            foreach (var lines in new[] { "//", "/* */", "{|RH3201:/*\n*/|} /* */", "{|RH3201:/*\n*/|} //" })
+            {
+                await VerifyDiagnostics(source.Replace(EmptyCommentPlaceholder, lines), CompilerDiagnostics.None);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line is reported next to a line that holds skipped text, and below a comment that follows
+    /// skipped text or code on its line
+    /// </summary>
+    /// <param name="above">Lines above the empty comment</param>
+    /// <param name="below">Lines below the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("M(); #region a", "// Second.", DisplayName = "Region behind a statement above")]
+    [DataRow("/* a */ #region a", "// Second.", DisplayName = "Region behind a comment above")]
+    [DataRow("// First.", "/* Second. */ #region a", DisplayName = "Region behind a comment below")]
+    [DataRow("M(); #if true // First.", "// Second.", DisplayName = "Comment behind an if directive behind a statement")]
+    [DataRow("M(); ) // First.", "// Second.", DisplayName = "Comment behind a skipped token")]
+    [DataRow("M(); ) /* First,\n   continued. */", "// Second.", DisplayName = "Comment on two lines behind a skipped token")]
+    [DataRow("M(); #region a\nM(); // First.", "// Second.", DisplayName = "Comment behind code below a region behind a statement")]
+    [DataRow("M(); #region a\nM(); /* First,\n   continued. */", "// Second.", DisplayName = "Comment on two lines behind code below a region behind a statement")]
+    [Requirement("RH3201-001")]
+    public async Task EmptyLineNextToSkippedTextIsReported(string above, string below)
+    {
+        var source = CreateStatements(above, below);
+
+        await VerifyDiagnostics(source.Replace(EmptyCommentPlaceholder, "{|RH3201://|}"), CompilerDiagnostics.None);
+        await VerifyDiagnostics(source.Replace(EmptyCommentPlaceholder, "{|RH3201:/* */|}"), CompilerDiagnostics.None);
+    }
+
+    /// <summary>
     /// Verifies an empty comment line below the last line of a string literal that starts with <c>//</c> is reported
     /// </summary>
     /// <param name="above">Lines above the empty comment</param>
@@ -356,6 +416,7 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     [DataRow("// First.\n/* a */ {|RH3201:/*\n*/|} {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n/* a */\n// Second.", DisplayName = "Text in front of two comments on two lines")]
     [DataRow("// First.\n/* a,\n   continued. */ {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n/* a,\n   continued. */\n// Second.", DisplayName = "Text on two lines in front")]
     [DataRow("// First.\n{|RH3201:/*\n*/|} /* a */ {|RH3201:/* */|}\n// Second.", "// First.\n/* a */\n// Second.", DisplayName = "Text between")]
+    [DataRow("// First.\n{|RH3201:/*\n*/|} /* a */ {|RH3201:/*\n*/|} {|RH3201:/* */|}\n// Second.", "// First.\n/* a */\n// Second.", DisplayName = "Text between two comments on two lines")]
     [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|} // Text.\n// Second.", "// First.\n// Text.\n// Second.", DisplayName = "Text behind")]
     [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|} /* a,\n   continued. */\n// Second.", "// First.\n/* a,\n   continued. */\n// Second.", DisplayName = "Text on two lines behind")]
     [DataRow("// First.\n{|RH3201:/*\n*/|} {|RH3201:/* */|} /** */\n// Second.", "// First.\n/** */\n// Second.", DisplayName = "Empty delimited documentation comment behind")]
@@ -812,15 +873,26 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     /// parsed and not parsed
     /// </summary>
     /// <param name="source">Source with markup</param>
+    /// <param name="compilerDiagnostics">Compiler diagnostics that fail the test; none for a source that does not compile</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyDiagnostics(string source)
+    private static async Task VerifyDiagnostics(string source, CompilerDiagnostics compilerDiagnostics = CompilerDiagnostics.Errors)
     {
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {
             var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
 
-            await Verify(sourceWithEndOfLine, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
-            await Verify(sourceWithEndOfLine, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+            await Verify(sourceWithEndOfLine,
+                         test =>
+                         {
+                             test.CompilerDiagnostics = compilerDiagnostics;
+                             test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject);
+                         });
+            await Verify(sourceWithEndOfLine,
+                         test =>
+                         {
+                             test.CompilerDiagnostics = compilerDiagnostics;
+                             test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
+                         });
         }
     }
 
