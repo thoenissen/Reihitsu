@@ -87,7 +87,7 @@ internal sealed class WidthConstruct
     #region Methods
 
     /// <summary>
-    /// Creates the construct a node forms
+    /// Creates the construct a node forms. An operator directly in an index forms none (FMT-BREAK-101)
     /// </summary>
     /// <param name="node">The node</param>
     /// <param name="surroundings">The code the node stands in</param>
@@ -96,6 +96,7 @@ internal sealed class WidthConstruct
     {
         var construct = node switch
                         {
+                            BinaryExpressionSyntax or ConditionalExpressionSyntax or BinaryPatternSyntax when surroundings.IsInIndex => null,
                             ForStatementSyntax forStatement => new WidthConstruct(node,
                                                                                   TextSpan.FromBounds(forStatement.ForKeyword.SpanStart,
                                                                                                       forStatement.CloseParenToken.Span.End),

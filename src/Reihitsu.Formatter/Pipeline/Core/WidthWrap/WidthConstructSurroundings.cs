@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Core.WidthWrap;
@@ -19,15 +20,18 @@ internal readonly struct WidthConstructSurroundings
     /// Constructor
     /// </summary>
     /// <param name="isInTuple">Whether the node lies inside a tuple, with no braces between</param>
+    /// <param name="isInIndex">Whether the node stands directly in an index</param>
     /// <param name="forStatement">The <c>for</c> statement in whose header the node stands, with no braces between, or <see langword="null"/></param>
     /// <param name="guardedLabel">The <c>case</c> label in whose <c>when</c> guard the node stands, or <see langword="null"/></param>
     /// <param name="elementSpan">The code between the delimiters of the list around the node, or <see langword="null"/></param>
     private WidthConstructSurroundings(bool isInTuple,
+                                       bool isInIndex,
                                        ForStatementSyntax forStatement,
                                        CasePatternSwitchLabelSyntax guardedLabel,
                                        TextSpan? elementSpan)
     {
         IsInTuple = isInTuple;
+        IsInIndex = isInIndex;
         ForStatement = forStatement;
         GuardedLabel = guardedLabel;
         ElementSpan = elementSpan;
@@ -41,6 +45,11 @@ internal readonly struct WidthConstructSurroundings
     /// Whether the node lies inside a tuple, with no braces between, where nothing is wrapped (FMT-BREAK-100)
     /// </summary>
     public bool IsInTuple { get; }
+
+    /// <summary>
+    /// Whether the node stands directly in an index, where no operator is a break point (FMT-BREAK-101)
+    /// </summary>
+    public bool IsInIndex { get; }
 
     /// <summary>
     /// The <c>for</c> statement in whose header the node stands, with no braces between, or <see langword="null"/>
@@ -70,13 +79,14 @@ internal readonly struct WidthConstructSurroundings
     public WidthConstructSurroundings Inside(SyntaxNode node)
     {
         return new WidthConstructSurroundings(IsInTuple || JoinedConstructUtilities.IsTuple(node),
+                                              IsDirectlyInIndex(node),
                                               node as ForStatementSyntax ?? ForStatement,
                                               node is WhenClauseSyntax { Parent: CasePatternSwitchLabelSyntax label } ? label : GuardedLabel,
                                               GetElementSpan(node) ?? ElementSpan);
     }
 
     /// <summary>
-    /// Adapts the surroundings of a node's children to one child: a header or a tuple ends at braces, and a header at a statement
+    /// Adapts the surroundings of a node's children to one child: a header, a tuple, or an index ends at braces, and a header at a statement
     /// </summary>
     /// <param name="child">The child</param>
     /// <returns>The surroundings of the child</returns>
@@ -85,9 +95,35 @@ internal readonly struct WidthConstructSurroundings
         var isBetweenBraces = JoinedConstructUtilities.IsBetweenBraces(child);
 
         return new WidthConstructSurroundings(IsInTuple && isBetweenBraces == false,
+                                              IsInIndex && isBetweenBraces == false,
                                               isBetweenBraces || child is StatementSyntax or MemberDeclarationSyntax ? null : ForStatement,
                                               GuardedLabel,
                                               ElementSpan);
+    }
+
+    /// <summary>
+    /// Determines whether the children of a node stand directly in an index: the innermost delimiters around them, apart from
+    /// parentheses around nothing but an expression or a pattern, are the brackets of the index (FMT-BREAK-101). This is the
+    /// one statement of which brackets hold an index for the wrap by width; <see cref="Enter"/> ends it at the braces that hold
+    /// code laid out as anywhere else
+    /// </summary>
+    /// <param name="node">The node, which stands in these surroundings</param>
+    /// <returns><see langword="true"/> if the children stand directly in an index</returns>
+    private bool IsDirectlyInIndex(SyntaxNode node)
+    {
+        return node switch
+               {
+                   BracketedArgumentListSyntax argumentList => SyntaxNodeUtilities.IsIndexArgumentList(argumentList),
+                   ArgumentListSyntax
+                   or ParameterListSyntax
+                   or ArrayRankSpecifierSyntax
+                   or InitializerExpressionSyntax
+                   or CollectionExpressionSyntax
+                   or ListPatternSyntax
+                   or PositionalPatternClauseSyntax
+                   or PropertyPatternClauseSyntax => false,
+                   _ => IsInIndex
+               };
     }
 
     /// <summary>
