@@ -42,6 +42,7 @@
 | 8 | Spec author (03) | A seed example in RH5602-001; the token-text condition also in FMT-PIPE-037 | Both accepted | One rule, stated without contradiction | Existing RH5602 behavior; FMT-PIPE-037 follows decision 3 | amendment |
 | 9 | Audit repair | Decision 3's token-text part | Superseded by the answer to chat number 2 of the second batch: no exception for a token's own text | Maintainer answer | Decided by the maintainer | repair 2 |
 | 10 | Spec author (11) | SHARED-DIAG-003's exception covers an unclosed literal on a directive line too; an example pair in FMT-CLEAN-007 | Accepted | RH5602 reports both | Existing RH5602 output, decided by the second batch | repair 2 |
+| 11 | Audit repair (16) | A directive line that ends in an identifier whose text the compiler ends with U+FEFF (`#pragma warning disable CS0169<U+FEFF>`): the formatter throws | The identifier stays as written, stated by that cause: a character that is part of an identifier's text belongs to the identifier. Whitespace behind it is still removed | Rare input class, refused with a cheap check on the token kind; the second batch's reason (formatter and RH5602 agree) gives the same, since RH5602 does not report the line | Leaving a construct as written for a rare class (`sdd/policy.md`, *Code-fix coverage*); it is `main`'s output. Named under the PR's `Review notes` | repair 3 |
 
 ## Follow-up candidates
 
@@ -49,11 +50,9 @@
 
 ## State
 
-Audited SHA: da4470c (verdict: findings, 10-auditor). Repair round 2, worklist, all routed after the answers:
+Audited SHA: dc91cfe (verdict: findings, 16-auditor); findings 1-4 of round 2 are closed. Repair round 3, the run's last one, worklist:
 
-- Finding 1 (high): follows the answer to chat number 1. Owner: spec author; also test implementer and implementer for B.
-- Finding 2 (high): follows the answer to chat number 2; decision 3's token-text part is superseded for A.
-- Finding 3 (medium), spec author: SHARED-DIAG-003 needs the exception for RH5602 on a comment on a directive line, and the change doc's list of affected requirements names it.
-- Finding 4 (medium), test implementer: the cost tests let a quadratic variant pass, or catch it only by a factor of two; the `_budget` summary is wrong for the first test. The hint on a test summary in 10-auditor goes along.
+- Finding 5 (high, PR-introduced), implementer: decision 11. Spec author states the class in FMT-CLEAN-011 and where the amended draft claims that no exception for a token's own text exists.
+- Finding 6 (medium, PR-introduced), test implementer: whitespace characters directly behind the directive, rows that end in an identifier, and a node-level or code-fix case; expected texts follow decision 11.
 
-Answers recorded: 1A, 2A. Spec author done (11). Test implementer done (12). Implementer done (13). Cleaner done (14, clean). Spec checker done (15, consistent). Next: auditor on the repair (16), validator.
+Next: spec author (17), test implementer (18), implementer (19), cleaner (20), spec checker (21), auditor on the repair (22), validator (23). A block after this round is resolved by narrowing.
