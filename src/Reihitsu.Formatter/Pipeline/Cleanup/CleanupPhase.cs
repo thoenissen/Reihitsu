@@ -382,7 +382,8 @@ internal sealed class CleanupPhase : IFormattingPhase
             var endOfDirective = directive.EndOfDirectiveToken;
             var trailing = RemoveTrailingEndOfLineTrivia(endOfDirective.TrailingTrivia);
 
-            return triviaList.Replace(lastTrivia, SyntaxFactory.Trivia(directive.WithEndOfDirectiveToken(endOfDirective.WithTrailingTrivia(trailing))));
+            return triviaList.Replace(lastTrivia,
+                                      SyntaxFactory.Trivia(directive.WithEndOfDirectiveToken(endOfDirective.WithTrailingTrivia(trailing))));
         }
 
         if (lastTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
