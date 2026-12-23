@@ -21,7 +21,10 @@ The issue states that the maintainer decided the behavior on 2026-10-20 (thoenis
 
 ## Maintainer answers
 
-None yet.
+Batch 1, before the test implementer: the maintainer took the recommended option of both questions.
+
+- **1A** — several `<returns>` on a `void` member: only the first element is reported, by RH8107, which stays unchanged; an empty element after it has no diagnostic until the first is removed.
+- **2A** — the RH8106 rule page sentence ends "... that return a value".
 
 ## Decisions taken
 
@@ -38,6 +41,4 @@ None yet.
 
 ## Next step
 
-Spec author (`01-spec-author.md`) and skeptic (`02-skeptic.md`) are done. The first output-question batch is with the maintainer, as `02-skeptic.md`, *Output questions*, drafts it (same labels): question 1, several `<returns>` on a `void` member (1A only the first reported, recommended; 1B RH8107 reports each); question 2, the RH8106 page sentence (2A "that return a value", recommended; 2B an extra sentence naming RH8107). No answer yet.
-
-After the answer: record it above; a spec-author follow-up amends the change doc (replace "it covers every `<returns>` element of the member" by the answer to question 1, name the later answer for thoenissen/Reihitsu#1270 there, set `Status: Accepted`), with RH8107-005 and Fix All in scope only for 1B; then the test implementer. The RH8106-003 example needs unsafe code allowed in its test.
+A spec-author follow-up amends the change doc (`03-spec-author.md`): the answers under `Decisions` and `Status: Accepted`. Then the test implementer. The RH8106-003 example needs unsafe code allowed in its test.
