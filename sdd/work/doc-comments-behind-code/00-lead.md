@@ -83,6 +83,8 @@ Differences of the posted batch from the handover: 1 also showed the namespace n
 | 8 | Implementer | `KeptDocumentationComments` (new internal type, 352 lines) lets each phase see such a comment as an ordinary one; it replaces decision 2 | Accept, without escalation 9 | It is the code of the issues' own fix: the maintainer chose "laid out like `/* */` or `//`" for every position, and this type is what does it. Escalation 9 leaves the code of an issue's own fix out, a new type included. The alternative, a rule per phase, is what finding 2 warned about. The PR names the type and its size under `Review notes` | Structure only | 9901cbe |
 | 9 | Implementer | Nine cases of three existing tests pin replaced output | Update them; the test implementer owns them | OrderBy: batch 1, answer 1. RH5022: batch 1, answer 4 (the brace of a type or an enum). RH5419: the list now joins as for `/* c */`, for which RH5419-004 offers the fix; entry 12 names the rule | Each value is decided by an answer or an unchanged requirement | pending |
 | 10 | Implementer | Known limit: where SHARED-BLANK-011 keeps a blank line for a directive, the comments are laid out as on `main` | Accept, and state it in FMT-DOC-014; name the class in the PR | A rare input class (several comments behind code directly above a directive); refused by a cheap existing check, and the parsed form decides whether the directive compiles | Refusing a rare class puts nothing in question (`sdd/policy.md`, *Code-fix coverage*) | pending |
+| 11 | Spec author | Decision 10 does not hold: the refused class is unstable, needs no directive, and matches neither `main` nor FMT-DOC-014 (08-spec-author.md, F1) | Overrule decision 10; repair F1 so the class is stable. Only a limit that is left after the repair and is stable is specified | Safety rail (FMT-PIPE-004), repairable within the scope | FMT-DOC-014 (answers 1 and 2 of batch 1) decides the output | pending |
+| 12 | Spec author | Sorting using directives turns `/** a */` into the documentation of the type (F2) | Repair: every comment that would document the type on the result goes on its own line above its directive. The spec gains the example | Safety rail (FMT-DOC-015, FMT-PIPE-004), repairable within the scope | Answered pattern: batch 2, answer 1 | pending |
 
 ## Follow-up candidates
 
@@ -92,4 +94,9 @@ Differences of the posted batch from the handover: 1 also showed the namespace n
 
 ## State
 
-Implemented (`06-implementer.md`, code 9901cbe and 2a90afb). Running at the same time: the test implementer updates the three disputed tests (`07-test-implementer.md`), the spec author states the limit of decision 10 (`08-spec-author.md`). Next: cleaner (`09-cleaner.md`), spec checker, auditor, validator.
+The disputed tests are updated (`07-test-implementer.md`), and the real outputs match the change doc (`08-spec-author.md`). The third batch is posted, and all role work waits for the answers:
+
+- 1: the blank line below `{ /** a */ // b` of a type or an enum (07, *Open output question*; A removes it, B keeps it).
+- 2: two spaces left behind the using directive whose comment moved (08, F3; A two spaces, B one space).
+
+Next, with the answers, in this order: test implementer (regression tests for F1 and F2 with a second run each, question 1's assertion back in the RH5022 test, question 2), implementer (F1, F2, the answers), spec author (examples, any limit that is left), then the cleaner. This is a repair before the first audit, not one of the three repair rounds.
