@@ -413,6 +413,41 @@ public class ForHeaderStackedConstructTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies a construct that ends with a string over several lines: an interpolated string consists of several tokens, so its line break
+    /// stands in front of the last token of the construct and stacks it, while a plain string is the last token itself and does not
+    /// </summary>
+    /// <param name="input">The condition</param>
+    /// <param name="expected">The expected condition</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-099")]
+    [DataRow("a != $@\"b\nc\"", "a\n     != $@\"b\nc\"", DisplayName = "Comparison, interpolated string")]
+    [DataRow("a != $@\"b{d}\nc\"", "a\n     != $@\"b{d}\nc\"", DisplayName = "Comparison, interpolated string with a hole")]
+    [DataRow("a != @\"b\nc\"", "a != @\"b\nc\"", DisplayName = "Comparison, plain string")]
+    [DataRow("a && d != $@\"b\nc\"", "a\n     && d\n        != $@\"b\nc\"", DisplayName = "Comparison in a condition, interpolated string")]
+    [DataRow("a && d != @\"b\nc\"", "a && d != @\"b\nc\"", DisplayName = "Comparison in a condition, plain string")]
+    [DataRow("a ? d : $@\"b\nc\"", "a\n         ? d\n         : $@\"b\nc\"", DisplayName = "Conditional expression, interpolated string")]
+    [DataRow("a is 1 or $@\"b\nc\"", "a is 1\n       or $@\"b\nc\"", DisplayName = "Pattern chain, interpolated string")]
+    [DataRow("a is 1 or @\"b\nc\"", "a is 1 or @\"b\nc\"", DisplayName = "Pattern chain, plain string")]
+    public void ConstructThatEndsWithAStringOverSeveralLinesIsStackedForAnInterpolatedOne(string input, string expected)
+    {
+        // The later lines of a string stand in the first column, so the document is written without a common indentation
+        AssertRuleResult($"class C\n{{\n    void M()\n    {{\n        for (var i = 0; {input}; i++)\n        {{\n        }}\n    }}\n}}",
+                         $"class C\n{{\n    void M()\n    {{\n        for (var i = 0;\n             {expected.Replace("\n     ", "\n             ", StringComparison.Ordinal)};\n             i++)\n        {{\n        }}\n    }}\n}}");
+    }
+
+    /// <summary>
+    /// Verifies the other side: a conditional expression that spans several lines is spread wherever its line break stands, so a plain string
+    /// over several lines that ends it spreads it as well
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    public void ConditionalExpressionThatEndsWithAPlainStringOverSeveralLinesIsSpread()
+    {
+        AssertRuleResult("class C\n{\n    void M()\n    {\n        for (var i = 0; a ? d : @\"b\nc\"; i++)\n        {\n        }\n    }\n}",
+                         "class C\n{\n    void M()\n    {\n        for (var i = 0;\n             a\n                 ? d\n                 : @\"b\nc\";\n             i++)\n        {\n        }\n    }\n}");
+    }
+
+    /// <summary>
     /// Verifies the same at the default maximum line length, where a line between the braces is too long
     /// </summary>
     /// <param name="input">The header</param>
@@ -640,6 +675,31 @@ public class ForHeaderStackedConstructTests : FormatterTestsBase
     public void HeaderIsLaidOutAgainAfterALineBreakNextToAComment(string input, string expected)
     {
         AssertRuleResult(InMethod(input + "\n{\n}"), InMethod(expected + "\n{\n}"), maximumLineLength: 60);
+    }
+
+    /// <summary>
+    /// Verifies that a header is laid out again as well when the wrap breaks a construct and a phase then starts a line behind a comment
+    /// in front of it: what the wrap broke before is joined when its line now fits and stays broken when it does not
+    /// </summary>
+    /// <param name="part">The part of the header the construct stands in</param>
+    /// <param name="input">The construct</param>
+    /// <param name="expected">The expected construct</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-099")]
+    [Requirement("FMT-PIPE-042")]
+    [DataRow("Initializer", "new[] /* c */ { aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbb }", "new[] /* c */\n{ aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbb }", DisplayName = "Array, the initializer fits")]
+    [DataRow("Initializer", "new[] /* c */ { aaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbb }", "new[] /* c */\n{\n    aaaaaaaaaaaaaaaaaa,\n    bbbbbbbbbbbbbbbbbb\n}", DisplayName = "Array, the initializer is still too long")]
+    [DataRow("Initializer", "new[] /* c */ { aaaa, bbbb }, k = Put(dddd, eeee)", "new[] /* c */\n{ aaaa, bbbb }, k = Put(dddd, eeee)", DisplayName = "Array, a later list fits")]
+    [DataRow("Condition", "aaaaaaaaaaaaaaaaaaaaaaaa is ( /* c */ bbbbbb or cccccc)", "aaaaaaaaaaaaaaaaaaaaaaaa is\n                         ( /* c */\n                             bbbbbb or cccccc\n                         )", DisplayName = "Pattern, the chain fits")]
+    [DataRow("Condition", "aaaaaaaaaaaaaaaaaaaaaaaa is ( /* c */ bbbbbbbbbb or cccccccccc)", "aaaaaaaaaaaaaaaaaaaaaaaa is\n                         ( /* c */\n                             bbbbbbbbbb\n                             or cccccccccc\n                         )", DisplayName = "Pattern, the chain is still too long")]
+    public void HeaderIsLaidOutAgainAfterAPhaseStartsALineBehindAComment(string part, string input, string expected)
+    {
+        var output = InMethod(Fill(_headers[part].Stacked, PartPlaceholder, expected));
+
+        AssertRuleResult(InMethod(Fill(_headers[part].OneLine, PartPlaceholder, input)), output, maximumLineLength: 60);
+        AssertRuleResult(InMethod(Fill(_headers[part].OneLine, PartPlaceholder, input.Replace("/* c */ ", "/* c */\n", StringComparison.Ordinal))),
+                         output,
+                         maximumLineLength: 60);
     }
 
     /// <summary>
