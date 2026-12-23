@@ -41,7 +41,7 @@ First batch, answered 2026-12-23: the recommended option, A, for every question.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | Must change doc entry 2 say that RH5201 or RH5203 can report code behind a list once the fix joined the list? | Yes, one sentence, written by the spec author together with the maintainer's answers | It completes the record | RH5108-003 decides the output unchanged | open |
+| 1 | Skeptic | Must change doc entry 2 say that RH5201 or RH5203 can report code behind a list once the fix joined the list? | Yes, one sentence, written by the spec author together with the maintainer's answers | It completes the record | RH5108-003 decides the output unchanged | 85fc82a |
 | 2 | Skeptic | Is the column of the code behind a lambda's list (item 3 of `01-spec-author.md`) an output question? | No, left out of the batch | RH5108-003, unchanged, gives exactly one output | Same | - |
 | 3 | Skeptic | Does the analyzer check every `ParameterListSyntax`, or keep a list of owners? | Every `ParameterListSyntax` | RH5108-001 states that the parentheses decide; a list of owners can drift from it | Both give the same diagnostics for every owner (`02-skeptic.md`) | open |
 
@@ -53,4 +53,4 @@ First batch, answered 2026-12-23: the recommended option, A, for every question.
 
 Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Last step: the maintainer answered the first batch, A throughout. Next: spec author (fresh, `03-spec-author.md`): `Status: Accepted`, the answers under `Decisions`, decision 1. Then the test implementer (`04-test-implementer.md`).
+Last step: spec author (`03-spec-author.md`, 85fc82a; change doc `Accepted`, nothing open). Next: test implementer (`04-test-implementer.md`), then the implementer (`05-implementer.md`).
