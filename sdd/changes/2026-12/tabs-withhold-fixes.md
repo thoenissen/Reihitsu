@@ -486,6 +486,10 @@ The maintainer decided this (section 8) for RH8304, RH8305, and RH8307; the list
 
 The maintainer decided this (section 7).
 
+### A raw string literal in a construct whose line starts in column 0 keeps its value
+
+FMT-PIPE-035 (*The later lines of a part*) already decides this output (section 9), and this change does not alter that decision: every line of the literal moves by the same number of columns, so the content keeps its columns behind the closing quotes and the value stays. The code removed columns of the content instead. It is repaired in this change, because the fixes that section 4 newly offers reach the same place with tabs, and the fix would damage the string.
+
 ### The general notes name the directive lines and the way out where RH5601 is off
 
 The maintainer decided the text in section 10.
