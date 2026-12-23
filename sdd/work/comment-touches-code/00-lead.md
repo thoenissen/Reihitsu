@@ -69,16 +69,17 @@ Batch 2: the maintainer chose the recommended option for both questions.
 | 11 | implementer | With `DocumentationMode.None`, the formatter would space the `/** d */` of `int _a;/** d */int _b;` | dropped | no caller passes `None` to the formatter (`sdd/policy.md`, *Supported inputs*) | no caller reaches the output | - |
 | 12 | implementer, disputed test | `CostTestCategoryTests` lacks the new cost class in its list | the list is extended | the list enumerates the cost classes, and the run adds one | internal test | adfe3d9 |
 | 13 | spec author, difference | The change doc claimed the formatter writes the lines of the bracket block that it refuses | sentence corrected | FMT-UNSUP-017, unchanged, states the refusals, and `main` behaves the same | behavior unchanged | 1e562df |
+| 14 | auditor, architecture finding (finding 1) | An RH5111 fix behind `a/* c */?.` aligns a link to a column that holds a space the fix does not write | The class is refused in the formatter: with a context, a missing space outside the target stays missing, during the layout too. RH5111 keeps its fix | refusing at the cause covers every caller and needs no modelling; FMT-PIPE-010 and FMT-SPACE-046 (*Only in the code that is formatted*) already state it | restores the output of `main`, which RH5111-006 demands | pending |
 
 ## Follow-up candidates
 
-None yet.
+| Candidate | Handover | Outcome |
+|---|---|---|
+| RH5111 fix misplaces a link when the receiver in front of `?.` holds extra whitespace, `a  .B?.B` | `14-auditor.md` | register (damages no code; no corpus hit in `src/`) |
+| The formatter refuses its own output for `$"{a/** d */,5}"` | `14-auditor.md` | register (comment text and order kept; no corpus hit known) |
 
 ## Progress
 
-- Audited SHA: none
-- Last step: `origin/main` (6ff1143) merged (`09-spec-author.md`, 3e10c61); no output question is open
-- Repairs of the merge done (`10-implementer.md`, 322a5e1; `11-test-implementer.md`, dde2e50)
-- Cleaner (bf8f7d8) and spec checker (4f0141a) passed
-- Next: full audit (`14-auditor.md`), validator, publish
+- Audited SHA: aed5b48 (full audit), one finding, decided as row 14; an architecture finding uses no repair round
+- Next: test implementer (`15-test-implementer.md`), implementer (`16-implementer.md`), cleaner, spec checker, auditor on the repair only, validator, publish
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
