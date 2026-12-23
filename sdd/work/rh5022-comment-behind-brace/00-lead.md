@@ -44,4 +44,4 @@
 
 ## Next step
 
-Test implementer (`06-test-implementer.md`), then the implementer.
+Implementer (`07-implementer.md`), then the cleaner.
