@@ -75,6 +75,7 @@ Third batch, answered "as recommended":
 | 18 | Cleaner | The spec worklist and the tests of the third answer run at the same time | Two agents in parallel in the shared tree | They write separate paths, `sdd/specs` and `sdd/changes` against `tests/` | Internal | _none_ |
 | 19 | Spec author | `BlankLineCodeFixUtilities` is not named as a code owner of SHARED-FIX-016 | Accepted: it owns `shared/statement-blank-lines.md`, and a type owns one spec | `sdd/README.md` | Internal | 5389934 |
 | 20 | Merge | `origin/main` (2ad336e) is merged before the spec check instead of after it | Merged; the spec author resolved the `Uses` row of `pipeline.md`, a test implementer the RH5108 tests | The spec check then reads the tree the auditor reads | No expected value changed | the merge commit |
+| 21 | Spec checker | Finding 2: the casing Fix All drops a withheld name from its same-new-name group, so it renames the clean counterpart. Replaces decision 16 | The code is brought back to SHARED-CASING-010: a withheld name stays a member of its group, for a reported tab and for a hiding carrier, and is itself not renamed. Routed to the test implementer and the implementer, not to the spec author | The unchanged requirement says to skip every member of the group; accepting the side effect in decision 16 was wrong | The unchanged requirement gives exactly this output | _pending_ |
 
 ## Follow-up candidates
 
@@ -83,8 +84,11 @@ Third batch, answered "as recommended":
 
 ## State
 
-`origin/main` (2ad336e) merged; conflicts resolved (`08-spec-author.md`, *Merge of main*; `10-test-implementer.md`). Running at the same time: cleaner (`11-cleaner.md`) and spec checker (`12-spec-checker.md`).
+`origin/main` (2ad336e) merged. Spec check done (`12-spec-checker.md`, two findings): repair round 1. Worklist:
 
-Next step: auditor (`13-auditor.md`), full audit, with the SHA of `origin/main` in its prompt; then the validator.
+- finding 1, spec author (`13-spec-author.md`): the change doc's `Decisions` gets an entry for section 9, which FMT-PIPE-035 already decides;
+- finding 2 (decision 21), test implementer (`14-test-implementer.md`), then implementer (`15-implementer.md`).
+
+Next step after both: cleaner, spec checker on the repair, then the full audit with the SHA of `origin/main` in its prompt, then the validator.
 
 With the run's note: delete `squad/deferred/tab-refusal-for-kept-parts-stated-twice.md`; update the entry `argument-list-parts-and-guard-copies.md`, which quotes a deleted check.
