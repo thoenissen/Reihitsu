@@ -29,6 +29,8 @@ Question 4 came from an exception the lead accepted at the skeptic's stage as a 
 
 The SDK installer's host was blocked by the session's network. The SDK came from the distribution packages on `packages.microsoft.com` and was unpacked into `$HOME/.dotnet`.
 
+After publishing, the maintainer asked for a merge of `main` (#2431, wrapping by width). It conflicted in two documents to which both sides had added independent entries. The spec author resolved them, the cleaner wrapped four C# files by the new rule, and the validator ran the full set on the merged tree; there was no second audit. These spawns are not in the usage and time below.
+
 ## Usage
 
 Session `6deed5b0-623f-5b05-9e52-98c65b414630`. Responses counted once per message id. Models are named by tier (large, medium, small), as `.claude/agents/README.md` assigns them. Prices are not applied; compute a cost from the tokens and the tier.
