@@ -50,4 +50,6 @@ None yet.
 
 ## Next step
 
+The run moves to a new session, at the maintainer's request, because this one started without the repository. The new session takes over this branch and thoenissen/Reihitsu#2458. The spec author was started and stopped before it wrote anything, so its stage starts from the beginning. Decision 2 applied to the old session only: spawn the roles by their `subagent_type`.
+
 Spec author, then skeptic, then the output questions before the test implementer.
