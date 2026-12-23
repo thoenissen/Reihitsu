@@ -14,7 +14,7 @@
 - **`for` headers are on one line or one part per line.** A header that fits stands on one line, also when the author wrapped it. A header that is too long, or one of whose parts has to span several lines, gets its initializers, its condition, and its incrementors on a line each, an empty one included, and what stands inside a part is wrapped only when the line of that part is still too long (FMT-BREAK-099, FMT-INDENT-042).
 - **Tuples stand on one line.** Nothing in a tuple or on the left side of a deconstruction is wrapped because of its length, and the line breaks an author wrote there are joined, also when the line becomes too long. A tuple that cannot stand on one line gets one element per line (FMT-BREAK-100).
 - **Lines within the limit.** The layouts of `for` headers and tuples are the part of this change that also reaches them.
-- **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a tuple type (FMT-BREAK-097), and an operator directly in an index (FMT-BREAK-101). What stands inside or in front of them is wrapped.
+- **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a tuple type (FMT-BREAK-097), and an operator directly in an index or in the size of an array (FMT-BREAK-101). What stands inside or in front of them is wrapped.
 - **Nothing is held back any more.** Until now a call inside or in front of one of these constructs stayed on its long line (FMT-BREAK-086). Every one of them is now a break point or never will be, so the requirement is retired.
 - **Otherwise, nothing changes within the limit.** A wrap the author wrote on lines that fit stays outside `for` headers and tuples, and so does an array's arrangement in rows.
 - **Code fixes.** They still never wrap a line because of its length (SHARED-FIX-014), but they format as the formatter does, so they join the line breaks in a `for` header or a tuple they lay out, or that holds what they lay out (FMT-PIPE-024), and give a header or a tuple that cannot stand on one line its new layout.
@@ -2949,6 +2949,92 @@ class C
 }
 ```
 
+### 28. Formatter · operators in the size of an array, and a `? :` around a call in an index
+
+An operator directly in the size of an array stays, as in an index: in `new int[…]`, with several dimensions too, in `stackalloc int[…]`, and in the size of a fixed-size buffer (`fixed byte data[…]`), whose lines are the same before and after. A call in the size, and an operator in a call's argument inside it, is wrapped. When a call inside a `? :` that stands directly in an index or a size is wrapped, the `? :` spans several lines and gets one branch per line, as anywhere else; the call was held back until now.
+
+Input:
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic tokens, dynamic module, dynamic access)
+    {
+        var widths = new int[module.PublicMembers.Count + module.InternalMembers.Count + 1];
+        var table = new int[module.DisplayNameOfTheOwner.Length + 1, module.FullName.Length + 1];
+        var offsets = new int[access.Find(module.Name, module.Owner, module.Revision) + 1];
+        var heights = new int[access.Sum(module.PublicMembers.Count + module.Revision) + 1];
+        var entry = tokens[module.IsActive ? access.Find(module.Name, module.Owner, 1) : 0];
+    }
+
+    int N(int count, int width, int height, int border)
+    {
+        Span<int> items = stackalloc int[count * width + count * height + border + 1];
+
+        return items[0];
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic tokens, dynamic module, dynamic access)
+    {
+        var widths = new int[module.PublicMembers.Count + module.InternalMembers.Count + 1];
+        var table = new int[module.DisplayNameOfTheOwner.Length + 1, module.FullName.Length + 1];
+        var offsets = new int[access.Find(module.Name, module.Owner, module.Revision) + 1];
+        var heights = new int[access.Sum(module.PublicMembers.Count + module.Revision) + 1];
+        var entry = tokens[module.IsActive ? access.Find(module.Name, module.Owner, 1) : 0];
+    }
+
+    int N(int count, int width, int height, int border)
+    {
+        Span<int> items = stackalloc int[count * width + count * height + border + 1];
+
+        return items[0];
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic tokens, dynamic module, dynamic access)
+    {
+        var widths = new int[module.PublicMembers.Count + module.InternalMembers.Count + 1];
+        var table = new int[module.DisplayNameOfTheOwner.Length + 1, module.FullName.Length + 1];
+        var offsets = new int[access.Find(module.Name,
+                                          module.Owner,
+                                          module.Revision) + 1];
+        var heights = new int[access.Sum(module.PublicMembers.Count
+                                         + module.Revision) + 1];
+        var entry = tokens[module.IsActive
+                               ? access.Find(module.Name,
+                                             module.Owner,
+                                             1)
+                               : 0];
+    }
+
+    int N(int count, int width, int height, int border)
+    {
+        Span<int> items = stackalloc int[count * width + count * height + border + 1];
+
+        return items[0];
+    }
+}
+```
+
 ## Decisions
 
 ### The order, the forms, and authored layout — maintainer, 1.9.0 question round, questions 3 and 4, answer A each
@@ -2977,9 +3063,15 @@ The reason gives the same output for the cases the answer does not name:
 
 What stands in a call's arguments or between braces inside the index is wrapped as anywhere else, and a collection expression is no index.
 
+A call inside a `? :` that stands directly in an index is wrapped as well, and the `? :` around it then gets one branch per line: the answer wraps the call, and FMT-BREAK-018, which this change leaves as it is there, gives a `? :` on several lines that form.
+
+### Operators in the size of an array — maintainer, seventh batch, question 14, answer A
+
+An operator directly in the size of an array is never broken because of the line's length, as in an index, and a call inside the size is still wrapped. The sizes are those of `new int[…]`, `stackalloc int[…]`, and a fixed-size buffer; the list is complete. Which operators these are, when one stands directly in the size, and what a `? :` around a wrapped call gets is decided as for an index.
+
 ### An operator with a number on its right — maintainer, sixth batch, question 13, answer B
 
-Outside an index, an operator with a number on its right (`… + 1`, `….Length - 1`) breaks like any other, also when it is the only one: operators are broken anyway, and a line that starts with the operator shows better what still follows. Comparisons keep their own answer (above).
+Outside an index and the size of an array, an operator with a number on its right (`… + 1`, `….Length - 1`) breaks like any other, also when it is the only one: operators are broken anyway, and a line that starts with the operator shows better what still follows. Comparisons keep their own answer (above).
 
 ### Array initializers — maintainer, question 3, answer A
 
@@ -3061,7 +3153,8 @@ The maintainer's answers and the two issues name no other construct. The line br
 ## Alternatives considered
 
 - **Breaking `== null` in front of its operator** — rejected by the maintainer: a line with `== null` alone hardly shortens the line above it.
-- **Breaking an operator in an index like any other** — rejected by the maintainer: it tears the index apart and hardly shortens the line.
+- **Breaking an operator in an index or in the size of an array like any other** — rejected by the maintainer: it tears the index or the size apart and hardly shortens the line.
+- **Leaving a call inside a `? :` in an index on its long line** — rejected: a call in an index is wrapped, whatever stands around it.
 - **Keeping a single operator with a number on its right behind the code in front of it, as a comparison** — rejected by the maintainer: the operator at the start of a line shows what still follows.
 - **Breaking only the last run of the same operator** — rejected by the maintainer: `a + b - c` is one expression.
 - **Moving only the braces of an array initializer, or breaking only the row that is too long** — rejected by the maintainer.

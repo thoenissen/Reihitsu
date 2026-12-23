@@ -1308,7 +1308,7 @@ class C
 
 An argument list in parentheses and a parameter list in parentheses, each with two or more elements, are break points: the formatter MUST put every element on its own line, with the first one behind the opening parenthesis (FMT-BREAK-011, FMT-BREAK-012). The argument list may be that of a call, an object creation, a constructor initializer, or a base type; the parameter list is any that FMT-BREAK-011 names except an indexer's: a method's, a constructor's, an operator's, a delegate's, a local function's, a primary constructor's, a record's, a union's case-type list, an anonymous method's, and a parenthesized lambda's.
 
-A list with one element MUST NOT be broken because of its length; a chain or a list inside that element is a break point of its own. A list whose elements the phases join onto one line whenever a line break stands between two of them is no break point either (FMT-BREAK-077). Today these are an index list, a type argument list, a type parameter list, and a function-pointer parameter list (FMT-BREAK-014), and an indexer's parameter list (FMT-BREAK-058). An argument list inside an index is a break point like any other; an operator directly in an index is none (FMT-BREAK-101).
+A list with one element MUST NOT be broken because of its length; a chain or a list inside that element is a break point of its own. A list whose elements the phases join onto one line whenever a line break stands between two of them is no break point either (FMT-BREAK-077). Today these are an index list, a type argument list, a type parameter list, and a function-pointer parameter list (FMT-BREAK-014), and an indexer's parameter list (FMT-BREAK-058). An argument list inside an index is a break point like any other; an operator directly in an index or an array size is none (FMT-BREAK-101).
 
 Why: The first element stays behind the opening parenthesis, so a list with one element has no gap to break. A line break the phases remove cannot be kept by a wrap.
 
@@ -1616,7 +1616,7 @@ class C
 
 ### FMT-BREAK-089 — An operator chain breaks in front of every operator
 
-A chain of binary operators is a break point: the formatter MUST put every operator of the chain at the start of a line of its own, followed by its right operand, the form FMT-BREAK-017 gives a wrapped operator. A chain is a binary expression together with every binary expression of the same rank that is its left or right operand, directly and not through parentheses, and so on down. The ranks are `+` and `-`; `*`, `/`, and `%`; `<<`, `>>`, and `>>>`; `==` and `!=`; and `<`, `<=`, `>`, and `>=`; every other operator is a rank of its own: `&&`, `||`, `&`, `|`, `^`, and `??`. The `is` of a type test and `as` are no operator of a chain, so a call in front of them is wrapped instead; a comparison with a literal is FMT-BREAK-090's, and an operator directly in an index is FMT-BREAK-101's.
+A chain of binary operators is a break point: the formatter MUST put every operator of the chain at the start of a line of its own, followed by its right operand, the form FMT-BREAK-017 gives a wrapped operator. A chain is a binary expression together with every binary expression of the same rank that is its left or right operand, directly and not through parentheses, and so on down. The ranks are `+` and `-`; `*`, `/`, and `%`; `<<`, `>>`, and `>>>`; `==` and `!=`; and `<`, `<=`, `>`, and `>=`; every other operator is a rank of its own: `&&`, `||`, `&`, `|`, `^`, and `??`. The `is` of a type test and `as` are no operator of a chain, so a call in front of them is wrapped instead; a comparison with a literal is FMT-BREAK-090's, and an operator directly in an index or an array size is FMT-BREAK-101's.
 
 - **Another rank.** An operand whose operator has another rank is a chain of its own inside the outer one: `a && b || c && d` breaks at the `||`, and a `&&` only when its line is still longer than the maximum line length (FMT-BREAK-079).
 - **Parentheses.** An operand in parentheses is no part of the chain around it, also when its operator has the same rank; the chain inside the parentheses is a break point of its own.
@@ -1786,7 +1786,7 @@ class C
 
 ### FMT-BREAK-091 — A conditional expression that is too long breaks in front of `?` and `:`
 
-A conditional expression is a break point: the formatter MUST put its `?` and its `:` at the start of lines of their own, each followed by its branch (FMT-BREAK-018). Its condition and its branches lie inside it and MUST be broken only when their line is still longer than the maximum line length (FMT-BREAK-079). One that stands directly in an index is no break point (FMT-BREAK-101).
+A conditional expression is a break point: the formatter MUST put its `?` and its `:` at the start of lines of their own, each followed by its branch (FMT-BREAK-018). Its condition and its branches lie inside it and MUST be broken only when their line is still longer than the maximum line length (FMT-BREAK-079). One that stands directly in an index or an array size is no break point (FMT-BREAK-101).
 
 Why: The two branches are what the expression chooses between, so they stand one below the other; breaking a call inside one of them first would hide the choice.
 
@@ -1833,7 +1833,7 @@ class C
 
 ### FMT-BREAK-092 — A pattern chain breaks in front of every combinator
 
-The chain of a binary pattern, as FMT-BREAK-017 defines it, is a break point: the formatter MUST put every `or` and every `and` of the chain at the start of a line of its own, the form FMT-BREAK-017 gives a wrapped chain. A parenthesized pattern is no break point itself; when the chain inside it breaks, the pattern gets its multi-line form (FMT-BREAK-022). A chain directly in an index is no break point (FMT-BREAK-101).
+The chain of a binary pattern, as FMT-BREAK-017 defines it, is a break point: the formatter MUST put every `or` and every `and` of the chain at the start of a line of its own, the form FMT-BREAK-017 gives a wrapped chain. A parenthesized pattern is no break point itself; when the chain inside it breaks, the pattern gets its multi-line form (FMT-BREAK-022). A chain directly in an index or an array size is no break point (FMT-BREAK-101).
 
 Why: The alternatives of a pattern are peers like the operands of a condition, and a chain wrapped at one combinator is wrapped at all of them wherever its line breaks come from.
 
@@ -2455,17 +2455,18 @@ class C
 }
 ```
 
-### FMT-BREAK-101 — An operator in an index is not broken because of its length
+### FMT-BREAK-101 — An operator in an index or an array size is not broken because of its length
 
-An operator that stands directly in an index is no break point: the formatter MUST NOT break the line in front of it because of the line's length, however many operators the index holds. The operators are those of the chains of binary operators (FMT-BREAK-089), the `?` and `:` of a conditional expression (FMT-BREAK-091), and the `or` and `and` of a pattern chain (FMT-BREAK-092). The list of an index is the one FMT-BREAK-014 names: that of an element access (`values[i]`), of a conditional element access (`values?[i]`), and of an index in an object or dictionary initializer (`[i] = value`).
+An operator that stands directly in an index or in the size of an array is no break point: the formatter MUST NOT break the line in front of it because of the line's length, however many operators the index or the size holds. The operators are those of the chains of binary operators (FMT-BREAK-089), the `?` and `:` of a conditional expression (FMT-BREAK-091), and the `or` and `and` of a pattern chain (FMT-BREAK-092). The list of an index is the one FMT-BREAK-014 names: that of an element access (`values[i]`), of a conditional element access (`values?[i]`), and of an index in an object or dictionary initializer (`[i] = value`). The size of an array is what stands in the brackets of an array creation (`new int[n]`, with several dimensions `new int[n, m]`), of a `stackalloc` array creation (`stackalloc int[n]`), and of a fixed-size buffer's declarator (`fixed int data[n];`).
 
-- **Directly in an index.** An operator stands directly in an index when the innermost delimiters around it are the brackets of the index. Parentheses around nothing but an expression or a pattern are not counted as delimiters, so neither they nor what else stands around the operator without delimiters of its own, such as a unary operator, a range's `..`, or another operator, make a difference. An operator between the parentheses of a call's arguments, between the braces of a block or an initializer, or between the brackets of a collection expression inside the index does not stand directly in it, and is a break point like any other.
-- **Other break points in an index.** A call's argument list, a method chain, and every other construct FMT-BREAK-077 names besides the operators is a break point in an index as anywhere else.
-- **Operators around an index.** An operator outside the brackets breaks like any other, also when its operands are element accesses.
+- **Directly in an index or a size.** An operator stands directly in an index or a size when the innermost delimiters around it are the brackets of the index or the size. Parentheses around nothing but an expression or a pattern are not counted as delimiters, so neither they nor what else stands around the operator without delimiters of its own, such as a unary operator, a range's `..`, or another operator, make a difference. An operator between the parentheses of a call's arguments, between the braces of a block or an initializer, or between the brackets of a collection expression inside the index or the size does not stand directly in it, and is a break point like any other.
+- **Other break points in the brackets.** A call's argument list, a method chain, and every other construct FMT-BREAK-077 names besides the operators is a break point in an index or a size as anywhere else. The comma between two sizes is none, as FMT-BREAK-077 names no list of sizes.
+- **A conditional expression around a construct that breaks.** When a construct inside a conditional expression directly in an index or a size is broken, the conditional expression spans several lines, and its `?` and `:` start lines of their own (FMT-BREAK-018). An operator of a binary chain stays on the line on which its left operand ends.
+- **Operators around the brackets.** An operator outside the brackets breaks like any other, also when its operands are element accesses.
 
-This requirement decides only what the line's length does: a line break the author wrote next to such an operator stays, and is laid out as FMT-BREAK-017 and FMT-BREAK-018 state.
+This requirement decides only what the line's length does to the operator: a line break the author wrote next to such an operator stays, and is laid out as FMT-BREAK-017 and FMT-BREAK-018 state.
 
-Why: An index names one element and reads as one piece with the code in front of its bracket. A line break in it tears it apart, and the line hardly becomes shorter, because the code behind the index moves with it. The arguments of a call, the code between braces, and the elements of a collection expression have a layout of their own, whatever stands around them. The maintainer decided that an operator in an index stays and that a call in it wraps.
+Why: An index names one element and reads as one piece with the code in front of its bracket. A line break in it tears it apart, and the line hardly becomes shorter, because the code behind the index moves with it. A size stands in the same brackets behind the type it belongs to, and a line break tears it apart in the same way. The arguments of a call, the code between braces, and the elements of a collection expression have a layout of their own, whatever stands around them. The maintainer decided that an operator in an index or in the size of an array stays and that a call in it wraps.
 
 Example — with the maximum line length 80; the operators in the index of the first two statements stay, so their lines stay long; the call in the index of `found` breaks; in `total` and `width`, the operators stand outside an index and break, the one with a number on its right included:
 
@@ -2565,5 +2566,73 @@ class C
     {
         return count();
     }
+}
+```
+
+Example — with the maximum line length 80; the operators in the sizes of `widths`, `table`, and `items` stay, so their lines stay long; the call in the size of `offsets` and the operator in a call's argument in that of `heights` break; the call in the index of `entry` breaks, and the conditional expression around it then has one branch per line:
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic tokens, dynamic module, dynamic access)
+    {
+        var widths = new int[module.PublicMembers.Count + module.InternalMembers.Count + 1];
+        var table = new int[module.DisplayNameOfTheOwner.Length + 1, module.FullName.Length + 1];
+        var offsets = new int[access.Find(module.Name, module.Owner, module.Revision) + 1];
+        var heights = new int[access.Sum(module.PublicMembers.Count + module.Revision) + 1];
+        var entry = tokens[module.IsActive ? access.Find(module.Name, module.Owner, 1) : 0];
+    }
+
+    int N(int count, int width, int height, int border)
+    {
+        Span<int> items = stackalloc int[count * width + count * height + border + 1];
+
+        return items[0];
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(dynamic tokens, dynamic module, dynamic access)
+    {
+        var widths = new int[module.PublicMembers.Count + module.InternalMembers.Count + 1];
+        var table = new int[module.DisplayNameOfTheOwner.Length + 1, module.FullName.Length + 1];
+        var offsets = new int[access.Find(module.Name,
+                                          module.Owner,
+                                          module.Revision) + 1];
+        var heights = new int[access.Sum(module.PublicMembers.Count
+                                         + module.Revision) + 1];
+        var entry = tokens[module.IsActive
+                               ? access.Find(module.Name,
+                                             module.Owner,
+                                             1)
+                               : 0];
+    }
+
+    int N(int count, int width, int height, int border)
+    {
+        Span<int> items = stackalloc int[count * width + count * height + border + 1];
+
+        return items[0];
+    }
+}
+```
+
+Example — with the maximum line length 80, the size of a fixed-size buffer; the input below is kept as written:
+
+```csharp
+unsafe struct Block
+{
+    public fixed byte Content[HeaderLengthOfTheBlock + BodyLengthOfTheBlock + TrailerLength];
+
+    const int HeaderLengthOfTheBlock = 4;
+    const int BodyLengthOfTheBlock = 128;
+    const int TrailerLength = 4;
 }
 ```
