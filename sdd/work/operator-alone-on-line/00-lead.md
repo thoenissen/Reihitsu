@@ -7,7 +7,7 @@
 
 ## Maintainer answers
 
-None yet.
+- Escalation 8 (existing claim): the claim is the maintainer's own; this session takes over the branch and PR #2467 and creates no new branch, claim commit, or pull request.
 
 ## Decisions taken
 
@@ -23,4 +23,5 @@ None yet.
 - Done: claim (branch and draft PR #2467), intake check, lane.
 - A first spec author was stopped before it wrote anything; no handover, change doc, or spec diff exists.
 - The first session was started without the repository. The run is handed over to a new session that takes over this branch and PR #2467.
+- New session: takeover done, `scripts/prepare.sh` ran, branch is not behind `origin/main` (dedcf31).
 - Next: spec author, from the start.
