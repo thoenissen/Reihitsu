@@ -486,15 +486,15 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("class C\n{\n    int _a;\n    int F() =>[R] 1;[E]\n    int _b;\n}", DisplayName = "Member in front of another member")]
-    [DataRow("class C\n{\n    int F() =>[R] 1;[E]\n}", DisplayName = "Last member of a type")]
+    [DataRow("class C\n{\n    int F() =>[R] 1;[E]}", DisplayName = "Last member of a type")]
     [DataRow("class C\n{\n    void M()\n    {[R]        M();\n    }[E]\n    int _a;\n}", DisplayName = "Member with a block body")]
     [DataRow("enum E\n{\n    A =[R] 1,[E]\n    B\n}", DisplayName = "Enum member with the end behind its comma")]
     [DataRow("enum E\n{\n    A =[R] 1[E]    ,\n    B\n}", DisplayName = "Enum member with the end in front of its comma")]
-    [DataRow("enum E\n{\n    A =[R] 1[E]\n}", DisplayName = "Last enum member without a comma")]
-    [DataRow("enum E\n{\n    A =[R] 1,[E]\n}", DisplayName = "Last enum member with a comma")]
+    [DataRow("enum E\n{\n    A =[R] 1[E]}", DisplayName = "Last enum member without a comma")]
+    [DataRow("enum E\n{\n    A =[R] 1,[E]}", DisplayName = "Last enum member with a comma")]
     [DataRow("class C\n{\n    class D[R]    {\n        int _a;\n    }[E]\n    int _b;\n}", DisplayName = "Header of a nested type")]
     [DataRow("class C[R]{\n    int _a;\n}[E]", DisplayName = "Header of the last type of the file")]
-    [DataRow("static class X\n{\n    extension(int value)[R]    {\n        public int Twice() => value * 2;\n    }[E]\n}", DisplayName = "Header of an extension block")]
+    [DataRow("static class X\n{\n    extension(int value)[R]    {\n        public int Twice() => value * 2;\n    }[E]}", DisplayName = "Header of an extension block")]
     [DataRow("enum E[R]{\n    A\n}[E]class C\n{\n}", DisplayName = "Header of an enum")]
     [DataRow("namespace N[R]{\n    class C\n    {\n    }\n}[E]namespace O\n{\n}", DisplayName = "Header of a namespace")]
     [DataRow("namespace[R] N;\nclass C\n{\n}[E]", DisplayName = "File-scoped namespace that ends with the file")]
@@ -603,6 +603,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     [TestMethod]
     [Requirement("SHARED-TYPEREGION-005")]
     [Requirement("RH7303-001")]
+    [Requirement("RH7303-005")]
     public async Task RegionWithoutAnEndRegionInAnExpressionBodyIsReportedWithoutAFix()
     {
         const string source = """
@@ -617,6 +618,71 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
                               """;
 
         await VerifyNoCodeFixIsOffered(source, static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#endregion</c> inside an element is reported when no <c>#region</c> opens it, and that no fix is offered
+    /// </summary>
+    /// <param name="source">Source in which <c>[E]</c> stands for a reported <c>#endregion</c> line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C\n{\n    void M()\n    {[E]        M();\n    }\n}", DisplayName = "Block body")]
+    [DataRow("class C\n{\n    int F() =>[E]        1;\n}", DisplayName = "Expression body")]
+    [DataRow("class C\n{\n    void M(int a,[E]           int b)\n    {\n    }\n}", DisplayName = "Parameter list")]
+    [DataRow("class C[E]{\n}", DisplayName = "Header of a type")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-005")]
+    public async Task EndRegionThatNoRegionOpensInsideAnElementIsReportedWithoutAFix(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(WriteDirectives(source, endOfLine), static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#region</c> in a method body and an <c>#endregion</c> in a branch of an <c>#if</c> below it, which the
+    /// compiler does not pair, are both reported, and that no fix is offered for either
+    /// </summary>
+    /// <param name="condition">Condition of the <c>#if</c>, which decides whether the branch is compiled</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("true", DisplayName = "Compiled branch")]
+    [DataRow("false", DisplayName = "Excluded branch")]
+    [Requirement("RH7303-001")]
+    [Requirement("RH7303-005")]
+    public async Task EndRegionInABranchWhoseRegionStandsOutsideTheBranchIsReportedWithoutAFix(string condition)
+    {
+        var source = $"class C\n{{\n    void M()\n    {{[R]        M();\n#if {condition}[E]#endif\n        M();\n    }}\n}}";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(WriteDirectives(source, endOfLine), static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#endregion</c> between two members that no <c>#region</c> opens is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [Requirement("RH7303-002")]
+    public async Task EndRegionThatNoRegionOpensBetweenTwoMembersIsNotReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int F() => 1;
+
+                                  #endregion
+
+                                  int _a;
+                              }
+                              """;
+
+        await Verify(source, static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
     /// <summary>

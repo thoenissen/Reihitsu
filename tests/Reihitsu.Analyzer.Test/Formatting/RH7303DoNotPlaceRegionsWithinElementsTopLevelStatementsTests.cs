@@ -255,6 +255,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
     [DataRow("System.Console.WriteLine(\n{|RH7303:#endregion|}\n1);", DisplayName = "#endregion inside a statement")]
     [Requirement("SHARED-TYPEREGION-008")]
     [Requirement("RH7303-001")]
+    [Requirement("RH7303-005")]
     public async Task DirectiveWithoutAPartnerInFrontOfATokenOfAStatementIsReportedWithoutAFix(string source)
     {
         await VerifyNoCodeFixIsOffered(source,

@@ -509,6 +509,34 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
+    /// Verifies that one Fix All application over two empty regions at the end of the file leaves the last code as the end of the
+    /// file, as the single fixes do, whether or not a line break follows the last <c>#endregion</c>
+    /// </summary>
+    /// <param name="between">Lines between the two regions</param>
+    /// <param name="end">Text behind the last <c>#endregion</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("", "", DisplayName = "Directly below each other")]
+    [DataRow("\n", "", DisplayName = "Blank line between the regions")]
+    [DataRow("", "\n", DisplayName = "Directly below each other, with a line break at the end")]
+    [DataRow("\n", "\n", DisplayName = "Blank line between the regions, with a line break at the end")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllRemovesTwoEmptyRegionsAtTheEndOfTheFileInOneApplication(string between, string end)
+    {
+        var testData = $"class C\n{{\n}}\n\n{{|RH7310:#region First|}}\n#endregion\n{between}{{|RH7310:#region Second|}}\n#endregion{end}";
+        const string fixedData = "class C\n{\n}";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testData, endOfLine),
+                         ConvertEndOfLine(fixedData, endOfLine),
+                         static test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
     /// Verifies that regions holding only whitespace and line breaks are reported on their region directive, also at the top level of a file
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

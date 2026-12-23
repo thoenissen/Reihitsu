@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -39,7 +40,8 @@ public class RegionDirectivePlacementCostTests
 
     /// <summary>
     /// Verifies that many members with a region in their parameter list and one that ends directly behind them are analyzed in time
-    /// proportional to their number
+    /// proportional to their number. Each member has its own name, because the compiler takes quadratic time to report diagnostics in
+    /// members that share a signature
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -48,7 +50,7 @@ public class RegionDirectivePlacementCostTests
         await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH7303DoNotPlaceRegionsWithinElementsAnalyzer>(TestContext,
                                                                                                                    DocumentationMode.Parse,
                                                                                                                    BaseSize,
-                                                                                                                   static size => $"class C\n{{\n{AnalysisCostVerifier.Repeat("int M(\n#region R\nint a\n#endregion\n) =>\n#region S\n1;\n#endregion\n", size)}}}",
+                                                                                                                   static size => $"class C\n{{\n{string.Concat(Enumerable.Range(0, size).Select(static index => $"int M{index}(\n#region R\nint a\n#endregion\n) =>\n#region S\n1;\n#endregion\n"))}}}",
                                                                                                                    static size => 4 * size)
                                   .ConfigureAwait(false);
     }

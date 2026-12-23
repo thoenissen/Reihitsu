@@ -480,7 +480,11 @@ public class RH7309RegionsShouldFollowCategoryOrderRegionDirectiveTests : BatchC
 
         // A region that starts in the header and ends behind the type encloses every region of the type, so all three are its
         // top-level regions, and one application of the fix corrects both diagnostics
-        return new FixAllScenario(testData, fixedData, Diagnostics(RH7309RegionsShouldFollowCategoryOrderAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(testData,
+                                  fixedData,
+                                  Diagnostics(RH7309RegionsShouldFollowCategoryOrderAnalyzer.DiagnosticId,
+                                              string.Format(MessageFormat, "Methods"),
+                                              2));
     }
 
     #endregion // BatchCodeFixTestsBase
