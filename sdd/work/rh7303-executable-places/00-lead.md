@@ -69,6 +69,7 @@ Batch 3 (asked after `main` changed the formatter at a file's end; the maintaine
 | 22 | Spec amendment | Does the change doc stay `Accepted` with the added change 21? | Yes | It lists a report an unchanged requirement demands (decision 20) | As decision 20 | 6e7c24b |
 | 23 | Repair 1 | Changes 22 to 24 of the change doc: does the doc stay `Accepted`, and is the text of the RH7303 rule page an output question? | Accepted; no question. The page's text is listed in the PR | 22 follows from the unchanged RH7310-005, 23 from the unchanged SHARED-FIX-002; the page says in general words what 1A and 3A of batch 1 decided and nothing beyond it | Answered pattern (1A, 3A) and unchanged requirements | 9363a62 |
 | 24 | Repair 1 | Change 23 is pinned only at the end of a file. | The test implementer pins it inside a type and inside a method body | A visible change without a test | An unchanged requirement decides it | – |
+| 25 | Batch 3 spec | A final directive that stands behind the removed region, not directly in front of it: does its line break go? | It stays as written | The removal does not leave it there, and the fix leaves every other line unchanged, as for code there | RH7303-004's statement decides it; batch 3, A speaks of what the removal leaves | c56966c |
 
 ## Follow-up candidates
 
