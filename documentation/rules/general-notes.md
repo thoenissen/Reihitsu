@@ -32,6 +32,10 @@ Generated code is not analyzed. This covers files with names such as `*.g.cs` or
 
 Some violations can only be corrected by hand. A code fix is offered only where it can change the code safely; where the change could alter what the code does, or the corrected name would collide with a name that already exists, the diagnostic is reported without a code fix. This is intended behavior, not an error in the rule.
 
+## Files with tab characters
+
+While a file contains a tab character in its code, no code fix is offered in it, except the one of [RH5601](RH5601.md), which replaces the tabs with spaces. Apply that fix to the whole file first; the other code fixes are then offered. This also applies when RH5601 is turned off. A tab inside a string or a comment does not matter.
+
 ## Turning a rule off
 
 Every rule can be configured like any other .NET analyzer diagnostic:

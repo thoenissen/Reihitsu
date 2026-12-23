@@ -450,14 +450,14 @@ class C
 
 ### SHARED-STMT-007 — A moved statement takes the column one level below the line its list opens on
 
-The statement blank-line fixes (SHARED-STMT-004), the RH3208 fix where it moves the statement behind the converted local function, the RH5103 fix, and the RH5011 fix where it moves the statement off the `break` line MUST indent a statement of a block or of a switch section that they move to the start of a new line with the whitespace that stands in front of the first character of the line on which the statement's list opens that is not whitespace, as that line stands in the document, followed by one indentation level, four spaces (FMT-INDENT-001). Where that whitespace holds only spaces, the moved statement starts four columns right of that line's first character that is not whitespace. Where it holds a tab, the tab stays as written and the four spaces follow it. The line on which the list opens is:
+The statement blank-line fixes (SHARED-STMT-004), the RH3208 fix where it moves the statement behind the converted local function, the RH5103 fix, and the RH5011 fix where it moves the statement off the `break` line MUST indent a statement of a block or of a switch section that they move to the start of a new line with the whitespace that stands in front of the first character of the line on which the statement's list opens that is not whitespace, as that line stands in the document, followed by one indentation level, four spaces (FMT-INDENT-001). The moved statement starts four columns right of that line's first character that is not whitespace. The line on which the list opens is:
 
 - for a statement of a block, the line on which the block's `{` stands, whatever stands in front of the `{` on that line: the header of the `if` whose body the block is, a lambda's parameters and `=>`, a sibling of the block's owner, or a `case` label in front of the owner;
 - for a statement of a switch section, the line on which the section's first label starts — the line of its `case` or `default` keyword — also when that label continues on further lines, and whatever stands in front of that keyword on its line: a label or a statement of another section, or the `switch` statement's `{`.
 
 The first character of a line that is not whitespace is taken whatever it belongs to: code of the list's own nesting level, code of another nesting level — the `case` label in front of a block's owner, a statement of another section, the `switch` statement in front of its `{` —, a comment that starts on that line, the rest of a comment that starts on an earlier line, or the rest of a verbatim, raw, or interpolated string literal that starts on an earlier line. The column depends on nothing else — not on the line on which the statement in front of the moved one starts, not on the columns of the list's other statements, and not on whether the list lies inside an object initializer or an anonymous object — so these fixes are never withheld for lack of a column. The fix moves no other line (SHARED-FIX-006): a statement of the list that stands in another column keeps it. Each rule's spec states when its fix moves a statement and when it is withheld. Other fixes that put a statement on a line of its own, such as those that lay a block out through the formatter, are not covered here; their specs state the column.
 
-Why: Every statement list opens on a line, and a fix that moves one statement changes only the gap in front of it, never that line, so the column exists for every input. Where that line starts with the block's `{`, the block's owner, or the section's first label, laid out as the formatter lays them out, one level below it is where the formatter puts the list's statements (FMT-INDENT-002, FMT-INDENT-003). Where it starts with code of another nesting level, or inside a comment or a string literal that started on an earlier line, the formatter's column for the list differs; the moved statement still follows the line as written, whatever starts it, because finding the list's column from that code would count nesting levels as the formatter does and repeat its indentation in the fix, and these lines are rare: a `{` or a label behind other code on its line is already reported by RH5402 and RH5103, and a block that opens behind the end of a multi-line comment or string needs both on one line. The maintainer decided this. The line on which the statement in front of the moved one starts holds no column of the list: it may start with the embedded statement of an `if`, the rest of a comment, a wrapped argument, a nested statement, a closing brace, or a label's continuation, each with a layout of its own, and a statement of the list that stands off the list's column would pass its error on to the moved one. The line is read as it stands rather than as formatting the document would place it, because the fix does not move it, and the moved statement stays next to the code the reader sees. The whitespace is repeated as written, a tab included, because one mechanism serves every line; a tab in front of code is reported by RH5601, whose fix replaces it, and at a tab width of four the moved statement stands one level right of the line either way. The maintainer decided this.
+Why: Every statement list opens on a line, and a fix that moves one statement changes only the gap in front of it, never that line, so the column exists for every input. Where that line starts with the block's `{`, the block's owner, or the section's first label, laid out as the formatter lays them out, one level below it is where the formatter puts the list's statements (FMT-INDENT-002, FMT-INDENT-003). Where it starts with code of another nesting level, or inside a comment or a string literal that started on an earlier line, the formatter's column for the list differs; the moved statement still follows the line as written, whatever starts it, because finding the list's column from that code would count nesting levels as the formatter does and repeat its indentation in the fix, and these lines are rare: a `{` or a label behind other code on its line is already reported by RH5402 and RH5103, and a block that opens behind the end of a multi-line comment or string needs both on one line. The maintainer decided this. The line on which the statement in front of the moved one starts holds no column of the list: it may start with the embedded statement of an `if`, the rest of a comment, a wrapped argument, a nested statement, a closing brace, or a label's continuation, each with a layout of its own, and a statement of the list that stands off the list's column would pass its error on to the moved one. The line is read as it stands rather than as formatting the document would place it, because the fix does not move it, and the moved statement stays next to the code the reader sees. The whitespace is repeated as written, because one mechanism serves every line. The maintainer decided this.
 
 Example — inside an object initializer, behind the rest of a block comment and next to a statement that stands two columns right of the list's column, for RH5002:
 
@@ -738,29 +738,3 @@ class C
 ```
 
 The first `if` takes column 16, one level below the column of `case` (12), whatever stands behind the label on that line. The second and third take column 6, one level below the column of `end` and of `def` (2), the first characters of their lines that are not whitespace.
-
-Example — `→` marks a tab. A line on which the list opens that is indented with a tab, for RH5002:
-
-```csharp
-class C
-{
-→void M(int a)
-→{
-→→a++; {|RH5002:if|} (a > 0) { }
-→}
-}
-```
-
-```csharp
-class C
-{
-→void M(int a)
-→{
-→→a++;
-
-→    if (a > 0) { }
-→}
-}
-```
-
-The moved `if` starts with the tab in front of the block's `{`, followed by four spaces.
