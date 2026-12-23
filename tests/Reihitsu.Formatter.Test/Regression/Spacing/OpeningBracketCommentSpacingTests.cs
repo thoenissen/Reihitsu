@@ -479,7 +479,9 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     [Requirement("FMT-BREAK-077")]
     public void CallThatTheSpaceMakesLongerThanTheMaximumIsWrapped()
     {
-        AssertRuleResult(WrapInMethod("Register(/* c */first, second);"), WrapInMethod("Register(/* c */ first,\n                 second);"), maximumLineLength: 39);
+        AssertRuleResult(WrapInMethod("Register(/* c */first, second);"),
+                         WrapInMethod("Register(/* c */ first,\n                 second);"),
+                         maximumLineLength: 39);
     }
 
     /// <summary>
