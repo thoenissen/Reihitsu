@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | RH8106-001 (narrowed to members that return a value), RH8106-003 (added), the rule page `documentation/rules/RH8106.md` |
+| Affected requirements | RH8106-001 (changed), RH8106-003 (added) |
 
 ## What
 
@@ -36,7 +36,12 @@ public class C
 }
 ```
 
-Before: RH8106 and RH8107 both report `<returns/>`.
+Before: RH8106 and RH8107 both report the element.
+
+```csharp
+    /// {|RH8107:{|RH8106:<returns/>|}|}
+    public void Run()
+```
 
 After: only RH8107 reports it.
 
@@ -111,7 +116,7 @@ After: "This rule requires the `<returns>` tag to contain descriptive text on me
 
 ### RH8107 owns `void` members
 
-Maintainer answer of 2026-10-20 (thoenissen/Reihitsu#912, option A of question 1 of thoenissen/Reihitsu#1196): RH8107 owns `void` members, and RH8106 skips them. The question showed a single `<returns/>` element on a `void` method.
+Maintainer answer of 2026-10-20 (thoenissen/Reihitsu#912, option A of question 1 of thoenissen/Reihitsu#1196): RH8107 owns `void` members, and RH8106 skips them. The question showed a single `<returns/>` element on a `void` method; the answer is about the member, so it covers every `<returns>` element of the member and every kind of declaration both rules check.
 
 ### "Returns `void`" is decided by the `void` keyword
 
