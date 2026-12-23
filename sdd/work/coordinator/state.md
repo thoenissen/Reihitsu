@@ -35,8 +35,9 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-23 (b): #2444 (R5) and #2441 (R7) merged; main fails tests after the merges (contradiction between merged PRs), analyzed in a separate session by the maintainer. Hold: no new run is given until main is green again; the fix PR joins the next batch as a predecessor of runs touching its files.
 Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early runs merged, 2 in progress; start-now R1 and R11; R4 and R10 wait for #2441, R6 and R14 for #2444.
 
 ## Next
 
-On merges `/coordinator batch` (#2441 frees R4 `#1097 #1098` and R10 #2291; #2444 frees R6 #2107 and R14 #1082). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+When the main fix has merged and main is green: `/coordinator batch` (frees R4 `#1097 #1098`, R10 #2291, R6 #2107, R14 #1082; R1 and R11 already given). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
