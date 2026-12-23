@@ -36,19 +36,20 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Spec author | Take in `<param name="value">` on an indexer with a `set` or `init` accessor (thoenissen/Reihitsu#1449)? | Yes (output question 4 was answered A) | Same decision, same code, small; otherwise a property and an indexer differ | The output is decided in thoenissen/Reihitsu#1449 (P8b) | pending |
-| 2 | Spec author | RH8202 on explicit interface implementations of every kind, properties and indexers included? | Yes | Otherwise an explicit method is reported next to a silent explicit property | Decided in thoenissen/Reihitsu#1199 Q1 | pending |
-| 3 | Spec author | Widen RH8104 and RH8111 too? | No, they keep their declarations | The issue does not name them | Their output does not change | pending |
+| 1 | Spec author | Take in `<param name="value">` on an indexer with a `set` or `init` accessor (thoenissen/Reihitsu#1449)? | Yes (output question 4 was answered A) | Same decision, same code, small; otherwise a property and an indexer differ | The output is decided in thoenissen/Reihitsu#1449 (P8b) | 85a4fc1 |
+| 2 | Spec author | RH8202 on explicit interface implementations of every kind, properties and indexers included? | Yes | Otherwise an explicit method is reported next to a silent explicit property | Decided in thoenissen/Reihitsu#1199 Q1 | 85a4fc1 |
+| 3 | Spec author | Widen RH8104 and RH8111 too? | No, they keep their declarations | The issue does not name them | Their output does not change | 85a4fc1 |
 | 4 | Spec author | One shared requirement (SHARED-DOC-020) names the checked declarations by the compiler's documentation entry, instead of a list per rule? | Yes | One statement of the rule, by its cause | Spec wording only | 85a4fc1 |
 | 5 | Spec author | The setter's `value` as a requirement of its own (SHARED-DOC-021)? | Yes | It decides one thing and is tested alone | Spec wording only | 85a4fc1 |
 | 6 | Spec author | SHARED-DIAG-004 names the elements of one part's comment as independently written text? | Yes | Otherwise it contradicts answer 5A | Spec wording; the output is answer 5A | 85a4fc1 |
-| 7 | Skeptic | `<param name="__arglist">`: RH8102, which is silent today? | Reported; SHARED-DOC-015 names `__arglist`, and section 1 of the change doc lists the input | The compiler binds no parameter to it (CS1572) | Answered pattern: thoenissen/Reihitsu#1195 Q2, the element documents something that does not exist. List in the PR | pending |
+| 7 | Skeptic | `<param name="__arglist">`: RH8102, which is silent today? | Reported; SHARED-DOC-015 names `__arglist`, and section 1 of the change doc lists the input | The compiler binds no parameter to it (CS1572) | Answered pattern: thoenissen/Reihitsu#1195 Q2, the element documents something that does not exist. List in the PR | c1e7a05 |
 | 8 | Skeptic | `<param name="value">` on `extension(string)`, and an element on a member of an extension block that names the receiver or the block's type parameter | Reported | The declaration has no such parameter (CS1572, CS1711) | Answered patterns: 2A, and thoenissen/Reihitsu#1195 Q2. List in the PR | 85a4fc1 |
-| 9 | Skeptic | SHARED-DOC-020 names merged extension blocks next to partial parts as checked one by one? | Yes | Same cause as the parts of a partial type | Covered by 2A; wording only | pending |
-| 10 | Skeptic | SHARED-DOC-021 states that a missing description of `value` is not reported? | Yes | The title can be read otherwise | Today's output | pending |
-| 11 | Skeptic | RH8202-001 *Why* is false for a constant, a field, and an enum member | Corrected; the rule-page text is output question 2 | They do have a value | No diagnostic changes | pending |
+| 9 | Skeptic | SHARED-DOC-020 names merged extension blocks next to partial parts as checked one by one? | Yes | Same cause as the parts of a partial type | Covered by 2A; wording only | c1e7a05 |
+| 10 | Skeptic | SHARED-DOC-021 states that a missing description of `value` is not reported? | Yes | The title can be read otherwise | Today's output | c1e7a05 |
+| 11 | Skeptic | RH8202-001 *Why* is false for a constant, a field, and an enum member | Corrected; the rule-page text is output question 2 | They do have a value | No diagnostic changes | c1e7a05 |
 | 12 | Skeptic (architecture finding) | The pairing loop is copied in RH8102 and RH8109, the name filter in RH8103 and RH8110 | One shared helper each, in this run, without a new type | The run changes both copies the same way; small, in components it changes | Refactoring; the outputs are pinned by the rules' tests | pending |
 | 13 | Skeptic | Ask the output questions before the skeptic's amendment is written (departure from section 5)? | Yes; one spec-author pass carries out the amendment and the answers | The amendment is decided and changes neither question; saves one spawn | Order of work only | - |
+| 14 | Spec author | RH8101-001 references SHARED-DOC-021? | Yes | Decision 10 binds RH8101 | Clarification; output as today | c1e7a05 |
 
 ## Follow-up candidates
 
@@ -61,5 +62,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Done: full draft, `02-spec-author.md` at 85a4fc1, change doc `Status: Draft`.
 - Done: skeptic, `03-skeptic.md` at 4f00980, verdict `output question`.
 - For the issue manager: this change carries out two items of thoenissen/Reihitsu#1449 (`value` on an indexer with a setter; RH8202 on explicit implementations), to be noted there.
-- Next step: one fresh spec-author pass (`04-spec-author.md`) for the answers, decisions 7 and 9 to 11, and `Status: Accepted`; then the test implementer, whose input is the skeptic's list of missing tests.
+- Done: amendment, `04-spec-author.md` at 45033cf, change doc `Status: Accepted`; no open output question.
+- Next step: test implementer, `05-test-implementer.md`; then the implementer (with decision 12, the shared helpers).
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
