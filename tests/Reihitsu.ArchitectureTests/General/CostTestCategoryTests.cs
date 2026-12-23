@@ -49,6 +49,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3004UseLambdaSyntaxCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.ParameterListLayoutCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5101FirstArgumentShouldBeOnSameLineCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5404ElementMustNotBeOnSingleLineCodeFixCostTests",
