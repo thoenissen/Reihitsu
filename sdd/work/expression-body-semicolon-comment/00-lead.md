@@ -28,6 +28,7 @@ No maintainer comment on the issue.
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Which lane after answer A? | Narrow the claim from behavior-change to tests: specs and tests for existing behavior; implementer and auditor do not run | The output stays as on `main`, so there is no change doc and no production path | The maintainer chose today's output | - |
 | 2 | Skeptic | Take the three rewordings of 03-skeptic.md? | Yes, all three, to the spec author | The skeptic showed inputs where the sentences are untrue | Wording only; the output on `main` stays | - |
+| 3 | Spec author | Accept the narrower FMT-STRUCT-026 bullet of 04-spec-author.md instead of a plain "such as"? | Yes | A plain "such as" would be untrue for the removed type semicolon | Wording only; the output on `main` stays | - |
 
 ## Follow-up candidates
 
@@ -35,4 +36,4 @@ _None yet._
 
 ## State
 
-Last step: skeptic, proceed (03). Next: spec author rewords (04), then test implementer (05).
+Last step: rewordings written (04). Next: test implementer (05), then cleaner, spec checker, validator.
