@@ -52,6 +52,21 @@ public class PartialMemberDocumentationTests : AnalyzerTestsBase<RH8101ElementPa
     private const string SeparatorPlaceholder = "// Separator";
 
     /// <summary>
+    /// The line of a source that a test replaces with the element of the first documentation comment
+    /// </summary>
+    private const string FirstElementPlaceholder = "/// <remarks>First</remarks>";
+
+    /// <summary>
+    /// The line of a source that a test replaces with the element of the last documentation comment
+    /// </summary>
+    private const string LastElementPlaceholder = "/// <remarks>Last</remarks>";
+
+    /// <summary>
+    /// An include element that brings in a summary
+    /// </summary>
+    private const string IncludedSummaryElement = "/// <include file='docs.xml' path='doc/members/member[@name=\"Summary\"]/*'/>";
+
+    /// <summary>
     /// The specification example of the parts of non-private members
     /// </summary>
     private const string NonPrivatePartsExample = """
@@ -210,6 +225,35 @@ public class PartialMemberDocumentationTests : AnalyzerTestsBase<RH8101ElementPa
     /// The rule about the <c>inheritdoc</c> element, with every separator
     /// </summary>
     private static IEnumerable<object[]> InheritdocRuleAndSeparators => Separators.Select(separator => new object[] { "RH8203", separator });
+
+    /// <summary>
+    /// The rule about the <c>inheritdoc</c> element, with every separator, each without an include element, with one in the
+    /// first documentation comment, and with one in the last documentation comment
+    /// </summary>
+    private static IEnumerable<object[]> InheritdocRuleSeparatorsAndElements => Separators.SelectMany(separator => new[]
+                                                                                                                   {
+                                                                                                                       new object[]
+                                                                                                                       {
+                                                                                                                           "RH8203",
+                                                                                                                           separator,
+                                                                                                                           FirstElementPlaceholder,
+                                                                                                                           LastElementPlaceholder
+                                                                                                                       },
+                                                                                                                       new object[]
+                                                                                                                       {
+                                                                                                                           "RH8203",
+                                                                                                                           separator,
+                                                                                                                           IncludedSummaryElement,
+                                                                                                                           LastElementPlaceholder
+                                                                                                                       },
+                                                                                                                       new object[]
+                                                                                                                       {
+                                                                                                                           "RH8203",
+                                                                                                                           separator,
+                                                                                                                           FirstElementPlaceholder,
+                                                                                                                           IncludedSummaryElement
+                                                                                                                       }
+                                                                                                                   });
 
     #endregion // Properties
 
@@ -2919,6 +2963,412 @@ public class PartialMemberDocumentationTests : AnalyzerTestsBase<RH8101ElementPa
                               """;
 
         await VerifyRule(diagnosticId, source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies a direct inheritdoc element of a later documentation comment is not reported on either part when an ordinary
+    /// comment, a directive, or disabled text separates it from another documentation comment behind it, as on a declaration
+    /// in one part, with and without an include element in another documentation comment
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the documentation comments</param>
+    /// <param name="firstElement">The element of the first documentation comment</param>
+    /// <param name="lastElement">The element of the last documentation comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(InheritdocRuleSeparatorsAndElements))]
+    public async Task VerifyInheritdocOfLaterCommentInFrontOfSeparatorIsNotReportedOnEitherPart(string diagnosticId,
+                                                                                                string separator,
+                                                                                                string firstElement,
+                                                                                                string lastElement)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  /// <remarks>Last</remarks>
+                                  public void Direct()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  /// <remarks>Last</remarks>
+                                  public partial void DirectAndComment();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void DirectAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndDirect();
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  /// <remarks>Last</remarks>
+                                  public partial void CommentAndDirect()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  /// <remarks>Last</remarks>
+                                  public partial void DirectAndBare();
+
+                                  public partial void DirectAndBare()
+                                  {
+                                  }
+
+                                  public partial void BareAndDirect();
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  /// <remarks>Last</remarks>
+                                  public partial void BareAndDirect()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal)
+                               .Replace(FirstElementPlaceholder, firstElement, StringComparison.Ordinal)
+                               .Replace(LastElementPlaceholder, lastElement, StringComparison.Ordinal),
+                         documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies a direct inheritdoc element behind an ordinary comment, a directive, or disabled text is reported on its own
+    /// part, as on a declaration in one part, with and without an include element elsewhere in the documentation
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the documentation comments</param>
+    /// <param name="firstElement">The element of the first documentation comment</param>
+    /// <param name="lastElement">The element of the last documentation comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(InheritdocRuleSeparatorsAndElements))]
+    public async Task VerifyInheritdocBehindSeparatorIsReportedOnItsOwnPart(string diagnosticId,
+                                                                            string separator,
+                                                                            string firstElement,
+                                                                            string lastElement)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>First</remarks>
+                                  // Separator
+                                  /// <inheritdoc/>
+                                  /// <remarks>Last</remarks>
+                                  public void {|RH8203:Direct|}()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+                                  // Separator
+                                  /// <inheritdoc/>
+                                  /// <remarks>Last</remarks>
+                                  public partial void {|RH8203:DirectAndComment|}();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void DirectAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndDirect();
+
+                                  /// <remarks>First</remarks>
+                                  // Separator
+                                  /// <inheritdoc/>
+                                  /// <remarks>Last</remarks>
+                                  public partial void {|RH8203:CommentAndDirect|}()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+                                  // Separator
+                                  /// <inheritdoc/>
+                                  /// <remarks>Last</remarks>
+                                  public partial void {|RH8203:DirectAndBare|}();
+
+                                  public partial void DirectAndBare()
+                                  {
+                                  }
+
+                                  public partial void BareAndDirect();
+
+                                  /// <remarks>First</remarks>
+                                  // Separator
+                                  /// <inheritdoc/>
+                                  /// <remarks>Last</remarks>
+                                  public partial void {|RH8203:BareAndDirect|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal)
+                               .Replace(FirstElementPlaceholder, firstElement, StringComparison.Ordinal)
+                               .Replace(LastElementPlaceholder, lastElement, StringComparison.Ordinal),
+                         documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies a direct inheritdoc element of a later documentation comment is reported on its own part when nothing but
+    /// white space stands between the documentation comments and one of them holds an include element, as on a declaration in
+    /// one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="firstElement">The element of the first documentation comment</param>
+    /// <param name="lastElement">The element of the last documentation comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8203", IncludedSummaryElement, LastElementPlaceholder)]
+    [DataRow("RH8203", FirstElementPlaceholder, IncludedSummaryElement)]
+    [Requirement("RH8203-001")]
+    [Requirement("RH8203-002")]
+    public async Task VerifyInheritdocOfLaterCommentNextToIncludeIsReportedOnItsOwnPart(string diagnosticId, string firstElement, string lastElement)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+
+                                  /// <remarks>Last</remarks>
+                                  public void {|RH8203:Direct|}()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+
+                                  /// <remarks>Last</remarks>
+                                  public partial void {|RH8203:DirectAndComment|}();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void DirectAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndDirect();
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+
+                                  /// <remarks>Last</remarks>
+                                  public partial void {|RH8203:CommentAndDirect|}()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+
+                                  /// <remarks>Last</remarks>
+                                  public partial void {|RH8203:DirectAndBare|}();
+
+                                  public partial void DirectAndBare()
+                                  {
+                                  }
+
+                                  public partial void BareAndDirect();
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+
+                                  /// <remarks>Last</remarks>
+                                  public partial void {|RH8203:BareAndDirect|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace(FirstElementPlaceholder, firstElement, StringComparison.Ordinal)
+                               .Replace(LastElementPlaceholder, lastElement, StringComparison.Ordinal),
+                         documentation: SeparatorDocumentation);
+    }
+
+    /// <summary>
+    /// Verifies a direct inheritdoc element of the last documentation comment is reported on its own part when an ordinary
+    /// comment, a directive, or disabled text stands between that comment and the part, as on a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="separator">What stands between the last documentation comment and the declaration</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(InheritdocRuleAndSeparators))]
+    [Requirement("RH8203-001")]
+    [Requirement("RH8203-002")]
+    [Requirement("SHARED-DOC-004")]
+    public async Task VerifyInheritdocOfLastCommentInFrontOfSeparatorIsReportedOnItsOwnPart(string diagnosticId, string separator)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  public void {|RH8203:Direct|}()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  public partial void {|RH8203:DirectAndComment|}();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void DirectAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndDirect();
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  public partial void {|RH8203:CommentAndDirect|}()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  public partial void {|RH8203:DirectAndBare|}();
+
+                                  public partial void DirectAndBare()
+                                  {
+                                  }
+
+                                  public partial void BareAndDirect();
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Separator
+                                  public partial void {|RH8203:BareAndDirect|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source.Replace(SeparatorPlaceholder, separator, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies a direct inheritdoc element of a later documentation comment in front of an ordinary comment does not decide
+    /// whether a direct inheritdoc element behind that comment is reported: only the cref attribute of the one behind it
+    /// counts, on either part as on a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8203")]
+    public async Task VerifyInheritdocInFrontOfSeparatorDoesNotChangeTheVerdictOnInheritdocBehindIt(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc cref="C"/>
+                                  // Note
+                                  /// <inheritdoc/>
+                                  public void {|RH8203:CrefAndPlain|}()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc cref="C"/>
+                                  // Note
+                                  /// <inheritdoc/>
+                                  public partial void {|RH8203:CrefAndPlainAndComment|}();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CrefAndPlainAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndCrefAndPlain();
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc cref="C"/>
+                                  // Note
+                                  /// <inheritdoc/>
+                                  public partial void {|RH8203:CommentAndCrefAndPlain|}()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Note
+                                  /// <inheritdoc cref="C"/>
+                                  public void PlainAndCref()
+                                  {
+                                  }
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Note
+                                  /// <inheritdoc cref="C"/>
+                                  public partial void PlainAndCrefAndComment();
+
+                                  /// <summary>Runs</summary>
+                                  public partial void PlainAndCrefAndComment()
+                                  {
+                                  }
+
+                                  /// <summary>Runs</summary>
+                                  public partial void CommentAndPlainAndCref();
+
+                                  /// <remarks>First</remarks>
+
+                                  /// <inheritdoc/>
+                                  // Note
+                                  /// <inheritdoc cref="C"/>
+                                  public partial void CommentAndPlainAndCref()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
     }
 
     #endregion // Tests
