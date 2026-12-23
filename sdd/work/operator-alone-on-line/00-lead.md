@@ -39,4 +39,5 @@
 - Answers received: A for all four.
 - Spec author's amendment done (f936b34, handover 03); change doc Accepted.
 - Test implementer done (1608dfa, handover 04): 112 cases, 95 red for the missing report.
-- Next: implementer (05), then cleaner, spec checker, auditor, validator.
+- Implementer done (6d05668, handover 05): focused tests green, only the two analyzers changed.
+- Next: cleaner (06), then spec checker (07), auditor, validator.
