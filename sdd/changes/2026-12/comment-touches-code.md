@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH6025-001, RH6025-002, RH6025-003, RH6025-004, SHARED-TOUCH-001, SHARED-TOUCH-002, SHARED-TOUCH-003, SHARED-TOUCH-004, FMT-SPACE-046, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-016, FMT-SPACE-019, FMT-SPACE-030, FMT-SPACE-033, FMT-SPACE-042, FMT-SPACE-045, FMT-PIPE-010, FMT-STRUCT-026, FMT-SWITCH-007, SHARED-FIX-007, SHARED-SPACING-001 |
+| Affected requirements | RH6025-001, RH6025-002, RH6025-003, RH6025-004, SHARED-TOUCH-001, SHARED-TOUCH-002, SHARED-TOUCH-003, SHARED-TOUCH-004, FMT-SPACE-046, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-016, FMT-SPACE-019, FMT-SPACE-030, FMT-SPACE-033, FMT-SPACE-042, FMT-SPACE-045, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-024, FMT-STRUCT-026, FMT-SWITCH-007, SHARED-FIX-007, SHARED-SPACING-001, RH5111-006 |
 | Depends on | [Spacing rules do not report a gap that touches a comment](spacing-next-to-comments.md), [One space behind a comment that follows an opening bracket or a `->`](space-behind-bracket-comment.md) |
 
 ## What
@@ -497,6 +497,107 @@ class C
 | RH5111, for the assignment | `A[0/* i */] = 1;` | `A[0 /* i */] = 1;` |
 | RH7101, for `_x` and `_y` | `private int _x = Offset(1/* c */);` | `private int _x = Offset(1 /* c */);` |
 
+### The RH5111 fix — a wrapped link behind a receiver with extra or missing spaces
+
+The fix of an assignment behind a `?.` leaves the code in front of the assignment as written. A wrapped link now stands under the `?` where it is in the result; until now, it stood where the `?` would be after formatting that code as well. RH5111-006 demanded this before, so the change brings the fix back to it.
+
+Input:
+
+```csharp
+class A
+{
+    public A B;
+    public A this[int i, int j] => null;
+    public int C;
+
+    public static A operator +(A x, A y)
+    {
+        return x;
+    }
+}
+
+class D
+{
+    void M(A a)
+    {
+        a  .B?.B
+           .C =
+            5;
+        a[0,  1]?.B
+           .C =
+            5;
+        (a+a)?.B
+           .C =
+            5;
+        a/* c */ ?.B
+           .C =
+            5;
+    }
+}
+```
+
+Before:
+
+```csharp
+class A
+{
+    public A B;
+    public A this[int i, int j] => null;
+    public int C;
+
+    public static A operator +(A x, A y)
+    {
+        return x;
+    }
+}
+
+class D
+{
+    void M(A a)
+    {
+        a  .B?.B
+           .C = 5;
+        a[0,  1]?.B
+               .C = 5;
+        (a+a)?.B
+               .C = 5;
+        a/* c */ ?.B
+                .C = 5;
+    }
+}
+```
+
+After:
+
+```csharp
+class A
+{
+    public A B;
+    public A this[int i, int j] => null;
+    public int C;
+
+    public static A operator +(A x, A y)
+    {
+        return x;
+    }
+}
+
+class D
+{
+    void M(A a)
+    {
+        a  .B?.B
+             .C = 5;
+        a[0,  1]?.B
+                .C = 5;
+        (a+a)?.B
+             .C = 5;
+        a/* c */ ?.B
+                 .C = 5;
+    }
+}
+```
+
 ### The texts of RH6025
 
 | Text | Value |
@@ -536,6 +637,10 @@ The maintainer chose `{a, /* c */ 5}` and `int[, /* c */]`, against the recommen
 ### A code fix adds the space only inside the code it changes
 
 The maintainer chose that a comment directly behind the code a fix changes stays glued to it: the RH3202 fix writes `return Offset(a /* c */);` and `}// d`. The fix leaves a comment outside the code it changes as the author wrote it, and that comment has its own diagnostic and its own fix. A comment directly in front of the changed code stays as well.
+
+### In front of the code a fix changes, the spacing stays as written during the layout too
+
+A fix that lays out its code as a part of the code around it writes back only its own part. When the formatter spaced the code in front of that part during the layout, a line of the part could be aligned to a space that is not written, the one a comment lacks included. It now leaves all spacing in front of the part alone, not only the space next to a comment, because the space a comma or an operator lacks misplaces the line in the same way (FMT-PIPE-017).
 
 ### The texts and the rule page
 
