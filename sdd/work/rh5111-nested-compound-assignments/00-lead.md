@@ -41,6 +41,6 @@ Batch 1 (questions as in 01-spec-author.md), answered in the chat on 2026-12-23:
 ## State
 
 - Audited SHA: eb7a8ef5 (audit 1, one medium finding). Open worklist: #1 (repair round 1).
-- Last step: repair round 1, implementer (10). Next step: cleaner (11), spec checker (12), auditor on the repair (13), then validator.
+- Last step: repair round 1, cleaner (11). Next step: spec checker (12), auditor on the repair (13), then validator.
 - To do at publishing: delete `squad/deferred/rh5111-nested-simple-assignment.md`; add the sighting to `anonymous-member-and-let-equals-on-own-line.md` and correct its option of widening RH5111.
 - Usage: the run was taken over by a second session on 2026-12-23. The usage of the first session (its lead and the first spec author pass) is missing from the usage table; the run's note says so.
