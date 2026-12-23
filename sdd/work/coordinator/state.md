@@ -9,6 +9,7 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Decisions
 
+- 2026-12-23 · 1A: runs from 1.11.0/1.12.0/Backlog start beside 1.10.0 and merge when green; each issue moves to 1.10.0 when its run is given (plan: inventory/plan-parallel.md, P runs). Answers list each batch grouped under its source milestone (headings), so the maintainer can prioritize.
 - 2026-12-23 · maintainer: plan for maximum parallel work over the next ~22 h (budget); runs may start on the failing main and rebase onto the fix.
 - 2026-12-22 · 1.10.0 runs started before the v1.9.0 tag, merged after it (R2 R3 R5 R7 R8 R9).
 
@@ -22,7 +23,11 @@ Merged since: #2444 (R5 `#960 #1579`), #2441 (R7 #1433). Runs in progress: none 
 
 Start-now set (given 2026-12-23 (a), origin/main 4d58ae3a): R1 `#962 #1533 #2111` (documentation-comments.md, blank-lines.md, indentation.md, line-breaks-statements.md, DocumentationCommentFormattingPhase, Core doc utilities) · R11 #1160 (new rule; registries resx/Designer/package README/spec index, horizontal-spacing.md, SpacingPolicy).
 
-After-merge list:
+Source milestone of moved issues (for answers): 1.11.0 — 1349 1710 1294 1293 1711 1352 1292 1354 1265; 1.12.0 — 1158 1843 1155 1649 1273 2120 2124; Backlog — 2439.
+
+P runs (inventory/plan-parallel.md) next: after #1293 + #1292 → #1709; after #1292 → #1448; after #1273 → #2135; after R10 → #1650, #1445; after R1 → #1157, #2449; after R1 + R12 → #1272; after R20 → #1355; after R6 R20 R21 → #1585; after R10 R21 → `#1154 #1844`; after R17 R21 → `#1864 #2074`; new-rule chain after R11, one at a time: #1356 → `#2145 #2144` → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #1988 → #2233 → `#2252 #2251` → #1560 → #2359 → #1712 → #1159 → #2064 → `#1637 #1638`; doc chain #1091 (after #1294 #1293 #1711 #1352 #1292 #1349, #1709, #1448, R13) → #1449 → #1092 → #1341; #1444 (after #1354, R10, R11, R18) → #1083 (also R14, R20); #2254 alone, last.
+
+After-merge list (1.10.0 R runs):
 - #2441 (R7) → R4 `#1097 #1098` (CommentPositionUtilities, comment-placement.md); → R10 #2291 (R2 R8 merged)
 - #2444 (R5) → R6 #2107 (pipeline.md); → R14 #1082 (cleanup.md, CleanupPhase)
 - R1 → R12 #1148, R13 #961, R15 #1563
@@ -36,6 +41,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-23 (e): 1A applied; given and moved to 1.10.0 — from 1.11.0: `#1349 #1710` #1294 #1293 #1711 #1352 #1292 #1354 #1265; from 1.12.0: `#1158 #1843` `#1155 #1649` #1273 `#2120 #2124`; from Backlog: #2439.
 Status 2026-12-23 (d): plan-parallel.md written (49 P runs over 1.11.0/1.12.0/Backlog; 13 start-now beside 1.10.0). Asked: 1A start now, merge when green, each issue moves to 1.10.0 when given (standing rule) / 1B start now, merge only after the v1.10.0 tag, milestones kept / 1C not now; recommended 1A.
 Status 2026-12-23 (c): batch — main 64c0b2e8 (fix pending in another session). Given: R1 `#962 #1533 #2111`, R11 #1160, R4 `#1097 #1098`, R10 #2291, R6 #2107, R14 #1082 (no shared files). Planning agent for 1.11.0/1.12.0/Backlog runs beside 1.10.0 → inventory/plan-parallel.md. 2 issues without milestone (#2446 #2447): next triage.
 Status 2026-12-23 (b): #2444 (R5) and #2441 (R7) merged; main fails tests after the merges (contradiction between merged PRs), analyzed in a separate session by the maintainer. Hold: no new run is given until main is green again; the fix PR joins the next batch as a predecessor of runs touching its files.
@@ -43,4 +49,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-Apply the answer to Status 2026-12-23 (d) and give plan-parallel.md's start-now set. On merges `/coordinator batch`. `/coordinator triage` for #2446 #2447. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch`; answers grouped by source milestone; move an issue to 1.10.0 when its run is given. On merges `/coordinator batch`. `/coordinator triage` for #2446 #2447. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
