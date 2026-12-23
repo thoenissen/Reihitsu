@@ -38,8 +38,8 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 | 3 | Skeptic (architecture finding) | About twelve places need the same check "does the whitespace next to this token end at a comment", seven of them private copies of one loop | One shared decision that the analyzers and the fixes of RH6002, RH6016, and RH6021 read; no copy per rule. The shared spec's code owner then names it | A copy per rule is one rule stated twelve times; it is analyzer code, so neither refusing the class nor escalation 9 applies | Structure only | ec329b7 |
 | 4 | Skeptic | Issue text "matching the formatter, which keeps that whitespace" | Dropped as a reason; the PR states it | The formatter keeps it on one side of the comment only | No output depends on the reason | PR text |
 | 5 | Skeptic | Deferred register entry `rh6003-semicolon-behind-line-starting-comment.md` | Delete it in the commit that writes the run's note | Answer 1 decides it | Answered by the maintainer | note commit, pending |
-| 6 | Implementer | 17 red cases: a fixture that does not compile, single-fix helpers on several diagnostics, a Fix All helper that applies single fixes | The test implementer corrects the fixtures and helpers and keeps every asserted output and the raw CRLF check | The implementer ran the whole focused set green with such corrections, reverted since | No asserted output changes | test correction, pending |
-| 7 | Implementer | Do the three new public `Reihitsu.Core` methods get direct tests? | Yes, in `AdjacentTokenSpacingUtilitiesTests` | The one shared decision deserves its own tests in the project that owns it | Internal API | test correction, pending |
+| 6 | Implementer | 17 red cases: a fixture that does not compile, single-fix helpers on several diagnostics, a Fix All helper that applies single fixes | The test implementer corrects the fixtures and helpers and keeps every asserted output and the raw CRLF check | The implementer ran the whole focused set green with such corrections, reverted since | No asserted output changes | 3b68b5b |
+| 7 | Implementer | Do the three new public `Reihitsu.Core` methods get direct tests? | Yes, in `AdjacentTokenSpacingUtilitiesTests` | The one shared decision deserves its own tests in the project that owns it | Internal API | 3b68b5b |
 
 ## Follow-up candidates
 
@@ -47,6 +47,6 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 ## State
 
-Implemented (06-implementer.md, ec329b7). Running in parallel: a fresh test implementer (07-test-implementer.md, decisions 6 and 7) and a fresh spec author (08-spec-author.md, code owners of SHARED-SPACING). Then the cleaner (09).
+Tests corrected, all green in the focused runs (07-test-implementer.md, 3b68b5b); code owners entered (08-spec-author.md, 6288008). Next: cleaner (09-cleaner.md), spec checker (10), auditor (11), validator (12).
 
 thoenissen/Reihitsu#2445 is open and changes the formatter's spacing behind a comment that follows an opening bracket or `->`. Checked with that branch's formatter: no comma output changes, and `git merge-tree` shows no conflict. When it merges, merge `main` before the auditor.
