@@ -33,15 +33,16 @@
 | 7 | Skeptic 2 | The formatter keeps the blank line below `{ /** a */ // b` and its relatives (documentation comment followed by an ordinary one on the brace's line) | Answered pattern of question 1: removed; formatter change in this run, listed in the PR | FMT-BLANK-007 on `main` demands the removal, and answer 1 covers "several on the line" | Unchanged requirement and answer decide it | pending |
 | 8 | Skeptic 2 | Extends decision 2 to the formatter: removal behind the brace and insertion in front of a region directive both follow SHARED-BLANK-010 | Same shared decision, read by the formatter's blank-line phase | One statement of the rule; common shapes (`{ // note`) are affected | Decided by answers 1 and 1A | pending |
 | 9 | Skeptic 2 | The change doc says the comment behind the brace gets a new rule | Correct it: RH5104 exists | Fact check | No output changes | pending |
+| 10 | Implementer | Direct Core tests for the new shared member? | No | Every reader is tested on each surface; `squad/coverage-first.md` | Tests are internal | 2d09472 |
 
 ## Follow-up candidates
 
 - F1 — **dropped as an issue**: RH5104 (*Comments must be on their own line*) already reports `{ // note` and `{ /* a */`, and its fix moves the comment above the brace (`04-skeptic.md`; confirmed by the lead). The maintainer is told of the correction.
-- F2 (`04-skeptic.md`) — `register`, unless the formatter change closes it and it gets a test here: `a++; /** d */ // b` followed by a blank line and `}` keeps the blank line that RH5024 reports. No user code damaged, no hit in `src/`.
+- F2 (`04-skeptic.md`) — `register` (not closed by the change, `07-implementer.md`): `a++; /** d */ // b` followed by a blank line and `}` keeps the blank line that RH5024 reports. No user code damaged, no hit in `src/`.
 - F3 — `register`: a `///` or `/** */` comment behind an opening brace is not reported by RH5104. No user code damaged, no hit in `src/`.
 
 - F4 (`05-spec-author.md`) — `register`: the RH3004 fix moves a `/** a */` behind the brace onto its own line and misaligns it. No user code damaged, no hit in `src/`.
 
 ## Next step
 
-Implementer (`07-implementer.md`), then the cleaner.
+Cleaner (`08-cleaner.md`), spec checker (`09-spec-checker.md`), then the full audit.
