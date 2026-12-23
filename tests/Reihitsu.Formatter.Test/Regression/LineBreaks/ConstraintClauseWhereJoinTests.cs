@@ -686,7 +686,9 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
             var lines = result.Output.ToFullString().Split(endOfLine).Select(line => line.Trim()).ToArray();
 
             Assert.IsNull(result.Unsupported);
-            Assert.Contains("where T : class", lines, $"The type parameter must join the where line under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.Contains("where T : class",
+                            lines,
+                            $"The type parameter must join the where line under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

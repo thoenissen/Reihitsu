@@ -1021,7 +1021,9 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                                  }
                                  """;
 
-        await Verify(testCode.Replace("→", "\t"), fixedCode.Replace("→", "\t"), Diagnostics(RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode.Replace("→", "\t"),
+                     fixedCode.Replace("→", "\t"),
+                     Diagnostics(RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -2314,8 +2316,14 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
 
         var plainSource = RemoveMarkup(source);
 
-        Assert.AreEqual(propertyFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.UnsafeKeyword, 0).GetLocation()));
-        Assert.AreEqual(accessorFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.ReadOnlyKeyword, 0).GetLocation()));
+        Assert.AreEqual(propertyFixed,
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId,
+                                                     root => FindToken(root, SyntaxKind.UnsafeKeyword, 0).GetLocation()));
+        Assert.AreEqual(accessorFixed,
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId,
+                                                     root => FindToken(root, SyntaxKind.ReadOnlyKeyword, 0).GetLocation()));
     }
 
     /// <summary>
@@ -2392,8 +2400,14 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
 
         var plainSource = RemoveMarkup(source);
 
-        Assert.AreEqual(methodFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.StaticKeyword, 0).GetLocation()));
-        Assert.AreEqual(localFunctionFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.AsyncKeyword, 0).GetLocation()));
+        Assert.AreEqual(methodFixed,
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId,
+                                                     root => FindToken(root, SyntaxKind.StaticKeyword, 0).GetLocation()));
+        Assert.AreEqual(localFunctionFixed,
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId,
+                                                     root => FindToken(root, SyntaxKind.AsyncKeyword, 0).GetLocation()));
     }
 
     /// <summary>
@@ -2490,8 +2504,14 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
 
         var plainSource = RemoveMarkup(source);
 
-        Assert.AreEqual(outerFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.AsyncKeyword, 0).GetLocation()));
-        Assert.AreEqual(innerFixed, await TryApplyCodeFixAtAsync(plainSource, RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, root => FindToken(root, SyntaxKind.AsyncKeyword, 1).GetLocation()));
+        Assert.AreEqual(outerFixed,
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId,
+                                                     root => FindToken(root, SyntaxKind.AsyncKeyword, 0).GetLocation()));
+        Assert.AreEqual(innerFixed,
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId,
+                                                     root => FindToken(root, SyntaxKind.AsyncKeyword, 1).GetLocation()));
     }
 
     /// <summary>
@@ -3054,9 +3074,11 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
 
         await Verify(source,
                      fixedSource,
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
-                                                                                      : solution));
+                     test => test.SolutionTransforms.Add((solution,
+                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                            ? solution.WithProjectParseOptions(projectId,
+                                                                                                               parseOptions.WithDocumentationMode(documentationMode))
+                                                                            : solution));
     }
 
     /// <summary>

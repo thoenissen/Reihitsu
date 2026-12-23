@@ -81,7 +81,8 @@ internal sealed class PropertyLayoutLineBreakRewriter : CSharpSyntaxRewriter
         var updatedNode = node;
         var arrowToken = expressionBody.ArrowToken;
 
-        if (LineBreakTriviaUtilities.HasLeadingEndOfLine(arrowToken) || LineBreakTriviaUtilities.HasTrailingEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(arrowToken)))
+        if (LineBreakTriviaUtilities.HasLeadingEndOfLine(arrowToken)
+            || LineBreakTriviaUtilities.HasTrailingEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(arrowToken)))
         {
             updatedNode = LineBreakTriviaUtilities.CollapseTokenToSameLine(updatedNode, arrowToken);
         }
@@ -103,7 +104,8 @@ internal sealed class PropertyLayoutLineBreakRewriter : CSharpSyntaxRewriter
     {
         var firstExpressionToken = getExpressionBody(node).Expression.GetFirstToken();
 
-        if (LineBreakTriviaUtilities.HasLeadingEndOfLine(firstExpressionToken) || LineBreakTriviaUtilities.HasTrailingEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(firstExpressionToken)))
+        if (LineBreakTriviaUtilities.HasLeadingEndOfLine(firstExpressionToken)
+            || LineBreakTriviaUtilities.HasTrailingEndOfLine(SyntaxTokenNavigationUtilities.GetPreviousToken(firstExpressionToken)))
         {
             node = LineBreakTriviaUtilities.CollapseTokenToSameLine(node, firstExpressionToken);
         }

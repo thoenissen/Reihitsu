@@ -82,13 +82,18 @@ public static class GetOnlyMemberExpressionBodyRewriteUtilities
         if (HasLayoutOnlySeams(accessorList, getter) == false
             || ContainsBlockingDirective(member, accessorList)
             || TryRehostExpression(getter.ExpressionBody.Expression, out var bodyExpression) == false
-            || TryBuildSemicolonTrailingTrivia(getter.SemicolonToken, accessorList.CloseBraceToken, endOfLine, out var semicolonTrailingTrivia) == false)
+            || TryBuildSemicolonTrailingTrivia(getter.SemicolonToken,
+                                               accessorList.CloseBraceToken,
+                                               endOfLine,
+                                               out var semicolonTrailingTrivia) == false)
         {
             return false;
         }
 
         // The created tokens are built with explicit trivia, so they carry no elastic trivia (FMT-STRUCT-026)
-        var arrowExpressionClause = SyntaxFactory.ArrowExpressionClause(SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.EqualsGreaterThanToken, SyntaxFactory.TriviaList()),
+        var arrowExpressionClause = SyntaxFactory.ArrowExpressionClause(SyntaxFactory.Token(SyntaxFactory.TriviaList(),
+                                                                                            SyntaxKind.EqualsGreaterThanToken,
+                                                                                            SyntaxFactory.TriviaList()),
                                                                         bodyExpression);
         var semicolonToken = SyntaxFactory.Token(default, SyntaxKind.SemicolonToken, semicolonTrailingTrivia);
         var signatureEnd = SyntaxTokenNavigationUtilities.GetPreviousToken(accessorList.OpenBraceToken);
@@ -159,7 +164,9 @@ public static class GetOnlyMemberExpressionBodyRewriteUtilities
         }
 
         // The created tokens are built with explicit trivia, so they carry no elastic trivia (FMT-STRUCT-026)
-        var arrowExpressionClause = SyntaxFactory.ArrowExpressionClause(SyntaxFactory.Token(SyntaxFactory.TriviaList(), SyntaxKind.EqualsGreaterThanToken, SyntaxFactory.TriviaList()),
+        var arrowExpressionClause = SyntaxFactory.ArrowExpressionClause(SyntaxFactory.Token(SyntaxFactory.TriviaList(),
+                                                                                            SyntaxKind.EqualsGreaterThanToken,
+                                                                                            SyntaxFactory.TriviaList()),
                                                                         bodyExpression);
 
         return accessor.WithKeyword(accessor.Keyword.WithTrailingTrivia(default(SyntaxTriviaList)))

@@ -98,7 +98,10 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
                                                    RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var openParen = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.OpenParenToken) && token.GetNextToken().IsKind(SyntaxKind.NumericLiteralToken));
+                                                       var openParen = root.DescendantTokens()
+                                                                           .First(token => token.IsKind(SyntaxKind.OpenParenToken)
+                                                                                           && token.GetNextToken()
+                                                                                                   .IsKind(SyntaxKind.NumericLiteralToken));
 
                                                        return Location.Create(root.SyntaxTree, new TextSpan(openParen.Span.End, 1));
                                                    });

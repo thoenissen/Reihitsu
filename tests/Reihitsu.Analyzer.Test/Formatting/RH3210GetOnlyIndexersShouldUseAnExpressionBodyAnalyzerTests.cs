@@ -367,7 +367,11 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(source, fixedSource, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp6)));
+        await Verify(source,
+                     fixedSource,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp6)));
     }
 
     /// <summary>
@@ -385,7 +389,10 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp5)));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp5)));
     }
 
     /// <summary>
@@ -865,7 +872,8 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheIndexerAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheIndexerAndAMemberBehindItGoesOntoTheNextLineWithThatMember(DocumentationMode documentationMode,
+                                                                                                               string endOfLine)
     {
         const string source = """
                               class C
@@ -882,7 +890,11 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -913,7 +925,9 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>
@@ -930,7 +944,8 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
     [Requirement("SHARED-FIX-007")]
     [Requirement("SHARED-GETONLY-008")]
-    public async Task DocumentationCommentBetweenTheIndexerAndAMemberInFrontOfItGoesOntoTheNextLineWithTheIndexer(DocumentationMode documentationMode, string endOfLine)
+    public async Task DocumentationCommentBetweenTheIndexerAndAMemberInFrontOfItGoesOntoTheNextLineWithTheIndexer(DocumentationMode documentationMode,
+                                                                                                                  string endOfLine)
     {
         const string source = """
                               class C
@@ -947,7 +962,11 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -978,7 +997,9 @@ public class RH3210GetOnlyIndexersShouldUseAnExpressionBodyAnalyzerTests : Batch
                                    }
                                    """;
 
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
     /// <summary>

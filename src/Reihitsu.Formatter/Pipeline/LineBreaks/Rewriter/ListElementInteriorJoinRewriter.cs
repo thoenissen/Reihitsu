@@ -242,7 +242,9 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
         return token.Kind() switch
                {
                    SyntaxKind.CloseParenToken or SyntaxKind.CloseBracketToken or SyntaxKind.CloseBraceToken => true,
-                   SyntaxKind.GreaterThanToken => token.Parent is TypeArgumentListSyntax or TypeParameterListSyntax or FunctionPointerParameterListSyntax,
+                   SyntaxKind.GreaterThanToken => token.Parent is TypeArgumentListSyntax
+                                                               or TypeParameterListSyntax
+                                                               or FunctionPointerParameterListSyntax,
                    _ => false
                };
     }

@@ -48,7 +48,9 @@ internal sealed class BlankLineEditor
     /// The facts about the token that precedes <paramref name="token"/>
     /// </param>
     /// <returns>The analysis of the trivia up to the specified leading-trivia index</returns>
-    public static TokenGapAnalysis AnalyzeGapBeforeLeadingTriviaIndex(SyntaxToken token, int leadingTriviaEndExclusive, PrecedingTokenFacts previousToken)
+    public static TokenGapAnalysis AnalyzeGapBeforeLeadingTriviaIndex(SyntaxToken token,
+                                                                      int leadingTriviaEndExclusive,
+                                                                      PrecedingTokenFacts previousToken)
     {
         var gap = SyntaxFactory.TriviaList(previousToken.TrailingTrivia.Concat(token.LeadingTrivia.Take(leadingTriviaEndExclusive)));
 
@@ -73,7 +75,11 @@ internal sealed class BlankLineEditor
     /// (<see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/>); <c>-1</c> when no such line starts in the list
     /// </param>
     /// <returns><see langword="true"/> when a blank line must be inserted at <paramref name="lineStartIndex"/></returns>
-    public static bool IsMissingRequiredBlankLineBeforeRegionDirective(SyntaxTriviaList trivia, int lineStartIndex, bool hasTokenBefore, bool tokenBeforeEndsLine, int openBraceLineBelowStartIndex)
+    public static bool IsMissingRequiredBlankLineBeforeRegionDirective(SyntaxTriviaList trivia,
+                                                                       int lineStartIndex,
+                                                                       bool hasTokenBefore,
+                                                                       bool tokenBeforeEndsLine,
+                                                                       int openBraceLineBelowStartIndex)
     {
         if (lineStartIndex == openBraceLineBelowStartIndex)
         {
@@ -102,7 +108,9 @@ internal sealed class BlankLineEditor
 
         if (triviaIndex >= 0)
         {
-            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true, SyntaxTriviaUtilities.EndsLine(trivia[triviaIndex]), false);
+            return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(true,
+                                                                                      SyntaxTriviaUtilities.EndsLine(trivia[triviaIndex]),
+                                                                                      false);
         }
 
         // The line above starts the list: it is blank when the list starts a line, and otherwise it continues the line of
@@ -168,7 +176,9 @@ internal sealed class BlankLineEditor
     /// <returns><see langword="true"/> if a blank line exists before the token; otherwise, <see langword="false"/></returns>
     public static bool HasBlankLineBeforeToken(SyntaxToken token)
     {
-        return AnalyzeGapBeforeLeadingTriviaIndex(token, token.LeadingTrivia.Count, PrecedingTokenFacts.From(SyntaxTokenNavigationUtilities.GetPreviousToken(token))).BlankLineCount > 0;
+        return AnalyzeGapBeforeLeadingTriviaIndex(token,
+                                                  token.LeadingTrivia.Count,
+                                                  PrecedingTokenFacts.From(SyntaxTokenNavigationUtilities.GetPreviousToken(token))).BlankLineCount > 0;
     }
 
     /// <summary>
@@ -250,7 +260,11 @@ internal sealed class BlankLineEditor
                 lineStartIndex--;
             }
 
-            if (IsMissingRequiredBlankLineBeforeRegionDirective(trivia, lineStartIndex, previousToken.Exists, previousToken.EndsLine, openBraceLineBelowStartIndex))
+            if (IsMissingRequiredBlankLineBeforeRegionDirective(trivia,
+                                                                lineStartIndex,
+                                                                previousToken.Exists,
+                                                                previousToken.EndsLine,
+                                                                openBraceLineBelowStartIndex))
             {
                 trivia = trivia.Insert(lineStartIndex, SyntaxFactory.EndOfLine(_context.EndOfLine));
                 isChanged = true;
@@ -434,7 +448,8 @@ internal sealed class BlankLineEditor
     /// trivia, and the number of blank lines directly above it; empty when the code behind continues the
     /// line of the code in front, so no line break outside a comment separates them (SHARED-COMMENT-012)
     /// </returns>
-    private static List<(int LineStartIndex, int ContentIndex, int BlankLineCount)> ReadGapLines(SyntaxTriviaList leadingTrivia, bool previousTokenEndsLine)
+    private static List<(int LineStartIndex, int ContentIndex, int BlankLineCount)> ReadGapLines(SyntaxTriviaList leadingTrivia,
+                                                                                                 bool previousTokenEndsLine)
     {
         var lines = new List<(int LineStartIndex, int ContentIndex, int BlankLineCount)>
                     {
@@ -650,7 +665,9 @@ internal sealed class BlankLineEditor
         var eol = SyntaxFactory.EndOfLine(_context.EndOfLine);
         var previousToken = PrecedingTokenFacts.From(SyntaxTokenNavigationUtilities.GetPreviousToken(token));
         var lineBreakCount = previousToken.Exists
-                                 ? AnalyzeGapBeforeLeadingTriviaIndex(token, token.LeadingTrivia.Count, previousToken).RequiredLineBreakCountForBlankLine
+                                 ? AnalyzeGapBeforeLeadingTriviaIndex(token,
+                                                                      token.LeadingTrivia.Count,
+                                                                      previousToken).RequiredLineBreakCountForBlankLine
                                  : 1;
         var newLeading = token.LeadingTrivia;
 

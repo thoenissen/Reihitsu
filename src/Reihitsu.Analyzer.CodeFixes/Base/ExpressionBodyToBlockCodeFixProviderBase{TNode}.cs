@@ -71,7 +71,10 @@ public abstract class ExpressionBodyToBlockCodeFixProviderBase<TNode> : Reihitsu
     protected virtual Task<Document> ApplyCodeFixAsync(Document document, TNode node, CancellationToken cancellationToken)
     {
         return node is MemberDeclarationSyntax member
-                   ? BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, member, ExpressionBodyCodeFixUtilities.ConvertBodyAsync, cancellationToken)
+                   ? BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
+                                                                                member,
+                                                                                ExpressionBodyCodeFixUtilities.ConvertBodyAsync,
+                                                                                cancellationToken)
                    : ExpressionBodyCodeFixUtilities.ConvertBodyAsync(document, node, cancellationToken);
     }
 

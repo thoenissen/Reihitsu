@@ -60,6 +60,26 @@ public class PlaygroundFormatterTests
     }
 
     /// <summary>
+    /// Verifies that the Playground wraps a condition on a line of 151 characters and keeps one of 150
+    /// </summary>
+    /// <param name="length">The length of the line</param>
+    /// <param name="isWrapped">Whether the condition is wrapped</param>
+    [TestMethod]
+    [Requirement("PLAY-005")]
+    [Requirement("FMT-BREAK-089")]
+    [DataRow(150, false)]
+    [DataRow(151, true)]
+    public void FormatWrapsAConditionOverTheDefaultMaximumLineLength(int length, bool isWrapped)
+    {
+        var name = new string('a', length - "        if ( && second)".Length);
+        var input = $"public class Foo\n{{\n    public void Bar(bool second)\n    {{\n        if ({name} && second)\n        {{\n        }}\n    }}\n}}";
+
+        var result = PlaygroundFormatter.Format(input);
+
+        Assert.AreEqual(isWrapped ? input.Replace(" && second", "\n            && second") : input, result.Text);
+    }
+
+    /// <summary>
     /// Verifies that already-formatted input is returned unchanged, matching the formatter's idempotency guarantee
     /// </summary>
     [TestMethod]
@@ -99,7 +119,10 @@ public class PlaygroundFormatterTests
     public void FormatFormatsInputWhoseOnlyDiagnosticIsAWarning()
     {
         var input = "#warning w\nclass C{int x;}";
-        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output.ToString();
+        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken),
+                                                          TestContext.CancellationToken)
+                                        .Output
+                                        .ToString();
 
         var result = PlaygroundFormatter.Format(input);
 
@@ -118,7 +141,10 @@ public class PlaygroundFormatterTests
     public void FormatEqualsTreeLevelFormattingWithDefaultParseOptions()
     {
         var input = "using System;\nnamespace N{\nclass C{int P{get{return 1;}}\n#if DEBUG\n   int   d;\n#endif\nvoid M(){Console.WriteLine( 1 );}}\nclass Empty{}\nstatic class E{extension(int v){public int Twice(){return v*2;}}}}\n";
-        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output.ToString();
+        var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken),
+                                                          TestContext.CancellationToken)
+                                        .Output
+                                        .ToString();
 
         var result = PlaygroundFormatter.Format(input);
 
@@ -140,7 +166,8 @@ public class PlaygroundFormatterTests
         var result = PlaygroundFormatter.Format(input);
 
         Assert.IsTrue(result.Formatted, "C# 14 input must not be reported as a syntax error.");
-        Assert.AreEqual("class C\n{\n    int P => 1;\n}\n\nclass Empty;\n\nstatic class Extensions\n{\n    extension(int value)\n    {\n        public int Twice()\n        {\n            return value * 2;\n        }\n    }\n}", result.Text);
+        Assert.AreEqual("class C\n{\n    int P => 1;\n}\n\nclass Empty;\n\nstatic class Extensions\n{\n    extension(int value)\n    {\n        public int Twice()\n        {\n            return value * 2;\n        }\n    }\n}",
+                        result.Text);
     }
 
     /// <summary>

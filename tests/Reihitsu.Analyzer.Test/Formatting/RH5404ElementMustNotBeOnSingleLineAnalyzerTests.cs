@@ -771,7 +771,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         Assert.IsNotNull(fixedSource, "The fix of the extension block must be offered.");
         Assert.AreNotEqual(ConvertEndOfLine(RemoveMarkup(testData), endOfLine), fixedSource, "The fix must change the document.");
 
-        await Verify(fixedSource, Diagnostic(RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId).WithSpan(1, 14, 1, 15).WithMessage(MessageFormat));
+        await Verify(fixedSource,
+                     Diagnostic(RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId).WithSpan(1, 14, 1, 15).WithMessage(MessageFormat));
     }
 
     /// <summary>

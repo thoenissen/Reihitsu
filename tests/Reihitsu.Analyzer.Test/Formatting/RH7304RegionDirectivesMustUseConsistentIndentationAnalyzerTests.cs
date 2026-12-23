@@ -981,7 +981,8 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationAnalyzerTests : B
             var actions = await GetCodeFixActionsAsync(source,
                                                        RH7304RegionDirectivesMustUseConsistentIndentationAnalyzer.DiagnosticId,
                                                        root => root.DescendantTrivia()
-                                                                   .Where(trivia => trivia.IsKind(SyntaxKind.RegionDirectiveTrivia) || trivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia))
+                                                                   .Where(trivia => trivia.IsKind(SyntaxKind.RegionDirectiveTrivia)
+                                                                                    || trivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia))
                                                                    .ElementAt(directiveIndex)
                                                                    .GetLocation());
 

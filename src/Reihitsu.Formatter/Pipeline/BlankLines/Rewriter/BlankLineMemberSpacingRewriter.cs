@@ -114,7 +114,9 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
             return firstToken;
         }
 
-        return BlankLineTokenCleanupRewriter.CollapseLeadingBlankLines(firstToken, _context.EndOfLine, keepSingleLineBreak: previousTokenEndsLine == false);
+        return BlankLineTokenCleanupRewriter.CollapseLeadingBlankLines(firstToken,
+                                                                       _context.EndOfLine,
+                                                                       keepSingleLineBreak: previousTokenEndsLine == false);
     }
 
     /// <summary>
@@ -263,7 +265,9 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
         node = SeparateUsingBlock(node, node.Usings, node.Members.FirstOrDefault());
 
         // The head of the namespace is followed by a blank line (FMT-BLANK-024)
-        var elementBehindHead = (SyntaxNode)node.Externs.FirstOrDefault() ?? (SyntaxNode)node.Usings.FirstOrDefault() ?? node.Members.FirstOrDefault();
+        var elementBehindHead = (SyntaxNode)node.Externs.FirstOrDefault()
+                                    ?? (SyntaxNode)node.Usings.FirstOrDefault()
+                                    ?? node.Members.FirstOrDefault();
 
         if (elementBehindHead == null)
         {

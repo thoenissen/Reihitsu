@@ -26,9 +26,12 @@ internal static class EqualityComparerArgumentUtilities
     /// <param name="argumentList">Argument list</param>
     /// <param name="parameters">Parameters of the bound method or constructor</param>
     /// <returns><see langword="true"/> if a custom equality comparer is explicitly supplied</returns>
-    internal static bool HasExplicitEqualityComparerArgument(SemanticModel semanticModel, BaseArgumentListSyntax argumentList, ImmutableArray<IParameterSymbol> parameters)
+    internal static bool HasExplicitEqualityComparerArgument(SemanticModel semanticModel,
+                                                             BaseArgumentListSyntax argumentList,
+                                                             ImmutableArray<IParameterSymbol> parameters)
     {
-        var comparerType = semanticModel.Compilation.GetTypeByMetadataName("System.Collections.Generic.IEqualityComparer`1")?.ConstructUnboundGenericType();
+        var comparerType = semanticModel.Compilation.GetTypeByMetadataName("System.Collections.Generic.IEqualityComparer`1")
+                                                    ?.ConstructUnboundGenericType();
 
         if (comparerType == null
             || argumentList == null)
@@ -78,9 +81,11 @@ internal static class EqualityComparerArgumentUtilities
     /// <returns><see langword="true"/> if every represented comparer value is non-custom</returns>
     private static bool IsDefinitelyNonCustomEqualityComparerExpression(SemanticModel semanticModel, ExpressionSyntax expression)
     {
-        var equalityComparerType = semanticModel.Compilation.GetTypeByMetadataName("System.Collections.Generic.EqualityComparer`1")?.ConstructUnboundGenericType();
+        var equalityComparerType = semanticModel.Compilation.GetTypeByMetadataName("System.Collections.Generic.EqualityComparer`1")
+                                                            ?.ConstructUnboundGenericType();
 
-        return IsDefinitelyNonCustomEqualityComparerOperation(semanticModel.GetOperation(ValueTransparencyUtilities.SkipTransparentWrappers(expression)), equalityComparerType);
+        return IsDefinitelyNonCustomEqualityComparerOperation(semanticModel.GetOperation(ValueTransparencyUtilities.SkipTransparentWrappers(expression)),
+                                                              equalityComparerType);
     }
 
     /// <summary>
@@ -104,9 +109,14 @@ internal static class EqualityComparerArgumentUtilities
                {
                    ICoalesceOperation coalesce => IsDefinitelyNonCustomEqualityComparerOperation(coalesce.Value, equalityComparerType)
                                                   && IsDefinitelyNonCustomEqualityComparerOperation(coalesce.WhenNull, equalityComparerType),
-                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, branch => IsDefinitelyNonCustomEqualityComparerOperation(branch, equalityComparerType)),
+                   IConditionalOperation
+                   or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation),
+                                                                                                      static branch => branch.Syntax,
+                                                                                                      branch => IsDefinitelyNonCustomEqualityComparerOperation(branch,
+                                                                                                                                                               equalityComparerType)),
                    IConditionalAccessOperation conditionalAccess => IsNullLikeOperation(conditionalAccess.Operation)
-                                                                    || IsDefinitelyNonCustomEqualityComparerOperation(conditionalAccess.WhenNotNull, equalityComparerType),
+                                                                    || IsDefinitelyNonCustomEqualityComparerOperation(conditionalAccess.WhenNotNull,
+                                                                                                                      equalityComparerType),
                    _ => false
                };
     }
@@ -121,7 +131,11 @@ internal static class EqualityComparerArgumentUtilities
     {
         return operation switch
                {
-                   IConditionalOperation { Condition.ConstantValue: { HasValue: true, Value: bool conditionValue } } conditional => [conditionValue ? conditional.WhenTrue : conditional.WhenFalse],
+                   IConditionalOperation { Condition.ConstantValue: { HasValue: true, Value: bool conditionValue } } conditional => [
+                                                                                                                                        conditionValue
+                                                                                                                                            ? conditional.WhenTrue
+                                                                                                                                            : conditional.WhenFalse
+                                                                                                                                    ],
                    IConditionalOperation conditional => [conditional.WhenTrue, conditional.WhenFalse],
                    ISwitchExpressionOperation switchExpression => switchExpression.Arms.Select(static arm => arm.Value),
                    _ => []
@@ -152,7 +166,10 @@ internal static class EqualityComparerArgumentUtilities
                {
                    IDefaultValueOperation defaultValue => IsNullLikeDefaultType(defaultValue.Type),
                    ICoalesceOperation coalesce => IsNullLikeOperation(coalesce.Value) && IsNullLikeOperation(coalesce.WhenNull),
-                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, IsNullLikeOperation),
+                   IConditionalOperation
+                   or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation),
+                                                                                                      static branch => branch.Syntax,
+                                                                                                      IsNullLikeOperation),
                    IConditionalAccessOperation conditionalAccess => IsNullLikeOperation(conditionalAccess.Operation)
                                                                     || IsNullLikeOperation(conditionalAccess.WhenNotNull),
                    _ => false
@@ -188,7 +205,11 @@ internal static class EqualityComparerArgumentUtilities
                    ICoalesceOperation coalesce => IsFrameworkDefaultEqualityComparerOperation(coalesce.Value, equalityComparerType)
                                                   || (IsNullLikeOperation(coalesce.Value)
                                                       && IsFrameworkDefaultEqualityComparerOperation(coalesce.WhenNull, equalityComparerType)),
-                   IConditionalOperation or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation), static branch => branch.Syntax, branch => IsFrameworkDefaultEqualityComparerOperation(branch, equalityComparerType)),
+                   IConditionalOperation
+                   or ISwitchExpressionOperation => ValueTransparencyUtilities.DoValueBranchesSatisfy(GetReachableBranches(operation),
+                                                                                                      static branch => branch.Syntax,
+                                                                                                      branch => IsFrameworkDefaultEqualityComparerOperation(branch,
+                                                                                                                                                            equalityComparerType)),
                    _ => false
                };
     }

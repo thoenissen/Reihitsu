@@ -1086,9 +1086,11 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
 
         await Verify(ConvertEndOfLine(source, endOfLine),
                      ConvertEndOfLine(fixedSource, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
-                                                                                      : solution));
+                     test => test.SolutionTransforms.Add((solution,
+                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                            ? solution.WithProjectParseOptions(projectId,
+                                                                                                               parseOptions.WithDocumentationMode(documentationMode))
+                                                                            : solution));
     }
 
     /// <summary>

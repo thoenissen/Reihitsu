@@ -187,11 +187,23 @@ internal static class JoinedGapUtilities
     {
         return (previousToken.Kind(), previousToken.Parent) switch
                {
-                   (SyntaxKind.ReturnKeyword, ReturnStatementSyntax { Expression: not null } or YieldStatementSyntax { Expression: not null }) => JoinedGap.KeywordOperand,
+                   (
+                       SyntaxKind.ReturnKeyword,
+                       ReturnStatementSyntax { Expression: not null } or YieldStatementSyntax { Expression: not null }
+                   ) => JoinedGap.KeywordOperand,
                    (SyntaxKind.ThrowKeyword, ThrowStatementSyntax { Expression: not null } or ThrowExpressionSyntax) => JoinedGap.KeywordOperand,
-                   (SyntaxKind.AwaitKeyword, AwaitExpressionSyntax or CommonForEachStatementSyntax or UsingStatementSyntax or LocalDeclarationStatementSyntax) => JoinedGap.KeywordOperand,
-                   (SyntaxKind.NewKeyword, ObjectCreationExpressionSyntax or ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax) => JoinedGap.KeywordOperand,
-                   (SyntaxKind.StackAllocKeyword, StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax) => JoinedGap.StackallocOperand,
+                   (
+                       SyntaxKind.AwaitKeyword,
+                       AwaitExpressionSyntax or CommonForEachStatementSyntax or UsingStatementSyntax or LocalDeclarationStatementSyntax
+                   ) => JoinedGap.KeywordOperand,
+                   (
+                       SyntaxKind.NewKeyword,
+                       ObjectCreationExpressionSyntax or ArrayCreationExpressionSyntax or ImplicitArrayCreationExpressionSyntax
+                   ) => JoinedGap.KeywordOperand,
+                   (
+                       SyntaxKind.StackAllocKeyword,
+                       StackAllocArrayCreationExpressionSyntax or ImplicitStackAllocArrayCreationExpressionSyntax
+                   ) => JoinedGap.StackallocOperand,
                    (SyntaxKind.IsKeyword, IsPatternExpressionSyntax) => JoinedGap.IsPattern,
                    (SyntaxKind.IsKeyword, BinaryExpressionSyntax) => JoinedGap.TypeTest,
                    (SyntaxKind.AndKeyword or SyntaxKind.OrKeyword, BinaryPatternSyntax) => JoinedGap.PatternCombinator,
@@ -200,13 +212,20 @@ internal static class JoinedGapUtilities
                    (SyntaxKind.VarKeyword, VarPatternSyntax) => JoinedGap.DeclarationTypeName,
                    (SyntaxKind.DelegateKeyword, DelegateDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
                    (SyntaxKind.EventKeyword, EventFieldDeclarationSyntax or EventDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
-                   (SyntaxKind.ImplicitKeyword or SyntaxKind.ExplicitKeyword, ConversionOperatorDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
-                   (SyntaxKind.OperatorKeyword or SyntaxKind.CheckedKeyword, OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax) => JoinedGap.DeclarationHeadKeyword,
+                   (
+                       SyntaxKind.ImplicitKeyword or SyntaxKind.ExplicitKeyword,
+                       ConversionOperatorDeclarationSyntax
+                   ) => JoinedGap.DeclarationHeadKeyword,
+                   (
+                       SyntaxKind.OperatorKeyword or SyntaxKind.CheckedKeyword,
+                       OperatorDeclarationSyntax or ConversionOperatorDeclarationSyntax
+                   ) => JoinedGap.DeclarationHeadKeyword,
                    (SyntaxKind.NamespaceKeyword, BaseNamespaceDeclarationSyntax) => JoinedGap.NamespaceKeyword,
                    (SyntaxKind.UsingKeyword, LocalDeclarationStatementSyntax) => JoinedGap.UsingDeclarationKeyword,
                    (SyntaxKind.RefKeyword or SyntaxKind.ReadOnlyKeyword, RefTypeSyntax) => JoinedGap.RefTypeKeyword,
                    (SyntaxKind.ScopedKeyword, ScopedTypeSyntax) => JoinedGap.RefTypeKeyword,
-                   (_, BaseTypeDeclarationSyntax typeDeclaration) when IsTypeDeclarationKeyword(previousToken, typeDeclaration) => JoinedGap.TypeDeclarationKeyword,
+                   (_, BaseTypeDeclarationSyntax typeDeclaration) when IsTypeDeclarationKeyword(previousToken,
+                                                                                                typeDeclaration) => JoinedGap.TypeDeclarationKeyword,
                    (SyntaxKind.YieldKeyword, YieldStatementSyntax) => JoinedGap.StatementHeadKeyword,
                    (SyntaxKind.GotoKeyword, GotoStatementSyntax gotoStatement) => gotoStatement.CaseOrDefaultKeyword.IsKind(SyntaxKind.None)
                                                                                       ? JoinedGap.GotoTarget
@@ -287,7 +306,8 @@ internal static class JoinedGapUtilities
                    (SyntaxKind.CloseParenToken, CastExpressionSyntax) => JoinedGap.Cast,
                    (SyntaxKind.EqualsGreaterThanToken, LambdaExpressionSyntax { ExpressionBody: not null }) => JoinedGap.LambdaArrow,
                    (SyntaxKind.EqualsToken, _) => GetEqualsGap(previousToken),
-                   (_, RelationalPatternSyntax relationalPattern) when previousToken == relationalPattern.OperatorToken => JoinedGap.RelationalPattern,
+                   (_, RelationalPatternSyntax relationalPattern) when previousToken
+                                                                       == relationalPattern.OperatorToken => JoinedGap.RelationalPattern,
                    (_, PrefixUnaryExpressionSyntax prefixUnary) when previousToken == prefixUnary.OperatorToken => JoinedGap.PrefixOperator,
                    (SyntaxKind.DotToken or SyntaxKind.ColonColonToken, _) => GetNameSeparatorGap(previousToken),
                    (SyntaxKind.DotDotToken, RangeExpressionSyntax { RightOperand: not null }) => JoinedGap.RangeOperator,
@@ -543,12 +563,16 @@ internal static class JoinedGapUtilities
         return keyword.Parent switch
                {
                    FromClauseSyntax fromClause when keyword == fromClause.FromKeyword || keyword == fromClause.InKeyword => fromClause,
-                   JoinClauseSyntax joinClause when keyword == joinClause.JoinKeyword || keyword == joinClause.InKeyword || keyword == joinClause.OnKeyword || keyword == joinClause.EqualsKeyword => joinClause,
+                   JoinClauseSyntax joinClause when keyword == joinClause.JoinKeyword
+                                                    || keyword == joinClause.InKeyword
+                                                    || keyword == joinClause.OnKeyword
+                                                    || keyword == joinClause.EqualsKeyword => joinClause,
                    JoinIntoClauseSyntax { Parent: JoinClauseSyntax joinClause } joinInto when keyword == joinInto.IntoKeyword => joinClause,
                    LetClauseSyntax letClause when keyword == letClause.LetKeyword => letClause,
                    WhereClauseSyntax whereClause when keyword == whereClause.WhereKeyword => whereClause,
                    OrderByClauseSyntax orderByClause when keyword == orderByClause.OrderByKeyword => orderByClause,
-                   OrderingSyntax { Parent: OrderByClauseSyntax orderByClause } ordering when keyword == ordering.AscendingOrDescendingKeyword => orderByClause,
+                   OrderingSyntax { Parent: OrderByClauseSyntax orderByClause } ordering when keyword
+                                                                                              == ordering.AscendingOrDescendingKeyword => orderByClause,
                    SelectClauseSyntax selectClause when keyword == selectClause.SelectKeyword => selectClause,
                    GroupClauseSyntax groupClause when keyword == groupClause.GroupKeyword || keyword == groupClause.ByKeyword => groupClause,
                    QueryContinuationSyntax continuation when keyword == continuation.IntoKeyword => continuation,

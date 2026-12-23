@@ -114,7 +114,10 @@ public static class RegionDirectiveBlankLineUtilities
     /// <param name="isEndRegion">Whether the directive is an <c>#endregion</c></param>
     /// <param name="closeBraceStartLineIndices">Line indices whose first token is a closing brace</param>
     /// <returns><see langword="true"/> when a blank line must be inserted after the directive</returns>
-    public static bool IsMissingRequiredBlankLineAfter(SourceText sourceText, int directiveLineIndex, bool isEndRegion, ISet<int> closeBraceStartLineIndices)
+    public static bool IsMissingRequiredBlankLineAfter(SourceText sourceText,
+                                                       int directiveLineIndex,
+                                                       bool isEndRegion,
+                                                       ISet<int> closeBraceStartLineIndices)
     {
         return directiveLineIndex < sourceText.Lines.Count - 1
                && FormattingTextAnalysisUtilities.IsBlankLine(sourceText, directiveLineIndex + 1) == false
@@ -168,7 +171,12 @@ public static class RegionDirectiveBlankLineUtilities
     /// <param name="openBraceLineEndIndices">Indices of the lines whose line break ends the line of an opening brace</param>
     /// <param name="lineIndex">Zero-based index of the blank line</param>
     /// <returns><see langword="true"/> when the blank line has to be removed</returns>
-    private static bool IsBlankLineLeftOverByRemoval(SyntaxNode root, SourceText sourceText, ISet<int> removedLines, ISet<int> removedLineIndices, ISet<int> openBraceLineEndIndices, int lineIndex)
+    private static bool IsBlankLineLeftOverByRemoval(SyntaxNode root,
+                                                     SourceText sourceText,
+                                                     ISet<int> removedLines,
+                                                     ISet<int> removedLineIndices,
+                                                     ISet<int> openBraceLineEndIndices,
+                                                     int lineIndex)
     {
         var lines = sourceText.Lines;
 
@@ -261,7 +269,8 @@ public static class RegionDirectiveBlankLineUtilities
     {
         var line = sourceText.Lines[lineIndex];
 
-        return line.Start + FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line)).Length;
+        return line.Start
+               + FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line)).Length;
     }
 
     /// <summary>

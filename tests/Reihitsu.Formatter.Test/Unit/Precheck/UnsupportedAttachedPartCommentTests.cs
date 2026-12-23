@@ -101,7 +101,8 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(6, 20), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(6, 20),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -157,7 +158,8 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
 
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(new LinePosition(5, 0), ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+        Assert.AreEqual(new LinePosition(5, 0),
+                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
     }
 
     /// <summary>
@@ -342,7 +344,10 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [DataRow("        Use(n?\n            /// x\n            [0]);", "/// x", DocumentationMode.None)]
     public void DocumentationCommentInAGapIsUnsupportedInEveryDocumentationMode(string statement, string comment, DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod(statement), comment, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(AttachedPartCommentReason,
+                             WrapInMethod(statement),
+                             comment,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -558,7 +563,9 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-014")]
     public void CommentInAnAttributeArgumentOfADeclarationKeepsTheReasonOfTheDeclaration()
     {
-        AssertUnsupportedFor(VariableDeclarationCommentReason, "using System;\n\nclass C\n{\n    [Obsolete(nameof /* c */ (C))] private int _e;\n}", "/* c */");
+        AssertUnsupportedFor(VariableDeclarationCommentReason,
+                             "using System;\n\nclass C\n{\n    [Obsolete(nameof /* c */ (C))] private int _e;\n}",
+                             "/* c */");
         AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod("        int c = Foo /* c */ (1);"), "/* c */");
     }
 
@@ -593,9 +600,15 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
         AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod("        Use(arr /* first */ [0] + /* second */ 1);"), "/* first */");
         AssertUnsupportedFor(BinaryOperatorCommentReason, WrapInMethod("        Use(1 + /* first */ arr /* second */ [0]);"), "/* first */");
         AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod("        Use(x /* first */ !? /* second */ [0]);"), "/* first */");
-        AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod("        Use(n? /* first */ [0]);\n        Use(Foo /* second */ (1));"), "/* first */");
-        AssertUnsupportedFor(ConditionalOperatorCommentReason, WrapInMethod("        Use(b ? /* first */ 1 : 2);\n        Use(Foo /* second */ (1));"), "/* first */");
-        AssertUnsupportedFor(AttachedPartCommentReason, WrapInMethod("        Use(Foo /* first */ (1));\n        Use(b ? /* second */ 1 : 2);"), "/* first */");
+        AssertUnsupportedFor(AttachedPartCommentReason,
+                             WrapInMethod("        Use(n? /* first */ [0]);\n        Use(Foo /* second */ (1));"),
+                             "/* first */");
+        AssertUnsupportedFor(ConditionalOperatorCommentReason,
+                             WrapInMethod("        Use(b ? /* first */ 1 : 2);\n        Use(Foo /* second */ (1));"),
+                             "/* first */");
+        AssertUnsupportedFor(AttachedPartCommentReason,
+                             WrapInMethod("        Use(Foo /* first */ (1));\n        Use(b ? /* second */ 1 : 2);"),
+                             "/* first */");
     }
 
     /// <summary>
@@ -657,7 +670,10 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await typeResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(typeResult.Unsupported, text, "// c");
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindMethod(root, "N"), type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 FindMethod(root, "N"),
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text, "// c");
@@ -665,7 +681,9 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -698,8 +716,12 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(invocation.Expression));
                 Assert.IsNull(ReihitsuFormatter.FormatNode(invocation.ArgumentList, cancellationToken: TestContext.CancellationToken).Unsupported);
                 Assert.IsNull(ReihitsuFormatter.FormatNode(invocation.Expression, cancellationToken: TestContext.CancellationToken).Unsupported);
-                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document, invocation.ArgumentList, TestContext.CancellationToken)).Unsupported);
-                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document, invocation.Expression, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                 invocation.ArgumentList,
+                                                                                 TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                 invocation.Expression,
+                                                                                 TestContext.CancellationToken)).Unsupported);
             }
         }
     }
@@ -806,12 +828,18 @@ public class UnsupportedAttachedPartCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      parseOptions,
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
+                                                                                       parseOptions,
+                                                                                       cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

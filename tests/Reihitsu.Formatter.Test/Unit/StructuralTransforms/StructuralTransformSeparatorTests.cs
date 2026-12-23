@@ -45,7 +45,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                           {
                               var returnStatement = output.DescendantNodes().OfType<ReturnStatementSyntax>().Single();
 
-                              Assert.AreEqual(" ", GetGap(output, returnStatement.ReturnKeyword, returnStatement.Expression.GetFirstToken()), description);
+                              Assert.AreEqual(" ",
+                                              GetGap(output, returnStatement.ReturnKeyword, returnStatement.Expression.GetFirstToken()),
+                                              description);
                           });
     }
 
@@ -69,7 +71,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                           {
                               var returnStatement = output.DescendantNodes().OfType<ReturnStatementSyntax>().Single();
 
-                              Assert.AreEqual(string.Empty, GetGap(output, returnStatement.ReturnKeyword, returnStatement.Expression.GetFirstToken()), description);
+                              Assert.AreEqual(string.Empty,
+                                              GetGap(output, returnStatement.ReturnKeyword, returnStatement.Expression.GetFirstToken()),
+                                              description);
                           });
     }
 
@@ -146,7 +150,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                               var ifStatement = output.DescendantNodes().OfType<IfStatementSyntax>().Single();
                               var block = (BlockSyntax)ifStatement.Statement;
 
-                              Assert.AreEqual(" /* x */ ", GetGap(output, block.Statements.Single().GetLastToken(), block.CloseBraceToken), description);
+                              Assert.AreEqual(" /* x */ ",
+                                              GetGap(output, block.Statements.Single().GetLastToken(), block.CloseBraceToken),
+                                              description);
                               AssertNoLineBreak(GetGap(output, block.CloseBraceToken, ifStatement.Else.ElseKeyword), description);
                               AssertSameTree(output, description);
                           });
@@ -334,7 +340,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                           {
                               var block = (BlockSyntax)output.DescendantNodes().OfType<IfStatementSyntax>().Single().Statement;
 
-                              Assert.AreEqual(endOfLine, GetGap(output, block.Statements.Single().GetLastToken(), block.CloseBraceToken), description);
+                              Assert.AreEqual(endOfLine,
+                                              GetGap(output, block.Statements.Single().GetLastToken(), block.CloseBraceToken),
+                                              description);
                               AssertNoLineBreak(GetGap(output, block.CloseBraceToken, block.CloseBraceToken.GetNextToken()), description);
                           });
     }
@@ -365,7 +373,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                           {
                               var block = (BlockSyntax)output.DescendantNodes().OfType<IfStatementSyntax>().Single().Statement;
 
-                              AssertLineBreakBefore(GetGap(output, block.CloseBraceToken, block.CloseBraceToken.GetNextToken()), "// about Bar", description);
+                              AssertLineBreakBefore(GetGap(output, block.CloseBraceToken, block.CloseBraceToken.GetNextToken()),
+                                                    "// about Bar",
+                                                    description);
                               AssertSameTree(output, description);
                           });
     }
@@ -525,7 +535,10 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              var arrows = output.DescendantNodes().OfType<AccessorDeclarationSyntax>().Select(accessor => accessor.ExpressionBody).ToList();
+                              var arrows = output.DescendantNodes()
+                                                 .OfType<AccessorDeclarationSyntax>()
+                                                 .Select(accessor => accessor.ExpressionBody)
+                                                 .ToList();
 
                               Assert.HasCount(2, arrows, description);
 
@@ -692,7 +705,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                               var (inner, outer) = GetNestedIfBlocks(output);
 
                               AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, outer.CloseBraceToken), description);
-                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()), "// about Bar", description);
+                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                    "// about Bar",
+                                                    description);
                               AssertSameTree(output, description);
                           });
     }
@@ -728,7 +743,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                                   var (inner, outer) = GetNestedIfBlocks(output);
 
                                   AssertNoLineBreak(GetGap(output, inner.CloseBraceToken, outer.CloseBraceToken), description);
-                                  AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()), "#if DEBUG", description);
+                                  AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                        "#if DEBUG",
+                                                        description);
                                   AssertSameTree(output, description, parseOptions);
                               },
                               parseOptions);
@@ -769,7 +786,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
                               var innerElse = (BlockSyntax)innerIf.Else.Statement;
 
                               AssertNoLineBreak(GetGap(output, innerElse.CloseBraceToken, outer.CloseBraceToken), description);
-                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()), "// about Bar", description);
+                              AssertLineBreakBefore(GetGap(output, outer.CloseBraceToken, outer.CloseBraceToken.GetNextToken()),
+                                                    "// about Bar",
+                                                    description);
                               AssertSameTree(output, description);
                           });
     }
@@ -798,7 +817,10 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              var blocks = output.DescendantNodes().OfType<IfStatementSyntax>().Select(ifStatement => (BlockSyntax)ifStatement.Statement).ToList();
+                              var blocks = output.DescendantNodes()
+                                                 .OfType<IfStatementSyntax>()
+                                                 .Select(ifStatement => (BlockSyntax)ifStatement.Statement)
+                                                 .ToList();
 
                               Assert.HasCount(3, blocks, description);
                               AssertNoLineBreak(GetGap(output, blocks[2].CloseBraceToken, blocks[1].CloseBraceToken), description);
@@ -893,7 +915,11 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              Assert.IsNotEmpty(output.DescendantNodes().OfType<ThrowExpressionSyntax>().Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax).ToList(), description);
+                              Assert.IsNotEmpty(output.DescendantNodes()
+                                                      .OfType<ThrowExpressionSyntax>()
+                                                      .Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax)
+                                                      .ToList(),
+                                                description);
                               AssertNoElasticTrivia(output, description);
                           });
     }
@@ -918,7 +944,11 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              Assert.IsNotEmpty(output.DescendantNodes().OfType<ThrowExpressionSyntax>().Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax).ToList(), description);
+                              Assert.IsNotEmpty(output.DescendantNodes()
+                                                      .OfType<ThrowExpressionSyntax>()
+                                                      .Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax)
+                                                      .ToList(),
+                                                description);
                               AssertNoElasticTrivia(output, description);
                           });
     }
@@ -943,7 +973,11 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              Assert.IsNotEmpty(output.DescendantNodes().OfType<ThrowExpressionSyntax>().Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax).ToList(), description);
+                              Assert.IsNotEmpty(output.DescendantNodes()
+                                                      .OfType<ThrowExpressionSyntax>()
+                                                      .Where(throwExpression => throwExpression.Expression is ParenthesizedExpressionSyntax)
+                                                      .ToList(),
+                                                description);
                               AssertNoElasticTrivia(output, description);
                           });
     }
@@ -964,7 +998,12 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding(input,
                           (output, _, description) =>
                           {
-                              Assert.IsTrue(output.DescendantNodes().OfType<ClassDeclarationSyntax>().Single().SemicolonToken.IsKind(SyntaxKind.SemicolonToken), description);
+                              Assert.IsTrue(output.DescendantNodes()
+                                                  .OfType<ClassDeclarationSyntax>()
+                                                  .Single()
+                                                  .SemicolonToken
+                                                  .IsKind(SyntaxKind.SemicolonToken),
+                                            description);
                               AssertNoElasticTrivia(output, description);
                           });
     }
@@ -1127,7 +1166,9 @@ public class StructuralTransformSeparatorTests : FormatterTestsBase
         ForEachLineEnding($"class C\n{{\n{members}\n}}",
                           (output, endOfLine, description) =>
                           {
-                              Assert.AreEqual(NormalizeLineEndings($"class C\n{{\n{expectedMembers}\n}}", endOfLine), output.ToFullString(), description);
+                              Assert.AreEqual(NormalizeLineEndings($"class C\n{{\n{expectedMembers}\n}}", endOfLine),
+                                              output.ToFullString(),
+                                              description);
                               AssertSameTree(output, description, parseOptions);
                           },
                           parseOptions);

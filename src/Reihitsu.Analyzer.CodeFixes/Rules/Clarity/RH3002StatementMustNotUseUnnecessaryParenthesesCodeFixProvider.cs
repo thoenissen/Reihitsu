@@ -46,7 +46,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider : Re
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, ParenthesizedExpressionSyntax parenthesizedExpression, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          ParenthesizedExpressionSyntax parenthesizedExpression,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -55,7 +57,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider : Re
             return document;
         }
 
-        var updatedRoot = root.ReplaceNode(parenthesizedExpression, RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.CreateReplacement(parenthesizedExpression, parenthesizedExpression.Expression));
+        var updatedRoot = root.ReplaceNode(parenthesizedExpression,
+                                           RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.CreateReplacement(parenthesizedExpression,
+                                                                                                                     parenthesizedExpression.Expression));
 
         return document.WithSyntaxRoot(updatedRoot);
     }
@@ -93,7 +97,10 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesCodeFixProvider : Re
             return document;
         }
 
-        var updatedRoot = root.ReplaceNodes(parenthesizedExpressions, static (original, rewritten) => RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.CreateReplacement(original, rewritten.Expression));
+        var updatedRoot = root.ReplaceNodes(parenthesizedExpressions,
+                                            static (original,
+                                                    rewritten) => RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.CreateReplacement(original,
+                                                                                                                                            rewritten.Expression));
 
         return document.WithSyntaxRoot(updatedRoot);
     }

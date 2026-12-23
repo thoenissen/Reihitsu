@@ -79,7 +79,9 @@ public static class CodeFixRunCommand
         {
             var newestVersion = options.LanguageVersion.ToDisplayString();
 
-            await error.WriteLineAsync($"apply-fix: Warning: C# language version '{options.ExceedingLanguageVersion}' is newer than the newest supported version {newestVersion}; formatting for {newestVersion}.", cancellationToken).ConfigureAwait(false);
+            await error.WriteLineAsync($"apply-fix: Warning: C# language version '{options.ExceedingLanguageVersion}' is newer than the newest supported version {newestVersion}; formatting for {newestVersion}.",
+                                       cancellationToken)
+                       .ConfigureAwait(false);
         }
 
         try
@@ -156,7 +158,8 @@ public static class CodeFixRunCommand
         // A missing file is an error, because every rule that needs it would otherwise read as a fixture that does not reproduce
         if (options.ConfigurationPath != null && File.Exists(options.ConfigurationPath) == false)
         {
-            await error.WriteLineAsync($"apply-fix: configuration file not found: {options.ConfigurationPath}", cancellationToken).ConfigureAwait(false);
+            await error.WriteLineAsync($"apply-fix: configuration file not found: {options.ConfigurationPath}", cancellationToken)
+                       .ConfigureAwait(false);
 
             return ExitCodes.Error;
         }
@@ -166,8 +169,21 @@ public static class CodeFixRunCommand
                                     : await File.ReadAllTextAsync(options.ConfigurationPath, cancellationToken).ConfigureAwait(false);
 
         return options.DiagnosticsOnly
-                   ? await ExecuteDiagnosticsAsync(diagnosticId, fixtures, options.LanguageVersion, configurationText, output, error, cancellationToken).ConfigureAwait(false)
-                   : await ExecuteCodeFixAsync(diagnosticId, fixtures, options.MaximumIterations, options.LanguageVersion, configurationText, output, error, cancellationToken).ConfigureAwait(false);
+                   ? await ExecuteDiagnosticsAsync(diagnosticId,
+                                                   fixtures,
+                                                   options.LanguageVersion,
+                                                   configurationText,
+                                                   output,
+                                                   error,
+                                                   cancellationToken).ConfigureAwait(false)
+                   : await ExecuteCodeFixAsync(diagnosticId,
+                                               fixtures,
+                                               options.MaximumIterations,
+                                               options.LanguageVersion,
+                                               configurationText,
+                                               output,
+                                               error,
+                                               cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -198,10 +214,18 @@ public static class CodeFixRunCommand
             return ExitCodes.Error;
         }
 
-        await output.WriteLineAsync($"{diagnosticId} -> {target.CodeFixProvider.GetType().Name} / {GetAnalyzerNames(target.Analyzers)}", cancellationToken).ConfigureAwait(false);
+        await output.WriteLineAsync($"{diagnosticId} -> {target.CodeFixProvider.GetType().Name} / {GetAnalyzerNames(target.Analyzers)}",
+                                    cancellationToken)
+                    .ConfigureAwait(false);
         await output.WriteLineAsync(cancellationToken).ConfigureAwait(false);
 
-        var results = await RunFixturesAsync(fixtures, target, maximumIterations, languageVersion, configurationText, output, cancellationToken).ConfigureAwait(false);
+        var results = await RunFixturesAsync(fixtures,
+                                             target,
+                                             maximumIterations,
+                                             languageVersion,
+                                             configurationText,
+                                             output,
+                                             cancellationToken).ConfigureAwait(false);
 
         WriteSummary(output, fixtures.Count, results.Counters, results.LineEndingDrifts);
 
@@ -247,7 +271,15 @@ public static class CodeFixRunCommand
 
             foreach (var lineEnding in _lineEndings)
             {
-                var result = await FixtureRunner.CollectDiagnosticsAsync(analyzers, diagnosticId, source, lineEnding, displayPath, languageVersion, configurationText, cancellationToken).ConfigureAwait(false);
+                var result = await FixtureRunner.CollectDiagnosticsAsync(analyzers,
+                                                                         diagnosticId,
+                                                                         source,
+                                                                         lineEnding,
+                                                                         displayPath,
+                                                                         languageVersion,
+                                                                         configurationText,
+                                                                         cancellationToken)
+                                                .ConfigureAwait(false);
 
                 counters[result.Outcome] = counters.GetValueOrDefault(result.Outcome) + 1;
                 diagnosticCount += result.Diagnostics.Length;
@@ -366,7 +398,15 @@ public static class CodeFixRunCommand
 
             foreach (var lineEnding in _lineEndings)
             {
-                var result = await FixtureRunner.RunAsync(target, source, lineEnding, maximumIterations, displayPath, languageVersion, configurationText, cancellationToken).ConfigureAwait(false);
+                var result = await FixtureRunner.RunAsync(target,
+                                                          source,
+                                                          lineEnding,
+                                                          maximumIterations,
+                                                          displayPath,
+                                                          languageVersion,
+                                                          configurationText,
+                                                          cancellationToken)
+                                                .ConfigureAwait(false);
 
                 counters[result.Outcome] = counters.GetValueOrDefault(result.Outcome) + 1;
                 lineEndingDrifts += result.PreservedLineEnding ? 0 : 1;
@@ -619,7 +659,11 @@ public static class CodeFixRunCommand
 
         if (argument == LanguageVersionValue.OptionName)
         {
-            if (ToolLanguageVersionOption.TryParse(args, ref argumentIndex, ref state.LanguageVersionSpecified, out var languageVersion, out error) == false)
+            if (ToolLanguageVersionOption.TryParse(args,
+                                                   ref argumentIndex,
+                                                   ref state.LanguageVersionSpecified,
+                                                   out var languageVersion,
+                                                   out error) == false)
             {
                 return false;
             }

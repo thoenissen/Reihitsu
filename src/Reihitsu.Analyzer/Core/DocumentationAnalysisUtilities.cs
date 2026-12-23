@@ -129,7 +129,10 @@ internal static class DocumentationAnalysisUtilities
         {
             var sourceText = syntaxTree.GetText(cancellationToken);
 
-            return CSharpSyntaxTree.ParseText(sourceText, parseOptions.WithDocumentationMode(DocumentationMode.Parse), syntaxTree.FilePath, cancellationToken)
+            return CSharpSyntaxTree.ParseText(sourceText,
+                                              parseOptions.WithDocumentationMode(DocumentationMode.Parse),
+                                              syntaxTree.FilePath,
+                                              cancellationToken)
                                    .GetRoot(cancellationToken);
         }
 
@@ -146,7 +149,9 @@ internal static class DocumentationAnalysisUtilities
     /// <param name="sourceText">Source text of the root</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The documentation comment trivia in source order</returns>
-    internal static ImmutableArray<SyntaxTrivia> GetDocumentationCommentsBehindCode(SyntaxNode root, SourceText sourceText, CancellationToken cancellationToken)
+    internal static ImmutableArray<SyntaxTrivia> GetDocumentationCommentsBehindCode(SyntaxNode root,
+                                                                                    SourceText sourceText,
+                                                                                    CancellationToken cancellationToken)
     {
         var builder = ImmutableArray.CreateBuilder<SyntaxTrivia>();
 
@@ -351,7 +356,9 @@ internal static class DocumentationAnalysisUtilities
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the declaration inherits or implements another declaration</returns>
-    internal static bool CanInheritDocumentation(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static bool CanInheritDocumentation(MemberDeclarationSyntax declaration,
+                                                 SemanticModel semanticModel,
+                                                 CancellationToken cancellationToken)
     {
         if (declaration is TypeDeclarationSyntax typeDeclaration)
         {
@@ -365,7 +372,8 @@ internal static class DocumentationAnalysisUtilities
 
         if (declaration is EventFieldDeclarationSyntax eventFieldDeclaration)
         {
-            return eventFieldDeclaration.Declaration.Variables.All(variable => OverridesOrImplementsMember(semanticModel.GetDeclaredSymbol(variable, cancellationToken)));
+            return eventFieldDeclaration.Declaration.Variables.All(variable => OverridesOrImplementsMember(semanticModel.GetDeclaredSymbol(variable,
+                                                                                                                                           cancellationToken)));
         }
 
         var declaredSymbol = GetDeclaredSymbol(declaration, semanticModel, cancellationToken);
@@ -388,9 +396,18 @@ internal static class DocumentationAnalysisUtilities
     {
         return memberSymbol switch
                {
-                   IMethodSymbol methodSymbol => methodSymbol.OverriddenMethod != null || ImplementsInterfaceMember(methodSymbol, methodSymbol.PartialDefinitionPart ?? methodSymbol.PartialImplementationPart),
-                   IPropertySymbol propertySymbol => propertySymbol.OverriddenProperty != null || ImplementsInterfaceMember(propertySymbol, propertySymbol.PartialDefinitionPart ?? propertySymbol.PartialImplementationPart),
-                   IEventSymbol eventSymbol => eventSymbol.OverriddenEvent != null || ImplementsInterfaceMember(eventSymbol, eventSymbol.PartialDefinitionPart ?? eventSymbol.PartialImplementationPart),
+                   IMethodSymbol methodSymbol => methodSymbol.OverriddenMethod != null
+                                                 || ImplementsInterfaceMember(methodSymbol,
+                                                                              methodSymbol.PartialDefinitionPart
+                                                                                  ?? methodSymbol.PartialImplementationPart),
+                   IPropertySymbol propertySymbol => propertySymbol.OverriddenProperty != null
+                                                     || ImplementsInterfaceMember(propertySymbol,
+                                                                                  propertySymbol.PartialDefinitionPart
+                                                                                      ?? propertySymbol.PartialImplementationPart),
+                   IEventSymbol eventSymbol => eventSymbol.OverriddenEvent != null
+                                               || ImplementsInterfaceMember(eventSymbol,
+                                                                            eventSymbol.PartialDefinitionPart
+                                                                                ?? eventSymbol.PartialImplementationPart),
                    _ => false
                };
     }
@@ -406,7 +423,9 @@ internal static class DocumentationAnalysisUtilities
     /// Top-level summary and inheritdoc tags qualify directly. Semantic expansion is considered when a model is
     /// available
     /// </remarks>
-    internal static bool HasRequiredDocumentation(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static bool HasRequiredDocumentation(MemberDeclarationSyntax declaration,
+                                                  SemanticModel semanticModel,
+                                                  CancellationToken cancellationToken)
     {
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
@@ -456,7 +475,9 @@ internal static class DocumentationAnalysisUtilities
     /// Top-level summary and inheritdoc tags qualify directly. Semantic expansion is considered when a model is
     /// available
     /// </remarks>
-    internal static bool HasRequiredDocumentation(EnumMemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static bool HasRequiredDocumentation(EnumMemberDeclarationSyntax declaration,
+                                                  SemanticModel semanticModel,
+                                                  CancellationToken cancellationToken)
     {
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
@@ -562,10 +583,14 @@ internal static class DocumentationAnalysisUtilities
     {
         return declaration switch
                {
-                   MethodDeclarationSyntax methodDeclaration => methodDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword) || methodDeclaration.ExplicitInterfaceSpecifier != null,
-                   PropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword) || propertyDeclaration.ExplicitInterfaceSpecifier != null,
-                   IndexerDeclarationSyntax indexerDeclaration => indexerDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword) || indexerDeclaration.ExplicitInterfaceSpecifier != null,
-                   EventDeclarationSyntax eventDeclaration => eventDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword) || eventDeclaration.ExplicitInterfaceSpecifier != null,
+                   MethodDeclarationSyntax methodDeclaration => methodDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                                                                || methodDeclaration.ExplicitInterfaceSpecifier != null,
+                   PropertyDeclarationSyntax propertyDeclaration => propertyDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                                                                    || propertyDeclaration.ExplicitInterfaceSpecifier != null,
+                   IndexerDeclarationSyntax indexerDeclaration => indexerDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                                                                  || indexerDeclaration.ExplicitInterfaceSpecifier != null,
+                   EventDeclarationSyntax eventDeclaration => eventDeclaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
+                                                              || eventDeclaration.ExplicitInterfaceSpecifier != null,
                    _ => false
                };
     }
@@ -683,7 +708,8 @@ internal static class DocumentationAnalysisUtilities
 
             for (var parameterIndex = 0; parameterIndex < constructorSymbol.Parameters.Length; parameterIndex++)
             {
-                if (SymbolEqualityComparer.Default.Equals(constructorSymbol.Parameters[parameterIndex].Type, baseParameters[parameterIndex].Type) == false)
+                if (SymbolEqualityComparer.Default.Equals(constructorSymbol.Parameters[parameterIndex].Type,
+                                                          baseParameters[parameterIndex].Type) == false)
                 {
                     allParametersMatch = false;
 

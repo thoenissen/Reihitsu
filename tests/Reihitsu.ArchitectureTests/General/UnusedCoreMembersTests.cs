@@ -43,7 +43,8 @@ public class UnusedCoreMembersTests
     {
         var unusedMembers = UnusedMemberScan.FindUnusedMembers(Assemblies.Implementation, Assembly.Load("Reihitsu.Core"));
 
-        Assert.IsEmpty(unusedMembers, $"No shipped code reaches these members of Reihitsu.Core. Remove them, and move what their tests check to a member that is used:{Environment.NewLine}{string.Join(Environment.NewLine, unusedMembers)}");
+        Assert.IsEmpty(unusedMembers,
+                       $"No shipped code reaches these members of Reihitsu.Core. Remove them, and move what their tests check to a member that is used:{Environment.NewLine}{string.Join(Environment.NewLine, unusedMembers)}");
     }
 
     /// <summary>
@@ -223,7 +224,8 @@ public class UnusedCoreMembersTests
         var compilation = CSharpCompilation.Create(assemblyName,
                                                    [CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken)],
                                                    [.. HostMetadataReferences.Create(), .. references],
-                                                   new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, optimizationLevel: OptimizationLevel.Release));
+                                                   new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
+                                                                                optimizationLevel: OptimizationLevel.Release));
         var assemblyPath = Path.Combine(fixture.Path, assemblyName + ".dll");
         var result = compilation.Emit(assemblyPath, cancellationToken: TestContext.CancellationToken);
 

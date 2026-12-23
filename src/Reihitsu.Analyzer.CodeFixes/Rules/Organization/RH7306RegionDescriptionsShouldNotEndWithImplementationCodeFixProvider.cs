@@ -115,7 +115,8 @@ public class RH7306RegionDescriptionsShouldNotEndWithImplementationCodeFixProvid
 
         candidates.AddRange(directive.GetRelatedDirectives()
                                      .Where(related => related != directive
-                                                       && (related.IsKind(SyntaxKind.RegionDirectiveTrivia) || related.IsKind(SyntaxKind.EndRegionDirectiveTrivia))));
+                                                       && (related.IsKind(SyntaxKind.RegionDirectiveTrivia)
+                                                           || related.IsKind(SyntaxKind.EndRegionDirectiveTrivia))));
 
         foreach (var candidate in candidates)
         {

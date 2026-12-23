@@ -107,7 +107,10 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     /// <param name="alignColumn">Column the comments are aligned to</param>
     /// <param name="expectedIndentationByLine">Expected indentation by line</param>
     /// <returns><see langword="true"/> when a multi-line comment that starts on an earlier line ends on the token's line</returns>
-    private static bool AlignLeadingComments(SyntaxToken token, int tokenLine, int alignColumn, Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
+    private static bool AlignLeadingComments(SyntaxToken token,
+                                             int tokenLine,
+                                             int alignColumn,
+                                             Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
     {
         var leadingTrivia = token.LeadingTrivia;
         var endsMultiLineCommentOnLine = false;
@@ -124,7 +127,8 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
             var lineSpan = trivia.GetLocation().GetLineSpan();
             var commentLine = lineSpan.StartLinePosition.Line;
 
-            endsMultiLineCommentOnLine |= (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+            endsMultiLineCommentOnLine |= (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                                           || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
                                           && commentLine < tokenLine
                                           && lineSpan.EndLinePosition.Line == tokenLine;
 
@@ -144,7 +148,9 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     /// <param name="node">Current node</param>
     /// <param name="indentLevel">Current indent level</param>
     /// <param name="expectedIndentationByLine">Expected indentation by line</param>
-    private static void ComputeBlockIndentation(SyntaxNode node, int indentLevel, Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
+    private static void ComputeBlockIndentation(SyntaxNode node,
+                                                int indentLevel,
+                                                Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
     {
         if (node is BlockSyntax { Parent: AnonymousFunctionExpressionSyntax })
         {
@@ -207,7 +213,10 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     /// <param name="parent">Syntax node that owns the token</param>
     /// <param name="indentLevel">Current indent level</param>
     /// <param name="expectedIndentationByLine">Expected indentation by line</param>
-    private static void SetDirectiveIndentation(SyntaxToken token, SyntaxNode parent, int indentLevel, Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
+    private static void SetDirectiveIndentation(SyntaxToken token,
+                                                SyntaxNode parent,
+                                                int indentLevel,
+                                                Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
     {
         foreach (var trivia in token.LeadingTrivia)
         {
@@ -230,7 +239,9 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelAnalyzer : Diagnosti
     /// <param name="token">Token</param>
     /// <param name="indentLevel">Indent level</param>
     /// <param name="expectedIndentationByLine">Expected indentation by line</param>
-    private static void SetTokenIndentation(SyntaxToken token, int indentLevel, Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
+    private static void SetTokenIndentation(SyntaxToken token,
+                                            int indentLevel,
+                                            Dictionary<int, (int Indentation, Location Location)> expectedIndentationByLine)
     {
         if (SyntaxTokenPositionUtilities.IsFirstOnLine(token)
             && ShouldAnalyzeToken(token))

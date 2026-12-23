@@ -5,7 +5,7 @@
 | ID prefix | SHARED-CHAIN |
 | Status | Active |
 | Code owners | `FluentChain`, `FluentChainLink`, `FluentChainUtilities`, `FluentChainAnalyzerBase`, `FluentChainCodeFixHelper` |
-| Uses | FMT-BREAK-077, FMT-PIPE-002, FMT-PIPE-017, SHARED-BLANK-008, SHARED-COMMENT-012, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-014, SHARED-LIMIT-003 |
+| Uses | FMT-BREAK-077, FMT-BREAK-099, FMT-PIPE-002, FMT-PIPE-017, SHARED-BLANK-008, SHARED-COMMENT-012, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-014, SHARED-LIMIT-003 |
 
 This spec covers the layout of member-access chains (`items.Where(…).Select(…)`) that the analyzer and the formatter must agree on: what a chain is, when it counts as wrapped, which links must start a line, and the column wrapped links align to. The analyzer rules RH5112, RH5201, and RH5048 report against this policy, and the code fixes of RH5112, RH5201, RH5115, and RH5116 lay a chain out by it; the formatter's line-break phase (FMT-BREAK) and indentation phase (FMT-INDENT) produce it.
 
@@ -51,9 +51,9 @@ class C
 
 ### SHARED-CHAIN-002 — A chain is wrapped by its author, or by the formatter when its line is too long
 
-A chain MUST count as wrapped only when one of its link operators starts a line (SHARED-BLANK-008) or holds a line break. An analyzer MUST NOT report a chain the author wrote on one line for not being wrapped, however long the line is. The formatter MUST NOT introduce a wrap in such a chain unless its line is longer than the maximum line length (SHARED-LIMIT-003) and FMT-BREAK-077 wraps it; the chain then counts as wrapped, like one its author wrapped.
+A chain MUST count as wrapped only when one of its link operators starts a line (SHARED-BLANK-008) or holds a line break. An analyzer MUST NOT report a chain the author wrote on one line for not being wrapped, however long the line is. The formatter MUST NOT introduce a wrap in such a chain unless one of its lines is longer than the maximum line length (SHARED-LIMIT-003) and FMT-BREAK-077 wraps it, or the chain stands in the header of a `for` statement and FMT-BREAK-099 wraps it because it cannot stand on one line; the chain then counts as wrapped, like one its author wrapped.
 
-Why: Within the limit a project sets, whether a chain is worth wrapping depends on the reader and the surrounding code, so it is the author's decision, and the policy only governs how a wrapped chain is laid out. A line over the limit is wrapped by the formatter, as the maintainer decided; no rule reports it, because the author has nothing to decide there.
+Why: Within the limit a project sets, whether a chain is worth wrapping depends on the reader and the surrounding code, so it is the author's decision, and the policy only governs how a wrapped chain is laid out. A chain with a line over the limit is wrapped by the formatter, as the maintainer decided; no rule reports it, because the author has nothing to decide there.
 
 Example:
 

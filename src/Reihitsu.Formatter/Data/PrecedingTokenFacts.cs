@@ -29,7 +29,11 @@ internal readonly struct PrecedingTokenFacts
     /// <param name="isSwitchLabelColon">Whether the preceding token is the colon of a switch label</param>
     /// <param name="trailingTrivia">The kind and text of each trailing trivia of the preceding token, in order</param>
     /// <param name="endsLine">Whether a trailing trivia of the preceding token ends its line</param>
-    private PrecedingTokenFacts(SyntaxKind kind, bool opensContent, bool isSwitchLabelColon, ImmutableArray<TriviaFact> trailingTrivia, bool endsLine)
+    private PrecedingTokenFacts(SyntaxKind kind,
+                                bool opensContent,
+                                bool isSwitchLabelColon,
+                                ImmutableArray<TriviaFact> trailingTrivia,
+                                bool endsLine)
     {
         Kind = kind;
         OpensContent = opensContent;

@@ -79,7 +79,9 @@ public class InterpolatedAttributeListLayoutTests : FormatterTestsBase
     [DataRow($"y,{InputBreak}{Element},{InputBreak}-y", $"y, {Element}, -y", DisplayName = "Middle ordering")]
     public void WrappedOrderByClauseIsJoinedInCSharp10(string orderings, string expected)
     {
-        AssertRuleResult(Build($"from y in xs orderby {orderings} select y"), Build($"from y in xs orderby {expected} select y"), At(LanguageVersion.CSharp10));
+        AssertRuleResult(Build($"from y in xs orderby {orderings} select y"),
+                         Build($"from y in xs orderby {expected} select y"),
+                         At(LanguageVersion.CSharp10));
     }
 
     /// <summary>

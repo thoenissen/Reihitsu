@@ -60,7 +60,10 @@ internal sealed class BlankLineStatementSpacingRewriter : CSharpSyntaxRewriter
     /// mirrors RH5030, which carries no directive exemption, unlike the statement-kind rules, so its insertion is
     /// repositioned past a leading directive rather than skipped
     /// </remarks>
-    private StatementSyntax ApplyStatementSpacing(StatementSyntax statement, StatementSyntax previousStatement, SyntaxKind previousLastTokenKind, bool isTerminalDirectSwitchSectionBreak)
+    private StatementSyntax ApplyStatementSpacing(StatementSyntax statement,
+                                                  StatementSyntax previousStatement,
+                                                  SyntaxKind previousLastTokenKind,
+                                                  bool isTerminalDirectSwitchSectionBreak)
     {
         if (BlankLineSpacingPolicy.RequiresBlankLineBehindClosingBrace(previousLastTokenKind, isTerminalDirectSwitchSectionBreak))
         {

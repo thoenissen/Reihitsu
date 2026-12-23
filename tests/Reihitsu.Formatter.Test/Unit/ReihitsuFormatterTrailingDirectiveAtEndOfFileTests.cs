@@ -42,7 +42,9 @@ public class ReihitsuFormatterTrailingDirectiveAtEndOfFileTests
         var actual = result.GetRoot(TestContext.CancellationToken).ToFullString();
 
         // Assert
-        Assert.Contains("}\r\n#pragma warning restore CS1591", actual, "The closing brace and the trailing #pragma directive must stay on separate lines.");
+        Assert.Contains("}\r\n#pragma warning restore CS1591",
+                        actual,
+                        "The closing brace and the trailing #pragma directive must stay on separate lines.");
         Assert.DoesNotContain("}#pragma", actual, "The closing brace and the #pragma directive must not be merged onto one line.");
     }
 

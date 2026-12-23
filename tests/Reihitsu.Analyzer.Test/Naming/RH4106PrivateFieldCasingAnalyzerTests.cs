@@ -2171,10 +2171,16 @@ public class RH4106PrivateFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH410
                                       // duplicate-target group and corrects neither
                                       config.BatchFixedCode = batchFixedCode;
 
-                                      config.FixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(1, DiagnosticLocationOptions.InterpretAsMarkupKey).WithMessage(MessageFormat));
+                                      config.FixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(1,
+                                                                                                                                                       DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                                                                         .WithMessage(MessageFormat));
 
-                                      config.BatchFixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(0, DiagnosticLocationOptions.InterpretAsMarkupKey).WithMessage(MessageFormat));
-                                      config.BatchFixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(1, DiagnosticLocationOptions.InterpretAsMarkupKey).WithMessage(MessageFormat));
+                                      config.BatchFixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(0,
+                                                                                                                                                            DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                                                                              .WithMessage(MessageFormat));
+                                      config.BatchFixedState.ExpectedDiagnostics.Add(Diagnostic(RH4106PrivateFieldCasingAnalyzer.DiagnosticId).WithLocation(1,
+                                                                                                                                                            DiagnosticLocationOptions.InterpretAsMarkupKey)
+                                                                                                                                              .WithMessage(MessageFormat));
 
                                       // The two skipped candidates keep the batch loop running for a second, no-op pass
                                       config.NumberOfFixAllIterations = -2;

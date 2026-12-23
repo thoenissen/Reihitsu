@@ -210,8 +210,12 @@ public class LineBreakPhaseBlankLineTests : FormatterTestsBase
             var output = ExecutePhase(NormalizeLineEndings(input, endOfLine), endOfLine);
             var lines = output.Split(endOfLine);
 
-            Assert.DoesNotContain(line => string.IsNullOrWhiteSpace(line), lines, $"The phase inserted a blank line under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
-            Assert.HasCount(9, lines, $"The phase should have moved the brace onto a line of its own under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
+            Assert.DoesNotContain(line => string.IsNullOrWhiteSpace(line),
+                                  lines,
+                                  $"The phase inserted a blank line under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
+            Assert.HasCount(9,
+                            lines,
+                            $"The phase should have moved the brace onto a line of its own under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
         }
     }
 
@@ -279,8 +283,12 @@ public class LineBreakPhaseBlankLineTests : FormatterTestsBase
             var output = ExecutePhase(NormalizeLineEndings(input, endOfLine), endOfLine);
             var lines = output.Split(endOfLine);
 
-            Assert.DoesNotContain(line => string.IsNullOrWhiteSpace(line), lines, $"The phase inserted a blank line under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
-            Assert.DoesNotContain(line => line.Trim() == operatorText, lines, $"The phase should have joined the lone operator under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
+            Assert.DoesNotContain(line => string.IsNullOrWhiteSpace(line),
+                                  lines,
+                                  $"The phase inserted a blank line under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
+            Assert.DoesNotContain(line => line.Trim() == operatorText,
+                                  lines,
+                                  $"The phase should have joined the lone operator under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
         }
     }
 
@@ -294,7 +302,9 @@ public class LineBreakPhaseBlankLineTests : FormatterTestsBase
         {
             var normalized = NormalizeLineEndings(input, endOfLine);
 
-            Assert.AreEqual(normalized, ExecutePhase(normalized, endOfLine), $"The line-break phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(normalized,
+                            ExecutePhase(normalized, endOfLine),
+                            $"The line-break phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

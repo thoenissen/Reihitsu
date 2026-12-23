@@ -52,8 +52,10 @@ public class LargeTabIndentedFileTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             // Arrange
-            var withTabs = SyntaxFactory.ParseMemberDeclaration(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers("\t", "\t", "\t")}}}\n", endOfLine));
-            var withSpaces = SyntaxFactory.ParseMemberDeclaration(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers("    ", "    ", "    ")}}}\n", endOfLine));
+            var withTabs = SyntaxFactory.ParseMemberDeclaration(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers("\t", "\t", "\t")}}}\n",
+                                                                                     endOfLine));
+            var withSpaces = SyntaxFactory.ParseMemberDeclaration(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers("    ", "    ", "    ")}}}\n",
+                                                                                       endOfLine));
 
             Assert.IsNotNull(withTabs);
             Assert.IsNotNull(withSpaces);
@@ -63,8 +65,12 @@ public class LargeTabIndentedFileTests : FormatterTestsBase
             var actualWithSpaces = ReihitsuFormatter.FormatNode(withSpaces, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
 
             // Assert
-            Assert.AreEqual(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers("    ", " ", string.Empty)}}}", endOfLine), actualWithTabs, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual(actualWithSpaces, actualWithTabs, $"The node with tabs must get the output of the node with spaces under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings($"public class Generated\n{{\n{GenerateMembers("    ", " ", string.Empty)}}}", endOfLine),
+                            actualWithTabs,
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(actualWithSpaces,
+                            actualWithTabs,
+                            $"The node with tabs must get the output of the node with spaces under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

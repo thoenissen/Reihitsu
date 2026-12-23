@@ -601,7 +601,8 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                     }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.CloseBraceToken);
     }
 
     /// <summary>
@@ -627,7 +628,8 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.OpenBraceToken);
     }
 
     /// <summary>
@@ -654,7 +656,8 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.OpenBraceToken);
     }
 
     /// <summary>
@@ -679,7 +682,8 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.OpenBraceToken);
     }
 
     /// <summary>
@@ -706,7 +710,8 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.OpenBraceToken);
     }
 
     /// <summary>
@@ -732,7 +737,8 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                 }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.OpenBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.OpenBraceToken);
     }
 
     /// <summary>

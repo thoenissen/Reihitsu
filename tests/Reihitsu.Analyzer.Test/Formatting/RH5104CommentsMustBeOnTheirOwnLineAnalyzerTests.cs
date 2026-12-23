@@ -1147,10 +1147,17 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzerTests : BatchCodeFixTests
 
         var lineCommentActions = await GetCodeFixActionsAsync(testData,
                                                               RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId,
-                                                              root => Location.Create(root.SyntaxTree, new TextSpan(testData.IndexOf("// c", StringComparison.Ordinal), 4)));
+                                                              root => Location.Create(root.SyntaxTree,
+                                                                                      new TextSpan(testData.IndexOf("// c", StringComparison.Ordinal),
+                                                                                                   4)));
         var blockCommentActions = await GetCodeFixActionsAsync(testData,
                                                                RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId,
-                                                               root => Location.Create(root.SyntaxTree, TextSpan.FromBounds(testData.IndexOf("/* a", StringComparison.Ordinal), testData.IndexOf("b */", StringComparison.Ordinal) + 4)));
+                                                               root => Location.Create(root.SyntaxTree,
+                                                                                       TextSpan.FromBounds(testData.IndexOf("/* a",
+                                                                                                                            StringComparison.Ordinal),
+                                                                                                           testData.IndexOf("b */",
+                                                                                                                            StringComparison.Ordinal)
+                                                                                                           + 4)));
 
         Assert.IsEmpty(lineCommentActions, "No code fix may be offered for the comment whose line begins inside the block comment.");
         Assert.IsNotEmpty(blockCommentActions, "The block comment whose line begins outside a comment must keep its code fix.");
@@ -1283,17 +1290,30 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzerTests : BatchCodeFixTests
                                 }
                                 """";
 
-        await Verify(testData.Replace("/* a */", "{|RH5104:/* a */|}").Replace("// b", "{|RH5104:// b|}").Replace("/* d", "{|RH5104:/* d").Replace("e */", "e */|}"));
+        await Verify(testData.Replace("/* a */", "{|RH5104:/* a */|}")
+                             .Replace("// b", "{|RH5104:// b|}")
+                             .Replace("/* d", "{|RH5104:/* d")
+                             .Replace("e */", "e */|}"));
 
         var firstCommentActions = await GetCodeFixActionsAsync(testData,
                                                                RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId,
-                                                               root => Location.Create(root.SyntaxTree, new TextSpan(testData.IndexOf("/* a */", StringComparison.Ordinal), 7)));
+                                                               root => Location.Create(root.SyntaxTree,
+                                                                                       new TextSpan(testData.IndexOf("/* a */",
+                                                                                                                     StringComparison.Ordinal),
+                                                                                                    7)));
         var lineCommentActions = await GetCodeFixActionsAsync(testData,
                                                               RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId,
-                                                              root => Location.Create(root.SyntaxTree, new TextSpan(testData.IndexOf("// b", StringComparison.Ordinal), 4)));
+                                                              root => Location.Create(root.SyntaxTree,
+                                                                                      new TextSpan(testData.IndexOf("// b", StringComparison.Ordinal),
+                                                                                                   4)));
         var multiLineCommentActions = await GetCodeFixActionsAsync(testData,
                                                                    RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId,
-                                                                   root => Location.Create(root.SyntaxTree, TextSpan.FromBounds(testData.IndexOf("/* d", StringComparison.Ordinal), testData.IndexOf("e */", StringComparison.Ordinal) + 4)));
+                                                                   root => Location.Create(root.SyntaxTree,
+                                                                                           TextSpan.FromBounds(testData.IndexOf("/* d",
+                                                                                                                                StringComparison.Ordinal),
+                                                                                                               testData.IndexOf("e */",
+                                                                                                                                StringComparison.Ordinal)
+                                                                                                               + 4)));
 
         Assert.IsNotEmpty(firstCommentActions, "The comment with no other comment before it on its line must keep its code fix.");
         Assert.IsEmpty(lineCommentActions, "No code fix may be offered for the comment behind another comment on its line.");

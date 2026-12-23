@@ -274,7 +274,8 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                     [Obsolete] internal int P { get; set; }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                             scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

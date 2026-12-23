@@ -1031,9 +1031,11 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
 
         await Verify(ConvertEndOfLine(testCode, endOfLine),
                      ConvertEndOfLine(fixedCode, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
-                                                                                      : solution));
+                     test => test.SolutionTransforms.Add((solution,
+                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                            ? solution.WithProjectParseOptions(projectId,
+                                                                                                               parseOptions.WithDocumentationMode(documentationMode))
+                                                                            : solution));
     }
 
     /// <summary>

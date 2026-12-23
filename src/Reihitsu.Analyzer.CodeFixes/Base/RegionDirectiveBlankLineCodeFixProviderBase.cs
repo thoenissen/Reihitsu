@@ -91,7 +91,10 @@ public abstract class RegionDirectiveBlankLineCodeFixProviderBase : ReihitsuCode
                                                                                                           static token => token.IsKind(SyntaxKind.CloseBraceToken));
         var isEndRegion = root.FindTrivia(diagnosticSpan.Start, findInsideTrivia: true).GetStructure() is EndRegionDirectiveTriviaSyntax;
 
-        return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineAfter(sourceText, directiveLineIndex, isEndRegion, closeBraceStartLineIndices)
+        return RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineAfter(sourceText,
+                                                                                 directiveLineIndex,
+                                                                                 isEndRegion,
+                                                                                 closeBraceStartLineIndices)
                    ? document.WithText(sourceText.Replace(new TextSpan(sourceText.Lines[directiveLineIndex + 1].Start, 0), endOfLine))
                    : document;
     }

@@ -135,7 +135,8 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer : Diagn
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia, SyntaxKind.SingleLineDocumentationCommentTrivia);
+        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnDocumentationCommentTrivia,
+                                                                         SyntaxKind.SingleLineDocumentationCommentTrivia);
     }
 
     #endregion // DiagnosticAnalyzer

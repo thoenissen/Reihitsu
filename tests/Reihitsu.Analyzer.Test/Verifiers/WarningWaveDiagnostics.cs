@@ -45,7 +45,9 @@ internal static class WarningWaveDiagnostics
     /// <param name="fixedSolution">Solution of the fixed state</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The diagnostics of every ID the fix adds, in the fixed solution; empty when the fix adds none</returns>
-    internal static async Task<ImmutableArray<Diagnostic>> GetIntroducedAsync(Solution sourceSolution, Solution fixedSolution, CancellationToken cancellationToken)
+    internal static async Task<ImmutableArray<Diagnostic>> GetIntroducedAsync(Solution sourceSolution,
+                                                                              Solution fixedSolution,
+                                                                              CancellationToken cancellationToken)
     {
         var fixedDiagnostics = await GetAsync(fixedSolution, cancellationToken).ConfigureAwait(false);
 

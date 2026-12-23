@@ -21,7 +21,9 @@ public class RH5116NullForgivingOperatorMustStayOnExpressionLineCodeFixProvider 
     /// Constructor
     /// </summary>
     public RH5116NullForgivingOperatorMustStayOnExpressionLineCodeFixProvider()
-        : base(new RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzer(), RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzer.DiagnosticId, CodeFixResources.RH5116Title)
+        : base(new RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzer(),
+               RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzer.DiagnosticId,
+               CodeFixResources.RH5116Title)
     {
     }
 

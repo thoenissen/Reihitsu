@@ -181,7 +181,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
             return node;
         }
 
-        var newPreviousToken = previousToken.WithTrailingTrivia(LineBreakTriviaUtilities.CreateJoinedTrailingTrivia(previousToken, node.OpenParenToken));
+        var newPreviousToken = previousToken.WithTrailingTrivia(LineBreakTriviaUtilities.CreateJoinedTrailingTrivia(previousToken,
+                                                                                                                    node.OpenParenToken));
         var newOpenParen = LineBreakTriviaUtilities.RemoveLeadingEndOfLineAndWhitespace(node.OpenParenToken);
 
         if (TokenContainmentUtilities.ContainsToken(node, previousToken) == false)
@@ -656,7 +657,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         }
 
         node = CollapseFirstElementToSameLine(node, node.Arguments.Count > 0 ? node.Arguments[0].GetFirstToken() : default);
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static argumentList => argumentList.Arguments, _context.EndOfLine);
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node,
+                                                                                static argumentList => argumentList.Arguments,
+                                                                                _context.EndOfLine);
 
         return EnsureArgumentsOnSeparateLines(node, _context.EndOfLine);
     }
@@ -687,7 +690,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <remarks>
     /// The orderings stand on one line or on one line each (FMT-BREAK-075). The clause is wrapped when an ordering spans lines
     /// as this pass leaves it, when a comment, a directive, or disabled text keeps a line break behind a comma
-    /// (FMT-BREAK-001), or when the wrap by width broke it (<see cref="WrappedOrderByClauses"/>, FMT-BREAK-088). A wrapped clause gets a line break behind every comma that has none and keeps the blank lines of the
+    /// (FMT-BREAK-001), or when the wrap by width broke it (<see cref="WidthWrapMarks"/>, FMT-BREAK-088). A wrapped clause gets a line break behind every comma that has none and keeps the blank lines of the
     /// others; every other clause loses the line breaks behind its commas. The gap in front of a comma on a later line than its
     /// ordering's end holds only whitespace and line breaks, because the precheck refuses a comment, a directive, or disabled
     /// text there (FMT-UNSUP-009), and is joined in both cases. The gap in front of a comma on the ordering's line can hold a
@@ -706,9 +709,10 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
 
         var orderings = node.Orderings;
         var gaps = orderings.GetSeparators()
-                            .Select((comma, index) => (PreviousToken: orderings[index].GetLastToken(), Comma: comma, NextToken: orderings[index + 1].GetFirstToken()))
+                            .Select((comma,
+                                     index) => (PreviousToken: orderings[index].GetLastToken(), Comma: comma, NextToken: orderings[index + 1].GetFirstToken()))
                             .ToList();
-        var isWrapped = WrappedOrderByClauses.IsMarked(node)
+        var isWrapped = WidthWrapMarks.IsMarked(node)
                         || gaps.Any(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken)
                                                   && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.Comma, gap.NextToken))
                         || (gaps.Count > 0 && orderings.Any(SpansLinesAfterThisPass));
@@ -719,7 +723,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         {
             lineBreaks = gaps.Where(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken) == false)
                              .ToDictionary(static gap => gap.Comma,
-                                           gap => gap.Comma.WithTrailingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(gap.Comma.TrailingTrivia, _context.EndOfLine)));
+                                           gap => gap.Comma.WithTrailingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(gap.Comma.TrailingTrivia,
+                                                                                                                        _context.EndOfLine)));
         }
         else
         {
@@ -727,7 +732,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         }
 
         return LineBreakTriviaUtilities.JoinGaps(node,
-                                                 joinedGaps.Where(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.PreviousToken, gap.Token)),
+                                                 joinedGaps.Where(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.PreviousToken,
+                                                                                                                              gap.Token)),
                                                  lineBreaks);
     }
 
@@ -763,7 +769,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         }
 
         node = CollapseFirstElementToSameLine(node, node.Arguments.Count > 0 ? node.Arguments[0].GetFirstToken() : default);
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static attributeArgumentList => attributeArgumentList.Arguments, _context.EndOfLine);
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node,
+                                                                                static attributeArgumentList => attributeArgumentList.Arguments,
+                                                                                _context.EndOfLine);
 
         return EnsureAttributeArgumentsOnSeparateLines(node, _context.EndOfLine);
     }
@@ -790,7 +798,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         }
 
         node = CollapseFirstElementToSameLine(node, node.Parameters.Count > 0 ? node.Parameters[0].GetFirstToken() : default);
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static parameterList => parameterList.Parameters, _context.EndOfLine);
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node,
+                                                                                static parameterList => parameterList.Parameters,
+                                                                                _context.EndOfLine);
         node = CollapseCloseParenToParameterLine(node);
 
         return EnsureParametersOnSeparateLines(node, _context.EndOfLine);
@@ -822,7 +832,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         // its opening bracket joins `this` where the indexer declaration is visited. Its parameters decide whether it is
         // multi-line: a line break behind the opening bracket alone leaves it on one line (FMT-BREAK-012)
         node = CollapseFirstElementToSameLine(node, node.Parameters.Count > 0 ? node.Parameters[0].GetFirstToken() : default);
-        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node, static bracketedParameterList => bracketedParameterList.Parameters, _context.EndOfLine);
+        node = LineBreakTriviaUtilities.CollapseSeparatorsToPreviousElementLine(node,
+                                                                                static bracketedParameterList => bracketedParameterList.Parameters,
+                                                                                _context.EndOfLine);
         node = CollapseCloseParenToParameterLine(node);
 
         return EnsureParametersOnSeparateLines(node, _context.EndOfLine);

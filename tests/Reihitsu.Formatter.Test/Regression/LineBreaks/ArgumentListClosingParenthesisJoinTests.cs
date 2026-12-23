@@ -340,21 +340,21 @@ public class ArgumentListClosingParenthesisJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the requirement's fifth example, the other side: the closing parenthesis of a tuple expression is not an
-    /// argument list's and keeps its line
+    /// Verifies the requirement's fifth example, the other side: the closing parenthesis of a parenthesized expression is
+    /// not an argument list's and keeps its line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-059")]
-    public void RequirementExampleTupleExpressionKeepsItsClosingParenthesisOnItsLine()
+    public void RequirementExampleParenthesizedExpressionKeepsItsClosingParenthesisOnItsLine()
     {
         const string input = """
                              class C
                              {
-                                 (int, int) M(int a, int b)
+                                 int M(int a, int b)
                                  {
-                                     var t = (a,
-                                              b
-                                              );
+                                     var t = (a
+                                              + b
+                                         );
 
                                      return t;
                                  }

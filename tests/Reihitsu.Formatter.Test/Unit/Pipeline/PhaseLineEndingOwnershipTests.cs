@@ -228,12 +228,16 @@ public class PhaseLineEndingOwnershipTests : FormatterTestsBase
     /// <param name="expectedWithLf">The expected output with LF line endings, where <c>¤</c> marks a kept line break</param>
     /// <param name="foreignTerminator">The terminator that replaces <c>¶</c>, or <c>other</c> for the other of LF and CRLF</param>
     /// <param name="keptTerminator">The terminator that replaces <c>¤</c></param>
-    private static void AssertEveryPhaseUsesTheDetectedLineEnding(string inputWithLf, string expectedWithLf, string foreignTerminator = null, string keptTerminator = null)
+    private static void AssertEveryPhaseUsesTheDetectedLineEnding(string inputWithLf,
+                                                                  string expectedWithLf,
+                                                                  string foreignTerminator = null,
+                                                                  string keptTerminator = null)
     {
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var input = NormalizeLineEndings(inputWithLf, endOfLine).Replace(ForeignLineBreakPlaceholder, GetForeignTerminator(foreignTerminator, endOfLine))
+            var input = NormalizeLineEndings(inputWithLf, endOfLine).Replace(ForeignLineBreakPlaceholder,
+                                                                             GetForeignTerminator(foreignTerminator, endOfLine))
                                                                     .Replace(KeptLineBreakPlaceholder, keptTerminator);
             var expected = NormalizeLineEndings(expectedWithLf, endOfLine).Replace(KeptLineBreakPlaceholder, keptTerminator);
             var phases = ObservedPipeline.Run(input, endOfLine);
@@ -244,16 +248,24 @@ public class PhaseLineEndingOwnershipTests : FormatterTestsBase
                 AssertNoForeignLineBreak(phases[index].Name, "returned", phases[index].Output, endOfLine);
             }
 
-            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName, phases[0].Name, "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
-            Assert.AreEqual(ObservedPipeline.LineEndingsPhaseName, phases[1].Name, "The second phase of the pipeline should be the LineEndings sub-phase of the preparation phase.");
+            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName,
+                            phases[0].Name,
+                            "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
+            Assert.AreEqual(ObservedPipeline.LineEndingsPhaseName,
+                            phases[1].Name,
+                            "The second phase of the pipeline should be the LineEndings sub-phase of the preparation phase.");
 
             AssertNoForeignLineBreak(phases[1].Name, "returned", phases[1].Output, endOfLine);
 
-            Assert.AreEqual(Escape(expected), Escape(phases[^1].Output.ToFullString()), $"Formatter output mismatch under {endingName} line endings.");
+            Assert.AreEqual(Escape(expected),
+                            Escape(phases[^1].Output.ToFullString()),
+                            $"Formatter output mismatch under {endingName} line endings.");
 
             var secondPass = ObservedPipeline.Run(expected, endOfLine);
 
-            Assert.AreEqual(Escape(expected), Escape(secondPass[^1].Output.ToFullString()), $"Formatter is not idempotent under {endingName} line endings.");
+            Assert.AreEqual(Escape(expected),
+                            Escape(secondPass[^1].Output.ToFullString()),
+                            $"Formatter is not idempotent under {endingName} line endings.");
 
             PhaseStabilityCheck.Verify(expected, endOfLine, null);
         }

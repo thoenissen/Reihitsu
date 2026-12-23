@@ -138,7 +138,17 @@ public sealed class TriviaFreeCommandArgumentTests
 
             Assert.IsTrue(await TryRunGitAsync(fixture.Path, "init", "--quiet"));
             Assert.IsTrue(await TryRunGitAsync(fixture.Path, "add", "A.cs"));
-            Assert.IsTrue(await TryRunGitAsync(fixture.Path, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Add A"));
+            Assert.IsTrue(await TryRunGitAsync(fixture.Path,
+                                               "-c",
+                                               "user.name=Test",
+                                               "-c",
+                                               "user.email=test@example.invalid",
+                                               "-c",
+                                               "commit.gpgsign=false",
+                                               "commit",
+                                               "--quiet",
+                                               "-m",
+                                               "Add A"));
 
             var (hasCommit, commit) = await RunGitAsync(fixture.Path, "rev-parse", "--short=12", "HEAD");
 

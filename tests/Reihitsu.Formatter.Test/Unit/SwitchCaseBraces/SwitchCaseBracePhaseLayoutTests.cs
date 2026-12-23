@@ -68,7 +68,22 @@ public class SwitchCaseBracePhaseLayoutTests : FormatterTestsBase
                              }
                              """;
 
-        AssertLineTexts(input, "class C", "{", "void M(int x)", "{", "switch (x)", "{", "case 1: // label", "{", "A();", "B(); // last", "}", "break;", "}", "}", "}");
+        AssertLineTexts(input,
+                        "class C",
+                        "{",
+                        "void M(int x)",
+                        "{",
+                        "switch (x)",
+                        "{",
+                        "case 1: // label",
+                        "{",
+                        "A();",
+                        "B(); // last",
+                        "}",
+                        "break;",
+                        "}",
+                        "}",
+                        "}");
     }
 
     /// <summary>
@@ -156,7 +171,28 @@ public class SwitchCaseBracePhaseLayoutTests : FormatterTestsBase
                              }
                              """;
 
-        AssertLineTexts(input, "class C", "{", "void M(int x)", "{", "switch (x)", "{", "case 1:", "{", "A();", "B();", "}", "break;", string.Empty, "case 2:", "{", "C();", "}", "break;", "}", "}", "}");
+        AssertLineTexts(input,
+                        "class C",
+                        "{",
+                        "void M(int x)",
+                        "{",
+                        "switch (x)",
+                        "{",
+                        "case 1:",
+                        "{",
+                        "A();",
+                        "B();",
+                        "}",
+                        "break;",
+                        string.Empty,
+                        "case 2:",
+                        "{",
+                        "C();",
+                        "}",
+                        "break;",
+                        "}",
+                        "}",
+                        "}");
     }
 
     #endregion // Tests
@@ -191,7 +227,9 @@ public class SwitchCaseBracePhaseLayoutTests : FormatterTestsBase
 
             var lines = output.Split(endOfLine).Select(line => line.Trim()).ToArray();
 
-            Assert.AreSequenceEqual(expectedLines, lines, $"Unexpected lines of the phase output under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
+            Assert.AreSequenceEqual(expectedLines,
+                                    lines,
+                                    $"Unexpected lines of the phase output under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}");
         }
     }
 
@@ -215,9 +253,15 @@ public class SwitchCaseBracePhaseLayoutTests : FormatterTestsBase
             var outputLines = output.Split(endOfLine);
 
             Assert.AreEqual(blankLineCount, inputLines.Count(string.IsNullOrWhiteSpace), "The fixture holds an unexpected number of blank lines.");
-            Assert.IsGreaterThan(inputLines.Length, outputLines.Length, $"The phase inserted no braces under {endingName} line endings:{Environment.NewLine}{output}");
-            Assert.AreEqual(blankLineCount, outputLines.Count(string.IsNullOrWhiteSpace), $"The phase changed the number of blank lines under {endingName} line endings:{Environment.NewLine}{output}");
-            Assert.AreSequenceEqual(GetTextLinesWithoutBraces(inputLines), GetTextLinesWithoutBraces(outputLines), $"The phase changed the lines with text under {endingName} line endings:{Environment.NewLine}{output}");
+            Assert.IsGreaterThan(inputLines.Length,
+                                 outputLines.Length,
+                                 $"The phase inserted no braces under {endingName} line endings:{Environment.NewLine}{output}");
+            Assert.AreEqual(blankLineCount,
+                            outputLines.Count(string.IsNullOrWhiteSpace),
+                            $"The phase changed the number of blank lines under {endingName} line endings:{Environment.NewLine}{output}");
+            Assert.AreSequenceEqual(GetTextLinesWithoutBraces(inputLines),
+                                    GetTextLinesWithoutBraces(outputLines),
+                                    $"The phase changed the lines with text under {endingName} line endings:{Environment.NewLine}{output}");
         }
     }
 

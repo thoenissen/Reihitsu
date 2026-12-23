@@ -113,7 +113,10 @@ public abstract class EmptyParenthesesCodeFixProviderBase<TNode> : ReihitsuCodeF
         var list = GetList(node);
         var openParenthesis = list.GetFirstToken();
         var closeParenthesis = list.GetLastToken();
-        var precedingTrivia = openParenthesis.GetPreviousToken().TrailingTrivia.AddRange(openParenthesis.LeadingTrivia).AddRange(closeParenthesis.TrailingTrivia);
+        var precedingTrivia = openParenthesis.GetPreviousToken()
+                                             .TrailingTrivia
+                                             .AddRange(openParenthesis.LeadingTrivia)
+                                             .AddRange(closeParenthesis.TrailingTrivia);
 
         return RemoveList(node, BuildSeparatingTrivia(precedingTrivia));
     }

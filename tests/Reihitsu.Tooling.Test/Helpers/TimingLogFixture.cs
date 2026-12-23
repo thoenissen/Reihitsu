@@ -264,7 +264,9 @@ internal sealed class TimingLogFixture : IDisposable
     /// <param name="failingProjects">Test project names without <c>.csproj</c>, each with the exit code of its run</param>
     internal void FailProjects(params (string Project, int ExitCode)[] failingProjects)
     {
-        Environment["FAKE_DOTNET_FAILING_PROJECTS"] = string.Join(" ", failingProjects.Select(entry => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{entry.Project}={entry.ExitCode}")));
+        Environment["FAKE_DOTNET_FAILING_PROJECTS"] = string.Join(" ",
+                                                                  failingProjects.Select(entry => string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                                                                                                                $"{entry.Project}={entry.ExitCode}")));
     }
 
     /// <summary>
@@ -297,7 +299,10 @@ internal sealed class TimingLogFixture : IDisposable
     /// <param name="arguments">Arguments passed to the script</param>
     /// <param name="cancellationToken">Token that cancels waiting for the script</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    internal Task<(int ExitCode, string Output, string Error)> RunAsync(string bash, string scriptName, string[] arguments, CancellationToken cancellationToken)
+    internal Task<(int ExitCode, string Output, string Error)> RunAsync(string bash,
+                                                                        string scriptName,
+                                                                        string[] arguments,
+                                                                        CancellationToken cancellationToken)
     {
         return RepositoryScriptRunner.RunAsync(bash, scriptName, arguments, WorkingDirectory, Environment, cancellationToken);
     }

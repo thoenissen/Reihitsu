@@ -33,7 +33,9 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedCodeFixProvi
     /// <param name="indexerDeclaration">Indexer declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static Task<Document> ApplyCodeFixAsync(Document document, IndexerDeclarationSyntax indexerDeclaration, CancellationToken cancellationToken)
+    private static Task<Document> ApplyCodeFixAsync(Document document,
+                                                    IndexerDeclarationSyntax indexerDeclaration,
+                                                    CancellationToken cancellationToken)
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document, indexerDeclaration, cancellationToken);
     }
@@ -51,7 +53,9 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedCodeFixProvi
     /// <returns><see langword="true"/> when formatting puts that code on one line and keeps the blank lines behind the attribute lists; otherwise, <see langword="false"/></returns>
     private static bool FormatsOnOneLineKeepingBlankLines(IndexerDeclarationSyntax indexerDeclaration, CancellationToken cancellationToken)
     {
-        return ReihitsuFormatter.FormatNode(indexerDeclaration, cancellationToken: cancellationToken, maximumLineLength: CodeFixLineLength.NoLimit).Output is IndexerDeclarationSyntax formatted
+        return ReihitsuFormatter.FormatNode(indexerDeclaration,
+                                            cancellationToken: cancellationToken,
+                                            maximumLineLength: CodeFixLineLength.NoLimit).Output is IndexerDeclarationSyntax formatted
                && AttributeListCodeFixUtilities.StandsOnOneLineKeepingBlankLines(indexerDeclaration, formatted);
     }
 

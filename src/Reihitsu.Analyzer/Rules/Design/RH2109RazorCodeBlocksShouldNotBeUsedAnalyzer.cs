@@ -34,7 +34,9 @@ public class RH2109RazorCodeBlocksShouldNotBeUsedAnalyzer : DiagnosticAnalyzerBa
     /// Roslyn already accepted into the compilation, so it uses <see cref="Regex.InfiniteMatchTimeout"/> rather than a wall-clock
     /// budget: a timeout would surface as AD0001 and silently disable this analyzer for the whole compilation
     /// </summary>
-    private static readonly Regex _blockDirectivePattern = new(@"\G(?<name>@(?:code|functions))\s*\{", RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _blockDirectivePattern = new(@"\G(?<name>@(?:code|functions))\s*\{",
+                                                               RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture,
+                                                               Regex.InfiniteMatchTimeout);
 
     #endregion // Fields
 

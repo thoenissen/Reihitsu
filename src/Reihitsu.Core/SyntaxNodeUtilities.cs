@@ -420,7 +420,8 @@ public static class SyntaxNodeUtilities
                                                || descendant.IsKind(SyntaxKind.Utf8StringLiteralExpression))
                    .Select(static descendant => descendant.Span)
                    .Concat(node.DescendantTrivia(span)
-                               .Where(static trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+                               .Where(static trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                                                       || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
                                .Select(static trivia => trivia.Span))
                    .Where(carrierSpan => carrierSpan.OverlapsWith(span)
                                          && IsSingleLineSpan(syntaxTree, carrierSpan) == false);

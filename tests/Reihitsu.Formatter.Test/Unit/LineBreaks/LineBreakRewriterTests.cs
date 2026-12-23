@@ -228,7 +228,9 @@ public class LineBreakRewriterTests
 
             foreach (var declaration in input.Split($"{endOfLine}{endOfLine}"))
             {
-                var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(declaration, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+                var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(declaration,
+                                                                                           cancellationToken: TestContext.CancellationToken),
+                                                                TestContext.CancellationToken);
 
                 Assert.AreEqual(declaration, result.Output.ToString(), "The formatter must return a refused input unchanged.");
                 Assert.AreEqual("a comment or directive in front of the ( of a parameter list", result.Unsupported?.Reason);
@@ -539,7 +541,9 @@ public class LineBreakRewriterTests
 
         // Assert
         Assert.Contains("public int Prop{ get; }", result, "Get-only auto-property should be on one line.");
-        Assert.DoesNotContain($"Prop{Environment.NewLine}                                 {{ get; }}", result, "Get-only auto-property should not remain split across lines.");
+        Assert.DoesNotContain($"Prop{Environment.NewLine}                                 {{ get; }}",
+                              result,
+                              "Get-only auto-property should not remain split across lines.");
     }
 
     /// <summary>
@@ -564,7 +568,9 @@ public class LineBreakRewriterTests
 
         // Assert
         Assert.Contains("public int Prop{ get; set; }", result, "Get/set auto-property should be on one line.");
-        Assert.DoesNotContain($"Prop{Environment.NewLine}                                 {{ get; set; }}", result, "Get/set auto-property should not remain split across lines.");
+        Assert.DoesNotContain($"Prop{Environment.NewLine}                                 {{ get; set; }}",
+                              result,
+                              "Get/set auto-property should not remain split across lines.");
     }
 
     /// <summary>
@@ -684,7 +690,9 @@ public class LineBreakRewriterTests
         var result = ExecuteLineBreakPhase(input);
 
         // Assert
-        Assert.Contains("public int Value { [field: System.Obsolete] get; set; }", result, "Single-line accessor-attributed auto-property should stay on one line.");
+        Assert.Contains("public int Value { [field: System.Obsolete] get; set; }",
+                        result,
+                        "Single-line accessor-attributed auto-property should stay on one line.");
     }
 
     /// <summary>
@@ -705,7 +713,9 @@ public class LineBreakRewriterTests
         var result = ExecuteLineBreakPhase(input);
 
         // Assert — the line-break phase merges the lists; comma spacing is applied by a later phase
-        Assert.Contains("public int Value { [First,Second] get; set; }", result, "Merging accessor attribute lists should keep the property on one line.");
+        Assert.Contains("public int Value { [First,Second] get; set; }",
+                        result,
+                        "Merging accessor attribute lists should keep the property on one line.");
     }
 
     /// <summary>
@@ -1044,7 +1054,9 @@ public class LineBreakRewriterTests
         // Assert — property should be collapsed to a single line
         Assert.Contains("Value=> 42;", result, "Expression-bodied property should be collapsed to a single line.");
 
-        Assert.DoesNotContain($"Value{Environment.NewLine}", result, "Expression-bodied property should not keep the property name on a separate line.");
+        Assert.DoesNotContain($"Value{Environment.NewLine}",
+                              result,
+                              "Expression-bodied property should not keep the property name on a separate line.");
     }
 
     /// <summary>
@@ -1221,7 +1233,9 @@ public class LineBreakRewriterTests
 
         // Assert
         // The line-break phase may leave whitespace in front of the line break it inserts; the cleanup phase removes it
-        Assert.MatchesRegex(new Regex("Call\\(\"a\",[ ]*\n[ ]*\"b\",", RegexOptions.None, Regex.InfiniteMatchTimeout), result, "Inserted separator line breaks should use LF from the formatting context.");
+        Assert.MatchesRegex(new Regex("Call\\(\"a\",[ ]*\n[ ]*\"b\",", RegexOptions.None, Regex.InfiniteMatchTimeout),
+                            result,
+                            "Inserted separator line breaks should use LF from the formatting context.");
 
         Assert.DoesNotContain("\r\n", result, "Inserted separator line breaks should not fall back to CRLF.");
     }
@@ -1584,8 +1598,12 @@ public class LineBreakRewriterTests
         var result = ExecuteLineBreakPhase(input);
 
         // Assert
-        Assert.Contains("// Keep comment on its own line", result, "The line-break phase must preserve the comment text before the control statement.");
-        Assert.DoesNotContain("// Keep comment on its own lineif", result, "The line-break phase must not merge the comment with the following control statement.");
+        Assert.Contains("// Keep comment on its own line",
+                        result,
+                        "The line-break phase must preserve the comment text before the control statement.");
+        Assert.DoesNotContain("// Keep comment on its own lineif",
+                              result,
+                              "The line-break phase must not merge the comment with the following control statement.");
     }
 
     /// <summary>
@@ -1614,7 +1632,9 @@ public class LineBreakRewriterTests
 
         // Assert
         Assert.Contains("// Keep comment on its own line", result, "The line-break phase must preserve the comment text before the declaration.");
-        Assert.DoesNotContain("// Keep comment on its own linevar", result, "The line-break phase must not merge the comment with the following declaration.");
+        Assert.DoesNotContain("// Keep comment on its own linevar",
+                              result,
+                              "The line-break phase must not merge the comment with the following declaration.");
     }
 
     /// <summary>
@@ -1769,7 +1789,9 @@ public class LineBreakRewriterTests
         var result = ExecuteLineBreakPhase(input);
 
         // Assert — the comma after "PK_TableName" must be followed by a line break
-        Assert.DoesNotContain("\"PK_TableName\", x =>", result, "When a lambda argument wraps a multi-member anonymous object, the outer argument list must be split.");
+        Assert.DoesNotContain("\"PK_TableName\", x =>",
+                              result,
+                              "When a lambda argument wraps a multi-member anonymous object, the outer argument list must be split.");
     }
 
     /// <summary>
@@ -1805,7 +1827,9 @@ public class LineBreakRewriterTests
         var result = ExecuteLineBreakPhase(input);
 
         // Assert — the comma after "prefix" must be followed by a line break
-        Assert.DoesNotContain("\"prefix\", value =>", result, "When a lambda argument wraps a multi-member object initializer, the outer argument list must be split.");
+        Assert.DoesNotContain("\"prefix\", value =>",
+                              result,
+                              "When a lambda argument wraps a multi-member object initializer, the outer argument list must be split.");
     }
 
     /// <summary>
@@ -1837,7 +1861,9 @@ public class LineBreakRewriterTests
         var result = ExecuteLineBreakPhase(input);
 
         // Assert — the comma after "first" must be followed by a line break
-        Assert.DoesNotContain("\"first\", value =>", result, "When a lambda body invocation becomes multi-line, the outer argument list must be split.");
+        Assert.DoesNotContain("\"first\", value =>",
+                              result,
+                              "When a lambda body invocation becomes multi-line, the outer argument list must be split.");
     }
 
     /// <summary>
@@ -1867,7 +1893,9 @@ public class LineBreakRewriterTests
         var result = ExecuteLineBreakPhase(input);
 
         // Assert — the comma after the first lambda argument must be followed by a line break
-        Assert.DoesNotContain("currentKey, entry =>", result, "When a statement lambda argument is multi-line, the outer argument list must be split.");
+        Assert.DoesNotContain("currentKey, entry =>",
+                              result,
+                              "When a statement lambda argument is multi-line, the outer argument list must be split.");
     }
 
     /// <summary>

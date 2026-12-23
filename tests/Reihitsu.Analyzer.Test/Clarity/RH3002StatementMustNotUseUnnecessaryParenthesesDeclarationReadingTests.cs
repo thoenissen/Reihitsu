@@ -1031,7 +1031,9 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesDeclarationReadingTe
                                  }
                                  """;
 
-        return new FixAllScenario(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(testCode,
+                                  fixedCode,
+                                  Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

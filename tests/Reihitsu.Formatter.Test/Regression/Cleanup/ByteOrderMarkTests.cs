@@ -242,7 +242,9 @@ public class ByteOrderMarkTests : FormatterTestsBase
     public void ByteOrderMarkCharacterOnBlankLineBeforeElseIsRemoved()
     {
         // Arrange
-        const string input = "class C\n{\n    void M(bool b)\n    {\n        if (b)\n        {\n        }\n" + ByteOrderMark + "\n        else\n        {\n        }\n    }\n}";
+        const string input = "class C\n{\n    void M(bool b)\n    {\n        if (b)\n        {\n        }\n"
+                             + ByteOrderMark
+                             + "\n        else\n        {\n        }\n    }\n}";
         const string expected = "class C\n{\n    void M(bool b)\n    {\n        if (b)\n        {\n        }\n        else\n        {\n        }\n    }\n}";
 
         // Act & Assert
@@ -259,7 +261,9 @@ public class ByteOrderMarkTests : FormatterTestsBase
     public void ByteOrderMarkCharacterOnBlankLineBeforeFinallyIsRemoved()
     {
         // Arrange
-        const string input = "class C\n{\n    void M()\n    {\n        try\n        {\n        }\n" + ByteOrderMark + "\n        finally\n        {\n        }\n    }\n}";
+        const string input = "class C\n{\n    void M()\n    {\n        try\n        {\n        }\n"
+                             + ByteOrderMark
+                             + "\n        finally\n        {\n        }\n    }\n}";
         const string expected = "class C\n{\n    void M()\n    {\n        try\n        {\n        }\n        finally\n        {\n        }\n    }\n}";
 
         // Act & Assert

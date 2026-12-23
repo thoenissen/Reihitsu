@@ -540,7 +540,8 @@ public class ProgramTests
 
             var result = Program.ParseArguments(["--lang-version", "99"]);
 
-            Assert.AreEqual("Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.", result.ArgumentError);
+            Assert.AreEqual("Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.",
+                            result.ArgumentError);
         }
         finally
         {
@@ -557,7 +558,8 @@ public class ProgramTests
     {
         var result = Program.ParseArguments(["--lang-version", "foo", "--lang-version", "10"]);
 
-        Assert.AreEqual("Invalid value for --lang-version: 'foo'. Expected a C# language version such as 12, 12.0, latest, or preview.", result.ArgumentError);
+        Assert.AreEqual("Invalid value for --lang-version: 'foo'. Expected a C# language version such as 12, 12.0, latest, or preview.",
+                        result.ArgumentError);
     }
 
     /// <summary>

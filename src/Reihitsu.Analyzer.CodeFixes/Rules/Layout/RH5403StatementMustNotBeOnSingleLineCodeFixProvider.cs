@@ -43,7 +43,12 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
             return document;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, statement, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
+                                                                           statement,
+                                                                           GetParts,
+                                                                           keepsLinesAboveParts: true,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -145,7 +150,11 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
                     && (block.Parent?.FirstAncestorOrSelf<StatementSyntax>() is not { } statement
                         || (ReihitsuFormatter.FindUnsupportedSyntax(statement) == null
                             && SyntaxTokenPositionUtilities.HasCommentInFrontOfLabelAnchor(statement) == false
-                            && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, statement, GetParts, keepsLinesAboveParts: true) == false)))
+                            && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
+                                                                                            text,
+                                                                                            statement,
+                                                                                            GetParts,
+                                                                                            keepsLinesAboveParts: true) == false)))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5403Title,
                                                               token => ApplyCodeFixAsync(context.Document, block, token),

@@ -51,7 +51,8 @@ public class CliDryRunDiffHeaderEndToEndTests
         {
             tempDir.CreateFile(Path.Combine("work", "src", "A.cs"), UnformattedSource);
 
-            var (exitCode, output, error, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work"), ["--dry-run", Path.Combine("src", "A.cs")]);
+            var (exitCode, output, error, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work"),
+                                                                          ["--dry-run", Path.Combine("src", "A.cs")]);
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
             Assert.AreEqual(string.Empty, error);
@@ -91,7 +92,8 @@ public class CliDryRunDiffHeaderEndToEndTests
 
             tempDir.CreateFile(Path.Combine("work", "src", "A.cs"), UnformattedSource);
 
-            var (exitCode, output, _, currentDirectory) = await RunIn(workDirectory, directory => ["--dry-run", Path.Combine(directory, "src", "A.cs")]);
+            var (exitCode, output, _, currentDirectory) = await RunIn(workDirectory,
+                                                                      directory => ["--dry-run", Path.Combine(directory, "src", "A.cs")]);
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
             AssertHeader(output, Path.Combine(currentDirectory, "src", "A.cs"), "--- a/src/A.cs", "+++ b/src/A.cs");
@@ -111,7 +113,8 @@ public class CliDryRunDiffHeaderEndToEndTests
         {
             tempDir.CreateFile(Path.Combine("work", "src", "A.cs"), UnformattedSource);
 
-            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work"), ["--dry-run", "src" + Path.DirectorySeparatorChar]);
+            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work"),
+                                                                      ["--dry-run", "src" + Path.DirectorySeparatorChar]);
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
             AssertHeader(output, Path.Combine(currentDirectory, "src", "A.cs"), "--- a/src/A.cs", "+++ b/src/A.cs");
@@ -170,7 +173,8 @@ public class CliDryRunDiffHeaderEndToEndTests
             Directory.CreateDirectory(Path.Combine(tempDir.Path, "work", "src"));
             tempDir.CreateFile(Path.Combine("work", "other", "B.cs"), UnformattedSource);
 
-            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work", "src"), ["--dry-run", Path.Combine("..", "other", "B.cs")]);
+            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work", "src"),
+                                                                      ["--dry-run", Path.Combine("..", "other", "B.cs")]);
 
             var fullPath = Path.Combine(Path.GetDirectoryName(currentDirectory), "other", "B.cs");
 
@@ -193,7 +197,11 @@ public class CliDryRunDiffHeaderEndToEndTests
             Directory.CreateDirectory(Path.Combine(tempDir.Path, "work"));
             tempDir.CreateFile(Path.Combine("work-old", "A.cs"), UnformattedSource);
 
-            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work"), directory => ["--dry-run", $"{directory}-old{Path.DirectorySeparatorChar}A.cs"]);
+            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work"),
+                                                                      directory => [
+                                                                                       "--dry-run",
+                                                                                       $"{directory}-old{Path.DirectorySeparatorChar}A.cs"
+                                                                                   ]);
 
             var fullPath = $"{currentDirectory}-old{Path.DirectorySeparatorChar}A.cs";
 
@@ -216,7 +224,8 @@ public class CliDryRunDiffHeaderEndToEndTests
             tempDir.CreateFile(Path.Combine("work", "src", "A.cs"), UnformattedSource);
             tempDir.CreateFile(Path.Combine("work", "other", "B.cs"), UnformattedSource);
 
-            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work", "src"), ["--dry-run", "A.cs", Path.Combine("..", "other", "B.cs")]);
+            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work", "src"),
+                                                                      ["--dry-run", "A.cs", Path.Combine("..", "other", "B.cs")]);
 
             var insidePath = Path.Combine(currentDirectory, "A.cs");
             var outsidePath = Path.Combine(Path.GetDirectoryName(currentDirectory), "other", "B.cs");
@@ -321,7 +330,8 @@ public class CliDryRunDiffHeaderEndToEndTests
         {
             tempDir.CreateFile(Path.Combine("work", "src", "x\\y.cs"), UnformattedSource);
 
-            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work"), ["--dry-run", Path.Combine("src", "x\\y.cs")]);
+            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(tempDir.Path, "work"),
+                                                                      ["--dry-run", Path.Combine("src", "x\\y.cs")]);
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
             AssertHeader(output, Path.Combine(currentDirectory, "src", "x\\y.cs"), "--- a/src/x\\y.cs", "+++ b/src/x\\y.cs");
@@ -350,7 +360,8 @@ public class CliDryRunDiffHeaderEndToEndTests
 
             var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(linkDirectory, "work"), ["--dry-run", linkedPath]);
 
-            Assert.IsFalse(currentDirectory.StartsWith(linkDirectory, StringComparison.Ordinal), $"Precondition: the process must report the physical directory, got '{currentDirectory}'.");
+            Assert.IsFalse(currentDirectory.StartsWith(linkDirectory, StringComparison.Ordinal),
+                           $"Precondition: the process must report the physical directory, got '{currentDirectory}'.");
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
             AssertHeader(output, linkedPath, "--- " + linkedPath, "+++ " + linkedPath);
         }
@@ -374,7 +385,8 @@ public class CliDryRunDiffHeaderEndToEndTests
 
             Directory.CreateSymbolicLink(linkDirectory, Path.Combine(tempDir.Path, "real"));
 
-            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(linkDirectory, "work"), ["--dry-run", Path.Combine("src", "A.cs")]);
+            var (exitCode, output, _, currentDirectory) = await RunIn(Path.Combine(linkDirectory, "work"),
+                                                                      ["--dry-run", Path.Combine("src", "A.cs")]);
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
             AssertHeader(output, Path.Combine(currentDirectory, "src", "A.cs"), "--- a/src/A.cs", "+++ b/src/A.cs");
@@ -420,7 +432,8 @@ public class CliDryRunDiffHeaderEndToEndTests
         {
             var filePath = tempDir.CreateFile(Path.Combine("work", "src", "A.cs"), UnformattedSource);
 
-            var (exitCode, output, error) = await RunInDeletedDirectory(Path.Combine(tempDir.Path, "gone"), ["--dry-run", Path.Combine(tempDir.Path, "work", "src")]);
+            var (exitCode, output, error) = await RunInDeletedDirectory(Path.Combine(tempDir.Path, "gone"),
+                                                                        ["--dry-run", Path.Combine(tempDir.Path, "work", "src")]);
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
             Assert.AreEqual(string.Empty, error);
@@ -472,7 +485,8 @@ public class CliDryRunDiffHeaderEndToEndTests
             Directory.SetCurrentDirectory(directory);
             Directory.Delete(directory);
 
-            Assert.Throws<IOException>(() => Directory.GetCurrentDirectory(), "Precondition: the process must be unable to read its deleted current directory.");
+            Assert.Throws<IOException>(() => Directory.GetCurrentDirectory(),
+                                       "Precondition: the process must be unable to read its deleted current directory.");
 
             using (var capture = new ConsoleCapture())
             {
@@ -517,7 +531,8 @@ public class CliDryRunDiffHeaderEndToEndTests
     /// <param name="directory">The directory to make the current directory</param>
     /// <param name="createArguments">Builds the command-line arguments from the current directory as the process reports it</param>
     /// <returns>The exit code, the standard output, the standard error, and the current directory as the process reports it</returns>
-    private static async Task<(int ExitCode, string Output, string Error, string CurrentDirectory)> RunIn(string directory, Func<string, string[]> createArguments)
+    private static async Task<(int ExitCode, string Output, string Error, string CurrentDirectory)> RunIn(string directory,
+                                                                                                          Func<string, string[]> createArguments)
     {
         var previousDirectory = Directory.GetCurrentDirectory();
 

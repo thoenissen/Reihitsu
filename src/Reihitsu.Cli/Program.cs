@@ -85,7 +85,21 @@ internal static class Program
     internal static ParseResult ParseArguments(string[] args)
     {
         var paths = new List<string>();
-        var result = new ParseResult(false, false, false, false, false, false, false, false, paths, null, LanguageVersionResolver.MaxSupportedLanguageVersion, null, null, Environment.ProcessorCount, null);
+        var result = new ParseResult(false,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     false,
+                                     paths,
+                                     null,
+                                     LanguageVersionResolver.MaxSupportedLanguageVersion,
+                                     null,
+                                     null,
+                                     Environment.ProcessorCount,
+                                     null);
         var pathsOnly = false;
         string optionExpectingValue = null;
 
@@ -377,7 +391,9 @@ internal static class Program
     {
         var assembly = typeof(Program).Assembly;
 
-        return assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? assembly.GetName().Version?.ToString() ?? "unknown";
+        return assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                   ?? assembly.GetName().Version?.ToString()
+                   ?? "unknown";
     }
 
     #endregion // Methods

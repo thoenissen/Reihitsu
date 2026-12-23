@@ -89,9 +89,18 @@ internal static class RepositoryScriptRunner
     /// <param name="environment">Environment variables to set; a <see langword="null"/> value removes the variable</param>
     /// <param name="cancellationToken">Token that cancels waiting for the script</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    internal static Task<(int ExitCode, string Output, string Error)> RunAsync(string bash, string scriptName, IEnumerable<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string> environment, CancellationToken cancellationToken)
+    internal static Task<(int ExitCode, string Output, string Error)> RunAsync(string bash,
+                                                                               string scriptName,
+                                                                               IEnumerable<string> arguments,
+                                                                               string workingDirectory,
+                                                                               IReadOnlyDictionary<string, string> environment,
+                                                                               CancellationToken cancellationToken)
     {
-        return RunProcessAsync(bash, [Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", scriptName), .. arguments], workingDirectory, environment, cancellationToken);
+        return RunProcessAsync(bash,
+                               [Path.Combine(RepositoryPaths.FindRepositoryRoot(), "scripts", scriptName), .. arguments],
+                               workingDirectory,
+                               environment,
+                               cancellationToken);
     }
 
     /// <summary>
@@ -104,7 +113,11 @@ internal static class RepositoryScriptRunner
     /// <param name="environment">Environment variables to set; a <see langword="null"/> value removes the variable</param>
     /// <param name="cancellationToken">Token that cancels waiting for the executable</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    internal static async Task<(int ExitCode, string Output, string Error)> RunProcessAsync(string executable, IEnumerable<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string> environment, CancellationToken cancellationToken)
+    internal static async Task<(int ExitCode, string Output, string Error)> RunProcessAsync(string executable,
+                                                                                            IEnumerable<string> arguments,
+                                                                                            string workingDirectory,
+                                                                                            IReadOnlyDictionary<string, string> environment,
+                                                                                            CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo(executable)
                         {

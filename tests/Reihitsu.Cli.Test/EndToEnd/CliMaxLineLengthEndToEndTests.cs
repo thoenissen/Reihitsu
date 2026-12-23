@@ -235,6 +235,44 @@ public class CliMaxLineLengthEndToEndTests
     }
 
     /// <summary>
+    /// Verifies that <c>--check</c> reports a file whose only line over the length is a condition of 160 characters, and does not when the
+    /// option allows the line
+    /// </summary>
+    /// <param name="arguments">The arguments behind <c>--check</c>, separated by spaces</param>
+    /// <param name="expectedExitCode">The expected exit code</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("CLI-025")]
+    [Requirement("FMT-BREAK-089")]
+    [DataRow("", ExitCodes.FormattingNeeded)]
+    [DataRow("--max-line-length 159", ExitCodes.FormattingNeeded)]
+    [DataRow("--max-line-length 170", ExitCodes.Success)]
+    public async Task CheckReportsAFileWithAConditionOverTheLength(string arguments, int expectedExitCode)
+    {
+        var name = new string('a', 160 - "        if ( && second)".Length);
+
+        await AssertCheck($"class C\n{{\n    void M()\n    {{\n        if ({name} && second)\n        {{\n        }}\n    }}\n}}",
+                          arguments,
+                          expectedExitCode);
+    }
+
+    /// <summary>
+    /// Verifies that <c>--check</c> reports a file with a line break between the elements of a tuple whatever the length is
+    /// </summary>
+    /// <param name="arguments">The arguments behind <c>--check</c>, separated by spaces</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("CLI-025")]
+    [Requirement("FMT-BREAK-100")]
+    [DataRow("")]
+    [DataRow("--max-line-length 1")]
+    [DataRow("--max-line-length 2147483647")]
+    public async Task CheckReportsAFileWithAWrappedTupleAtEveryLength(string arguments)
+    {
+        await AssertCheck("class C\n{\n    object _x = (1,\n                 2);\n}", arguments, ExitCodes.FormattingNeeded);
+    }
+
+    /// <summary>
     /// Verifies the FMT-PIPE-040 example through the CLI: in write mode, the call line of 81 characters stays with the maximum
     /// line length 81, with 150, and without the option, and is wrapped with 80
     /// </summary>
@@ -291,7 +329,8 @@ public class CliMaxLineLengthEndToEndTests
                             };
 
                 workDir.CreateFile("reihitsu.json", """{ "formatting": { "maximumLineLength": 120 } }""");
-                workDir.CreateFile(Path.Combine("src", "legacy", "reihitsu.json"), """{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }""");
+                workDir.CreateFile(Path.Combine("src", "legacy", "reihitsu.json"),
+                                   """{ "naming": { "allowedNamespaceDeclarations": ["Legacy"] } }""");
                 workDir.CreateFile(Path.Combine("tools", "reihitsu.json"), """{ "formatting": { "maximumLineLength": 100 } }""");
 
                 var (exitCode, _, error) = await Run([.. arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries), workDir.Path, otherDir.Path]);
@@ -304,9 +343,32 @@ public class CliMaxLineLengthEndToEndTests
                     var isWrapped = wrappedFiles.Split(' ').Contains(Path.GetFileName(file));
                     var expected = isWrapped ? source.Replace(", second", ",\n             second", StringComparison.Ordinal) : source;
 
-                    Assert.AreEqual(expected, await File.ReadAllTextAsync(file, TestContext.CancellationToken), $"The file {Path.GetFileName(file)}.");
+                    Assert.AreEqual(expected,
+                                    await File.ReadAllTextAsync(file, TestContext.CancellationToken),
+                                    $"The file {Path.GetFileName(file)}.");
                 }
             }
+    }
+
+    /// <summary>
+    /// Runs <c>--check</c> on a directory with one file and asserts the exit code and whether the output names the file
+    /// </summary>
+    /// <param name="source">The text of the file</param>
+    /// <param name="arguments">The arguments behind <c>--check</c>, separated by spaces</param>
+    /// <param name="expectedExitCode">The expected exit code</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertCheck(string source, string arguments, int expectedExitCode)
+    {
+        using (var tempDir = new TemporaryDirectoryFixture())
+        {
+            var filePath = tempDir.CreateFile("A.cs", source);
+
+            var (exitCode, output, error) = await Run(["--check", .. arguments.Split(' ', StringSplitOptions.RemoveEmptyEntries), tempDir.Path]);
+
+            Assert.AreEqual(expectedExitCode, exitCode);
+            Assert.AreEqual(string.Empty, error);
+            Assert.AreEqual(expectedExitCode == ExitCodes.FormattingNeeded, output.Contains(Path.GetFileName(filePath), StringComparison.Ordinal));
+        }
     }
 
     /// <summary>

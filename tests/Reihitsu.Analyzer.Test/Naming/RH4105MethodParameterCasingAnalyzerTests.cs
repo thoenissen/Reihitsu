@@ -1351,7 +1351,11 @@ public class RH4105MethodParameterCasingAnalyzerTests : BatchCodeFixTestsBase<RH
                                 }
                                 """;
 
-        await Verify(testCode, testCode, static test => test.SolutionTransforms.Add(static (solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)));
+        await Verify(testCode,
+                     testCode,
+                     static test => test.SolutionTransforms.Add(static (solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                                     projectId,
+                                                                                                                     LanguageVersion.CSharp10)));
     }
 
     /// <summary>
@@ -1392,7 +1396,11 @@ public class RH4105MethodParameterCasingAnalyzerTests : BatchCodeFixTestsBase<RH
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, static test => test.SolutionTransforms.Add(static (solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+        await Verify(testCode,
+                     fixedCode,
+                     static test => test.SolutionTransforms.Add(static (solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                                     projectId,
+                                                                                                                     LanguageVersion.CSharp11)));
     }
 
     /// <summary>

@@ -123,14 +123,22 @@ public sealed class TraceScriptBuildOutputTests
     /// <param name="filePath">Full path of the traced file</param>
     /// <param name="targetsPath">Full path of the targets file the build imports, or <see langword="null"/> for none</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    private Task<(int ExitCode, string Output, string Error)> RunTraceAsync(string bash, TemporaryDirectoryFixture fixture, string filePath, string targetsPath)
+    private Task<(int ExitCode, string Output, string Error)> RunTraceAsync(string bash,
+                                                                            TemporaryDirectoryFixture fixture,
+                                                                            string filePath,
+                                                                            string targetsPath)
     {
         var environment = new Dictionary<string, string>
                           {
                               [InjectedBuildDiagnostic.ImportVariable] = targetsPath
                           };
 
-        return RepositoryScriptRunner.RunAsync(bash, Script, [filePath, "--passes", "1", "--no-install"], fixture.Path, environment, TestContext.CancellationToken);
+        return RepositoryScriptRunner.RunAsync(bash,
+                                               Script,
+                                               [filePath, "--passes", "1", "--no-install"],
+                                               fixture.Path,
+                                               environment,
+                                               TestContext.CancellationToken);
     }
 
     #endregion // Methods

@@ -14,6 +14,8 @@ using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Formatter;
+using Reihitsu.Formatter.Data.Enumerations;
+using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -40,7 +42,12 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
             return document;
         }
 
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, GetFormatTarget(conditional), GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
+                                                                           GetFormatTarget(conditional),
+                                                                           GetParts,
+                                                                           keepsLinesAboveParts: true,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -58,6 +65,27 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
         }
 
         return conditional;
+    }
+
+    /// <summary>
+    /// Determines whether the node the fix formats is a branch of another conditional expression, in parentheses, and stands in
+    /// the header of a <c>for</c> statement or in a tuple. The formatter joins the line breaks there and then spreads such a
+    /// branch, because of the conditional around it, which the fix does not format (RH5308-007)
+    /// </summary>
+    /// <param name="formatTarget">The node the fix formats</param>
+    /// <returns><see langword="true"/> if the fix is withheld; otherwise, <see langword="false"/></returns>
+    private static bool IsParenthesizedBranchInJoinedConstruct(ConditionalExpressionSyntax formatTarget)
+    {
+        ExpressionSyntax expression = formatTarget;
+
+        while (expression.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized;
+        }
+
+        return expression.Parent is ConditionalExpressionSyntax outer
+               && expression != outer.Condition
+               && ReihitsuFormatterHelpers.CaptureRootConstruct(formatTarget).HasFlag(RootConstruct.JoinedConstruct);
     }
 
     /// <summary>
@@ -129,11 +157,18 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
                 var operatorToken = root.FindToken(diagnostic.Location.SourceSpan.Start);
 
                 if (operatorToken.Parent is ConditionalExpressionSyntax conditional
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, GetFormatTarget(conditional), GetParts, keepsLinesAboveParts: true) == false
+                    && IsParenthesizedBranchInJoinedConstruct(GetFormatTarget(conditional)) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
+                                                                                    text,
+                                                                                    GetFormatTarget(conditional),
+                                                                                    GetParts,
+                                                                                    keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(GetFormatTarget(conditional)) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5308Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, operatorToken, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     operatorToken,
+                                                                                                     cancellationToken),
                                                               nameof(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvider)),
                                             diagnostic);
                 }

@@ -584,7 +584,9 @@ public sealed class CodeFixRunCommandTests
     /// <param name="directory">Fixture directory</param>
     /// <param name="additionalArguments">Additional command arguments</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    private async Task<(int ExitCode, string Output, string Error)> RunAsync(string diagnosticId, string directory, params string[] additionalArguments)
+    private async Task<(int ExitCode, string Output, string Error)> RunAsync(string diagnosticId,
+                                                                             string directory,
+                                                                             params string[] additionalArguments)
     {
         var output = new StringWriter();
         var error = new StringWriter();

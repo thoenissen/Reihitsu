@@ -177,7 +177,9 @@ public class TabReplacementPhaseTests : FormatterTestsBase
         {
             var actual = ObservedPipeline.RunTabReplacementPhase(NormalizeLineEndings(input, endOfLine), endOfLine);
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"Output of the first phase mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            actual,
+                            $"Output of the first phase mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
