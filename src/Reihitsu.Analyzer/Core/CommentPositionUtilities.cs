@@ -58,7 +58,7 @@ internal static class CommentPositionUtilities
     {
         return IsDocumentationComment(trivia)
                && trivia.FullSpan.Start < trivia.Token.SpanStart
-               && GetDocumentingCommentsStart(trivia.Token) is int start
+               && GetDocumentingCommentsStart(trivia.Token, IsDocumentationComment) is int start
                && trivia.FullSpan.Start >= start;
     }
 
@@ -69,11 +69,15 @@ internal static class CommentPositionUtilities
     /// with an ordinary comment or a directive between the two
     /// </summary>
     /// <param name="token">Token</param>
+    /// <param name="isDocumentationComment">
+    /// Determines whether a trivia is a documentation comment: <see cref="IsDocumentationComment"/>, or a check of the trivia
+    /// kind alone if the documentation comments of the tree are parsed
+    /// </param>
     /// <returns>
     /// The start of the first documentation comment that documents the declaration, or <see langword="null"/> if the token
     /// does not start a documentable declaration or no documentation comment stands in front of it
     /// </returns>
-    internal static int? GetDocumentingCommentsStart(SyntaxToken token)
+    internal static int? GetDocumentingCommentsStart(SyntaxToken token, Func<SyntaxTrivia, bool> isDocumentationComment)
     {
         // Checked first, so that a token that starts no declaration costs no scan of the comments in front of it
         if (GetDeclarationStartingWith(token) == null)
@@ -88,7 +92,7 @@ internal static class CommentPositionUtilities
         {
             var trivia = leadingTrivia[triviaIndex];
 
-            if (IsDocumentationComment(trivia))
+            if (isDocumentationComment(trivia))
             {
                 start = trivia.FullSpan.Start;
             }

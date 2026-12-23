@@ -1,10 +1,12 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
+﻿using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -40,27 +42,84 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Determines whether the comment sits inside an interpolation hole of a multi-line interpolated
-    /// string (verbatim or raw). Relocating such a comment to its own line would insert text into the
-    /// string's literal content and silently change its runtime value, so it is exempt. This checks every
-    /// enclosing interpolated string, not just the innermost one, so a comment inside a single-line
-    /// interpolated string that is itself nested in a hole of an outer multi-line string is still exempt
+    /// Gets the ordinary comments in the trivia of a token: every comment except those that document the declaration the
+    /// token starts. Which comment is a <c>///</c> or <c>/** */</c> comment is read from the parsed tree, so a comment that
+    /// starts with <c>/***</c> is a <c>/* */</c> comment, as the compiler reads it
     /// </summary>
-    /// <param name="commentTrivia">Comment trivia</param>
-    /// <returns><see langword="true"/> if the comment is inside such an interpolation hole</returns>
-    private static bool IsInsideMultiLineInterpolatedStringHole(SyntaxTrivia commentTrivia)
+    /// <param name="token">Token of a tree whose documentation comments are parsed</param>
+    /// <returns>The ordinary comments of the token</returns>
+    private static IEnumerable<SyntaxTrivia> GetOrdinaryComments(SyntaxToken token)
     {
-        var parent = commentTrivia.Token.Parent;
+        var documentingCommentsStart = CommentPositionUtilities.GetDocumentingCommentsStart(token,
+                                                                                            SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
-        if (parent == null)
+        return token.LeadingTrivia
+                    .Where(trivia => (trivia.FullSpan.Start >= documentingCommentsStart
+                                      && SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)) == false)
+                    .Concat(token.TrailingTrivia)
+                    .Where(SyntaxTriviaUtilities.IsCommentTrivia);
+    }
+
+    /// <summary>
+    /// Determines whether the comment stands between the first and the last token of an interpolated string that spans
+    /// several lines, and so inside one of its interpolations. Relocating such a comment to its own line would insert text
+    /// into the string's literal content and silently change its runtime value, so it is exempt. This checks every enclosing
+    /// interpolated string, not just the innermost one, so a comment inside a single-line interpolated string that is itself
+    /// nested in a hole of an outer multi-line string is still exempt. A comment in front of the first or behind the last
+    /// token belongs to the trivia of the string, but stands outside it
+    /// </summary>
+    /// <param name="comment">Comment trivia</param>
+    /// <returns><see langword="true"/> if the comment is inside such an interpolated string</returns>
+    private static bool IsInsideMultiLineInterpolatedString(SyntaxTrivia comment)
+    {
+        return comment.Token.Parent?.AncestorsAndSelf()
+                                   .OfType<InterpolatedStringExpressionSyntax>()
+                                   .Any(interpolatedString => interpolatedString.Span.Contains(comment.FullSpan.Start)
+                                                              && SyntaxNodeUtilities.IsSingleLine(interpolatedString) == false) == true;
+    }
+
+    /// <summary>
+    /// Determines which lines hold code. A line holds code when a token overlaps it; whitespace, comments, and directives do
+    /// not count
+    /// </summary>
+    /// <param name="syntaxRoot">Syntax root</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns>For each line, whether it holds code</returns>
+    private static bool[] GetCodeLines(SyntaxNode syntaxRoot, SourceText sourceText)
+    {
+        var codeLines = new bool[sourceText.Lines.Count];
+
+        foreach (var tokenSpan in syntaxRoot.DescendantTokens().Select(token => token.Span))
         {
-            return false;
+            if (tokenSpan.IsEmpty == false)
+            {
+                var (startLine, endLine) = GetLineRange(sourceText, tokenSpan);
+
+                for (var lineIndex = startLine; lineIndex <= endLine; lineIndex++)
+                {
+                    codeLines[lineIndex] = true;
+                }
+            }
         }
 
-        foreach (var ancestor in parent.AncestorsAndSelf())
+        return codeLines;
+    }
+
+    /// <summary>
+    /// Determines whether a comment shares any of the lines it spans with code. Other comments around it do not count, so
+    /// several comments on a line without code are all on their own line
+    /// </summary>
+    /// <param name="commentSpan">Span of the comment</param>
+    /// <param name="codeLines">For each line, whether it holds code</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns><see langword="true"/> if the comment is not on its own line</returns>
+    private static bool SharesLineWithCode(TextSpan commentSpan, bool[] codeLines, SourceText sourceText)
+    {
+        var (startLine, endLine) = GetLineRange(sourceText, commentSpan);
+
+        for (var lineIndex = startLine; lineIndex <= endLine; lineIndex++)
         {
-            if (ancestor is InterpolatedStringExpressionSyntax interpolatedString
-                && SyntaxNodeUtilities.IsSingleLine(interpolatedString) == false)
+            if (codeLines[lineIndex])
             {
                 return true;
             }
@@ -70,68 +129,39 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzer : DiagnosticAnalyzerBase
     }
 
     /// <summary>
-    /// Determines whether a comment shares any of its occupied lines with code. A line is shared with code when a
-    /// token overlaps it; whitespace and other comments around the comment do not count, so several comments on a
-    /// line without code are all on their own line
+    /// Gets the indexes of the first and the last line that hold a character of the span
     /// </summary>
-    /// <param name="commentTrivia">Comment trivia</param>
-    /// <param name="syntaxRoot">Syntax root</param>
     /// <param name="sourceText">Source text</param>
-    /// <returns><see langword="true"/> if the comment is not on its own line</returns>
-    private static bool IsInlineComment(SyntaxTrivia commentTrivia, SyntaxNode syntaxRoot, SourceText sourceText)
+    /// <param name="span">Span that is not empty</param>
+    /// <returns>The indexes of the first and the last line</returns>
+    private static (int StartLine, int EndLine) GetLineRange(SourceText sourceText, TextSpan span)
     {
-        var commentSpan = commentTrivia.Span;
-        var startLineIndex = sourceText.Lines.GetLineFromPosition(commentSpan.Start).LineNumber;
-        var endPosition = commentSpan.Length == 0 ? commentSpan.End : commentSpan.End - 1;
-        var endLineIndex = sourceText.Lines.GetLineFromPosition(endPosition).LineNumber;
-
-        for (var lineIndex = startLineIndex; lineIndex <= endLineIndex; lineIndex++)
-        {
-            var lineSpan = sourceText.Lines[lineIndex].Span;
-
-            foreach (var tokenSpan in syntaxRoot.DescendantTokens(lineSpan).Select(token => token.Span))
-            {
-                if (tokenSpan.Length > 0
-                    && tokenSpan.OverlapsWith(lineSpan))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return (sourceText.Lines.IndexOf(span.Start), sourceText.Lines.IndexOf(span.End - 1));
     }
 
     /// <summary>
-    /// Analyzes the syntax tree
+    /// Analyzes the syntax tree. Its comments are read from the text parsed with documentation comments, so the diagnostics
+    /// do not depend on the documentation mode. Comments inside preprocessor directives belong to structured trivia and are
+    /// not visited
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
-        var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
+        var syntaxRoot = DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(context.Tree, context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
+        var codeLines = GetCodeLines(syntaxRoot, sourceText);
 
-        foreach (var trivia in syntaxRoot.DescendantTrivia(descendIntoTrivia: true))
+        foreach (var comment in syntaxRoot.DescendantTokens().SelectMany(GetOrdinaryComments))
         {
-            if (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) == false
-                && trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) == false)
-            {
-                continue;
-            }
+            // Each line of a run of /// lines is a comment of its own
+            var reportedSpans = CommentPositionUtilities.GetCommentLocations(comment)
+                                                        .Select(location => location.SourceSpan)
+                                                        .Where(commentSpan => SharesLineWithCode(commentSpan, codeLines, sourceText)
+                                                                              && IsInsideMultiLineInterpolatedString(comment) == false);
 
-            if (trivia.Token.Parent?.AncestorsAndSelf().OfType<DirectiveTriviaSyntax>().Any() == true)
+            foreach (var commentSpan in reportedSpans)
             {
-                continue;
-            }
-
-            if (IsInsideMultiLineInterpolatedStringHole(trivia))
-            {
-                continue;
-            }
-
-            if (IsInlineComment(trivia, syntaxRoot, sourceText))
-            {
-                context.ReportDiagnostic(CreateDiagnostic(trivia.GetLocation()));
+                context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, commentSpan)));
             }
         }
     }

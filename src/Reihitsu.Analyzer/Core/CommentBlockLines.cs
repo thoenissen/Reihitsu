@@ -229,7 +229,8 @@ internal sealed class CommentBlockLines
     /// <param name="token">Token</param>
     private void AddToken(SyntaxToken token)
     {
-        AddTriviaList(token.LeadingTrivia, CommentPositionUtilities.GetDocumentingCommentsStart(token));
+        AddTriviaList(token.LeadingTrivia,
+                      CommentPositionUtilities.GetDocumentingCommentsStart(token, CommentPositionUtilities.IsDocumentationComment));
 
         // A missing token and the end of the file have no text, so they are no code
         if (token.Span.IsEmpty == false)
