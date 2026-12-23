@@ -9,6 +9,7 @@ Way of working for 1.9.0 (pilot, decision 2026-12-08, carried over): decide per 
 
 ## Decisions
 
+- 2026-12-23 · release check finding 1 → B: #2449 on 1.12.0 (query expression layout, broader look at query syntax).
 - 2026-12-22 · maintainer: 1.10.0 runs may start now, merged only after the v1.9.0 tag (overrides parallelism D for these). Given now: #1078 · `#2040 #1556` · `#960 #1579` · #1433 · #1280 · #1080 (no file shared with open 1.9.0 PRs). `#962 #1533 #2111` after #2438 merges; #2107 and `#1097 #1098` after #2431 merges. Every 1.10.0 PR rebases and re-formats after #2429.
 - 2026-12-22 · #2176 1A: close at finish, after the release check's trivia-free measurement shows no line over the limit where a break point exists; else findings, stays open. Comment on #2176.
 - 2026-12-22 · triage 1A: #2439 → Backlog (maintenance run of its own, after #2433). Comment on #2439.
@@ -54,6 +55,7 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-23 (c): finding 1 answered B → #2449 (1.12.0). Nothing enters; notes written (inventory/release-notes-1.9.0.md).
 Status 2026-12-23 (b): release check done on 51ea99d0 (inventory/release-check-1.9.0.md): no blocker; TRIVIA-FREE: 1801 / 1971 passed (91.4 %) (src 953/1018, Scruffy 848/953; v1.8.0 re-measured 10 / 1939); self-hosting clean; #2176 closed (no over-long line with a break point). Asked: finding 1 (one-line query: clause after a wrapped orderby stays behind the last ordering, spec-conformant) — A into 1.9.0 / B 1.12.0 (layout) / C drop; recommended C, as a deferred-register entry.
 Status 2026-12-23 (a): finish started — 1.9.0 has only #2176 open (closes at finish by decision); #2431 #2433 #2437 #2438 merged, #2429 closed by the maintainer; open PRs #2440–#2445 are 1.10.0 (merge after the tag). Release check delegated on origin/main 51ea99d0 → inventory/release-check-1.9.0.md.
 Status 2026-12-22 (ab): 1.10.0 wave 1 given early (6 runs, merge after the v1.9.0 tag); R1 after #2438, R4 R6 after #2431.
