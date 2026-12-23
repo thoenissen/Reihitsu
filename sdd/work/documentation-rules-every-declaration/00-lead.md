@@ -28,6 +28,9 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
   - 3A: RH8102 and RH8103 report `<param>` on a union; this reverses thoenissen/Reihitsu#1766, output question 2, for these two rules. RH8101 and RH8104 stay silent.
   - 4A: `<param name="value">` is not reported on a property with a `set` or `init` accessor; it is reported on a get-only property and an event, and another name is reported on every property.
   - 5A: RH8102 reports a `<param>` on a part of a partial type that does not carry the parameter list.
+- Second batch, 2026-12-23, questions 1 and 2 of `03-skeptic.md`: "as recommended", option A for both.
+  - S1A: the `value` of a `set` or `init` accessor counts as the last parameter, so its position counts; the outputs are column A of the table in `03-skeptic.md`. This refines 4A, which covers a lone `value` on a property.
+  - S2A: all five rule pages change, with the texts of section 9 of the change doc and the two corrected texts of `03-skeptic.md` (RH8202 *Why*, RH8102 *Description*).
 
 ## Decisions taken
 
@@ -57,7 +60,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Done: spec author, `01-spec-author.md`, verdict `shape question`; no spec or change doc written yet.
 - Done: full draft, `02-spec-author.md` at 85a4fc1, change doc `Status: Draft`.
 - Done: skeptic, `03-skeptic.md` at 4f00980, verdict `output question`.
-- Waiting for the maintainer: second batch, output questions 1 and 2 of `03-skeptic.md`, which replace those of `02-spec-author.md` (1: `value` not directly behind the parameters; 2: rule pages). Asked in the chat; A recommended for both.
 - For the issue manager: this change carries out two items of thoenissen/Reihitsu#1449 (`value` on an indexer with a setter; RH8202 on explicit implementations), to be noted there.
-- Next step: record the answers, then one fresh spec-author pass (`04-spec-author.md`) for the answers, decisions 7 and 9 to 11, and `Status: Accepted`; then the test implementer, whose input is the skeptic's list of missing tests.
+- Next step: one fresh spec-author pass (`04-spec-author.md`) for the answers, decisions 7 and 9 to 11, and `Status: Accepted`; then the test implementer, whose input is the skeptic's list of missing tests.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
