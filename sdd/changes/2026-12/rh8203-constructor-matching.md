@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH8203-001 (changed), RH8203-003 (added) |
 
@@ -52,7 +52,14 @@ class D : B
 }
 ```
 
-The same holds for an `internal` constructor of a base type in another assembly whose internals the derived type does not see. Before, it was not reported when the analyzer ran with a reference to that project's compilation, and reported when it ran with a reference to the compiled assembly; now it is reported in both cases. A type nested in `B` that repeats `B(int)` can access it and stays unreported.
+The same holds for every base constructor that is not accessible within the derived type. When the base type is in another assembly whose internals the derived type does not see, these are its `private`, `internal`, and `private protected` constructors, which are now always reported. Before, the result depended on the constructor and on the reference the analyzer ran with:
+
+| Base constructor | Reference to the project's compilation | Reference to the compiled assembly |
+|---|---|---|
+| `private`, `internal` | not reported | reported |
+| `private protected` | not reported | not reported |
+
+A type nested in `B` that repeats `B(int)` can access it and stays unreported.
 
 ### New diagnostic: another reference kind
 
@@ -242,11 +249,16 @@ class D : B
 
 After: not reported.
 
-The same holds for every two parameter types that the compiler refuses to tell apart in two constructors of one class; one more such pair is the function pointers `delegate*<ref int, void>` and `delegate*<in int, void>`. `D((int X, long Y))` over `B((int X, int Y))` and `D(int?)` over `B(int)` stay reported.
+The same holds for every two parameter types that the compiler refuses to tell apart in two constructors of one class. Among them are:
+
+- `nint` and `IntPtr`, and `nuint` and `UIntPtr`, where the target framework makes them two types, such as .NET Standard 2.0: `D(nint)` over `B(IntPtr)` was reported there, and not on .NET 11;
+- function pointers that differ only in which of `ref`, `in`, `out`, and `ref readonly` a parameter has, or in `ref` against `ref readonly` on the return: `D(delegate*<out int, void>)` over `B(delegate*<ref int, void>)`, and `D(delegate*<ref readonly long>)` over `B(delegate*<ref long>)`.
+
+`D((int X, long Y))` over `B((int X, int Y))` and `D(int?)` over `B(int)` stay reported.
 
 ### Unchanged
 
-A constructor that differs from an accessible base constructor only in nullable annotations of reference types, a parameter name, a default value, `params`, or `scoped` stays unreported.
+A constructor that differs from an accessible base constructor only in nullable annotations of reference types, or in anything about a parameter other than its type and its reference kind — its name, default value, attributes, `params`, or `scoped` — stays unreported.
 
 ## Decisions
 
@@ -254,18 +266,18 @@ A constructor that differs from an accessible base constructor only in nullable 
 
 Maintainer answer (thoenissen/Reihitsu#1200, Q2, option A; round 7b, 2026-10-20): the reference kind and the accessibility count, and nullability is ignored. From this reason follow:
 
-- the accessibility is the compiler's answer for the derived type, so a `private` constructor counts for a type nested in the base type, and an `internal` one of another assembly counts only when its internals are visible;
+- the accessibility is the compiler's answer for the derived type, so a `private` constructor counts for a type nested in the base type, and an `internal` or `private protected` one of another assembly counts only when its internals are visible;
 - a static constructor never matches, since no constructor can call it;
 - an `__arglist` counts, since the compiler accepts `B()` and `B(__arglist)` in one class;
-- `params`, `scoped`, default values, and parameter names do not count, since the compiler refuses two constructors of one class that differ only in them. The output does not change for them.
+- nothing else about a parameter counts — its name, default value, attributes, `params`, or `scoped` — since the compiler refuses two constructors of one class that differ only in it. The output does not change for these.
 
 ### `in` and `ref readonly` match each other
 
-Maintainer answer (output question 1, option A): the two match in both directions; every other two reference kinds stay different. Both pass a read-only reference, and the compiler accepts one as an override of the other.
+Maintainer answer (output question 1, option A): the two match in both directions; every other two reference kinds of a parameter stay different. Both pass a read-only reference, and the compiler accepts one as an override of the other.
 
 ### Two parameter types are the same when the compiler treats them as one signature
 
-Maintainer answer (output question 2, option A): two parameter types are the same when the compiler refuses two constructors in one class that differ only in them, so parameter types that differ only in tuple element names or in `dynamic` against `object` match.
+Maintainer answer (output question 2, option A): two parameter types are the same when the compiler refuses two constructors in one class that differ only in them, so parameter types that differ only in tuple element names or in `dynamic` against `object` match. The same rule decides `nint` against `IntPtr` and the reference kinds inside a function pointer, which are part of the parameter's type.
 
 ## Alternatives considered
 
