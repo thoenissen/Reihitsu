@@ -921,8 +921,8 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second way of FMT-PIPE-017 with spacing: a declarator target behind its type and several spaces, which
-    /// the context's layout reduces to one, keeps them, and its wrapped argument stands under the first argument
+    /// Verifies that a declarator target behind its type and several spaces keeps them, although document-level formatting
+    /// would reduce them to one, and its wrapped argument stands under the first argument
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -939,9 +939,9 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second way of FMT-PIPE-017 with spacing: a local function target behind a label and several spaces,
-    /// with the labeled statement as context, keeps those spaces, its wrapped parameter stands under the first parameter,
-    /// and its block, which the depth places, starts in the column of the label's line
+    /// Verifies that a local function target behind a label and several spaces, with the labeled statement as context, keeps
+    /// those spaces, although document-level formatting would reduce them to one, its wrapped parameter stands under the first
+    /// parameter, and its block, which the depth places, starts in the column of the label's line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]

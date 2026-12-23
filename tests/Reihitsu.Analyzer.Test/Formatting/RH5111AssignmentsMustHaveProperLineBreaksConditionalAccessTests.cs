@@ -1742,12 +1742,36 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     [DataRow("a/* c */", ".B[0]", ".B.C", DisplayName = "In front of an element access")]
     [DataRow("a/* c *//* d */", ".B", ".C", DisplayName = "Two comments in one gap")]
     [DataRow("v[0/* c */]/* d */", ".B", ".C", DisplayName = "Two missing spaces")]
+    [DataRow("a/* c */ ", ".B", ".C", DisplayName = "Missing space in front of the comment and extra space behind it")]
+    [DataRow("a[0,/* c */1]", ".B", ".C", DisplayName = "Behind a comma of the receiver")]
+    [DataRow("(a/* c */+ a)", ".B", ".C", DisplayName = "In front of an operator of the receiver")]
     public async Task VerifyFixAlignsAWrappedMemberUnderTheAnchorBehindACommentThatTouchesCode(string receiver, string link, string wrappedLink)
     {
         var anchorColumn = new string(' ', 8 + receiver.Length);
 
         await VerifyStatementUnderBothLineEndings($"{receiver}?{{|RH5111:{link}\n          {wrappedLink} =\n            5|}};",
                                                   $"{receiver}?{link}\n{anchorColumn}{wrappedLink} = 5;");
+    }
+
+    /// <summary>
+    /// Verifies that extra and missing spaces between the tokens in front of the assignment stay as written and take no part in
+    /// the layout: the wrapped member stands under the <c>?</c> of the written line
+    /// </summary>
+    /// <param name="receiver">The code in front of the <c>?</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-006")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-017")]
+    [DataRow("a  .B", DisplayName = "Extra space in front of a member access")]
+    [DataRow("a[0,  1]", DisplayName = "Extra space behind a comma")]
+    [DataRow("(a+a)", DisplayName = "Missing spaces around an operator")]
+    public async Task VerifyFixAlignsAWrappedMemberUnderTheAnchorBehindSpacingThatFormattingTheDocumentChanges(string receiver)
+    {
+        var anchorColumn = new string(' ', 8 + receiver.Length);
+
+        await VerifyStatementUnderBothLineEndings($"{receiver}?{{|RH5111:.B\n          .C =\n            5|}};",
+                                                  $"{receiver}?.B\n{anchorColumn}.C = 5;");
     }
 
     /// <summary>
@@ -1816,6 +1840,13 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
                                     public int C { get; set; }
 
                                     public A this[int i] => null;
+
+                                    public A this[int i, int j] => null;
+
+                                    public static A operator +(A x, A y)
+                                    {
+                                        return x;
+                                    }
                                 }
 
                                 class T
