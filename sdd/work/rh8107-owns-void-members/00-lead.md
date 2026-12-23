@@ -39,8 +39,9 @@ Batch 1, before the test implementer: the maintainer took the recommended option
 
 ## Follow-up candidates
 
-None yet.
+- `register`, cleanup (`10-auditor.md`): `IsVoidReturnType` and `TryGetNonVoidReturnType` in `DocumentationAnalysisUtilities` repeat the return-type switch and the `void` keyword check; they agree for every registered kind.
+- `issue`, extend thoenissen/Reihitsu#1709 (`10-auditor.md`), which already exists: the open question there about RH8107 lacks two facts from this run. The maintainer chose, for thoenissen/Reihitsu#1293 (question 1, option A), that RH8107 keeps reporting only the first of several `<returns>` elements in this change, and an empty later element on a `void` member no longer gets an RH8106 diagnostic. The question itself stays open.
 
 ## Next step
 
-Spec checker consistent (`09-spec-checker.md`); no open output question. The full audit (`10-auditor.md`) runs next, then the validator and publishing (`squad/lead.md`, section 8).
+Full audit passed on `6b25403c1e2b1505abe70554c3a53b1ed5716f81` (`10-auditor.md`), no findings. Next: the validator (`11-validator.md`) and the issue manager (`12-issue-manager.md`), then the run's note, the register entry, and publishing (`squad/lead.md`, section 8).
