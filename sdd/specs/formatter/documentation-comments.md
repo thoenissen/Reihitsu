@@ -5,7 +5,7 @@
 | ID prefix | FMT-DOC |
 | Status | Active |
 | Code owners | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities`, `KeptDocumentationComments` |
-| Uses | FMT-BLANK-010, FMT-BLANK-012, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
+| Uses | FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
 
 This spec covers what the documentation-comment phase decides about documentation comments: moving a single-line (`///`) or delimited (`/** … */`) documentation comment that documents a declaration and is written behind other source text onto a new line, leaving one that documents nothing where it was written, and, for single-line comments only, the separator after each `///` exterior and the line layout of the XML elements inside the comment. It is the normalization of documentation-comment text that FMT-PIPE-002 allows. The code fixes of RH8305 and RH8307 lay out the one element they fix through `ReihitsuFormatter.FormatDocumentationElementInDocumentAsync`, which gives that element the text this phase gives it and changes nothing else (FMT-PIPE-032), so the element layout of FMT-DOC-008 to FMT-DOC-011 is also their output.
 
@@ -1015,6 +1015,48 @@ class C
 }
 ```
 
+Example — several comments behind the code, with a comment on a line of its own below them: all of them stay, and the blank line of FMT-BLANK-011 goes above the comment on its own line:
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        a++; /** a */ /* b */ /// c
+        // d
+        return a;
+    }
+
+    void N(int a)
+    {
+        a++; /** a */ /* b */ /// c
+        /* d */
+        a--;
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        a++; /** a */ /* b */ /// c
+
+        // d
+        return a;
+    }
+
+    void N(int a)
+    {
+        a++; /** a */ /* b */ /// c
+
+        /* d */
+        a--;
+    }
+}
+```
+
 Example — an accessor block with such a comment in front of its closing brace is kept, and one with the comment behind its closing brace is converted:
 
 ```csharp
@@ -1087,7 +1129,7 @@ Example — not shown as blocks because the difference is the final line break: 
 
 A rewrite of the formatter that moves, removes, or converts code MUST NOT make a documentation comment that documents nothing document a declaration. What decides is SHARED-COMMENT-001, read on the code as the rewrite would leave it: the comment then stands in front of a declaration, and nothing detaches it from that declaration. The requirement of each rewrite states what the formatter does instead:
 
-- **Sorted using directives.** A comment behind a directive that becomes the last one of its block, in front of a type, gets a line of its own above its directive (FMT-USING-006).
+- **Sorted using directives.** A comment behind a directive that becomes the last one of its block, in front of a type, gets a line of its own above its directive (FMT-USING-006), also when only the move of a later documentation comment would let it document the type.
 - **A get-only property or indexer converted to an expression body.** A comment in front of the closing brace of its accessor list would stand behind the member, in front of the next one, so the list stays (FMT-STRUCT-015).
 
 The one exception is a semicolon behind a declaration's closing brace: FMT-STRUCT-031 removes it, and a comment in front of it then documents the declaration that follows, as it would had the author not written the semicolon (FMT-DOC-001).

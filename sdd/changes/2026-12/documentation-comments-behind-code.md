@@ -1030,6 +1030,86 @@ class C
 
 In front of a namespace, or when the directive does not end up last, the comment stays behind its directive, as in entry 5.
 
+An ordinary comment behind the documentation comment stays behind the directive, with one space in front of it:
+
+```csharp
+using System.Text; /** a */ // b
+using System.Linq;
+
+class C
+{
+    int _a;
+}
+```
+
+Before:
+
+```csharp
+/** a */ // b
+using System.Linq;
+using System.Text;
+
+class C
+{
+    int _a;
+}
+```
+
+After:
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int _a;
+}
+```
+
+Where an ordinary comment stands between two documentation comments, both move:
+
+```csharp
+using System.Text; /** a */ /* b */ /// c
+using System.Linq;
+
+class C
+{
+    int _a;
+}
+```
+
+Before:
+
+```csharp
+/** a */ /* b */
+/// c
+using System.Linq;
+using System.Text;
+
+class C
+{
+    int _a;
+}
+```
+
+After:
+
+```csharp
+using System.Linq;
+
+/** a */
+/// c
+using System.Text; /* b */
+
+class C
+{
+    int _a;
+}
+```
+
 ### 14. Several spaces in front of a `/** */` comment that stays become one
 
 ```csharp
@@ -1220,11 +1300,42 @@ After: unchanged from the input.
 
 The file's last line is `} /// x`, followed by a line break. Before: the line break stays, and RH5603 reports it. After: the file ends with `} /// x`, as it ends with `} // x` for a `//` comment.
 
+### 19. The blank line below a comment that moves off the opening brace, with an ordinary comment behind it
+
+```csharp
+class C
+{ /** a */ // b
+
+    int _a;
+}
+```
+
+Before:
+
+```csharp
+class C
+{ /** a */ // b
+    int _a;
+}
+```
+
+After: the comments start their own line, as in entry 8, and the blank line goes, as before.
+
+```csharp
+class C
+{
+    /** a */ // b
+    int _a;
+}
+```
+
+Unchanged by this: the blank line below `{ /** a */` alone goes too, and the one below `/** a */ // b` that the author wrote on a line of its own stays. The fix of RH5404, which formats a type whose closing brace stands behind code, gives the same layout.
+
 ## Decisions
 
 ### Maintainer answers
 
-The maintainer answered two batches of output questions, each "as recommended". Answers 1 to 7 are the first batch, answers 8 to 13 the second:
+The maintainer answered three batches of output questions. Answers 1 to 7 are the first batch, answers 8 to 13 the second, both "as recommended"; answers 14 and 15 are the third:
 
 1. A `///` or `/** */` comment behind code that documents nothing stays where it was written and is laid out like a `//` or `/* */` comment. Its text stays as written, and RH8301, RH8303, RH8304, RH8305, and RH8307 no longer report it.
 2. When the code behind such a comment must start a new line, the comment stays behind the code in front of it.
@@ -1239,6 +1350,8 @@ The maintainer answered two batches of output questions, each "as recommended". 
 11. Neither a property nor an accessor with such a comment in front of its closing brace is converted to an expression body, as before this change.
 12. Further `///` lines below a comment that stays belong to that comment and keep the column they were written in.
 13. Several spaces in front of a `/** */` comment that stays become one, as with a `/* */` comment; no space is added where none was written.
+14. The blank line below `{ /** a */ // b` of a type or an enum is removed once the comment has moved onto its own line. `{ /** a */` alone loses it as well; below `/** a */ // b` that the author wrote on a line of its own it stays.
+15. When a documentation comment moves above its using directive and an ordinary comment stays behind the directive, one space stands in front of the ordinary comment, not the two from either side of the moved comment.
 
 ### The compiler's reading decides, not the position
 
@@ -1246,9 +1359,13 @@ SHARED-COMMENT-001 already states for the analyzers which comments document a de
 
 ### No rewrite turns a remark into documentation
 
-Behind the last using directive, in front of a class, a comment documents the class, so the compiler's documentation would change and a second run would move the comment again, against FMT-PIPE-004. Answer 8 keeps the comment at its own directive without that effect. The reason is stated once, for every rewrite of the formatter (FMT-DOC-015): it also keeps the accessor list of a get-only property (answer 11). An accessor block is kept for the reason that already holds for every comment in the trivia of a deleted brace (FMT-STRUCT-012).
+Behind the last using directive, in front of a class, a comment documents the class, so the compiler's documentation would change and a second run would move the comment again, against FMT-PIPE-004. Answer 8 keeps the comment at its own directive without that effect. What a comment would document is read on the result, so `/** a */ /* b */ /// c` behind such a directive moves both documentation comments: without `/// c` behind it, `/** a */` would document the class. The reason is stated once, for every rewrite of the formatter (FMT-DOC-015): it also keeps the accessor list of a get-only property (answer 11). An accessor block is kept for the reason that already holds for every comment in the trivia of a deleted brace (FMT-STRUCT-012).
 
 A semicolon behind a declaration's closing brace is the exception. FMT-STRUCT-031 removes it and already decided that a comment in front of it then documents the next declaration; `} /** x */ ;` in front of a class therefore keeps its output. Whether a comment documents a declaration is read after the structural transforms for that reason.
+
+### A moved comment does not keep the blank line below the brace
+
+FMT-BLANK-007 removes the blank lines directly below an opening brace, also behind a comment there, and RH5022 reports them. Read on the lines the output keeps, the comment of answer 14 would stand on a line of its own and keep the blank line, so the requirement reads the line below the brace on the source. A region directive below that blank line keeps one above it, because SHARED-BLANK-005 asks for it wherever the directive does not stand directly below the brace's line.
 
 ### RH7207 follows the formatter's layout
 
@@ -1274,4 +1391,6 @@ The lines below a `///` comment that stays behind code are text of the same comm
 - **Keep RH8302's report of the blank line behind the comment.** Rejected by answer 9: its fix removes the blank line that the formatter inserts and RH5008 asks for.
 - **Convert a property or an accessor as next to a `/* */` comment.** Rejected by answer 11: behind the converted property the comment would document the next member.
 - **Treat each `///` line as a comment of its own, as with `//`.** Rejected by answer 12: it splits a comment that the parser reads as one.
+- **Keep the blank line below a comment that moved off the brace, because it then stands on a line of its own.** Rejected by answer 14: RH5022 reports that line in the source.
+- **Leave the spaces from either side of a moved comment in front of the ordinary comment behind it.** Rejected by answer 15: the author wrote one space on each side, not two in a row.
 - **Keep several spaces in front of a `/** */` comment as written.** Rejected by answer 13: it is an exception to answer 1 without a reason.

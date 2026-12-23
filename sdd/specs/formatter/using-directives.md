@@ -249,8 +249,9 @@ A comment that trails a directive on its line MUST stay on that directive's line
 
 A documentation comment MUST NOT travel to a place where it would document a declaration (FMT-DOC-015). When the reorder makes its directive the last of the block and the comment, behind the directive, would document the type below the block (SHARED-COMMENT-001), the comment MUST get a line of its own directly above the line of its own directive, at the directive's indentation, with exactly one blank line above it when no other comment leads the directive. The conditions and the details:
 
-- **It would document the type.** In front of a namespace or an attribute list of the file, at the end of the file, or when an ordinary comment or a directive detaches it from a later documentation comment of the type, the comment documents nothing there and stays behind its directive. It also stays there when its directive does not end up last.
-- **Only that comment.** An ordinary comment behind the directive stays behind it: `using System.Text; /* c */ /** a */` becomes `/** a */` above `using System.Text; /* c */`. Several documentation comments that would document the type each get a line of their own, in their order.
+- **It would document the type.** In front of a namespace or an attribute list of the file, at the end of the file, or when an ordinary comment or a directive detaches it from a later documentation comment that stays in front of the type, the comment documents nothing there and stays behind its directive. A later documentation comment that itself moves above the directive detaches nothing: what decides is what the comment would document once every such comment has moved (FMT-DOC-015). It also stays there when its directive does not end up last.
+- **Only that comment.** An ordinary comment behind the directive stays behind it: `using System.Text; /* c */ /** a */` becomes `/** a */` above `using System.Text; /* c */`. Several documentation comments that would document the type each get a line of their own, in their order, also when an ordinary comment stands between them.
+- **The spaces.** Where one space stood on either side of a comment that moved and an ordinary comment follows it on the directive's line, one space stays between the two.
 - **The blank line.** This phase writes it, so the code fixes write it too. In front of a new group it is the group's blank line (FMT-USING-002). When comments on lines of their own already lead the directive, the comment goes below them, directly above the directive's line; this phase then adds no blank line, neither between them and the comment nor above them, and FMT-USING-010 decides the one above the first of them.
 - **The text.** This phase leaves the comment's text as written; whole-document formatting normalizes a `///` comment in the same run (FMT-DOC-004).
 
@@ -406,6 +407,55 @@ using System.Text;
 
 /** a */
 using Microsoft.Win32; /* c */
+
+class C
+{
+    int x;
+}
+```
+
+an ordinary comment behind the documentation comment keeps one space in front of it:
+
+```csharp
+using System.Text; /** a */ // b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int x;
+}
+```
+
+and where `/* b */` stands between two documentation comments, both move: once `/// c` stands above the directive, `/** a */` would document `C`:
+
+```csharp
+using System.Text; /** a */ /* b */ /// c
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+/// c
+using System.Text; /* b */
 
 class C
 {

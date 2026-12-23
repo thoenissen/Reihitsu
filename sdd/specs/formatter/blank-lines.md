@@ -505,7 +505,9 @@ class C
 
 The formatter MUST remove every blank line directly after an opening brace, also one below a comment that stands behind the brace on its line (SHARED-BLANK-010), directly before a closing brace, and before the first line of the file. A blank line that SHARED-BLANK-011 keeps stays.
 
-Why: Braces already delimit their content; a blank line next to them adds height without separating anything. The formatter mirrors RH5022, RH5024, and RH5028.
+Which line stands directly below an opening brace is read on the source, before FMT-DOC-001 moves a documentation comment from behind the brace onto a line of its own: the blank lines below the brace's line go with that move too, also where an ordinary comment stands behind the documentation comment on its line and moves with it. The one exception is an active `#region` or `#endregion` directive below those blank lines: once the comment has moved, the directive no longer stands directly below the brace's line, so one blank line stays above it (SHARED-BLANK-005, FMT-BLANK-010).
+
+Why: Braces already delimit their content; a blank line next to them adds height without separating anything. The formatter mirrors RH5022, RH5024, and RH5028. RH5022 reports the blank line below a comment behind the brace, so the formatter removes it whether the comment stays there or moves.
 
 Example:
 
@@ -654,6 +656,71 @@ class C
     { /// a
         a++;
     }
+}
+```
+
+Below a documentation comment that moves off the brace, whatever comment follows it on its line; the blank line below such comments on a line of their own in the source stays (`D`), and so does the one in front of a region directive (`F`):
+
+```csharp
+class C
+{ /** a */ // b
+
+    int _a;
+}
+
+enum E
+{ /* x */ /** a */ /* b */
+
+    First
+}
+
+class D
+{
+    /** a */ // b
+
+    int _a;
+}
+
+class F
+{ /** a */ // b
+
+    #region R
+
+    int _a;
+
+    #endregion // R
+}
+```
+
+```csharp
+class C
+{
+    /** a */ // b
+    int _a;
+}
+
+enum E
+{ /* x */
+    /** a */ /* b */
+    First
+}
+
+class D
+{
+    /** a */ // b
+
+    int _a;
+}
+
+class F
+{
+    /** a */ // b
+
+    #region R
+
+    int _a;
+
+    #endregion // R
 }
 ```
 
