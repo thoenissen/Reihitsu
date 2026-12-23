@@ -41,6 +41,8 @@
 | 15 | Repair 1 | Decision 11's "whatever follows" also keeps the blank line in front of code or a closing brace, which `main` removes safely | Narrow the class: refused only where a directive, a comment, or disabled text follows the run in the same token's leading trivia; directly in front of the token itself, the line goes as answered | Equally cheap; the guard gives away no safe ground, and `main`'s output and answer 1 stay for the safe side. Replaces that part of decision 11 | It keeps the outputs of `main` and of the answers | pending |
 | 16 | Repair 1 | SHARED-DIAG-010 gains an exception for the kept line | Accept | RH5022 reports it by answers 1 and 1A | Follows the answers | f2f651b |
 | 17 | Repair 1 | Does a removed `#region` line count as "follows the run" (SHARED-BLANK-011)? | No, the result is read | Only what stays can become invalid | Keeps what SHARED-FIX-007 demands | 846422b |
+| 18 | Repair 1 | FMT-BLANK-018 still removes the blank line in front of a comment glued to the token (`/** a */ /* b */ /// c`, blank line, `/* d */ }`) | Leave it | It does nothing when a directive or disabled text is in the gap, so it cannot invalidate a directive; SHARED-BLANK-011 names only the two removals | `main`'s output, unchanged | 202e5f0 |
+| 19 | Repair 1 | Direct Core tests for the two new members | No, as decision 10 | Every reader is tested | Tests are internal | 202e5f0 |
 
 ## Follow-up candidates
 
@@ -58,4 +60,4 @@ Worklist: finding 1 as decision 11 (spec author, test implementer, implementer),
 
 ## Next step
 
-Implementer (`14`), cleaner, spec checker, auditor.
+Cleaner (`15`), spec checker (`16`), auditor on the repair (`17`), validator.
