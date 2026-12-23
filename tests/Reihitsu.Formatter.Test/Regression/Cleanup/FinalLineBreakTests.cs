@@ -46,6 +46,7 @@ public class FinalLineBreakTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-CLEAN-005")]
     [Requirement("FMT-CLEAN-007")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("#if NEVER\n#endif", DisplayName = "End of an empty group")]
     [DataRow("#if !NEVER\n#endif", DisplayName = "End of an active group")]
     [DataRow("#if NEVER\nint ignored;\n#endif", DisplayName = "End of disabled text")]
@@ -85,6 +86,7 @@ public class FinalLineBreakTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-CLEAN-005")]
     [Requirement("FMT-CLEAN-007")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("#define X", DisplayName = "Define")]
     [DataRow("#undef X", DisplayName = "Undef")]
     [DataRow("#pragma warning disable CS1591", DisplayName = "Specification example of a whitespace-only last line")]
@@ -103,6 +105,7 @@ public class FinalLineBreakTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-CLEAN-006")]
     [Requirement("FMT-CLEAN-007")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("class C\n{\n    int x;\n}\n\n// c\n", DisplayName = "Line comment")]
     [DataRow("class C\n{\n    int x;\n}\n\n/* c */\n", DisplayName = "Block comment")]
     [DataRow("class C\n{\n    int x;\n}\n\n#nullable restore\n", DisplayName = "Directive")]
@@ -129,6 +132,7 @@ public class FinalLineBreakTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-CLEAN-005")]
     [Requirement("FMT-CLEAN-006")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("/// x", DisplayName = "Text")]
     [DataRow("/// x\n/// y", DisplayName = "Two lines")]
     [DataRow("/// x\n///", DisplayName = "Last line without content")]
@@ -172,6 +176,7 @@ public class FinalLineBreakTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-CLEAN-006")]
     [Requirement("FMT-DOC-006")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("///   ", "///", DisplayName = "Three spaces")]
     [DataRow("/// x\n///   ", "/// x\n///", DisplayName = "Three spaces behind a line with content")]
     [DataRow("/// ", "/// ", DisplayName = "One space")]
@@ -191,6 +196,7 @@ public class FinalLineBreakTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-CLEAN-005")]
     [Requirement("FMT-CLEAN-006")]
+    [Requirement("FMT-PIPE-004")]
     [DataRow("/// x\n#pragma warning restore CS1591", DisplayName = "Directive behind a documentation comment")]
     [DataRow("#pragma warning restore CS1591\n/// x", DisplayName = "Documentation comment behind a directive")]
     [DataRow("/** y */ /// x", DisplayName = "Documentation comment behind a delimited one on its line")]
@@ -210,6 +216,7 @@ public class FinalLineBreakTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-005")]
+    [Requirement("FMT-PIPE-004")]
     public void UnicodeLineSeparatorAtTheEndOfTheFileIsRemoved()
     {
         AssertRuleResult($"{ClassInFront}#pragma warning restore CS1591\u2028", $"{ClassInFront}#pragma warning restore CS1591");
