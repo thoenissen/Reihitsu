@@ -31,6 +31,13 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Full draft without a separate shape question first | Accepted | The questions are confirmations of a proposed answer; their neighbours are in the same batch | All three outputs are asked before any test | c256047 |
+| 2 | Spec author | Where the `///` rule goes | FMT-CLEAN-006, no new requirement | One owner for a comment that ends a file | Spec structure only | c256047 |
+| 3 | Spec author | How RH5603 gains the case | RH5603-001 and -002 are widened, no new requirement | Same decision for a directive as for a token | The analyzer does not change | c256047 |
+| 4 | Skeptic | FMT-CLEAN-007 and files the formatter skips | State the syntax-error cause once; it covers an active `#error` and a missing `#endif` | By the cause, not by a list | Such files are skipped today and stay so | amendment |
+| 5 | Skeptic | Whitespace inside an unclosed `///` tag at the file end | It stays wherever it stands in the comment | Text of the comment, as today | Output unchanged from `main` | amendment |
+| 6 | Skeptic | RH5603-001 and a file of only line breaks and whitespace | Include it | Clarification of what the rule reports today | The analyzer does not change | amendment |
+| 7 | Skeptic | The issue's regression tests are too narrow | Add `///` (closed and unclosed XML), files without code, CRLF | The change covers them | Tests only | test implementer |
 
 ## Follow-up candidates
 
@@ -38,4 +45,4 @@ None yet.
 
 ## Next step
 
-Spec author (`01-spec-author.md`).
+Spec author amends for skeptic findings 1 to 3 (`03-spec-author.md`), then output questions 1 to 3 go to the maintainer, before the test implementer.
