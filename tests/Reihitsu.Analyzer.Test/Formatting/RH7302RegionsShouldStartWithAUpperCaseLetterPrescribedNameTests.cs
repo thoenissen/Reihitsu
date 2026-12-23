@@ -1220,5 +1220,42 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that a base list the build excludes adds no base type: a region in an excluded branch that is named
+    /// after the type only that base list names is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task ExcludedRegionNamedAfterABaseTypeOfAnExcludedBaseListIsReported()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class E
+                                #if FEATURE
+                                    : myBase
+                                #endif
+                                {
+                                #if FEATURE
+                                    {|RH7302:#region myBase|}
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion
+                                #endif
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 }
