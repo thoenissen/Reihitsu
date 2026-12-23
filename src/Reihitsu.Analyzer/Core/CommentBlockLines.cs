@@ -34,9 +34,17 @@ internal sealed class CommentBlockLines
     private readonly bool[] _hasComment;
 
     /// <summary>
-    /// Lines that hold a comment other than an empty comment that starts and ends on the line
+    /// Lines on which no empty comment is part of a paragraph break, whatever stands above and below: the line, or a line
+    /// joined to it from above, holds something other than empty comments, or an empty comment that spans several lines
+    /// starts on the line. Code on the line itself is only recorded in <see cref="_hasCode"/>
     /// </summary>
-    private readonly bool[] _hasOtherThanEmptyComment;
+    private readonly bool[] _isNoParagraphBreak;
+
+    /// <summary>
+    /// Number of lines above each line that empty comments spanning several lines join to it. It is counted for the lines
+    /// such a comment ends on
+    /// </summary>
+    private readonly int[] _joinedLinesAbove;
 
     /// <summary>
     /// Lines that hold a comment that is no paragraph of a comment block: one that documents a declaration, follows code, or
@@ -45,9 +53,9 @@ internal sealed class CommentBlockLines
     private readonly bool[] _hasCommentOutsideBlock;
 
     /// <summary>
-    /// First and last line of each comment that spans several lines
+    /// First and last line of each comment that spans several lines, in document order, and whether the comment is empty
     /// </summary>
-    private readonly List<(int FirstLine, int LastLine)> _multiLineComments = [];
+    private readonly List<(int FirstLine, int LastLine, bool IsEmpty)> _multiLineComments = [];
 
     /// <summary>
     /// Whether only whitespace and comments, and no line break outside them, stand between the last code and the current
@@ -72,7 +80,8 @@ internal sealed class CommentBlockLines
         _sourceText = sourceText;
         _hasCode = new bool[lineCount];
         _hasComment = new bool[lineCount];
-        _hasOtherThanEmptyComment = new bool[lineCount];
+        _isNoParagraphBreak = new bool[lineCount];
+        _joinedLinesAbove = new int[lineCount];
         _hasCommentOutsideBlock = new bool[lineCount];
 
         foreach (var token in root.DescendantTokens())
@@ -83,11 +92,16 @@ internal sealed class CommentBlockLines
         }
 
         // The code behind a comment is only known once the whole tree is read
-        foreach (var (firstLine, lastLine) in _multiLineComments)
+        foreach (var (firstLine, lastLine, isEmpty) in _multiLineComments)
         {
             if (_hasCode[lastLine])
             {
                 MarkLines(_hasCommentOutsideBlock, firstLine, lastLine);
+            }
+
+            if (isEmpty)
+            {
+                JoinLines(firstLine, lastLine);
             }
         }
     }
@@ -113,8 +127,9 @@ internal sealed class CommentBlockLines
     }
 
     /// <summary>
-    /// Determines whether an empty comment is part of a paragraph break (RH3201-002): its line holds nothing but empty
-    /// comments, each of which starts and ends on it, and the lines above and below it are comment lines of a block
+    /// Determines whether an empty comment is part of a paragraph break (RH3201-002): its line, together with the lines that
+    /// empty comments join to it, holds nothing but empty comments, no comment that spans several lines starts at or behind
+    /// the empty comment, and the lines above and below the joined lines are comment lines of a block
     /// </summary>
     /// <param name="emptyComment">Empty comment</param>
     /// <returns><see langword="true"/> if the comment is part of a paragraph break</returns>
@@ -123,8 +138,8 @@ internal sealed class CommentBlockLines
         var line = GetLine(emptyComment.SpanStart);
 
         return _hasCode[line] == false
-               && _hasOtherThanEmptyComment[line] == false
-               && IsCommentLineOfBlock(line - 1)
+               && _isNoParagraphBreak[line] == false
+               && IsCommentLineOfBlock(line - _joinedLinesAbove[line] - 1)
                && IsCommentLineOfBlock(line + 1);
     }
 
@@ -160,6 +175,27 @@ internal sealed class CommentBlockLines
         {
             marks[line] = true;
         }
+    }
+
+    /// <summary>
+    /// Joins the lines of an empty comment that spans several lines. The comments are joined in document order, so the first
+    /// line already carries what stands on the lines joined to it, and no line is visited again for a later comment. Nothing
+    /// but the comment stands on the lines between the two
+    /// </summary>
+    /// <param name="firstLine">First line of the comment</param>
+    /// <param name="lastLine">Last line of the comment</param>
+    private void JoinLines(int firstLine, int lastLine)
+    {
+        _joinedLinesAbove[lastLine] = _joinedLinesAbove[firstLine] + lastLine - firstLine;
+
+        if (_hasCode[firstLine]
+            || _isNoParagraphBreak[firstLine])
+        {
+            _isNoParagraphBreak[lastLine] = true;
+        }
+
+        // This comment and the empty comments in front of it on its first line are reported
+        _isNoParagraphBreak[firstLine] = true;
     }
 
     /// <summary>
@@ -260,18 +296,18 @@ internal sealed class CommentBlockLines
         // The line break that ends a /// comment is part of it, so its last character stands on its last line
         var firstLine = GetLine(comment.FullSpan.Start);
         var lastLine = GetLine(comment.FullSpan.End - 1);
+        var isEmpty = IsEmptyComment(comment);
 
         MarkLines(_hasComment, firstLine, lastLine);
 
         if (firstLine != lastLine)
         {
-            _multiLineComments.Add((firstLine, lastLine));
+            _multiLineComments.Add((firstLine, lastLine, isEmpty));
         }
 
-        if (firstLine != lastLine
-            || IsEmptyComment(comment) == false)
+        if (isEmpty == false)
         {
-            MarkLines(_hasOtherThanEmptyComment, firstLine, lastLine);
+            MarkLines(_isNoParagraphBreak, firstLine, lastLine);
         }
 
         if (isDocumentingDeclaration

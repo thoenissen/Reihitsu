@@ -75,6 +75,12 @@ internal static class CommentPositionUtilities
     /// </returns>
     internal static int? GetDocumentingCommentsStart(SyntaxToken token)
     {
+        // Checked first, so that a token that starts no declaration costs no scan of the comments in front of it
+        if (GetDeclarationStartingWith(token) == null)
+        {
+            return null;
+        }
+
         int? start = null;
         var leadingTrivia = token.LeadingTrivia;
 
@@ -93,23 +99,27 @@ internal static class CommentPositionUtilities
             }
         }
 
-        return start != null
-               && GetDeclarationStartingWith(token) != null
-                   ? start
-                   : null;
+        return start;
     }
 
     /// <summary>
     /// Gets the documentable declaration that starts with the given token: a type, a delegate, a member, or an enum
-    /// member, ahead of its attribute lists and modifiers
+    /// member, ahead of its attribute lists and modifiers. A token without text, such as a missing one, starts none
     /// </summary>
     /// <param name="token">Token</param>
     /// <returns>The declaration, or <see langword="null"/> if the token does not start one</returns>
     internal static MemberDeclarationSyntax GetDeclarationStartingWith(SyntaxToken token)
     {
+        if (token.Span.IsEmpty)
+        {
+            return null;
+        }
+
+        // A node starts with the token exactly when both start at the same position. Looking up the first token of each
+        // node instead would descend through the whole nesting again on every level
         for (var node = token.Parent; node != null; node = node.Parent)
         {
-            if (node.GetFirstToken() != token)
+            if (node.FullSpan.Start != token.FullSpan.Start)
             {
                 return null;
             }
