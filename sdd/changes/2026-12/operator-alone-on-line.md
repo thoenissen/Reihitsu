@@ -277,7 +277,7 @@ Put each `?` and `:` at the beginning of its own line, with its branch behind it
 
 ### An operator alone on its line is reported
 
-The construct is the one each rule names, and the rules skip only a form of it that the formatter rewrites, so the gap is the rules' own ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The maintainer confirmed it for `&&`, `||`, `?`, and `:`: each is reported, and the existing fixes join the operand or branch onto the operator's line; in a `for` header, the fix writes the expression on one line. The answer does not name the tuple: there, the fix writes the expression on one line because it lays it out as the formatter does (RH5302-004, RH5308-004), and FMT-BREAK-100, which this change leaves as it is, puts a tuple on one line.
+The construct is the one each rule names, and the rules skip only a form of it that the formatter rewrites, so the gap is the rules' own ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)). The maintainer confirmed it for `&&`, `||`, `?`, and `:`: each is reported, and the existing fixes join the operand or branch onto the operator's line; in a `for` header, the fix writes the expression on one line. The answer does not name the tuple: there, the fix writes the expression on one line where RH5302-004 and RH5308-004 state it, because FMT-BREAK-100, which this change leaves as it is, removes the line breaks in a tuple.
 
 ### A comment, a directive, or disabled text behind the operator does not silence the report
 
