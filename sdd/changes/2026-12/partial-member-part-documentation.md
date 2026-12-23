@@ -21,7 +21,9 @@ The specs left the parts of a partial member uncovered for these rules until now
 The same principle holds where an ordinary comment, a preprocessor directive, or disabled text stands between two documentation comments of a part. The compiler reads only the documentation comments behind the last of them, and SHARED-DOC-004 leaves open what such a declaration is judged by. SHARED-DOC-020 now states that a part gets the verdict of a declaration in one part with the same leading trivia:
 
 - the rules above keep every verdict on the implementing part; on the defining part, the verdict now follows its own leading trivia instead of the implementing part's comment;
-- RH8203 no longer reports a part, defining or implementing, only because an `<include>` element in front of such a separator brings in an `<inheritdoc>` element, as it does not report a declaration in one part for it. RH8203-001 covers no such leading trivia and stays as it is.
+- RH8203 no longer reports a part, defining or implementing, only because an `<inheritdoc>` element stands in front of such a separator in a later documentation comment or in the content of an `<include>` element, as it does not report a declaration in one part for it.
+
+RH8203 also gives a part the verdict of a declaration in one part where the part's documentation comments, with the content their `<include>` elements bring in, hold more than one `<inheritdoc>` element or are malformed XML. RH8203-001 covers none of these comments and stays as it is.
 
 Nothing changes for these neighbours:
 
@@ -553,6 +555,238 @@ public partial class C
 
 The result is the same when the other part has no documentation comment, and with a block comment, a preprocessor directive, or disabled text in place of `// Note`.
 
+### RH8203: an `<inheritdoc/>` in a later documentation comment, in front of an ordinary comment or a directive
+
+```csharp
+public partial class C
+{
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc/>
+    // Note
+    /// <summary>Runs</summary>
+    public partial void Run();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc/>
+    // Note
+    /// <summary>Stops</summary>
+    public partial void Stop() { }
+
+    /// <inheritdoc/>
+    // Note
+    /// <summary>Closes</summary>
+    public partial void Close();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+
+    /// <remarks>Remarks</remarks>
+    // Note
+    /// <inheritdoc/>
+    public partial void Open();
+
+    /// <summary>Opens</summary>
+    public partial void Open() { }
+}
+```
+
+Before:
+
+```csharp
+public partial class C
+{
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc/>
+    // Note
+    /// <summary>Runs</summary>
+    public partial void {|RH8203:Run|}();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc/>
+    // Note
+    /// <summary>Stops</summary>
+    public partial void {|RH8203:Stop|}() { }
+
+    /// {|RH8203:<inheritdoc/>|}
+    // Note
+    /// <summary>Closes</summary>
+    public partial void Close();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+
+    /// <remarks>Remarks</remarks>
+    // Note
+    /// <inheritdoc/>
+    public partial void {|RH8203:Open|}();
+
+    /// <summary>Opens</summary>
+    public partial void Open() { }
+}
+```
+
+After:
+
+```csharp
+public partial class C
+{
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc/>
+    // Note
+    /// <summary>Runs</summary>
+    public partial void Run();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc/>
+    // Note
+    /// <summary>Stops</summary>
+    public partial void Stop() { }
+
+    /// {|RH8203:<inheritdoc/>|}
+    // Note
+    /// <summary>Closes</summary>
+    public partial void Close();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+
+    /// <remarks>Remarks</remarks>
+    // Note
+    /// <inheritdoc/>
+    public partial void {|RH8203:Open|}();
+
+    /// <summary>Opens</summary>
+    public partial void Open() { }
+}
+```
+
+The result is the same when the other part has no documentation comment, and with a block comment, a preprocessor directive, or disabled text in place of `// Note`. An `<inheritdoc/>` in the first documentation comment, when it is the only `<inheritdoc>` element, is reported before and after, as on a declaration in one part.
+
+### RH8203: an `<inheritdoc>` in a later documentation comment next to a second one or to malformed XML
+
+```csharp
+public partial class C
+{
+    /// <inheritdoc/>
+
+    /// <inheritdoc cref="object"/>
+    public partial void Run();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc cref="object"/>
+    // Note
+    /// <inheritdoc/>
+    public partial void Stop() { }
+
+    /// <remarks>Remarks
+
+    /// <inheritdoc/>
+    public partial void Close();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+}
+```
+
+Before:
+
+```csharp
+public partial class C
+{
+    /// <inheritdoc/>
+
+    /// <inheritdoc cref="object"/>
+    public partial void Run();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc cref="object"/>
+    // Note
+    /// <inheritdoc/>
+    public partial void Stop() { }
+
+    /// <remarks>Remarks
+
+    /// <inheritdoc/>
+    public partial void {|RH8203:Close|}();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+}
+```
+
+After:
+
+```csharp
+public partial class C
+{
+    /// {|RH8203:<inheritdoc/>|}
+
+    /// <inheritdoc cref="object"/>
+    public partial void Run();
+
+    /// <summary>Runs</summary>
+    public partial void Run() { }
+
+    /// <summary>Stops</summary>
+    public partial void Stop();
+
+    /// <remarks>Remarks</remarks>
+
+    /// <inheritdoc cref="object"/>
+    // Note
+    /// <inheritdoc/>
+    public partial void {|RH8203:Stop|}() { }
+
+    /// <remarks>Remarks
+
+    /// <inheritdoc/>
+    public partial void Close();
+
+    /// <summary>Closes</summary>
+    public partial void Close() { }
+}
+```
+
+Each result is the one a declaration in one part with the same comments has before and after. The result is the same on the defining and the implementing part.
+
 ## Decisions
 
 ### RH8101, RH8105, and RH8108 judge each part by its own comment
@@ -584,7 +818,7 @@ Maintainer answer (question 2, option A): RH8020 to RH8025, RH8028, and RH8029 f
 
 ### A separator between two documentation comments gives a part the verdict of a declaration in one part
 
-This follows the pattern of both answers. They judge a part by its own comment, and the verdict of a declaration in one part with the same leading trivia is the only one that does so without the other part. It is also the verdict the implementing part already had for the rules that require an element. For an `<inheritdoc>` element that an `<include>` element brings in, RH8203 follows the same principle on both parts, because each part is judged on its own ([Documentation rules: which elements and parts are reported](../2026-11/documentation-rules-reported-elements.md)); its other reports stay.
+This follows the pattern of both answers. They judge a part by its own comment, and the verdict of a declaration in one part with the same leading trivia is the only one that does so without the other part. It is also the verdict the implementing part already had for the rules that require an element. RH8203 follows the same principle on both parts, for an `<inheritdoc>` element that is written in a comment and for one that an `<include>` element brings in, because each part is judged on its own ([Documentation rules: which elements and parts are reported](../2026-11/documentation-rules-reported-elements.md)). It then reads a part as it reads a declaration in one part, which also decides the parts whose comments hold a second `<inheritdoc>` element or malformed XML.
 
 ### The neighbouring shapes stay as they are
 
@@ -597,7 +831,7 @@ The rules differ only in the element they require. SHARED-DOC-020 states whose d
 ## Alternatives considered
 
 - **Join all documentation comments of a part, also across an ordinary comment or a directive** — rejected: elements the compiler ignores would count on a part and not on a declaration in one part, and reports on implementing parts would disappear.
-- **Keep the RH8203 report on an included `<inheritdoc>` in front of such a separator** — rejected: it reports content that the compiler ignores and that is not reported on a declaration in one part.
+- **Keep the RH8203 report on an `<inheritdoc>` in front of such a separator**, written in a later comment or included — rejected: it reports content that the compiler ignores and that is not reported on a declaration in one part, and it needs a reading of its own for the parts of a partial member.
 - **Judge the member once, by the comment the compiler writes to the documentation file** — rejected: the implementing part's comment then decides alone, so an incomplete comment on the defining part stays unreported, and RH8201 and RH8203 judge the same two comments part by part.
 - **Count an element that either part has for both parts** — rejected: the compiler joins the comments of a partial type, but not those of a partial member; a `<param>` on the defining part is missing from the documentation file when the implementing part has a comment without it, and no diagnostic would say so.
 - **Remove only the wrong reports**, so that a complete part is no longer reported and nothing new is — rejected: an incomplete comment on the defining part would still be reported or not depending on the other part's comment.
