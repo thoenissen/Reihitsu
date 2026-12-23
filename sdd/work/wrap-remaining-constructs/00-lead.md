@@ -140,5 +140,10 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - Implementer 11 (6c8141a): slowdown repaired, tooling project complete (629 passed), one disputed cost test (decision 15).
 - Test implementer 12 (d54d8c6): cost test of decision 15 corrected (same control, nesting 100 instead of 400, bounds unchanged; it still fails when the old cost is modelled), `WrapByWidthNestingCostTests` counts phase runs. Accepted. Known gap: no test catches only the cost of one single run at deep nesting.
 - Spec author 13 (64d41fc): FMT-PIPE-042 and FMT-BREAK-077 clauses for decision 14.
-- For the implementer of the rewrite: the summary comment of `WidthWrapper.Wrap` misses the `orderby` exception that `sdd/formatter-architecture.md` names.
-- Next: the rewrite (14-implementer.md: formatting commit and production splits), test implementer (15: test type splits, self-hosting green, one full default test run), cleaner, spec checker, merge, auditor, validator.
+- Implementer 14 (19ae016 pure formatter output of `scripts/format.sh --force src tests scripts`, 872 files; 7f76f4f production splits; ae80a26 handover). Debug tests green; Release red only for RH2111 of the RH3202 test class.
+- Running: test implementer 15 (splits that class, full default test run in Release, cost tests).
+- Batch 6, asked in the chat, waiting for the answer. At 80 characters:
+  - 12: an operator directly in an index `[ ]` when the line is too long. A (recommended): it never breaks because of length, the line stays (`tokens[tokens.Count - 1] = previousToken.With…;` and `values[a + b + c + column]` unchanged); a call inside an index still wraps, as on `main`. B: it breaks as now (`tokens[tokens.Count⏎- 1] = …`).
+  - 13: one operator with a number on its right (`… + 1`, `….Length - 1`, `… ?? 0`; every operator, the list is complete), outside an index. A (recommended): no break point, the code in front wraps, as answer 1B for comparisons; a chain of several operators such as `a + b + 1` still breaks at each. B: it breaks as now, `+ 1` on a line of its own.
+- After the answer: spec author, test implementer, implementer for it when A is chosen in either, then the affected repository files formatted again; then cleaner, spec checker, merge, auditor, validator.
+- For the PR: joined tuples now stand on lines of up to about 460 characters in the RH8402 tests (answers 4.2 A, 4.4 A).
