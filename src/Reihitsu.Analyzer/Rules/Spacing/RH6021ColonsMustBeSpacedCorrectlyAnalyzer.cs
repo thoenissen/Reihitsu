@@ -88,7 +88,10 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBase
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnSyntaxNode, SyntaxKind.BaseList, SyntaxKind.BaseConstructorInitializer, SyntaxKind.ThisConstructorInitializer);
+        context.RegisterSyntaxNodeAction(OnSyntaxNode,
+                                         SyntaxKind.BaseList,
+                                         SyntaxKind.BaseConstructorInitializer,
+                                         SyntaxKind.ThisConstructorInitializer);
     }
 
     #endregion // DiagnosticAnalyzer

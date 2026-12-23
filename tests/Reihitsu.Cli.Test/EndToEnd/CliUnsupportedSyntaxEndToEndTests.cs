@@ -101,7 +101,8 @@ public class CliUnsupportedSyntaxEndToEndTests
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.AreSequenceEqual(new[] { ErrorLine("error", unsupportedPath, 5, 13) }, Lines(error));
-            Assert.Contains($"{Environment.NewLine}Formatted 1 of 2 file(s).{Environment.NewLine}Skipped 1 file(s) with unsupported syntax.{Environment.NewLine}", output);
+            Assert.Contains($"{Environment.NewLine}Formatted 1 of 2 file(s).{Environment.NewLine}Skipped 1 file(s) with unsupported syntax.{Environment.NewLine}",
+                            output);
             Assert.AreEqual(UnsupportedSource, await File.ReadAllTextAsync(unsupportedPath, TestContext.CancellationToken));
             Assert.AreNotEqual(UnformattedSource, await File.ReadAllTextAsync(unformattedPath, TestContext.CancellationToken));
         }
@@ -171,7 +172,11 @@ public class CliUnsupportedSyntaxEndToEndTests
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.AreSequenceEqual(new[] { ErrorLine("error", unsupportedPath, 5, 13) }, Lines(error));
-            Assert.AreEqual(Join($"Not formatted: {Path.GetFullPath(unformattedPath)}", string.Empty, "1 of 2 file(s) need formatting.", "Skipped 1 file(s) with unsupported syntax."), output);
+            Assert.AreEqual(Join($"Not formatted: {Path.GetFullPath(unformattedPath)}",
+                                 string.Empty,
+                                 "1 of 2 file(s) need formatting.",
+                                 "Skipped 1 file(s) with unsupported syntax."),
+                            output);
         }
     }
 
@@ -279,7 +284,11 @@ public class CliUnsupportedSyntaxEndToEndTests
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
             Assert.AreSequenceEqual(new[] { ErrorLine("warning", unsupportedPath, 5, 13) }, Lines(error));
-            Assert.AreEqual(Join($"Not formatted: {Path.GetFullPath(unformattedPath)}", string.Empty, "1 of 2 file(s) need formatting.", "Skipped 1 file(s) with unsupported syntax."), output);
+            Assert.AreEqual(Join($"Not formatted: {Path.GetFullPath(unformattedPath)}",
+                                 string.Empty,
+                                 "1 of 2 file(s) need formatting.",
+                                 "Skipped 1 file(s) with unsupported syntax."),
+                            output);
         }
     }
 

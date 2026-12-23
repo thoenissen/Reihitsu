@@ -109,7 +109,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer : Diagno
     /// <param name="context">Context</param>
     /// <param name="declaration">Declaration</param>
     /// <param name="constraintClauses">Constraint clauses</param>
-    private void AnalyzeConstraintClauses(SyntaxNodeAnalysisContext context, SyntaxNode declaration, SyntaxList<TypeParameterConstraintClauseSyntax> constraintClauses)
+    private void AnalyzeConstraintClauses(SyntaxNodeAnalysisContext context,
+                                          SyntaxNode declaration,
+                                          SyntaxList<TypeParameterConstraintClauseSyntax> constraintClauses)
     {
         var firstToken = declaration.GetFirstToken();
 

@@ -129,7 +129,10 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
         const string input = "namespace A { namespace B { using System.Linq; using System; class C { } } }";
         const string expected = "namespace A { namespace B { using System;\nusing System.Linq; class C { } } }";
 
-        await AssertOrganizes(input, expected, root => root.DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single(scope => scope.Name.ToString() == "B"), [Environment.NewLine]);
+        await AssertOrganizes(input,
+                              expected,
+                              root => root.DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single(scope => scope.Name.ToString() == "B"),
+                              [Environment.NewLine]);
     }
 
     /// <summary>
@@ -606,7 +609,9 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
                                 }
                                 """;
 
-        await AssertOrganizes(input, expected, root => root.DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single(scope => scope.Name.ToString() == "B"));
+        await AssertOrganizes(input,
+                              expected,
+                              root => root.DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single(scope => scope.Name.ToString() == "B"));
     }
 
     /// <summary>
@@ -1409,7 +1414,10 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
     /// <param name="selectScope">Selects the scope in the document's root</param>
     /// <param name="lineEndings">The line endings to run under</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertOrganizes(string inputWithLf, string expectedWithLf, Func<SyntaxNode, SyntaxNode> selectScope, IEnumerable<string> lineEndings)
+    private async Task AssertOrganizes(string inputWithLf,
+                                       string expectedWithLf,
+                                       Func<SyntaxNode, SyntaxNode> selectScope,
+                                       IEnumerable<string> lineEndings)
     {
         foreach (var endOfLine in lineEndings)
         {
@@ -1421,10 +1429,14 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
 
                 Assert.IsNotNull(root);
 
-                var result = await ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync(document, selectScope(root), TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync(document,
+                                                                                            selectScope(root),
+                                                                                            TestContext.CancellationToken);
                 var text = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(expectedWithLf, endOfLine), text, $"Document output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expectedWithLf, endOfLine),
+                                text,
+                                $"Document output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

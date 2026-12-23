@@ -37,7 +37,9 @@ public class InputBurstHarnessTests
 
             PlaygroundMarkup.Settle(probe);
 
-            Assert.AreSequenceEqual(new[] { "abc", "abc", "abc" }, probe.Instance.Processed, "The deferred work of every event must have run, after the last event.");
+            Assert.AreSequenceEqual(new[] { "abc", "abc", "abc" },
+                                    probe.Instance.Processed,
+                                    "The deferred work of every event must have run, after the last event.");
             Assert.AreEqual("3", probe.Find("#playground-output").TextContent, "The page must be rendered after the deferred work.");
         }
     }

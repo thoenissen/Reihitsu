@@ -47,7 +47,9 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
     /// <param name="regions">Regions of the member's type declaration with their nesting depth</param>
     /// <param name="regionName">Name of the innermost enclosing region</param>
     /// <returns><see langword="true"/> if the member lies in a top-level region and its innermost region has a name</returns>
-    private static bool TryGetContainingRegionName(MemberDeclarationSyntax memberDeclaration, IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions, out string regionName)
+    private static bool TryGetContainingRegionName(MemberDeclarationSyntax memberDeclaration,
+                                                   IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions,
+                                                   out string regionName)
     {
         regionName = string.Empty;
 
@@ -108,7 +110,10 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
     /// <param name="overrideRegionNames">Names of the override regions of the type</param>
     /// <param name="context">Context</param>
     /// <returns><see langword="true"/> when the member is reported on this declaration</returns>
-    private static bool IsReportedPart(MemberDeclarationSyntax memberDeclaration, ISymbol symbol, HashSet<string> overrideRegionNames, SyntaxNodeAnalysisContext context)
+    private static bool IsReportedPart(MemberDeclarationSyntax memberDeclaration,
+                                       ISymbol symbol,
+                                       HashSet<string> overrideRegionNames,
+                                       SyntaxNodeAnalysisContext context)
     {
         return memberDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword) == false
                || PartialMemberUtilities.GetReportedPart(memberDeclaration,
@@ -153,7 +158,9 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
             }
 
             // Each declarator of a field-like event is judged on its own (SHARED-REGGROUP-005)
-            foreach (var (symbol, location) in PartialMemberUtilities.GetDeclaredSymbols(memberDeclaration, context.SemanticModel, context.CancellationToken))
+            foreach (var (symbol, location) in PartialMemberUtilities.GetDeclaredSymbols(memberDeclaration,
+                                                                                         context.SemanticModel,
+                                                                                         context.CancellationToken))
             {
                 if (IsRelevantNonOverrideMember(memberDeclaration, symbol) == false
                     || IsReportedPart(memberDeclaration, symbol, overrideRegionNames, context) == false)

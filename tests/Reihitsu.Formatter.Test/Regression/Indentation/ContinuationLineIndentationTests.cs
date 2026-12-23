@@ -335,7 +335,10 @@ public class ContinuationLineIndentationTests : FormatterTestsBase
                              """;
 
         // Act & Assert
-        AssertUnsupportedFor(DeclarationTypeNameCommentReason, input, "#if X", parseOptions: defineX ? CSharpParseOptions.Default.WithPreprocessorSymbols("X") : null);
+        AssertUnsupportedFor(DeclarationTypeNameCommentReason,
+                             input,
+                             "#if X",
+                             parseOptions: defineX ? CSharpParseOptions.Default.WithPreprocessorSymbols("X") : null);
     }
 
     /// <summary>

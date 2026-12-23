@@ -12,7 +12,8 @@ internal static class CodeFixResources
     /// <summary>
     /// Gets the resource manager used to resolve localized strings
     /// </summary>
-    private static readonly ResourceManager _resourceManagerInstance = new("Reihitsu.Analyzer.CodeFixes.CodeFixResources", typeof(CodeFixResources).Assembly);
+    private static readonly ResourceManager _resourceManagerInstance = new("Reihitsu.Analyzer.CodeFixes.CodeFixResources",
+                                                                           typeof(CodeFixResources).Assembly);
 
     #endregion // Fields
 

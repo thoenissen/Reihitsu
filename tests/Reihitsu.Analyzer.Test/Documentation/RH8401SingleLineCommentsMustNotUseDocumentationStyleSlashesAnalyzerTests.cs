@@ -57,7 +57,9 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
                                    }
                                    """;
 
-        await Verify(source, fixedSource, Diagnostics(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -162,7 +164,9 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
                                    }
                                    """;
 
-        await Verify(source, fixedSource, Diagnostics(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -377,7 +381,9 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -795,7 +801,9 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
 
         // Both diagnostics belong to the same documentation comment and both fixes replace the identical
         // ParentTrivia.FullSpan, so the batch merge must apply that replacement once rather than twice
-        return new FixAllScenario(source, fixedSource, Diagnostics(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(source,
+                                  fixedSource,
+                                  Diagnostics(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

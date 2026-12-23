@@ -666,7 +666,8 @@ public class ConstructorInitializerColonJoinTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var text = NormalizeLineEndings("class C\n{\n    C(int a)\n    {\n    }\n\n    C(string s) :\n\n        this(1)\n    {\n    }\n}", endOfLine);
+            var text = NormalizeLineEndings("class C\n{\n    C(int a)\n    {\n    }\n\n    C(string s) :\n\n        this(1)\n    {\n    }\n}",
+                                            endOfLine);
             var root = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
             var constructor = root.DescendantNodes()
                                   .OfType<ConstructorDeclarationSyntax>()

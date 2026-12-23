@@ -229,7 +229,8 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
 
         var root = SyntaxFactory.ParseCompilationUnit(testData, options: new CSharpParseOptions(LanguageVersion.CSharp9));
 
-        Assert.IsNotEmpty(root.DescendantNodes().Where(node => node.IsKind(SyntaxKind.RecordStructDeclaration)), "The source must be parsed as a record struct declaration under C# 9.");
+        Assert.IsNotEmpty(root.DescendantNodes().Where(node => node.IsKind(SyntaxKind.RecordStructDeclaration)),
+                          "The source must be parsed as a record struct declaration under C# 9.");
 
         await Verify(testData,
                      test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp9)),
@@ -251,7 +252,9 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
                                 """;
 
         await Verify(testData,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp10)),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp10)),
                      Diagnostics(RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
     }
 

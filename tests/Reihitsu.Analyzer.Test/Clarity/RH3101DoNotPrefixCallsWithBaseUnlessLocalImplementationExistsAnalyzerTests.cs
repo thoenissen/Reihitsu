@@ -63,7 +63,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -106,7 +108,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -155,7 +159,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -261,7 +267,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -304,7 +312,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -353,7 +363,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
                                  }
                                  """;
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testCode,
+                     fixedCode,
+                     Diagnostics(RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

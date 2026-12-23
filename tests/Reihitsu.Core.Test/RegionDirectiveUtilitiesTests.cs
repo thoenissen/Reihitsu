@@ -62,7 +62,9 @@ public class RegionDirectiveUtilitiesTests
     public void DescriptionHelpersReturnTrimmedDescriptions()
     {
         var regionDirective = (RegionDirectiveTriviaSyntax)GetDirectiveTrivia(RegionSource, SyntaxKind.RegionDirectiveTrivia, "Outer").GetStructure();
-        var endRegionDirective = (EndRegionDirectiveTriviaSyntax)GetDirectiveTrivia(RegionSource, SyntaxKind.EndRegionDirectiveTrivia, "Outer").GetStructure();
+        var endRegionDirective = (EndRegionDirectiveTriviaSyntax)GetDirectiveTrivia(RegionSource,
+                                                                                    SyntaxKind.EndRegionDirectiveTrivia,
+                                                                                    "Outer").GetStructure();
 
         Assert.AreEqual("Outer", RegionDirectiveUtilities.GetRegionDescription(regionDirective));
         Assert.AreEqual("Outer", RegionDirectiveUtilities.GetEndRegionDescription(endRegionDirective));
@@ -346,7 +348,8 @@ public class RegionDirectiveUtilitiesTests
 
         var pairs = RegionDirectiveUtilities.GetRegionPairs(syntaxRoot,
                                                             directive => directive.GetStructure() is not RegionDirectiveTriviaSyntax regionDirective
-                                                                         || RegionDirectiveUtilities.GetRegionDescription(regionDirective) != "Excluded");
+                                                                         || RegionDirectiveUtilities.GetRegionDescription(regionDirective)
+                                                                            != "Excluded");
 
         Assert.HasCount(1, pairs);
         Assert.AreEqual("Outer", GetDescription(pairs[0].Region));
@@ -382,7 +385,8 @@ public class RegionDirectiveUtilitiesTests
             var syntaxRoot = CoreSyntaxTestHelper.ParseCompilationUnit(normalizedSource);
             var endRegion = syntaxRoot.DescendantTrivia(descendIntoTrivia: true)
                                       .Single(trivia => trivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia));
-            var replacement = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia((EndRegionDirectiveTriviaSyntax)endRegion.GetStructure(), "Name");
+            var replacement = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia((EndRegionDirectiveTriviaSyntax)endRegion.GetStructure(),
+                                                                                      "Name");
             var rewritten = syntaxRoot.ReplaceTrivia(endRegion, replacement).ToFullString();
 
             Assert.AreEqual(normalizedExpected, rewritten);
@@ -390,7 +394,8 @@ public class RegionDirectiveUtilitiesTests
             var rewrittenRoot = CoreSyntaxTestHelper.ParseCompilationUnit(rewritten);
             var rewrittenEndRegion = rewrittenRoot.DescendantTrivia(descendIntoTrivia: true)
                                                   .Single(trivia => trivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia));
-            var secondReplacement = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia((EndRegionDirectiveTriviaSyntax)rewrittenEndRegion.GetStructure(), "Name");
+            var secondReplacement = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia((EndRegionDirectiveTriviaSyntax)rewrittenEndRegion.GetStructure(),
+                                                                                            "Name");
 
             Assert.AreEqual(rewritten, rewrittenRoot.ReplaceTrivia(rewrittenEndRegion, secondReplacement).ToFullString());
         }
@@ -465,7 +470,8 @@ public class RegionDirectiveUtilitiesTests
         return directiveTrivia.GetStructure() switch
                {
                    RegionDirectiveTriviaSyntax regionDirective => RegionDirectiveUtilities.GetRegionDescription(regionDirective) == description,
-                   EndRegionDirectiveTriviaSyntax endRegionDirective => RegionDirectiveUtilities.GetEndRegionDescription(endRegionDirective) == description,
+                   EndRegionDirectiveTriviaSyntax endRegionDirective => RegionDirectiveUtilities.GetEndRegionDescription(endRegionDirective)
+                                                                        == description,
                    _ => false,
                };
     }

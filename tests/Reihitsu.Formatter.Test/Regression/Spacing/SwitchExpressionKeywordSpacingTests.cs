@@ -195,7 +195,8 @@ public class SwitchExpressionKeywordSpacingTests : FormatterTestsBase
     [DataRow("r.End  ..  switch", "r.End.. switch", DisplayName = "Range without a right operand")]
     public void SwitchBehindTheGoverningExpressionGetsOneSpace(string value, string spaced)
     {
-        AssertRuleResult(WrapInMethod($"        var a = {value} {{ _ => 1 }};"), WrapInMethod($"        var a = {spaced}\n                {{\n                    _ => 1\n                }};"));
+        AssertRuleResult(WrapInMethod($"        var a = {value} {{ _ => 1 }};"),
+                         WrapInMethod($"        var a = {spaced}\n                {{\n                    _ => 1\n                }};"));
     }
 
     /// <summary>

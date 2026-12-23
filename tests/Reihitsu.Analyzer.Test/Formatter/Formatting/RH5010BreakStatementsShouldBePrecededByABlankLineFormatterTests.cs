@@ -52,7 +52,12 @@ public class RH5010BreakStatementsShouldBePrecededByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, 8, 13, 8, 18, MessageFormat));
+                              ExpectedDiagnostic(RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+                                                 8,
+                                                 13,
+                                                 8,
+                                                 18,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -213,7 +218,12 @@ public class RH5010BreakStatementsShouldBePrecededByABlankLineFormatterTests : F
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, 11, 13, 11, 18, MessageFormat));
+                              ExpectedDiagnostic(RH5010BreakStatementsShouldBePrecededByABlankLineAnalyzer.DiagnosticId,
+                                                 11,
+                                                 13,
+                                                 11,
+                                                 18,
+                                                 MessageFormat));
     }
 
     /// <summary>

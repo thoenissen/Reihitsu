@@ -1810,7 +1810,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1844,7 +1845,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -2845,7 +2847,9 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
         // Verifies that Fix All converges in one iteration for multiple assignment-owned complex elements
         return new FixAllScenario(testData,
                                   fixedData,
-                                  Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2),
+                                  Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
+                                              MessageFormat,
+                                              2),
                                   static config => config.NumberOfFixAllIterations = 1);
     }
 

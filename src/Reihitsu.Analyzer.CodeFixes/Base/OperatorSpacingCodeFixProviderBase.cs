@@ -78,7 +78,10 @@ public abstract class OperatorSpacingCodeFixProviderBase : ReihitsuCodeFixProvid
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
         // The analyzer's gap decision tells which gap the fix corrects, so the fix changes exactly the reported gaps
-        TextSpan[] gaps = [TextSpan.FromBounds(previousToken.Span.End, operatorToken.SpanStart), TextSpan.FromBounds(operatorToken.Span.End, nextToken.SpanStart)];
+        TextSpan[] gaps = [
+                              TextSpan.FromBounds(previousToken.Span.End, operatorToken.SpanStart),
+                              TextSpan.FromBounds(operatorToken.Span.End, nextToken.SpanStart)
+                          ];
         var changes = gaps.Where(gap => FormattingTextAnalysisUtilities.IsOperatorGapViolation(sourceText, gap.Start, gap.End))
                           .Select(gap => new TextChange(gap, " "));
 

@@ -65,7 +65,9 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// <param name="typeDeclaration">Type declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, TypeDeclarationSyntax typeDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          TypeDeclarationSyntax typeDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         if (EmptyTypeDeclarationSemicolonAnalysisUtilities.IsSemicolonBehindClosingBrace(typeDeclaration.SemicolonToken))
         {
@@ -164,7 +166,9 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// <param name="root">Syntax root of the document</param>
     /// <param name="typeDeclaration">Type declaration</param>
     /// <returns><see langword="true"/> if the removal would start a line in a column that is not a member column; otherwise, <see langword="false"/></returns>
-    private static bool PutsWhatFollowsSemicolonAtLineStartOutsideMemberColumn(SourceText sourceText, SyntaxNode root, TypeDeclarationSyntax typeDeclaration)
+    private static bool PutsWhatFollowsSemicolonAtLineStartOutsideMemberColumn(SourceText sourceText,
+                                                                               SyntaxNode root,
+                                                                               TypeDeclarationSyntax typeDeclaration)
     {
         return EmptyTypeDeclarationSemicolonAnalysisUtilities.PutsWhatFollowsSemicolonAtLineStart(typeDeclaration)
                && BlankLineCodeFixUtilities.TryGetMemberColumn(sourceText, root, typeDeclaration, out _) == false;
@@ -187,12 +191,17 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// </param>
     /// <param name="annotation">Annotation the declaration carries in the result</param>
     /// <returns>The updated document</returns>
-    private static Document RemoveSemicolonBehindClosingBrace(Document document, TypeDeclarationSyntax typeDeclaration, string memberColumn, SyntaxAnnotation annotation)
+    private static Document RemoveSemicolonBehindClosingBrace(Document document,
+                                                              TypeDeclarationSyntax typeDeclaration,
+                                                              string memberColumn,
+                                                              SyntaxAnnotation annotation)
     {
         var root = typeDeclaration.SyntaxTree.GetRoot();
         var semicolon = typeDeclaration.SemicolonToken;
         var nextToken = semicolon.GetNextToken(includeZeroWidth: true);
-        var (closeBraceTrailingTrivia, nextTokenLeadingTrivia) = EmptyTypeDeclarationSemicolonAnalysisUtilities.SplitTriviaAroundRemovedSemicolon(typeDeclaration.CloseBraceToken, semicolon, memberColumn);
+        var (closeBraceTrailingTrivia, nextTokenLeadingTrivia) = EmptyTypeDeclarationSemicolonAnalysisUtilities.SplitTriviaAroundRemovedSemicolon(typeDeclaration.CloseBraceToken,
+                                                                                                                                                  semicolon,
+                                                                                                                                                  memberColumn);
 
         var newDeclaration = typeDeclaration.WithCloseBraceToken(typeDeclaration.CloseBraceToken.WithTrailingTrivia(closeBraceTrailingTrivia))
                                             .WithSemicolonToken(default)
@@ -201,7 +210,8 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
         return document.WithSyntaxRoot(root.ReplaceSyntax([typeDeclaration],
                                                           (_, _) => newDeclaration,
                                                           [nextToken],
-                                                          (_, rewritten) => rewritten.WithLeadingTrivia(nextTokenLeadingTrivia.AddRange(rewritten.LeadingTrivia)),
+                                                          (_,
+                                                           rewritten) => rewritten.WithLeadingTrivia(nextTokenLeadingTrivia.AddRange(rewritten.LeadingTrivia)),
                                                           [],
                                                           (_, rewritten) => rewritten));
     }
@@ -214,7 +224,10 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// <param name="declarationKind">Expected declaration kind</param>
     /// <param name="typeDeclaration">Resolved type declaration</param>
     /// <returns><see langword="true"/> if the type declaration was found; otherwise, <see langword="false"/></returns>
-    private static bool TryGetTypeDeclaration(SyntaxNode root, Diagnostic diagnostic, SyntaxKind declarationKind, out TypeDeclarationSyntax typeDeclaration)
+    private static bool TryGetTypeDeclaration(SyntaxNode root,
+                                              Diagnostic diagnostic,
+                                              SyntaxKind declarationKind,
+                                              out TypeDeclarationSyntax typeDeclaration)
     {
         var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
         typeDeclaration = diagnosticNode?.AncestorsAndSelf()

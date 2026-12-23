@@ -308,7 +308,9 @@ public class RH8105ElementReturnValueMustBeDocumentedAnalyzerTests : AnalyzerTes
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8105ElementReturnValueMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8105ElementReturnValueMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -346,7 +348,9 @@ public class RH8105ElementReturnValueMustBeDocumentedAnalyzerTests : AnalyzerTes
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8105ElementReturnValueMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8105ElementReturnValueMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

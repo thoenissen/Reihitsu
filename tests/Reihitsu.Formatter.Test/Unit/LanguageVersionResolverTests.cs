@@ -94,9 +94,12 @@ public class LanguageVersionResolverTests
     [Requirement("FMT-PIPE-008")]
     public void ResolveReadsTheLanguageVersionOfParseOptions()
     {
-        Assert.AreEqual(LanguageVersion.CSharp11, LanguageVersionResolver.Resolve(CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11)));
-        Assert.AreEqual(LanguageVersion.CSharp15, LanguageVersionResolver.Resolve(CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp15)));
-        Assert.AreEqual(LanguageVersionResolver.MaxSupportedLanguageVersion, LanguageVersionResolver.Resolve(CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview)));
+        Assert.AreEqual(LanguageVersion.CSharp11,
+                        LanguageVersionResolver.Resolve(CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11)));
+        Assert.AreEqual(LanguageVersion.CSharp15,
+                        LanguageVersionResolver.Resolve(CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp15)));
+        Assert.AreEqual(LanguageVersionResolver.MaxSupportedLanguageVersion,
+                        LanguageVersionResolver.Resolve(CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview)));
     }
 
     /// <summary>
@@ -134,7 +137,8 @@ public class LanguageVersionResolverTests
     public void FormattingContextStoresTheResolvedLanguageVersion()
     {
         Assert.AreEqual(LanguageVersionResolver.MaxSupportedLanguageVersion, new FormattingContext("\n").LanguageVersion);
-        Assert.AreEqual(LanguageVersionResolver.MaxSupportedLanguageVersion, new FormattingContext("\n", languageVersion: LanguageVersion.Preview).LanguageVersion);
+        Assert.AreEqual(LanguageVersionResolver.MaxSupportedLanguageVersion,
+                        new FormattingContext("\n", languageVersion: LanguageVersion.Preview).LanguageVersion);
         Assert.AreEqual(LanguageVersion.CSharp11, new FormattingContext("\n", languageVersion: LanguageVersion.CSharp11).LanguageVersion);
     }
 

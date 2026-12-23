@@ -406,7 +406,9 @@ public class RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzerTests :
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -767,7 +769,9 @@ public class RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzerTests :
                                     }
                                     """;
 
-        await Verify(source, test => test.TestState.Sources.Add(("/0/Test1.cs", secondSource)), Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.TestState.Sources.Add(("/0/Test1.cs", secondSource)),
+                     Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -940,7 +944,9 @@ public class RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzerTests :
                               }
                               """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -987,7 +993,8 @@ public class RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzerTests :
     [Requirement("SHARED-DOC-013")]
     public async Task VerifySpecificationExampleMergeQualifiersOfParameters()
     {
-        await Verify(MergeQualifiersOfParametersSource, Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 3));
+        await Verify(MergeQualifiersOfParametersSource,
+                     Diagnostics(RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     /// <summary>

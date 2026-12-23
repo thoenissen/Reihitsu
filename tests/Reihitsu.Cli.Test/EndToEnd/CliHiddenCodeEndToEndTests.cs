@@ -356,7 +356,11 @@ public class CliHiddenCodeEndToEndTests
 
             Assert.AreEqual(ExitCodes.Success, exitCode);
             Assert.AreEqual(string.Empty, error);
-            Assert.AreEqual(Join($"Skipped (code hidden in another build configuration): {Path.GetFullPath(filePath)}", string.Empty, "0 of 1 file(s) need formatting.", SkippedSummaryLine), output);
+            Assert.AreEqual(Join($"Skipped (code hidden in another build configuration): {Path.GetFullPath(filePath)}",
+                                 string.Empty,
+                                 "0 of 1 file(s) need formatting.",
+                                 SkippedSummaryLine),
+                            output);
         }
     }
 
@@ -463,7 +467,11 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, output, _) = await Run(["--check", filePath, unformattedPath]);
 
             Assert.AreEqual(ExitCodes.FormattingNeeded, exitCode);
-            Assert.AreEqual(Join($"Not formatted: {Path.GetFullPath(unformattedPath)}", string.Empty, "1 of 2 file(s) need formatting.", SkippedSummaryLine), output);
+            Assert.AreEqual(Join($"Not formatted: {Path.GetFullPath(unformattedPath)}",
+                                 string.Empty,
+                                 "1 of 2 file(s) need formatting.",
+                                 SkippedSummaryLine),
+                            output);
         }
     }
 
@@ -525,7 +533,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run(["--check", filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(5,21): unsupported syntax: a comment or directive between a conditional operator and its branch. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(5,21): unsupported syntax: a comment or directive between a conditional operator and its branch. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(ConditionalCommentSource, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -547,7 +556,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run(["--check", filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(3,21): unsupported syntax: a comment or directive between a list element and the comma behind it. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(3,21): unsupported syntax: a comment or directive between a list element and the comma behind it. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(ListSeparatorCommentSource, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -576,7 +586,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between a binary operator and its right operand. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between a binary operator and its right operand. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -611,7 +622,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and its expression. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and its expression. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -649,7 +661,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and the code in front of it. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between the arrow of an expression body and the code in front of it. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -683,7 +696,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive in front of an argument list, an element access, or a null-forgiving operator. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive in front of an argument list, an element access, or a null-forgiving operator. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -713,7 +727,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive inside a ?. or !. operator. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive inside a ?. or !. operator. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -743,7 +758,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between a . and its member name. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a comment or directive between a . and its member name. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -791,7 +807,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(4,1): unsupported syntax: a directive inside a field declaration with several declarators. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(4,1): unsupported syntax: a directive inside a field declaration with several declarators. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -814,7 +831,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run(["--check", filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(7,1): unsupported syntax: a directive inside a field declaration with several declarators. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}(7,1): unsupported syntax: a directive inside a field declaration with several declarators. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }
@@ -895,7 +913,8 @@ public class CliHiddenCodeEndToEndTests
             var (exitCode, _, error) = await Run([filePath]);
 
             Assert.AreEqual(ExitCodes.Error, exitCode);
-            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a region directive inside a member. The file was left unchanged." }, Lines(error));
+            Assert.AreSequenceEqual(new[] { $"error: {Path.GetFullPath(filePath)}({line},{column}): unsupported syntax: a region directive inside a member. The file was left unchanged." },
+                                    Lines(error));
             Assert.AreEqual(source, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }

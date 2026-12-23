@@ -57,7 +57,10 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         for (var round = 0; round < MaximumNormalizationRounds && element != null; round++)
         {
             var sourceText = syntaxTree.GetText(cancellationToken);
-            var replacements = BuildOutermostReplacements(element.DescendantNodesAndSelf().OfType<XmlElementSyntax>(), sourceText, endOfLine, cancellationToken);
+            var replacements = BuildOutermostReplacements(element.DescendantNodesAndSelf().OfType<XmlElementSyntax>(),
+                                                          sourceText,
+                                                          endOfLine,
+                                                          cancellationToken);
 
             if (replacements.Count == 0)
             {
@@ -110,7 +113,9 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <param name="documentationCommentTrivia">Documentation comment trivia owned by the token</param>
     /// <param name="endOfLine">Line-ending sequence</param>
     /// <returns>The token with each documentation comment moved onto a new line</returns>
-    private static SyntaxToken MoveBeforeOwningToken(SyntaxToken token, IReadOnlyCollection<SyntaxTrivia> documentationCommentTrivia, string endOfLine)
+    private static SyntaxToken MoveBeforeOwningToken(SyntaxToken token,
+                                                     IReadOnlyCollection<SyntaxTrivia> documentationCommentTrivia,
+                                                     string endOfLine)
     {
         var leadingTrivia = token.LeadingTrivia;
         var documentationIndices = documentationCommentTrivia.Select(trivia => leadingTrivia.IndexOf(trivia))
@@ -137,7 +142,10 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <param name="context">The formatting context</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The root with documentation comments written behind code moved onto a new line before their Roslyn owner</returns>
-    private static SyntaxNode RelocateOffPositionDocumentationComments(SyntaxNode root, SourceText sourceText, FormattingContext context, CancellationToken cancellationToken)
+    private static SyntaxNode RelocateOffPositionDocumentationComments(SyntaxNode root,
+                                                                       SourceText sourceText,
+                                                                       FormattingContext context,
+                                                                       CancellationToken cancellationToken)
     {
         var owningRelocations = new Dictionary<SyntaxToken, List<SyntaxTrivia>>();
         var previousTokenRelocationCounts = new Dictionary<SyntaxToken, int>();
@@ -157,7 +165,9 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
 
         foreach (var previousTokenRelocation in previousTokenRelocationCounts)
         {
-            var currentPreviousToken = replacements.TryGetValue(previousTokenRelocation.Key, out var replacement) ? replacement : previousTokenRelocation.Key;
+            var currentPreviousToken = replacements.TryGetValue(previousTokenRelocation.Key, out var replacement)
+                                           ? replacement
+                                           : previousTokenRelocation.Key;
             var trailingTrivia = currentPreviousToken.TrailingTrivia;
 
             for (var relocationIndex = 0; relocationIndex < previousTokenRelocation.Value; relocationIndex++)
@@ -323,7 +333,10 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The replacements, ordered from the last element to the first, or an empty list if no element required rebuilding</returns>
-    private static List<TextChange> BuildOutermostReplacements(IEnumerable<XmlElementSyntax> elements, SourceText sourceText, string endOfLine, CancellationToken cancellationToken)
+    private static List<TextChange> BuildOutermostReplacements(IEnumerable<XmlElementSyntax> elements,
+                                                               SourceText sourceText,
+                                                               string endOfLine,
+                                                               CancellationToken cancellationToken)
     {
         var candidates = elements.Where(obj => DocCommentElementNormalizer.RequiresNormalization(obj, sourceText))
                                  .ToList();
@@ -351,9 +364,17 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The rebuilt comment text, or <see langword="null"/> if no element required rebuilding</returns>
-    private static string NormalizeOutermostElements(string commentText, TextSpan commentSpan, DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText, string endOfLine, CancellationToken cancellationToken)
+    private static string NormalizeOutermostElements(string commentText,
+                                                     TextSpan commentSpan,
+                                                     DocumentationCommentTriviaSyntax documentationComment,
+                                                     SourceText sourceText,
+                                                     string endOfLine,
+                                                     CancellationToken cancellationToken)
     {
-        var replacements = BuildOutermostReplacements(documentationComment.DescendantNodes().OfType<XmlElementSyntax>(), sourceText, endOfLine, cancellationToken);
+        var replacements = BuildOutermostReplacements(documentationComment.DescendantNodes().OfType<XmlElementSyntax>(),
+                                                      sourceText,
+                                                      endOfLine,
+                                                      cancellationToken);
 
         if (replacements.Count == 0)
         {
@@ -395,7 +416,9 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <param name="commentTrivia">Parsed documentation comment trivia</param>
     /// <param name="documentationComment">Structured documentation comment</param>
     /// <returns><see langword="true"/> when the text parses back into a single documentation comment covering all of it</returns>
-    private static bool TryReadBackDocumentationComment(string commentText, out SyntaxTrivia commentTrivia, out DocumentationCommentTriviaSyntax documentationComment)
+    private static bool TryReadBackDocumentationComment(string commentText,
+                                                        out SyntaxTrivia commentTrivia,
+                                                        out DocumentationCommentTriviaSyntax documentationComment)
     {
         var parsedTrivia = SyntaxFactory.ParseLeadingTrivia(commentText);
 
@@ -429,7 +452,11 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The rebuilt comment text, or <see langword="null"/> if no element required rebuilding</returns>
-    private static string NormalizeElementsUntilStable(SyntaxTrivia documentationCommentTrivia, DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText, string endOfLine, CancellationToken cancellationToken)
+    private static string NormalizeElementsUntilStable(SyntaxTrivia documentationCommentTrivia,
+                                                       DocumentationCommentTriviaSyntax documentationComment,
+                                                       SourceText sourceText,
+                                                       string endOfLine,
+                                                       CancellationToken cancellationToken)
     {
         var currentComment = documentationComment;
         var currentSourceText = sourceText;
@@ -472,9 +499,17 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The normalized comment text, or <see langword="null"/> if no change is required</returns>
-    private static string NormalizeDocumentationComment(SyntaxTrivia documentationCommentTrivia, DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText, string endOfLine, CancellationToken cancellationToken)
+    private static string NormalizeDocumentationComment(SyntaxTrivia documentationCommentTrivia,
+                                                        DocumentationCommentTriviaSyntax documentationComment,
+                                                        SourceText sourceText,
+                                                        string endOfLine,
+                                                        CancellationToken cancellationToken)
     {
-        var rebuiltCommentText = NormalizeElementsUntilStable(documentationCommentTrivia, documentationComment, sourceText, endOfLine, cancellationToken);
+        var rebuiltCommentText = NormalizeElementsUntilStable(documentationCommentTrivia,
+                                                              documentationComment,
+                                                              sourceText,
+                                                              endOfLine,
+                                                              cancellationToken);
         var normalizedCommentText = rebuiltCommentText ?? sourceText.ToString(documentationCommentTrivia.FullSpan);
         var changed = rebuiltCommentText != null;
 

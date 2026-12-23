@@ -147,7 +147,10 @@ public sealed class CostTestCategoryTests
         var selected = AssemblyNames(BranchBody(script, "cost"));
 
         // Assert
-        Assert.AreSequenceEqual(_costAssemblies, selected, SequenceOrder.InAnyOrder, "The cost selection of scripts/test.sh and the cost assemblies of this guard differ.");
+        Assert.AreSequenceEqual(_costAssemblies,
+                                selected,
+                                SequenceOrder.InAnyOrder,
+                                "The cost selection of scripts/test.sh and the cost assemblies of this guard differ.");
     }
 
     /// <summary>
@@ -172,7 +175,8 @@ public sealed class CostTestCategoryTests
                                       .ToArray();
 
         // Assert
-        Assert.IsEmpty(stranded, $"Tests in the '{CostCategory}' category outside the projects of the cost selection, which no CI run executes: {string.Join(", ", stranded)}");
+        Assert.IsEmpty(stranded,
+                       $"Tests in the '{CostCategory}' category outside the projects of the cost selection, which no CI run executes: {string.Join(", ", stranded)}");
     }
 
     /// <summary>
@@ -183,7 +187,9 @@ public sealed class CostTestCategoryTests
     private static MethodInfo[] TestMethods(string assemblyName)
     {
         var methods = LoadTestAssembly(assemblyName).GetTypes()
-                                                    .Where(type => type.IsClass && type.IsAbstract == false && type.GetCustomAttribute<TestClassAttribute>(inherit: true) != null)
+                                                    .Where(type => type.IsClass
+                                                                   && type.IsAbstract == false
+                                                                   && type.GetCustomAttribute<TestClassAttribute>(inherit: true) != null)
                                                     .SelectMany(type => type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
                                                     .Where(method => method.GetCustomAttribute<TestMethodAttribute>(inherit: true) != null)
                                                     .ToArray();

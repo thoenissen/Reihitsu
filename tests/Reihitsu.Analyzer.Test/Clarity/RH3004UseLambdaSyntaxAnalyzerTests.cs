@@ -2168,7 +2168,9 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
                                  }
                                  """;
 
-        await Verify(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine), Diagnostics(RH3004UseLambdaSyntaxAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     Diagnostics(RH3004UseLambdaSyntaxAnalyzer.DiagnosticId, MessageFormat));
     }
 
     #endregion // Tests

@@ -39,7 +39,13 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
     {
         return BlankLineCodeFixUtilities.FormatMemberOnLinesOfItsOwnAsync(document,
                                                                           declaration,
-                                                                          static (separatedDocument, separatedDeclaration, token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument, separatedDeclaration, GetParts, keepsLinesAboveParts: true, token),
+                                                                          static (separatedDocument,
+                                                                                  separatedDeclaration,
+                                                                                  token) => ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(separatedDocument,
+                                                                                                                                                  separatedDeclaration,
+                                                                                                                                                  GetParts,
+                                                                                                                                                  keepsLinesAboveParts: true,
+                                                                                                                                                  token),
                                                                           cancellationToken);
     }
 
@@ -98,7 +104,11 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
                 // the code the fix formats (RH5404-004).
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } declaration
                     && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(declaration) == false
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, declaration, GetParts, keepsLinesAboveParts: true) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
+                                                                                    text,
+                                                                                    declaration,
+                                                                                    GetParts,
+                                                                                    keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(declaration) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5404Title,

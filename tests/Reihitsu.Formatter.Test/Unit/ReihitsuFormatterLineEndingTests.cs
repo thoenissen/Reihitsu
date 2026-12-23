@@ -66,7 +66,8 @@ public class ReihitsuFormatterLineEndingTests
     public void OtherLineTerminatorsBetweenTokensAreRewritten(string terminator)
     {
         AssertFormatted($"class C\n{{\n    int x;{terminator}    int y;\n}}", "class C\n{\n    int x;\n    int y;\n}");
-        AssertFormatted($"class C\r\n{{\r\n    int x;{terminator}    int y;\r\n    int z;\r\n}}", "class C\r\n{\r\n    int x;\r\n    int y;\r\n    int z;\r\n}");
+        AssertFormatted($"class C\r\n{{\r\n    int x;{terminator}    int y;\r\n    int z;\r\n}}",
+                        "class C\r\n{\r\n    int x;\r\n    int y;\r\n    int z;\r\n}");
     }
 
     /// <summary>
@@ -353,7 +354,8 @@ public class ReihitsuFormatterLineEndingTests
     {
         const string input = "class C¶{¶void M(){}\r\nint x;\r\n}";
 
-        AssertFormatted(input.Replace(ForeignLineBreakPlaceholder, terminator), "class C\r\n{\r\n    void M()\r\n    {\r\n    }\r\n\r\n    int x;\r\n}");
+        AssertFormatted(input.Replace(ForeignLineBreakPlaceholder, terminator),
+                        "class C\r\n{\r\n    void M()\r\n    {\r\n    }\r\n\r\n    int x;\r\n}");
     }
 
     /// <summary>
@@ -384,7 +386,10 @@ public class ReihitsuFormatterLineEndingTests
 
         Assert.AreEqual(Escape(expected), Escape(actual));
 
-        var secondPass = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(actual, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output.ToString();
+        var secondPass = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(actual, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken)
+                                          .Output
+                                          .ToString();
 
         Assert.AreEqual(Escape(actual), Escape(secondPass), "The formatter is not idempotent.");
 

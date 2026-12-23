@@ -825,7 +825,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
                                     [return: R] internal int M() => 0;
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                             scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

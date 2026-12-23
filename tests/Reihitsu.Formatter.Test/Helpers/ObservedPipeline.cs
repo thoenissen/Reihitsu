@@ -103,7 +103,9 @@ public static class ObservedPipeline
     {
         var phases = Run(input, endOfLine);
 
-        Assert.AreEqual(TabReplacementPhaseName, phases[0].Name, "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
+        Assert.AreEqual(TabReplacementPhaseName,
+                        phases[0].Name,
+                        "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
 
         return phases[0].Output.ToFullString();
     }
@@ -156,7 +158,9 @@ public static class ObservedPipeline
             if (trivia.IsKind(SyntaxKind.EndOfLineTrivia)
                 && trivia.ToFullString() != endOfLine)
             {
-                findings.Add(DescribeLineBreak(trivia.ToFullString(), trivia.GetLocation(), trivia.IsPartOfStructuredTrivia() ? "directive or documentation trivia" : "end-of-line trivia"));
+                findings.Add(DescribeLineBreak(trivia.ToFullString(),
+                                               trivia.GetLocation(),
+                                               trivia.IsPartOfStructuredTrivia() ? "directive or documentation trivia" : "end-of-line trivia"));
             }
         }
 

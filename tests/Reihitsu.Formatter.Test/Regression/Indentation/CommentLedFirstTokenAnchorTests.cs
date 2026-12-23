@@ -886,11 +886,15 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
                 var normalizedExpected = NormalizeLineEndings(expected, endOfLine);
                 var firstPass = await FormatNodeInDocument(NormalizeLineEndings(input, endOfLine), targetKind);
 
-                Assert.AreEqual(normalizedExpected, firstPass, $"FormatNodeInDocumentAsync of the {targetKind.Name} output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(normalizedExpected,
+                                firstPass,
+                                $"FormatNodeInDocumentAsync of the {targetKind.Name} output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
 
                 var secondPass = await FormatNodeInDocument(firstPass, targetKind);
 
-                Assert.AreEqual(normalizedExpected, secondPass, $"FormatNodeInDocumentAsync of the {targetKind.Name} is not idempotent under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(normalizedExpected,
+                                secondPass,
+                                $"FormatNodeInDocumentAsync of the {targetKind.Name} is not idempotent under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

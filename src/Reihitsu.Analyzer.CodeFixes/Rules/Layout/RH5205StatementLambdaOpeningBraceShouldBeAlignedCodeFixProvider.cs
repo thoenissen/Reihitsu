@@ -31,9 +31,12 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedCodeFixProvider : R
     /// <param name="lambdaExpression">Lambda expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, LambdaExpressionSyntax lambdaExpression, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          LambdaExpressionSyntax lambdaExpression,
+                                                          CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, lambdaExpression, cancellationToken, CodeFixLineLength.NoLimit).ConfigureAwait(false)).Output;
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, lambdaExpression, cancellationToken, CodeFixLineLength.NoLimit)
+                                       .ConfigureAwait(false)).Output;
     }
 
     #endregion // Methods

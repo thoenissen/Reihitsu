@@ -78,7 +78,9 @@ public class BlankLinePhaseChainCommentTests : FormatterTestsBase
 
         foreach (var endOfLine in _lineEndings)
         {
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), ExecutePhase(NormalizeLineEndings(input, endOfLine), endOfLine), $"Unexpected phase output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            ExecutePhase(NormalizeLineEndings(input, endOfLine), endOfLine),
+                            $"Unexpected phase output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -96,7 +98,9 @@ public class BlankLinePhaseChainCommentTests : FormatterTestsBase
         {
             var normalized = NormalizeLineEndings(input, endOfLine);
 
-            Assert.AreEqual(normalized, ExecutePhase(normalized, endOfLine), $"The blank-line phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(normalized,
+                            ExecutePhase(normalized, endOfLine),
+                            $"The blank-line phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

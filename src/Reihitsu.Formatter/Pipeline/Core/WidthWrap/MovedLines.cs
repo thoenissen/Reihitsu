@@ -22,11 +22,11 @@ internal static class MovedLines
     /// <summary>
     /// Gets the end of the last line that breaking the given gaps can move
     /// </summary>
-    /// <param name="gaps">The gaps, in text order; at least one</param>
+    /// <param name="gaps">The gaps, in text order</param>
     /// <param name="root">The root of the document</param>
     /// <param name="lines">The lines of the document</param>
-    /// <returns>The end of the line, without its line break</returns>
-    public static int GetEnd(IReadOnlyList<(SyntaxToken Left, SyntaxToken Right)> gaps, SyntaxNode root, TextLineCollection lines)
+    /// <returns>The end of the line, without its line break, or 0 without a gap</returns>
+    public static int GetEnd(IEnumerable<(SyntaxToken Left, SyntaxToken Right)> gaps, SyntaxNode root, TextLineCollection lines)
     {
         var visited = new HashSet<SyntaxNode>();
         var movedEnd = 0;
@@ -94,7 +94,11 @@ internal static class MovedLines
     /// <returns>The end, or 0 when no line is laid out from the token or its constructs are already part of the answer</returns>
     private static int GetEndOfConstructsLaidOutFrom(SyntaxToken token, HashSet<SyntaxNode> visited)
     {
-        if (token.Kind() is SyntaxKind.CommaToken or SyntaxKind.SemicolonToken or SyntaxKind.CloseParenToken or SyntaxKind.CloseBracketToken or SyntaxKind.CloseBraceToken)
+        if (token.Kind() is SyntaxKind.CommaToken
+                         or SyntaxKind.SemicolonToken
+                         or SyntaxKind.CloseParenToken
+                         or SyntaxKind.CloseBracketToken
+                         or SyntaxKind.CloseBraceToken)
         {
             return 0;
         }
@@ -107,6 +111,12 @@ internal static class MovedLines
                 || node.Parent == null)
             {
                 return node.Span.End;
+            }
+
+            if (node.Parent is ForStatementSyntax forStatement)
+            {
+                // The later parts of the header align to an earlier one, the body does not
+                return forStatement.CloseParenToken.Span.End;
             }
 
             if (node.Parent.FullSpan.Start != node.FullSpan.Start)

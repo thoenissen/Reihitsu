@@ -202,7 +202,11 @@ public sealed class FluentChain
                {
                    MemberAccessExpressionSyntax memberAccess => memberAccess.IsKind(SyntaxKind.SimpleMemberAccessExpression),
                    PostfixUnaryExpressionSyntax postfixUnary => postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression),
-                   InvocationExpressionSyntax or ElementAccessExpressionSyntax or ConditionalAccessExpressionSyntax or MemberBindingExpressionSyntax or ElementBindingExpressionSyntax => true,
+                   InvocationExpressionSyntax
+                   or ElementAccessExpressionSyntax
+                   or ConditionalAccessExpressionSyntax
+                   or MemberBindingExpressionSyntax
+                   or ElementBindingExpressionSyntax => true,
                    _ => false
                };
     }
@@ -351,7 +355,8 @@ public sealed class FluentChain
         return parent switch
                {
                    InvocationExpressionSyntax invocation => invocation.Expression == child,
-                   MemberAccessExpressionSyntax memberAccess => memberAccess.IsKind(SyntaxKind.SimpleMemberAccessExpression) && memberAccess.Expression == child,
+                   MemberAccessExpressionSyntax memberAccess => memberAccess.IsKind(SyntaxKind.SimpleMemberAccessExpression)
+                                                                && memberAccess.Expression == child,
                    ElementAccessExpressionSyntax elementAccess => elementAccess.Expression == child,
                    PostfixUnaryExpressionSyntax postfixUnary => postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression),
                    ConditionalAccessExpressionSyntax => true,

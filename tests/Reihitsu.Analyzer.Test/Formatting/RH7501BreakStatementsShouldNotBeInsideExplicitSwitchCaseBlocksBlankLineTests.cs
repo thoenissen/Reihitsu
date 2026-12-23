@@ -261,7 +261,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n", DocumentationMode.None)]
     [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task VerifyCodeFixKeepsDocumentationCommentAndMultiLineCommentThatStayInTheBlock(string endOfLine, DocumentationMode documentationMode)
+    public async Task VerifyCodeFixKeepsDocumentationCommentAndMultiLineCommentThatStayInTheBlock(string endOfLine,
+                                                                                                  DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -1555,7 +1556,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n", DocumentationMode.None)]
     [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task NoCodeFixWhenADocumentationCommentStandsBehindTheStatementInFrontOfABlankLineAndTheBreak(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoCodeFixWhenADocumentationCommentStandsBehindTheStatementInFrontOfABlankLineAndTheBreak(string endOfLine,
+                                                                                                               DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -1618,7 +1620,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n", DocumentationMode.None)]
     [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task NoCodeFixWhenADocumentationCommentStandsBehindTheOpeningBraceOfABlockThatHoldsOnlyTheBreak(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoCodeFixWhenADocumentationCommentStandsBehindTheOpeningBraceOfABlockThatHoldsOnlyTheBreak(string endOfLine,
+                                                                                                                 DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -2165,7 +2168,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n", DocumentationMode.None)]
     [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task NoCodeFixWhenADelimitedDocumentationCommentStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoCodeFixWhenADelimitedDocumentationCommentStandsBehindTheClosingBraceOfTheBlock(string endOfLine,
+                                                                                                       DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -2207,7 +2211,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n", DocumentationMode.None)]
     [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task NoCodeFixWhenASingleLineDocumentationCommentStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoCodeFixWhenASingleLineDocumentationCommentStandsBehindTheClosingBraceOfTheBlock(string endOfLine,
+                                                                                                        DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -2249,7 +2254,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n", DocumentationMode.None)]
     [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task NoCodeFixWhenADelimitedDocumentationCommentThatSpansSeveralLinesStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoCodeFixWhenADelimitedDocumentationCommentThatSpansSeveralLinesStandsBehindTheClosingBraceOfTheBlock(string endOfLine,
+                                                                                                                            DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -2332,7 +2338,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n", DocumentationMode.None)]
     [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task NoCodeFixWhenATokenFollowsAMultiLineCommentBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoCodeFixWhenATokenFollowsAMultiLineCommentBehindTheClosingBraceOfTheBlock(string endOfLine,
+                                                                                                 DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -2373,7 +2380,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n", DocumentationMode.None)]
     [DataRow("\r\n", DocumentationMode.None)]
     [Requirement("RH7501-004")]
-    public async Task NoCodeFixWhenTheClosingBraceOfTheSwitchStandsBehindTheClosingBraceOfTheBlock(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoCodeFixWhenTheClosingBraceOfTheSwitchStandsBehindTheClosingBraceOfTheBlock(string endOfLine,
+                                                                                                   DocumentationMode documentationMode)
     {
         const string testCode = """
                                 class C
@@ -2411,13 +2419,18 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     /// <param name="endOfLine">Line break of both texts</param>
     /// <param name="documentationMode">Documentation mode of the parse</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyCodeFixWithDocumentationMode(string source, string fixedSource, string endOfLine, DocumentationMode documentationMode)
+    private static async Task VerifyCodeFixWithDocumentationMode(string source,
+                                                                 string fixedSource,
+                                                                 string endOfLine,
+                                                                 DocumentationMode documentationMode)
     {
         await Verify(ConvertEndOfLine(source, endOfLine),
                      ConvertEndOfLine(fixedSource, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                                      ? solution.WithProjectParseOptions(projectId, parseOptions.WithDocumentationMode(documentationMode))
-                                                                                      : solution));
+                     test => test.SolutionTransforms.Add((solution,
+                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                            ? solution.WithProjectParseOptions(projectId,
+                                                                                                               parseOptions.WithDocumentationMode(documentationMode))
+                                                                            : solution));
     }
 
     #endregion // Methods

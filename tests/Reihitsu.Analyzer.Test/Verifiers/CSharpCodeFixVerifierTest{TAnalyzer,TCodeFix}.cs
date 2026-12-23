@@ -61,7 +61,8 @@ public class CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix> : CSharpCodeFixTest<
 
             if (project?.CompilationOptions != null)
             {
-                solution = solution.WithProjectCompilationOptions(projectId, project.CompilationOptions.WithSpecificDiagnosticOptions(project.CompilationOptions.SpecificDiagnosticOptions.SetItems(CSharpVerifierHelper.GetNullableWarnings())));
+                solution = solution.WithProjectCompilationOptions(projectId,
+                                                                  project.CompilationOptions.WithSpecificDiagnosticOptions(project.CompilationOptions.SpecificDiagnosticOptions.SetItems(CSharpVerifierHelper.GetNullableWarnings())));
             }
         }
 
@@ -91,7 +92,9 @@ public class CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix> : CSharpCodeFixTest<
     private static bool HaveSameSources(ProjectState first, ProjectState second)
     {
         return first.Sources.Count == second.Sources.Count
-               && first.Sources.Zip(second.Sources).All(pair => pair.First.filename == pair.Second.filename && pair.First.content.ToString() == pair.Second.content.ToString());
+               && first.Sources.Zip(second.Sources)
+                               .All(pair => pair.First.filename == pair.Second.filename
+                                            && pair.First.content.ToString() == pair.Second.content.ToString());
     }
 
     /// <summary>
@@ -100,7 +103,9 @@ public class CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix> : CSharpCodeFixTest<
     /// <param name="sourceDiagnostics">Warning-wave diagnostics of the source state</param>
     /// <param name="fixedDiagnostics">Warning-wave diagnostics of the fixed state; empty for a fixed state that is not checked</param>
     /// <param name="stateName">Name of the fixed state in the failure message</param>
-    private static void VerifyNoWarningWaveDiagnosticIsIntroduced(List<Diagnostic> sourceDiagnostics, List<Diagnostic> fixedDiagnostics, string stateName)
+    private static void VerifyNoWarningWaveDiagnosticIsIntroduced(List<Diagnostic> sourceDiagnostics,
+                                                                  List<Diagnostic> fixedDiagnostics,
+                                                                  string stateName)
     {
         var introduced = WarningWaveDiagnostics.GetIntroduced(sourceDiagnostics, fixedDiagnostics);
 
@@ -126,7 +131,11 @@ public class CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix> : CSharpCodeFixTest<
         var fixedState = FixedState.WithInheritedValuesApplied(testState, fixableDiagnostics)
                                    .WithProcessedMarkup(MarkupOptions, defaultDiagnostic, supportedDiagnostics, fixableDiagnostics, DefaultFilePath);
         var batchFixedState = BatchFixedState.WithInheritedValuesApplied(fixedState, fixableDiagnostics)
-                                             .WithProcessedMarkup(MarkupOptions, defaultDiagnostic, supportedDiagnostics, fixableDiagnostics, DefaultFilePath);
+                                             .WithProcessedMarkup(MarkupOptions,
+                                                                  defaultDiagnostic,
+                                                                  supportedDiagnostics,
+                                                                  fixableDiagnostics,
+                                                                  DefaultFilePath);
         var checksFixedState = HaveSameSources(testState, fixedState) == false;
         var checksBatchFixedState = CodeFixTestBehaviors.HasFlag(CodeFixTestBehaviors.SkipFixAllCheck) == false
                                     && HaveSameSources(testState, batchFixedState) == false
@@ -183,7 +192,9 @@ public class CSharpCodeFixVerifierTest<TAnalyzer, TCodeFix> : CSharpCodeFixTest<
                                       .Values
                                       .Select(project => new EvaluatedProjectState(project, ReferenceAssemblies))
                                       .ToImmutableArray();
-        var project = await CreateProjectAsync(new EvaluatedProjectState(state, ReferenceAssemblies), additionalProjects, cancellationToken).ConfigureAwait(false);
+        var project = await CreateProjectAsync(new EvaluatedProjectState(state, ReferenceAssemblies),
+                                               additionalProjects,
+                                               cancellationToken).ConfigureAwait(false);
         var solution = project.Solution;
 
         foreach (var transform in SolutionTransforms)

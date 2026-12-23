@@ -480,7 +480,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutTheLinesAboveAMemberWhoseDocumentationCommentMarkersStartInDifferentColumns(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhoseDocumentationCommentMarkersStartInDifferentColumns(string endOfLine,
+                                                                                                            DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -518,7 +519,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutTheLinesAboveAMemberWhereALaterDocumentationCommentMarkerStartsInColumnZero(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhereALaterDocumentationCommentMarkerStartsInColumnZero(string endOfLine,
+                                                                                                            DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -556,7 +558,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutTheLinesAboveAMemberWhereOnlyTheFirstDocumentationCommentMarkerStartsInColumnZero(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhereOnlyTheFirstDocumentationCommentMarkerStartsInColumnZero(string endOfLine,
+                                                                                                                  DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -594,7 +597,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutTheLinesAboveAMemberWhoseDocumentationCommentMarkersStartInDifferentColumnsAndWouldLandLeftOfTheDeclarationsLine(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhoseDocumentationCommentMarkersStartInDifferentColumnsAndWouldLandLeftOfTheDeclarationsLine(string endOfLine,
+                                                                                                                                                 DocumentationMode documentationMode)
     {
         const string testData = """
                                 namespace N
@@ -638,7 +642,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixKeepsADocumentationCommentThatSpansLinesInColumnZeroAboveAMemberThatMoves(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixKeepsADocumentationCommentThatSpansLinesInColumnZeroAboveAMemberThatMoves(string endOfLine,
+                                                                                                   DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -676,7 +681,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixMovesTwoDocumentationCommentsInDifferentColumnsWithACommentLineBetweenThemWithTheMember(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixMovesTwoDocumentationCommentsInDifferentColumnsWithACommentLineBetweenThemWithTheMember(string endOfLine,
+                                                                                                                 DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -714,7 +720,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixMovesTwoDocumentationCommentsInDifferentColumnsWithABlankLineBetweenThemWithTheMember(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixMovesTwoDocumentationCommentsInDifferentColumnsWithABlankLineBetweenThemWithTheMember(string endOfLine,
+                                                                                                               DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -753,7 +760,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerBehindABlockCommentStartsInAnotherColumnThanTheNextMarkers(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerBehindABlockCommentStartsInAnotherColumnThanTheNextMarkers(string endOfLine,
+                                                                                                                                               DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -805,7 +813,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerBehindABlockCommentStartsInTheColumnOfTheNextMarkers(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerBehindABlockCommentStartsInTheColumnOfTheNextMarkers(string endOfLine,
+                                                                                                                                         DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -856,7 +865,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutTheLinesAboveAMemberWhereALaterDocumentationCommentMarkerStandsBehindABlockCommentInTheColumnOfTheOtherMarkers(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhereALaterDocumentationCommentMarkerStandsBehindABlockCommentInTheColumnOfTheOtherMarkers(string endOfLine,
+                                                                                                                                               DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -907,7 +917,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerStandsBehindTheEndOfABlockCommentThatSpansLines(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutTheLinesAboveAMemberWhereADocumentationCommentMarkerStandsBehindTheEndOfABlockCommentThatSpansLines(string endOfLine,
+                                                                                                                                    DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -961,7 +972,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixLaysOutOnlyTheLinesAboveTheMemberWhoseDocumentationCommentMarkersStartInDifferentColumns(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixLaysOutOnlyTheLinesAboveTheMemberWhoseDocumentationCommentMarkersStartInDifferentColumns(string endOfLine,
+                                                                                                                  DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1069,7 +1081,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixKeepsTheTextOfADocumentationCommentAboveAMemberWithoutAttributesWhetherParsedOrNot(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixKeepsTheTextOfADocumentationCommentAboveAMemberWithoutAttributesWhetherParsedOrNot(string endOfLine,
+                                                                                                            DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1103,7 +1116,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixMovesTheFirstLineOfADelimitedDocumentationCommentAboveAMemberAndKeepsTheColumnOfItsLaterLine(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixMovesTheFirstLineOfADelimitedDocumentationCommentAboveAMemberAndKeepsTheColumnOfItsLaterLine(string endOfLine,
+                                                                                                                      DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1171,7 +1185,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixMovesADelimitedDocumentationCommentInFrontOfTheFirstAttributeListWithTheMember(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixMovesADelimitedDocumentationCommentInFrontOfTheFirstAttributeListWithTheMember(string endOfLine,
+                                                                                                        DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1234,7 +1249,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixKeepsABlockCommentAndADocumentationCommentOnOneLineAboveAMemberAsOneLine(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixKeepsABlockCommentAndADocumentationCommentOnOneLineAboveAMemberAsOneLine(string endOfLine,
+                                                                                                  DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1539,7 +1555,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-037")]
-    public async Task FixIsOfferedForATabInFrontOfTheFirstLineOfADocumentationCommentAboveAMemberWhoseMarkersDoNotLineUp(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixIsOfferedForATabInFrontOfTheFirstLineOfADocumentationCommentAboveAMemberWhoseMarkersDoNotLineUp(string endOfLine,
+                                                                                                                         DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1577,7 +1594,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-037")]
-    public async Task FixIsOfferedForATabInFrontOfALaterLineOfADocumentationCommentAboveAMemberWhoseMarkersDoNotLineUp(string endOfLine, DocumentationMode documentationMode)
+    public async Task FixIsOfferedForATabInFrontOfALaterLineOfADocumentationCommentAboveAMemberWhoseMarkersDoNotLineUp(string endOfLine,
+                                                                                                                       DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1614,7 +1632,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("SHARED-FIX-013")]
-    public async Task NoFixIsOfferedForATabInFrontOfTheFirstLineOfADocumentationCommentAboveAMemberWhoseMarkersLineUp(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoFixIsOfferedForATabInFrontOfTheFirstLineOfADocumentationCommentAboveAMemberWhoseMarkersLineUp(string endOfLine,
+                                                                                                                      DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1641,7 +1660,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("SHARED-FIX-013")]
-    public async Task NoFixIsOfferedForATabInFrontOfALaterLineOfADocumentationCommentAboveAMemberWhoseMarkersLineUp(string endOfLine, DocumentationMode documentationMode)
+    public async Task NoFixIsOfferedForATabInFrontOfALaterLineOfADocumentationCommentAboveAMemberWhoseMarkersLineUp(string endOfLine,
+                                                                                                                    DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1889,11 +1909,16 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     /// <param name="endOfLine">Line break of both texts</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyCodeFixWithEndOfLineAndDocumentationMode(string source, string fixedSource, string endOfLine, DocumentationMode documentationMode)
+    private static async Task VerifyCodeFixWithEndOfLineAndDocumentationMode(string source,
+                                                                             string fixedSource,
+                                                                             string endOfLine,
+                                                                             DocumentationMode documentationMode)
     {
         await Verify(ConvertEndOfLine(source, endOfLine),
                      ConvertEndOfLine(fixedSource, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     #endregion // Methods

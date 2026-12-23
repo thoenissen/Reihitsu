@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+
+using Reihitsu.Cli.Abstractions;
+
 namespace Reihitsu.Cli;
 
 /// <summary>
@@ -52,6 +56,66 @@ internal static class FileSelection
     internal static bool IsGeneratedFile(string filePath)
     {
         return _generatedFileSuffixes.Any(suffix => filePath.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Collects all C# source files from the paths of a run: a file passed as a path, and every file below a directory passed
+    /// as a path that lies in no build output directory
+    /// </summary>
+    /// <param name="paths">The files and directories passed to the run</param>
+    /// <param name="fileSystem">The file system abstraction</param>
+    /// <returns>A list of file paths to process</returns>
+    internal static List<string> CollectFiles(IEnumerable<string> paths, IFileSystem fileSystem)
+    {
+        var files = new List<string>();
+
+        // Normalize to full paths and track what has already been added so a file passed both directly and via a
+        // parent directory (overlapping inputs) is formatted and counted only once. Path case sensitivity is
+        // platform-dependent, so dedupe with the CLI's one path comparer.
+        var comparer = PathComparison.Comparer;
+        var seen = new HashSet<string>(comparer);
+
+        foreach (var path in paths)
+        {
+            if (fileSystem.FileExists(path))
+            {
+                if (path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
+                {
+                    AddFile(fileSystem.GetFullPath(path), files, seen);
+                }
+            }
+            else if (fileSystem.DirectoryExists(path))
+            {
+                var selectionRoot = fileSystem.GetFullPath(path);
+                var directoryFiles = fileSystem.EnumerateFiles(path, "*.cs", SearchOption.AllDirectories);
+
+                foreach (var directoryFile in directoryFiles)
+                {
+                    var fullPath = fileSystem.GetFullPath(directoryFile);
+
+                    if (IsInBuildOutputDirectory(fullPath, selectionRoot) == false)
+                    {
+                        AddFile(fullPath, files, seen);
+                    }
+                }
+            }
+        }
+
+        return files;
+    }
+
+    /// <summary>
+    /// Adds a file to the collection if it has not already been added
+    /// </summary>
+    /// <param name="fullPath">The full path of the file</param>
+    /// <param name="files">The collection of files being built</param>
+    /// <param name="seen">The set of full paths already added</param>
+    private static void AddFile(string fullPath, List<string> files, HashSet<string> seen)
+    {
+        if (seen.Add(fullPath))
+        {
+            files.Add(fullPath);
+        }
     }
 
     #endregion // Methods

@@ -41,7 +41,8 @@ public class LayoutTests
             PlaygroundMarkup.Format(page, LongLineSource);
 
             Assert.AreEqual(LongLineSource, PlaygroundMarkup.GetInputCopy(page).TextContent);
-            Assert.Contains("\n    public int Add(int first, int second, int third, int fourth, int fifth, int sixth, int seventh)\n", PlaygroundMarkup.GetOutputText(page));
+            Assert.Contains("\n    public int Add(int first, int second, int third, int fourth, int fifth, int sixth, int seventh)\n",
+                            PlaygroundMarkup.GetOutputText(page));
         }
     }
 
@@ -63,9 +64,14 @@ public class LayoutTests
                 var copy = PlaygroundMarkup.GetInputCopy(document);
                 var output = document.QuerySelector("#playground-output");
 
-                Assert.IsTrue(input.GetAttribute("wrap") == "off" || PlaygroundStyles.GetComputed(document, input, "white-space") == "pre", "The text area must not wrap lines.");
-                Assert.AreEqual("pre", PlaygroundStyles.GetComputed(document, copy, "white-space"), "The coloured copy must keep every line on one line and keep its spaces.");
-                Assert.IsTrue(PlaygroundStyles.GetComputed(document, output, "white-space") == "pre" || (output.TagName == "PRE" && PlaygroundStyles.GetComputed(document, output, "white-space") == string.Empty), "The output must keep every line on one line and keep its spaces.");
+                Assert.IsTrue(input.GetAttribute("wrap") == "off" || PlaygroundStyles.GetComputed(document, input, "white-space") == "pre",
+                              "The text area must not wrap lines.");
+                Assert.AreEqual("pre",
+                                PlaygroundStyles.GetComputed(document, copy, "white-space"),
+                                "The coloured copy must keep every line on one line and keep its spaces.");
+                Assert.IsTrue(PlaygroundStyles.GetComputed(document, output, "white-space") == "pre"
+                              || (output.TagName == "PRE" && PlaygroundStyles.GetComputed(document, output, "white-space") == string.Empty),
+                              "The output must keep every line on one line and keep its spaces.");
             }
         }
     }
@@ -86,7 +92,9 @@ public class LayoutTests
             var output = document.QuerySelector("#playground-output");
 
             Assert.IsTrue(ScrollsHorizontally(document, output), "The output must scroll horizontally.");
-            Assert.IsTrue(ScrollsHorizontally(document, input) || PlaygroundStyles.GetComputed(document, input, "overflow-x") is not ("hidden" or "clip"), "The input must scroll horizontally.");
+            Assert.IsTrue(ScrollsHorizontally(document, input)
+                          || PlaygroundStyles.GetComputed(document, input, "overflow-x") is not ("hidden" or "clip"),
+                          "The input must scroll horizontally.");
         }
     }
 
@@ -112,7 +120,8 @@ public class LayoutTests
                     var pane = document.QuerySelector(selector);
                     var growth = PlaygroundWidths.FindWidthFromText(document, pane);
 
-                    Assert.IsNull(growth, $"On a {(narrow ? "narrow" : "wide")} screen the {name} pane grows to the width of its text instead of scrolling inside itself: {growth}");
+                    Assert.IsNull(growth,
+                                  $"On a {(narrow ? "narrow" : "wide")} screen the {name} pane grows to the width of its text instead of scrolling inside itself: {growth}");
                 }
             }
         }
@@ -138,7 +147,8 @@ public class LayoutTests
             }
 
             Assert.IsNotNull(scroller, "The output must scroll horizontally.");
-            Assert.IsTrue(int.TryParse(scroller.GetAttribute("tabindex"), out var index) && index >= 0, $"The box that scrolls the output must be a focus stop, so a keyboard user can scroll it: {scroller.OuterHtml.Split('>')[0]}>");
+            Assert.IsTrue(int.TryParse(scroller.GetAttribute("tabindex"), out var index) && index >= 0,
+                          $"The box that scrolls the output must be a focus stop, so a keyboard user can scroll it: {scroller.OuterHtml.Split('>')[0]}>");
         }
     }
 
@@ -161,10 +171,18 @@ public class LayoutTests
                 var editorHeight = PlaygroundStyles.GetComputed(narrow, narrow.QuerySelector(".playground-editor"), "height");
                 var outputHeight = PlaygroundStyles.GetComputed(narrow, narrow.QuerySelector("#playground-output"), "height");
 
-                Assert.AreEqual(PlaygroundStyles.GetComputed(wide, wide.QuerySelector("#playground-output"), "height"), wideHeight, "On a wide screen both panes must have one height.");
-                Assert.HasCount(1, PlaygroundWidths.GetTracks(PlaygroundStyles.GetComputed(narrow, narrow.QuerySelector(".playground-grid"), "grid-template-columns")), "On a narrow screen the columns must be stacked in one track.");
+                Assert.AreEqual(PlaygroundStyles.GetComputed(wide, wide.QuerySelector("#playground-output"), "height"),
+                                wideHeight,
+                                "On a wide screen both panes must have one height.");
+                Assert.HasCount(1,
+                                PlaygroundWidths.GetTracks(PlaygroundStyles.GetComputed(narrow,
+                                                                                        narrow.QuerySelector(".playground-grid"),
+                                                                                        "grid-template-columns")),
+                                "On a narrow screen the columns must be stacked in one track.");
                 Assert.AreEqual(editorHeight, outputHeight, "On a narrow screen both panes must have one height.");
-                Assert.AreNotEqual(wideHeight, editorHeight, $"On a narrow screen the panes must take the narrow-screen height, not the wide one ({wideHeight}).");
+                Assert.AreNotEqual(wideHeight,
+                                   editorHeight,
+                                   $"On a narrow screen the panes must take the narrow-screen height, not the wide one ({wideHeight}).");
             }
         }
     }

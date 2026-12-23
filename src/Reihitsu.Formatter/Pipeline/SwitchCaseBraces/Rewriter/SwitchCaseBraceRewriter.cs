@@ -139,7 +139,8 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
         foreach (var (section, labeledStatement) in node.Sections.SelectMany(section => GetExecutableScopeDescendants(section).OfType<LabeledStatementSyntax>()
                                                                                                                               .Where(labeledStatement => labeledStatement.Ancestors()
                                                                                                                                                                          .OfType<SwitchSectionSyntax>()
-                                                                                                                                                                         .FirstOrDefault() == section)
+                                                                                                                                                                         .FirstOrDefault()
+                                                                                                                                                         == section)
                                                                                                                               .Select(labeledStatement => (section, labeledStatement))))
         {
             labelSections[labeledStatement.Identifier.ValueText] = section;
@@ -272,12 +273,17 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
                                                               && forEachStatement.Identifier.ValueText == name,
                    ForEachVariableStatementSyntax forEachVariableStatement => child == forEachVariableStatement.Statement
                                                                               && IsDesignatedIn(forEachVariableStatement.Variable, name),
-                   ForStatementSyntax forStatement => (child == forStatement.Statement || child == forStatement.Condition || forStatement.Incrementors.Contains(child))
-                                                      && forStatement.Declaration?.Variables.Any(variable => variable.Identifier.ValueText == name) == true,
+                   ForStatementSyntax forStatement => (child == forStatement.Statement
+                                                       || child == forStatement.Condition
+                                                       || forStatement.Incrementors.Contains(child))
+                                                      && forStatement.Declaration?.Variables.Any(variable => variable.Identifier.ValueText
+                                                                                                             == name) == true,
                    UsingStatementSyntax usingStatement => child == usingStatement.Statement
-                                                          && usingStatement.Declaration?.Variables.Any(variable => variable.Identifier.ValueText == name) == true,
+                                                          && usingStatement.Declaration?.Variables.Any(variable => variable.Identifier.ValueText
+                                                                                                                   == name) == true,
                    FixedStatementSyntax fixedStatement => child == fixedStatement.Statement
-                                                          && fixedStatement.Declaration.Variables.Any(variable => variable.Identifier.ValueText == name),
+                                                          && fixedStatement.Declaration.Variables.Any(variable => variable.Identifier.ValueText
+                                                                                                                  == name),
                    CatchClauseSyntax catchClause => (child == catchClause.Block || child == catchClause.Filter)
                                                     && catchClause.Declaration?.Identifier.ValueText == name,
                    WhileStatementSyntax whileStatement => (child == whileStatement.Condition || child == whileStatement.Statement)
@@ -387,7 +393,9 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
     /// <returns>The designated names</returns>
     private static IEnumerable<string> GetDesignatedNames(SyntaxNode node)
     {
-        return node.DescendantNodesAndSelf(static descendant => descendant is not AnonymousFunctionExpressionSyntax and not SwitchExpressionArmSyntax and not QueryBodySyntax)
+        return node.DescendantNodesAndSelf(static descendant => descendant is not AnonymousFunctionExpressionSyntax
+                                                                           and not SwitchExpressionArmSyntax
+                                                                           and not QueryBodySyntax)
                    .OfType<SingleVariableDesignationSyntax>()
                    .Select(static designation => designation.Identifier.ValueText);
     }
@@ -553,14 +561,18 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             if (statementIndex == 0)
             {
                 stmt = stmt.WithLeadingTrivia(SyntaxFactory.TriviaList(eolTrivia)
-                                                           .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(stmt.GetLeadingTrivia(), keepBlankLinesAboveFirstComment: true)));
+                                                           .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(stmt.GetLeadingTrivia(),
+                                                                                                                      keepBlankLinesAboveFirstComment: true)));
             }
 
             // The last statement's line ends behind its trailing trivia as written, so the close brace starts the next line
             if (statementIndex == statementsForBlock - 1)
             {
                 var lastToken = stmt.GetLastToken();
-                stmt = stmt.ReplaceToken(lastToken, lastToken.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastToken.TrailingTrivia, eolTrivia, endsLine: true)));
+                stmt = stmt.ReplaceToken(lastToken,
+                                         lastToken.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastToken.TrailingTrivia,
+                                                                                                                        eolTrivia,
+                                                                                                                        endsLine: true)));
             }
 
             blockStatements.Add(stmt);
@@ -603,7 +615,10 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
         // of and between them as written (for example "case 1:    // note"); the open brace starts the next line
         var labels = section.Labels;
         var lastLabel = labels.Last();
-        section = section.WithLabels(labels.Replace(lastLabel, lastLabel.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastLabel.GetTrailingTrivia(), eolTrivia, endsLine: true))));
+        section = section.WithLabels(labels.Replace(lastLabel,
+                                                    lastLabel.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastLabel.GetTrailingTrivia(),
+                                                                                                                                   eolTrivia,
+                                                                                                                                   endsLine: true))));
 
         // Separate trailing break from the statements that go into the block
         StatementSyntax trailingBreak = null;
@@ -646,10 +661,14 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             // The close brace's line ends in front of the break's comments, which keep their layout and the blank
             // lines in front of them; the blank-line phase, which runs after this phase, decides those
             trailingBreak = trailingBreak.WithLeadingTrivia(SyntaxFactory.TriviaList(eolTrivia)
-                                                                         .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(trailingBreak.GetLeadingTrivia(), keepBlankLinesAboveFirstComment: true)));
+                                                                         .AddRange(BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(trailingBreak.GetLeadingTrivia(),
+                                                                                                                                    keepBlankLinesAboveFirstComment: true)));
 
             var lastBreakToken = trailingBreak.GetLastToken();
-            trailingBreak = trailingBreak.ReplaceToken(lastBreakToken, lastBreakToken.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastBreakToken.TrailingTrivia, eolTrivia, endsLine: isLastLineEndedByFollowingToken == false)));
+            trailingBreak = trailingBreak.ReplaceToken(lastBreakToken,
+                                                       lastBreakToken.WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(lastBreakToken.TrailingTrivia,
+                                                                                                                                           eolTrivia,
+                                                                                                                                           endsLine: isLastLineEndedByFollowingToken == false)));
 
             sectionStatements.Add(trailingBreak);
         }

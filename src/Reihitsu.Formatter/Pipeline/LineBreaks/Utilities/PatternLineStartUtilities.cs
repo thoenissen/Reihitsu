@@ -86,11 +86,19 @@ internal static class PatternLineStartUtilities
     {
         return token.Kind() switch
                {
-                   SyntaxKind.OpenBraceToken => token.Parent is PropertyPatternClauseSyntax { Parent: RecursivePatternSyntax { Type: null, PositionalPatternClause: null } pattern } clause
+                   SyntaxKind.OpenBraceToken => token.Parent is PropertyPatternClauseSyntax
+                                                             {
+                                                                 Parent: RecursivePatternSyntax
+                                                                 {
+                                                                     Type: null,
+                                                                     PositionalPatternClause: null
+                                                                 } pattern
+                                                             } clause
                                                 && LineBreakTriviaUtilities.SpansMultipleLines(clause.OpenBraceToken, clause.CloseBraceToken)
                                                 && KeepsOpeningDelimiterOnItsLine(pattern, rootConstruct) == false,
                    SyntaxKind.OpenParenToken => token.Parent is ParenthesizedPatternSyntax parenthesized
-                                                && LineBreakTriviaUtilities.SpansMultipleLines(parenthesized.OpenParenToken, parenthesized.CloseParenToken)
+                                                && LineBreakTriviaUtilities.SpansMultipleLines(parenthesized.OpenParenToken,
+                                                                                               parenthesized.CloseParenToken)
                                                 && KeepsOpeningDelimiterOnItsLine(parenthesized, rootConstruct) == false,
                    _ => false
                };

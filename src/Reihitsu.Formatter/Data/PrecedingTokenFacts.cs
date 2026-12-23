@@ -30,7 +30,12 @@ internal readonly struct PrecedingTokenFacts
     /// <param name="trailingTrivia">The kind and text of each trailing trivia of the preceding token, in order</param>
     /// <param name="endsLine">Whether a trailing trivia of the preceding token ends its line</param>
     /// <param name="hasTrailingComment">Whether a trailing trivia of the preceding token is a comment</param>
-    private PrecedingTokenFacts(SyntaxKind kind, bool opensContent, bool isSwitchLabelColon, ImmutableArray<TriviaFact> trailingTrivia, bool endsLine, bool hasTrailingComment)
+    private PrecedingTokenFacts(SyntaxKind kind,
+                                bool opensContent,
+                                bool isSwitchLabelColon,
+                                ImmutableArray<TriviaFact> trailingTrivia,
+                                bool endsLine,
+                                bool hasTrailingComment)
     {
         Kind = kind;
         OpensContent = opensContent;

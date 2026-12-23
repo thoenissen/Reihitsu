@@ -177,7 +177,12 @@ public static class PlaygroundHighlighter
     /// <param name="spans">The coloured spans, in text order</param>
     /// <param name="regionStart">Start of the region, in positions of the reparsed text</param>
     /// <param name="regionEnd">End of the region, in positions of the reparsed text</param>
-    private static void ClassifyChanged(SyntaxNode node, PlaygroundHighlighting previous, TextChange change, List<(TextSpan Span, string ClassName)> spans, ref int regionStart, ref int regionEnd)
+    private static void ClassifyChanged(SyntaxNode node,
+                                        PlaygroundHighlighting previous,
+                                        TextChange change,
+                                        List<(TextSpan Span, string ClassName)> spans,
+                                        ref int regionStart,
+                                        ref int regionEnd)
     {
         foreach (var child in node.ChildNodesAndTokens())
         {
@@ -237,9 +242,14 @@ public static class PlaygroundHighlighter
     /// <param name="previousCategories">The coloured spans of the earlier text</param>
     /// <param name="previousSpan">The span of the earlier text, which holds whole tokens</param>
     /// <param name="shift">The distance from the earlier place to the new one</param>
-    private static void AddPreviousCategories(List<(TextSpan Span, string ClassName)> spans, List<(TextSpan Span, string ClassName)> previousCategories, TextSpan previousSpan, int shift)
+    private static void AddPreviousCategories(List<(TextSpan Span, string ClassName)> spans,
+                                              List<(TextSpan Span, string ClassName)> previousCategories,
+                                              TextSpan previousSpan,
+                                              int shift)
     {
-        for (var index = FindFirstSpanEndingAfter(previousCategories, previousSpan.Start); index < previousCategories.Count && previousCategories[index].Span.End <= previousSpan.End; index++)
+        for (var index = FindFirstSpanEndingAfter(previousCategories, previousSpan.Start);
+             index < previousCategories.Count && previousCategories[index].Span.End <= previousSpan.End;
+             index++)
         {
             var (span, className) = previousCategories[index];
 
@@ -264,7 +274,9 @@ public static class PlaygroundHighlighter
 
         if (child.AsNode() is { } node)
         {
-            for (var candidate = previousRoot.FindNode(previousSpan, getInnermostNodeForTie: true); candidate != null && candidate.FullSpan == previousSpan; candidate = candidate.Parent)
+            for (var candidate = previousRoot.FindNode(previousSpan, getInnermostNodeForTie: true);
+                 candidate != null && candidate.FullSpan == previousSpan;
+                 candidate = candidate.Parent)
             {
                 if (candidate.IsIncrementallyIdenticalTo(node))
                 {
@@ -439,7 +451,11 @@ public static class PlaygroundHighlighter
     /// <param name="regionStart">Start of the changed region, the same in both texts</param>
     /// <param name="oldRegionEnd">End of the changed region in the earlier text</param>
     /// <returns>The lines of the new text</returns>
-    private static List<PlaygroundHighlightedLine> RenderChangedLines(string text, List<(TextSpan Span, string ClassName)> categories, List<PlaygroundHighlightedLine> previousLines, int regionStart, int oldRegionEnd)
+    private static List<PlaygroundHighlightedLine> RenderChangedLines(string text,
+                                                                      List<(TextSpan Span, string ClassName)> categories,
+                                                                      List<PlaygroundHighlightedLine> previousLines,
+                                                                      int regionStart,
+                                                                      int oldRegionEnd)
     {
         // Every line but the last ends with its line break, so a leading line ending in front of the region is unchanged
         var leadingCount = 0;
@@ -481,7 +497,11 @@ public static class PlaygroundHighlighter
     /// <param name="end">End of the range</param>
     /// <param name="isLast">Whether the range ends the text, so that its last line is rendered even when it is empty</param>
     /// <returns>The lines</returns>
-    private static List<PlaygroundHighlightedLine> RenderLines(string text, List<(TextSpan Span, string ClassName)> categories, int start, int end, bool isLast)
+    private static List<PlaygroundHighlightedLine> RenderLines(string text,
+                                                               List<(TextSpan Span, string ClassName)> categories,
+                                                               int start,
+                                                               int end,
+                                                               bool isLast)
     {
         var lines = new List<PlaygroundHighlightedLine>();
         var lineStart = start;
@@ -515,7 +535,9 @@ public static class PlaygroundHighlighter
     /// <param name="categories">The coloured spans of the text</param>
     /// <param name="marks">The spans to mark</param>
     /// <returns>The line</returns>
-    private static PlaygroundHighlightedLine RenderMarkedText(string text, List<(TextSpan Span, string ClassName)> categories, IReadOnlyList<TextSpan> marks)
+    private static PlaygroundHighlightedLine RenderMarkedText(string text,
+                                                              List<(TextSpan Span, string ClassName)> categories,
+                                                              IReadOnlyList<TextSpan> marks)
     {
         // A longer mark encloses the shorter ones that start with it
         var orderedMarks = marks.OrderBy(mark => mark.Start)
@@ -615,7 +637,15 @@ public static class PlaygroundHighlighter
     /// <param name="start">Start of the range</param>
     /// <param name="end">End of the range</param>
     /// <param name="isTopLevel">Whether the range is the whole text, which takes every remaining mark</param>
-    private static void RenderRange(StringBuilder markup, List<Action<RenderTreeBuilder>> frames, string text, List<(TextSpan Span, string ClassName)> categories, List<TextSpan> marks, ref int markIndex, int start, int end, bool isTopLevel)
+    private static void RenderRange(StringBuilder markup,
+                                    List<Action<RenderTreeBuilder>> frames,
+                                    string text,
+                                    List<(TextSpan Span, string ClassName)> categories,
+                                    List<TextSpan> marks,
+                                    ref int markIndex,
+                                    int start,
+                                    int end,
+                                    bool isTopLevel)
     {
         var position = start;
 
@@ -656,7 +686,12 @@ public static class PlaygroundHighlighter
     /// <param name="categories">The coloured spans of the text</param>
     /// <param name="start">Start of the range</param>
     /// <param name="end">End of the range</param>
-    private static void RenderText(StringBuilder markup, List<Action<RenderTreeBuilder>> frames, string text, List<(TextSpan Span, string ClassName)> categories, int start, int end)
+    private static void RenderText(StringBuilder markup,
+                                   List<Action<RenderTreeBuilder>> frames,
+                                   string text,
+                                   List<(TextSpan Span, string ClassName)> categories,
+                                   int start,
+                                   int end)
     {
         var position = start;
 

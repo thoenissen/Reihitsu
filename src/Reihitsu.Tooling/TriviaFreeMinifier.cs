@@ -61,7 +61,8 @@ internal static class TriviaFreeMinifier
 
             if (mismatch < 0)
             {
-                var firstError = reparsed.GetDiagnostics(cancellationToken).FirstOrDefault(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
+                var firstError = reparsed.GetDiagnostics(cancellationToken)
+                                         .FirstOrDefault(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error);
 
                 if (firstError == null)
                 {

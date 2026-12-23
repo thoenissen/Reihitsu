@@ -49,7 +49,8 @@ public class RemoveWhitespaceRunCodeFixProviderBaseTests : BatchCodeFixTestsBase
                                                    RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var numericToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.NumericLiteralToken));
+                                                       var numericToken = root.DescendantTokens()
+                                                                              .First(token => token.IsKind(SyntaxKind.NumericLiteralToken));
                                                        var lastLeadingTrivia = numericToken.LeadingTrivia.Last();
 
                                                        Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -85,7 +86,8 @@ public class RemoveWhitespaceRunCodeFixProviderBaseTests : BatchCodeFixTestsBase
                                                    RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var numericToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.NumericLiteralToken));
+                                                       var numericToken = root.DescendantTokens()
+                                                                              .First(token => token.IsKind(SyntaxKind.NumericLiteralToken));
                                                        var lastLeadingTrivia = numericToken.LeadingTrivia.Last();
 
                                                        Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -135,7 +137,8 @@ public class RemoveWhitespaceRunCodeFixProviderBaseTests : BatchCodeFixTestsBase
                                                    RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var numericToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.NumericLiteralToken));
+                                                       var numericToken = root.DescendantTokens()
+                                                                              .First(token => token.IsKind(SyntaxKind.NumericLiteralToken));
                                                        var lastLeadingTrivia = numericToken.LeadingTrivia.Last();
 
                                                        Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -184,7 +187,8 @@ public class RemoveWhitespaceRunCodeFixProviderBaseTests : BatchCodeFixTestsBase
                                                    RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var openParenToken = root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.OpenParenToken));
+                                                       var openParenToken = root.DescendantTokens()
+                                                                                .Last(token => token.IsKind(SyntaxKind.OpenParenToken));
                                                        var firstTrailingTrivia = openParenToken.TrailingTrivia.First();
 
                                                        Assert.IsTrue(firstTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -219,7 +223,8 @@ public class RemoveWhitespaceRunCodeFixProviderBaseTests : BatchCodeFixTestsBase
                                                    RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var openParenToken = root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.OpenParenToken));
+                                                       var openParenToken = root.DescendantTokens()
+                                                                                .Last(token => token.IsKind(SyntaxKind.OpenParenToken));
                                                        var firstTrailingTrivia = openParenToken.TrailingTrivia.First();
 
                                                        Assert.IsTrue(firstTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -251,7 +256,8 @@ public class RemoveWhitespaceRunCodeFixProviderBaseTests : BatchCodeFixTestsBase
                                                    RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var openParenToken = root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.OpenParenToken));
+                                                       var openParenToken = root.DescendantTokens()
+                                                                                .Last(token => token.IsKind(SyntaxKind.OpenParenToken));
                                                        var firstTrailingTrivia = openParenToken.TrailingTrivia.First();
 
                                                        Assert.IsTrue(firstTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),

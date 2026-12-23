@@ -38,7 +38,8 @@ public class LineBreakTriviaUtilitiesTests
         var result = LineBreakTriviaUtilities.PrependEndOfLine(token, "\n");
 
         // Assert
-        Assert.IsTrue(result.LeadingTrivia.Count > 0 && result.LeadingTrivia[0].IsKind(SyntaxKind.EndOfLineTrivia), "An end-of-line trivia should be prepended.");
+        Assert.IsTrue(result.LeadingTrivia.Count > 0 && result.LeadingTrivia[0].IsKind(SyntaxKind.EndOfLineTrivia),
+                      "An end-of-line trivia should be prepended.");
         Assert.AreEqual("\n", result.LeadingTrivia[0].ToString(), "The prepended end-of-line should use the requested sequence.");
     }
 
@@ -110,7 +111,9 @@ public class LineBreakTriviaUtilitiesTests
         var result = LineBreakTriviaUtilities.CollapseTokenToSameLine(method, tokenAfterAttribute);
 
         // Assert
-        Assert.AreSame(method, result, "The collapse must be refused and return the same node so the directive keeps its own line and callers terminate.");
+        Assert.AreSame(method,
+                       result,
+                       "The collapse must be refused and return the same node so the directive keeps its own line and callers terminate.");
     }
 
     /// <summary>
@@ -260,7 +263,9 @@ public class LineBreakTriviaUtilitiesTests
 
         // Assert
         Assert.AreEqual(comma.TrailingTrivia, result, "The helper should keep the trailing trivia as it is.");
-        Assert.AreEqual("    /* one\n       two */ ", token.LeadingTrivia.ToFullString(), "The fixture's comment should stand in the leading trivia of the token.");
+        Assert.AreEqual("    /* one\n       two */ ",
+                        token.LeadingTrivia.ToFullString(),
+                        "The fixture's comment should stand in the leading trivia of the token.");
     }
 
     /// <summary>

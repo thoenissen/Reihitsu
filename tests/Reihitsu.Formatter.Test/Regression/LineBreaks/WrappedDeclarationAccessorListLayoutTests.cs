@@ -520,12 +520,16 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("interface I\n{\n    int this[int a, // a\n             int b]\n    {\n        get;\n        set;\n    }\n}", endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("interface I\n{\n    int this[int a, // a\n             int b]\n    {\n        get;\n        set;\n    }\n}",
+                                                                       endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<IndexerDeclarationSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(target, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings("    int this[int a, // a\n             int b] { get; set; }", endOfLine), result.ToFullString().TrimEnd('\r', '\n'), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings("    int this[int a, // a\n             int b] { get; set; }", endOfLine),
+                            result.ToFullString().TrimEnd('\r', '\n'),
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -582,7 +586,9 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), resultText, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                                resultText,
+                                $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

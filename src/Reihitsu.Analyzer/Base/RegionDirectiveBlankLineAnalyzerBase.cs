@@ -71,8 +71,13 @@ public abstract class RegionDirectiveBlankLineAnalyzerBase : DiagnosticAnalyzerB
             var directiveLine = sourceText.Lines.GetLineFromPosition(trivia.SpanStart);
             var directiveLineIndex = directiveLine.LineNumber;
             var isMissing = _requirePrecedingBlankLine
-                                ? RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(sourceText, directiveLineIndex, openBraceEndLineIndices)
-                                : RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineAfter(sourceText, directiveLineIndex, trivia.GetStructure() is EndRegionDirectiveTriviaSyntax, closeBraceStartLineIndices);
+                                ? RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineBefore(sourceText,
+                                                                                                     directiveLineIndex,
+                                                                                                     openBraceEndLineIndices)
+                                : RegionDirectiveBlankLineUtilities.IsMissingRequiredBlankLineAfter(sourceText,
+                                                                                                    directiveLineIndex,
+                                                                                                    trivia.GetStructure() is EndRegionDirectiveTriviaSyntax,
+                                                                                                    closeBraceStartLineIndices);
 
             if (isMissing)
             {

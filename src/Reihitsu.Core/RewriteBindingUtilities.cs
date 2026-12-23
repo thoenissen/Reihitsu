@@ -40,7 +40,11 @@ public static class RewriteBindingUtilities
     /// <param name="replacementConvertedType">The type the replacement converts to, when the code binds as before</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the code binds as before; <see langword="false"/> when it does not, or when the code around the expression cannot be bound again</returns>
-    public static bool BindsAsBefore(SemanticModel semanticModel, ExpressionSyntax expression, ExpressionSyntax replacement, out ITypeSymbol replacementConvertedType, CancellationToken cancellationToken)
+    public static bool BindsAsBefore(SemanticModel semanticModel,
+                                     ExpressionSyntax expression,
+                                     ExpressionSyntax replacement,
+                                     out ITypeSymbol replacementConvertedType,
+                                     CancellationToken cancellationToken)
     {
         replacementConvertedType = null;
 
@@ -66,14 +70,16 @@ public static class RewriteBindingUtilities
         var replacedNodes = GetBoundNodes(replacedExpression, replacedRoot);
 
         if (replacedModel.GetConversion(replacedExpression, cancellationToken).Exists == false
-            || CountErrors(replacedModel.GetOperation(replacedRoot, cancellationToken), [.. replacedNodes], replacedExpression) > CountErrors(semanticModel.GetOperation(bindingRoot, cancellationToken), [.. originalNodes], expression))
+            || CountErrors(replacedModel.GetOperation(replacedRoot, cancellationToken), [.. replacedNodes], replacedExpression)
+               > CountErrors(semanticModel.GetOperation(bindingRoot, cancellationToken), [.. originalNodes], expression))
         {
             return false;
         }
 
         for (var index = 0; index < originalNodes.Count; index++)
         {
-            if (GetBoundSymbolText(semanticModel, originalNodes[index], cancellationToken) != GetBoundSymbolText(replacedModel, replacedNodes[index], cancellationToken))
+            if (GetBoundSymbolText(semanticModel, originalNodes[index], cancellationToken)
+                != GetBoundSymbolText(replacedModel, replacedNodes[index], cancellationToken))
             {
                 return false;
             }
@@ -93,10 +99,14 @@ public static class RewriteBindingUtilities
     /// <param name="replacement">Replacement of the expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the code binds as before and the converted type stays the same</returns>
-    public static bool BindsAsBeforeWithSameConvertedType(SemanticModel semanticModel, ExpressionSyntax expression, ExpressionSyntax replacement, CancellationToken cancellationToken)
+    public static bool BindsAsBeforeWithSameConvertedType(SemanticModel semanticModel,
+                                                          ExpressionSyntax expression,
+                                                          ExpressionSyntax replacement,
+                                                          CancellationToken cancellationToken)
     {
         return BindsAsBefore(semanticModel, expression, replacement, out var replacementConvertedType, cancellationToken)
-               && SymbolEqualityComparer.Default.Equals(replacementConvertedType, semanticModel.GetTypeInfo(expression, cancellationToken).ConvertedType);
+               && SymbolEqualityComparer.Default.Equals(replacementConvertedType,
+                                                        semanticModel.GetTypeInfo(expression, cancellationToken).ConvertedType);
     }
 
     /// <summary>
@@ -168,7 +178,8 @@ public static class RewriteBindingUtilities
     private static bool IsBindingRootCandidate(SyntaxNode ancestor)
     {
         return (ancestor is StatementSyntax and not BlockSyntax)
-               || (ancestor is (EqualsValueClauseSyntax or ArrowExpressionClauseSyntax) && ancestor.Ancestors().OfType<StatementSyntax>().Any() == false)
+               || (ancestor is (EqualsValueClauseSyntax or ArrowExpressionClauseSyntax)
+                   && ancestor.Ancestors().OfType<StatementSyntax>().Any() == false)
                || ancestor is ConstructorInitializerSyntax
                || ancestor is PrimaryConstructorBaseTypeSyntax;
     }
@@ -181,7 +192,10 @@ public static class RewriteBindingUtilities
     /// <param name="replacedRoot">Replaced node</param>
     /// <param name="replacedModel">Semantic model of the replaced node</param>
     /// <returns><see langword="true"/> if the replaced node could be bound</returns>
-    private static bool TryGetSpeculativeSemanticModel(SemanticModel semanticModel, SyntaxNode bindingRoot, SyntaxNode replacedRoot, out SemanticModel replacedModel)
+    private static bool TryGetSpeculativeSemanticModel(SemanticModel semanticModel,
+                                                       SyntaxNode bindingRoot,
+                                                       SyntaxNode replacedRoot,
+                                                       out SemanticModel replacedModel)
     {
         var position = bindingRoot.SpanStart;
 
@@ -191,8 +205,12 @@ public static class RewriteBindingUtilities
                {
                    StatementSyntax statement => semanticModel.TryGetSpeculativeSemanticModel(position, statement, out replacedModel),
                    EqualsValueClauseSyntax initializer => semanticModel.TryGetSpeculativeSemanticModel(position, initializer, out replacedModel),
-                   ArrowExpressionClauseSyntax expressionBody => semanticModel.TryGetSpeculativeSemanticModel(position, expressionBody, out replacedModel),
-                   ConstructorInitializerSyntax constructorInitializer => semanticModel.TryGetSpeculativeSemanticModel(position, constructorInitializer, out replacedModel),
+                   ArrowExpressionClauseSyntax expressionBody => semanticModel.TryGetSpeculativeSemanticModel(position,
+                                                                                                              expressionBody,
+                                                                                                              out replacedModel),
+                   ConstructorInitializerSyntax constructorInitializer => semanticModel.TryGetSpeculativeSemanticModel(position,
+                                                                                                                       constructorInitializer,
+                                                                                                                       out replacedModel),
                    PrimaryConstructorBaseTypeSyntax baseType => semanticModel.TryGetSpeculativeSemanticModel(position, baseType, out replacedModel),
                    _ => false,
                };

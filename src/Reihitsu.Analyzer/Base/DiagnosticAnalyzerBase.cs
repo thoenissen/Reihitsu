@@ -48,9 +48,17 @@ public class DiagnosticAnalyzerBase : DiagnosticAnalyzer
     internal DiagnosticAnalyzerBase(string diagnosticId, DiagnosticCategory category, bool isEnabledByDefault)
     {
         var title = new LocalizableResourceString(diagnosticId + "Title", AnalyzerResources.ResourceManager, typeof(AnalyzerResources));
-        var messageFormat = new LocalizableResourceString(diagnosticId + "MessageFormat", AnalyzerResources.ResourceManager, typeof(AnalyzerResources));
+        var messageFormat = new LocalizableResourceString(diagnosticId + "MessageFormat",
+                                                          AnalyzerResources.ResourceManager,
+                                                          typeof(AnalyzerResources));
 
-        _rule = new DiagnosticDescriptor(diagnosticId, title, messageFormat, category.ToString(), DiagnosticSeverity.Warning, isEnabledByDefault, helpLinkUri: $"https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/{diagnosticId}.md");
+        _rule = new DiagnosticDescriptor(diagnosticId,
+                                         title,
+                                         messageFormat,
+                                         category.ToString(),
+                                         DiagnosticSeverity.Warning,
+                                         isEnabledByDefault,
+                                         helpLinkUri: $"https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/{diagnosticId}.md");
         _supportedDiagnostics = [_rule];
     }
 

@@ -165,7 +165,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider : 
         var openingLine = sourceText.Lines.GetLineFromPosition(node.Span.Start);
         var closingLine = sourceText.Lines.GetLineFromPosition(node.Span.End);
         var closingLineText = sourceText.ToString(closingLine.Span);
-        var spacesWidth = RawStringLiteralUtilities.GetStrippedIndentationSpacesWidth(closingLineText, RawStringLiteralUtilities.GetLeadingWhitespaceLength(closingLineText) + delta);
+        var spacesWidth = RawStringLiteralUtilities.GetStrippedIndentationSpacesWidth(closingLineText,
+                                                                                      RawStringLiteralUtilities.GetLeadingWhitespaceLength(closingLineText)
+                                                                                      + delta);
         var changes = new List<TextChange>();
 
         for (var lineNumber = openingLine.LineNumber + 1; lineNumber <= closingLine.LineNumber; lineNumber++)
@@ -234,7 +236,9 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider : 
                     || literalExpression.Token.IsKind(SyntaxKind.Utf8MultiLineRawStringLiteralToken)))
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5202Title,
-                                                          cancellationToken => ApplyCodeFixAsync(context.Document, literalExpression, cancellationToken),
+                                                          cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                 literalExpression,
+                                                                                                 cancellationToken),
                                                           nameof(RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider)),
                                         diagnostic);
             }
@@ -243,14 +247,18 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider : 
             {
                 sourceText ??= await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
-                if (ChangesValueOfNestedRawString(sourceText, interpolatedString, RawStringLiteralUtilities.GetClosingLineShift(sourceText, interpolatedString))
+                if (ChangesValueOfNestedRawString(sourceText,
+                                                  interpolatedString,
+                                                  RawStringLiteralUtilities.GetClosingLineShift(sourceText, interpolatedString))
                     || HasTabIndentedNestedRawString(sourceText, interpolatedString))
                 {
                     continue;
                 }
 
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5202Title,
-                                                          cancellationToken => ApplyCodeFixAsync(context.Document, interpolatedString, cancellationToken),
+                                                          cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                 interpolatedString,
+                                                                                                 cancellationToken),
                                                           nameof(RH5202RawStringLiteralsShouldBeFormattedCorrectlyCodeFixProvider)),
                                         diagnostic);
             }

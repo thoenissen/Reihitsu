@@ -149,7 +149,8 @@ public static class TriviaFreeCommand
 
                 if (clone.ErrorMessage != null)
                 {
-                    await error.WriteLineAsync($"{MessagePrefix}could not clone {location}: {clone.ErrorMessage}".AsMemory(), cancellationToken).ConfigureAwait(false);
+                    await error.WriteLineAsync($"{MessagePrefix}could not clone {location}: {clone.ErrorMessage}".AsMemory(), cancellationToken)
+                               .ConfigureAwait(false);
 
                     return ExitCodes.Error;
                 }
@@ -188,7 +189,9 @@ public static class TriviaFreeCommand
             await WriteCorpusReportAsync(name, commit, results, output, cancellationToken).ConfigureAwait(false);
         }
 
-        await output.WriteLineAsync($"TRIVIA-FREE: {passed} / {measured} passed ({FormatRate(passed, measured)}), {accepted} accepted gaps".AsMemory(), cancellationToken).ConfigureAwait(false);
+        await output.WriteLineAsync($"TRIVIA-FREE: {passed} / {measured} passed ({FormatRate(passed, measured)}), {accepted} accepted gaps".AsMemory(),
+                                    cancellationToken)
+                    .ConfigureAwait(false);
 
         return ExitCodes.Success;
     }
@@ -242,7 +245,10 @@ public static class TriviaFreeCommand
                          }
                          catch (Exception exception)
                          {
-                             results[index] = new TriviaFreeFileResult(path, TriviaFreeFileStatus.MeasurementError, $"{exception.GetType().Name}: {exception.Message}", []);
+                             results[index] = new TriviaFreeFileResult(path,
+                                                                       TriviaFreeFileStatus.MeasurementError,
+                                                                       $"{exception.GetType().Name}: {exception.Message}",
+                                                                       []);
                          }
                      });
 
@@ -259,7 +265,11 @@ public static class TriviaFreeCommand
     /// <param name="output">Standard output writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A task representing the asynchronous operation</returns>
-    private static async Task WriteCorpusReportAsync(string name, string commit, TriviaFreeFileResult[] results, TextWriter output, CancellationToken cancellationToken)
+    private static async Task WriteCorpusReportAsync(string name,
+                                                     string commit,
+                                                     TriviaFreeFileResult[] results,
+                                                     TextWriter output,
+                                                     CancellationToken cancellationToken)
     {
         var measured = results.Count(result => result.IsMeasured);
         var passed = Count(results, TriviaFreeFileStatus.Passed);
@@ -327,7 +337,8 @@ public static class TriviaFreeCommand
     {
         var classes = results.SelectMany(result => result.Differences.Where(difference => difference.IsAccepted == isAccepted)
                                                                      .Select(difference => (result.Path, Difference: difference)))
-                             .GroupBy(occurrence => $"{GetKindName(occurrence.Difference.Kind)} in {occurrence.Difference.OwnerKind}", StringComparer.Ordinal)
+                             .GroupBy(occurrence => $"{GetKindName(occurrence.Difference.Kind)} in {occurrence.Difference.OwnerKind}",
+                                      StringComparer.Ordinal)
                              .OrderByDescending(group => group.Count())
                              .ThenBy(group => group.Key, StringComparer.Ordinal)
                              .ToList();
@@ -464,13 +475,17 @@ public static class TriviaFreeCommand
     /// <param name="clones">Receives the temporary directory, which the caller deletes</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The directory and the commit of the clone, or the reason it failed</returns>
-    private static async Task<(string Directory, string Commit, string ErrorMessage)> CloneAsync(string url, List<string> clones, CancellationToken cancellationToken)
+    private static async Task<(string Directory, string Commit, string ErrorMessage)> CloneAsync(string url,
+                                                                                                 List<string> clones,
+                                                                                                 CancellationToken cancellationToken)
     {
         var directory = Path.Combine(Path.GetTempPath(), "reihitsu-trivia-free-" + Guid.NewGuid().ToString("N"));
 
         clones.Add(directory);
 
-        var clone = await RunGitAsync(Path.GetTempPath(), ["clone", "--depth", "1", "--quiet", "--", url, directory], cancellationToken).ConfigureAwait(false);
+        var clone = await RunGitAsync(Path.GetTempPath(),
+                                      ["clone", "--depth", "1", "--quiet", "--", url, directory],
+                                      cancellationToken).ConfigureAwait(false);
 
         if (clone.ExitCode != 0)
         {
@@ -490,7 +505,8 @@ public static class TriviaFreeCommand
     {
         var executableName = OperatingSystem.IsWindows() ? "git.exe" : "git";
 
-        foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? string.Empty).Split(Path.PathSeparator,
+                                                                                                     StringSplitOptions.RemoveEmptyEntries))
         {
             var candidate = Path.Combine(directory, executableName);
 
@@ -510,7 +526,9 @@ public static class TriviaFreeCommand
     /// <param name="arguments">Arguments passed to git</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The exit code, the trimmed standard output, and the last line of standard error or why git did not start</returns>
-    private static async Task<(int ExitCode, string Output, string Error)> RunGitAsync(string workingDirectory, string[] arguments, CancellationToken cancellationToken)
+    private static async Task<(int ExitCode, string Output, string Error)> RunGitAsync(string workingDirectory,
+                                                                                       string[] arguments,
+                                                                                       CancellationToken cancellationToken)
     {
         var startInfo = new ProcessStartInfo(ResolveGitExecutable())
                         {

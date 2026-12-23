@@ -91,7 +91,8 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixCostTests
                 var longInput = await CreateInputAsync(workspace, BaseLength * LinearCostVerifier.GrowthFactor, endOfLine).ConfigureAwait(false);
 
                 Assert.AreEqual(CreateSource(BaseLength, endOfLine, true), await ApplyAsync(baseInput).ConfigureAwait(false));
-                Assert.AreEqual(CreateSource(BaseLength * LinearCostVerifier.GrowthFactor, endOfLine, true), await ApplyAsync(longInput).ConfigureAwait(false));
+                Assert.AreEqual(CreateSource(BaseLength * LinearCostVerifier.GrowthFactor, endOfLine, true),
+                                await ApplyAsync(longInput).ConfigureAwait(false));
 
                 await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                                   endingName,
@@ -102,7 +103,8 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixCostTests
                                                                   LongRepetitions,
                                                                   true,
                                                                   () => ApplyAsync(baseInput),
-                                                                  () => ApplyAsync(longInput)).ConfigureAwait(false);
+                                                                  () => ApplyAsync(longInput))
+                                        .ConfigureAwait(false);
             }
         }
     }

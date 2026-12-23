@@ -56,7 +56,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     {
         (initializer, nameToken) = node switch
                                    {
-                                       VariableDeclaratorSyntax { Parent.Parent: FieldDeclarationSyntax or EventFieldDeclarationSyntax } variable => (variable.Initializer, variable.Identifier),
+                                       VariableDeclaratorSyntax
+                                       {
+                                           Parent.Parent: FieldDeclarationSyntax
+                                                          or EventFieldDeclarationSyntax
+                                       } variable => (variable.Initializer, variable.Identifier),
                                        PropertyDeclarationSyntax property => (property.Initializer, property.Identifier),
                                        _ => ((EqualsValueClauseSyntax)null, default(SyntaxToken))
                                    };
@@ -75,7 +79,9 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
                                                           DefaultLimit);
 
         context.RegisterSyntaxNodeAction(analysisContext => OnMember(analysisContext, limit), MemberBodyUtilities.MemberKinds);
-        context.RegisterSyntaxNodeAction(analysisContext => OnInitializer(analysisContext, limit), SyntaxKind.VariableDeclarator, SyntaxKind.PropertyDeclaration);
+        context.RegisterSyntaxNodeAction(analysisContext => OnInitializer(analysisContext, limit),
+                                         SyntaxKind.VariableDeclarator,
+                                         SyntaxKind.PropertyDeclaration);
     }
 
     /// <summary>
@@ -88,7 +94,11 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     /// <param name="limit">Limit that applies</param>
     private void Judge(SyntaxNodeAnalysisContext context, SyntaxNode body, IMethodSymbol member, SyntaxToken nameToken, int limit)
     {
-        var complexity = CognitiveComplexityWalker.Compute(body, context.SemanticModel, member, context.CancellationToken, out var hasNestedStructure);
+        var complexity = CognitiveComplexityWalker.Compute(body,
+                                                           context.SemanticModel,
+                                                           member,
+                                                           context.CancellationToken,
+                                                           out var hasNestedStructure);
 
         if (hasNestedStructure
             && ConfiguredLimitUtilities.ExceedsLimit(complexity, limit))

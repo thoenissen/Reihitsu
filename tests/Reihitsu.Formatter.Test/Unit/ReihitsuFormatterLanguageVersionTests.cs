@@ -368,10 +368,15 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
 
                 Assert.IsNotNull(target);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, root, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                           target,
+                                                                                           root,
+                                                                                           TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.StartsWith(NormalizeLineEndings("public class A\n{\n}\n", endOfLine), resultText, $"The empty class must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.StartsWith(NormalizeLineEndings("public class A\n{\n}\n", endOfLine),
+                                  resultText,
+                                  $"The empty class must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -395,10 +400,15 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
 
                 Assert.IsNotNull(target);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, root, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                           target,
+                                                                                           root,
+                                                                                           TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
-                Assert.StartsWith(NormalizeLineEndings("public class A;\n", endOfLine), resultText, $"The empty class must convert under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.StartsWith(NormalizeLineEndings("public class A;\n", endOfLine),
+                                  resultText,
+                                  $"The empty class must convert under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -416,9 +426,12 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                                                   CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11),
                                                   cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatNode(tree.GetRoot(TestContext.CancellationToken), cancellationToken: TestContext.CancellationToken).Output;
+            var result = ReihitsuFormatter.FormatNode(tree.GetRoot(TestContext.CancellationToken),
+                                                      cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(TopLevelBracedExpected, endOfLine), result.ToFullString(), $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(TopLevelBracedExpected, endOfLine),
+                            result.ToFullString(),
+                            $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -582,16 +595,24 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var source = NormalizeLineEndings(SpecEmptyClassInput, endOfLine);
-            var csharp11Tree = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11), cancellationToken: TestContext.CancellationToken);
-            var csharp12Tree = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp12), cancellationToken: TestContext.CancellationToken);
+            var csharp11Tree = CSharpSyntaxTree.ParseText(source,
+                                                          CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11),
+                                                          cancellationToken: TestContext.CancellationToken);
+            var csharp12Tree = CSharpSyntaxTree.ParseText(source,
+                                                          CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp12),
+                                                          cancellationToken: TestContext.CancellationToken);
             var csharp11Target = csharp11Tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
             var csharp12Target = csharp12Tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
 
             var csharp11Result = ReihitsuFormatter.FormatNode(csharp11Target, cancellationToken: TestContext.CancellationToken).Output;
             var csharp12Result = ReihitsuFormatter.FormatNode(csharp12Target, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(source, csharp11Result.ToFullString(), $"The C# 11 class must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual("class Empty;", csharp12Result.ToFullString(), $"The C# 12 class must convert under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(source,
+                            csharp11Result.ToFullString(),
+                            $"The C# 11 class must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("class Empty;",
+                            csharp12Result.ToFullString(),
+                            $"The C# 12 class must convert under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -608,9 +629,12 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                                                   CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp12),
                                                   cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatNode(tree.GetRoot(TestContext.CancellationToken), cancellationToken: TestContext.CancellationToken).Output;
+            var result = ReihitsuFormatter.FormatNode(tree.GetRoot(TestContext.CancellationToken),
+                                                      cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(NormalizeLineEndings(TopLevelSemicolonExpected, endOfLine), result.ToFullString(), $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(TopLevelSemicolonExpected, endOfLine),
+                            result.ToFullString(),
+                            $"FormatNode output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -625,11 +649,14 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var source = NormalizeLineEndings(SpecEmptyClassInput, endOfLine);
-            var detachedRoot = SyntaxFactory.ParseCompilationUnit(source, options: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11));
+            var detachedRoot = SyntaxFactory.ParseCompilationUnit(source,
+                                                                  options: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11));
 
             var result = ReihitsuFormatter.FormatNode(detachedRoot, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(source, result.ToFullString(), $"The detached C# 11 node must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(source,
+                            result.ToFullString(),
+                            $"The detached C# 11 node must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -644,8 +671,10 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var source = NormalizeLineEndings(SpecEmptyClassInput, endOfLine);
-            var csharp11Member = SyntaxFactory.ParseMemberDeclaration(source, options: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11));
-            var csharp12Member = SyntaxFactory.ParseMemberDeclaration(source, options: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp12));
+            var csharp11Member = SyntaxFactory.ParseMemberDeclaration(source,
+                                                                      options: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11));
+            var csharp12Member = SyntaxFactory.ParseMemberDeclaration(source,
+                                                                      options: CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp12));
 
             Assert.IsNotNull(csharp11Member);
             Assert.IsNotNull(csharp12Member);
@@ -653,8 +682,12 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
             var csharp11Result = ReihitsuFormatter.FormatNode(csharp11Member, cancellationToken: TestContext.CancellationToken).Output;
             var csharp12Result = ReihitsuFormatter.FormatNode(csharp12Member, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(source, csharp11Result.ToFullString(), $"The detached C# 11 member must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual("class Empty;", csharp12Result.ToFullString(), $"The detached C# 12 member must convert under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(source,
+                            csharp11Result.ToFullString(),
+                            $"The detached C# 11 member must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("class Empty;",
+                            csharp12Result.ToFullString(),
+                            $"The detached C# 12 member must convert under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -672,11 +705,15 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                                          .AddMembers(SyntaxFactory.ClassDeclaration("Empty"))
                                          .NormalizeWhitespace(eol: endOfLine);
 
-            Assert.AreEqual(NormalizeLineEndings(SpecEmptyClassInput, endOfLine), builtRoot.ToFullString(), $"The built node must match the spec input under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(SpecEmptyClassInput, endOfLine),
+                            builtRoot.ToFullString(),
+                            $"The built node must match the spec input under {DescribeLineEnding(endOfLine)} line endings.");
 
             var result = ReihitsuFormatter.FormatNode(builtRoot, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual("class Empty;", result.ToFullString(), $"The built node must convert under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("class Empty;",
+                            result.ToFullString(),
+                            $"The built node must convert under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -692,14 +729,20 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
         {
             var source = NormalizeLineEndings(SpecEmptyClassInput, endOfLine);
             var parsedRoot = SyntaxFactory.ParseCompilationUnit(source);
-            var csharp11Root = CSharpSyntaxTree.Create(parsedRoot, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11)).GetRoot(TestContext.CancellationToken);
-            var csharp12Root = CSharpSyntaxTree.Create(parsedRoot, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp12)).GetRoot(TestContext.CancellationToken);
+            var csharp11Root = CSharpSyntaxTree.Create(parsedRoot, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11))
+                                               .GetRoot(TestContext.CancellationToken);
+            var csharp12Root = CSharpSyntaxTree.Create(parsedRoot, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp12))
+                                               .GetRoot(TestContext.CancellationToken);
 
             var csharp11Result = ReihitsuFormatter.FormatNode(csharp11Root, cancellationToken: TestContext.CancellationToken).Output;
             var csharp12Result = ReihitsuFormatter.FormatNode(csharp12Root, cancellationToken: TestContext.CancellationToken).Output;
 
-            Assert.AreEqual(source, csharp11Result.ToFullString(), $"The C# 11 root must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
-            Assert.AreEqual("class Empty;", csharp12Result.ToFullString(), $"The C# 12 root must convert under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(source,
+                            csharp11Result.ToFullString(),
+                            $"The C# 11 root must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("class Empty;",
+                            csharp12Result.ToFullString(),
+                            $"The C# 12 root must convert under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -722,7 +765,9 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     [Requirement("FMT-PIPE-008")]
     public void FormatNodeKeepsParseOptionsOfNodeReturnedByReplaceToken()
     {
-        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => declaration.ReplaceToken(declaration.Identifier, sameIdentifier), true);
+        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => declaration.ReplaceToken(declaration.Identifier,
+                                                                                                                 sameIdentifier),
+                                      true);
     }
 
     /// <summary>
@@ -745,7 +790,9 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     [Requirement("FMT-PIPE-008")]
     public void FormatNodeKeepsParseOptionsOfRootReturnedByReplaceNode()
     {
-        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => root.ReplaceNode(declaration, declaration.WithIdentifier(sameIdentifier)), true);
+        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => root.ReplaceNode(declaration,
+                                                                                                         declaration.WithIdentifier(sameIdentifier)),
+                                      true);
     }
 
     /// <summary>
@@ -760,7 +807,9 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                                       {
                                           var unchanged = declaration.WithIdentifier(declaration.Identifier);
 
-                                          Assert.AreSame(declaration, unchanged, "A WithIdentifier call that changes nothing must return the node itself.");
+                                          Assert.AreSame(declaration,
+                                                         unchanged,
+                                                         "A WithIdentifier call that changes nothing must return the node itself.");
 
                                           return unchanged;
                                       },
@@ -786,7 +835,8 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     [Requirement("FMT-PIPE-008")]
     public void FormatNodeFormatsNodeChangedByWithAdditionalAnnotationsForTheNewestSupportedVersion()
     {
-        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => declaration.WithAdditionalAnnotations(new SyntaxAnnotation()), false);
+        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => declaration.WithAdditionalAnnotations(new SyntaxAnnotation()),
+                                      false);
     }
 
     /// <summary>
@@ -797,7 +847,8 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     [Requirement("FMT-PIPE-008")]
     public void FormatNodeFormatsCompilationUnitBuiltAroundParsedClassForTheNewestSupportedVersion()
     {
-        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => SyntaxFactory.CompilationUnit().AddMembers(declaration), false);
+        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => SyntaxFactory.CompilationUnit().AddMembers(declaration),
+                                      false);
     }
 
     /// <summary>
@@ -809,7 +860,8 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     [Requirement("FMT-PIPE-008")]
     public void FormatNodeFormatsEditOfChangedNodeForTheNewestSupportedVersion()
     {
-        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => declaration.WithIdentifier(sameIdentifier).WithoutTrivia(), false);
+        AssertFormatNodeOfDerivedNode((root, declaration, sameIdentifier, endOfLine) => declaration.WithIdentifier(sameIdentifier).WithoutTrivia(),
+                                      false);
     }
 
     /// <summary>
@@ -834,29 +886,38 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     /// </summary>
     /// <param name="derive">Derives the node to format from the compilation unit, its class, an identifier token with the same text and trivia as the class identifier, and the line ending</param>
     /// <param name="keepsCSharp11">Whether the derived node reports the C# 11 tree, so the empty class stays braced; otherwise it is converted for the newest supported version</param>
-    private void AssertFormatNodeOfDerivedNode(Func<CompilationUnitSyntax, ClassDeclarationSyntax, SyntaxToken, string, SyntaxNode> derive, bool keepsCSharp11)
+    private void AssertFormatNodeOfDerivedNode(Func<CompilationUnitSyntax, ClassDeclarationSyntax, SyntaxToken, string, SyntaxNode> derive,
+                                               bool keepsCSharp11)
     {
         foreach (var endOfLine in _lineEndings)
         {
             var source = NormalizeLineEndings(SpecEmptyClassInput, endOfLine);
-            var tree = CSharpSyntaxTree.ParseText(source, CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(source,
+                                                  CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp11),
+                                                  cancellationToken: TestContext.CancellationToken);
             var root = (CompilationUnitSyntax)tree.GetRoot(TestContext.CancellationToken);
             var declaration = (ClassDeclarationSyntax)root.Members[0];
             var sameIdentifier = SyntaxFactory.Identifier(declaration.Identifier.LeadingTrivia, "Empty", declaration.Identifier.TrailingTrivia);
 
             var node = derive(root, declaration, sameIdentifier, endOfLine);
 
-            Assert.AreEqual(source, node.ToFullString(), $"The derived node must keep the input text under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(source,
+                            node.ToFullString(),
+                            $"The derived node must keep the input text under {DescribeLineEnding(endOfLine)} line endings.");
 
             var result = ReihitsuFormatter.FormatNode(node, cancellationToken: TestContext.CancellationToken).Output;
 
             if (keepsCSharp11)
             {
-                Assert.AreEqual(source, result.ToFullString(), $"The derived node must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(source,
+                                result.ToFullString(),
+                                $"The derived node must stay braced under {DescribeLineEnding(endOfLine)} line endings.");
             }
             else
             {
-                Assert.AreEqual("class Empty;", result.ToFullString(), $"The derived node must convert under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual("class Empty;",
+                                result.ToFullString(),
+                                $"The derived node must convert under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }
@@ -875,16 +936,26 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var normalizedExpected = NormalizeLineEndings(expected, endOfLine);
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                  parseOptions,
+                                                  cancellationToken: TestContext.CancellationToken);
 
-            var actual = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output.GetRoot(TestContext.CancellationToken).ToFullString();
+            var actual = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                                          .Output
+                                          .GetRoot(TestContext.CancellationToken)
+                                          .ToFullString();
 
             Assert.AreEqual(normalizedExpected, actual, $"FormatSyntaxTree output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
 
             var secondTree = CSharpSyntaxTree.ParseText(actual, parseOptions, cancellationToken: TestContext.CancellationToken);
-            var secondPass = ReihitsuFormatter.FormatSyntaxTree(secondTree, TestContext.CancellationToken).Output.GetRoot(TestContext.CancellationToken).ToFullString();
+            var secondPass = ReihitsuFormatter.FormatSyntaxTree(secondTree, TestContext.CancellationToken)
+                                              .Output
+                                              .GetRoot(TestContext.CancellationToken)
+                                              .ToFullString();
 
-            Assert.AreEqual(normalizedExpected, secondPass, $"FormatSyntaxTree is not idempotent under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(normalizedExpected,
+                            secondPass,
+                            $"FormatSyntaxTree is not idempotent under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -959,7 +1030,10 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                 Assert.IsNotNull(target);
 
                 var result = withContext
-                                 ? (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, root, TestContext.CancellationToken)).Output
+                                 ? (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 target,
+                                                                                                 root,
+                                                                                                 TestContext.CancellationToken)).Output
                                  : (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
 
                 await AssertDocumentText(result, NormalizeLineEndings(expected, endOfLine), endOfLine);

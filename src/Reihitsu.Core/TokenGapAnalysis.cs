@@ -136,7 +136,10 @@ public readonly struct TokenGapAnalysis
     /// <param name="hasPreviousToken">Whether a token precedes <paramref name="token"/></param>
     /// <param name="previousTokenTrailingTrivia">The trailing trivia of the preceding token; ignored when there is none</param>
     /// <returns><see langword="true"/> if the trivia starts its line; otherwise, <see langword="false"/></returns>
-    public static bool StartsLineAtLeadingTriviaIndex(SyntaxToken token, int leadingTriviaIndex, bool hasPreviousToken, SyntaxTriviaList previousTokenTrailingTrivia)
+    public static bool StartsLineAtLeadingTriviaIndex(SyntaxToken token,
+                                                      int leadingTriviaIndex,
+                                                      bool hasPreviousToken,
+                                                      SyntaxTriviaList previousTokenTrailingTrivia)
     {
         var sawLineBreak = false;
         var lineHasContent = false;
@@ -144,7 +147,12 @@ public readonly struct TokenGapAnalysis
 
         if (hasPreviousToken)
         {
-            AnalyzeTriviaList(previousTokenTrailingTrivia, 0, previousTokenTrailingTrivia.Count, ref sawLineBreak, ref lineHasContent, ref blankLineCount);
+            AnalyzeTriviaList(previousTokenTrailingTrivia,
+                              0,
+                              previousTokenTrailingTrivia.Count,
+                              ref sawLineBreak,
+                              ref lineHasContent,
+                              ref blankLineCount);
         }
 
         AnalyzeTriviaList(token.LeadingTrivia, 0, leadingTriviaIndex, ref sawLineBreak, ref lineHasContent, ref blankLineCount);
