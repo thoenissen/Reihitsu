@@ -30,6 +30,8 @@ Batch 1 (questions as in 01-spec-author.md), answered in the chat on 2026-12-23:
 | 2 | Spec author | Does RH5111-001 list positions or name the construct? | It names every assignment expression, wherever it stands, within what the maintainer answers | A list misses members; the analyzer already reports the unlisted positions | Writes down today's reports beyond question 1 | - |
 | 3 | Spec author | One diagnostic or two when an outer and an inner assignment are both wrapped? | One each | RH5111-003; `y =⏎x⏎= 4;` does so today | Unchanged requirement decides it | - |
 | 4 | Later roles | Role agents are registered since the spec author's hand-back | Spawn later roles by their `subagent_type` | Ends decision 1 | Process only | - |
+| 5 | Spec author | Is the change doc accepted? | Yes, with the skeptic's amendments; the spec author sets the status | Every visible output change follows from answers 1A, 2A, 3A | Each is covered by a recorded answer | - |
+| 6 | Skeptic | Are the four wording findings of 03 taken? | All four | They correct statements about unchanged behavior and complete the list of affected requirements | Wording only | - |
 
 ## Follow-up candidates
 
@@ -38,5 +40,6 @@ Batch 1 (questions as in 01-spec-author.md), answered in the chat on 2026-12-23:
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: answers to batch 1 recorded. Next step: a fresh spec author writes the full draft (02), then the skeptic.
+- Last step: skeptic (03), proceed for both issues, no output question. Next step: a fresh spec author carries out decisions 5 and 6 (04), then the test implementer (no batch: no open question).
+- To do at publishing: delete `squad/deferred/rh5111-nested-simple-assignment.md`; add the sighting to `anonymous-member-and-let-equals-on-own-line.md` and correct its option of widening RH5111.
 - Usage: the run was taken over by a second session on 2026-12-23. The usage of the first session (its lead and the first spec author pass) is missing from the usage table; the run's note says so.
