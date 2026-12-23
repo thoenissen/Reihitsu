@@ -9,6 +9,7 @@
 - `agent-filed`: yes; its goals are proposals.
 - Lane reason: it requests new diagnostics (indexers), a visible output change.
 - Intake check, `scripts/apply-fix.sh --diagnostics-only RH8306` on `main` (dedcf31), LF and CRLF: an indexer with `<summary>Value.</summary>` is not reported; the same summary on a property is. The goal does not hold yet.
+- The decision the issue cites (#912, round 8, item 14; #1311 Q4) is on record only in comments that carry the agent footer, and in no change doc. By `sdd/policy.md`, *Issue intake*, that is a proposal, not a maintainer answer; the reporting of indexers is therefore asked with the first batch of output questions.
 
 ## thoenissen/Reihitsu#1710
 
@@ -24,6 +25,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Start | The session does not offer the role definitions of `.claude/agents/` as subagent types | Each role runs as a general-purpose agent that follows its role file, with the model, effort, and tool list its definition names | The roles stay separate agents with their own handovers; only the launcher differs | Process only | – |
 
 ## Follow-up candidates
 
