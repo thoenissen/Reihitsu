@@ -113,10 +113,16 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 | 10 | Test implementer | FMT-BREAK-095 does not name an array row the author wrote over two lines when the array around it breaks | The row keeps its break: the wrap never removes a line break (FMT-BREAK-077), and FMT-BREAK-046 keeps rows that fit; one sentence is added with decision 9 | Follows from the requirements | Unchanged requirements decide it | – |
 | 11 | Implementer | Eleven disputed test cases (disputes 1 to 6 of `08-implementer.md`) | The tests are corrected, the code stays | Two lines have exactly 40 characters and fit; the other expectations contradict FMT-BREAK-031, 077, 078, or 096, or need a construct that never wraps | Unchanged requirements and the answered rules decide every output; no output changes | – |
 | 12 | Test implementer | The wrap by width takes 21 s instead of 0.6 s at nesting 400, and `TraceScriptDeepNestingTests` never finishes | Repaired before the rewrite; the test stays as it is, and a cost test for nested code is added | FC-046; the full tooling project cannot finish otherwise | Speed only; no output may change | – |
+| 13 | Implementer 11 | About 1,000 more lines in `src` (415 of them code) and three internal types for the cost of nested code | Kept; stated in the PR | The change itself caused the cost for every new construct, and an existing test hung. It is code of the issues' own change, so not escalation 9 | Output identical on the corpus and 5500 generated files | 6c8141a |
+| 14 | Implementer 11 | FMT-PIPE-042 forbids a length computed ahead of the phases; the wrap now concludes from a measured line that a piece of it stays too long in every column | The requirement gets a clause that allows this lower bound and nothing more | A bound that decides only what is certain cannot differ from the later phases' result | No output changes | – |
+| 15 | Implementer 11 | `NestedWrappedTypeArgumentListsCostAboutAsMuchAsOnOneLine` fails because its control became cheaper | The test gets another control or a growth measure, not merely a higher bound; the older join stays | The wrapped input itself became cheaper (204 to 111 MB) | Speed only | – |
+| 16 | Implementer 11 | The CLI reports "Insufficient stack" for the trace fixture from a nesting of about 5000 instead of about 6500 | Accepted | Only generated code nests that deep; the file is reported and left unchanged | Same report as before, at another depth of generated code | – |
 
 ## Follow-up candidates
 
-_None yet._
+- `deferred` (rare, no corpus hit): blank line written in front of nested parenthesized patterns when the author's `((` starts in column 1 (`11-implementer.md`); also on `main`.
+- `deferred` (rare, no corpus hit): cost of queries nested in each other's `select` with a wrapped `orderby` clause (`11-implementer.md`); also on `main`. Add a sighting to `deep-lambda-argument-list-nesting-cost.md` and its related entry when their numbers changed.
+- `deferred` (cleanup/cost): `LineBreakListRewriter` joins nested type argument lists level by level (99 MB, `11-implementer.md`).
 
 ## State
 
@@ -131,5 +137,5 @@ _None yet._
 - Implementer 08 (46c3725): implemented; eleven disputed test cases (decision 11); one missing test for `KeptParts`.
 - `origin/main` (1787428) merged after 08, before the rewrite.
 - Test implementer 09 (66b282c): disputes corrected, `KeptParts` and array rows tested; formatter project green. Spec author 10 (b5e37cd): decisions 9 and 10 written.
-- Open: the slowdown of decision 12.
-- Next: implementer (11-implementer.md: decision 12), test implementer for the nested cost test, then the rewrite with its splits, one full default test run, cleaner, spec checker, merge, auditor, validator.
+- Implementer 11 (6c8141a): slowdown repaired, tooling project complete (629 passed), one disputed cost test (decision 15).
+- Next, side by side: test implementer (12-test-implementer.md: decision 15 and cost tests for nested shapes) and spec author (13-spec-author.md: decision 14). Then the rewrite with its splits, one full default test run, cleaner, spec checker, merge, auditor, validator.
