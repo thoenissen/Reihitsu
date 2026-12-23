@@ -34,11 +34,20 @@ Batch 1 (`01-spec-author.md`, *Output questions*; options as labeled there). The
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | How are roles spawned? The first session registered none of the role agents and planned to use `general-purpose` agents; it ended before it spawned one. | Each role by its own `subagent_type`, without a model argument | A new session took the run over and registers the role agents, so the workaround has no cause any more (the maintainer confirmed it when handing the run over) | Harness only | – |
+| 2 | Spec author | Are 2A and 3A stated as two new shared requirements (SHARED-TYPEREGION-007, -008) or inside -005 or RH7303? | Two shared requirements | RH7304, RH7310, and the type rules need the same line; each has its own reason | Spec structure only | 3e8b36f |
+| 3 | Spec author | Continue the first spec author for the full draft, or spawn a fresh one? | Fresh | Its context had grown by about 142 thousand tokens and its cache was cold | Harness only | – |
 
 ## Follow-up candidates
 
 None yet.
 
+## Open output questions (batch 2)
+
+Asked in one message before the test implementer, after the skeptic and any amendment it causes:
+
+- `02-spec-author.md`, *Output questions* 1 to 4 (region around a type's body; part of a top-level statement; inside a using or extern alias directive; a region around one that crosses a member).
+- To settle: a region directive between an enum member and its comma. `02-spec-author.md` lists it as an internal choice, but it decides whether a diagnostic is reported; ask it with the batch unless an unchanged requirement or an answer decides it.
+
 ## Next step
 
-The spec author writes the change doc and the full spec diff on these answers; then the skeptic.
+Skeptic on the change doc and spec diff.
