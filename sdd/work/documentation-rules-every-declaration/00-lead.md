@@ -27,6 +27,9 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Take in `<param name="value">` on an indexer with a `set` or `init` accessor (thoenissen/Reihitsu#1449)? | Yes, unless output question 4 is answered B; then it stays out | Same decision, same code, small; otherwise a property and an indexer differ | The output is decided in thoenissen/Reihitsu#1449 (P8b) | pending |
+| 2 | Spec author | RH8202 on explicit interface implementations of every kind, properties and indexers included? | Yes | Otherwise an explicit method is reported next to a silent explicit property | Decided in thoenissen/Reihitsu#1199 Q1 | pending |
+| 3 | Spec author | Widen RH8104 and RH8111 too? | No, they keep their declarations | The issue does not name them | Their output does not change | pending |
 
 ## Follow-up candidates
 
@@ -34,7 +37,8 @@ None yet.
 
 ## State
 
-- Handed over to a new session at the maintainer's request, because the first session started without the repository. That session continues this claim: same branch, same draft pull request, no new claim.
-- Done: claim, `scripts/prepare.sh` (to be run again in the new session), intake check, lane. No role has handed anything over; a spec author was started and stopped without a result.
-- Next step: spawn the spec author, handover `01-spec-author.md`.
+- Taken over by a new session (escalation 8 answered by the maintainer): same branch, same draft pull request, no new claim. `scripts/prepare.sh` was run; the intake check and the lane stand.
+- Done: spec author, `01-spec-author.md`, verdict `shape question`; no spec or change doc written yet.
+- Waiting for the maintainer: first batch of output questions, 1 to 5 of `01-spec-author.md` (option labels as there): 1 enum members, 2 extension blocks, 3 `<param>` on a union, 4 `<param name="value">` on a settable property, 5 a partial part without the parameter list. Asked in the chat; A recommended for each.
+- Next step: record the answers above, then a follow-up to the spec author for the full draft with the answers and decisions 1 to 3 (continue or fresh by the table in `squad/lead.md`, section 4), then the skeptic.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
