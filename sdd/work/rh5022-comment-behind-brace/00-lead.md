@@ -58,4 +58,4 @@ Worklist: finding 1 as decision 11 (spec author, test implementer, implementer),
 
 ## Next step
 
-Test implementer (`13`), the implementer (`14`), cleaner, spec checker, auditor.
+Implementer (`14`), cleaner, spec checker, auditor.
