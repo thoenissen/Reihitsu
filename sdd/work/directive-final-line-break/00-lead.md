@@ -55,6 +55,10 @@ RH5603 stays as it is in all three.
 |---|---|---|
 | Two `///` comments separated by a blank line at the end of a file: correct text, but the tree from `BlankLinePhase` on does not parse back to itself (FMT-PIPE-021) | 05-test-implementer | `register`: damages no user code; no corpus hit (`src/`: 05; `thoenissen/Scruffy` holds no file that ends in `///`: 02-skeptic) |
 
+## Audit
+
+Passed, full audit, no findings. Audited SHA: `fcc243fd6ca2b898c31c63074fb0c47216cd688b`, base `dedcf31`.
+
 ## Next step
 
-Auditor, full audit of the head (`10-auditor.md`); then the validator (`11`), then publish (section 8). Repair rounds used: 1.
+Validator (`11-validator.md`), then publish (section 8): note, one register entry, delete the work folder, trigger commit, PR text, ready. No candidate is marked `issue`, so no issue manager.
