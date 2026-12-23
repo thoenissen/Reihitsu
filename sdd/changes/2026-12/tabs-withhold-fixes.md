@@ -12,7 +12,7 @@
 - **RH5601 turned off changes nothing.** A tab counts wherever RH5601 would report it if it were on.
 - **Only the file of the diagnostic counts.** A tab in another file that a fix changes withholds nothing.
 - **Any other tab withholds nothing.** A tab that RH5601 does not report — in a string, in disabled text, or in a comment that is not on the line of a preprocessor directive — no longer withholds a fix, also where a line behind it moves. It counts as one column, as every character does. The one exception is the RH5202 fix for a raw string literal that holds a tab-indented one in an interpolation hole (RH5202-008), which is not changed.
-- **A copied line start holds no tab.** A fix that starts a new line with a copy of the whitespace of a line that begins inside a comment or a string writes one space for each tab in it, so it writes no tab into the code (SHARED-FIX-016).
+- **A copied line start brings no tab into the code.** A fix that starts a new line with a copy of the whitespace of a line that begins inside a comment or a string writes one space for each tab in it, so it writes no tab into the code (SHARED-FIX-016). A tab copied in front of a later line of a `///` comment, where RH5601 does not report it, stays a tab.
 - **The tab conditions of the single fixes go.** No requirement of a fix states any longer how it counts, copies, or refuses a tab in the code.
 
 The formatter's output for a whole document, the diagnostics, and the CLI do not change.
@@ -360,6 +360,35 @@ The other cases, each with a line that begins with `→*/` behind a line `/* a`:
 
 The rows are examples; the change covers every fix that copies the start of such a line into code. With a space in place of the tab, each fix gave the output of the last column before, and still does.
 
+A new `///` line that a fix writes below another line of the same comment is not code, and RH5601 reports no tab in front of it. There the copied tab stays a tab, and nothing changes. RH8304 (XML documentation elements must be on separate lines):
+
+```csharp
+class C
+{
+    /// <summary>
+→/// Stops</summary><remarks>Remarks</remarks>
+    void N()
+    {
+    }
+}
+```
+
+Before and after:
+
+```csharp
+class C
+{
+    /// <summary>
+→/// Stops</summary>
+→/// <remarks>Remarks</remarks>
+    void N()
+    {
+    }
+}
+```
+
+The same holds for RH8305 (Summary element must span at least three lines) and RH8307 (Content after opening XML tag must be on same line as closing tag), whose fixes write such lines as well.
+
 ### 9. RH5404 and the other fixes that lay out a construct around its parts · a raw string literal in a construct whose line starts in column 0
 
 This brings the code back to FMT-PIPE-035, whose decision does not change. It is listed because the fixes that section 4 newly offers reach it.
@@ -447,7 +476,11 @@ The maintainer decided this (section 5). One treatment for literals that move an
 
 ### A fix writes a copied tab as one space
 
-The maintainer decided this (section 8), for every such fix. The fix then writes no tab that RH5601 reports, so it never withholds the next fix, and the tab counts as one column as everywhere else in this change.
+The maintainer decided this (section 8), for every fix that copies the tab to a place where RH5601 would report it. The fix then writes no tab that RH5601 reports, so it never withholds the next fix, and the tab counts as one column as everywhere else in this change.
+
+### A tab copied in front of a later line of a `///` comment stays a tab
+
+The maintainer decided this (section 8) for RH8304, RH8305, and RH8307; the list of rules is complete. RH5601 does not report a tab there, so the copy withholds no other fix, and the new line lines up with the line above it.
 
 ### The attribute rules count a tab in front of the enclosing brace as one column
 
@@ -470,5 +503,6 @@ The moved statement that repeats a tab as written (SHARED-STMT-007), the refusal
 - **Withholding a fix for a tab in front of a later line of a `///` comment** — rejected by the maintainer: it would keep the tab checks in the single fixes.
 - **Copying a tab at the start of a line as written** — rejected by the maintainer: the first fix would write a tab that RH5601 reports, and the next one would not be offered.
 - **Withholding a fix that copies such a line start** — rejected by the maintainer: it keeps a tab check in every such fix.
+- **Writing a tab copied in front of a later line of a `///` comment as one space too** — rejected by the maintainer: the new line would no longer line up with the line above it, and no rule reports the tab.
 - **Writing four spaces for a copied tab** — rejected: it counts this tab differently from every other tab RH5601 does not report.
 - **Leaving a raw string literal that does not move as written, or withholding the fix for it** — rejected by the maintainer: the first needs a special case in the formatter, and the second a tab check in the fixes.

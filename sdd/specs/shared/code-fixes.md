@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-FIX |
 | Status | Active |
-| Code owners | `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
+| Code owners | `ReihitsuCodeFixProviderBase`, `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
 | Uses | FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-011, FMT-INDENT-008, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH5601-001, RH5601-002, RH7004-004, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
@@ -2269,9 +2269,9 @@ class C
 
     void M()
     {
-        N(1, {|RH5102:@"x
-→y"|},
-                     3);
+        N{|RH5102:(1, @"x
+→y",
+                     3)|};
     }
 }
 ```
@@ -2304,10 +2304,10 @@ class C
 
     void M()
     {
-        N(1, {|RH5102:"""
+        N{|RH5102:(1, """
 →→x
-→→"""|},
-                     3);
+→→""",
+                     3)|};
     }
 }
 ```
@@ -2815,13 +2815,15 @@ class B
 
 With a tab in front of `public` in the first document, no code fix is offered.
 
-### SHARED-FIX-016 — A fix copies the whitespace at the start of a line without its tabs
+### SHARED-FIX-016 — A tab a fix copies into the code becomes a space
 
 When a code fix starts a line it writes with a copy of the whitespace at the start of another line, it MUST write one space in the copy for each tab that RH5601 would report there (RH5601-001), and MUST copy every other whitespace character as written. The line the whitespace is copied from stays as written, its tabs included. This holds for every code fix, and wherever a requirement says that a fix repeats or copies the whitespace of a line.
 
 The whitespace a fix copies holds a tab only where the line begins inside a comment or a string literal that starts on an earlier line, because every other tab withholds the fix (SHARED-FIX-015). A tab that a fix leaves where it stands, or moves with the line it stands on (SHARED-FIX-007, *Moved code*), is no copy, and this requirement does not cover it.
 
-Why: On the line it is copied from, such a tab is part of a comment or a string, which RH5601 does not report; in the copy it would be code, which RH5601 reports. The fix would write what another rule reports, and no other fix would be offered in the file until RH5601's fix has run, not even the same fix for the next diagnostic (SHARED-FIX-015). One space counts the tab as one column, as every whitespace character counts, so the copy has the width the fix gives it for a line that starts with spaces. The maintainer decided this.
+RH5601 does not report a tab in front of the `///` of a later line of a documentation comment (RH5601-002), so a tab copied there is copied as written, and the new line starts as the line it is copied from does. This decides the `///` lines that the fixes of RH8304, RH8305, and RH8307 write below another line of the comment. A tab copied in front of the first line of a documentation comment, as by the RH8303 fix, stands in the code and becomes a space.
+
+Why: On the line it is copied from, such a tab is part of a comment or a string, which RH5601 does not report; in the copy it would be code, which RH5601 reports. The fix would write what another rule reports, and no other fix would be offered in the file until RH5601's fix has run, not even the same fix for the next diagnostic (SHARED-FIX-015). One space counts the tab as one column, as every whitespace character counts, so the copy has the width the fix gives it for a line that starts with spaces. In front of a later `///` line, the copied tab is not reported and withholds no other fix, so it gives no reason to depart from the line above. The maintainer decided both.
 
 Example — `→` marks a tab. The block opens on a line that begins inside a verbatim string, for RH5103, applied to both diagnostics:
 
@@ -2856,6 +2858,31 @@ class C
 ```
 
 Both statements start behind five spaces: one for the tab, and the four of one indentation level (SHARED-STMT-007). With a space in place of the tab in the string, the fix gives the same.
+
+Example — `→` marks a tab. The new line is a later line of a documentation comment, for RH8304, and repeats the tab:
+
+```csharp
+class C
+{
+    /// <summary>
+→/// Stops</summary>{|RH8304:<remarks>Remarks</remarks>|}
+    void N()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+→/// Stops</summary>
+→/// <remarks>Remarks</remarks>
+    void N()
+    {
+    }
+}
+```
 
 ### SHARED-FIX-010 — A fix whose formatting the formatter refuses is withheld
 
