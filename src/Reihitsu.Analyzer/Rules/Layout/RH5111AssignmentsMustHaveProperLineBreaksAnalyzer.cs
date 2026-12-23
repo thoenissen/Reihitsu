@@ -4,8 +4,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
-using Reihitsu.Analyzer.Rules.Spacing;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
 
@@ -155,7 +155,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnAssignmentExpression, RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer.AssignmentExpressionKinds);
+        context.RegisterSyntaxNodeAction(OnAssignmentExpression, AssignmentExpressionUtilities.AssignmentExpressionKinds);
         context.RegisterSyntaxNodeAction(OnVariableDeclaration, SyntaxKind.VariableDeclaration);
         context.RegisterSyntaxNodeAction(OnPropertyDeclaration, SyntaxKind.PropertyDeclaration);
         context.RegisterSyntaxNodeAction(OnParameter, SyntaxKind.Parameter);
