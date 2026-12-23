@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Core;
@@ -111,7 +112,10 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer : Di
             return operatorToken.GetLocation();
         }
 
-        if (branch.GetLocation().GetLineSpan().StartLinePosition.Line > operatorLine)
+        // Only the start is read: finding a branch's end on every level of a nesting costs quadratic time
+        var branchLine = branch.SyntaxTree.GetLineSpan(new TextSpan(branch.SpanStart, 0)).StartLinePosition.Line;
+
+        if (branchLine > operatorLine)
         {
             return operatorToken.GetLocation();
         }
