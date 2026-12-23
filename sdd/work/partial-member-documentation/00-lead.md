@@ -4,7 +4,7 @@
 - Branch: `claude/issue-1711-partial-member-documentation`; draft PR: thoenissen/Reihitsu#2458
 - Slug: `partial-member-documentation`
 - Lane: behavior-change
-- Audited SHA: none yet
+- Audited SHA: f48a93f99aa1e5b65ed7348fde31ed0cc7406ce7 (findings; repair round 1 of at most 3 follows)
 
 ## Lane reason
 
@@ -58,6 +58,8 @@ The neighbour tables shown with the questions belong to the answers: a part with
 | 8 | Spec amendment | A defining part with only `<remarks>` next to an implementing `<inheritdoc/>`: reported by the summary rules, not named in question 2 | Reported. Follows answer 2A (each part by its own comment); list it in the PR under Review notes as Before and After | The answer's reason gives exactly this one output; `Read` in question 1 shows the same pair | Answered pattern of 2A | ec71830 |
 | 9 | Spec amendment | SHARED-DOC-020 names its rules by the cause or as a list; RH8017 and RH8018 get the sentence too | By the cause; clarified for both | The cause covers them | No report of the two rules changes | ec71830 |
 | 10 | Spec amendment | Accept the change doc | Accepted | Skeptic ran, its corrections and both answers are in | Every listed change is covered by answers 1A and 2A | ec71830 |
+| 11 | Audit 1, finding 1 | What a part of a partial member with an ordinary comment, a directive, or disabled text between two of its documentation comments is judged by | The same documentation the compiler gives a declaration in one part with the same leading trivia. For an implementing part this is `main`'s output, which stays; for a defining part it follows answer 1A or 2A. List it in the PR as Before and After | Repair round 1. A part judged by its own comment gives the result of the same declaration in one part, and that result is unchanged from `main` | Implementing part: no change against `main`. Defining part: answered pattern of 1A and 2A | follows |
+| 12 | Audit 1, finding 1 | RH8203 on a part whose `<include>` of `<inheritdoc/>` stands in front of such a separator: `main` reports it, a declaration in one part is not reported | Like the declaration in one part, for both parts; narrows decision 5, whose other RH8203 reports stay. List it in the PR as Before and After | Keeping `main`'s report would need a second expansion only to keep a report on content the compiler ignores | Answered pattern of the recorded answer for RH8203 (`sdd/changes/2026-11/documentation-rules-reported-elements.md`, each part is judged on its own) | follows |
 
 ## Follow-up candidates
 
@@ -69,13 +71,15 @@ The neighbour tables shown with the questions belong to the answers: a part with
 
 None.
 
-## Open worklist
+## Open worklist — repair round 1
 
-Text only, from the notes of `07-spec-checker.md`; route together with the auditor's comment and documentation findings, prove with `scripts/verify-text-only.sh`:
+From `08-auditor.md`; no finding repeats a class of an earlier audit:
 
-- Cleaner: the remarks on `XmlDocumentationExpander.GetExpandedDocumentation` say the symbol carries the other part's documentation "only when both parts have a documentation comment"; a defining part without a comment gets it too.
-- Spec author: RH8101-001 and RH8108-001 say they cover what SHARED-DOC-020 covers, which can be read as a limit to parts.
+- Spec author: finding 3, and the visible output changes of decisions 11 and 12 in the change doc.
+- Test implementer: tests for finding 1 (decisions 11 and 12).
+- Implementer: finding 1.
+- Cleaner: finding 2, if the implementer's change leaves the remark false.
 
 ## Next step
 
-Auditor, full audit (`08-auditor.md`), then the worklist, then the validator. Spawn the roles by their `subagent_type`.
+Spec author (`09-spec-author.md`) and test implementer (`10-test-implementer.md`), then implementer (`11`), cleaner (`12`), spec checker (`13`), auditor on the repair only (`14`), validator. Spawn the roles by their `subagent_type`.
