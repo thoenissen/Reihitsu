@@ -4,21 +4,26 @@
 |---|---|
 | Status | Draft |
 | Date | 2026-12 |
-| Affected requirements | SHARED-TYPEREGION-007 (new), SHARED-TYPEREGION-008 (new), SHARED-TYPEREGION-005, SHARED-TYPEREGION-006, RH7303-001, RH7303-002, RH7303-004, RH7303-005, RH7304-001, RH7304-005, RH7310-001, RH7310-002, RH7310-004 |
+| Affected requirements | SHARED-TYPEREGION-007 (new), SHARED-TYPEREGION-008 (new), SHARED-TYPEREGION-005, SHARED-TYPEREGION-006, RH7303-001, RH7303-002, RH7303-004, RH7303-005, RH7303-006 (new), RH7304-001, RH7304-005, RH7309-005, RH7310-001, RH7310-002, RH7310-004, SHARED-FIX-007 |
 
 ## What
 
 - **SHARED-TYPEREGION-005**: a region directive is inside an element when it stands behind the first token of a member, a type, an extension block, a namespace, a using directive, an extern alias directive, or an attribute list of the file, up to the last token, and not between the members a type, an extension block, an enum, or a namespace holds. Before, only a block, an accessor list, a lambda, a local function, and a statement counted.
 - **SHARED-TYPEREGION-007**: a region that starts inside an element and ends directly behind it is inside the element with both directives.
 - **SHARED-TYPEREGION-008**: in a file with top-level statements, a region that holds a top-level statement or a part of one, or stands between two of them, is inside an element with both directives. Every other region of the file is judged as in any other file.
-- **SHARED-TYPEREGION-006**: the top-level regions of a type are the pairs, as the compiler pairs them, whose two directives both lie between the type's own members. A pair with one directive elsewhere is left out as a whole. Before, the requirement did not decide a type in which a region crosses the start or the end of a member.
+- **SHARED-TYPEREGION-006**: the top-level regions of a type are the pairs, as the compiler pairs them, whose two directives both lie between the type's own members. A pair with one directive elsewhere is left out as a whole. Before, the requirement did not decide a type in which a region crosses the start or the end of a member. A `#region` without an `#endregion` between the members still counts as enclosing everything behind it, as before.
 - **RH7303** reports every directive inside an element, and its fix removes both lines of a region whose two directives are reported. **RH7304** and **RH7310** report no region with a directive inside an element. The rules that read a type's regions — RH7305, RH7305A, RH7308, RH7309, RH7311, RH7401 to RH7412, and the ordering rules RH7102, RH7103, RH7109, and RH7110 — no longer count such a region.
+- **RH7303-006**: the RH7303 fix is withheld where a comment at the end of the region would stand directly above the code behind it, as the RH7310 fix is already.
+- **RH7309-005**: the RH7309 fix is withheld when a region directive between two of the regions it reorders has its partner elsewhere.
+- **SHARED-FIX-007**: a fix that removes region lines on the first or the last lines of a file leaves no blank line at the start and no line break at the end. Before, the requirement named only the start and the end of a body.
 
-The formatter does not change. It refuses a file with a region inside a member or a header already (FMT-UNSUP-023).
+The formatter's output does not change. It refuses a file with a region inside a member or a header already; FMT-UNSUP-023 now reads the places between declarations from SHARED-TYPEREGION-005 instead of stating them again.
 
 ## Why
 
 RH7303 is titled "Do not place regions within elements", but stayed silent on a region in an expression body, an initializer, a parameter list, an attribute, or a type's header. The rules that read a type's outline counted those regions as regions of the type. RH7311 compared the regions of two initializers, and the RH7309 fix swapped the elements of an initializer, which changes what the program computes.
+
+The same fix moves regions across a region directive whose partner stands elsewhere, so that region encloses other members afterwards. With the pairs left out, more types reach that fix, so it has to refuse them.
 
 ## Visible output changes
 
@@ -108,7 +113,9 @@ class C
 }
 ```
 
-An enum member's region that ends behind the comma, `A =`, `#region X`, `1,`, `#endregion`, is such a region as well.
+An enum member's region that ends behind the comma, `A =`, `#region X`, `1,`, `#endregion`, or in front of it, `A`, `#region X`, `= 1`, `#endregion`, `,`, is such a region as well; before, it was not reported. A directive between an enum member and its comma whose partner stands between declarations is not reported, as before.
+
+A member that `#if` excludes does not stand between: with `void N()` in an excluded branch between `M` and the `#endregion`, both directives are reported and removed, and in a build that compiles `N`, only the `#region` is.
 
 ### 3. RH7303 — a region with only one directive inside a member
 
@@ -181,7 +188,14 @@ class C
 }
 ```
 
-A region that starts in the header and ends between the members is reported only at its `#region`, without a fix.
+The other regions with one directive in a header:
+
+| Region | Before | After |
+|---|---|---|
+| starts in the header, ends at another place between declarations: between the type's members, in front of its `}`, or behind the next type | not reported | only `#region` reported, no fix |
+| starts above the type, ends in its header | not reported | only `#endregion` reported, no fix |
+| one directive in the header, the other inside a member of any type, in a body | only the directive in the body reported, no fix | both reported, fix offered |
+| the same with an expression body, an initializer, or a parameter list | not reported | both reported, fix offered |
 
 ### 6. RH7303 — a region that holds a part of a top-level statement
 
@@ -211,7 +225,7 @@ class D
 }
 ```
 
-The same holds for a region that starts above the usings and ends inside the first statement, and for one that starts inside the last statement and ends behind a type.
+The same holds for a region that starts above the usings and ends inside the first statement, and for one that starts inside the last statement and ends at the end of the file, behind a type, between the members of a type, or in a type's header or expression body. A region with one directive inside a statement and the other in front of or inside the next statement, or in the block body of a later type's member, is reported with both directives before and after.
 
 ### 7. RH7303 — a region inside a using directive or an extern alias directive
 
@@ -238,6 +252,8 @@ class C
 {
 }
 ```
+
+A region that starts inside such a directive and ends directly behind it is reported with both directives, too. For a region that starts above one and ends inside it, or that starts inside one and ends behind the next, only the directive inside is reported, without a fix.
 
 ### 8. RH7304 — regions with a directive inside an element
 
@@ -360,7 +376,42 @@ class C
 
 Before: RH7305 does not report `C`. After: RH7305 reports `C`, because `Body` is no region of its members. RH7305A follows in the same way for a type with several kinds of member.
 
-### 14. The rules that judge a member by its region — a region that starts inside an earlier member
+### 14. The rules that read a type's regions — a region that starts in the header and ends behind the type
+
+```csharp
+class C : System.IDisposable
+#region Body
+{
+    #region IDisposable
+
+    public void Dispose()
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public void M()
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    private int _a;
+
+    #endregion
+}
+#endregion
+```
+
+Before: the open `Body` puts every region of `C` one level deeper, so no member lies in a top-level region: RH7305 and RH7305A report `C`, and RH7309 and RH7311 report nothing. After: the three regions are the regions of `C`, so RH7305 and RH7305A do not report it, RH7309 reports both `Methods` regions, which follow `IDisposable`, and RH7311 reports the second `Methods`.
+
+The other rules follow in the same way. RH7110 no longer compares members of two different regions of such a type; RH7401 no longer reports an override of a member of `B` that lies in its region `B`; and RH7308 reports a method in its region `Fields`, which it did not. RH7309 and RH7311 also report such regions where `Body` closes between two of them; RH7305 does not report `C` there, before or after.
+
+### 15. The rules that judge a member by its region — a region that starts inside an earlier member
 
 ```csharp
 class B
@@ -384,9 +435,9 @@ class C : B
 }
 ```
 
-Before: RH7401 does not report `N`. After: RH7401 reports `N`, which lies in no region. RH7402 to RH7404 and RH7409 to RH7412 follow in the same way. With `#region Fields` in place of `#region B`, RH7308 reports `N` before, and does not after. RH7405 to RH7408 lose a report on a member in such a region in the same way.
+Before: neither RH7401 nor RH7110 reports `N`. After: RH7401 reports `N`, which lies in no region, and RH7110 reports it as well, because `N` and the private `M` now both lie outside every region and are compared. RH7102, RH7103, and RH7109 follow like RH7110. RH7402 to RH7404 and RH7409 to RH7412 follow in the same way. With `#region Fields` in place of `#region B`, RH7308 reports `N` before, and does not after. RH7405 to RH7408 lose a report on a member in such a region in the same way.
 
-### 15. RH7305 and the ordering rules — an outer region around a region that ends directly behind its member
+### 16. RH7305 and the ordering rules — an outer region around a region that ends directly behind its member
 
 ```csharp
 class C
@@ -409,7 +460,7 @@ class C
 
 Before: the first `#endregion` closes `Members`, so RH7305 reports `C`, and RH7110 compares `O` with no member. After: the last `#endregion` closes `Members`, so RH7305 does not report `C`, and RH7110 reports `O`, which follows the private `M` in one region. RH7102, RH7103, and RH7109 compare the members of `Members` in the same way.
 
-### 16. The rules that read a type's regions — an outer region around a region that crosses a member
+### 17. The rules that read a type's regions — an outer region around a region that crosses a member
 
 ```csharp
 class C
@@ -439,6 +490,95 @@ Before: RH7305 reports `C`, because the first `#endregion` closes `Methods`. Aft
 
 The same holds for a region that starts above a member and ends inside it, and for one that starts between the members of a nested type and ends behind that type. Every other rule that reads a type's regions reads the outer region with the same bounds.
 
+### 18. RH7309 — the fix next to a region directive whose partner stands elsewhere
+
+```csharp
+class C : System.IDisposable
+{
+    void A()
+    {
+        #region Rest
+    }
+
+    #region IDisposable
+
+    public void Dispose()
+    {
+    }
+
+    #endregion
+
+    #endregion
+
+    #region Methods
+
+    public void M()
+    {
+    }
+
+    #endregion
+}
+```
+
+Before: RH7309 reports `Methods`, and the fix swaps the two regions, so `Rest` encloses `M` instead of `Dispose`. After: RH7309 reports `Methods`, and no fix is offered. The same holds where the partner of the lone `#endregion` stands above the type or between the members of an earlier nested type. Where it stands in the type's header or in an earlier member's expression body, and where a lone `#region` between the two regions has its `#endregion` in a later member's block body or behind the type, RH7309 does not report `Methods` before, and reports it without a fix after. Where the lone `#region` stands in an expression body between the two regions, or its `#endregion` in the expression body of a later member, the fix wrote code that does not compile before, and is not offered after.
+
+A region that lies wholly inside a member between two of the type's regions does not withhold the fix. In an expression body, `int A() =>`, `#region Value`, `1`, `#endregion`, `;`, the fix wrote code that does not compile before; after, it swaps the two regions around `A`.
+
+### 19. RH7303 — the fix next to a comment at the end of the region
+
+```csharp
+class C
+{
+    void M()
+    {
+        #region Work
+        M();
+        // About the end of Work
+        #endregion
+        N();
+    }
+
+    void N()
+    {
+    }
+}
+```
+
+Before: both directives are reported, and the fix leaves `// About the end of Work` directly above `N();`. After: both are reported, and no fix is offered. The same holds for a comment directly above a region that holds nothing and is directly followed by code. With a blank line or a closing brace below the `#endregion`, the fix is offered as before.
+
+### 20. RH7303 and RH7310 — the fix on the first and the last lines of a file
+
+```csharp
+using System;
+
+Console.WriteLine(1);
+
+#region Setup
+
+Console.WriteLine(2);
+
+#endregion
+```
+
+Before: only `#region Setup` is reported, and no fix is offered. After: both directives are reported, and the fix gives a file that ends with the last `;`, without a line break behind it:
+
+```csharp
+using System;
+
+Console.WriteLine(1);
+
+Console.WriteLine(2);
+```
+
+| Removed region | Before | After |
+|---|---|---|
+| RH7303, `#endregion` on the last line | no fix offered | no line break left at the end |
+| RH7303, `#region` on the first line, a blank line below it | the file starts with a blank line, which RH5028 reports | no blank line left at the start |
+| RH7310, empty region on the last lines | the line breaks in front of the region are left at the end, and RH5603 reports them | no line break left at the end |
+| RH7310, empty region on the first lines, a blank line below it | the file starts with a blank line, which RH5028 reports | no blank line left at the start |
+
+Where a directive such as `#endif` ends the file after the removal, its own line break stays.
+
 ## Decisions
 
 ### Every region inside a member or a header is reported
@@ -455,7 +595,7 @@ The maintainer decided that such a file's regions are reported when they hold a 
 
 ### The type rules leave out a pair, not a directive
 
-A region with one directive inside an element and the other between declarations is left out as a pair. The compiler pairs the directives, so the one that is left belongs to no other region. Leaving out each directive on its own would let the `#endregion` that is left close the region around it. In change 16 with an expression body, `int M() =>`, `#region Work`, `1;`, RH7305 does not report `C` today; leaving out each directive on its own would add a report on a type whose members all lie in `Methods`.
+A region with one directive inside an element and the other between declarations is left out as a pair. The compiler pairs the directives, so the one that is left belongs to no other region. Leaving out each directive on its own would let the `#endregion` that is left close the region around it. In change 17 with an expression body, `int M() =>`, `#region Work`, `1;`, RH7305 does not report `C` today; leaving out each directive on its own would add a report on a type whose members all lie in `Methods`.
 
 ## Alternatives considered
 
@@ -463,3 +603,5 @@ A region with one directive inside an element and the other between declarations
 - **Report only the `#region` of a region that ends directly behind its member** — rejected: it leaves the usual form of a region in an expression body or an initializer without a fix.
 - **Report every region in a file with top-level statements** — rejected: it asks to remove the regions around the members of a type, for which RH7305 asks.
 - **Report every position the formatter refuses** — rejected: the formatter also refuses a region between a member of an enum and its comma, and every region of a file with top-level statements. Those regions group declarations.
+- **Keep offering the RH7303 fix next to a comment at the end of the region** — rejected: the comment would then describe the code behind the region.
+- **Move the blocks across a region directive that belongs to neither** — rejected: the region would enclose other members than the author wrote; RH7309 still reports the order, and such a shape is rare.

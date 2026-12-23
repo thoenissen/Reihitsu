@@ -189,7 +189,7 @@ A rule MUST treat a region directive as inside an element when an element holds 
 - the comma behind a member of an enum; or
 - the closing brace of a type, an extension block, an enum, or a namespace.
 
-A rule MUST treat every other region directive as between declarations, unless SHARED-TYPEREGION-007 or SHARED-TYPEREGION-008 treats it as inside an element. The conditions, each with both sides:
+A rule MUST treat every other region directive as between declarations, unless SHARED-TYPEREGION-007 or SHARED-TYPEREGION-008 treats it as inside an element. An element is an entry of a list of declarations or directives that a file, a namespace, a type, an extension block, or an enum holds, so, apart from a file's top-level statements, which SHARED-TYPEREGION-008 decides, the places between declarations are those where such a list can take another entry: in front of an element's first token, in front of the closing brace that ends the list, at the end of the file, and between a member of an enum and its comma. The conditions, each with both sides:
 
 - **Inside a member.** Every place behind a member's first token up to its last token is inside it: a body, an accessor list, a lambda, an expression body, an initializer, the value of an enum member, a parameter list, a parameter's default value, constructor-initializer arguments, a gap between two modifiers or two attribute lists, and the arguments of an attribute. A directive above the member, its attribute lists included, stands in front of its first token and is between declarations.
 - **In the header of a type, an extension block, or a namespace.** A directive in front of the opening brace, or in the base list, the type parameters, the primary-constructor parameters, or the constraints, is inside the type. A directive between the members the braces enclose, above the first one, or in front of the closing brace is between declarations, at every depth.
@@ -341,11 +341,11 @@ namespace N
 
 ### SHARED-TYPEREGION-006 — The top-level regions of a type declaration
 
-The top-level regions of a class, struct, interface, record, record struct, or union declaration MUST be the `#region`–`#endregion` pairs, paired as FMT-REGION-003 states, whose two directives both lie between declarations (SHARED-TYPEREGION-005), inside the declaration's braces and outside its nested type, enum, and extension block declarations, and that are not nested in another such pair. A pair of which one directive or both lie anywhere else — inside an element (SHARED-TYPEREGION-005, SHARED-TYPEREGION-007, SHARED-TYPEREGION-008), outside the declaration's braces, or inside the braces of a nested declaration — MUST NOT count as a region of the declaration, and neither of its directives may open or close another region. A member MUST count as lying in a top-level region when it lies wholly between the region's `#region` and `#endregion`, also when it lies in a region nested in it. Each declaration of a `partial` type has its own top-level regions.
+The top-level regions of a class, struct, interface, record, record struct, or union declaration MUST be the `#region`–`#endregion` pairs, paired as FMT-REGION-003 states, whose two directives both lie between declarations (SHARED-TYPEREGION-005), inside the declaration's braces and outside its nested type, enum, and extension block declarations, and that are not nested in another such pair. A `#region` in such a place that no `#endregion` closes MUST count as enclosing everything behind it, so no pair behind it is a top-level region; it is no region of the declaration itself. A pair of which one directive or both lie anywhere else — inside an element (SHARED-TYPEREGION-005, SHARED-TYPEREGION-007, SHARED-TYPEREGION-008), outside the declaration's braces, or inside the braces of a nested declaration — MUST NOT count as a region of the declaration, and neither of its directives may open or close another region. A member MUST count as lying in a top-level region when it lies wholly between the region's `#region` and `#endregion`, also when it lies in a region nested in it. Each declaration of a `partial` type has its own top-level regions.
 
 A region MUST belong to the innermost class, struct, interface, record, record struct, union, enum, or extension block declaration whose braces enclose it. A rule MUST NOT compare a region with a region of another declaration, and a code fix MUST NOT move a region or a member from one declaration into another. A rule MUST NOT compare the descriptions of two regions that lie in different branches — `#if`, `#elif`, or `#else` — of one conditional directive. A rule that judges a member by the description of the region it lies in MUST judge it by the innermost region that encloses it; a rule that uses a region only as the scope within which it compares members is not covered by this sentence.
 
-Why: The regions directly in a type's body form the type's outline, and a nested region is a sub-heading of the region around it, so a member belongs to the outline entry of its outer region. A region around the type belongs to the enclosing scope, a region of a nested type, enum, or extension block to that declaration's outline, and a region inside a member or in the type's header groups no member; none of them is an entry of this type's outline. A pair is left out as a whole, because an `#endregion` belongs to the `#region` the compiler pairs it with: counting the directive that is left would let it close a region it does not belong to. The heading closest to a member is the one that describes it, so a sub-heading, not the heading above it, says what the member should be. No build compiles two branches of one conditional directive, so their regions never appear in one outline, and the same description in both names the same part of the type in two configurations.
+Why: The regions directly in a type's body form the type's outline, and a nested region is a sub-heading of the region around it, so a member belongs to the outline entry of its outer region. A region around the type belongs to the enclosing scope, a region of a nested type, enum, or extension block to that declaration's outline, and a region inside a member or in the type's header groups no member; none of them is an entry of this type's outline. A pair is left out as a whole, because an `#endregion` belongs to the `#region` the compiler pairs it with: counting the directive that is left would let it close a region it does not belong to. A `#region` without an `#endregion` does not compile, but it is on screen while a user types a region; everything behind it lies in it until the `#endregion` is written. The heading closest to a member is the one that describes it, so a sub-heading, not the heading above it, says what the member should be. No build compiles two branches of one conditional directive, so their regions never appear in one outline, and the same description in both names the same part of the type in two configurations.
 
 Example — RH7311, which compares the descriptions of top-level regions:
 
@@ -613,6 +613,21 @@ class C
 }
 ```
 
+Example — RH7305, a `#region` that nothing closes encloses the region behind it, so `Fields` is no top-level region of `C`. The code does not compile (CS1038):
+
+```csharp
+class {|RH7305:C|}
+{
+    #region Outer
+
+    #region Fields
+
+    int _a;
+
+    #endregion
+}
+```
+
 Example — RH7305, a region that starts in the header of `C` is not a region of `C`, so `_a` lies in no region:
 
 ```csharp
@@ -625,9 +640,34 @@ class {|RH7305:C|}
 }
 ```
 
+Example — RH7311, a region that starts in the header of `C` and ends behind `C` does not enclose the regions of `C` in this sense, so both `Methods` regions are top-level regions:
+
+```csharp
+class C
+#region Body
+{
+    #region Methods
+
+    void M()
+    {
+    }
+
+    #endregion
+
+    {|RH7311:#region Methods|}
+
+    void N()
+    {
+    }
+
+    #endregion
+}
+#endregion
+```
+
 ### SHARED-TYPEREGION-007 — A region that ends directly behind the element it starts in
 
-When the `#region` of a pair (FMT-REGION-003) lies inside an element (SHARED-TYPEREGION-005) and its `#endregion` does not, a rule MUST treat the `#endregion` as inside an element too when it stands directly behind the innermost element that holds the `#region`'s token behind its first token: in front of the token that follows the element's last token or, behind a member of an enum, the comma that follows the member. In every other case that SHARED-TYPEREGION-008 does not decide, the two directives of a pair MUST be judged each on its own, so an `#endregion` between declarations stays there:
+When the `#region` of a pair (FMT-REGION-003) lies inside an element (SHARED-TYPEREGION-005) and its `#endregion` does not, a rule MUST treat the `#endregion` as inside an element too when it stands directly behind the innermost element that holds the `#region`'s token behind its first token. Directly behind an element is in front of the token that follows the element's last token and, for a member of an enum with a comma behind it, also in front of the token that follows that comma; the end of the file counts as a token. The tokens are those the build compiles, as in SHARED-TYPEREGION-005, so a member in a branch that `#if` excludes does not stand between the element and the `#endregion`. In every other case that SHARED-TYPEREGION-008 does not decide, the two directives of a pair MUST be judged each on its own, so an `#endregion` between declarations stays there:
 
 - when another member, or the closing brace of the type around the element, stands between the element and the `#endregion`;
 - when the region starts in the header of a type and ends between the type's members; and
@@ -665,6 +705,11 @@ enum E
         1,
         {|RH7303:#endregion|}
     B
+        {|RH7303:#region Second|}
+        = 2
+        {|RH7303:#endregion|}
+    ,
+    D
 }
 
 class D
@@ -673,6 +718,25 @@ class D
     int _a;
 }
 {|RH7303:#endregion|}
+```
+
+and so are both of a region with only excluded code between the element and the `#endregion`, where `DEBUG` is not defined; where it is defined, `N` stands between the two, and only the `#region` is reported:
+
+```csharp
+class C
+{
+    void M()
+    {
+        {|RH7303:#region Work|}
+    }
+
+#if DEBUG
+    void N()
+    {
+    }
+#endif
+    {|RH7303:#endregion|}
+}
 ```
 
 Example — RH7303, a region that reaches further, or that starts above the element:
@@ -721,9 +785,9 @@ reports only the directive inside the element.
 
 ### SHARED-TYPEREGION-008 — Regions in a file with top-level statements
 
-In a file with top-level statements, a rule MUST treat both directives of a pair (FMT-REGION-003) as inside an element when the pair's `#region` stands in front of the last token of the last top-level statement and its `#endregion` behind the first token of the first one: when the region holds a top-level statement or a part of one, or stands between two of them or inside one, whatever else it holds. SHARED-TYPEREGION-005 and SHARED-TYPEREGION-007 MUST decide every other region of the file as in a file without top-level statements, so a region that lies wholly in front of the first or wholly behind the last top-level statement, such as one around usings, around types, or between the members of a type, is between declarations.
+In a file with top-level statements, a rule MUST treat both directives of a pair (FMT-REGION-003) as inside an element when the pair's `#region` stands in front of the last token of the last top-level statement and its `#endregion` behind the first token of the first one: when the region holds a top-level statement or a part of one, or stands between two of them or inside one, whatever else it holds. It MUST treat a directive without a partner as inside an element when the token it stands in front of belongs to a top-level statement, the statement's first token included. SHARED-TYPEREGION-005 and SHARED-TYPEREGION-007 MUST decide every other region directive of the file as in a file without top-level statements, so a region that lies wholly in front of the first or wholly behind the last top-level statement, such as one around usings, around types, or between the members of a type, is between declarations.
 
-Why: The maintainer decided this boundary. The top-level statements of a file together are the body of the program's entry point, so a region that holds one of them or splits them hides statements, as a region in a method body does. A region around usings, around types, or between the members of a type groups declarations exactly as in any other file, and RH7305 asks for the regions in such a type.
+Why: The maintainer decided this boundary. The top-level statements of a file together are the body of the program's entry point, so a region that holds one of them or splits them hides statements, as a region in a method body does. A region around usings, around types, or between the members of a type groups declarations exactly as in any other file, and RH7305 asks for the regions in such a type. A directive without a partner — the code does not compile until the partner is written — holds no known part of the file, so the token below it decides.
 
 Example — RH7303:
 
