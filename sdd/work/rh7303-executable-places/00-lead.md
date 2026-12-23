@@ -23,7 +23,7 @@ The goal does not hold yet. The base list is named only by the second issue comm
 
 ## Maintainer answers
 
-None yet.
+Asked, waiting for the answer (first batch, `01-spec-author.md`, *Output questions*, options as labeled there): 1 — a region inside a member or a type's header outside executable code; 2 — a region that starts inside a member and ends directly behind it; 3 — regions in a file with top-level statements.
 
 ## Decisions taken
 
@@ -37,4 +37,4 @@ None yet.
 
 ## Next step
 
-Spec author.
+Wait for the maintainer's answers to batch 1. Then record them above and continue the spec author (or spawn a fresh one by the table in `squad/lead.md`, section 4) for the change doc and the full spec diff.
