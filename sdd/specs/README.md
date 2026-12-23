@@ -30,6 +30,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [shared/casing.md](shared/casing.md) | SHARED-CASING | `CasingAnalyzerBase`, `CasingCodeFixProviderBase<T>`, `CasingRenameSafetyUtilities`, `CasingRenamedCodeUtilities`, `CasingAnonymousMemberUtilities`, `RecordPositionalParameterUtilities`, `ExcludedCodeUtilities`, `NamingAccessibilityClassifier`, `NamespaceCasingHelper`, `CasingUtilities` |
 | [shared/code-fixes.md](shared/code-fixes.md) | SHARED-FIX | `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
 | [shared/comment-placement.md](shared/comment-placement.md) | SHARED-COMMENT | `CommentPositionAnalyzerBase`, `CommentRegionAnalyzerBase`, `CommentPositionUtilities`, `FluentChainAnalysisHelper` |
+| [shared/comment-spacing.md](shared/comment-spacing.md) | SHARED-TOUCH | — |
 | [shared/configured-limits.md](shared/configured-limits.md) | SHARED-LIMIT | `ConfiguredLimitUtilities` |
 | [shared/debug-message-text.md](shared/debug-message-text.md) | SHARED-DEBUG | `DebugMessageTextAnalysisUtilities` |
 | [shared/diagnostics.md](shared/diagnostics.md) | SHARED-DIAG | `DiagnosticAnalyzerBase`, `PartialMemberUtilities`, `ValueTransparencyUtilities` |
@@ -306,6 +307,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH6022.md](analyzer/RH6022.md) | RH6022 | `RH6022NoSpaceAfterNewForImplicitlyTypedArraysAnalyzer`, `RH6022NoSpaceAfterNewForImplicitlyTypedArraysCodeFixProvider` |
 | [analyzer/RH6023.md](analyzer/RH6023.md) | RH6023 | `RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer`, `RH6023AssignmentOperatorsMustBeSpacedCorrectlyCodeFixProvider` |
 | [analyzer/RH6024.md](analyzer/RH6024.md) | RH6024 | `RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzer`, `RH6024BinaryOperatorsMustBeSpacedCorrectlyCodeFixProvider` |
+| [analyzer/RH6025.md](analyzer/RH6025.md) | RH6025 | `RH6025CommentsMustNotTouchCodeAnalyzer`, `RH6025CommentsMustNotTouchCodeCodeFixProvider` |
 | [analyzer/RH7001.md](analyzer/RH7001.md) | RH7001 | `RH7001FileMayOnlyContainASingleNamespaceAnalyzer` |
 | [analyzer/RH7002.md](analyzer/RH7002.md) | RH7002 | `RH7002FileMayOnlyContainASingleTopLevelTypeAnalyzer` |
 | [analyzer/RH7003.md](analyzer/RH7003.md) | RH7003 | `RH7003FileScopedNamespacesShouldBeUsedAnalyzer` |

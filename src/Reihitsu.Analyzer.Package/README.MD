@@ -284,6 +284,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH6022](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6022.md)| No space after new for implicitly typed arrays.| ✔| ✔| ✔|
 | [RH6023](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6023.md)| Assignment operators must be spaced correctly.| ✔| ✔| ✔|
 | [RH6024](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6024.md)| Binary operators must be spaced correctly.| ✔| ✔| ✔|
+| [RH6025](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6025.md)| Comments must not touch code.| ✔| ✔| ✔|
 || **Organization**||||
 | [RH7001](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7001.md)| File may only contain a single namespace.| ✔| ❌| ❌|
 | [RH7002](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH7002.md)| File may only contain a single top-level type.| ✔| ❌| ❌|
