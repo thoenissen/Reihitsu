@@ -161,7 +161,9 @@ class D : B
 }
 ```
 
-### New diagnostic: only an `__arglist` constructor of the base type has no other parameters
+### New diagnostic: only one of the two constructors takes an `__arglist`
+
+The constructor of the base type takes it:
 
 ```csharp
 class B
@@ -202,6 +204,40 @@ class D : B
     }
 }
 ```
+
+The constructor with the `<inheritdoc/>` takes it:
+
+```csharp
+class B
+{
+    public B() { }
+}
+
+class D : B
+{
+    /// <inheritdoc/>
+    public D(__arglist) { }
+}
+```
+
+Before: not reported.
+
+After: reported on each marked `<inheritdoc/>`:
+
+```csharp
+class B
+{
+    public B() { }
+}
+
+class D : B
+{
+    /// {|RH8203:<inheritdoc/>|}
+    public D(__arglist) { }
+}
+```
+
+The same holds for `D(__arglist)` in a class without a base list, whose base type `object` has only `object()`, and for an `__arglist` next to other parameters: `D(int)` over `B(int, __arglist)`, and the reverse.
 
 ### Removed diagnostic: the same types to the compiler
 
