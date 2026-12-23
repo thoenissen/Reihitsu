@@ -96,6 +96,9 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - Batch 5 (questions 1 and 2 of `05-spec-author.md`, asked as 10 and 11), answered `10C 11A`:
   - 10: C, not as recommended. In a header that does not stand on one line, every part gets its own line, an empty one too; option C of `05-spec-author.md` shows the outputs of all shapes. A header with empty parts that fits stays on one line.
   - 11: A. A method chain around a line that is too long is stacked too; when every line fits, it stays as written.
+- Batch 6 (options and outputs in *State*, asked as 12 and 13), answered `12A 13B`:
+  - 12: A. An operator directly in an index `[ ]` never breaks because of length; a call inside an index still wraps. At 80, `tokens[tokens.Count - 1] = previousToken.WithTrailingTriviaOfTheModuleAndItsOwner;` and `var entry = values[module.FirstPosition + module.Owner.Offset + module.Owner.Width + column];` stay as they are.
+  - 13: B, not as recommended. Outside an index an operator with a number on its right breaks like any other (`… + 1`, `….Length - 1`); operators break anyway, and a line that starts with the operator shows better what still follows. Comparisons keep answer 1B.
 
 ## Decisions taken
 
@@ -117,6 +120,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 | 14 | Implementer 11 | FMT-PIPE-042 forbids a length computed ahead of the phases; the wrap now concludes from a measured line that a piece of it stays too long in every column | The requirement gets a clause that allows this lower bound and nothing more | A bound that decides only what is certain cannot differ from the later phases' result | No output changes | – |
 | 15 | Implementer 11 | `NestedWrappedTypeArgumentListsCostAboutAsMuchAsOnOneLine` fails because its control became cheaper | The test gets another control or a growth measure, not merely a higher bound; the older join stays | The wrapped input itself became cheaper (204 to 111 MB) | Speed only | – |
 | 16 | Implementer 11 | The CLI reports "Insufficient stack" for the trace fixture from a nesting of about 5000 instead of about 6500 | Accepted | Only generated code nests that deep; the file is reported and left unchanged | Same report as before, at another depth of generated code | – |
+| 17 | Lead | Reach of answer 12A | "Operator" is every operator construct of the change: binary chains, `? :`, and pattern chains; "directly in an index" also through parentheses, a unary operator, or a range. It covers element accesses, conditional ones (`?[ ]`), and the index of an object initializer (`[a + b] = …`). What stands in a call's arguments or between braces inside the index wraps as anywhere else. A collection expression is no index. Listed in the PR | Answered pattern 12A: breaking an index tears it apart and hardly shortens the line | Covered by answer 12A | – |
 
 ## Follow-up candidates
 
@@ -142,8 +146,8 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - Spec author 13 (64d41fc): FMT-PIPE-042 and FMT-BREAK-077 clauses for decision 14.
 - Implementer 14 (19ae016 pure formatter output of `scripts/format.sh --force src tests scripts`, 872 files; 7f76f4f production splits; ae80a26 handover). Debug tests green; Release red only for RH2111 of the RH3202 test class.
 - Test implementer 15 (95dedc4): class split, full default run in Release and cost tests green; the only failure is `WorkingDocumentsDirectoryContainsNoFiles` (this run's documents).
-- Batch 6, asked in the chat, waiting for the answer. At 80 characters:
+- Batch 6, answered `12A 13B`. As asked, at 80 characters:
   - 12: an operator directly in an index `[ ]` when the line is too long. A (recommended): it never breaks because of length, the line stays (`tokens[tokens.Count - 1] = previousToken.With…;` and `values[a + b + c + column]` unchanged); a call inside an index still wraps, as on `main`. B: it breaks as now (`tokens[tokens.Count⏎- 1] = …`).
   - 13: one operator with a number on its right (`… + 1`, `….Length - 1`, `… ?? 0`; every operator, the list is complete), outside an index. A (recommended): no break point, the code in front wraps, as answer 1B for comparisons; a chain of several operators such as `a + b + 1` still breaks at each. B: it breaks as now, `+ 1` on a line of its own.
-- After the answer: spec author, test implementer, implementer for it when A is chosen in either, then the affected repository files formatted again; then cleaner, spec checker, merge, auditor, validator.
+- Next: spec author (16: answers 12A and 13B, decision 17), test implementer (17), implementer (18, with the affected repository files formatted again), then cleaner, spec checker, merge, auditor, validator.
 - For the PR: joined tuples now stand on lines of up to about 460 characters in the RH8402 tests (answers 4.2 A, 4.4 A).
