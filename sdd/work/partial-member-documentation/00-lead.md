@@ -75,13 +75,10 @@ None.
 
 ## Open worklist — repair round 1
 
-From `08-auditor.md`; no finding repeats a class of an earlier audit:
-
-- Spec author: finding 3, and the visible output changes of decisions 11 and 12 in the change doc.
-- Test implementer: tests for finding 1 (decisions 11 and 12).
-- Implementer: finding 1.
-- Cleaner: finding 2, if the implementer's change leaves the remark false.
+- Done: spec author (`09`), test implementer (`10`).
+- Implementer (`11`): finding 1 of `08-auditor.md`, decisions 11 to 13; finding 2 where the change touches that remark anyway.
+- Cleaner (`12`): finding 2, if the remark is still false.
 
 ## Next step
 
-Spec author (`09-spec-author.md`) and test implementer (`10-test-implementer.md`), then implementer (`11`), cleaner (`12`), spec checker (`13`), auditor on the repair only (`14`), validator. Spawn the roles by their `subagent_type`.
+Implementer, cleaner, spec checker (`13`), auditor on the repair only (`14`), validator (`15`). Spawn the roles by their `subagent_type`.
