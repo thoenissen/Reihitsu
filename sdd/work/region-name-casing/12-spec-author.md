@@ -78,7 +78,7 @@ _None._ See the two rows under *Internal choices* that the lead has to record as
 
 ## Follow-up candidates
 
-- **RH7309's code fix breaks a type whose region opens in its header.** Outside the run's rules, damages user code, no corpus hit looked for. Input:
+- **RH7309's code fix breaks a type whose region opens in its header.** Outside the run's rules, damages user code, no hit in `src/` by a text search, Scruffy not searched. Input:
 
   ```csharp
   interface IFoo
@@ -119,4 +119,4 @@ _None._ See the two rows under *Internal choices* that the lead has to record as
   ```
 
   `scripts/apply-fix.sh RH7309` ends with `invalid-result` (LF and CRLF): the fix moves the region together with the `{` of `C` behind the region `B`, so the members in front stand outside the braces. Touches SHARED-TYPEREGION-006, RH7309, SHARED-FIX-003. Withholding the fix would follow SHARED-FIX-003; whether RH7309 reports such a region at all is an output question of that issue.
-- **SHARED-TYPEREGION-006 says "braces" for the rules outside this run** (RH7305, RH7305A, RH7309, and the ordering rules such as RH7110), while the shared code uses the whole declaration. Run for RH7305: a class whose method lies in a region that opens in the header is not reported, so the region counts as one of the type. Not run for RH7305A and RH7110. No damage apart from the RH7309 case above; no corpus hit looked for. Best decided together with that issue.
+- **SHARED-TYPEREGION-006 says "braces" for the rules outside this run** (RH7305, RH7305A, RH7309, and the ordering rules such as RH7110), while the shared code uses the whole declaration. Run for RH7305: a class whose method lies in a region that opens in the header is not reported, so the region counts as one of the type. Not run for RH7305A and RH7110. No damage apart from the RH7309 case above; no hit in `src/` by a text search, Scruffy not searched. Best decided together with that issue.
