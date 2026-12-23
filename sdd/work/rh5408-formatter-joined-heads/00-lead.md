@@ -31,4 +31,5 @@ _None yet._
 ## Progress
 
 - Done: claim, intake check.
-- Next: spec author (01).
+- The first session was started without the repository attached and was stopped at the maintainer's request. Its spec author was stopped before it wrote anything, so there is no 01 handover. A new session takes over this branch and draft PR; its lead spawns the roles by their `subagent_type`.
+- Next: spec author (01), from the start.
