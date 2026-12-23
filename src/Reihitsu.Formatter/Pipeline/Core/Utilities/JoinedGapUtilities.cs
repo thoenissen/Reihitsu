@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.Core.Enumerations;
 
 namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
@@ -462,15 +463,8 @@ internal static class JoinedGapUtilities
     /// <returns><see cref="JoinedGap.ParameterListOpenParen"/>, or <see cref="JoinedGap.None"/> for any other <c>(</c></returns>
     private static JoinedGap GetParameterListOpenParenGap(SyntaxToken openParen)
     {
-        return openParen.Parent is ParameterListSyntax
-                                {
-                                    Parent: BaseMethodDeclarationSyntax
-                                            or DelegateDeclarationSyntax
-                                            or LocalFunctionStatementSyntax
-                                            or AnonymousMethodExpressionSyntax
-                                            or TypeDeclarationSyntax
-                                            or ParenthesizedLambdaExpressionSyntax { ReturnType: not null }
-                                }
+        return TightTokenUtilities.OpensParameterList(openParen)
+               || openParen.Parent is ParameterListSyntax { Parent: ParenthesizedLambdaExpressionSyntax { ReturnType: not null } }
                    ? JoinedGap.ParameterListOpenParen
                    : JoinedGap.None;
     }

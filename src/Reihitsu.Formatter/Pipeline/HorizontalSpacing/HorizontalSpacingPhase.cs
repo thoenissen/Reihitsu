@@ -25,9 +25,7 @@ internal sealed class HorizontalSpacingPhase : IFormattingPhase
     /// <returns>The syntax tree with normalized horizontal spacing</returns>
     public static SyntaxNode Execute(SyntaxNode root, CancellationToken cancellationToken)
     {
-        var rewriter = new HorizontalSpacingRewriter(cancellationToken);
-
-        return rewriter.Visit(root);
+        return new HorizontalSpacingRewriter(default, cancellationToken).Visit(root);
     }
 
     #endregion // Methods
@@ -36,11 +34,17 @@ internal sealed class HorizontalSpacingPhase : IFormattingPhase
 
     /// <inheritdoc/>
     /// <remarks>
-    /// The <paramref name="context"/> is part of the uniform phase contract and is not used by this phase
+    /// When the <paramref name="context"/> gives the root's first token its column in the document, the entry point writes the
+    /// token's leading trivia back from there. A space inserted into that trivia would not reach the document, but the
+    /// indentation phase would lay out the other lines as if it did, so a comment there gets none (FMT-PIPE-010)
     /// </remarks>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        return Execute(root, cancellationToken);
+        var tokenWithKeptLeadingTrivia = context.RootFirstTokenColumn.HasValue
+                                             ? root.GetFirstToken()
+                                             : default;
+
+        return new HorizontalSpacingRewriter(tokenWithKeptLeadingTrivia, cancellationToken).Visit(root);
     }
 
     #endregion // IFormattingPhase
