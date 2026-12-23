@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | repair round 2 of 3, finding 3 of `15-auditor.md`: test implementer (16), implementer (17), cleaner (18), spec checker (19), auditor on the repair (20), validator (21), publish |
+| Next step | repair round 2 of 3: auditor on the repair (20), validator (21), publish |
 | Audited | c5fb100: findings 1 and 2 closed, finding 3 new; repair round 2 of 3 running |
 
 ## Lane
