@@ -31,7 +31,12 @@ The goal does not hold yet: outcomes 1 and 2 of the issue (no fix) and part of o
 
 ## Maintainer answers
 
-_None yet._
+First batch, the questions of `01-spec-author.md`, answered "1a 2a 3a 4a":
+
+1. **1A** — while a file holds a tab that RH5601 reports, no code fix is offered in it, except RH5601's own; the exception list is complete.
+2. **2A** — a tab counts wherever RH5601 would report it if it were on, also where RH5601 is turned off.
+3. **3A** — a fix is offered for a tab in front of a later line of a verbatim or a raw string, for every fix that withholds itself for such a tab today, with the outputs the question shows.
+4. **4A** — only a tab in the file that holds the diagnostic withholds the fix, not one in another file the fix changes; for every fix that changes more than one file.
 
 ## Decisions taken
 
@@ -44,6 +49,4 @@ _None yet._
 
 ## State
 
-Spec author's first pass done (`01-spec-author.md`, shape question). Output questions 1 to 4 of that handover are asked in the chat as the first batch, labels unchanged; the run waits for the answers.
-
-Next step: record the answers above, then a spec author for the full draft (a fresh one: the first agent used about 159 thousand tokens and its cache will be cold).
+First batch answered. Next step: a fresh spec author writes the change doc and the full spec diff (`02-spec-author.md`), then the skeptic.
