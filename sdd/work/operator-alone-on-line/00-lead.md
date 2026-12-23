@@ -58,4 +58,5 @@
 - Repair round 3 (the last), worklist: finding 1 of handover 16 (the cost of RH5308's check grows quadratically with the nesting depth of `false` branches).
 - Test implementer done (6f98f40, handover 17): cost test red on the current code (ratio 59 or more against a bound of 20), two sibling cost tests green.
 - `origin/main` (6ff1143) merged after handover 17; the only shared file is `sdd/specs/requirement-ids.txt`.
-- Next: implementer (18), cleaner (19), spec checker (20), auditor on the repair (21), validator (22), then publishing.
+- Implementer done (4f8c62e, handover 18): cost test green (ratio 1.9 to 9.5), RH5302/RH5308 and architecture tests green.
+- Next: cleaner (19), spec checker (20), auditor on the repair (21), validator (22), then publishing.
