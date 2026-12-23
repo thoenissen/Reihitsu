@@ -71,7 +71,9 @@ The neighbour tables shown with the questions belong to the answers: a part with
 
 ## Open output questions
 
-None.
+Asked in the chat, waiting for the answer (`A` or `B`). It replaces decisions 12 and 14, which are provisional until then, because `12-spec-author.md` shows that the change also adds RH8203 reports on inputs without a separator, and RH8203 is not one of the issue's rules:
+
+- RH8203, comments of a part of a partial member that hold content the compiler ignores, more than one `<inheritdoc>`, or malformed XML. A (recommended): every part gets the verdict of a declaration in one part. B: every RH8203 report stays as on `main`.
 
 ## Open worklist — repair round 1
 
@@ -80,4 +82,9 @@ None.
 
 ## Next step
 
-After decision 14: cleaner (`15`), spec checker (`16`), auditor on the repair only (`17`), validator (`18`). Spawn the roles by their `subagent_type`.
+Wait for the answer to the open output question. The test implementer (`13`) may still finish its stage; push it and start no further role.
+
+- A: record it, extend the tests by the second new RH8203 section of the change doc, implementer (`14`), then cleaner, spec checker, auditor on the repair only, validator.
+- B: record it, take the RH8203 sections out of the change doc, turn the RH8203 tests of `10` and `13` to `main`'s output, implementer brings RH8203 back to `main`'s reports, then the same roles.
+
+Spawn the roles by their `subagent_type`.
