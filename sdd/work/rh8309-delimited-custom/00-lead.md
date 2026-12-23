@@ -64,4 +64,6 @@ The first session was stopped on the maintainer's request, because it had starte
 
 - Done: the answers are in the spec and the accepted change doc (`03-spec-author.md`, which has the table of renumbered IDs).
 
-Next: the test implementer (`04-test-implementer.md`), then the implementer.
+- Done: tests (`04-test-implementer.md`).
+
+Next: the implementer (`05-implementer.md`), then the cleaner and the spec checker.
