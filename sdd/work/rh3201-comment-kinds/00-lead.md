@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | cleaner (07), spec checker (08), auditor (09), validator (10) |
+| Next step | full audit (09), validator (10), publish |
 
 ## Lane
 
@@ -53,7 +53,7 @@ Second batch. The maintainer chose every recommended option.
 | 6 | Spec | Several comments on a neighbouring line without code; an empty `//` behind a directive; an empty multi-line `/* */` as a neighbour; runs of empty comments at a block's edge | As the change doc and input 4 of `03-skeptic.md` state | Follow 1A, 4A, 2A, and 1A with decision 2; list them in the PR's review notes | Answered patterns | — |
 | 7 | Spec amendment | Question 1 of `04-spec-author.md`: an empty line below a second comment that follows a comment behind code | A: reported, as today | The reason of the second batch's 1A (the formatter writes a blank line there, after which the `//` is reported) gives exactly this output; list it in the PR's review notes | Answered pattern, second batch 1A | — |
 | 8 | Spec amendment | `/* */ /** */` on one line between comment lines | The `/* */` stays reported, as today | 2A names empty comments only, and the unchanged definition excludes `/** */` | Answered by 2A and an unchanged non-goal | — |
-| 9 | Tests | `/*` line break `*/ /* */` between comment lines: one single fix leaves the second comment as a paragraph break, Fix All removes both | Keep; no change | `*/ //` in that place behaves this way on `main`; 2A decides that both are reported, and each single result follows from the spec | Both outputs are decided by 2A | — |
+| 9 | Tests | `/*` line break `*/ /* */` between comment lines: one single fix leaves the second comment as a paragraph break, Fix All removes both | Keep; no change; name it in the PR's review notes | `*/ //` in that place behaves this way on `main`; 2A decides that both are reported, and each single result follows from the spec | Both outputs are decided by 2A | — |
 | 10 | Implementation | A new analyzer-only type and a split of the shared `IsDocumentingComment` with other consumers | Accepted; the auditor judges the design and the size | It implements the issue's own change, runs in analysis code only, and keeps one owner for the documentation rule; the consumers' tests pass | The consumers' output does not change | 5fb66d0 |
 
 ## Follow-up candidates
