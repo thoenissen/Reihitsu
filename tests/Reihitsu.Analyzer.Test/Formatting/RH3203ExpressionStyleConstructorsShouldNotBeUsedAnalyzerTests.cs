@@ -160,6 +160,40 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that a comment trailing the semicolon of a constructor follows the created closing brace, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCommentTrailingTheSemicolonFollowsTheCreatedClosingBrace(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int _value;
+
+                                    public C() {|RH3203:=> _value = 1|}; // why
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _value;
+
+                                     public C()
+                                     {
+                                         _value = 1;
+                                     } // why
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a constructor whose expression body carries a directive after the expression is still
     /// reported and fixed, because that directive travels into the generated statement
     /// </summary>
