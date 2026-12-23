@@ -42,4 +42,4 @@ _None yet._
 
 Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Last step: claim and intake check. Next: spec author (handover `01-spec-author.md`).
+Last step: spec author (`01-spec-author.md`, commit 89ea186d; change doc `Draft`, five output questions open: 1, 2, 4, 5, 6). Next: skeptic (`02-skeptic.md`), then any amendment, then the first batch of output questions before the test implementer.
