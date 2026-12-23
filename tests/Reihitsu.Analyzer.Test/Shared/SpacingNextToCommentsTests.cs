@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -19,8 +19,9 @@ namespace Reihitsu.Analyzer.Test.Shared;
 
 /// <summary>
 /// Test methods for the shared rule that a spacing rule does not report a side of its token on which the whitespace touches
-/// a comment. Every test runs all spacing rules at once, over each kind of comment, with and without whitespace around the
-/// comment, for parsed and unparsed documentation comments, and with LF and CRLF line endings
+/// a comment. Every test runs all spacing rules at once, except RH6025, which is about the comment itself, over each kind
+/// of comment, with and without whitespace around the comment, for parsed and unparsed documentation comments, and with LF
+/// and CRLF line endings
 /// </summary>
 [TestClass]
 public class SpacingNextToCommentsTests
@@ -358,7 +359,7 @@ public class SpacingNextToCommentsTests
     }
 
     /// <summary>
-    /// Compiles the source and returns the diagnostics all spacing rules report in it
+    /// Compiles the source and returns the diagnostics of the spacing rules <see cref="CreateSpacingAnalyzers"/> creates
     /// </summary>
     /// <param name="source">Source text</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
@@ -386,7 +387,7 @@ public class SpacingNextToCommentsTests
 
     /// <summary>
     /// Creates every spacing analyzer, taken from the namespace of the spacing rules so a new rule is covered without a change
-    /// here
+    /// here, apart from RH6025, which is about the comment itself and does not follow the shared rule
     /// </summary>
     /// <returns>The analyzers</returns>
     private static ImmutableArray<DiagnosticAnalyzer> CreateSpacingAnalyzers()
@@ -397,6 +398,7 @@ public class SpacingNextToCommentsTests
                    .. anchor.Assembly
                             .GetTypes()
                             .Where(type => type.Namespace == anchor.Namespace
+                                           && type != typeof(RH6025CommentsMustNotTouchCodeAnalyzer)
                                            && type.IsAbstract == false
                                            && typeof(DiagnosticAnalyzer).IsAssignableFrom(type))
                             .Select(type => (DiagnosticAnalyzer)Activator.CreateInstance(type))

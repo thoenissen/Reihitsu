@@ -1015,11 +1015,13 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the type carries in front of the name keeps its place, and the name follows it after one space
+    /// Verifies that a comment that touches the type in front of the name gets one space there, and the name follows it after
+    /// one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-021")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentBehindTheTypeKeepsItsPlace()
     {
         // Arrange
@@ -1034,7 +1036,7 @@ public class DeclaredNameSpacingTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    void M(int?/* a */ b)
+                                    void M(int? /* a */ b)
                                     {
                                     }
                                 }

@@ -455,6 +455,7 @@ public class WhenSpacingTests : FormatterTestsBase
     [Requirement("FMT-SPACE-041")]
     [Requirement("FMT-SPACE-013")]
     [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentBehindWhenKeepsItsPlace()
     {
         // Arrange
@@ -485,7 +486,7 @@ public class WhenSpacingTests : FormatterTestsBase
                                     {
                                         switch (o)
                                         {
-                                            case int i when/* a */ (i > 0):
+                                            case int i when /* a */ (i > 0):
                                                 break;
                                         }
 
@@ -606,6 +607,7 @@ public class WhenSpacingTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-SPACE-020")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentInFrontOfWhenKeepsItsPlace()
     {
         // Arrange
@@ -629,7 +631,7 @@ public class WhenSpacingTests : FormatterTestsBase
                                     {
                                         switch (o)
                                         {
-                                            case (1, 2)/* a */ when b:
+                                            case (1, 2) /* a */ when b:
                                                 break;
                                         }
                                     }

@@ -295,12 +295,13 @@ public class ConstraintClauseColonSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the colon carries behind it stays glued to the colon and the first constraint gets one
+    /// Verifies that a comment that touches the colon in front of it gets one space there, and the first constraint gets one
     /// space behind the comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-009")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentBehindConstraintColonKeepsItsPlace()
     {
         // Arrange
@@ -317,7 +318,7 @@ public class ConstraintClauseColonSpacingTests : FormatterTestsBase
                                 class C
                                 {
                                     void M<T>()
-                                        where T :/* c */ class
+                                        where T : /* c */ class
                                     {
                                     }
                                 }

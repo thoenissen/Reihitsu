@@ -161,12 +161,13 @@ public class SameLineGapRulePhaseTests
     }
 
     /// <summary>
-    /// Verifies that a comment the <c>{</c> or an accessor's <c>;</c> carries keeps its place, and the next accessor follows it
-    /// after one space
+    /// Verifies that a comment that touches the <c>{</c> or an accessor's <c>;</c> gets one space there, and the next
+    /// accessor follows it after one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-022")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentsBehindTheBraceAndBetweenAccessorsKeepTheirPlace()
     {
         const string input = """
@@ -178,7 +179,7 @@ public class SameLineGapRulePhaseTests
         const string expected = """
                                 class C
                                 {
-                                    int P {/* a */ get;/* b */ set; }
+                                    int P { /* a */ get; /* b */ set; }
                                 }
                                 """;
 
@@ -211,12 +212,13 @@ public class SameLineGapRulePhaseTests
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment the expression behind an arrow carries keeps the whitespace in front of
-    /// it, and the expression follows it after one space
+    /// Verifies that a delimited documentation comment that touches the arrow in front of it gets one space there, and the
+    /// expression follows it after one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-017")]
     [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-046")]
     public void DocumentationCommentBehindTheArrowKeepsItsPlace()
     {
         const string input = """
@@ -233,7 +235,7 @@ public class SameLineGapRulePhaseTests
                                 {
                                     void M()
                                     {
-                                        System.Func<int, int> f = y =>/** a */ y;
+                                        System.Func<int, int> f = y => /** a */ y;
                                     }
                                 }
                                 """;
@@ -242,12 +244,13 @@ public class SameLineGapRulePhaseTests
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment the <c>?</c> or the first branch of a conditional carries keeps the
-    /// whitespace in front of it, and the token follows it after one space
+    /// Verifies that a delimited documentation comment the <c>?</c> carries keeps the whitespace in front of it, that one
+    /// that touches the <c>?</c> gets one space there, and that the token behind each follows it after one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-018")]
     [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-046")]
     public void DocumentationCommentsAroundTheQuestionMarkKeepTheirPlace()
     {
         const string input = """
@@ -268,7 +271,7 @@ public class SameLineGapRulePhaseTests
                                     {
                                         var r = b /** x */ ? 1 : 2;
 
-                                        return b ?/** y */ 1 : 2;
+                                        return b ? /** y */ 1 : 2;
                                     }
                                 }
                                 """;

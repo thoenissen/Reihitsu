@@ -493,10 +493,12 @@ public class SeparatedListCommaBlockCommentSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that no space is added between a comma and a block comment glued to it when a wrapped parameter list is split
+    /// Verifies that exactly one space is put between a comma and a block comment that touches it when a wrapped parameter
+    /// list is split
     /// </summary>
     [TestMethod]
-    public void CommaGluedToBlockCommentStaysGluedWhenParameterListIsSplit()
+    [Requirement("FMT-SPACE-046")]
+    public void CommaGluedToBlockCommentGetsOneSpaceWhenParameterListIsSplit()
     {
         // Arrange
         const string input = """
@@ -515,7 +517,7 @@ public class SeparatedListCommaBlockCommentSpacingTests : FormatterTestsBase
 
                                 internal class Example
                                 {
-                                    internal void A(int a,/* c */
+                                    internal void A(int a, /* c */
                                                     int b,
                                                     int c)
                                     {
