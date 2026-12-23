@@ -25,6 +25,12 @@ internal static class PrescribedRegionNameUtilities
     /// </summary>
     private static readonly ConditionalWeakTable<INamedTypeSymbol, HashSet<string>> _prescribedNames = new();
 
+    /// <summary>
+    /// Positions of the directives <see cref="GetDirectivesAroundExcludedBranches"/> collects per tree, so a tree with many
+    /// regions has its directives walked once. The table holds a tree weakly and its positions are plain numbers
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, HashSet<int>> _directivesAroundExcludedBranches = new();
+
     #endregion // Fields
 
     #region Methods
@@ -49,8 +55,8 @@ internal static class PrescribedRegionNameUtilities
 
     /// <summary>
     /// Determines whether the description of a region directive is a name that a member of the directive's type prescribes
-    /// (SHARED-REGGROUP-007) or, for a directive in a branch the build excludes, the name of any base type or interface of
-    /// that type (SHARED-REGGROUP-008)
+    /// (SHARED-REGGROUP-007) or, for a directive in a branch the build excludes or of a region around such a branch, the
+    /// name of any base type or interface of that type (SHARED-REGGROUP-008)
     /// </summary>
     /// <param name="directive">Region or endregion directive</param>
     /// <param name="description">Description of the directive</param>
@@ -63,34 +69,75 @@ internal static class PrescribedRegionNameUtilities
                                                  CancellationToken cancellationToken)
     {
         return IsPrescribed(directive, description, semanticModel, cancellationToken)
-               || (directive.IsActive == false
-                   && RegionCategoryUtilities.GetRegionCategory(GetDirectiveType(directive, semanticModel, cancellationToken), description)
-                      != RegionCategory.Custom);
+               || (RegionCategoryUtilities.GetRegionCategory(GetDirectiveType(directive, semanticModel, cancellationToken), description)
+                   != RegionCategory.Custom
+                   && (directive.IsActive == false
+                       || IsAroundExcludedBranch(directive, cancellationToken)));
     }
 
     /// <summary>
-    /// Gets the type a directive belongs to: the innermost type declaration whose braces enclose it. A directive in front
-    /// of a type, in its parameter list, or in its base list belongs to the type around that one
+    /// Gets the type a directive belongs to (<see cref="RegionDirectiveUtilities.GetOwningTypeDeclaration"/>)
     /// </summary>
     /// <param name="directive">Region or endregion directive</param>
     /// <param name="semanticModel">Semantic model of the directive's tree</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The type, or <see langword="null"/> when no braces of a type enclose the directive</returns>
+    /// <returns>The type, or <see langword="null"/> when the directive belongs to no type declaration</returns>
     private static INamedTypeSymbol GetDirectiveType(DirectiveTriviaSyntax directive,
                                                      SemanticModel semanticModel,
                                                      CancellationToken cancellationToken)
     {
-        for (var node = directive.ParentTrivia.Token.Parent; node != null; node = node.Parent)
+        return RegionDirectiveUtilities.GetOwningTypeDeclaration(directive.ParentTrivia) is { } typeDeclaration
+                   ? semanticModel.GetDeclaredSymbol(typeDeclaration, cancellationToken)
+                   : null;
+    }
+
+    /// <summary>
+    /// Determines whether a branch the build excludes lies between the two directives of the region a directive opens or closes
+    /// </summary>
+    /// <param name="directive">Region or endregion directive</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the region encloses an excluded branch</returns>
+    private static bool IsAroundExcludedBranch(DirectiveTriviaSyntax directive, CancellationToken cancellationToken)
+    {
+        return _directivesAroundExcludedBranches.GetValue(directive.SyntaxTree,
+                                                          tree => GetDirectivesAroundExcludedBranches(tree.GetRoot(cancellationToken)))
+                                                .Contains(directive.ParentTrivia.SpanStart);
+    }
+
+    /// <summary>
+    /// Gets the positions of the directives of every region that encloses a branch the build excludes. A branch counts by
+    /// the directive that opens it, so an empty one counts as well
+    /// </summary>
+    /// <param name="syntaxRoot">Syntax root</param>
+    /// <returns>Start positions of the region and endregion directives</returns>
+    private static HashSet<int> GetDirectivesAroundExcludedBranches(SyntaxNode syntaxRoot)
+    {
+        var positions = new HashSet<int>();
+        var excludedBranches = syntaxRoot.DescendantTrivia(static node => node.ContainsDirectives)
+                                         .Where(static trivia => trivia.IsDirective
+                                                                 && trivia.GetStructure() is BranchingDirectiveTriviaSyntax { BranchTaken: false })
+                                         .Select(static trivia => trivia.SpanStart)
+                                         .ToList();
+
+        if (excludedBranches.Count == 0)
         {
-            if (node is BaseTypeDeclarationSyntax typeDeclaration
-                && directive.SpanStart >= typeDeclaration.OpenBraceToken.Span.End
-                && directive.SpanStart < typeDeclaration.CloseBraceToken.SpanStart)
+            return positions;
+        }
+
+        foreach (var (region, endRegion) in RegionDirectiveUtilities.GetRegionPairs(syntaxRoot, includeDirective: null))
+        {
+            // No branch starts where a region does, so the search returns the complement of the next branch behind it
+            var nextBranch = ~excludedBranches.BinarySearch(region.SpanStart);
+
+            if (nextBranch < excludedBranches.Count
+                && excludedBranches[nextBranch] < endRegion.SpanStart)
             {
-                return semanticModel.GetDeclaredSymbol(typeDeclaration, cancellationToken);
+                positions.Add(region.SpanStart);
+                positions.Add(endRegion.SpanStart);
             }
         }
 
-        return null;
+        return positions;
     }
 
     /// <summary>

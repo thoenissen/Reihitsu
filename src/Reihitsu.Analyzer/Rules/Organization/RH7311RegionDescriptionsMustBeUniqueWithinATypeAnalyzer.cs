@@ -100,7 +100,10 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzer : Diagnosti
 
         foreach (var (directive, description) in regions)
         {
-            var isPrescribed = PrescribedRegionNameUtilities.IsPrescribed(directive, description, context.SemanticModel, context.CancellationToken);
+            var isPrescribed = PrescribedRegionNameUtilities.IsPrescribedInAnyBranch(directive,
+                                                                                     description,
+                                                                                     context.SemanticModel,
+                                                                                     context.CancellationToken);
             var isFirstRegion = seenDescriptions.Count == 0;
             var isExactRepeat = seenDescriptions.Add(description) == false;
 
