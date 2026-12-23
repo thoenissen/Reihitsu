@@ -1,0 +1,34 @@
+# Lead — rh5408-formatter-joined-heads
+
+- Branch: `claude/issues-2120-2124-rh5408-formatter-joined-heads`; draft PR: thoenissen/Reihitsu#2465
+- Lane: `behavior-change`, for both issues: each names an output question about what a diagnostic reports (RH5408, RH5401, RH5419).
+- Roles run: spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; issue manager when a follow-up candidate is marked `issue`. Roles skipped: none.
+
+## Issues
+
+| Issue | `agent-filed` | Intake check on `main` (dedcf31) |
+|---|---|---|
+| thoenissen/Reihitsu#2120 | yes | The goal does not hold yet. `scripts/apply-fix.sh` reports `no-diagnostic` for RH5408, RH5401, and RH5419 on the issue's input, under LF and CRLF. `scripts/format.sh` writes `public int P { get; set; }`, `int R => 1;`, and `int this[int i] => i;`. |
+| thoenissen/Reihitsu#2124 | yes | The goal does not hold yet: RH5408 reports `no-diagnostic` on the issue's input. The premise has changed: `scripts/format.sh` refuses that input and leaves the file unchanged (`unsupported syntax: a comment or directive between a declaration's type and its name`), so the output the issue quotes no longer occurs. The issue itself names this case under `Blocked by`. |
+
+## Clarifications
+
+Both issues carry only agent-footer comments, which are proposals. They place the two issues in one run under milestone 1.10.0. The maintainer's prompt names both issues for one run, which confirms the batch.
+
+## Maintainer answers
+
+_None yet._
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+
+## Follow-up candidates
+
+_None yet._
+
+## Progress
+
+- Done: claim, intake check.
+- Next: spec author (01).
