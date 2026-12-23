@@ -128,6 +128,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 
 - `deferred` (rare, no corpus hit): blank line written in front of nested parenthesized patterns when the author's `((` starts in column 1 (`11-implementer.md`); also on `main`.
 - `deferred` (rare, no corpus hit): cost of queries nested in each other's `select` with a wrapped `orderby` clause (`11-implementer.md`); also on `main`. Add a sighting to `deep-lambda-argument-list-nesting-cost.md` and its related entry when their numbers changed.
+- `deferred` (rare, no corpus hit): RH6009 reports the `{` in a pattern `({ A: 1 })`, which the formatter leaves (`24-auditor.md`); also on `main`.
 - `deferred` (cleanup/cost): `LineBreakListRewriter` joins nested type argument lists level by level (99 MB, `11-implementer.md`).
 
 ## State
@@ -157,5 +158,7 @@ Finish slow commands sooner, without dropping or thinning any check your role fi
 - Implementer 18 (562469f, 34d98c5, 53e1c97, ecce73a), spec author 19 (393efe0), test implementer 20 (fcc0d13): answers 12A and 14A are in spec, tests, and code; the broken indexes of the repository are joined. `origin/main` (1787428) has not moved.
 - Cleaner 21: clean, nothing to format, Release build without warnings.
 - Spec checker 22: one finding (two CLI README sentences), repaired by spec author 23 (b12ca8f).
-- Running: auditor (24-auditor.md, full audit). Then repair rounds if needed, validator, lane check, publish. No question is open.
+- Auditor 24 (8827730, audited cee1aa1): one finding, high, FC-010: a second run changes some `for` headers with code between braces or a `/* */` in them (operator chain, method chain, array initializer). Everything else holds; 19ae016 and 34d98c5 confirmed mechanically. The auditor's files stay in `/tmp/aud`: the permission check denied their removal, so nobody deletes them.
+- Batch 8, asked in the chat, waiting for the answer: 15, an operator chain, a method chain, or an array initializer (complete list) in a `for` header that cannot stand on one line because of code between braces or a comment. A (recommended): it is stacked completely, however short its lines are. B: only the length of its own lines counts, code between braces not. `if`, `while`, `foreach`, and statements are unchanged by either.
+- After the answer, repair round 1 (squad/repairs.md): spec author 25 (FMT-BREAK-099, 077, change doc), test implementer 26 (the auditor's matrix with a second pass, all three parts), implementer 27, cleaner, re-audit, validator, lane check, publish.
 - For the PR: joined tuples now stand on lines of up to about 460 characters in the RH8402 tests (answers 4.2 A, 4.4 A).
