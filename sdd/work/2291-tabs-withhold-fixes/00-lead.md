@@ -63,6 +63,8 @@ Second batch, numbered as asked in the chat, answered "as recommended":
 | 10 | Skeptic | A tab in front of a later line of a `/* */` comment, in disabled text, and in `/*→*/ {`, where a fix withholds itself today | Answered pattern of 3A: the fix is offered and the text stays as written; listed in the PR | The reason of 3A, the tab is the author's text, gives one output | Decided by the pattern | 7098e7f |
 | 11 | Spec author | Its open output question about RH8304, RH8305, and RH8307 (a copied tab in front of a new later `///` line) was raised after the second batch | Asked in the batch before the auditor; the run goes on with `main`'s output for these fixes, and no test is written for the question's inputs until then | It blocks no test of another case | It stays open for the maintainer | _pending_ |
 | 12 | Spec author | The internal choices of `04-spec-author.md` | Accepted | They record behavior the answers or existing requirements decide | None changes an output | 7098e7f |
+| 13 | Test implementer | The agent was ended by the session's usage limit mid-stage, with uncommitted work in the tree | Continued instead of spawned fresh, although it is large and its cache is cold | Its uncommitted changes to 68 test files are known only to it | Internal | _none_ |
+| 14 | Test implementer | The interrupted work removes 107 test methods, all about tabs | Each removal is accounted for in the handover with the test that covers it, or the test is restored | A test of behavior that stays specified is not dropped silently | Internal | _pending_ |
 
 ## Follow-up candidates
 
