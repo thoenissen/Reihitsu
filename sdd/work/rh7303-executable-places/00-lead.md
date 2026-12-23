@@ -29,6 +29,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Start | The session registered none of the role agents (`.claude/agents/` was attached after the session started). How are roles spawned? | As `general-purpose` agents that read the role's wrapper and role file, with the wrapper's model tier, effort, and tool limits | The role files stay the instructions; only the harness wrapper differs | Harness only | – |
 
 ## Follow-up candidates
 
