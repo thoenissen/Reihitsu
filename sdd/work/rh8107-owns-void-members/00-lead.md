@@ -29,6 +29,8 @@ None yet.
 |---|---|---|---|---|---|---|
 | 1 | Spawn | The role agents of `.claude/agents/` are not registered in this session (the repository was attached after its start) | Spawn each role as a separate general-purpose agent that reads its wrapper and role file, at the model and effort the wrapper sets | The roles stay separated and keep their tuning; only the tool allow-list is stated in the prompt instead of enforced | Process only | - |
 | 2 | Spawn | The run continues in a session where the role agents are registered | Row 1 applied only to the first session; every role is spawned by its own `subagent_type` | The maintainer's instruction in the prompt of the continuing session | Process only | - |
+| 3 | Skeptic | Keep the `void` exclusion as its own requirement RH8106-003, with its wording? | Yes | Its reason differs from RH8106-001's; both roles recommend it | Requirement structure only | 530360e1 |
+| 4 | Skeptic | The issue's "SHARED-FIX-004 spirit" remark | Dropped | RH8106 has no fix | No output depends on it | - |
 
 ## Follow-up candidates
 
@@ -36,4 +38,6 @@ None yet.
 
 ## Next step
 
-The run continues in a second session, which took over the claim. Spec author done (`01-spec-author.md`, commit `530360e1`): RH8106-001 changed, RH8106-003 added. Next: the skeptic (`02-skeptic.md`), then the output-question batch before the test implementer: decide or ask whether the case of several `<returns>` elements on a `void` member is resolved by the recorded answer.
+Spec author (`01-spec-author.md`) and skeptic (`02-skeptic.md`) are done. The first output-question batch is with the maintainer, as `02-skeptic.md`, *Output questions*, drafts it (same labels): question 1, several `<returns>` on a `void` member (1A only the first reported, recommended; 1B RH8107 reports each); question 2, the RH8106 page sentence (2A "that return a value", recommended; 2B an extra sentence naming RH8107). No answer yet.
+
+After the answer: record it above; a spec-author follow-up amends the change doc (replace "it covers every `<returns>` element of the member" by the answer to question 1, name the later answer for thoenissen/Reihitsu#1270 there, set `Status: Accepted`), with RH8107-005 and Fix All in scope only for 1B; then the test implementer. The RH8106-003 example needs unsafe code allowed in its test.
