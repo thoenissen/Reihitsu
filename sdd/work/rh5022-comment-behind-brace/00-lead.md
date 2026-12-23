@@ -43,7 +43,8 @@
 | 17 | Repair 1 | Does a removed `#region` line count as "follows the run" (SHARED-BLANK-011)? | No, the result is read | Only what stays can become invalid | Keeps what SHARED-FIX-007 demands | 846422b |
 | 18 | Repair 1 | FMT-BLANK-018 still removes the blank line in front of a comment glued to the token (`/** a */ /* b */ /// c`, blank line, `/* d */ }`) | Leave it | It does nothing when a directive or disabled text is in the gap, so it cannot invalidate a directive; SHARED-BLANK-011 names only the two removals | `main`'s output, unchanged | 202e5f0 |
 | 19 | Repair 1 | Direct Core tests for the two new members | No, as decision 10 | Every reader is tested | Tests are internal | 202e5f0 |
-| 20 | Spec checker 2 | The specs say a following comment keeps the line; the formatter still removes it above a comment glued to the token (FMT-BLANK-018) | State the exception in the specs and the change doc; no code change. The RH5022 fix stays withheld there | The gap then holds no directive or disabled text, so the removal is safe. Corrects the reason of decision 18, not its outcome | `main`'s formatter output stays; withholding a fix for a rare class | pending |
+| 20 | Spec checker 2 | The specs say a following comment keeps the line; the formatter still removes it above a comment glued to the token (FMT-BLANK-018) | State the exception in the specs and the change doc; no code change. The RH5022 fix stays withheld there | The gap then holds no directive or disabled text, so the removal is safe. Corrects the reason of decision 18, not its outcome | `main`'s formatter output stays; withholding a fix for a rare class | 9cfdd1f |
+| 21 | Repair 1 | Test for the new SHARED-BLANK-011 example (glued comment)? | Yes, formatter and RH5022 | A spec example that marks a boundary is pinned | Pins today's output | pending |
 
 ## Follow-up candidates
 
@@ -61,4 +62,4 @@ Worklist: finding 1 as decision 11 (spec author, test implementer, implementer),
 
 ## Next step
 
-Spec author on finding 1 of `16` (`17`), spec checker (`18`), auditor on the repair (`19`), validator.
+Test implementer for decision 21 (`18`), cleaner (`19`), spec checker (`20`), auditor on the repair (`21`), validator (`22`).
