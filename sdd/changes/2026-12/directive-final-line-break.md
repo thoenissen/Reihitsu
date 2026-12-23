@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-CLEAN-007, FMT-CLEAN-005 and FMT-CLEAN-006 (documentation comments and directives stated), FMT-STRUCT-031 (example), RH5603-001 to RH5603-004 (clarified) |
 
@@ -206,6 +206,16 @@ After:
 ```
 
 ## Decisions
+
+### Taken by the maintainer
+
+The maintainer chose option A, as recommended, for all three visible output changes:
+
+1. In a file that ends in a directive, the formatter removes the final line break, except in a file with an active `#error`, which is not formatted.
+2. In a file that ends in a `///` comment, the formatter removes the final line break.
+3. In a file that holds no code — only directives, only a `///` comment, or everything inside `#if … #endif` — the formatter removes the final line break.
+
+RH5603 stays as it is in all three.
 
 ### Taken by the author
 
