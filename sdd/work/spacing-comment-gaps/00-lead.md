@@ -44,3 +44,5 @@ Skeptic done (03-skeptic.md, 29aea53): premise real, proceed. Second batch asked
 3. RH6002, a comment on one side of the comma and wrong spacing on the other: 3A (recommended) the fix corrects only the side without the comment, as answer 2 decides for RH6016 and RH6021; 3B the fix writes both sides as on `main`.
 
 Next, with the answer: one fresh spec author for the amendment (decisions 1 and 2, the answer, `Status: Accepted`), then the test implementer (reads 02, 03, 04).
+
+The maintainer has not picked an option for 3 yet: they asked that it fits thoenissen/Reihitsu#2445 (open; one space behind a comment that follows an opening bracket or `->`) and whether the aim is that a comment touches neither the comma nor the variable. Checked with that branch's formatter: it changes no comma output (`M(a ,/* c */b)` gives `M(a,/* c */ b)` on both), and `git merge-tree` shows no conflict with this branch. A third option was added and asked: 3C, the RH6002 fix also puts one space on each side of the comment (`M(a, /* c */ b)`). When #2445 merges, merge `main` before the auditor.
