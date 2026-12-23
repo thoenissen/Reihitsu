@@ -17,7 +17,7 @@ The goal does not hold on `main` (`dedcf313`). `scripts/apply-fix.sh --diagnosti
 
 An `int` method with `<returns/>` is reported by RH8106 only.
 
-The issue states that the maintainer decided the behavior on 2026-10-20 (thoenissen/Reihitsu#912, option A of question 1 of thoenissen/Reihitsu#1196). That citation is the issue's claim; whether it holds and what it covers is not established yet.
+The issue states that the maintainer decided the behavior on 2026-10-20 (thoenissen/Reihitsu#912, option A of question 1 of thoenissen/Reihitsu#1196). The comments on both issues confirm it: "RH8107 owns void members, RH8106 skips them". The question asked then showed one input, a single `<returns/>` on a `void` method; the comment gives no reason beyond the question's text.
 
 ## Maintainer answers
 
@@ -27,6 +27,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spawn | The role agents of `.claude/agents/` are not registered in this session (the repository was attached after its start) | Spawn each role as a separate general-purpose agent that reads its wrapper and role file, at the model and effort the wrapper sets | The roles stay separated and keep their tuning; only the tool allow-list is stated in the prompt instead of enforced | Process only | - |
 
 ## Follow-up candidates
 
