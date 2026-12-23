@@ -664,6 +664,46 @@ public class RH8102ElementParameterDocumentationMustMatchElementParametersAnalyz
     }
 
     /// <summary>
+    /// Verifies a param element with a name that does not belong there is reported on a class, but not in front of a namespace, an accessor, a parameter, or a local function
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8102-001")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyParameterElementIsNotReportedInCommentsWithoutDocumentationEntry()
+    {
+        const string source = """
+                              /// <param name="other">Other</param>
+                              namespace N
+                              {
+                                  /// {|#0:<param name="other">Other</param>|}
+                                  public class C
+                                  {
+                                      public int Size
+                                      {
+                                          /// <param name="other">Other</param>
+                                          get => 0;
+                                      }
+
+                                      public void Run(
+                                          /// <param name="other">Other</param>
+                                          int a)
+                                      {
+                                          /// <param name="other">Other</param>
+                                          void Local()
+                                          {
+                                          }
+
+                                          Local();
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8102ElementParameterDocumentationMustMatchElementParametersAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies a param element with a name is reported once on every kind of type, nested and file-local types included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

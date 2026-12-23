@@ -1268,7 +1268,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies the shared specification example: a value element that does not belong there is reported on an extension block, and correct elements are not and removed by the code fix
+    /// Verifies the shared specification example: a value element that does not belong there is reported on an extension block and removed by the code fix, and correct elements are not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1384,7 +1384,47 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies a value element is reported once on every kind of type, nested and file-local types included and removed by the code fix
+    /// Verifies a value element is reported on a class, but not in front of a namespace, an accessor, a parameter, or a local function
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyValueElementIsNotReportedInCommentsWithoutDocumentationEntry()
+    {
+        const string source = """
+                              /// <value>Value</value>
+                              namespace N
+                              {
+                                  /// {|#0:<value>Value</value>|}
+                                  public class C
+                                  {
+                                      public int Size
+                                      {
+                                          /// <value>Value</value>
+                                          get => 0;
+                                      }
+
+                                      public void Run(
+                                          /// <value>Value</value>
+                                          int a)
+                                      {
+                                          /// <value>Value</value>
+                                          void Local()
+                                          {
+                                          }
+
+                                          Local();
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported once on every kind of type, nested and file-local types included, and is removed by the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1540,7 +1580,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies a value element is reported once on every kind of field, constructor, destructor, and event declaration, also on a field declaration with several variables and removed by the code fix
+    /// Verifies a value element is reported once on every kind of field, constructor, destructor, and event declaration, also on a field declaration with several variables, and is removed by the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1840,7 +1880,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies a value element is reported on each part of a partial type and of partial members, and on each of two extension blocks that the compiler merges and removed by the code fix
+    /// Verifies a value element is reported on each part of a partial type and of partial members, and on each of two extension blocks that the compiler merges, and is removed by the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1937,7 +1977,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies a value element is reported on each part of a partial union, also on the part without the case types and removed by the code fix
+    /// Verifies a value element is reported on each part of a partial union, also on the part without the case types, and is removed by the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]

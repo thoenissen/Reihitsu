@@ -494,6 +494,46 @@ public class RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnal
     }
 
     /// <summary>
+    /// Verifies a typeparam element without a name is reported on a class, but not in front of a namespace, an accessor, a parameter, or a local function
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8110-001")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyUnnamedTypeParameterElementIsNotReportedInCommentsWithoutDocumentationEntry()
+    {
+        const string source = """
+                              /// <typeparam>Unnamed</typeparam>
+                              namespace N
+                              {
+                                  /// {|#0:<typeparam>Unnamed</typeparam>|}
+                                  public class C
+                                  {
+                                      public int Size
+                                      {
+                                          /// <typeparam>Unnamed</typeparam>
+                                          get => 0;
+                                      }
+
+                                      public void Run(
+                                          /// <typeparam>Unnamed</typeparam>
+                                          int a)
+                                      {
+                                          /// <typeparam>Unnamed</typeparam>
+                                          void Local()
+                                          {
+                                          }
+
+                                          Local();
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies a typeparam element without a name is reported once on every kind of type, nested and file-local types included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

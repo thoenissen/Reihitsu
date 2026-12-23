@@ -574,6 +574,46 @@ public class RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnaly
     }
 
     /// <summary>
+    /// Verifies a typeparam element with a name that does not belong there is reported on a class, but not in front of a namespace, an accessor, a parameter, or a local function
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8109-001")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyTypeParameterElementIsNotReportedInCommentsWithoutDocumentationEntry()
+    {
+        const string source = """
+                              /// <typeparam name="TOther">Other</typeparam>
+                              namespace N
+                              {
+                                  /// {|#0:<typeparam name="TOther">Other</typeparam>|}
+                                  public class C
+                                  {
+                                      public int Size
+                                      {
+                                          /// <typeparam name="TOther">Other</typeparam>
+                                          get => 0;
+                                      }
+
+                                      public void Run(
+                                          /// <typeparam name="TOther">Other</typeparam>
+                                          int a)
+                                      {
+                                          /// <typeparam name="TOther">Other</typeparam>
+                                          void Local()
+                                          {
+                                          }
+
+                                          Local();
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies a typeparam element with a name is reported once on every kind of type, nested and file-local types included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

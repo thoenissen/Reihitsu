@@ -492,6 +492,46 @@ public class RH8103ElementParameterDocumentationMustDeclareParameterNameAnalyzer
     }
 
     /// <summary>
+    /// Verifies a param element without a name is reported on a class, but not in front of a namespace, an accessor, a parameter, or a local function
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8103-001")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyUnnamedParameterElementIsNotReportedInCommentsWithoutDocumentationEntry()
+    {
+        const string source = """
+                              /// <param>Unnamed</param>
+                              namespace N
+                              {
+                                  /// {|#0:<param>Unnamed</param>|}
+                                  public class C
+                                  {
+                                      public int Size
+                                      {
+                                          /// <param>Unnamed</param>
+                                          get => 0;
+                                      }
+
+                                      public void Run(
+                                          /// <param>Unnamed</param>
+                                          int a)
+                                      {
+                                          /// <param>Unnamed</param>
+                                          void Local()
+                                          {
+                                          }
+
+                                          Local();
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8103ElementParameterDocumentationMustDeclareParameterNameAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies a param element without a name is reported once on every kind of type, nested and file-local types included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
