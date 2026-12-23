@@ -28,6 +28,7 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spawn | The role agents of `.claude/agents/` are not registered in this session (the repository was attached after its start) | Spawn each role as a separate general-purpose agent that reads its wrapper and role file, at the model and effort the wrapper sets | The roles stay separated and keep their tuning; only the tool allow-list is stated in the prompt instead of enforced | Process only | - |
+| 2 | Spawn | The run continues in a session where the role agents are registered | Row 1 applied only to the first session; every role is spawned by its own `subagent_type` | The maintainer's instruction in the prompt of the continuing session | Process only | - |
 
 ## Follow-up candidates
 
@@ -35,6 +36,4 @@ None yet.
 
 ## Next step
 
-The run was paused at the maintainer's request to continue in a fresh session that starts with this repository attached. The claim (branch and draft PR above) belongs to this run and is taken over, not a conflicting claim.
-
-The spec author was stopped before it finished: there is no `01-spec-author.md`. Its partial, unverified draft is committed: the change doc `sdd/changes/2026-12/rh8107-owns-void-members.md`, and edits to `sdd/specs/analyzer/RH8106.md`, `sdd/specs/requirement-ids.txt`, and `documentation/rules/RH8106.md`. Next: spawn a fresh `spec-author`, which checks and completes or replaces that draft and writes its handover; then the skeptic.
+The run was paused and continues in a second session, which took over the claim (branch and draft PR above); `scripts/prepare.sh` ran there. The first session's unverified spec draft is commit `a3c50f0f`. Next: a fresh `spec-author` checks and completes or replaces that draft and writes `01-spec-author.md`; then the skeptic.
