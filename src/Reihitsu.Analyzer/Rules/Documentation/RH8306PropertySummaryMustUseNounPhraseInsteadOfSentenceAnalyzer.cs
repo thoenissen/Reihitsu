@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Collections.Immutable;
 using System.Text;
 
 using Microsoft.CodeAnalysis;
@@ -14,7 +13,7 @@ using Reihitsu.Analyzer.Enumerations;
 namespace Reihitsu.Analyzer.Rules.Documentation;
 
 /// <summary>
-/// RH8306: Property summary must use a noun phrase instead of a sentence
+/// RH8306: Property or indexer summary must use a noun phrase instead of a sentence
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : DiagnosticAnalyzerBase
@@ -31,7 +30,7 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     #region Fields
 
     /// <summary>
-    /// Verbs that introduce a behavior-narrating sentence and therefore must not start a property summary
+    /// Verbs that introduce a behavior-narrating sentence and therefore must not start the summary of a property or indexer
     /// </summary>
     private static readonly HashSet<string> _sentenceLeadingVerbs = new(StringComparer.OrdinalIgnoreCase)
                                                                     {
@@ -146,9 +145,9 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     /// Determines whether the summary text reads as a sentence rather than a noun phrase
     /// </summary>
     /// <param name="text">Summary text</param>
-    /// <param name="isBooleanProperty"><see langword="true"/> when the summary belongs to a Boolean or nullable Boolean property</param>
+    /// <param name="isBoolean"><see langword="true"/> when the summary belongs to a Boolean or nullable Boolean property or indexer</param>
     /// <returns><see langword="true"/> if the text is written as a sentence</returns>
-    private static bool IsSentence(string text, bool isBooleanProperty)
+    private static bool IsSentence(string text, bool isBoolean)
     {
         var trimmed = text.Trim();
 
@@ -161,7 +160,7 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
 
         if (IsSentenceTerminator(finalCharacter)
             && (finalCharacter != '?'
-                || isBooleanProperty == false))
+                || isBoolean == false))
         {
             return true;
         }
@@ -170,56 +169,25 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     }
 
     /// <summary>
-    /// Gets the top-level summaries of a declaration's documentation comment that read as a sentence, in source order
-    /// </summary>
-    /// <param name="declaration">Declaration</param>
-    /// <param name="isBooleanProperty"><see langword="true"/> when the summary belongs to a Boolean or nullable Boolean property</param>
-    /// <returns>The summary elements that read as a sentence; empty when the declaration has none</returns>
-    private static ImmutableArray<XmlElementSyntax> GetSentenceSummaries(MemberDeclarationSyntax declaration, bool isBooleanProperty)
-    {
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        return DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "summary")
-                                               .OfType<XmlElementSyntax>()
-                                               .Where(summaryElement => IsSentence(GetTextContent(summaryElement), isBooleanProperty))
-                                               .ToImmutableArray();
-    }
-
-    /// <summary>
-    /// Analyze a property declaration. Each summary that reads as a sentence is reported, whatever its position among
-    /// the others; a partial property is reported once, on the part SHARED-DIAG-012 selects
+    /// Analyze a property or indexer declaration. Each summary that reads as a sentence is reported, whatever its
+    /// position among the others. A part of a partial property or indexer is judged on its own, whatever the other part
+    /// carries
     /// </summary>
     /// <param name="context">Context</param>
-    private void OnPropertyDeclaration(SyntaxNodeAnalysisContext context)
+    private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not PropertyDeclarationSyntax propertyDeclaration)
+        if (context.Node is not BasePropertyDeclarationSyntax declaration)
         {
             return;
         }
 
-        var propertySymbol = context.SemanticModel.GetDeclaredSymbol(propertyDeclaration, context.CancellationToken);
-        var isBooleanProperty = IsBooleanType(propertySymbol?.Type);
-        var summaryElements = GetSentenceSummaries(propertyDeclaration, isBooleanProperty);
+        var symbol = context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) as IPropertySymbol;
+        var isBoolean = IsBooleanType(symbol?.Type);
+        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
-        if (summaryElements.IsEmpty)
-        {
-            return;
-        }
-
-        if (propertyDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword))
-        {
-            // A partial property is reported once, on the first part whose summary reads as a sentence (SHARED-DIAG-012)
-            if (PartialMemberUtilities.GetReportedPart(propertyDeclaration,
-                                                       propertySymbol,
-                                                       part => GetSentenceSummaries(part, isBooleanProperty).IsEmpty == false,
-                                                       context.SemanticModel.Compilation,
-                                                       context.CancellationToken) == propertyDeclaration)
-            {
-                context.ReportDiagnostic(CreateDiagnostic(summaryElements[0].GetLocation()));
-            }
-
-            return;
-        }
+        var summaryElements = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "summary")
+                                                              .OfType<XmlElementSyntax>()
+                                                              .Where(summaryElement => IsSentence(GetTextContent(summaryElement), isBoolean));
 
         foreach (var summaryElement in summaryElements)
         {
@@ -236,7 +204,7 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnPropertyDeclaration, SyntaxKind.PropertyDeclaration);
+        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, SyntaxKind.PropertyDeclaration, SyntaxKind.IndexerDeclaration);
     }
 
     #endregion // DiagnosticAnalyzer
