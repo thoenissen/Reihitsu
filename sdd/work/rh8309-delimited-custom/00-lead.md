@@ -68,4 +68,6 @@ The first session was stopped on the maintainer's request, because it had starte
 
 - Done: production code (`05-implementer.md`).
 
-Next: the cleaner (`06-cleaner.md`), the spec checker (`07-spec-checker.md`), then the auditor.
+- Done: cleaner (clean), spec checker (consistent), full audit (pass, no findings) of 8f20259. Repair rounds: 0.
+
+Next: the validator (`09-validator.md`) and the issue manager (`10-issue-manager.md`), then publish (`squad/lead.md`, section 8).
