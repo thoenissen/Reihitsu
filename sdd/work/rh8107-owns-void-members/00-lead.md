@@ -35,4 +35,6 @@ None yet.
 
 ## Next step
 
-Spec author.
+The run was paused at the maintainer's request to continue in a fresh session that starts with this repository attached. The claim (branch and draft PR above) belongs to this run and is taken over, not a conflicting claim.
+
+The spec author was stopped before it finished: there is no `01-spec-author.md`. Its partial, unverified draft is committed: the change doc `sdd/changes/2026-12/rh8107-owns-void-members.md`, and edits to `sdd/specs/analyzer/RH8106.md`, `sdd/specs/requirement-ids.txt`, and `documentation/rules/RH8106.md`. Next: spawn a fresh `spec-author`, which checks and completes or replaces that draft and writes its handover; then the skeptic.
