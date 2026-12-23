@@ -6,7 +6,7 @@ No intended fix, cause, or hoped-for verdict was in my prompt. Expected values c
 
 ## Tests
 
-"Red" fails now with the difference to build (every analyzer failure is an unexpected extra diagnostic of the rule under test, no compile error and no `AD0001`; every formatter failure was confirmed by its changed expected casing). "Green" pins the side of a boundary that must stay.
+"Red" fails now with the difference to build (every analyzer failure is an unexpected extra diagnostic of the rule under test, no compile error and no `AD0001`; every formatter failure differs from the expected text in letter casing only). "Green" pins the side of a boundary that must stay.
 
 New class `RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests`, helper `AnalyzerTestsBase<TAnalyzer>.Verify`:
 
@@ -61,7 +61,7 @@ New in `RegionFormattingRequirementTests`, both through `AssertRuleResult` (LF, 
 
 ## Existing tests changed
 
-- **Expected casing changed, red now (27):** in `RegionFormattingTests`, `RegionFormattingRequirementTests`, `RegionLineFormTests`, `StraddlingRegionPairTests`, `DisabledRegionLayoutTests`, `RegionFormattingFullPipelineTests`, `TabReplacementTests`, `RegionFormattingPhaseTests`, `RegionNamingRewriterTests`, `ReihitsuFormatterNodeRegionTests` (the two `FormatDocumentAsync` tests), and three classes the handovers did not all name: `InactiveDirectiveColumnTests`, `PhaseLineEndingOwnershipTests`, and, in the analyzer project, `RH7301RegionsShouldMatchFormatterTests`.
+- **Expected casing changed, red now (28, one of them in the analyzer project):** in `RegionFormattingTests`, `RegionFormattingRequirementTests`, `RegionLineFormTests`, `StraddlingRegionPairTests`, `DisabledRegionLayoutTests`, `RegionFormattingFullPipelineTests`, `TabReplacementTests`, `RegionFormattingPhaseTests`, `RegionNamingRewriterTests`, `ReihitsuFormatterNodeRegionTests` (the two `FormatDocumentAsync` tests), and three classes the handovers did not all name: `InactiveDirectiveColumnTests`, `PhaseLineEndingOwnershipTests`, and, in the analyzer project, `RH7301RegionsShouldMatchFormatterTests`.
 - **Renamed:** `CapitalizesRegionDescription` (two classes) to `KeepsLowerCaseRegionDescription`; `LowercaseRegionNameCapitalizesFirstLetter` to `LowercaseRegionNameIsKept`, whose input now closes with a differently cased comment; `NonAsciiLowerCaseFirstLetterIsUpperCased` to `...IsKept`; `RegionInsideDisabledCodeIsRenamedWithoutBlankLinePadding` to `...IsNamed...`.
 - **Tags:** all nine FMT-REGION-001 tags are now FMT-REGION-008; FMT-REGION-008 is added to the tab example and the excluded-branch example, FMT-REGION-002 to `LowercaseRegionNameIsKept`.
 - **Decision 6:** `RH7302RegionsShouldStartWithAUpperCaseLetterFormatterTests` is removed; the README column test passes again.
