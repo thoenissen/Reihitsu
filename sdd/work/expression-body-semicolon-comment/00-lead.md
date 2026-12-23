@@ -4,9 +4,9 @@
 |---|---|
 | Issues | thoenissen/Reihitsu#2107 (`agent-filed`: goals are proposals) |
 | Branch, PR | `claude/admiring-carson-7x56vy`, thoenissen/Reihitsu#2455 (draft) |
-| Lane | behavior-change |
+| Lane | tests (claimed as behavior-change until output question 1 was answered) |
 | Reason | The issue names an output question; a run that ends without a change doc is narrowed to the lane the lane check names |
-| Roles | all roles of the lane; none skipped so far |
+| Roles | all roles of the lane; spec author, skeptic, test implementer, cleaner, spec checker, validator; implementer and auditor skipped, because no production path changes |
 
 ## Intake check
 
@@ -18,12 +18,15 @@ No maintainer comment on the issue.
 
 ## Maintainer answers
 
-_None yet._
+| Question | Answer |
+|---|---|
+| Output question 1 (01-spec-author.md): where does a comment behind the `;` of an expression body that becomes a block go? | "as recommended": A. The comment stays behind the created closing brace, as today, for every member that becomes a block |
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Which lane after answer A? | Narrow the claim from behavior-change to tests: specs and tests for existing behavior; implementer and auditor do not run | The output stays as on `main`, so there is no change doc and no production path | The maintainer chose today's output | - |
 
 ## Follow-up candidates
 
@@ -31,4 +34,4 @@ _None yet._
 
 ## State
 
-Last step: spec author, `shape question` (01-spec-author.md). Waiting for the maintainer: output question 1, A (comment behind the closing brace, today) or B (comment on the statement line). Next: route the answer to the spec author (fresh; the first one is large) for the full draft. With A, no visible change and no change doc; narrow the lane after the diff exists.
+Last step: maintainer answered A. Next: spec author, fresh, writes the full draft (02), then the skeptic (spec against the code).
