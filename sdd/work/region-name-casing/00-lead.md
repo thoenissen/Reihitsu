@@ -47,5 +47,5 @@ First batch, asked in this run and answered with the recommended option A for al
 
 ## State
 
-- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01, 03), skeptic (02), first batch of output questions (answered). Change doc is `Accepted`.
-- Next: test implementer (04), then implementer (05).
+- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01, 03), skeptic (02), first batch of output questions (answered), test implementer (04). Change doc is `Accepted`.
+- Next: implementer (05), then cleaner, spec checker, auditor (section 6 first), validator.
