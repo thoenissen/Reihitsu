@@ -72,5 +72,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Audited SHA: 9acee93 (full audit, `origin/main` dedcf31), `09-auditor.md` at e42bfc9, verdict findings; no production defect, no output question, no architecture finding.
 - Repair round 1 of 3, open worklist, both to the test implementer: #1 (medium, same requirement: the SHARED-DOC-020 tests for comments without a documentation entry leave 13 of 20 rule/place cells uncovered) and #2 (low, PR-introduced: five test summaries of RH8202). The wording hint on SHARED-DIAG-004 is not taken up; its meaning is clear.
 - Repair round 1: #1 and #2 resolved, `10-test-implementer.md` at fa8cae2 (tests in 9126eec, five new tests, no production code).
-- Next step: cleaner, `11-cleaner.md`; then spec checker, auditor on the repair only (base 9acee93), validator.
+- Repair round 1: cleaner done, `11-cleaner.md` at 17ee4be, no file changed, Release build green.
+- Next step: spec checker, `12-spec-checker.md`; then auditor on the repair only (base 9acee93), `13-auditor.md`; validator.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
