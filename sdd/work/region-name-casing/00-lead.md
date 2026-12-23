@@ -21,7 +21,6 @@ Recorded before the run in thoenissen/Reihitsu#1304 (question 5) and thoenissen/
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Spec author | The role agents of `.claude/agents/` are not registered in this session, because the repository was attached after it started. How are roles spawned? | As `general-purpose` agents that read the role's wrapper and role file, with the model and effort the wrapper names | Keeps one separate agent per role at its assigned tier; only the tool allow-list is not enforced, so the prompt states it | Internal: how the run is executed | - |
 
 ## Follow-up candidates
 
@@ -29,4 +28,6 @@ _None._
 
 ## State
 
-- Last step finished: claim and intake check. Next: spec author.
+- Finished: claim, intake check. No role has completed: a spec author was started and stopped before it wrote or committed anything, so there is no `01-spec-author.md`.
+- The run moves to a new session because the first one started without the repository. That session continues this branch and PR and does not claim the issue again.
+- Next: run `scripts/prepare.sh`, then spawn the spec author.
