@@ -34,7 +34,16 @@ Goal does not hold yet. RH6025 is the next unused ID (RH6024 is the last one). `
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (questions 1 to 6 of `01-spec-author.md`, with the option labels used there): the maintainer chose the recommended option for questions 1 to 5, and option C, not the recommended A, for question 6.
+
+| Question | Answer |
+|---|---|
+| 1 — `[`, `<`, `)`, `]`, `>` | A: every opening and closing bracket is an exception, like `(` |
+| 2 — `;` | A: exception, like `,`; the `;` of an empty statement behind a label is none |
+| 3 — tokens written without a space next to code | A: the side on which the token takes no space next to code is an exception |
+| 4 — `~`, a label's `:`, a cast's `)` | A: `~` and a label's `:` are exceptions, a cast's `)` is not |
+| 5 — interpolation braces and format colon | A: exceptions |
+| 6 — a comment behind a comma that takes no space | C: such a comma is treated like the comma of an argument list: `$"{a, /* c */ 5}"`, `int[, /* c */]`. This replaces, for a comment behind the comma, the earlier decision of thoenissen/Reihitsu#2445 that `{a,/* d */3}` stays tight |
 
 ## Decisions taken
 
@@ -48,5 +57,5 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: spec author handed over shape questions 1 to 6 (`01-spec-author.md`), asked in the chat as batch 1
-- Next: record the answers above, then continue or respawn the spec author for the full draft
+- Last step: batch 1 answered
+- Next: fresh spec author for the full draft (`02-spec-author.md`), then skeptic
