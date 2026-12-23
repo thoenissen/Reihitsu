@@ -1,8 +1,5 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -78,12 +75,14 @@ public class RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that a comment before a same-line increment still reports the diagnostic but withholds the
-    /// fix, because deleting the whitespace run would glue the comment to the operator
+    /// Verifies that the space in front of a postfix increment is not reported behind a block comment on the same line,
+    /// because the whitespace touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForSameLineIncrementWithPrecedingComment()
+    [Requirement("RH6017-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyIncrementBehindSameLineCommentIsNotReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -91,38 +90,23 @@ public class RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzerTest
                                     void Method()
                                     {
                                         int value = 0;
-                                        value /* keep me */{|#0: |}++;
+                                        value /* keep me */ ++;
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0: |}", " "),
-                                                   RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var operatorToken = root.DescendantTokens()
-                                                                               .First(token => token.IsKind(SyntaxKind.PlusPlusToken));
-                                                       var lastTrailingTrivia = operatorToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the operator.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Repeats <see cref="VerifyFixIsNotOfferedForSameLineIncrementWithPrecedingComment"/> with the source
-    /// normalized to CRLF line endings
+    /// Repeats <see cref="VerifyIncrementBehindSameLineCommentIsNotReported"/> with the source normalized to CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedForSameLineIncrementWithPrecedingCommentCarriageReturnLineFeed()
+    [Requirement("RH6017-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyIncrementBehindSameLineCommentIsNotReportedCarriageReturnLineFeed()
     {
         const string testData = """
                                 internal class TestClass
@@ -130,38 +114,18 @@ public class RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzerTest
                                     void Method()
                                     {
                                         int value = 0;
-                                        value /* keep me */{|#0: |}++;
+                                        value /* keep me */ ++;
                                     }
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData),
-                     Diagnostics(RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
-                                                   RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var operatorToken = root.DescendantTokens()
-                                                                               .First(token => token.IsKind(SyntaxKind.PlusPlusToken));
-                                                       var lastTrailingTrivia = operatorToken.GetPreviousToken().TrailingTrivia.Last();
-
-                                                       Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
-                                                                     "The preceding token's trailing trivia must end with the whitespace run immediately before the operator.");
-
-                                                       return Location.Create(root.SyntaxTree, lastTrailingTrivia.Span);
-                                                   });
-
-        Assert.IsEmpty(actions,
-                       "The comment sits in the same token gap as the reported whitespace run; the fix must be withheld.");
+        await Verify(NormalizeToCarriageReturnLineFeed(testData));
     }
 
     /// <summary>
-    /// Verifies that a continuation-line increment preceded by a block comment, with a real whitespace run
-    /// between the comment and the operator, still does not produce a diagnostic. RH6017's analyzer requires
-    /// the immediately preceding token, not merely a preceding comment, to share the operator's line, so this
-    /// run never enters the reported span here even though it would be reported by the shared
-    /// <c>SameLinePrecedingWhitespaceAnalysis</c> a sibling rule such as RH6003 uses
+    /// Verifies that a increment on a continuation line does not produce a diagnostic for the whitespace between a
+    /// block comment and the operator, because the token before the operator ends on another line and the whitespace
+    /// touches the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]

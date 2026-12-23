@@ -216,10 +216,10 @@ public class UnsupportedDeclarationHeadCommentTests : FormatterTestsBase
 
                                  void M(int /* c3 */ a)
                                  {
-                                     Use(/* c4 */(int x) => x);
+                                     Use(/* c4 */ (int x) => x);
                                  }
 
-                                 void N(/* c5 */int a)
+                                 void N(/* c5 */ int a)
                                  {
                                  }
 

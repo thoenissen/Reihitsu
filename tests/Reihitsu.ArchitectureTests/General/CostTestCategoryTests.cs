@@ -44,9 +44,11 @@ public sealed class CostTestCategoryTests
     /// </summary>
     private static readonly string[] _expectedCostClasses = [
                                                                 "Reihitsu.Analyzer.Test.Base.ChainedMemberFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Base.CommentPositionAnalyzerBaseCostTests",
                                                                 "Reihitsu.Analyzer.Test.Base.TargetAttributePlacementCodeFixProviderBaseCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3004UseLambdaSyntaxCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Clarity.RH3201CommentsMustContainTextAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.ParameterListLayoutCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5101FirstArgumentShouldBeOnSameLineCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests",
@@ -54,6 +56,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5404ElementMustNotBeOnSingleLineCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH7004UsingDeclarationsShouldNotBeUsedCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Shared.SpacingAnalysisCostTests",
                                                                 "Reihitsu.Formatter.Test.Regression.FullPipeline.LongExpressionCostTests"
                                                             ];
 

@@ -52,7 +52,7 @@ class C
 
 ### FMT-SPACE-002 — Whitespace no rule covers is only collapsed
 
-When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042), no-space (FMT-SPACE-004 to FMT-SPACE-007), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041), the opening bracket of a type, a declaration, or an attribute (FMT-SPACE-043), the `..` of a spread element or a slice pattern (FMT-SPACE-044). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
+When no spacing rule applies to a token pair, the formatter MUST replace each run of whitespace between the two tokens by a single space and MUST NOT insert or remove a gap. A run of tabs, or of tabs and spaces, counts as a run and becomes one space. This holds for a gap the line-break phase joined as for one the author wrote on one line: the phase decides a gap by its two tokens, never by whether the gap held a line break before, so a joined pair that no rule covers keeps the separator the join wrote (FMT-BREAK-031). When several rules apply to one pair, the first rule in this order MUST decide: attribute close bracket (FMT-SPACE-003), a label's colon (FMT-SPACE-042), no-space (FMT-SPACE-004 to FMT-SPACE-007, and FMT-SPACE-045 for the gap behind a comment that follows an opening bracket or a `->`), comma (FMT-SPACE-008), single-space (FMT-SPACE-009), operator (FMT-SPACE-010), for-loop semicolon (FMT-SPACE-011), attribute-target colon (FMT-SPACE-016), keyword (FMT-SPACE-012), arrow (FMT-SPACE-017), conditional operator (FMT-SPACE-018), name colon (FMT-SPACE-019), `when` (FMT-SPACE-020), declared name (FMT-SPACE-021), accessor list (FMT-SPACE-022), relational pattern (FMT-SPACE-023), modifier and prefix keyword (FMT-SPACE-024), `with` (FMT-SPACE-025, FMT-SPACE-028), lambda return type (FMT-SPACE-026), function-pointer calling convention (FMT-SPACE-027), the `in` of a `foreach` statement (FMT-SPACE-029), a query clause's keyword (FMT-SPACE-030), a keyword in front of an identifier written with `@` (FMT-SPACE-031), the `checked` of an operator head (FMT-SPACE-032), an argument list or an element access (FMT-SPACE-034), a keyword's own parenthesis (FMT-SPACE-035), the alias qualifier (FMT-SPACE-036), the opening brace of an initializer or a property pattern (FMT-SPACE-037), a declaration's modifier in front of a tuple type (FMT-SPACE-038), the `switch` of a switch expression (FMT-SPACE-039), a range operator (FMT-SPACE-040), the token behind `when` (FMT-SPACE-041), the opening bracket of a type, a declaration, or an attribute (FMT-SPACE-043), the `..` of a spread element or a slice pattern (FMT-SPACE-044). The `case` keyword (FMT-SPACE-033) may decide at any place in this order: every other rule that decides a pair with the `case` keyword on the left puts one space there as well (FMT-SPACE-009, FMT-SPACE-031), so its place changes no output.
 
 Why: The phase only enforces a spacing it has a rule for. Where it has none — the space after a cast, for instance — both forms are acceptable and the author's choice is kept; only the clearly accidental double space or tab goes. A joined pair is decided like the same pair written on one line, so the output does not depend on where the author broke the line; a rule that applied to joined gaps only would keep that difference. A tab is collapsed even when it is alone, because a tab the phase kept would later be expanded to spaces and collapsed on the next run, and the output would never become stable (FMT-PIPE-004).
 
@@ -698,7 +698,7 @@ class C<T>
 
 ### FMT-SPACE-013 — A comment the left token carries keeps its place
 
-When the gap contains a comment in the left token's trailing trivia, the formatter MUST apply the rule's decision to the whitespace between the last such comment and the right token. Whitespace in front of the comment MUST only be collapsed to a single space; the phase MUST NOT insert or remove it. The gap behind a label's colon is the exception: FMT-SPACE-042 makes every run of whitespace in it one space, in front of a comment as well.
+When the gap contains a comment in the left token's trailing trivia, the formatter MUST apply the rule's decision to the whitespace between the last such comment and the right token. Whitespace in front of the comment MUST only be collapsed to a single space; the phase MUST NOT insert or remove it. Two gaps are exceptions. Behind a label's colon, FMT-SPACE-042 makes every run of whitespace one space, in front of a comment as well. Behind an opening bracket or a `->`, whose rule allows no space, FMT-SPACE-045 puts one space behind the comment unless the token behind it takes no space in front of it.
 
 Why: The rule answers for the distance to the next token, and the comment must survive (FMT-PIPE-002). Removing the space in front of a comment would glue it to code the author separated it from; inserting one would change a placement the rule says nothing about.
 
@@ -727,7 +727,7 @@ class C
         var y = a/* two */ + 1;
 
         M(a /* three */);
-        M( /* four */a);
+        M( /* four */ a);
     }
 }
 ```
@@ -736,7 +736,7 @@ class C
 
 When the right token carries a comment in its own leading trivia on the same line (a delimited documentation comment `/** */` written between two tokens), the formatter MUST NOT change the whitespace in front of that comment, also when the left token carries a comment of its own in the gap (FMT-SPACE-013); the gap behind a label's colon is the exception, where FMT-SPACE-042 makes it one space. When a spacing rule decides the token pair, the formatter MUST apply that decision to the whitespace between the comment and the right token: it MUST remove that whitespace when the rule allows no space, and it MUST make it exactly the number of spaces the rule demands otherwise, inserting the space where the author wrote none.
 
-Why: The rules see only the token pair, not the comment. Applying a "no space before `,`" decision to the whitespace in front of the comment would glue the comment to the left token (`b/** x */,`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep one the analyzer rules for semicolons, commas, and attribute brackets report, and leaving it out would keep the pair tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
+Why: The rules see only the token pair, not the comment. Applying a "no space before `,`" decision to the whitespace in front of the comment would glue the comment to the left token (`b/** x */,`). The whitespace after the comment is the part the rule actually answers for: leaving a space there would keep the pair wider than the rule allows (`/** x */ ,`), and leaving it out would keep it tighter than the rule demands (`/** sum */+b`). The decision is the same one FMT-SPACE-013 applies behind a comment the left token carries.
 
 Example:
 
@@ -3560,6 +3560,213 @@ class C
         List<int> a = [.. 1..n];
         List<int> b = [.. ^3..^1];
         List<int> c = [.. ..5];
+    }
+}
+```
+
+### FMT-SPACE-045 — One space behind a comment that follows an opening bracket or a `->`
+
+When a comment stands in the trailing trivia of a `(`, of a `[`, of the `<` of a type argument list, a type parameter list, or a function pointer's parameter list, or of the `->` of a pointer member access, the formatter MUST put exactly one space between the last such comment and the token behind it, also where the author wrote no space there. It MUST instead write no space there when the token behind the comment itself takes no space in front of it, such as a `)`, a `]`, a `,`, or a `;` (FMT-SPACE-004).
+
+What decides is which of the two tokens asks for the missing space, not what the bracket opens:
+
+- **Only the token in front of the comment asks for none.** The bracket or the `->` is tight against the token that follows it, and here the comment follows it, so the token behind the comment gets one space: `M(/* c */ a)`, `(/* c */ a, 2)`, `if (/* c */ a > 1)`, `[/* c */ Obsolete]`, `p->/* c */ V`. The `..` of a range without a left operand starts its expression behind the bracket and gets the space too, as it does behind a comma: `b[/* c */ ..2]`.
+- **The token behind the comment asks for none.** It closes the list or ends the part in front of it, and the comment does not change that: `M(/* c */)`, `for (/* c */;;)`, `typeof(int[/* c */,])`.
+- **Another token in front of the comment.** Every other pair is FMT-SPACE-013's: `typeof /* c */ (int)` becomes `typeof /* c */(int)`, because the `(` takes no space in front of it, and an interpolation's alignment comma keeps its alignment tight, `{a,/* d */ 3}` becoming `{a,/* d */3}` (FMT-SPACE-008).
+
+The whitespace in front of the comment and between two comments is only collapsed, as FMT-SPACE-013 states: `M( /* c */ a)` keeps the space behind its `(`. A comment whose text spans several lines is a comment like any other, so the space stands behind its closing `*/`. A gap with a line break outside the text of a comment stays as written (FMT-SPACE-001).
+
+A `/** */` comment behind one of these tokens belongs to the token behind it, not to the bracket. In front of a token that starts a node, the documentation-comment phase moves it onto a line of its own, so no gap on one line is left; in front of a token that takes no space, such as a `)`, FMT-SPACE-014 decides.
+
+Why: The bracket is tight because it belongs to the code it encloses. A comment behind it already separates the two, and the maintainer chose one space between that comment and the code: the first argument or parameter then reads like every later one (`M(a, /* c */ b)`), and the output does not depend on how the author typed it. A closing bracket, a comma, and a semicolon belong to what stands in front of them, whether that is a comment or code.
+
+Example:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class A : Attribute;
+
+class C
+{
+    [/* c */ Obsolete]
+    int M(/* c */ [A] int a, int b = 0)
+    {
+        return a;
+    }
+
+    int N(/* c */int a)
+    {
+        return a;
+    }
+
+    int this[/* c */ int a] => a;
+
+    void O</* c */ T>(int a, int[] b, Func<int, int> f)
+    {
+        O<int>(/* name */a, b, f);
+        M(/* c */   a);
+        M( /* c */ a);
+        M(/* one *//* two */a);
+        M(/* open
+             close */ a);
+        N(b[/* c */ a]);
+        N((/* c */ a + 1) * 2);
+        O</* c */ int>(1, b, /* c */ static (int x) => x);
+        O<int>(1, [/* c */ 1, 2], f);
+
+        var t = (/* c */ a, 2);
+        var u = b[/* c */ ..2];
+        var v = f is (/* c */{ });
+
+        if (/* c */ a > 1)
+        {
+            M(1);
+        }
+    }
+
+    void P(Func<int, int> f)
+    {
+        P(/* lead */ static (int x) => x + 1);
+        P(/* lead */static (int x) => x + 1);
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class A : Attribute;
+
+class C
+{
+    [/* c */ Obsolete]
+    int M(/* c */ [A] int a, int b = 0)
+    {
+        return a;
+    }
+
+    int N(/* c */ int a)
+    {
+        return a;
+    }
+
+    int this[/* c */ int a] => a;
+
+    void O</* c */ T>(int a, int[] b, Func<int, int> f)
+    {
+        O<int>(/* name */ a, b, f);
+        M(/* c */ a);
+        M( /* c */ a);
+        M(/* one *//* two */ a);
+        M(/* open
+             close */ a);
+        N(b[/* c */ a]);
+        N((/* c */ a + 1) * 2);
+        O</* c */ int>(1, b, /* c */ static (int x) => x);
+        O<int>(1, [/* c */ 1, 2], f);
+
+        var t = (/* c */ a, 2);
+        var u = b[/* c */ ..2];
+        var v = f is (/* c */ { });
+
+        if (/* c */ a > 1)
+        {
+            M(1);
+        }
+    }
+
+    void P(Func<int, int> f)
+    {
+        P(/* lead */ static (int x) => x + 1);
+        P(/* lead */ static (int x) => x + 1);
+    }
+}
+```
+
+Example — the `->` of a pointer member access and the `<` of a function pointer:
+
+```csharp
+unsafe struct S
+{
+    public int V;
+
+    static int M(S* p, void* o)
+    {
+        var f = (delegate*</* c */int, void>)o;
+
+        return p->/* c */ V;
+    }
+}
+```
+
+```csharp
+unsafe struct S
+{
+    public int V;
+
+    static int M(S* p, void* o)
+    {
+        var f = (delegate*</* c */ int, void>)o;
+
+        return p->/* c */ V;
+    }
+}
+```
+
+Example — the other side: the token behind the comment takes no space in front of it, or the token in front of the comment is none of these:
+
+```csharp
+class C
+{
+    int M(int a = 0, int b = 0)
+    {
+        M(/* c */ );
+        M(a /* c */ );
+        M(a, /* c */b);
+
+        for (/* c */ ; ; )
+        {
+            var s = $"{a,/* d */ 3}";
+            var t = typeof(int[/* c */ ,]);
+            var u = typeof /* c */ (int);
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a = 0, int b = 0)
+    {
+        M(/* c */);
+        M(a /* c */);
+        M(a, /* c */ b);
+
+        for (/* c */;;)
+        {
+            var s = $"{a,/* d */3}";
+            var t = typeof(int[/* c */,]);
+            var u = typeof /* c */(int);
+        }
+    }
+}
+```
+
+Example — a gap with a line break is left as written:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        M(
+          /* c */a);
+        M(/* c */
+          a);
     }
 }
 ```

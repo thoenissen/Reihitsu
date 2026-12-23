@@ -65,5 +65,41 @@ public class RH6009OpeningBracesMustBeSpacedCorrectlyFormatterTests : FormatterT
         await VerifyFormatter(testData, fixedData, Diagnostics(RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the opening brace of a property pattern glued to a comment behind an opening bracket is reported, and that the
+    /// formatter writes a space in front of it and clears the diagnostic
+    /// </summary>
+    /// <param name="before">The text in front of the comment</param>
+    /// <param name="after">The text behind the property pattern</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-SPACE-045")]
+    [Requirement("RH6009-001")]
+    [DataRow("(", ")", DisplayName = "Behind the parenthesis of a pattern")]
+    [DataRow("[", ", ..]", DisplayName = "Behind the bracket of a list pattern")]
+    public async Task VerifyFormatterSeparatesThePropertyPatternBraceFromACommentBehindABracket(string before, string after)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             bool M(object[] o)
+                             {
+                                 return o is {{before}}/* c */{|#0:{|} }{{after}};
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              bool M(object[] o)
+                              {
+                                  return o is {{before}}/* c */ { }{{after}};
+                              }
+                          }
+                          """;
+
+        await VerifyFormatter(testData, fixedData, Diagnostics(RH6009OpeningBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

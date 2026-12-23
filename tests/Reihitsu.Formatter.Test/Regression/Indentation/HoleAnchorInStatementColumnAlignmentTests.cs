@@ -29,7 +29,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaaa */delegate { return 1; })}
+                             aaaa */ delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -43,7 +43,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return 1;
                                         })}
@@ -75,7 +75,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */delegate { return 1; })}
+                             aaaa */ delegate { return 1; })}
                                               """;
 
                                      return 0;
@@ -89,7 +89,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return 1;
                                         })}
@@ -121,7 +121,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */delegate { return 1; })}
+                             aaaa */ delegate { return 1; })}
                                                       """;
 
                                      return 0;
@@ -135,7 +135,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return 1;
                                         })}
@@ -581,7 +581,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaaa */async delegate { return 1; })}
+                             aaaa */ async delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -595,7 +595,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */async delegate
+                                aaaa */ async delegate
                                         {
                                             return 1;
                                         })}
@@ -627,7 +627,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */async delegate { return 1; })}
+                             aaaa */ async delegate { return 1; })}
                                               """;
 
                                      return 0;
@@ -641,7 +641,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */async delegate
+                                aaaa */ async delegate
                                         {
                                             return 1;
                                         })}
@@ -673,7 +673,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */async delegate { return 1; })}
+                             aaaa */ async delegate { return 1; })}
                                                       """;
 
                                      return 0;
@@ -687,7 +687,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */async delegate
+                                aaaa */ async delegate
                                         {
                                             return 1;
                                         })}
@@ -1133,7 +1133,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaa */delegate { return 1; })}
+                             aaa */ delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -1147,7 +1147,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaa */delegate
+                                aaa */ delegate
                                        {
                                            return 1;
                                        })}
@@ -1179,7 +1179,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaa */delegate { return 1; })}
+                             aaa */ delegate { return 1; })}
                                               """;
 
                                      return 0;
@@ -1193,7 +1193,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaa */delegate
+                                aaa */ delegate
                                        {
                                            return 1;
                                        })}
@@ -1225,7 +1225,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                  K {M(/* one
-                             aaaaaa */delegate { return 1; })}
+                             aaaaa */ delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -1239,7 +1239,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaaa */delegate
+                                aaaaa */ delegate
                                          {
                                              return 1;
                                          })}
@@ -1271,7 +1271,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaaa */delegate { return 1; })}
+                             aaaaa */ delegate { return 1; })}
                                               """;
 
                                      return 0;
@@ -1285,7 +1285,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaaa */delegate
+                                aaaaa */ delegate
                                          {
                                              return 1;
                                          })}
@@ -1319,7 +1319,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                      {
                                          var a = $"""
                                      K {M(/* one
-                             aaaaaaaaa */delegate { return 1; })}
+                             aaaaaaaa */ delegate { return 1; })}
                                      """;
                                      }
 
@@ -1336,7 +1336,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                         {
                                             var a = $"""
                                                      K {M(/* one
-                                aaaaaaaaa */delegate
+                                aaaaaaaa */ delegate
                                             {
                                                 return 1;
                                             })}
@@ -1371,7 +1371,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                      {
                                          var a = $"""
                                                   K {M(/* one
-                             aaaaaaaaa */delegate { return 1; })}
+                             aaaaaaaa */ delegate { return 1; })}
                                                   """;
                                      }
 
@@ -1388,7 +1388,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                         {
                                             var a = $"""
                                                      K {M(/* one
-                                aaaaaaaaa */delegate
+                                aaaaaaaa */ delegate
                                             {
                                                 return 1;
                                             })}
@@ -1422,7 +1422,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */delegate { return q.A()
+                             aaaa */ delegate { return q.A()
                              .B()
                              .C(); })}
                                                       """;
@@ -1438,7 +1438,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return q.A()
                                                     .B()
@@ -1473,7 +1473,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */delegate { return N(1,
+                             aaaa */ delegate { return N(1,
                              2); })}
                                                       """;
 
@@ -1488,7 +1488,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return N(1,
                                                      2);
@@ -1522,7 +1522,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */delegate { return """
+                             aaaa */ delegate { return """
                              x
                              """.Length; })}
                                                       """;
@@ -1538,7 +1538,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return """
                                                    x
@@ -1573,7 +1573,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */delegate { return N(() => { return 1; }); })}
+                             aaaa */ delegate { return N(() => { return 1; }); })}
                                                       """;
 
                                      return 0;
@@ -1587,7 +1587,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return N(() =>
                                                      {
@@ -1623,7 +1623,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */delegate { return 1;
+                             aaaa */ delegate { return 1;
                                    }).A()
                              .B()}
                                               """;
@@ -1639,7 +1639,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return 1;
                                         }).A()
@@ -1673,7 +1673,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                               K {M(/* one
-                             aaaaa */delegate { return 1;
+                             aaaa */ delegate { return 1;
                                      }).A()
                              .B()}
                                               """;
@@ -1689,7 +1689,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return 1;
                                         }).A()
@@ -1723,7 +1723,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */delegate { return 1;
+                             aaaa */ delegate { return 1;
                                            }).A()
                              .B()}
                                                       """;
@@ -1739,7 +1739,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return 1;
                                         }).A()
@@ -1773,7 +1773,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  {
                                      var a = $"""
                                                       K {M(/* one
-                             aaaaa */delegate { return 1;
+                             aaaa */ delegate { return 1;
                                              }).A()
                              .B()}
                                                       """;
@@ -1789,7 +1789,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     {
                                         var a = $"""
                                                  K {M(/* one
-                                aaaaa */delegate
+                                aaaa */ delegate
                                         {
                                             return 1;
                                         }).A()

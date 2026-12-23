@@ -793,7 +793,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         var y = a/* two */ + 1;
 
                                         M(a /* three */);
-                                        M( /* four */a);
+                                        M( /* four */ a);
                                     }
                                 }
                                 """;

@@ -49,29 +49,44 @@ internal static class CommentPositionUtilities
 
     /// <summary>
     /// Determines whether the trivia is a documentation comment that documents a declaration, as the compiler reads it
-    /// (SHARED-COMMENT-001, <see cref="GetDocumentationStartIndex"/>)
+    /// (SHARED-COMMENT-001): it is one of the comments that start at <see cref="GetDocumentingCommentsStart"/>. A caller
+    /// that checks every comment in front of a token gets that position once instead
     /// </summary>
     /// <param name="trivia">Trivia</param>
     /// <returns><see langword="true"/> if the trivia documents a declaration</returns>
     internal static bool IsDocumentingComment(SyntaxTrivia trivia)
     {
         return IsDocumentationComment(trivia)
-               && trivia.Token.LeadingTrivia.IndexOf(trivia) >= GetDocumentationStartIndex(trivia.Token, IsDocumentationComment);
+               && trivia.FullSpan.Start < trivia.Token.SpanStart
+               && GetDocumentingCommentsStart(trivia.Token, IsDocumentationComment) is int start
+               && trivia.FullSpan.Start >= start;
     }
 
     /// <summary>
-    /// Gets the index in the leading trivia of a token from which on every documentation comment documents the declaration
-    /// that starts with the token. The token is the first token of a type, a delegate, a member, or an enum member; a
-    /// documentation comment in front of the index documents nothing, because a later one follows it with an ordinary
-    /// comment or a directive between the two
+    /// Gets the position the documentation of a declaration starts at, as the compiler reads it (SHARED-COMMENT-001). Every
+    /// documentation comment from this position up to the token documents the declaration: it stands in the leading trivia of
+    /// the first token of a type, a delegate, a member, or an enum member, and no later documentation comment follows it there
+    /// with an ordinary comment or a directive between the two
     /// </summary>
     /// <param name="token">Token</param>
-    /// <param name="isDocumentationComment">Determines whether a trivia is a documentation comment</param>
-    /// <returns>The index, or the number of leading trivia if none of them documents a declaration</returns>
-    internal static int GetDocumentationStartIndex(SyntaxToken token, Func<SyntaxTrivia, bool> isDocumentationComment)
+    /// <param name="isDocumentationComment">
+    /// Determines whether a trivia is a documentation comment: <see cref="IsDocumentationComment"/>, or a check of the trivia
+    /// kind alone if the documentation comments of the tree are parsed
+    /// </param>
+    /// <returns>
+    /// The start of the first documentation comment that documents the declaration, or <see langword="null"/> if the token
+    /// does not start a documentable declaration or no documentation comment stands in front of it
+    /// </returns>
+    internal static int? GetDocumentingCommentsStart(SyntaxToken token, Func<SyntaxTrivia, bool> isDocumentationComment)
     {
+        // Checked first, so that a token that starts no declaration costs no scan of the comments in front of it
+        if (GetDeclarationStartingWith(token) == null)
+        {
+            return null;
+        }
+
+        int? start = null;
         var leadingTrivia = token.LeadingTrivia;
-        var startIndex = leadingTrivia.Count;
 
         for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
         {
@@ -79,25 +94,21 @@ internal static class CommentPositionUtilities
 
             if (isDocumentationComment(trivia))
             {
-                startIndex = triviaIndex;
+                start = trivia.FullSpan.Start;
             }
-            else if (startIndex < leadingTrivia.Count
+            else if (start != null
                      && (SyntaxTriviaUtilities.IsCommentTrivia(trivia) || trivia.IsDirective))
             {
                 break;
             }
         }
 
-        return startIndex < leadingTrivia.Count && GetDeclarationStartingWith(token) != null
-                   ? startIndex
-                   : leadingTrivia.Count;
+        return start;
     }
 
     /// <summary>
     /// Gets the documentable declaration that starts with the given token: a type, a delegate, a member, or an enum
-    /// member, ahead of its attribute lists and modifiers. A node starts with the token when both start at the same position,
-    /// trivia included; unlike <see cref="SyntaxNode.GetFirstToken"/>, that comparison does not descend into the node, so the
-    /// walk takes time in proportion to the depth of the token
+    /// member, ahead of its attribute lists and modifiers. A token without text, such as a missing one, starts none
     /// </summary>
     /// <param name="token">Token</param>
     /// <returns>The declaration, or <see langword="null"/> if the token does not start one</returns>
@@ -108,6 +119,8 @@ internal static class CommentPositionUtilities
             return null;
         }
 
+        // A node starts with the token exactly when both start at the same position. Looking up the first token of each
+        // node instead would descend through the whole nesting again on every level
         for (var node = token.Parent; node != null; node = node.Parent)
         {
             if (node.FullSpan.Start != token.FullSpan.Start)

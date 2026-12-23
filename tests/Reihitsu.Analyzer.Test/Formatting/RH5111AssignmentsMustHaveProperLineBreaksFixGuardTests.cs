@@ -94,7 +94,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                                      }
                                          };
 
-                                         A[/* i */0] = 1;
+                                         A[/* i */ 0] = 1;
 
                                          var x = N(1,
                                  #if NEVER
