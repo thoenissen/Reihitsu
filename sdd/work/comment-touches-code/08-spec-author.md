@@ -30,13 +30,15 @@ All against the built code; fixtures extracted from the files by a script and co
 - FMT-SPACE-016: matches; parsed only: CS0592 (`Obsolete` on a target it does not allow). The inline cases of FMT-SPACE-016 and FMT-SPACE-019 match; parsed only: CS0592, CS0579.
 - FMT-STRUCT-026 (`// y`): matches; parsed only: CS0103 for `Foo`.
 - SHARED-FIX-007 (RH3202): fix result matches, and formatting it inserts the spaces of `/* b */` and `// d`, as the text says; compiles.
-- Change doc: the six before/after blocks match the RH6025 fix (the second with `--max-iterations 60`); the whole file matches `format.sh`; the RH3202, RH5111, and RH7101 rows match. `format.sh` matches blocks 1, 4, and 6, refuses blocks 2, 3, and 5 as the doc says, and matches block 3 with the comment behind the cast removed. Block 5 has the difference below. The *Before* side of the whole file is output of `main` and was not run again.
+- Change doc: the six before/after blocks match the RH6025 fix (the second with `--max-iterations 60`); the whole file matches `format.sh`; the RH3202, RH5111, and RH7101 rows match. `format.sh` matches blocks 1, 4, and 6, refuses blocks 2, 3, and 5 as the doc says, and matches block 3 with the comment behind the cast removed. Block 5 had the difference below, now corrected. The *Before* side of the whole file is output of `main` and was not run again.
 - Row 10: `scripts/trace.sh` shows that the documentation-comment phase moves the `/** c */` of `$"{a,  /** c */ 5}"` and of `M(a,  /** c */ s)` onto its own line before the spacing phase runs, so no whole-file example can show the clarified case.
 - `scripts/test.sh --project architecture`: 367 passed, 0 failed.
 
-## Difference for the lead
+## Difference for the lead (resolved)
 
-**Change doc, *a comment in front of other brackets, and in front of an empty statement below its label*, last paragraph.** It says the formatter refuses the file because of the comment behind `stackalloc`, and writes the other lines as shown in a file without that line. That is wrong, and so was the check I reported for it in `04-spec-author.md`:
+The lead approved the replacement, and the change doc now carries the text below.
+
+**Change doc, *a comment in front of other brackets, and in front of an empty statement below its label*, last paragraph.** It said the formatter refuses the file because of the comment behind `stackalloc`, and writes the other lines as shown in a file without that line. That was wrong, and so was the check I reported for it in `04-spec-author.md`:
 
 - Run one by one, the formatter also refuses `stackalloc int/* c */[3]`, `new/* c */[]`, `var/* c */(x, y)`, and `is/* c */(1, 2)`. The merge base (`dedcf31`) refuses the same lines, and FMT-UNSUP-017 states these gaps, so the code is right.
 - It writes `M(/* c */ (a), v, o, t);` and `/* c */ ;` as shown.
@@ -49,7 +51,7 @@ o = new Dictionary<int, int>
     };
 ```
 
-The rule, its fix, and every requirement are unaffected. I left the accepted doc unchanged. Proposed text: "The formatter refuses this file before and after the change, because of the comments behind `stackalloc`, `new`, `var`, and `is` and in front of the `[` of `int[3]`. In a file without those lines, it writes the call and the empty statement as shown, and the initializer on several lines, as before, with `{ /* c */` on its first line."
+The rule, its fix, and every requirement are unaffected. New text: "The formatter refuses this file before and after the change, because of the comments behind `stackalloc`, `new`, `var`, and `is` and in front of the `[` of `int[3]`. In a file without those lines, it writes the call and the empty statement as shown, and the initializer on several lines, as before, with `{ /* c */` on its first line."
 
 ## Output questions
 

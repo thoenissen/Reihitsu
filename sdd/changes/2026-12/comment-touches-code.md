@@ -319,7 +319,7 @@ class C
 }
 ```
 
-The formatter refuses this file because of the comment behind `stackalloc`. In a file without that line, it writes the other lines as shown.
+The formatter refuses this file before and after the change, because of the comments behind `stackalloc`, `new`, `var`, and `is` and in front of the `[` of `int[3]`. In a file without those lines, it writes the call and the empty statement as shown, and the initializer on several lines, as before, with `{ /* c */` on its first line.
 
 ### RH6025 and the formatter — a comment in front of a declaration
 
