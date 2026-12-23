@@ -900,7 +900,7 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -945,7 +945,7 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -983,7 +983,28 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+        // The fix of the first question mark also removes the report on the dot behind it, so two single fixes correct the
+        // three diagnostics
+        const string firstFixData = """
+                                    class C
+                                    {
+                                        void M(string s)
+                                        {
+                                            _ = s /* c */ ?. /* c */ Length;
+                                            _ = s ? /* c */ . /* c */ Length;
+                                        }
+                                    }
+                                    """;
+
+        var source = ConvertEndOfLine(testData, endOfLine);
+        var fixedSource = ConvertEndOfLine(fixedData, endOfLine);
+
+        await Verify(source, fixedSource, test => test.NumberOfFixAllIterations = 1);
+
+        var firstResult = await ApplyCodeFixAsync(RemoveMarkup(source));
+
+        Assert.AreEqual(ConvertEndOfLine(firstFixData, endOfLine), firstResult);
+        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(firstResult));
     }
 
     #endregion // Tests

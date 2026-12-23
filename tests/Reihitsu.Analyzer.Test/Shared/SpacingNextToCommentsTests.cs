@@ -90,7 +90,7 @@ public class SpacingNextToCommentsTests
     [DataRow("RH6002", "Two(a,@b);", "  ")]
     [DataRow("RH6002", "_ = $\"{a,@5}\";", " ")]
     [DataRow("RH6005", "class C# { public static C# operator@-(C# a, C# b) => a; }", "")]
-    [DataRow("RH6005", "class C# { public static explicit operator@long(C# a) => 0; }", "")]
+    [DataRow("RH6005", "class C# { public static explicit operator@(int, int)(C# a) => default; }", "")]
     [DataRow("RH6006", "Two(@a, b);", " ")]
     [DataRow("RH6007", "_ = v[@0];", " ")]
     [DataRow("RH6013", "[@System.Obsolete] class C#;", " ")]
