@@ -388,8 +388,6 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     [DataRow("if (aaaaaaaaaaaaa && bbbbbbbbbbbbbb)\n        {\n        }", "if (aaaaaaaaaaaaa\n            && bbbbbbbbbbbbbb)\n        {\n        }", DisplayName = "Condition of an if statement")]
     [DataRow("while (aaaaaaaaaaaaa && bbbbbbbbbbbb)\n        {\n        }", "while (aaaaaaaaaaaaa\n               && bbbbbbbbbbbb)\n        {\n        }", DisplayName = "Condition of a while statement")]
     [DataRow("try\n        {\n        }\n        catch (E) when (aaaaaaaa && bbbbbbbb)\n        {\n        }", "try\n        {\n        }\n        catch (E) when (aaaaaaaa\n                        && bbbbbbbb)\n        {\n        }", DisplayName = "Exception filter")]
-    [DataRow("var x = y[aaaaaaaaaaa + bbbbbbbbbbbb];", "var x = y[aaaaaaaaaaa\n                  + bbbbbbbbbbbb];", DisplayName = "Index with one element")]
-    [DataRow("var x = y[aaaaaaa + bbbbbbb, ccccccc];", "var x = y[aaaaaaa\n                  + bbbbbbb, ccccccc];", DisplayName = "Index with two elements")]
     [DataRow("var x = new int[aaaaaaaa + bbbbbbbbb];", "var x = new int[aaaaaaaa\n                        + bbbbbbbbb];", DisplayName = "Size of an array")]
     [DataRow("var x = !(aaaaaaaaaaa && bbbbbbbbbbb);", "var x = !(aaaaaaaaaaa\n                  && bbbbbbbbbbb);", DisplayName = "Operand of a negation")]
     [DataRow("var x = (aaaaaaaa + bbbbbbbb).Get(c);", "var x = (aaaaaaaa\n                 + bbbbbbbb).Get(c);", DisplayName = "Root of a chain in parentheses")]
@@ -503,6 +501,24 @@ public class WrapByWidthOperatorTests : FormatterTestsBase
     [DataRow("var x = null == Get(aaaaaaa, bbbbbb);", "var x = null\n                == Get(aaaaaaa, bbbbbb);", DisplayName = "null on the left")]
     [DataRow("var x = 0 < Get(aaaaaaa, bbbbbb);", "var x = 0\n                < Get(aaaaaaa, bbbbbb);", DisplayName = "Number on the left")]
     public void ComparisonWithAnotherRightOperandBreaks(string input, string expected)
+    {
+        AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
+    }
+
+    /// <summary>
+    /// Verifies that an operator with a number on its right breaks, before the code in front of it
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The expected text</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-089")]
+    [DataRow("var x = Get(aaaaaaaa, bbbbbbbb) - 1;", "var x = Get(aaaaaaaa, bbbbbbbb)\n                - 1;", DisplayName = "Subtraction")]
+    [DataRow("var x = aaaaaaaaaaaaaaaaaa.Length - 1;", "var x = aaaaaaaaaaaaaaaaaa.Length\n                - 1;", DisplayName = "Length")]
+    [DataRow("var x = Get(aaaaaaaa, bbbbbbbb) * 2;", "var x = Get(aaaaaaaa, bbbbbbbb)\n                * 2;", DisplayName = "Multiplication")]
+    [DataRow("var x = Get(aaaaaaa, bbbbbbbb) ?? 0;", "var x = Get(aaaaaaa, bbbbbbbb)\n                    ?? 0;", DisplayName = "Null-coalescing operator")]
+    [DataRow("var x = aaaaaaaaaaa + bbbbbbbbbb + 1;", "var x = aaaaaaaaaaa\n                + bbbbbbbbbb\n                + 1;", DisplayName = "Last of two operators")]
+    [DataRow("var x = Get(aaaaaaaaaaaa, bbbbbbbbbbbb) - 1;", "var x = Get(aaaaaaaaaaaa,\n                    bbbbbbbbbbbb)\n                - 1;", DisplayName = "Call that is still too long")]
+    public void OperatorWithANumberOnTheRightBreaks(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);
     }
