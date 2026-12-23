@@ -211,6 +211,20 @@ internal static class PartialMemberUtilities
     }
 
     /// <summary>
+    /// Determines whether two nodes are the same declaration
+    /// </summary>
+    /// <param name="left">First declaration</param>
+    /// <param name="right">Second declaration</param>
+    /// <returns><see langword="true"/> when both stand at the same place of the same tree</returns>
+    internal static bool IsSameDeclaration(SyntaxNode left, SyntaxNode right)
+    {
+        return left != null
+               && right != null
+               && left.SyntaxTree == right.SyntaxTree
+               && left.Span == right.Span;
+    }
+
+    /// <summary>
     /// Gets the symbols of the defining and the implementing part of a member
     /// </summary>
     /// <param name="symbol">Symbol of either part</param>
@@ -240,20 +254,6 @@ internal static class PartialMemberUtilities
         return symbol?.DeclaringSyntaxReferences.Length == 1
                    ? symbol.DeclaringSyntaxReferences[0].GetSyntax(cancellationToken).FirstAncestorOrSelf<MemberDeclarationSyntax>()
                    : null;
-    }
-
-    /// <summary>
-    /// Determines whether two nodes are the same declaration
-    /// </summary>
-    /// <param name="left">First declaration</param>
-    /// <param name="right">Second declaration</param>
-    /// <returns><see langword="true"/> when both stand at the same place of the same tree</returns>
-    internal static bool IsSameDeclaration(SyntaxNode left, SyntaxNode right)
-    {
-        return left != null
-               && right != null
-               && left.SyntaxTree == right.SyntaxTree
-               && left.Span == right.Span;
     }
 
     /// <summary>
