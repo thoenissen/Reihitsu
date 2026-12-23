@@ -46,11 +46,27 @@ First batch, the questions of `01-spec-author.md`, answered "1a 2a 3a 4a":
 | 2 | Spec author | Architecture finding: the existing whole-document check is asked for each document a fix changes | The tab condition is checked for the diagnostic's own document only, the casing Fix All and RH2001 included | Answer 4A | Answer 4A decides it | _pending_ |
 | 3 | Spec author | The deferred entry `tab-refusal-for-kept-parts-stated-twice.md` describes two checks this change deletes | The run deletes the entry with its note, once the code is gone | `findings.md`, *Scope* | Internal | _pending_ |
 | 4 | Spec author | The other internal choices of `02-spec-author.md` | Accepted as proposed | They follow the answers or state existing behavior | None changes an output beyond the change doc, which is asked in the next batch | 5d43531 |
+| 5 | Skeptic | Finding 1: the layout fixes cut content columns off a raw string in a kept part when the target's line starts in column 0; on `main` with spaces, and newly reachable with tabs | Repaired in this run, before the tab check goes, with tests in both whitespace forms; the unmeasured fixes of the class are measured by the test implementer | The run newly exposes it, and it damages user code (SHARED-FIX-003) | FMT-PIPE-035, unchanged in this point, demands the output | _pending_ |
+| 6 | Skeptic | Findings 3 to 5: the comment bullet of SHARED-FIX-015 on directive lines, the tab texts of `using-directives.md`, the dangling "It" of FMT-PIPE-035 | Accepted; the spec author amends them together with the answers of the second batch, in one pass | One amendment instead of two | Answer 1A decides the directive lines; the others are wording | _pending_ |
+| 7 | Skeptic | Finding 6: a check per tab is quadratic in the trivia of one token | One walk that stops at the first reported tab, with a cost test | FC-046 | Internal | _pending_ |
+| 8 | Skeptic | The issue's goal "deletes the tab handling in about 19 files" | Read as "no fix decides about a tab in the code"; plain skips over whitespace stay | They decide nothing; the deferred register holds their cleanup | No output depends on them | _pending_ |
+| 9 | Skeptic | Architecture finding: RH7004's private copy of `GetLeadingWhitespace` | Removed in this run | The run changes both places | Its output is output question 4 of the second batch | _pending_ |
+| 10 | Skeptic | A tab in front of a later line of a `/* */` comment, in disabled text, and in `/*→*/ {`, where a fix withholds itself today | Answered pattern of 3A: the fix is offered and the text stays as written; listed in the PR | The reason of 3A, the tab is the author's text, gives one output | Decided by the pattern | 5d43531 |
 
 ## Follow-up candidates
 
 - RH5110 and the other fixes that keep the code of a part: the later lines of a misaligned `///` comment inside a part follow the first marker, against FMT-PIPE-035 (`02-spec-author.md`) — `register`: no damage to user code, no corpus hit.
+- RH7501: the fix copies a comment in front of the block's closing brace as if it were indentation, which duplicates it or gives code that does not compile (`03-skeptic.md`) — `issue`: damages user code.
 
 ## State
 
-Full draft written (`02-spec-author.md`, 5d43531). Its five output questions are open and wait for the skeptic, so that one batch holds both roles' questions. Next step: skeptic (`03-skeptic.md`), any amendment, then the second batch.
+Skeptic done (`03-skeptic.md`). Second batch asked in the chat; the run waits. Its numbering:
+
+1. a tab in front of a later `///` line (`03`, question 1)
+2. RH5202, nested raw string (`02`, question 2)
+3. RH5110, a tab-indented raw string elsewhere in the type (`02`, question 3, as `03` amends it)
+4. a fix that copies the start of a line beginning inside a comment or a string (`03`, question 2)
+5. the general notes (`03`, question 4; A is the text of `02`, question 5)
+6. RH5513 and the other separate-line attribute rules, `→*/ {` (the lead's, from the table of section 6 of the change doc): A one column per tab, B four as today. Run on `main` with `namespace N { class C /* a⏎→*/ { [A] void M() …`: one tab offered, four spaces offered, one space none, three spaces and a tab none.
+
+Next step: record the answers; a fresh spec author amends the draft (decisions 5 to 10, the skeptic's findings, the answers); then the test implementer.
