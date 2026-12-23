@@ -62,8 +62,9 @@ Batch 2: the maintainer chose the recommended option for both questions.
 | 4 | spec | Where the exceptions are stated | one shared spec, SHARED-TOUCH, for the rule and the formatter | one statement of the rule | spec structure only | 80fae67 |
 | 5 | skeptic, architecture finding 1 | Which token takes no space on which side: a second copy for the analyzer, or one decision | One decision in `Reihitsu.Core`; the formatter's spacing rules read the token facts there, without an output change | a copy beside the rules would be a second statement of the rule (`findings.md`) | refactoring keeps every output | pending |
 | 6 | skeptic, architecture finding 2 | Whether a `///` or `/** */` comment documents a declaration, needed by the formatter now | The SHARED-COMMENT-001 decision moves to `Reihitsu.Core` and both surfaces read it | same reason | the requirement is unchanged | pending |
-| 7 | skeptic, internal choices 1 to 5 | FMT-SPACE-008 limited to a gap on one line; RH6025-004 `Why:` reworded; the bracket boundary of SHARED-TOUCH-002 stated by its cause; the empty statement behind a label also across lines; `/***` read by the parsed comment kind | All five taken | contradictions or lists in the draft | each output is given by an unchanged requirement or an answer (1, 2, 6) | pending |
+| 7 | skeptic, internal choices 1 to 5 | FMT-SPACE-008 limited to a gap on one line; RH6025-004 `Why:` reworded; the bracket boundary of SHARED-TOUCH-002 stated by its cause; the empty statement behind a label also across lines; `/***` read by the parsed comment kind | All five taken | contradictions or lists in the draft | each output is given by an unchanged requirement or an answer (1, 2, 6) | 95f2a936c |
 | 8 | skeptic, issue goals | "The fix and the formatter leave the exceptions as written" | Adjusted: the exempt side is never reported, and the formatter keeps removing a space there as today | the goal misstates today's behavior | output unchanged from `main` | - |
+| 9 | spec amendment | `/***` where documentation comments are not parsed | ordinary comment there too | a recorded maintainer answer (RH5104-009) decides it | decided by that answer | 95f2a936c |
 
 ## Follow-up candidates
 
@@ -72,6 +73,6 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: batch 2 answered; no output question is open
-- Next: spec author amendment (`04-spec-author.md`), test implementer (`05-test-implementer.md`), implementer
+- Last step: spec amendment (`04-spec-author.md`, 95f2a936c), change doc accepted; no output question is open
+- Next: test implementer (`05-test-implementer.md`), implementer
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies
