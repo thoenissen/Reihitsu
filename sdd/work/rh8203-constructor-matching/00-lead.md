@@ -31,4 +31,4 @@ None yet.
 
 ## Next step
 
-Second session, took over the claim. Decision 2 has ended: roles are spawned by their `subagent_type`. The unfinished draft of the change doc, `RH8203.md`, and the ledger line (commit 7281e57) is unchecked. Running: a fresh spec author, which may use or discard it and writes `01-spec-author.md`. Then: the skeptic, output questions, the test implementer.
+Waiting for the maintainer. The spec author ended with `shape question` (`01-spec-author.md`, 5b2ae6b); its two output questions were asked as the first batch, with the labels 1A/1B (`in` against `ref readonly`) and 2A/2B (tuple element names, `dynamic` against `object`). The draft of 7281e57 is still unchecked. After the answers: record them above, then have the spec author write the full draft, then the skeptic.
