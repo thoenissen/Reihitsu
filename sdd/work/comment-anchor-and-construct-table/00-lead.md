@@ -13,12 +13,15 @@
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (shape questions 1 to 4 of `01-spec-author.md`) asked; no answer yet.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | #1097 says RH5048 and the region rules never report the same comment; `Use(a` / comment / `.B())` gets both today | Keep both reports; leave the sentence out of spec and change doc; the PR states the departure | The issue's own example requires the region report, RH5048-001 the other, SHARED-COMMENT-003 both | Both outputs are demanded by unchanged requirements and stay as on `main` | - |
+| 2 | Spec author | #1098 asks for one narrowed table; FMT-INDENT-013 reads the same decision | Analyzer and list-element join share the narrowed boundary; FMT-INDENT-013 stays unchanged; a brace another requirement places on its own line is not joined | The prototype showed wrong lambda-block columns when it was narrowed there too | The indentation output stays as on `main`; the join output is question 4 | - |
+| 3 | Spec author | One change doc or two | One for both issues | Both change SHARED-COMMENT-004 | Internal | - |
 
 ## Follow-up candidates
 
@@ -26,4 +29,4 @@ None yet.
 
 ## State
 
-Next: spec author.
+Waiting for the maintainer's answers to batch 1. Then: record them, and give the full draft for both issues to the spec author (its context is about 200 thousand tokens, so a fresh agent), then the skeptic.
