@@ -39,5 +39,5 @@ None yet.
 ## State
 
 - The run continues in a second session; the first spec-author spawn ran in the first one, so `scripts/usage.sh` may not show it (state this in the run's note).
-- Last step finished: the maintainer's answers to the first batch are recorded.
-- Next step: a fresh spec author writes the full draft (`02-spec-author.md`), then the skeptic.
+- Last step finished: spec author, `spec written` (`02-spec-author.md`).
+- Next step: skeptic (`03-skeptic.md`), then accept the change doc.
