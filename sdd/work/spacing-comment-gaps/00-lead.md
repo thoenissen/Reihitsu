@@ -52,6 +52,6 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 ## State
 
-Spec recheck consistent (12). First audit of 3737713: one medium finding (13-auditor.md), no undecided visible output. Repair round 2, rows 10 and 11: fresh test implementer (14-test-implementer.md, cost tests), then fresh implementer (15), cleaner (16), spec checker (17), auditor on the repair (18), validator (19).
+Spec recheck consistent (12). First audit of 3737713: one medium finding (13-auditor.md), no undecided visible output. Repair round 2, rows 10 and 11: cost tests written and red (14-test-implementer.md, 9ec7893; run them with `scripts/test.sh --project cost --filter "ClassName~SpacingAnalysisCostTests"`); next a fresh implementer (15), cleaner (16), spec checker (17), auditor on the repair (18), validator (19).
 
 thoenissen/Reihitsu#2445 is open and changes the formatter's spacing behind a comment that follows an opening bracket or `->`. Checked with that branch's formatter: no comma output changes, and `git merge-tree` shows no conflict. When it merges, merge `main` before the auditor.
