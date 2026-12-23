@@ -23,7 +23,9 @@ In the examples, `·` marks a space at the end of a line.
 
 ### SHARED-SPACING-001 — A side whose whitespace touches a comment is not reported
 
-An analyzer that uses this requirement checks, on a side of its token, the run of whitespace that stands directly next to the token on the token's line; the run is empty when no whitespace stands there. Every character the compiler reads as whitespace belongs to the run, such as a form feed, also where the rule reports spaces and tabs only. When that run ends at a comment, the analyzer MUST NOT report the side: neither the whitespace on either side of the comment, nor a space missing between the token, the comment, and the token behind the comment. When the run ends at a token or at a line break, no comment touches it, and the analyzer MUST decide the side as its spec states.
+An analyzer that uses this requirement MUST NOT report a side of its token when the run of whitespace that stands directly next to the token on that side, on the token's line, ends at a comment: neither the whitespace on either side of the comment, nor a space missing between the token, the comment, and the token behind the comment. When the run ends at a token or at a line break, no comment touches it, and the analyzer MUST decide the side as its spec states.
+
+The run is empty when no whitespace stands directly next to the token. Every character the compiler reads as whitespace belongs to the run, such as a form feed, also where the rule reports spaces and tabs only.
 
 The kind of the comment decides nothing: a `//`, `/* */`, `///`, and `/** */` comment count alike, whether or not the compiler parses documentation comments. A preprocessor directive and disabled text are no comments; a line break always separates them from the run.
 
