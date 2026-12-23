@@ -47,14 +47,13 @@ public class RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider : ReihitsuCode
         var reportedPositions = new HashSet<int>(diagnostics.Select(static diagnostic => diagnostic.Location.SourceSpan.Start));
         var removedLines = new HashSet<int>();
 
-        foreach (var (regionTrivia, endRegionTrivia) in GetRemovableRegions(syntaxRoot, sourceText))
+        var reportedRegions = GetRemovableRegions(syntaxRoot, sourceText).Where(pair => reportedPositions.Contains(pair.Region.SpanStart)
+                                                                                        || reportedPositions.Contains(pair.EndRegion.SpanStart));
+
+        foreach (var (regionTrivia, endRegionTrivia) in reportedRegions)
         {
-            if (reportedPositions.Contains(regionTrivia.SpanStart)
-                || reportedPositions.Contains(endRegionTrivia.SpanStart))
-            {
-                removedLines.Add(sourceText.Lines.GetLineFromPosition(regionTrivia.SpanStart).LineNumber);
-                removedLines.Add(sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber);
-            }
+            removedLines.Add(sourceText.Lines.GetLineFromPosition(regionTrivia.SpanStart).LineNumber);
+            removedLines.Add(sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber);
         }
 
         return document.WithText(RegionDirectiveBlankLineUtilities.RemoveDirectiveLines(syntaxRoot, sourceText, removedLines));
@@ -131,15 +130,12 @@ public class RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider : ReihitsuCode
                                                                                                                             pair.EndRegion.SpanStart
                                                                                                                         }));
 
-        foreach (var diagnostic in context.Diagnostics)
+        foreach (var diagnostic in context.Diagnostics.Where(diagnostic => removablePositions.Contains(diagnostic.Location.SourceSpan.Start)))
         {
-            if (removablePositions.Contains(diagnostic.Location.SourceSpan.Start))
-            {
-                context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7303Title,
-                                                          token => ApplyCodeFixAsync(context.Document, [diagnostic], token),
-                                                          nameof(RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider)),
-                                        diagnostic);
-            }
+            context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7303Title,
+                                                      token => ApplyCodeFixAsync(context.Document, [diagnostic], token),
+                                                      nameof(RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider)),
+                                    diagnostic);
         }
     }
 

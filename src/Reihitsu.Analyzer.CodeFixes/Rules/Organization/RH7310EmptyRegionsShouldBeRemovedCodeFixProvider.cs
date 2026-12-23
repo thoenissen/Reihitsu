@@ -47,13 +47,10 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
         var reportedPositions = new HashSet<int>(diagnostics.Select(static diagnostic => diagnostic.Location.SourceSpan.Start));
         var removedLines = new HashSet<int>();
 
-        foreach (var (regionTrivia, endRegionTrivia) in GetRemovableRegions(syntaxRoot, sourceText))
-        {
-            if (reportedPositions.Contains(regionTrivia.SpanStart) == false)
-            {
-                continue;
-            }
+        var reportedRegions = GetRemovableRegions(syntaxRoot, sourceText).Where(pair => reportedPositions.Contains(pair.Region.SpanStart));
 
+        foreach (var (regionTrivia, endRegionTrivia) in reportedRegions)
+        {
             var regionLineNumber = sourceText.Lines.GetLineFromPosition(regionTrivia.SpanStart).LineNumber;
             var endRegionLineNumber = sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber;
 
@@ -111,15 +108,12 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
 
         var removablePositions = new HashSet<int>(GetRemovableRegions(root, sourceText).Select(static pair => pair.Region.SpanStart));
 
-        foreach (var diagnostic in context.Diagnostics)
+        foreach (var diagnostic in context.Diagnostics.Where(diagnostic => removablePositions.Contains(diagnostic.Location.SourceSpan.Start)))
         {
-            if (removablePositions.Contains(diagnostic.Location.SourceSpan.Start))
-            {
-                context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7310Title,
-                                                          token => ApplyCodeFixAsync(context.Document, [diagnostic], token),
-                                                          nameof(RH7310EmptyRegionsShouldBeRemovedCodeFixProvider)),
-                                        diagnostic);
-            }
+            context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7310Title,
+                                                      token => ApplyCodeFixAsync(context.Document, [diagnostic], token),
+                                                      nameof(RH7310EmptyRegionsShouldBeRemovedCodeFixProvider)),
+                                    diagnostic);
         }
     }
 
