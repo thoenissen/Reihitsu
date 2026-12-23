@@ -27,6 +27,7 @@
 
 - `register` (handover 02): RH5302 and RH5308 offer a fix that changes nothing when a comment that spans lines ends directly in front of the operator. Pre-existing, damages no code, no corpus hit.
 - `register` (handover 12): the RH5308 fix spreads a conditional although no line break is left in it, when a kept part holds, deeper than as a branch, a one-line conditional with a nested conditional (`a ? s⏎.Length : Math.Abs(b ? 1 : a ? 2 : 3)`); deviates from FMT-PIPE-035 and RH5308-004. Pre-existing, layout only, damages no code, no corpus hit.
+- `register`, cleanup (handover 21): the RH5308 cost test repeats the parse-on-a-large-stack block of the cost tests of RH3002, RH5022, and RH5104; goes into `squad/deferred/analyzer-cost-test-setup-copies.md`, with the hint that `SpacingAnalysisCostTests` and those three classes claim their assertion catches AD0001, which it does not.
 
 ## Progress
 
@@ -61,4 +62,5 @@
 - Implementer done (4f8c62e, handover 18): cost test green (ratio 1.9 to 9.5), RH5302/RH5308 and architecture tests green.
 - Cleaner done (8f2c71f, handover 19): nothing to change, Release build 0 warnings.
 - Spec checker done (230f23b, handover 20): consistent, no finding.
-- Next: auditor on the repair (21), validator (22), then publishing.
+- Auditor on the repair (6a6f137, handover 21): `pass, text cleanup`. Audited SHA: e0f2d92515d70f6440b05e381cc8c28871d30558 on 6ff1143.
+- Next: cleaner (22, the comment of finding 2), proof with `scripts/verify-text-only.sh --base e0f2d92 --head worktree`, validator (23), then publishing.
