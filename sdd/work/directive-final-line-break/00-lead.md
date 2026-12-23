@@ -47,6 +47,7 @@ RH5603 stays as it is in all three.
 | 8 | Spec author | Row 5 against FMT-DOC-006 | Narrowed: whitespace behind the content of the last `///` line stays; a last line of only `///` and whitespace is FMT-DOC-006's | FMT-DOC-006 is unchanged and strips it today | Output unchanged from `main` | c722ee8 |
 | 9 | Spec author | Row 6 also needs RH5603-003 and -004 | Accepted | Span and fix result were undefined for a file of only line breaks and whitespace | Both describe today's behavior | c722ee8 |
 | 10 | Implementer | How the line break of a final `///` comment is removed | The comment is parsed again from its text without the line break | The token that holds the break depends on where the XML ends; the alternative is one case per place | Text output is the same either way | 5c90b2d |
+| 11 | Repair round 1 | Re-run the cleaner and the spec checker after a repair of seven test tags? | No; the lead ran the Release build, and the auditor reads the final tree in full | The repair adds one attribute to seven tests and nothing else | No output, assertion, or text changes | 45fc03c |
 
 ## Follow-up candidates
 
@@ -56,4 +57,4 @@ RH5603 stays as it is in all three.
 
 ## Next step
 
-Cleaner (`07-cleaner.md`), spec checker (`08`), then section 6 and the auditor (`09`), validator (`10`).
+Auditor, full audit of the head (`10-auditor.md`); then the validator (`11`), then publish (section 8). Repair rounds used: 1.
