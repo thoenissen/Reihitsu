@@ -2,19 +2,19 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | SHARED-COMMENT-009 (changed: a comment before a link of a chain is valid once any link stands in front of it, a call or not; the exclusions are decided), SHARED-COMMENT-007 (changed: `is` and `as` never count as binary operators; the exclusion is decided), SHARED-COMMENT-006 (changed: a nested construct owns only the comments between its delimiters; the exclusions are decided), SHARED-COMMENT-004 and SHARED-COMMENT-008 (text unchanged; they reach further or less far with the three above), RH5049-001 (changed: a comment behind every form of `is` and `as` is reported), FMT-BREAK-015 (changed: the line breaks in front of a construct's opening delimiter are joined), FMT-BREAK-046 (changed: inside a list element, the opening brace of an array initializer on one line joins the line in front of it), FMT-BREAK-063 (changed: it names that join), FMT-PIPE-024 (changed: the list-element fact follows the narrower boundary), FMT-INDENT-013 (clarified: it states its own, wider boundary; the output does not change), FMT-UNSUP-011 (clarified: it names `is` and `as` itself; the inputs it refuses do not change) |
 
 ## What
 
-**Region rules, chains** (SHARED-COMMENT-009). Inside a region, a comment directly before a link of a member-access chain is not reported once the chain has an anchor: at least one link in front of the comment, a call or not. A link operator is `.`, `?.`, `!.`, `!?.`, or `->`. An element access, plain or conditional, and a postfix `++` or `--` are no links. The dots of a dotted name in an expression outside a pattern are links whether the name denotes a namespace, a type, or a value; those of a name where only a type can stand are none. A comment before the first link is reported. Before, only a comment before an invoked link behind another invoked link was specified as valid.
+**Region rules, chains** (SHARED-COMMENT-009). Inside a region, a comment directly before a link of a member-access chain is not reported once the chain has an anchor: at least one link in front of the comment, a call or not. A link operator is `.`, `?.`, `!.`, `!?.`, or `->`. An element access, plain or conditional, and a postfix `++` or `--` are no links. The dots of a dotted name in an expression are links whether the name denotes a namespace, a type, or a value; those of a name where only a type can stand, or of a name anywhere in a pattern, are none. A comment before the first link is reported. Before, only a comment before an invoked link behind another invoked link was specified as valid.
 
 **Region rules and RH5049, `is` and `as`** (SHARED-COMMENT-007, RH5049-001). `is` and `as` do not count as binary operators in any form. The region rules report a comment directly before them, and RH5049 reports one directly behind them. Before, the `is` of a type test and `as` counted, the `is` of a pattern did not, and an `is` in front of a constant's name was unspecified.
 
 **Region rules, nested constructs** (SHARED-COMMENT-006). A nested construct that lays out its own lines keeps a comment valid only between its opening and its closing delimiter, wherever the comment stands there; a query keeps the comments in its clauses behind the first `from` clause valid. Every comment in front of the opening delimiter or behind the closing one is reported. Before, every token of the construct's syntax kept the comment in front of it valid, such as `switch`, the opening brace, or a pattern's name.
 
-**Formatter** (FMT-BREAK-015, FMT-BREAK-046). The formatter joins the line breaks inside a list element with the same boundary: a line inside an element that starts in front of a nested construct's opening delimiter is joined like every other line inside the element. A brace that another requirement places on a line of its own keeps it. The opening brace of an array initializer is decided together with its other lines: on one line, judged on the lines the other joins leave, the brace is joined; on several lines, it starts its own line.
+**Formatter** (FMT-BREAK-015, FMT-BREAK-046). The formatter joins the line breaks inside a list element with the same boundary: a line inside an element that starts in front of a nested construct's opening delimiter is joined like every other line inside the element, a `switch` behind a string over several lines included. A brace that another requirement places on a line of its own keeps it. The opening brace of an array initializer is decided together with its other lines: on one line, judged on the lines the other joins leave, the brace is joined; on several lines, it starts its own line.
 
 **Formatter, node-level entry points** (FMT-PIPE-024). A code fix that formats a node in front of a construct's opening delimiter, or the construct itself, inside a list element gets the same joins as formatting the document.
 
@@ -145,6 +145,14 @@ class C
 These neighbours keep their verdict:
 
 ```csharp
+namespace Shapes
+{
+    enum Color
+    {
+        Red
+    }
+}
+
 class P
 {
     public P Next;
@@ -165,7 +173,7 @@ unsafe class C
 
     int UsePointer(S* value) => 0;
 
-    void M(P a, S* p)
+    void M(P a, S* p, object o)
     {
         Use(a
             {|RH5038:// first|}
@@ -185,6 +193,15 @@ unsafe class C
         Use(typeof(System.Text
             {|RH5038:// type|}
             .StringBuilder));
+        Use(o is Shapes.Color
+            {|RH5038:// after is|}
+            .Red);
+        Use(o is not Shapes.Color
+            {|RH5038:// after not|}
+            .Red);
+        Use(o is null or Shapes.Color
+            {|RH5038:// after or|}
+            .Red);
         UsePointer(p
             {|RH5038:// first|}
             ->A());
@@ -604,6 +621,79 @@ class C
 }
 ```
 
+A `switch` behind a string over several lines — verbatim, raw, or interpolated; the list is complete — joins the line on which the string ends. The line break in front of such a string stays, as the last statement shows, and the join does not change the string's own lines:
+
+```csharp
+// input, and before: unchanged
+class C
+{
+    void M(int a)
+    {
+        Use("""
+            a
+            """
+            switch
+            {
+                _ => 1
+            });
+        Use(@"a
+b"
+            switch
+            {
+                _ => 1
+            });
+        Use($@"a{a}
+b"
+            switch
+            {
+                _ => 1
+            });
+        Use(value:
+            """
+            a
+            """);
+    }
+
+    void Use(object value)
+    {
+    }
+}
+```
+
+```csharp
+// after
+class C
+{
+    void M(int a)
+    {
+        Use("""
+            a
+            """ switch
+            {
+                _ => 1
+            });
+        Use(@"a
+b" switch
+            {
+                _ => 1
+            });
+        Use($@"a{a}
+b" switch
+            {
+                _ => 1
+            });
+        Use(value:
+            """
+            a
+            """);
+    }
+
+    void Use(object value)
+    {
+    }
+}
+```
+
 The brace of an array initializer is judged on the lines the other joins leave, and so is the list around it. A joined line that is longer than the maximum line length is then broken like any other line of that length:
 
 ```csharp
@@ -686,7 +776,7 @@ class C
 }
 ```
 
-The same line breaks are joined inside every list whose elements the formatter joins: arguments, parameters, attribute arguments, tuples, and type arguments. These stay as they are: the brace of a switch expression, a block, or an object, collection, or `with` initializer, and of an anonymous object; the brace of a property pattern or an array initializer that spans several lines; a line that a comment or a directive keeps apart; and the same line breaks outside a list element.
+The same line breaks are joined inside every list whose elements the formatter joins: arguments, parameters, attribute arguments, tuples, and type arguments. These stay as they are: the brace of a switch expression, a block, or an object, collection, or `with` initializer, and of an anonymous object; the brace of a property pattern or an array initializer that spans several lines; a string over several lines behind a line break; a line that a comment or a directive keeps apart; and the same line breaks outside a list element.
 
 ### 6 · Code fixes that format the affected code
 
@@ -959,9 +1049,13 @@ A comment between the `!` and the `?` of `!?.` stands inside the operator and no
 
 "Any link" includes the dots of a namespace or a type in front of a static member, as in the argument `System.Math.Abs(1)`: the rules read only the syntax, which does not tell `System.Math` from a chain of properties. A name where only a type can stand, as behind `new` or in `typeof`, is a different syntax and no chain, so a comment in it stays reported.
 
+The maintainer decided that a comment inside a dotted name anywhere in a pattern stays reported, behind `is`, `not`, and `or` alike, for all seven region rules: a dotted name in a pattern is a name, not a chain. Whether it denotes a type or a constant cannot be seen there, so every form gets one verdict, as was decided for `is` itself.
+
 ### `is` and `as`
 
 The maintainer decided that `is` and `as` never count as binary operators for the comment rules, in any form, that a comment before them is reported by the region rules and one behind them by RH5049, and that the exemption before a real binary operator stays.
+
+The maintainer also decided that the first sentence of the RH5049 page's *Description* names `is` and `as`, so a reader who gets the diagnostic behind an `is` finds the case there, and that the rule's title and message stay.
 
 FMT-UNSUP-011 took its list of operators from SHARED-COMMENT-007. It now names the `is` of a type test and `as` itself, so the formatter refuses the same inputs as before.
 
@@ -973,6 +1067,7 @@ The maintainer decided that a construct owns only what is inside its braces or a
 - The clauses of a query behind its first `from` clause count like the arms of a switch expression.
 - A comment outside the delimiters is also reported for a lambda's block, a list pattern, a parenthesized pattern, a positional pattern, and a pattern's name behind the closing brace.
 - The formatter joins a line break in front of `switch`, in front of a one-line `{ … }`, and in front of a construct behind an argument's name, inside every list whose elements it joins.
+- It also joins the line break between a string over several lines and `switch`, for verbatim, raw, and interpolated strings alike. The line break in front of such a string stays, and the string's own lines do not change.
 
 ### Who decides the brace of an array initializer
 
@@ -991,6 +1086,8 @@ The indentation of a line inside a list element (FMT-INDENT-013) read the same t
 - **Specify the behavior as it was** — rejected by the maintainer for all three parts: like positions got different verdicts.
 - **Follow SHARED-CHAIN-001 for the chain exemption** — rejected by the maintainer: its prefix ends at the first call, but a property link anchors a chain as well.
 - **Count only a real type test as a binary operator** — rejected by the maintainer: it needs the semantic model, which these rules do not use.
+- **Take a dotted name behind `not` or `or` as a chain, as the parser reads it** — rejected by the maintainer: the same name behind `is` would get another verdict.
 - **Exempt only a comment directly in front of an element, an arm, or a statement** — rejected by the maintainer: a comment inside a lambda's block or behind the last member of an initializer describes the code there.
 - **Change only the analyzer and leave the formatter's join** — rejected by the maintainer: the line breaks in front of the delimiters structure nothing.
+- **Leave a `switch` behind a string over several lines on its own line** — rejected by the maintainer: a string that ends on that line does not differ from a closing brace that does.
 - **Leave the brace of an array initializer as written when another line break inside the initializer is joined** — rejected: the next formatting would join it (FMT-PIPE-004).
