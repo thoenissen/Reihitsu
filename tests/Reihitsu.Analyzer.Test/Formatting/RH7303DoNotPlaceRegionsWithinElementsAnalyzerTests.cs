@@ -71,7 +71,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifies that region directives in an accessor list, a lambda body, and an excluded branch of a method body are each reported
+    /// Verifies that region directives in an accessor list, a lambda body, an excluded branch of a method body, and a parameter list are each reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -103,6 +103,14 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
                                         {|RH7303:#region Inactive|}
                                         {|RH7303:#endregion|}
                                 #endif
+                                    }
+
+                                    void N(int a,
+                                           {|RH7303:#region Optional|}
+                                           int b
+                                           {|RH7303:#endregion|}
+                                           )
+                                    {
                                     }
                                 }
                                 """;
@@ -289,6 +297,8 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
                                       N();
                                   }
 
+                                  int _a;
+
                                   #endregion
                               }
                               """;
@@ -321,28 +331,39 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifying that no code fix is offered for a <c>#region</c> in a body whose <c>#endregion</c> lies between
-    /// declarations
+    /// Verifies that a region that starts in a body and ends directly behind the member is reported with both directives, and that
+    /// the fix removes both lines and the blank line this leaves in front of the closing brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7303-005")]
-    public async Task NoCodeFixForARegionInABodyWhoseEndRegionLiesBetweenDeclarations()
+    [Requirement("RH7303-004")]
+    [Requirement("SHARED-TYPEREGION-007")]
+    public async Task CodeFixRemovesARegionInABodyThatEndsDirectlyBehindItsMember()
     {
-        const string source = """
-                              class C
-                              {
-                                  void M()
-                                  {
-                                      {|RH7303:#region Work|}
-                                      M();
-                                  }
+        const string testData = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7303:#region Work|}
+                                        M();
+                                    }
 
-                                  #endregion
-                              }
-                              """;
+                                    {|RH7303:#endregion|}
+                                }
+                                """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         M();
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
     }
 
     /// <summary>

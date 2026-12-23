@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Rules.Organization;
@@ -976,6 +977,182 @@ public class RH7305TypesShouldBeOrganizedWithRegionsAnalyzerTests : AnalyzerTest
                                 """;
 
         await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in a body and ends behind the next member is left out as a pair,
+    /// so the last <c>#endregion</c> closes the region that holds every member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionThatCrossesAMemberDoesNotCloseTheRegionAroundIt()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                        #region Work
+                                    }
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    void O()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in a nested type and ends behind it is left out as a pair
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionThatStartsAmongTheMembersOfANestedTypeDoesNotCloseTheRegionAroundIt()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region Types
+
+                                    class D
+                                    {
+                                        #region Inner
+
+                                        int _x;
+                                    }
+
+                                    #endregion
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region with at least one directive inside a member neither closes the region around it nor opens one
+    /// </summary>
+    /// <param name="members">Members with the inner region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    void M()\n    {\n        #region Work\n    }\n    #endregion\n", DisplayName = "Starts in a block body and ends directly behind the member")]
+    [DataRow("    int M() =>\n        #region Work\n        1;\n\n    int N() => 2;\n\n    #endregion\n", DisplayName = "Starts in an expression body and ends behind the next member")]
+    [DataRow("    int M() =>\n        #region Work\n        1;\n        #endregion\n", DisplayName = "Starts in an expression body and ends directly behind the member")]
+    [DataRow("    #region Work\n\n    void M()\n    {\n        #endregion\n    }\n", DisplayName = "Starts above a member and ends in its block body")]
+    [DataRow("    #region Work\n\n    int M() =>\n        #endregion\n        1;\n", DisplayName = "Starts above a member and ends in its expression body")]
+    [DataRow("    class D\n    #region Work\n    {\n        #endregion\n        int _x;\n    }\n", DisplayName = "Starts in the header of a nested type and ends among its members")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionWithADirectiveInsideAMemberIsLeftOutAsAPair(string members)
+    {
+        var testData = $"class C\n{{\n    #region Members\n\n{members}\n    int O() => 3;\n\n    #endregion\n}}";
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a <c>#region</c> that nothing closes encloses the region behind it, so the type has no
+    /// top-level region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionBehindAnUnclosedRegionIsNoTopLevelRegion()
+    {
+        const string testData = """
+                                class {|RH7305:C|}
+                                {
+                                    #region Outer
+
+                                    #region Fields
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData,
+                     static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends in front of its closing brace is
+    /// no region of the type, so its member lies outside every region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionThatStartsInTheHeaderOfTheTypeIsNoRegionOfTheType()
+    {
+        const string testData = """
+                                class {|RH7305:C|}
+                                #region Body
+                                {
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends behind it does not enclose the regions of the type, so
+    /// every member lies in a top-level region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsOfATypeInsideARegionThatStartsInItsHeaderAreTopLevelRegions()
+    {
+        const string testData = """
+                                class C : System.IDisposable
+                                #region Body
+                                {
+                                    #region IDisposable
+
+                                    public void Dispose()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    public void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    private int _a;
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Tests

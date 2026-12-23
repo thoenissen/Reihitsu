@@ -222,6 +222,7 @@ public class RegionDirectiveUtilitiesTests
     /// Verifies that a matched inner pair is not promoted to a top-level pair when its outer opening is unmatched
     /// </summary>
     [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
     public void GetTopLevelRegionsDoesNotPromoteInnerPairWithinUnmatchedOuterRegion()
     {
         var syntaxRoot = CoreSyntaxTestHelper.ParseCompilationUnit("""

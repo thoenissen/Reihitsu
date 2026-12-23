@@ -1141,6 +1141,75 @@ public class RH7401OverrideMethodsShouldBeGroupedByBaseTypeRegionsAnalyzerTests 
         await Verify(testCode);
     }
 
+    /// <summary>
+    /// Verifies that a region that starts in an expression body and ends behind the next member is no region of the type, so the
+    /// override lies in no region and is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("RH7401-001")]
+    public async Task OverrideBehindAMemberThatStartsARegionIsNotInThatRegion()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void N()
+                                    {
+                                    }
+                                }
+
+                                class C : B
+                                {
+                                    int M() =>
+                                        #region B
+                                        1;
+
+                                    public override void {|RH7401:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends behind the type does not enclose the regions of the
+    /// type, so an override in the region of its base type is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task OverrideInARegionInsideARegionThatStartsInTheHeaderIsNotReported()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void N()
+                                    {
+                                    }
+                                }
+
+                                class C : B
+                                #region Body
+                                {
+                                    #region B
+
+                                    public override void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods
