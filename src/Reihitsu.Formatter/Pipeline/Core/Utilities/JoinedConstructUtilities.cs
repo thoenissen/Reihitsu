@@ -47,28 +47,6 @@ internal static class JoinedConstructUtilities
     }
 
     /// <summary>
-    /// Determines whether a node lies inside the header of a <c>for</c> statement or inside a tuple, with no braces between.
-    /// This is the fact a node-level entry point captures for its formatting root, which has no parent (FMT-PIPE-024)
-    /// </summary>
-    /// <param name="node">The node, still part of its document</param>
-    /// <returns><see langword="true"/> if the line breaks inside the node are the header's or the tuple's</returns>
-    public static bool LiesInJoinedConstruct(SyntaxNode node)
-    {
-        for (var current = node;
-             current is not (null or StatementSyntax or MemberDeclarationSyntax) && IsBetweenBraces(current) == false;
-             current = current.Parent)
-        {
-            if (current.Parent is ForStatementSyntax
-                || IsTuple(current.Parent))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Determines whether a node holds, between its braces, code that is laid out as anywhere else
     /// </summary>
     /// <param name="node">The node</param>

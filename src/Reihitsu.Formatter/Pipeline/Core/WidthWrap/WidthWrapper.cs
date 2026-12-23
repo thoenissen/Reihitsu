@@ -28,15 +28,21 @@ internal static class WidthWrapper
     /// can move, and every break point that breaks later in any case, so the number of runs of the phases does not grow with the
     /// nesting of the code, apart from that of queries with a wrapped <c>orderby</c> clause nested in each other, whose clause
     /// the phases join again when a break in front of it moves it (FMT-BREAK-088). Any other line that a break can move is
-    /// measured again once the phases have run (FMT-BREAK-077)
+    /// measured again once the phases have run (FMT-BREAK-077). A <c>for</c> header in which a line now ends next to a comment is
+    /// laid out again before anything else breaks (<see cref="UnmarkChangedHeaders"/>)
     /// </summary>
     /// <param name="root">The root of the document as the last phase leaves it</param>
     /// <param name="context">The formatting context</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The document with the line breaks inserted, or <see langword="null"/> when no line has a break point</returns>
+    /// <returns>The document with the line breaks inserted or the headers to lay out again unmarked, or <see langword="null"/> when there is neither</returns>
     public static SyntaxNode Wrap(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
+
+        if (UnmarkChangedHeaders(root) is { } unmarkedRoot)
+        {
+            return unmarkedRoot;
+        }
 
         var lines = root.GetText().Lines;
         var overlongLines = FindOverlongLines(root, lines, context.MaximumLineLength);
@@ -53,6 +59,88 @@ internal static class WidthWrapper
         return overlongLines.Count == 0
                    ? null
                    : Break(root, overlongLines, outermost, lines, context);
+    }
+
+    /// <summary>
+    /// Removes the mark of every <c>for</c> statement in whose header the wrap by width, or a phase because of it, broke a line next
+    /// to a comment. That line break stays also when the header is joined, so the phases join the other ones and lay the header out
+    /// from it, as the next run of the formatter does (FMT-BREAK-099). A header loses its mark at most once for each of its comments
+    /// </summary>
+    /// <param name="root">The root of the document</param>
+    /// <returns>The document without these marks, or <see langword="null"/> when there is no such header</returns>
+    private static SyntaxNode UnmarkChangedHeaders(SyntaxNode root)
+    {
+        var changedHeaders = new HashSet<SyntaxNode>(WidthWrapMarks.GetMarked(root)
+                                                                   .Where(static node => CountKeptLineBreaks(node)
+                                                                                         > WidthWrapMarks.GetKeptLineBreaks(node)));
+
+        return changedHeaders.Count == 0
+                   ? null
+                   : TokenRewriter.RewriteTokensAndNodes(root,
+                                                         static token => token,
+                                                         (node, rewritten) => changedHeaders.Contains(node)
+                                                                                  ? WidthWrapMarks.Unmark(rewritten)
+                                                                                  : rewritten);
+    }
+
+    /// <summary>
+    /// Counts the line breaks next to a comment in the header of a <c>for</c> statement, which the phases do not join
+    /// (FMT-BREAK-001). The code between braces in the header is not part of it
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <returns>The number of line breaks, or 0 for another node</returns>
+    private static int CountKeptLineBreaks(SyntaxNode node)
+    {
+        if (node is not ForStatementSyntax)
+        {
+            return 0;
+        }
+
+        var count = 0;
+        var pending = new Stack<SyntaxNode>([node]);
+
+        while (pending.Count > 0)
+        {
+            foreach (var child in pending.Pop().ChildNodesAndTokens())
+            {
+                if (child.AsNode() is { } childNode)
+                {
+                    if (childNode is not StatementSyntax
+                        && JoinedConstructUtilities.IsBetweenBraces(childNode) == false)
+                    {
+                        pending.Push(childNode);
+                    }
+                }
+                else if (HoldsKeptLineBreak(child.AsToken(), node))
+                {
+                    count++;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Determines whether the gap in front of a token in the header of a <c>for</c> statement holds a line break the phases do not
+    /// join
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <param name="forStatement">The statement</param>
+    /// <returns><see langword="true"/> if it holds one; the gap in front of the statement and of a closing brace do not belong to the header</returns>
+    private static bool HoldsKeptLineBreak(SyntaxToken token, SyntaxNode forStatement)
+    {
+        if (token.Span.IsEmpty
+            || token.SpanStart == forStatement.SpanStart
+            || (token.IsKind(SyntaxKind.CloseBraceToken) && JoinedConstructUtilities.HoldsCodeBetweenBraces(token.Parent)))
+        {
+            return false;
+        }
+
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
+
+        return SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token)
+               && SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(previousToken, token);
     }
 
     /// <summary>
@@ -367,7 +455,7 @@ internal static class WidthWrapper
 
             foreach (var gap in breakPoints.SelectMany(static breakPoint => breakPoint.UnbrokenGaps))
             {
-                EndLineInGap(gap.Left, gap.Right, context.EndOfLine, edits);
+                LineBreakTriviaUtilities.EndLineInGap(gap.Left, gap.Right, context.EndOfLine, true, edits);
             }
 
             movedNodes.UnionWith(GetMovedNodes(markedNodes, breakPoints, root, lines));
@@ -421,7 +509,7 @@ internal static class WidthWrapper
 
         if (brokenNodes.Contains(node))
         {
-            return WidthWrapMarks.Mark(rewritten);
+            return WidthWrapMarks.Mark(rewritten, CountKeptLineBreaks(node));
         }
 
         return movedNodes.Contains(node)
@@ -466,34 +554,6 @@ internal static class WidthWrapper
         }
 
         return movedNodes;
-    }
-
-    /// <summary>
-    /// Inserts a line break at the end of a gap, behind every comment in it, so the comment stays on the line in front of the
-    /// break (FMT-BREAK-077). The code behind the break starts with a space, for which the indentation phase writes the column:
-    /// several nested constructs can break in one run, and a rewriter that has laid out the inner one only finds out from this
-    /// space that the outer one's line starts there
-    /// </summary>
-    /// <param name="left">The token in front of the gap</param>
-    /// <param name="right">The token behind the gap</param>
-    /// <param name="endOfLine">The end-of-line sequence</param>
-    /// <param name="edits">The edited tokens, by original token</param>
-    private static void EndLineInGap(SyntaxToken left, SyntaxToken right, string endOfLine, Dictionary<SyntaxToken, SyntaxToken> edits)
-    {
-        var editedRight = edits.TryGetValue(right, out var earlierRight) ? earlierRight : right;
-
-        if (right.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia))
-        {
-            edits[right] = editedRight.WithLeadingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(right.LeadingTrivia, endOfLine)
-                                                                                 .Add(SyntaxFactory.Space));
-        }
-        else
-        {
-            var editedLeft = edits.TryGetValue(left, out var earlierLeft) ? earlierLeft : left;
-
-            edits[left] = editedLeft.WithTrailingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(left.TrailingTrivia, endOfLine));
-            edits[right] = editedRight.WithLeadingTrivia(right.LeadingTrivia.Insert(0, SyntaxFactory.Space));
-        }
     }
 
     #endregion // Methods

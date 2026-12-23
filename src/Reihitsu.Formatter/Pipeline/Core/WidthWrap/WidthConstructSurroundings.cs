@@ -3,13 +3,14 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
+using Reihitsu.Formatter.Data.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Core.WidthWrap;
 
 /// <summary>
-/// What the wrap by width knows about the code around a node. The walk over the document hands it down from node to node, so no
-/// construct has to search the nodes around it
+/// What the wrap by width and the stacking of the constructs in a <c>for</c> header (FMT-BREAK-099) know about the code around a
+/// node. A walk over the document hands it down from node to node, so no construct has to search the nodes around it
 /// </summary>
 internal readonly struct WidthConstructSurroundings
 {
@@ -20,17 +21,20 @@ internal readonly struct WidthConstructSurroundings
     /// </summary>
     /// <param name="isInTuple">Whether the node lies inside a tuple, with no braces between</param>
     /// <param name="isInIndexOrSize">Whether the node stands directly in an index or an array size</param>
+    /// <param name="isInForHeader">Whether the node stands in the header of a <c>for</c> statement, with no braces between</param>
     /// <param name="forStatement">The <c>for</c> statement in whose header the node stands, with no braces between, or <see langword="null"/></param>
     /// <param name="guardedLabel">The <c>case</c> label in whose <c>when</c> guard the node stands, or <see langword="null"/></param>
     /// <param name="elementSpan">The code between the delimiters of the list around the node, or <see langword="null"/></param>
     private WidthConstructSurroundings(bool isInTuple,
                                        bool isInIndexOrSize,
+                                       bool isInForHeader,
                                        ForStatementSyntax forStatement,
                                        CasePatternSwitchLabelSyntax guardedLabel,
                                        TextSpan? elementSpan)
     {
         IsInTuple = isInTuple;
         IsInIndexOrSize = isInIndexOrSize;
+        IsInForHeader = isInForHeader;
         ForStatement = forStatement;
         GuardedLabel = guardedLabel;
         ElementSpan = elementSpan;
@@ -51,7 +55,13 @@ internal readonly struct WidthConstructSurroundings
     public bool IsInIndexOrSize { get; }
 
     /// <summary>
-    /// The <c>for</c> statement in whose header the node stands, with no braces between, or <see langword="null"/>
+    /// Whether the node stands in the header of a <c>for</c> statement, with no braces between
+    /// </summary>
+    public bool IsInForHeader { get; }
+
+    /// <summary>
+    /// The <c>for</c> statement in whose header the node stands, with no braces between, or <see langword="null"/> when there is
+    /// none or it lies above the root of the tree
     /// </summary>
     public ForStatementSyntax ForStatement { get; }
 
@@ -71,6 +81,41 @@ internal readonly struct WidthConstructSurroundings
     #region Methods
 
     /// <summary>
+    /// Gets what surrounds a node of a document, also when the walk does not start at the document's root
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <returns>The surroundings</returns>
+    public static WidthConstructSurroundings Of(SyntaxNode node)
+    {
+        var surroundings = default(WidthConstructSurroundings);
+
+        foreach (var current in node.AncestorsAndSelf().Reverse())
+        {
+            if (current.Parent != null)
+            {
+                surroundings = surroundings.Inside(current.Parent).Enter(current);
+            }
+        }
+
+        return surroundings;
+    }
+
+    /// <summary>
+    /// Gets what surrounds a formatting root, which has no parent, from the facts about the code around it (FMT-PIPE-024)
+    /// </summary>
+    /// <param name="rootConstruct">The facts</param>
+    /// <returns>The surroundings as far as the facts name them</returns>
+    public static WidthConstructSurroundings OfRoot(RootConstruct rootConstruct)
+    {
+        return new WidthConstructSurroundings(false,
+                                              rootConstruct.HasFlag(RootConstruct.IndexOrSize),
+                                              rootConstruct.HasFlag(RootConstruct.ForHeader),
+                                              null,
+                                              null,
+                                              null);
+    }
+
+    /// <summary>
     /// Gets what surrounds the children of a node
     /// </summary>
     /// <param name="node">The node, which stands in these surroundings</param>
@@ -79,6 +124,7 @@ internal readonly struct WidthConstructSurroundings
     {
         return new WidthConstructSurroundings(IsInTuple || JoinedConstructUtilities.IsTuple(node),
                                               IsDirectlyInIndexOrSize(node),
+                                              node is ForStatementSyntax || IsInForHeader,
                                               node as ForStatementSyntax ?? ForStatement,
                                               node is WhenClauseSyntax { Parent: CasePatternSwitchLabelSyntax label } ? label : GuardedLabel,
                                               GetElementSpan(node) ?? ElementSpan);
@@ -92,10 +138,12 @@ internal readonly struct WidthConstructSurroundings
     public WidthConstructSurroundings Enter(SyntaxNode child)
     {
         var isBetweenBraces = JoinedConstructUtilities.IsBetweenBraces(child);
+        var endsHeader = isBetweenBraces || child is StatementSyntax or MemberDeclarationSyntax;
 
         return new WidthConstructSurroundings(IsInTuple && isBetweenBraces == false,
                                               IsInIndexOrSize && isBetweenBraces == false,
-                                              isBetweenBraces || child is StatementSyntax or MemberDeclarationSyntax ? null : ForStatement,
+                                              IsInForHeader && endsHeader == false,
+                                              endsHeader ? null : ForStatement,
                                               GuardedLabel,
                                               ElementSpan);
     }

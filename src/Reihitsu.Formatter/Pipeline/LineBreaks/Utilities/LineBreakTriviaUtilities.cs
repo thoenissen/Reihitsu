@@ -62,6 +62,41 @@ internal static class LineBreakTriviaUtilities
     }
 
     /// <summary>
+    /// Inserts a line break at the end of a gap that holds none, behind every comment in it, so the comment stays on the line in
+    /// front of the break (FMT-BREAK-077). The edits of a gap are applied on top of those of the gaps next to it
+    /// </summary>
+    /// <param name="left">The token in front of the gap</param>
+    /// <param name="right">The token behind the gap</param>
+    /// <param name="endOfLine">The end-of-line sequence</param>
+    /// <param name="startsWithSpace">
+    /// Whether the code behind the break starts with a space, for which the indentation phase writes the column. The wrap by width
+    /// needs it: several nested constructs can break in one run, and a rewriter that has laid out the inner one only finds out from
+    /// this space that the outer one's line starts there
+    /// </param>
+    /// <param name="edits">The edited tokens, by original token; receives the edits of the gap</param>
+    public static void EndLineInGap(SyntaxToken left,
+                                    SyntaxToken right,
+                                    string endOfLine,
+                                    bool startsWithSpace,
+                                    Dictionary<SyntaxToken, SyntaxToken> edits)
+    {
+        var editedRight = edits.TryGetValue(right, out var earlierRight) ? earlierRight : right;
+        var lineStart = startsWithSpace ? SyntaxFactory.TriviaList(SyntaxFactory.Space) : default;
+
+        if (right.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia))
+        {
+            edits[right] = editedRight.WithLeadingTrivia(AppendEndOfLine(right.LeadingTrivia, endOfLine).AddRange(lineStart));
+        }
+        else
+        {
+            var editedLeft = edits.TryGetValue(left, out var earlierLeft) ? earlierLeft : left;
+
+            edits[left] = editedLeft.WithTrailingTrivia(AppendEndOfLine(left.TrailingTrivia, endOfLine));
+            edits[right] = editedRight.WithLeadingTrivia(right.LeadingTrivia.InsertRange(0, lineStart));
+        }
+    }
+
+    /// <summary>
     /// Moves a token to a new line by prepending an end-of-line trivia to its leading trivia. The trailing trivia of the
     /// previous token stays as it is, whitespace at its end included; the cleanup phase removes whitespace in front of every
     /// line break (FMT-BREAK-029)

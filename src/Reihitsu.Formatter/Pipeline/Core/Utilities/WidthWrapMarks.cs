@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Globalization;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -11,7 +12,7 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// Marks the constructs whose line breaks the wrap by width wrote and the line-break phase joins when an author wrote them:
 /// an <c>orderby</c> clause (FMT-BREAK-088) and a <c>for</c> statement, for the line breaks in its header (FMT-BREAK-099). The
 /// phase keeps the line breaks of a marked construct when the phases run again. The mark is an annotation, which every phase
-/// keeps (FMT-PIPE-022); it never leaves the formatter
+/// keeps (FMT-PIPE-022), with the number of line breaks the construct had to keep in any case; it never leaves the formatter
 /// </summary>
 internal static class WidthWrapMarks
 {
@@ -40,12 +41,13 @@ internal static class WidthWrapMarks
     /// Marks a construct
     /// </summary>
     /// <param name="node">The construct</param>
-    /// <returns>The marked construct</returns>
-    public static SyntaxNode Mark(SyntaxNode node)
+    /// <param name="keptLineBreaks">The number of line breaks in the construct that the phases do not join, before the wrap by width breaks it</param>
+    /// <returns>The marked construct; one that is marked already keeps its mark</returns>
+    public static SyntaxNode Mark(SyntaxNode node, int keptLineBreaks)
     {
         return IsMarked(node)
                    ? node
-                   : node.WithAdditionalAnnotations(new SyntaxAnnotation(AnnotationKind));
+                   : node.WithAdditionalAnnotations(new SyntaxAnnotation(AnnotationKind, keptLineBreaks.ToString(CultureInfo.InvariantCulture)));
     }
 
     /// <summary>
@@ -56,6 +58,16 @@ internal static class WidthWrapMarks
     public static SyntaxNode Unmark(SyntaxNode node)
     {
         return node.WithoutAnnotations(AnnotationKind);
+    }
+
+    /// <summary>
+    /// Gets the number of line breaks a marked construct held that the phases do not join, when the wrap by width broke it
+    /// </summary>
+    /// <param name="node">The marked construct</param>
+    /// <returns>The number</returns>
+    public static int GetKeptLineBreaks(SyntaxNode node)
+    {
+        return int.Parse(node.GetAnnotations(AnnotationKind).First().Data, CultureInfo.InvariantCulture);
     }
 
     /// <summary>

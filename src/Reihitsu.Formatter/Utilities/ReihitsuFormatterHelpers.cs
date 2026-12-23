@@ -8,6 +8,7 @@ using Microsoft.CodeAnalysis.Text;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data.Enumerations;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
+using Reihitsu.Formatter.Pipeline.Core.WidthWrap;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
@@ -183,9 +184,21 @@ internal static class ReihitsuFormatterHelpers
             facts |= RootConstruct.AssignedCollectionInitializer;
         }
 
-        if (JoinedConstructUtilities.LiesInJoinedConstruct(target))
+        var surroundings = WidthConstructSurroundings.Of(target);
+
+        if (surroundings.IsInTuple || surroundings.IsInForHeader)
         {
             facts |= RootConstruct.JoinedConstruct;
+        }
+
+        if (surroundings.IsInForHeader)
+        {
+            facts |= RootConstruct.ForHeader;
+        }
+
+        if (surroundings.IsInIndexOrSize)
+        {
+            facts |= RootConstruct.IndexOrSize;
         }
 
         return facts;

@@ -11,7 +11,7 @@ namespace Reihitsu.Formatter.Pipeline.Core.WidthWrap;
 
 /// <summary>
 /// A break point of the wrap by width (FMT-BREAK-077): a construct with the gaps its multi-line form breaks.
-/// <see cref="Create"/> is the one statement of which constructs these are and of their gaps
+/// <see cref="Create(SyntaxNode, WidthConstructSurroundings, bool)"/> is the one statement of which constructs these are and of their gaps
 /// </summary>
 internal sealed class WidthConstruct
 {
@@ -87,12 +87,24 @@ internal sealed class WidthConstruct
     #region Methods
 
     /// <summary>
-    /// Creates the construct a node forms. An operator directly in an index or an array size forms none (FMT-BREAK-101)
+    /// Creates the construct a node of a whole document forms, where the node's ancestors tell whether it ends a member-access chain
     /// </summary>
     /// <param name="node">The node</param>
     /// <param name="surroundings">The code the node stands in</param>
     /// <returns>The construct, or <see langword="null"/> when the node forms none, or one that is broken fully</returns>
     public static WidthConstruct Create(SyntaxNode node, WidthConstructSurroundings surroundings)
+    {
+        return Create(node, surroundings, FluentChain.IsOutermostChainNode(node));
+    }
+
+    /// <summary>
+    /// Creates the construct a node forms. An operator directly in an index or an array size forms none (FMT-BREAK-101)
+    /// </summary>
+    /// <param name="node">The node</param>
+    /// <param name="surroundings">The code the node stands in</param>
+    /// <param name="isOutermostChainNode">Whether the node is the outermost node of a member-access chain</param>
+    /// <returns>The construct, or <see langword="null"/> when the node forms none, or one that is broken fully</returns>
+    public static WidthConstruct Create(SyntaxNode node, WidthConstructSurroundings surroundings, bool isOutermostChainNode)
     {
         var construct = node switch
                         {
@@ -105,7 +117,7 @@ internal sealed class WidthConstruct
                                                                                                     forStatement.SecondSemicolonToken
                                                                                                 ]),
                                                                                   surroundings),
-                            ExpressionSyntax expression when FluentChain.IsOutermostChainNode(expression) => CreateChain(expression, surroundings),
+                            ExpressionSyntax expression when isOutermostChainNode => CreateChain(expression, surroundings),
                             _ => GetGaps(node) is { } gaps
                                      ? new WidthConstruct(node, node.Span, gaps, surroundings)
                                      : null
