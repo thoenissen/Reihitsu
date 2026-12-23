@@ -160,7 +160,8 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
                 continue;
             }
 
-            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(documentationStart, documentationStart + 3))));
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree,
+                                                                      TextSpan.FromBounds(documentationStart, documentationStart + 3))));
         }
     }
 
@@ -265,9 +266,14 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
     /// <param name="root">Syntax root</param>
     /// <param name="sourceText">Source text</param>
     /// <param name="nonFormattableLineIndices">Indices of the lines the formatter does not format</param>
-    private void AnalyzeDocumentationBehindCode(SyntaxTreeAnalysisContext context, SyntaxNode root, SourceText sourceText, HashSet<int> nonFormattableLineIndices)
+    private void AnalyzeDocumentationBehindCode(SyntaxTreeAnalysisContext context,
+                                                SyntaxNode root,
+                                                SourceText sourceText,
+                                                HashSet<int> nonFormattableLineIndices)
     {
-        foreach (var documentationTrivia in DocumentationAnalysisUtilities.GetDocumentationCommentsBehindCode(root, sourceText, context.CancellationToken))
+        foreach (var documentationTrivia in DocumentationAnalysisUtilities.GetDocumentationCommentsBehindCode(root,
+                                                                                                              sourceText,
+                                                                                                              context.CancellationToken))
         {
             var documentationStart = documentationTrivia.FullSpan.Start;
 
@@ -278,7 +284,8 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer :
                 continue;
             }
 
-            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(documentationStart, documentationStart + 3))));
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree,
+                                                                      TextSpan.FromBounds(documentationStart, documentationStart + 3))));
         }
     }
 

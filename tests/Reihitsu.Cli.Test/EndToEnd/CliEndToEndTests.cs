@@ -1056,7 +1056,8 @@ public class CliEndToEndTests
             Assert.AreEqual(ExitCodes.Error, exitCode);
             Assert.AreEqual(string.Empty, output);
             Assert.StartsWith("reihitsu-format", usageText);
-            Assert.AreEqual($"Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.{System.Environment.NewLine}{usageText}", errorOutput);
+            Assert.AreEqual($"Invalid value for --lang-version: '99'. Expected a C# language version such as 12, 12.0, latest, or preview.{System.Environment.NewLine}{usageText}",
+                            errorOutput);
             Assert.AreEqual(EmptyClassWithControlFlowSource, await File.ReadAllTextAsync(filePath, TestContext.CancellationToken));
         }
     }

@@ -57,7 +57,10 @@ internal sealed class GetOnlyMemberExpressionBodyTransform : KeptPartSkippingRew
         node = (PropertyDeclarationSyntax)base.VisitPropertyDeclaration(node);
 
         return node != null
-               && GetOnlyMemberExpressionBodyRewriteUtilities.TryConvertToExpressionBody(node, _context.LanguageVersion, _context.EndOfLine, out var convertedMember)
+               && GetOnlyMemberExpressionBodyRewriteUtilities.TryConvertToExpressionBody(node,
+                                                                                         _context.LanguageVersion,
+                                                                                         _context.EndOfLine,
+                                                                                         out var convertedMember)
                    ? convertedMember
                    : node;
     }
@@ -70,7 +73,10 @@ internal sealed class GetOnlyMemberExpressionBodyTransform : KeptPartSkippingRew
         node = (IndexerDeclarationSyntax)base.VisitIndexerDeclaration(node);
 
         return node != null
-               && GetOnlyMemberExpressionBodyRewriteUtilities.TryConvertToExpressionBody(node, _context.LanguageVersion, _context.EndOfLine, out var convertedMember)
+               && GetOnlyMemberExpressionBodyRewriteUtilities.TryConvertToExpressionBody(node,
+                                                                                         _context.LanguageVersion,
+                                                                                         _context.EndOfLine,
+                                                                                         out var convertedMember)
                    ? convertedMember
                    : node;
     }

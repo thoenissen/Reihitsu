@@ -68,7 +68,9 @@ public class RH5602CodeMustNotContainTrailingWhitespaceFormatterTests : Formatte
                                  }
                                  """;
 
-        await VerifyFormatter(ExpandWhitespaceMarkers(testData), fixedData, Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyFormatter(ExpandWhitespaceMarkers(testData),
+                              fixedData,
+                              Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

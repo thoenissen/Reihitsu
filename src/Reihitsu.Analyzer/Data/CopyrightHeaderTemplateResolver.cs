@@ -19,7 +19,9 @@ internal static class CopyrightHeaderTemplateResolver
     /// <see cref="Regex.InfiniteMatchTimeout"/> rather than a wall-clock budget: a timeout is wall-clock rather than
     /// CPU time, so it would surface as AD0001 and silently disable the analyzer for the whole compilation
     /// </summary>
-    private static readonly Regex _placeholderPattern = new(@"\{(?<name>[A-Za-z_][A-Za-z0-9_]*)\}", RegexOptions.CultureInvariant | RegexOptions.Compiled, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _placeholderPattern = new(@"\{(?<name>[A-Za-z_][A-Za-z0-9_]*)\}",
+                                                            RegexOptions.CultureInvariant | RegexOptions.Compiled,
+                                                            Regex.InfiniteMatchTimeout);
 
     #endregion // Fields
 

@@ -182,7 +182,9 @@ public class PipelineInvariantTests : FormatterTestsBase
             var inputAssembly = Compile(input);
             var outputAssembly = Compile(output);
 
-            Assert.AreSequenceEqual(inputAssembly, outputAssembly, $"The formatted code compiles differently under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreSequenceEqual(inputAssembly,
+                                    outputAssembly,
+                                    $"The formatted code compiles differently under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -264,7 +266,9 @@ public class PipelineInvariantTests : FormatterTestsBase
         }
 
         return token.IsKind(SyntaxKind.InterpolatedStringTextToken)
-               && token.Parent?.FirstAncestorOrSelf<InterpolatedStringExpressionSyntax>()?.StringStartToken.IsKind(SyntaxKind.InterpolatedMultiLineRawStringStartToken) == true;
+               && token.Parent?.FirstAncestorOrSelf<InterpolatedStringExpressionSyntax>()
+                              ?.StringStartToken
+                              .IsKind(SyntaxKind.InterpolatedMultiLineRawStringStartToken) == true;
     }
 
     /// <summary>

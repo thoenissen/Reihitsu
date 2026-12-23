@@ -102,7 +102,8 @@ public class RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzerTest
                                                    RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var operatorToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.PlusPlusToken));
+                                                       var operatorToken = root.DescendantTokens()
+                                                                               .First(token => token.IsKind(SyntaxKind.PlusPlusToken));
                                                        var lastTrailingTrivia = operatorToken.GetPreviousToken().TrailingTrivia.Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -134,13 +135,15 @@ public class RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzerTest
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
         var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
                                                    RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var operatorToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.PlusPlusToken));
+                                                       var operatorToken = root.DescendantTokens()
+                                                                               .First(token => token.IsKind(SyntaxKind.PlusPlusToken));
                                                        var lastTrailingTrivia = operatorToken.GetPreviousToken().TrailingTrivia.Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),

@@ -663,7 +663,8 @@ public class RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCode
                                 .Select(SyntaxFacts.GetBinaryExpression)
                                 .OrderBy(static kind => (int)kind)
                                 .ToImmutableArray();
-        var registeredKinds = RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzer.BinaryExpressionKinds.OrderBy(static kind => (int)kind).ToImmutableArray();
+        var registeredKinds = RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzer.BinaryExpressionKinds.OrderBy(static kind => (int)kind)
+                                                                                                      .ToImmutableArray();
 
         Assert.AreSequenceEqual(expectedKinds, registeredKinds);
     }

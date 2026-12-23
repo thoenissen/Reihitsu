@@ -69,10 +69,19 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
                                                         [InMethod("_ = o as %TYPE%;"), "the type behind as"],
                                                         [InMethod("_ = stackalloc %TYPE%[1];"), "the element type of a stackalloc array creation"],
                                                         [InMethod("_ = new (%TYPE%, int)[1];"), "a tuple element of an array creation's type"],
-                                                        [InMethod("try\n        {\n        }\n        catch (%TYPE%)\n        {\n        }"), "the type of a catch declaration without a name"],
+                                                        [
+                                                            InMethod("try\n        {\n        }\n        catch (%TYPE%)\n        {\n        }"),
+                                                            "the type of a catch declaration without a name"
+                                                        ],
                                                         ["class B : %TYPE%\n{\n}", "a base type"],
-                                                        ["class C\n{\n    void M<T>()\n        where T : %TYPE%\n    {\n    }\n}", "a constraint's type"],
-                                                        ["[A(typeof(%TYPE%))]\nclass B\n{\n}", "the type of a typeof expression in an attribute argument"]
+                                                        [
+                                                            "class C\n{\n    void M<T>()\n        where T : %TYPE%\n    {\n    }\n}",
+                                                            "a constraint's type"
+                                                        ],
+                                                        [
+                                                            "[A(typeof(%TYPE%))]\nclass B\n{\n}",
+                                                            "the type of a typeof expression in an attribute argument"
+                                                        ]
                                                     ];
 
     /// <summary>
@@ -94,8 +103,16 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
                                                      ["\n            /* c */\n            ", "/* c */", "block comment on a line of its own"],
                                                      [" // c\n            ", "// c", "line comment at the end of the line"],
                                                      ["\n            // c\n            ", "// c", "comment line"],
-                                                     ["\n#pragma warning disable CS0168\n            ", "#pragma warning disable CS0168", "pragma directive"],
-                                                     ["\n#if X\n            bogus\n#endif\n            ", "#if X", "conditional group with disabled text"],
+                                                     [
+                                                         "\n#pragma warning disable CS0168\n            ",
+                                                         "#pragma warning disable CS0168",
+                                                         "pragma directive"
+                                                     ],
+                                                     [
+                                                         "\n#if X\n            bogus\n#endif\n            ",
+                                                         "#if X",
+                                                         "conditional group with disabled text"
+                                                     ],
                                                      ["\n#if X\n#endif\n            ", "#if X", "empty conditional group"]
                                                  ];
 
@@ -104,7 +121,10 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
     /// </summary>
     private static readonly string[][] _documentationComments = [
                                                                     [" /** c */ ", "/** c */"],
-                                                                    ["\n            /// <summary>x</summary>\n            ", "/// <summary>x</summary>"]
+                                                                    [
+                                                                        "\n            /// <summary>x</summary>\n            ",
+                                                                        "/// <summary>x</summary>"
+                                                                    ]
                                                                 ];
 
     #endregion // Fields
@@ -242,9 +262,15 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-UNSUP-024")]
     [DynamicData(nameof(DocumentationCommentCases))]
-    public void DocumentationCommentInARefTypeIsUnsupportedInEveryDocumentationMode(string source, string type, string reported, DocumentationMode documentationMode)
+    public void DocumentationCommentInARefTypeIsUnsupportedInEveryDocumentationMode(string source,
+                                                                                    string type,
+                                                                                    string reported,
+                                                                                    DocumentationMode documentationMode)
     {
-        AssertUnsupportedFor(RefTypeCommentReason, source.Replace(TypePlaceholder, type), reported, parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
+        AssertUnsupportedFor(RefTypeCommentReason,
+                             source.Replace(TypePlaceholder, type),
+                             reported,
+                             parseOptions: CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
 
     /// <summary>
@@ -260,7 +286,10 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
     {
         var parseOptions = defineX ? CSharpParseOptions.Default.WithPreprocessorSymbols("X") : CSharpParseOptions.Default;
 
-        AssertUnsupportedFor(RefTypeCommentReason, source.Replace(TypePlaceholder, "ref\n#if X\n#endif\n            int"), "#if X", parseOptions: parseOptions);
+        AssertUnsupportedFor(RefTypeCommentReason,
+                             source.Replace(TypePlaceholder, "ref\n#if X\n#endif\n            int"),
+                             "#if X",
+                             parseOptions: parseOptions);
     }
 
     /// <summary>
@@ -391,7 +420,10 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, beside, type, TestContext.CancellationToken);
+                var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                 beside,
+                                                                                                 type,
+                                                                                                 TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
@@ -399,7 +431,9 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
                 var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, beside, TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
-                Assert.AreNotEqual(text, (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), "The method beside the shape must be formatted.");
+                Assert.AreNotEqual(text,
+                                   (await besideResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
+                                   "The method beside the shape must be formatted.");
             }
         }
     }
@@ -437,11 +471,15 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(RefusedMethodBesideFormattableMethod, endOfLine), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+            var root = CSharpSyntaxTree.ParseText(NormalizeLineEndings(RefusedMethodBesideFormattableMethod, endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken)
+                                       .GetRoot(TestContext.CancellationToken);
             var refType = root.DescendantNodes().OfType<RefTypeSyntax>().Single();
 
             Assert.AreEqual(RefTypeCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(refType)?.Reason, "The ref type holds the shape.");
-            Assert.AreEqual(RefTypeCommentReason, ReihitsuFormatter.FindUnsupportedSyntax(refType.Parent)?.Reason, "The typeof expression holds the shape.");
+            Assert.AreEqual(RefTypeCommentReason,
+                            ReihitsuFormatter.FindUnsupportedSyntax(refType.Parent)?.Reason,
+                            "The typeof expression holds the shape.");
             Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(refType.Type), "The type behind the ref holds only a part of the shape.");
             Assert.IsNull(ReihitsuFormatter.FormatNode(refType.Type, cancellationToken: TestContext.CancellationToken).Unsupported);
         }
@@ -464,12 +502,15 @@ public class UnsupportedRefTypeCommentTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var endingName = DescribeLineEnding(endOfLine);
-            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
+                                                                                      cancellationToken: TestContext.CancellationToken),
+                                                           TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
-            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken);
+            var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

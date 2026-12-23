@@ -758,13 +758,13 @@ public class PositionalPatternClosingParenthesisBlankLineTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that the closing parenthesis of a parenthesized variable designation is not named, so the blank line in front
-    /// of it is kept. Only the blank lines are asserted: no requirement decides the columns of a parenthesized variable
-    /// designation's lines
+    /// Verifies that the blank line in front of the closing parenthesis of a parenthesized variable designation goes with the line
+    /// break, which the designation, unlike a pattern, does not keep
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-BREAK-100")]
     [Requirement("FMT-BLANK-019")]
-    public void KeepsBlankLineBeforeClosingParenthesisOfParenthesizedVariableDesignation()
+    public void RemovesBlankLineBeforeClosingParenthesisOfParenthesizedVariableDesignationWithItsLineBreak()
     {
         const string input = """
                              class C
@@ -780,7 +780,17 @@ public class PositionalPatternClosingParenthesisBlankLineTests : FormatterTestsB
                              }
                              """;
 
-        AssertBlankLinesAbove(input, (");", true));
+        const string expected = """
+                                class C
+                                {
+                                    bool M(object o)
+                                    {
+                                        return o is var (x, y);
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods

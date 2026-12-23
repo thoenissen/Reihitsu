@@ -61,7 +61,8 @@ public class CodeFixResourcesTests
         // Act
         var orphans = resourceKeys.Union(propertyNames, StringComparer.Ordinal)
                                   .Select(name => (Name: name, Match: Regex.Match(name, "^(?<id>RH[0-9]+[A-Z]?)Title$", RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout)))
-                                  .Where(entry => entry.Match.Success == false || fixedDiagnosticIds.Contains(entry.Match.Groups["id"].Value) == false)
+                                  .Where(entry => entry.Match.Success == false
+                                                  || fixedDiagnosticIds.Contains(entry.Match.Groups["id"].Value) == false)
                                   .Select(entry => entry.Name)
                                   .Order(StringComparer.Ordinal)
                                   .ToList();

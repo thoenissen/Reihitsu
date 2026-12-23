@@ -337,7 +337,9 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "class C\n{\n#if DEBUG\n    void M()\n    {\n    }\n#endif\n}\n";
 
-        Assert.IsTrue(ContainsUnbalancedConditionalDirectives(source, source.IndexOf("#if", StringComparison.Ordinal), source.IndexOf("#endif", StringComparison.Ordinal)));
+        Assert.IsTrue(ContainsUnbalancedConditionalDirectives(source,
+                                                              source.IndexOf("#if", StringComparison.Ordinal),
+                                                              source.IndexOf("#endif", StringComparison.Ordinal)));
     }
 
     /// <summary>
@@ -404,7 +406,9 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "class C\n{\n#region Methods\n    void M()\n    {\n    }\n#endregion\n}\n";
 
-        Assert.IsTrue(ContainsUnbalancedRegionDirectives(source, source.IndexOf("#region", StringComparison.Ordinal), source.IndexOf("#endregion", StringComparison.Ordinal)));
+        Assert.IsTrue(ContainsUnbalancedRegionDirectives(source,
+                                                         source.IndexOf("#region", StringComparison.Ordinal),
+                                                         source.IndexOf("#endregion", StringComparison.Ordinal)));
     }
 
     /// <summary>

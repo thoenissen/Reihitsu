@@ -30,7 +30,9 @@ internal static class ConfigurationFileLookup
     /// <see langword="null"/> where its nearest configuration file holds no length or it has none; the lengths are empty when
     /// there is an error line
     /// </returns>
-    public static async Task<(IReadOnlyList<string> ErrorLines, IReadOnlyDictionary<string, int?> Lengths)> CheckAsync(IReadOnlyList<string> files, IFileSystem fileSystem, CancellationToken cancellationToken)
+    public static async Task<(IReadOnlyList<string> ErrorLines, IReadOnlyDictionary<string, int?> Lengths)> CheckAsync(IReadOnlyList<string> files,
+                                                                                                                       IFileSystem fileSystem,
+                                                                                                                       CancellationToken cancellationToken)
     {
         var nearestByDirectory = new Dictionary<string, string>(PathComparison.Comparer);
         var nearestByFile = new Dictionary<string, string>(PathComparison.Comparer);

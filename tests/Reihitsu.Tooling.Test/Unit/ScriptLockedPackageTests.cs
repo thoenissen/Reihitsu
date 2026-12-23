@@ -80,7 +80,10 @@ public sealed class ScriptLockedPackageTests
     {
         // Arrange
         var bash = RepositoryScriptRunner.RequireBash();
-        var properties = await PackageProjectProperties.EvaluateAsync(packageProject, [], ["PackageId", "PackageVersion"], TestContext.CancellationToken);
+        var properties = await PackageProjectProperties.EvaluateAsync(packageProject,
+                                                                      [],
+                                                                      ["PackageId", "PackageVersion"],
+                                                                      TestContext.CancellationToken);
 
         using (var fixture = new TemporaryDirectoryFixture())
         {
@@ -106,7 +109,12 @@ public sealed class ScriptLockedPackageTests
             using (new FileStream(packagePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
             {
                 // Act
-                var (exitCode, output, error) = await RepositoryScriptRunner.RunAsync(bash, script, [.. scriptArguments, "--no-install"], fixture.Path, environment, TestContext.CancellationToken);
+                var (exitCode, output, error) = await RepositoryScriptRunner.RunAsync(bash,
+                                                                                      script,
+                                                                                      [.. scriptArguments, "--no-install"],
+                                                                                      fixture.Path,
+                                                                                      environment,
+                                                                                      TestContext.CancellationToken);
 
                 // Assert
                 Assert.AreEqual(0, exitCode, $"{output}{error}");

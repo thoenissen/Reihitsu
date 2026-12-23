@@ -138,7 +138,9 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
             var withoutLineBreak = FormatTree(NormalizeLineEndings(input, endOfLine));
             var withLineBreak = FormatTree(NormalizeLineEndings(input, endOfLine) + endOfLine);
 
-            Assert.AreEqual(Escape(withLineBreak), Escape(withoutLineBreak), $"The output must not depend on the final line break under {endingName} line endings.");
+            Assert.AreEqual(Escape(withLineBreak),
+                            Escape(withoutLineBreak),
+                            $"The output must not depend on the final line break under {endingName} line endings.");
             Assert.AreEqual(withoutLineBreak.TrimEnd(), withoutLineBreak, $"The output must end without whitespace under {endingName} line endings.");
         }
 

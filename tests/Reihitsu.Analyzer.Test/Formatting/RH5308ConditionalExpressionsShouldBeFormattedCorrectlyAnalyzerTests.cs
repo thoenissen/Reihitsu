@@ -103,7 +103,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                   }
                                   """;
 
-        await Verify(testData, resultData, Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 1));
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 1));
     }
 
     /// <summary>
@@ -143,7 +145,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                   }
                                   """;
 
-        await Verify(testData, resultData, Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 1));
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 1));
     }
 
     /// <summary>
@@ -194,7 +198,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                   }
                                   """;
 
-        await Verify(testData, resultData, Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -239,7 +245,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                   }
                                   """;
 
-        await Verify(testData, resultData, Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 1));
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 1));
     }
 
     /// <summary>
@@ -286,7 +294,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                   }
                                   """;
 
-        await Verify(testData, resultData, Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData,
+                     resultData,
+                     Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -1657,7 +1667,11 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
 
         var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
                                                         RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
-                                                        root => root.DescendantNodes().OfType<ConditionalExpressionSyntax>().First().QuestionToken.GetLocation());
+                                                        root => root.DescendantNodes()
+                                                                    .OfType<ConditionalExpressionSyntax>()
+                                                                    .First()
+                                                                    .QuestionToken
+                                                                    .GetLocation());
 
         Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
 

@@ -160,7 +160,9 @@ public class DirectivePreservationTests : FormatterTestsBase
 
         var text = NormalizeLineEndings(input, "\n");
         var tree = CSharpSyntaxTree.ParseText(text, _parseOptions, cancellationToken: TestContext.CancellationToken);
-        var result = FormattingPipeline.Execute(tree.GetRoot(TestContext.CancellationToken), new FormattingContext("\n"), TestContext.CancellationToken);
+        var result = FormattingPipeline.Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
 
         Assert.AreEqual(text, result.Output.ToFullString(), "The refused input must be returned unchanged.");
         Assert.IsNotNull(result.Unsupported, "The input must be refused as unsupported.");

@@ -537,7 +537,9 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzerTests : AnalyzerTest
                                      </doc>
                                      """;
 
-        await Verify(source, test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)), Diagnostics(RH8101ElementParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source,
+                     test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("docs.xml", documentation)),
+                     Diagnostics(RH8101ElementParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

@@ -103,7 +103,8 @@ public class RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
                                                    RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var closeBracketToken = root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.CloseBracketToken));
+                                                       var closeBracketToken = root.DescendantTokens()
+                                                                                   .Last(token => token.IsKind(SyntaxKind.CloseBracketToken));
                                                        var lastTrailingTrivia = closeBracketToken.GetPreviousToken().TrailingTrivia.Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -138,13 +139,15 @@ public class RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzerTests : Bat
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
         var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
                                                    RH6008ClosingSquareBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var closeBracketToken = root.DescendantTokens().Last(token => token.IsKind(SyntaxKind.CloseBracketToken));
+                                                       var closeBracketToken = root.DescendantTokens()
+                                                                                   .Last(token => token.IsKind(SyntaxKind.CloseBracketToken));
                                                        var lastTrailingTrivia = closeBracketToken.GetPreviousToken().TrailingTrivia.Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),

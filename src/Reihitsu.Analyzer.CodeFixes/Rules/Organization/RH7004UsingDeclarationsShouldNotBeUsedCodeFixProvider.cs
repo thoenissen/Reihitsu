@@ -36,13 +36,26 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     #region Methods
 
     /// <summary>
+    /// Gets the spaces and tabs a line starts with
+    /// </summary>
+    /// <param name="text">Source text</param>
+    /// <param name="line">Line</param>
+    /// <returns>The indentation of the line</returns>
+    private static string GetIndentation(SourceText text, TextLine line)
+    {
+        return new string(text.ToString(line.Span).TakeWhile(character => character is ' ' or '\t').ToArray());
+    }
+
+    /// <summary>
     /// Applies the code fix
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="usingDeclaration">Using declaration</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, LocalDeclarationStatementSyntax usingDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          LocalDeclarationStatementSyntax usingDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -110,7 +123,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
             return false;
         }
 
-        var indentation = text.ToString(TextSpan.FromBounds(declarationLine.Start, declarationLine.Start + text.ToString(declarationLine.Span).TakeWhile(character => character is ' ' or '\t').Count()));
+        var indentation = GetIndentation(text, declarationLine);
 
         if (indentation.IndexOf('\t') >= 0)
         {
@@ -202,7 +215,9 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         return SyntaxTriviaUtilities.SplitsDirectivePair(root, usingDeclaration.FullSpan.End, closeBraceToken.FullSpan.Start)
                || closeBraceToken.LeadingTrivia.Any(trivia => SyntaxTriviaUtilities.IsConditionalDirective(trivia)
                                                               && trivia.GetStructure() is DirectiveTriviaSyntax directive
-                                                              && directive.GetRelatedDirectives().Any(related => related.IsKind(SyntaxKind.IfDirectiveTrivia) && related.SpanStart > declarationEnd));
+                                                              && directive.GetRelatedDirectives()
+                                                                          .Any(related => related.IsKind(SyntaxKind.IfDirectiveTrivia)
+                                                                                          && related.SpanStart > declarationEnd));
     }
 
     #endregion // Methods

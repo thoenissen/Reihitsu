@@ -102,7 +102,9 @@ internal static class DirectDocumentationSyntaxChecker
         return documentationComment.DescendantNodes()
                                    .Where(obj => obj is XmlElementSyntax or XmlEmptyElementSyntax)
                                    .Cast<XmlNodeSyntax>()
-                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj), tagName, StringComparison.OrdinalIgnoreCase))
+                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj),
+                                                               tagName,
+                                                               StringComparison.OrdinalIgnoreCase))
                                    .Where(obj => IsInsideSample(obj) == false)
                                    .ToImmutableArray();
     }
@@ -131,7 +133,9 @@ internal static class DirectDocumentationSyntaxChecker
         return documentationComment.DescendantNodes()
                                    .Where(obj => obj is XmlElementSyntax or XmlEmptyElementSyntax)
                                    .Cast<XmlNodeSyntax>()
-                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj), tagName, StringComparison.OrdinalIgnoreCase))
+                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj),
+                                                               tagName,
+                                                               StringComparison.OrdinalIgnoreCase))
                                    .ToImmutableArray();
     }
 
@@ -150,7 +154,9 @@ internal static class DirectDocumentationSyntaxChecker
 
         return documentationComment.Content
                                    .Where(obj => obj is XmlElementSyntax or XmlEmptyElementSyntax)
-                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj), tagName, StringComparison.OrdinalIgnoreCase))
+                                   .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj),
+                                                               tagName,
+                                                               StringComparison.OrdinalIgnoreCase))
                                    .ToImmutableArray();
     }
 

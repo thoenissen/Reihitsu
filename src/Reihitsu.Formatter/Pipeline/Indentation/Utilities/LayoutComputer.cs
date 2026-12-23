@@ -53,7 +53,10 @@ internal static class LayoutComputer
         var model = new LayoutModel();
         var baseColumn = context.BaseIndentLevel * FormattingContext.IndentSize;
 
-        model.UseRawStringLineShifts(new RawStringLineShifts(root, root.SyntaxTree.GetText(cancellationToken), KeptPartLayout.GetKeptColumnReader(context), cancellationToken),
+        model.UseRawStringLineShifts(new RawStringLineShifts(root,
+                                                             root.SyntaxTree.GetText(cancellationToken),
+                                                             KeptPartLayout.GetKeptColumnReader(context),
+                                                             cancellationToken),
                                      token => GetOpeningQuotesColumnBeforeRawStringShift(token, model));
 
         RegisterRawStringHoleLines(root, model);
@@ -99,7 +102,11 @@ internal static class LayoutComputer
     /// Internal, rather than private, so a test can observe this pass's own cancellation check directly —
     /// calling it through <see cref="Compute"/> would always short-circuit on that method's entry check first
     /// </remarks>
-    internal static void ComputeBlockIndentation(SyntaxNode node, int indentLevel, LayoutModel model, int baseColumn, CancellationToken cancellationToken)
+    internal static void ComputeBlockIndentation(SyntaxNode node,
+                                                 int indentLevel,
+                                                 LayoutModel model,
+                                                 int baseColumn,
+                                                 CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         RuntimeHelpers.EnsureSufficientExecutionStack();
@@ -143,7 +150,11 @@ internal static class LayoutComputer
     /// Internal, rather than private, so a test can observe this pass's own cancellation checks directly —
     /// calling it through <see cref="Compute"/> would always short-circuit on that method's entry check first
     /// </remarks>
-    internal static void RunAlignmentSweeps(SyntaxNode root, LayoutModel model, ILayoutContributor[] contributors, FormattingContext context, CancellationToken cancellationToken)
+    internal static void RunAlignmentSweeps(SyntaxNode root,
+                                            LayoutModel model,
+                                            ILayoutContributor[] contributors,
+                                            FormattingContext context,
+                                            CancellationToken cancellationToken)
     {
         for (var pass = 0; pass < MaxAlignmentPasses; pass++)
         {
@@ -264,7 +275,11 @@ internal static class LayoutComputer
     /// <param name="elements">The elements of the list</param>
     /// <param name="source">Debug label for the contributor</param>
     /// <param name="model">The layout model</param>
-    internal static void AlignDelimitedList<TElement>(SyntaxToken openToken, SyntaxToken closeToken, SeparatedSyntaxList<TElement> elements, string source, LayoutModel model)
+    internal static void AlignDelimitedList<TElement>(SyntaxToken openToken,
+                                                      SyntaxToken closeToken,
+                                                      SeparatedSyntaxList<TElement> elements,
+                                                      string source,
+                                                      LayoutModel model)
         where TElement : SyntaxNode
     {
         if (GetLine(openToken) == GetLine(closeToken))
@@ -330,6 +345,7 @@ internal static class LayoutComputer
     {
         return [
                    new ContinuationLineContributor(),
+                   new ForHeaderContributor(),
                    new ArgumentAlignmentContributor(),
                    new MethodChainAlignmentContributor(),
                    new ObjectInitializerContributor(),

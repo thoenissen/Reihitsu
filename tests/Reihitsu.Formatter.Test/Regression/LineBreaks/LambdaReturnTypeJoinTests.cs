@@ -685,13 +685,17 @@ public class LambdaReturnTypeJoinTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    void M()\n    {\n        System.Func<int, int> i = int\n            (int x) => x;\n    }\n}", endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings("class C\n{\n    void M()\n    {\n        System.Func<int, int> i = int\n            (int x) => x;\n    }\n}",
+                                                                       endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var statement = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(statement, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
-            Assert.AreEqual("System.Func<int, int> i = int (int x) => x;", result.Output.ToString().Trim(), $"The node-level root must be joined under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("System.Func<int, int> i = int (int x) => x;",
+                            result.Output.ToString().Trim(),
+                            $"The node-level root must be joined under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

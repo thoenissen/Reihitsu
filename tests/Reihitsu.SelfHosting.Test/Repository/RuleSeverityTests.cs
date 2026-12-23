@@ -28,7 +28,9 @@ public sealed class RuleSeverityTests
     /// <summary>
     /// Matches a rule severity entry of an <c>.editorconfig</c>
     /// </summary>
-    private static readonly Regex _severityEntry = new(@"^\s*dotnet_diagnostic\.(?<id>[A-Za-z0-9]+)\.severity\s*=\s*(?<severity>\w+)\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant, Regex.InfiniteMatchTimeout);
+    private static readonly Regex _severityEntry = new(@"^\s*dotnet_diagnostic\.(?<id>[A-Za-z0-9]+)\.severity\s*=\s*(?<severity>\w+)\s*$",
+                                                       RegexOptions.Multiline | RegexOptions.CultureInvariant,
+                                                       Regex.InfiniteMatchTimeout);
 
     #endregion // Fields
 
@@ -108,7 +110,9 @@ public sealed class RuleSeverityTests
 
         // Act
         var staleRuleIds = _rulesWithoutEnablingEntry.Where(ruleId => shippedRuleIds.Contains(ruleId) == false
-                                                                      || string.Equals(entries.GetValueOrDefault(ruleId), "warning", StringComparison.OrdinalIgnoreCase))
+                                                                      || string.Equals(entries.GetValueOrDefault(ruleId),
+                                                                                       "warning",
+                                                                                       StringComparison.OrdinalIgnoreCase))
                                                      .Order(StringComparer.Ordinal)
                                                      .ToList();
 

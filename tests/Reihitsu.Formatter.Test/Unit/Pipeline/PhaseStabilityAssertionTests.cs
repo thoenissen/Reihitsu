@@ -83,10 +83,14 @@ public class PhaseStabilityAssertionTests
         foreach (var (endOfLine, endingName) in new[] { ("\n", "LF"), ("\r\n", "CRLF") })
         {
             // Act
-            var failure = Assert.Throws<AssertFailedException>(() => PhaseStabilityCheck.AssertNoPhaseChanges(MisindentedSource.Replace("\n", endOfLine), endOfLine, null));
+            var failure = Assert.Throws<AssertFailedException>(() => PhaseStabilityCheck.AssertNoPhaseChanges(MisindentedSource.Replace("\n",
+                                                                                                                                        endOfLine),
+                                                                                                              endOfLine,
+                                                                                                              null));
 
             // Assert
-            Assert.Contains($"{nameof(IndentationPhase)} changes the final output under {endingName} line endings when it runs alone (FMT-PIPE-027).", failure.Message);
+            Assert.Contains($"{nameof(IndentationPhase)} changes the final output under {endingName} line endings when it runs alone (FMT-PIPE-027).",
+                            failure.Message);
             Assert.Contains("First difference at line 3: expected \"        int _value;", failure.Message);
             Assert.Contains("phase returned \"    int _value;", failure.Message);
         }
@@ -131,10 +135,13 @@ public class PhaseStabilityAssertionTests
             var text = ConditionalMisindentedSource.Replace("\n", endOfLine);
 
             // Act
-            var failure = Assert.Throws<AssertFailedException>(() => PhaseStabilityCheck.AssertNoPhaseChanges(CSharpSyntaxTree.ParseText(text, parseOptions, cancellationToken: TestContext.CancellationToken)));
+            var failure = Assert.Throws<AssertFailedException>(() => PhaseStabilityCheck.AssertNoPhaseChanges(CSharpSyntaxTree.ParseText(text,
+                                                                                                                                         parseOptions,
+                                                                                                                                         cancellationToken: TestContext.CancellationToken)));
 
             // Assert
-            Assert.Contains($"{nameof(IndentationPhase)} changes the final output under {endingName} line endings when it runs alone (FMT-PIPE-027).", failure.Message);
+            Assert.Contains($"{nameof(IndentationPhase)} changes the final output under {endingName} line endings when it runs alone (FMT-PIPE-027).",
+                            failure.Message);
 
             PhaseStabilityCheck.AssertNoPhaseChanges(CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken));
         }
@@ -153,7 +160,10 @@ public class PhaseStabilityAssertionTests
 
         foreach (var endOfLine in _lineEndings)
         {
-            var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(BranchesMisindentedSource.Replace("\n", endOfLine), parseOptions, cancellationToken: TestContext.CancellationToken), TestContext.CancellationToken).Output;
+            var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(BranchesMisindentedSource.Replace("\n", endOfLine),
+                                                                                       parseOptions,
+                                                                                       cancellationToken: TestContext.CancellationToken),
+                                                            TestContext.CancellationToken).Output;
             var outputText = output.ToString();
 
             Assert.Contains($"{endOfLine}    int _value;", outputText, "The formatter should indent the active member.");
@@ -161,7 +171,8 @@ public class PhaseStabilityAssertionTests
 
             PhaseStabilityCheck.AssertNoPhaseChanges(output);
 
-            var failure = Assert.Throws<AssertFailedException>(() => PhaseStabilityCheck.AssertNoPhaseChanges(CSharpSyntaxTree.ParseText(outputText, cancellationToken: TestContext.CancellationToken)));
+            var failure = Assert.Throws<AssertFailedException>(() => PhaseStabilityCheck.AssertNoPhaseChanges(CSharpSyntaxTree.ParseText(outputText,
+                                                                                                                                         cancellationToken: TestContext.CancellationToken)));
 
             Assert.Contains("phase returned \"    int _other;", failure.Message);
         }

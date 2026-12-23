@@ -133,10 +133,13 @@ public abstract class GetOnlyMemberExpressionBodyCodeFixProviderBase : ReihitsuC
                                                                member,
                                                                convertedMember,
                                                                GetBodyStartToken,
-                                                               (signature, formattedMember) => formattedMember is BasePropertyDeclarationSyntax formattedProperty
-                                                                                               && GetExpressionBody(formattedProperty) is { } expressionBody
-                                                                                                   ? WithExpressionBody((BasePropertyDeclarationSyntax)signature, expressionBody, GetSemicolonToken(formattedProperty))
-                                                                                                   : null,
+                                                               (signature,
+                                                                formattedMember) => formattedMember is BasePropertyDeclarationSyntax formattedProperty
+                                                                                    && GetExpressionBody(formattedProperty) is { } expressionBody
+                                                                                        ? WithExpressionBody((BasePropertyDeclarationSyntax)signature,
+                                                                                                             expressionBody,
+                                                                                                             GetSemicolonToken(formattedProperty))
+                                                                                        : null,
                                                                BlankLineCodeFixUtilities.FormatNodeInDocumentAsync,
                                                                cancellationToken);
     }
@@ -191,7 +194,9 @@ public abstract class GetOnlyMemberExpressionBodyCodeFixProviderBase : ReihitsuC
     /// <param name="expressionBody">Expression body</param>
     /// <param name="semicolonToken">Semicolon, which carries the trivia behind the member</param>
     /// <returns>The expression-bodied member, or <see langword="null"/> for any other declaration</returns>
-    private static BasePropertyDeclarationSyntax WithExpressionBody(BasePropertyDeclarationSyntax member, ArrowExpressionClauseSyntax expressionBody, SyntaxToken semicolonToken)
+    private static BasePropertyDeclarationSyntax WithExpressionBody(BasePropertyDeclarationSyntax member,
+                                                                    ArrowExpressionClauseSyntax expressionBody,
+                                                                    SyntaxToken semicolonToken)
     {
         return member switch
                {

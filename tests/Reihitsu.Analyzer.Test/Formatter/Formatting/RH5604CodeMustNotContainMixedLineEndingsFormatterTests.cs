@@ -209,7 +209,8 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
 
         var root = await CSharpSyntaxTree.ParseText(input, cancellationToken: CancellationToken.None).GetRootAsync(CancellationToken.None);
         var firstNodeText = ReihitsuFormatter.FormatNode(root, cancellationToken: CancellationToken.None).Output.ToFullString();
-        var secondNode = await CSharpSyntaxTree.ParseText(firstNodeText, cancellationToken: CancellationToken.None).GetRootAsync(CancellationToken.None);
+        var secondNode = await CSharpSyntaxTree.ParseText(firstNodeText, cancellationToken: CancellationToken.None)
+                                               .GetRootAsync(CancellationToken.None);
 
         Assert.AreEqual(expected, firstNodeText);
         Assert.AreEqual(firstNodeText, ReihitsuFormatter.FormatNode(secondNode, cancellationToken: CancellationToken.None).Output.ToFullString());

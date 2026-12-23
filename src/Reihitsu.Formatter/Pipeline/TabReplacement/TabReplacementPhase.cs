@@ -35,7 +35,8 @@ internal sealed class TabReplacementPhase : IFormattingPhase
         cancellationToken.ThrowIfCancellationRequested();
 
         var replaced = root.DescendantTokens().Any(HasWhitespaceTab)
-                           ? TokenRewriter.RewriteTokens(root, token => HasWhitespaceTab(token) ? ReplaceTabsAroundToken(token, cancellationToken) : token)
+                           ? TokenRewriter.RewriteTokens(root,
+                                                         token => HasWhitespaceTab(token) ? ReplaceTabsAroundToken(token, cancellationToken) : token)
                            : root;
 
         return ReplaceDirectiveTriviaTabs(replaced, cancellationToken);

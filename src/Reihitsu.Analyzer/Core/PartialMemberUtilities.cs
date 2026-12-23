@@ -26,13 +26,22 @@ internal static class PartialMemberUtilities
     /// <param name="definingPart">The part without an implementation</param>
     /// <param name="implementingPart">The part with the implementation</param>
     /// <returns><see langword="true"/> when the symbol is a member declared in both parts</returns>
-    internal static bool TryGetParts(ISymbol symbol, CancellationToken cancellationToken, out MemberDeclarationSyntax definingPart, out MemberDeclarationSyntax implementingPart)
+    internal static bool TryGetParts(ISymbol symbol,
+                                     CancellationToken cancellationToken,
+                                     out MemberDeclarationSyntax definingPart,
+                                     out MemberDeclarationSyntax implementingPart)
     {
         var (definition, implementation) = symbol switch
                                            {
-                                               IMethodSymbol method => GetPartSymbols(method, method.PartialDefinitionPart, method.PartialImplementationPart),
-                                               IPropertySymbol property => GetPartSymbols(property, property.PartialDefinitionPart, property.PartialImplementationPart),
-                                               IEventSymbol eventSymbol => GetPartSymbols(eventSymbol, eventSymbol.PartialDefinitionPart, eventSymbol.PartialImplementationPart),
+                                               IMethodSymbol method => GetPartSymbols(method,
+                                                                                      method.PartialDefinitionPart,
+                                                                                      method.PartialImplementationPart),
+                                               IPropertySymbol property => GetPartSymbols(property,
+                                                                                          property.PartialDefinitionPart,
+                                                                                          property.PartialImplementationPart),
+                                               IEventSymbol eventSymbol => GetPartSymbols(eventSymbol,
+                                                                                          eventSymbol.PartialDefinitionPart,
+                                                                                          eventSymbol.PartialImplementationPart),
                                                _ => (null, null)
                                            };
 
@@ -50,7 +59,9 @@ internal static class PartialMemberUtilities
     /// <param name="semanticModel">Semantic model of the declaration's tree</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The symbol, or <see langword="null"/></returns>
-    internal static ISymbol GetDeclaredSymbol(MemberDeclarationSyntax memberDeclaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static ISymbol GetDeclaredSymbol(MemberDeclarationSyntax memberDeclaration,
+                                              SemanticModel semanticModel,
+                                              CancellationToken cancellationToken)
     {
         return memberDeclaration is EventFieldDeclarationSyntax { Declaration.Variables.Count: > 0 } eventFieldDeclaration
                    ? semanticModel.GetDeclaredSymbol(eventFieldDeclaration.Declaration.Variables[0], cancellationToken)
@@ -65,7 +76,9 @@ internal static class PartialMemberUtilities
     /// <param name="semanticModel">Semantic model of the declaration's tree</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The symbols with their locations; a declaration without a symbol yields nothing</returns>
-    internal static IEnumerable<(ISymbol Symbol, Location Location)> GetDeclaredSymbols(MemberDeclarationSyntax memberDeclaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    internal static IEnumerable<(ISymbol Symbol, Location Location)> GetDeclaredSymbols(MemberDeclarationSyntax memberDeclaration,
+                                                                                        SemanticModel semanticModel,
+                                                                                        CancellationToken cancellationToken)
     {
         if (memberDeclaration is EventFieldDeclarationSyntax eventFieldDeclaration)
         {
@@ -160,7 +173,9 @@ internal static class PartialMemberUtilities
                                                                Compilation compilation,
                                                                CancellationToken cancellationToken)
     {
-        var candidates = new[] { definingPart, implementingPart }.Where(part => IsGeneratedCode(part.SyntaxTree, compilation, cancellationToken) == false)
+        var candidates = new[] { definingPart, implementingPart }.Where(part => IsGeneratedCode(part.SyntaxTree,
+                                                                                                compilation,
+                                                                                                cancellationToken) == false)
                                                                  .ToList();
 
         return candidates.FirstOrDefault(qualifies) ?? candidates.FirstOrDefault();

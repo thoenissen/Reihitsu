@@ -28,7 +28,9 @@ public sealed class ParenthesisRemovalProbeCodeFixProvider : CodeFixProvider
     /// <param name="node">Parenthesized expression</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The changed document</returns>
-    private static async Task<Document> RemoveParenthesesAsync(Document document, ParenthesizedExpressionSyntax node, CancellationToken cancellationToken)
+    private static async Task<Document> RemoveParenthesesAsync(Document document,
+                                                               ParenthesizedExpressionSyntax node,
+                                                               CancellationToken cancellationToken)
     {
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 

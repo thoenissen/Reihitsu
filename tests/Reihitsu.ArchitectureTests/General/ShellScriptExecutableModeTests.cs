@@ -72,7 +72,8 @@ public sealed class ShellScriptExecutableModeTests
 
         // Assert
         Assert.Contains(entry => entry.Path == "scripts/trace.sh", entries, "The guard found no tracked shell script it is meant to cover.");
-        Assert.IsEmpty(notExecutable, $"Tracked shell scripts without the executable bit; run 'git update-index --chmod=+x <path>': {string.Join(", ", notExecutable)}");
+        Assert.IsEmpty(notExecutable,
+                       $"Tracked shell scripts without the executable bit; run 'git update-index --chmod=+x <path>': {string.Join(", ", notExecutable)}");
     }
 
     /// <summary>

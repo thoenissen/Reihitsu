@@ -21,7 +21,9 @@ public class RH5115IndexAccessMustStayOnExpressionLineCodeFixProvider : Attached
     /// Constructor
     /// </summary>
     public RH5115IndexAccessMustStayOnExpressionLineCodeFixProvider()
-        : base(new RH5115IndexAccessMustStayOnExpressionLineAnalyzer(), RH5115IndexAccessMustStayOnExpressionLineAnalyzer.DiagnosticId, CodeFixResources.RH5115Title)
+        : base(new RH5115IndexAccessMustStayOnExpressionLineAnalyzer(),
+               RH5115IndexAccessMustStayOnExpressionLineAnalyzer.DiagnosticId,
+               CodeFixResources.RH5115Title)
     {
     }
 

@@ -357,7 +357,8 @@ public class RH5507StructAttributesMustFollowPlacementRulesAnalyzerTests : Batch
                                     }
                                 """;
 
-        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine), scope => scope.CloseBraceToken);
+        await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<NamespaceDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
+                                                                                                 scope => scope.CloseBraceToken);
     }
 
     #endregion // Tests

@@ -116,7 +116,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         await Verify(testData,
                      test => test.SolutionTransforms.Add(ApplyCSharp11ToTestProject));
 
-        static Microsoft.CodeAnalysis.Solution ApplyCSharp11ToTestProject(Microsoft.CodeAnalysis.Solution solution, Microsoft.CodeAnalysis.ProjectId projectId)
+        static Microsoft.CodeAnalysis.Solution ApplyCSharp11ToTestProject(Microsoft.CodeAnalysis.Solution solution,
+                                                                          Microsoft.CodeAnalysis.ProjectId projectId)
         {
             var project = solution.GetProject(projectId);
 
@@ -493,7 +494,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat, 3)));
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
+                                                                                             MessageFormat,
+                                                                                             3)));
     }
 
     /// <summary>
@@ -512,7 +515,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
+                                                                                             MessageFormat)));
     }
 
     /// <summary>
@@ -589,7 +593,10 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 }
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp11)));
     }
 
     /// <summary>
@@ -608,7 +615,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await Verify(testData,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp12)),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp12)),
                      Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
     }
 
@@ -631,7 +640,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
+                                                                                             MessageFormat)));
     }
 
     /// <summary>
@@ -677,7 +687,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
+                                                                                             MessageFormat)));
     }
 
     /// <summary>
@@ -2224,7 +2235,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyBlockCommentBetweenTheSemicolonAndTheContainingClosingBraceKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyBlockCommentBetweenTheSemicolonAndTheContainingClosingBraceKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                           string endOfLine)
     {
         const string testData = """
                                 namespace N
@@ -2260,7 +2272,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndTheContainingClosingBraceWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndTheContainingClosingBraceWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                                                string endOfLine)
     {
         const string testData = """
                                 namespace O
@@ -2290,7 +2303,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonWithTheContainingClosingBraceOnTheNextLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonWithTheContainingClosingBraceOnTheNextLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                                                              string endOfLine)
     {
         const string testData = """
                                 namespace P
@@ -2321,7 +2335,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndAMemberWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndAMemberWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                              string endOfLine)
     {
         const string testData = """
                                 namespace R
@@ -2352,7 +2367,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonThatStaysOnTheDeclarationsLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonThatStaysOnTheDeclarationsLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                                                  string endOfLine)
     {
         const string testData = """
                                 namespace S
@@ -2383,7 +2399,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndAMemberThatStaysOnTheDeclarationsLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyDelimitedDocumentationCommentBetweenTheSemicolonAndAMemberThatStaysOnTheDeclarationsLineWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                                                            string endOfLine)
     {
         const string testData = """
                                 namespace S
@@ -2413,7 +2430,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonAtTheEndOfTheFileWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifySingleLineDocumentationCommentBehindTheSemicolonAtTheEndOfTheFileWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                                     string endOfLine)
     {
         const string testData = """
                                     class {|RH5412:D|}
@@ -2441,7 +2459,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyDelimitedDocumentationCommentBehindTheSemicolonAtTheEndOfTheFileWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyDelimitedDocumentationCommentBehindTheSemicolonAtTheEndOfTheFileWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                                    string endOfLine)
     {
         const string testData = """
                                     class {|RH5412:F|}
@@ -2469,7 +2488,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyLineCommentBehindTheSemicolonWithTheContainingClosingBraceOnTheNextLineKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyLineCommentBehindTheSemicolonWithTheContainingClosingBraceOnTheNextLineKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                                       string endOfLine)
     {
         const string testData = """
                                 namespace T
@@ -2507,7 +2527,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyLineCommentBehindTheSemicolonAtTheEndOfTheFileKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyLineCommentBehindTheSemicolonAtTheEndOfTheFileKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                              string endOfLine)
     {
         const string testData = """
                                     class {|RH5412:D|}
@@ -2539,7 +2560,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyLineCommentWithFourSlashesBehindTheSemicolonKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyLineCommentWithFourSlashesBehindTheSemicolonKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                            string endOfLine)
     {
         const string testData = """
                                 namespace U
@@ -2577,7 +2599,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyEmptyBlockCommentBetweenTheSemicolonAndAMemberKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyEmptyBlockCommentBetweenTheSemicolonAndAMemberKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                              string endOfLine)
     {
         const string testData = """
                                 namespace V
@@ -2615,7 +2638,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse CRLF")]
     [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose LF")]
     [DataRow(DocumentationMode.Diagnose, "\r\n", DisplayName = "Diagnose CRLF")]
-    public async Task VerifyDocumentationCommentBehindTheSemicolonWithAWhitespaceOnlyGapKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode, string endOfLine)
+    public async Task VerifyDocumentationCommentBehindTheSemicolonWithAWhitespaceOnlyGapKeepsTheFixInEveryDocumentationMode(DocumentationMode documentationMode,
+                                                                                                                            string endOfLine)
     {
         const string testData = """
                                 namespace W
@@ -2888,7 +2912,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [DataRow("using System; ", "\r\n", DisplayName = "Using directive CRLF")]
     [DataRow("/* x\n */ ", "\n", DisplayName = "Comment tail LF")]
     [DataRow("/* x\n */ ", "\r\n", DisplayName = "Comment tail CRLF")]
-    public async Task VerifyWhitespaceBehindTheSemicolonAtTheEndOfTheFileGoesWithItWhereTheLineDoesNotBeginWithAMember(string prefix, string endOfLine)
+    public async Task VerifyWhitespaceBehindTheSemicolonAtTheEndOfTheFileGoesWithItWhereTheLineDoesNotBeginWithAMember(string prefix,
+                                                                                                                       string endOfLine)
     {
         var testData = prefix + "class {|RH5412:A|}\n{\n} // note\n;   ";
         var fixedData = prefix + "class A; // note\n";
@@ -2977,7 +3002,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                                         RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
                                                         order.Select(name => (Func<SyntaxNode, Location>)(root => root.DescendantNodes()
                                                                                                                       .OfType<ClassDeclarationSyntax>()
-                                                                                                                      .Single(declaration => declaration.Identifier.ValueText == name.ToString())
+                                                                                                                      .Single(declaration => declaration.Identifier.ValueText
+                                                                                                                                             == name.ToString())
                                                                                                                       .Identifier
                                                                                                                       .GetLocation()))
                                                              .ToArray());
@@ -3056,7 +3082,10 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
 
         await Verify(ConvertEndOfLine(testData, endOfLine),
                      ConvertEndOfLine(fixedData, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => solution.WithProjectCompilationOptions(projectId, solution.GetProject(projectId).CompilationOptions.WithOutputKind(OutputKind.ConsoleApplication))));
+                     test => test.SolutionTransforms.Add((solution, projectId) => solution.WithProjectCompilationOptions(projectId,
+                                                                                                                         solution.GetProject(projectId)
+                                                                                                                                 .CompilationOptions
+                                                                                                                                 .WithOutputKind(OutputKind.ConsoleApplication))));
     }
 
     /// <summary>
@@ -3075,7 +3104,10 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 class B { };
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp11)));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp11)));
     }
 
     /// <summary>
@@ -3094,7 +3126,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await Verify(testData,
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution, projectId, LanguageVersion.CSharp12)),
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyLanguageVersion(solution,
+                                                                                                       projectId,
+                                                                                                       LanguageVersion.CSharp12)),
                      Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat));
     }
 
@@ -3245,7 +3279,8 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData,
-                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId, MessageFormat)));
+                                       test => test.ExpectedDiagnostics.AddRange(Diagnostics(RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzer.DiagnosticId,
+                                                                                             MessageFormat)));
     }
 
     /// <summary>
@@ -3380,12 +3415,19 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     /// <param name="endOfLine">Line break of both texts</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyCodeFixWithEndOfLineAndDocumentationMode(string source, string fixedSource, string endOfLine, DocumentationMode documentationMode)
+    private static async Task VerifyCodeFixWithEndOfLineAndDocumentationMode(string source,
+                                                                             string fixedSource,
+                                                                             string endOfLine,
+                                                                             DocumentationMode documentationMode)
     {
         var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
         var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
 
-        await Verify(sourceWithEndOfLine, fixedSourceWithEndOfLine, test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+        await Verify(sourceWithEndOfLine,
+                     fixedSourceWithEndOfLine,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
 
         if (documentationMode == DocumentationMode.Parse)
         {

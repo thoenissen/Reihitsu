@@ -645,7 +645,12 @@ public static class SyntaxIndentationUtilities
     /// <param name="classifiesStringsAndComments">Whether a line inside a string or a comment that spans lines is classified (<see cref="MovesWithWrappedCode"/>) instead of refusing the shift</param>
     /// <param name="shiftedText">The lines of the span, moved</param>
     /// <returns><see langword="true"/> if every line of the span can be written</returns>
-    private static bool TryShiftLines(SyntaxNode root, SourceText text, TextSpan span, int shift, bool classifiesStringsAndComments, out string shiftedText)
+    private static bool TryShiftLines(SyntaxNode root,
+                                      SourceText text,
+                                      TextSpan span,
+                                      int shift,
+                                      bool classifiesStringsAndComments,
+                                      out string shiftedText)
     {
         shiftedText = null;
 
@@ -654,7 +659,9 @@ public static class SyntaxIndentationUtilities
                                   ? null
                                   : SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(root, span).ToList();
 
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber;
+             lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End;
+             lineNumber++)
         {
             if (TryAppendShiftedLine(root, text, span, text.Lines[lineNumber], shift, spanningContent, builder) == false)
             {
@@ -709,7 +716,13 @@ public static class SyntaxIndentationUtilities
     /// <param name="spanningContent">Spans of the strings and comments that span lines, whose lines cannot move; <see langword="null"/> when such lines are classified (<see cref="MovesWithWrappedCode"/>)</param>
     /// <param name="builder">Builder the line is written to</param>
     /// <returns><see langword="true"/> if the line can be written</returns>
-    private static bool TryAppendShiftedLine(SyntaxNode root, SourceText text, TextSpan span, TextLine line, int shift, List<TextSpan> spanningContent, StringBuilder builder)
+    private static bool TryAppendShiftedLine(SyntaxNode root,
+                                             SourceText text,
+                                             TextSpan span,
+                                             TextLine line,
+                                             int shift,
+                                             List<TextSpan> spanningContent,
+                                             StringBuilder builder)
     {
         var lineText = text.ToString(TextSpan.FromBounds(line.Start, System.Math.Min(line.EndIncludingLineBreak, span.End)));
         var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
@@ -769,7 +782,9 @@ public static class SyntaxIndentationUtilities
     /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
     private static bool HoldsTabInFrontOfLine(SyntaxNode root, SourceText text, TextSpan span, bool classifiesStringsAndComments)
     {
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End; lineNumber++)
+        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber;
+             lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End;
+             lineNumber++)
         {
             var line = text.Lines[lineNumber];
             var textEnd = System.Math.Min(line.End, span.End);
@@ -911,7 +926,8 @@ public static class SyntaxIndentationUtilities
             yield break;
         }
 
-        foreach (var exterior in structure.DescendantTrivia().Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
+        foreach (var exterior in structure.DescendantTrivia()
+                                          .Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
         {
             var index = exterior.ToString().IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
 

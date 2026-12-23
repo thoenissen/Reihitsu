@@ -104,7 +104,9 @@ public class NodeLevelStructuralTransformTests : FormatterTestsBase
             var result = ReihitsuFormatter.FormatNode(classDeclaration, cancellationToken: TestContext.CancellationToken).Output;
 
             // Assert
-            Assert.AreEqual(expected, result.ToFullString(), $"Node-level formatting must apply the other structural transforms under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(expected,
+                            result.ToFullString(),
+                            $"Node-level formatting must apply the other structural transforms under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -137,7 +139,9 @@ public class NodeLevelStructuralTransformTests : FormatterTestsBase
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 // Assert
-                Assert.AreEqual(expected, resultText, $"Node-level formatting must apply the other structural transforms under {DescribeLineEnding(endOfLine)} line endings.");
+                Assert.AreEqual(expected,
+                                resultText,
+                                $"Node-level formatting must apply the other structural transforms under {DescribeLineEnding(endOfLine)} line endings.");
             }
         }
     }

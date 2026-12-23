@@ -45,7 +45,13 @@ public class ConditionalGroupUnitUtilitiesTests
                                                  .Select(directive => directive.Kind())
                                                  .ToArray();
 
-        Assert.AreSequenceEqual([SyntaxKind.IfDirectiveTrivia, SyntaxKind.ElifDirectiveTrivia, SyntaxKind.ElseDirectiveTrivia, SyntaxKind.EndIfDirectiveTrivia], kinds);
+        Assert.AreSequenceEqual([
+                                    SyntaxKind.IfDirectiveTrivia,
+                                    SyntaxKind.ElifDirectiveTrivia,
+                                    SyntaxKind.ElseDirectiveTrivia,
+                                    SyntaxKind.EndIfDirectiveTrivia
+                                ],
+                                kinds);
     }
 
     #endregion // Tests

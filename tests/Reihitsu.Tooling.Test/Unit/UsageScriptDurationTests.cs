@@ -289,7 +289,9 @@ public sealed class UsageScriptDurationTests
     {
         // Arrange
         var fixtures = typeof(UsageScriptDurationTests).GetFields(BindingFlags.NonPublic | BindingFlags.Static)
-                                                       .Where(field => field.IsLiteral && field.FieldType == typeof(string) && field.Name.EndsWith("Transcript", StringComparison.Ordinal))
+                                                       .Where(field => field.IsLiteral
+                                                                       && field.FieldType == typeof(string)
+                                                                       && field.Name.EndsWith("Transcript", StringComparison.Ordinal))
                                                        .Select(field => (field.Name, Spans: PromptSpansOf((string)field.GetRawConstantValue())))
                                                        .Where(fixture => fixture.Spans.Length > 1)
                                                        .ToArray();
@@ -320,7 +322,8 @@ public sealed class UsageScriptDurationTests
         {
             using (var entry = JsonDocument.Parse(line))
             {
-                var timestamp = DateTimeOffset.Parse(entry.RootElement.GetProperty("timestamp").GetString(), System.Globalization.CultureInfo.InvariantCulture);
+                var timestamp = DateTimeOffset.Parse(entry.RootElement.GetProperty("timestamp").GetString(),
+                                                     System.Globalization.CultureInfo.InvariantCulture);
 
                 if (entry.RootElement.GetProperty("type").GetString() == "user")
                 {
@@ -377,7 +380,8 @@ public sealed class UsageScriptDurationTests
     private static void WriteSubagent(TemporaryDirectoryFixture fixture, string agentId, string agentType, string transcript)
     {
         fixture.CreateFile(Path.Combine(Session, "subagents", $"agent-{agentId}.jsonl"), transcript);
-        fixture.CreateFile(Path.Combine(Session, "subagents", $"agent-{agentId}.meta.json"), $"{{\"agentType\":\"{agentType}\",\"description\":\"{agentType} spawn\"}}");
+        fixture.CreateFile(Path.Combine(Session, "subagents", $"agent-{agentId}.meta.json"),
+                           $"{{\"agentType\":\"{agentType}\",\"description\":\"{agentType} spawn\"}}");
     }
 
     /// <summary>
@@ -436,7 +440,12 @@ public sealed class UsageScriptDurationTests
     {
         string[] allArguments = ["--projects-dir", fixture.Path, "--session", Session, .. arguments];
 
-        return RepositoryScriptRunner.RunAsync(bash, Script, allArguments, fixture.Path, new Dictionary<string, string>(), TestContext.CancellationToken);
+        return RepositoryScriptRunner.RunAsync(bash,
+                                               Script,
+                                               allArguments,
+                                               fixture.Path,
+                                               new Dictionary<string, string>(),
+                                               TestContext.CancellationToken);
     }
 
     #endregion // Methods

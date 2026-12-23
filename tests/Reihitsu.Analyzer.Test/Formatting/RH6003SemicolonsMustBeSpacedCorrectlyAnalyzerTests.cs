@@ -214,7 +214,8 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
 
         Assert.AreEqual(TextSpan.FromBounds(5, 7), SameLinePrecedingWhitespaceAnalysis.GetSpan(sameLineText, sameLine.Length - 1));
         Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(continuationText, continuation.LastIndexOf(';')));
-        Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(carriageReturnLineFeedText, carriageReturnLineFeedText.ToString().LastIndexOf(';')));
+        Assert.IsNull(SameLinePrecedingWhitespaceAnalysis.GetSpan(carriageReturnLineFeedText,
+                                                                  carriageReturnLineFeedText.ToString().LastIndexOf(';')));
     }
 
     /// <summary>
@@ -244,7 +245,8 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
                                                    RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var semicolonToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.SemicolonToken));
+                                                       var semicolonToken = root.DescendantTokens()
+                                                                                .First(token => token.IsKind(SyntaxKind.SemicolonToken));
                                                        var lastTrailingTrivia = semicolonToken.GetPreviousToken().TrailingTrivia.Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -278,13 +280,15 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
         var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
                                                    RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var semicolonToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.SemicolonToken));
+                                                       var semicolonToken = root.DescendantTokens()
+                                                                                .First(token => token.IsKind(SyntaxKind.SemicolonToken));
                                                        var lastTrailingTrivia = semicolonToken.GetPreviousToken().TrailingTrivia.Last();
 
                                                        Assert.IsTrue(lastTrailingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -323,7 +327,8 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
                                                    RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var semicolonToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.SemicolonToken));
+                                                       var semicolonToken = root.DescendantTokens()
+                                                                                .First(token => token.IsKind(SyntaxKind.SemicolonToken));
                                                        var lastLeadingTrivia = semicolonToken.LeadingTrivia.Last();
 
                                                        Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),
@@ -355,13 +360,15 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
                                 }
                                 """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
 
         var actions = await GetCodeFixActionsAsync(NormalizeToCarriageReturnLineFeed(testData.Replace("{|#0: |}", " ")),
                                                    RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
                                                    root =>
                                                    {
-                                                       var semicolonToken = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.SemicolonToken));
+                                                       var semicolonToken = root.DescendantTokens()
+                                                                                .First(token => token.IsKind(SyntaxKind.SemicolonToken));
                                                        var lastLeadingTrivia = semicolonToken.LeadingTrivia.Last();
 
                                                        Assert.IsTrue(lastLeadingTrivia.IsKind(SyntaxKind.WhitespaceTrivia),

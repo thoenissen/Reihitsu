@@ -1,7 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
 
 using Reihitsu.Core;
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 
@@ -98,21 +97,13 @@ internal static class ListElementAligner
         foreach (var element in elements)
         {
             var firstToken = element.GetFirstToken(includeZeroWidth: true);
+            TokenLayout? layout = null;
 
-            foreach (var token in element.DescendantTokens())
+            foreach (var line in LineStartOwners.For(element.SyntaxTree).GetLinesOf(element))
             {
-                if (token == firstToken
-                    || LayoutComputer.IsFirstOnLine(token) == false)
-                {
-                    continue;
-                }
-
-                if (ListElementInteriorUtilities.FindOwningConstruct(token, element) != null)
-                {
-                    continue;
-                }
-
-                model.SetUnlessPlaced(LayoutComputer.GetLine(token), new TokenLayout(LayoutComputer.GetAdjustedColumn(firstToken, model), "ListElementContinuation", firstToken));
+                // The first token stands on a line in front, so none of these layouts moves it
+                layout ??= new TokenLayout(LayoutComputer.GetAdjustedColumn(firstToken, model), "ListElementContinuation", firstToken);
+                model.SetUnlessPlaced(line, layout.Value);
             }
         }
     }

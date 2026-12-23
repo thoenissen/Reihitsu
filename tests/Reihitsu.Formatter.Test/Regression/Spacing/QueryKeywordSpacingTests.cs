@@ -505,7 +505,9 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     [Requirement("FMT-SPACE-030")]
     public void EndOfLineCommentBetweenTwoClausesKeepsTheLineBreak()
     {
-        AssertLineBreakIsKept(WrapInMethod("        var q = from x in xs\n                where (x > 0) // c\n                select x;"), "where (x > 0) // c", "select x;");
+        AssertLineBreakIsKept(WrapInMethod("        var q = from x in xs\n                where (x > 0) // c\n                select x;"),
+                              "where (x > 0) // c",
+                              "select x;");
     }
 
     /// <summary>
@@ -533,7 +535,9 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
     [Requirement("FMT-UNSUP-017")]
     public void DirectiveInAGapInsideAClauseNextToPunctuationIsUnsupported()
     {
-        AssertUnsupportedFor(QueryKeywordCommentReason, WrapInMethod("        var q = from x in xs select\n#if false\n            junk\n#endif\n            (x, x);"), "#if false");
+        AssertUnsupportedFor(QueryKeywordCommentReason,
+                             WrapInMethod("        var q = from x in xs select\n#if false\n            junk\n#endif\n            (x, x);"),
+                             "#if false");
     }
 
     /// <summary>

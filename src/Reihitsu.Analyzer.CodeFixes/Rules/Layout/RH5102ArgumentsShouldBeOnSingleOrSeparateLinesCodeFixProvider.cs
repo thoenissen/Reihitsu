@@ -36,7 +36,12 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider : Rei
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, ArgumentListSyntax argumentList, CancellationToken cancellationToken)
     {
-        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document, argumentList, GetParts, keepsLinesAboveParts: true, cancellationToken).ConfigureAwait(false);
+        return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
+                                                                           argumentList,
+                                                                           GetParts,
+                                                                           keepsLinesAboveParts: true,
+                                                                           cancellationToken)
+                                                   .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -88,11 +93,17 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider : Rei
                 // when the token does not start a line.
                 if (argumentList != null
                     && SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(argumentList) == false
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, argumentList, GetParts, keepsLinesAboveParts: true) == false
+                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
+                                                                                    text,
+                                                                                    argumentList,
+                                                                                    GetParts,
+                                                                                    keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(argumentList) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5102Title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document, argumentList, cancellationToken),
+                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
+                                                                                                     argumentList,
+                                                                                                     cancellationToken),
                                                               nameof(RH5102ArgumentsShouldBeOnSingleOrSeparateLinesCodeFixProvider)),
                                             diagnostic);
                 }

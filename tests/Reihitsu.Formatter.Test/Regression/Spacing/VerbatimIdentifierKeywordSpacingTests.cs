@@ -695,7 +695,8 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var source = NormalizeLineEndings("class C<@T>\n    where@T : class\n{\n    bool M(object o)\n    {\n        goto@L;\n    @L:\n        return o is var@v;\n    }\n}", endOfLine);
+            var source = NormalizeLineEndings("class C<@T>\n    where@T : class\n{\n    bool M(object o)\n    {\n        goto@L;\n    @L:\n        return o is var@v;\n    }\n}",
+                                              endOfLine);
             var tree = CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken);
             var target = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().First(node => node.IsKind(nodeKind));
 

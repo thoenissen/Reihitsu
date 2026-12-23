@@ -1611,7 +1611,9 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
@@ -2009,7 +2011,9 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
 
         // The two members are directly adjacent and each reorders around the one blank line separating them,
         // which is where a rewrite of one declaration could reach into the other's leading trivia
-        return new FixAllScenario(source, fixedSource, Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat, 2));
+        return new FixAllScenario(source,
+                                  fixedSource,
+                                  Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     #endregion // BatchCodeFixTestsBase

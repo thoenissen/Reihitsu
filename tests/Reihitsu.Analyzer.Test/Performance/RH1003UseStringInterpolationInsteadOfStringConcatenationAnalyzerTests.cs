@@ -693,7 +693,9 @@ public class RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzerTes
     {
         var codeFixProviders = AnalyzerMetadataDiscovery.DiscoverCodeFixProviders();
 
-        Assert.DoesNotContain(codeFixProvider => codeFixProvider.DiagnosticId == RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer.DiagnosticId, codeFixProviders);
+        Assert.DoesNotContain(codeFixProvider => codeFixProvider.DiagnosticId
+                                                 == RH1003UseStringInterpolationInsteadOfStringConcatenationAnalyzer.DiagnosticId,
+                              codeFixProviders);
     }
 
     #endregion // Methods

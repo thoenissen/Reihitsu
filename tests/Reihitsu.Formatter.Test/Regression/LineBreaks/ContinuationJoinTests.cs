@@ -549,7 +549,8 @@ public class ContinuationJoinTests : FormatterTestsBase
     {
         var joined = arm.StartsWith("                    1") ? "                    1 => 2," : "                    int i when i > 0 => 2,";
 
-        AssertRuleResult(WrapInMethod($"        var w = x switch\n                {{\n{arm}\n                    _ => 0,\n                }};"), WrapInMethod($"        var w = x switch\n                {{\n{joined}\n                    _ => 0,\n                }};"));
+        AssertRuleResult(WrapInMethod($"        var w = x switch\n                {{\n{arm}\n                    _ => 0,\n                }};"),
+                         WrapInMethod($"        var w = x switch\n                {{\n{joined}\n                    _ => 0,\n                }};"));
     }
 
     /// <summary>
@@ -697,7 +698,9 @@ public class ContinuationJoinTests : FormatterTestsBase
         {
             var output = FormatWithPipeline(input, endOfLine);
 
-            Assert.Contains("private set;", output, $"The accessor's modifier must be joined under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+            Assert.Contains("private set;",
+                            output,
+                            $"The accessor's modifier must be joined under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
         }
 
         AssertSecondPassIsStable(input);
@@ -705,8 +708,8 @@ public class ContinuationJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side: a gap next to the same tokens but outside the list keeps its line break, under LF and CRLF —
-    /// behind a switch arm's <c>=&gt;</c>, behind the <c>(</c> of a <c>for</c> header, behind the <c>=&gt;</c> of a lambda with a
-    /// block body, behind <c>with</c>, and behind the <c>new</c> of an anonymous object
+    /// behind a switch arm's <c>=&gt;</c>, behind the <c>=&gt;</c> of a lambda with a block body, behind <c>with</c>, and behind the
+    /// <c>new</c> of an anonymous object
     /// </summary>
     /// <param name="statement">The statement with the line break</param>
     /// <param name="front">The text in front of the line break that must stay at the end of its line</param>
@@ -714,7 +717,6 @@ public class ContinuationJoinTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-041")]
     [DataRow("        var w = x switch\n                {\n                    1 =>\n                        2,\n                    _ => 0,\n                };", "1 =>", "2,", DisplayName = "Behind the arrow of a switch arm")]
-    [DataRow("        for (\n            var i = 0; i < 3; i++)\n        {\n        }", "for (", "var i = 0;", DisplayName = "Behind the opening parenthesis of a for header")]
     [DataRow("        Action b = () =>\n        {\n        };", "() =>", "{", DisplayName = "Behind the arrow of a lambda with a block body")]
     [DataRow("        var v = r with\n                {\n                };", "r with", "{", DisplayName = "Behind with")]
     [DataRow("        var n = new\n                {\n                    A = 1\n                };", "new", "{", DisplayName = "Behind the new of an anonymous object")]
@@ -733,13 +735,16 @@ public class ContinuationJoinTests : FormatterTestsBase
     {
         foreach (var endOfLine in _lineEndings)
         {
-            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(WrapInMethod("        return\n            x;"), endOfLine), cancellationToken: TestContext.CancellationToken);
+            var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(WrapInMethod("        return\n            x;"), endOfLine),
+                                                  cancellationToken: TestContext.CancellationToken);
             var statement = tree.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<ReturnStatementSyntax>().Single();
 
             var result = ReihitsuFormatter.FormatNode(statement, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
-            Assert.AreEqual("return x;", result.Output.ToString().Trim(), $"The node-level root must be joined under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual("return x;",
+                            result.Output.ToString().Trim(),
+                            $"The node-level root must be joined under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

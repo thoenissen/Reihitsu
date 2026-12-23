@@ -583,8 +583,12 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyTabIndentationTest
                                   }
                                   """";
 
-        await Verify(Expand(testData), Expand(resultData), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
-        await Verify(NormalizeToCarriageReturnLineFeed(Expand(testData)), NormalizeToCarriageReturnLineFeed(Expand(resultData)), Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(Expand(testData),
+                     Expand(resultData),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(NormalizeToCarriageReturnLineFeed(Expand(testData)),
+                     NormalizeToCarriageReturnLineFeed(Expand(resultData)),
+                     Diagnostics(RH5202RawStringLiteralsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>

@@ -80,8 +80,10 @@ public class RH8201InheritdocShouldBeUsedAnalyzer : DiagnosticAnalyzerBase
                 {
                     return checkNode switch
                            {
-                               XmlElementStartTagSyntax element => element.Name.LocalName.ValueText.Equals("inheritdoc", StringComparison.InvariantCultureIgnoreCase),
-                               XmlEmptyElementSyntax element => element.Name.LocalName.ValueText.Equals("inheritdoc", StringComparison.InvariantCultureIgnoreCase),
+                               XmlElementStartTagSyntax element => element.Name.LocalName.ValueText.Equals("inheritdoc",
+                                                                                                           StringComparison.InvariantCultureIgnoreCase),
+                               XmlEmptyElementSyntax element => element.Name.LocalName.ValueText.Equals("inheritdoc",
+                                                                                                        StringComparison.InvariantCultureIgnoreCase),
                                _ => checkNode.ChildNodes().Any(ContainsInheritDoc)
                            };
                 }

@@ -363,7 +363,10 @@ internal static class CommentPositionUtilities
     /// <param name="closeParenToken">Closing parenthesis of the header</param>
     /// <param name="body">Embedded statement</param>
     /// <returns><see langword="true"/> if the node is one of these statements</returns>
-    internal static bool TryGetStatementHeader(SyntaxNode node, out SyntaxToken headerStart, out SyntaxToken closeParenToken, out StatementSyntax body)
+    internal static bool TryGetStatementHeader(SyntaxNode node,
+                                               out SyntaxToken headerStart,
+                                               out SyntaxToken closeParenToken,
+                                               out StatementSyntax body)
     {
         (headerStart, closeParenToken, body) = node switch
                                                {

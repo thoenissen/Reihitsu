@@ -131,14 +131,24 @@ public abstract class CasingAnalyzerBase : DiagnosticAnalyzerBase
     /// not list among its attributes, and whether an <c>EntryPoint</c> argument is written is a fact of the syntax, whatever
     /// its value
     /// </remarks>
-    private protected static bool HasNativeEntryPointFromName(SyntaxList<AttributeListSyntax> attributeLists, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private protected static bool HasNativeEntryPointFromName(SyntaxList<AttributeListSyntax> attributeLists,
+                                                              SemanticModel semanticModel,
+                                                              CancellationToken cancellationToken)
     {
         foreach (var attribute in attributeLists.SelectMany(static attributeList => attributeList.Attributes))
         {
-            if (semanticModel.GetSymbolInfo(attribute, cancellationToken).Symbol is IMethodSymbol { ContainingType: { Name: "DllImportAttribute" or "LibraryImportAttribute" } attributeType }
+            if (semanticModel.GetSymbolInfo(attribute, cancellationToken).Symbol is IMethodSymbol
+                                                                                 {
+                                                                                     ContainingType:
+                                                                                     {
+                                                                                         Name: "DllImportAttribute"
+                                                                                               or "LibraryImportAttribute"
+                                                                                     } attributeType
+                                                                                 }
                 && string.Equals(attributeType.ContainingNamespace?.ToDisplayString(), "System.Runtime.InteropServices", StringComparison.Ordinal))
             {
-                return attribute.ArgumentList?.Arguments.Any(static argument => argument.NameEquals?.Name.Identifier.ValueText == "EntryPoint") != true;
+                return attribute.ArgumentList?.Arguments.Any(static argument => argument.NameEquals?.Name.Identifier.ValueText
+                                                                                == "EntryPoint") != true;
             }
         }
 
@@ -154,7 +164,10 @@ public abstract class CasingAnalyzerBase : DiagnosticAnalyzerBase
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the name is dictated; otherwise, <see langword="false"/></returns>
-    private protected virtual bool IsDictatedName(SyntaxNode node, Location location, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private protected virtual bool IsDictatedName(SyntaxNode node,
+                                                  Location location,
+                                                  SemanticModel semanticModel,
+                                                  CancellationToken cancellationToken)
     {
         return false;
     }

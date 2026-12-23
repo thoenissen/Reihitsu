@@ -278,7 +278,10 @@ public class RH7309RegionsShouldFollowCategoryOrderTriviaTests : BatchCodeFixTes
                                  }
                                  """;
 
-        await Verify(testData, fixedData, test => test.SolutionTransforms.Add(DefineDebug), Diagnostics(RH7309RegionsShouldFollowCategoryOrderAnalyzer.DiagnosticId, CreateMessage("Methods")));
+        await Verify(testData,
+                     fixedData,
+                     test => test.SolutionTransforms.Add(DefineDebug),
+                     Diagnostics(RH7309RegionsShouldFollowCategoryOrderAnalyzer.DiagnosticId, CreateMessage("Methods")));
     }
 
     /// <summary>
@@ -1162,7 +1165,11 @@ public class RH7309RegionsShouldFollowCategoryOrderTriviaTests : BatchCodeFixTes
     [Requirement("RH7309-007")]
     public async Task NoFixIsOfferedForALineFeedInAMovedBlockOfACarriageReturnLineFeedDocument()
     {
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(LineEndingSource.Replace("_a;", "_a;LF", System.StringComparison.Ordinal)).Replace("LF\r\n", "\n", System.StringComparison.Ordinal));
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(LineEndingSource.Replace("_a;",
+                                                                                                  "_a;LF",
+                                                                                                  System.StringComparison.Ordinal)).Replace("LF\r\n",
+                                                                                                                                            "\n",
+                                                                                                                                            System.StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -1173,7 +1180,9 @@ public class RH7309RegionsShouldFollowCategoryOrderTriviaTests : BatchCodeFixTes
     [Requirement("RH7309-007")]
     public async Task NoFixIsOfferedForALineFeedInsideACommentOfAMovedBlock()
     {
-        var source = LineEndingSource.Replace("    public void Dispose()", "    /* oneLF\n    two */\n    public void Dispose()", System.StringComparison.Ordinal);
+        var source = LineEndingSource.Replace("    public void Dispose()",
+                                              "    /* oneLF\n    two */\n    public void Dispose()",
+                                              System.StringComparison.Ordinal);
 
         await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source).Replace("LF\r\n", "\n", System.StringComparison.Ordinal));
     }
@@ -1191,8 +1200,16 @@ public class RH7309RegionsShouldFollowCategoryOrderTriviaTests : BatchCodeFixTes
         var plainSource = LineEndingSource.Replace("{|RH7309:", string.Empty, System.StringComparison.Ordinal)
                                           .Replace("|}", string.Empty, System.StringComparison.Ordinal);
 
-        var source = NormalizeToCarriageReturnLineFeed(plainSource.Replace("_between;", "_between;LF", System.StringComparison.Ordinal)).Replace("LF\r\n", "\n", System.StringComparison.Ordinal);
-        var expected = NormalizeToCarriageReturnLineFeed(LineEndingFixedSource.Replace("_between;", "_between;LF", System.StringComparison.Ordinal)).Replace("LF\r\n", "\n", System.StringComparison.Ordinal);
+        var source = NormalizeToCarriageReturnLineFeed(plainSource.Replace("_between;",
+                                                                           "_between;LF",
+                                                                           System.StringComparison.Ordinal)).Replace("LF\r\n",
+                                                                                                                     "\n",
+                                                                                                                     System.StringComparison.Ordinal);
+        var expected = NormalizeToCarriageReturnLineFeed(LineEndingFixedSource.Replace("_between;",
+                                                                                       "_between;LF",
+                                                                                       System.StringComparison.Ordinal)).Replace("LF\r\n",
+                                                                                                                                 "\n",
+                                                                                                                                 System.StringComparison.Ordinal);
 
         Assert.AreEqual(expected, await ApplyCodeFixAsync(source));
     }

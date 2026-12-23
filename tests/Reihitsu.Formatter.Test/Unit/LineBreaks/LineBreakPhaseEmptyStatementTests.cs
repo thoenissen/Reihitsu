@@ -44,7 +44,9 @@ public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
     [Requirement("FMT-BREAK-006")]
     public void YieldBehindEmptyStatementStartsItsLine()
     {
-        AssertLineStartsWithoutBlankLineAbove(CreateMethod("System.Collections.Generic.IEnumerable<int>", "a++;|; yield return a;"), "yield return a;", ";");
+        AssertLineStartsWithoutBlankLineAbove(CreateMethod("System.Collections.Generic.IEnumerable<int>", "a++;|; yield return a;"),
+                                              "yield return a;",
+                                              ";");
     }
 
     /// <summary>
@@ -163,7 +165,9 @@ public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
         {
             var normalized = NormalizeLineEndings(input, endOfLine);
 
-            Assert.AreEqual(normalized, ExecutePhase(normalized, endOfLine), $"The line-break phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(normalized,
+                            ExecutePhase(normalized, endOfLine),
+                            $"The line-break phase changed the input under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -186,8 +190,11 @@ public class LineBreakPhaseEmptyStatementTests : FormatterTestsBase
             var lines = output.Split(endOfLine);
             var index = Array.FindIndex(lines, line => line.TrimStart().StartsWith(lineStart, StringComparison.Ordinal));
 
-            Assert.IsGreaterThan(0, index, $"No line of the phase output under {endingName} line endings starts with '{lineStart}':{Environment.NewLine}{output}");
-            Assert.IsTrue(lines[index - 1].TrimStart().StartsWith(previousLineStart, StringComparison.Ordinal), $"The line above '{lineStart}' does not start with '{previousLineStart}' under {endingName} line endings:{Environment.NewLine}{output}");
+            Assert.IsGreaterThan(0,
+                                 index,
+                                 $"No line of the phase output under {endingName} line endings starts with '{lineStart}':{Environment.NewLine}{output}");
+            Assert.IsTrue(lines[index - 1].TrimStart().StartsWith(previousLineStart, StringComparison.Ordinal),
+                          $"The line above '{lineStart}' does not start with '{previousLineStart}' under {endingName} line endings:{Environment.NewLine}{output}");
         }
     }
 

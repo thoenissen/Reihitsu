@@ -117,7 +117,12 @@ public sealed class CodeFixRunCommandConfigurationTests
             var configurationPath = fixture.CreateFile("reihitsu.json", HeaderConfiguration);
 
             // Act
-            var (exitCode, output, error) = await RunAsync([HeaderDiagnosticId, directory, ConfigurationOption, Path.GetRelativePath(Environment.CurrentDirectory, configurationPath)]);
+            var (exitCode, output, error) = await RunAsync([
+                                                               HeaderDiagnosticId,
+                                                               directory,
+                                                               ConfigurationOption,
+                                                               Path.GetRelativePath(Environment.CurrentDirectory, configurationPath)
+                                                           ]);
 
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
@@ -185,7 +190,10 @@ public sealed class CodeFixRunCommandConfigurationTests
     [DataRow("RH8402", HeaderConfiguration, "C.cs(1,1)-(1,1)", null)]
     [DataRow("RH4009", "{ \"naming\": { \"allowedNamespaceDeclarations\": [\"Allowed\"] } }", "C.cs(1,11)-(1,12)", null)]
     [DataRow("RH0001", "{\n  \"copyright\": 1\n}\n", "reihitsu.json(2,16)-(2,17)", "The 'copyright' section must be a JSON object.")]
-    public async Task ExecuteAsyncListsTheDiagnosticsThatNeedTheConfiguration(string diagnosticId, string configuration, string expectedLocation, string messageArgument)
+    public async Task ExecuteAsyncListsTheDiagnosticsThatNeedTheConfiguration(string diagnosticId,
+                                                                              string configuration,
+                                                                              string expectedLocation,
+                                                                              string messageArgument)
     {
         // Arrange
         using (var fixture = new TemporaryDirectoryFixture())

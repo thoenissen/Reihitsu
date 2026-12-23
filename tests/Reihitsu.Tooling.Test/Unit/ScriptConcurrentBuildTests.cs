@@ -373,7 +373,10 @@ public sealed class ScriptConcurrentBuildTests : IDisposable
     /// <param name="script">Script file name under <c>scripts/</c></param>
     /// <param name="arguments">Arguments passed to the script</param>
     /// <returns>The exit code and the captured output and error text</returns>
-    private async Task<(int ExitCode, string Output, string Error)> RunWithinPatienceAsync(StandInDotnetFixture fixture, string bash, string script, string[] arguments)
+    private async Task<(int ExitCode, string Output, string Error)> RunWithinPatienceAsync(StandInDotnetFixture fixture,
+                                                                                           string bash,
+                                                                                           string script,
+                                                                                           string[] arguments)
     {
         using (var limit = CancellationTokenSource.CreateLinkedTokenSource(TestContext.CancellationToken))
         {

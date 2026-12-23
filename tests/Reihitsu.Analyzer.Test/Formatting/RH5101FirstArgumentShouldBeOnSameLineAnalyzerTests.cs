@@ -616,7 +616,9 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                   }
                                   """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData), NormalizeToCarriageReturnLineFeed(resultData), Diagnostics(RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(testData),
+                     NormalizeToCarriageReturnLineFeed(resultData),
+                     Diagnostics(RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1526,7 +1528,11 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
 
         var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
                                                         RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId,
-                                                        root => root.DescendantNodes().OfType<ArgumentListSyntax>().First().Arguments[0].GetLocation());
+                                                        root => root.DescendantNodes()
+                                                                    .OfType<ArgumentListSyntax>()
+                                                                    .First()
+                                                                    .Arguments[0]
+                                                                    .GetLocation());
 
         Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
 

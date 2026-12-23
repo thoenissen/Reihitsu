@@ -68,7 +68,9 @@ public class RH8201InheritdocShouldBeUsedCodeFixProvider : ReihitsuCodeFixProvid
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the fix is withheld</returns>
-    private static bool IsImplicitImplementationWithConditionalInterfaces(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    private static bool IsImplicitImplementationWithConditionalInterfaces(MemberDeclarationSyntax declaration,
+                                                                          SemanticModel semanticModel,
+                                                                          CancellationToken cancellationToken)
     {
         if (declaration.Modifiers.Any(SyntaxKind.OverrideKeyword)
             || DeclarationModifierUtilities.IsExplicitInterfaceImplementation(declaration))
@@ -202,14 +204,17 @@ public class RH8201InheritdocShouldBeUsedCodeFixProvider : ReihitsuCodeFixProvid
     /// <param name="memberDeclaration">The <see cref="MemberDeclarationSyntax"/> to fix</param>
     /// <param name="cancellationToken">A <see cref="CancellationToken"/> to observe while waiting for the task to complete</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, MemberDeclarationSyntax memberDeclaration, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          MemberDeclarationSyntax memberDeclaration,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
             var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-            var updatedMemberDeclaration = memberDeclaration.WithLeadingTrivia(SyntaxFactory.TriviaList(ReplaceDocumentation(memberDeclaration.GetLeadingTrivia(), endOfLine)));
+            var updatedMemberDeclaration = memberDeclaration.WithLeadingTrivia(SyntaxFactory.TriviaList(ReplaceDocumentation(memberDeclaration.GetLeadingTrivia(),
+                                                                                                                             endOfLine)));
 
             var newRoot = root.ReplaceNode(memberDeclaration, updatedMemberDeclaration);
 

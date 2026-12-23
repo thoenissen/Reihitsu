@@ -69,7 +69,12 @@ public class RH5021LocalDeclarationsShouldBeFollowedByABlankLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5021LocalDeclarationsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 6, 9, 6, 16, MessageFormat));
+                              ExpectedDiagnostic(RH5021LocalDeclarationsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 6,
+                                                 9,
+                                                 6,
+                                                 16,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -111,7 +116,12 @@ public class RH5021LocalDeclarationsShouldBeFollowedByABlankLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5021LocalDeclarationsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 6, 9, 6, 16, MessageFormat));
+                              ExpectedDiagnostic(RH5021LocalDeclarationsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 6,
+                                                 9,
+                                                 6,
+                                                 16,
+                                                 MessageFormat));
     }
 
     /// <summary>
@@ -238,7 +248,12 @@ public class RH5021LocalDeclarationsShouldBeFollowedByABlankLineFormatterTests :
 
         await VerifyFormatter(input,
                               fixedData,
-                              ExpectedDiagnostic(RH5021LocalDeclarationsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, 6, 9, 6, 10, MessageFormat));
+                              ExpectedDiagnostic(RH5021LocalDeclarationsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId,
+                                                 6,
+                                                 9,
+                                                 6,
+                                                 10,
+                                                 MessageFormat));
     }
 
     /// <summary>

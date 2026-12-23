@@ -473,7 +473,9 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
     [DataRow(DocumentationMode.None, "\n", "    } /** c */\n}", DisplayName = "None, LF")]
     [DataRow(DocumentationMode.None, "\r\n", "    } /** c */\n}", DisplayName = "None, CRLF")]
     [Requirement("SHARED-FIX-007")]
-    public async Task FixPlacesTheLineBreakInFrontOfTheBraceByTheOwnerOfADelimitedDocumentationComment(DocumentationMode documentationMode, string endOfLine, string fixedLastLines)
+    public async Task FixPlacesTheLineBreakInFrontOfTheBraceByTheOwnerOfADelimitedDocumentationComment(DocumentationMode documentationMode,
+                                                                                                       string endOfLine,
+                                                                                                       string fixedLastLines)
     {
         const string testCode = """
                                 class C
@@ -484,7 +486,9 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
 
         await Verify(ConvertEndOfLine(testCode, endOfLine),
                      ConvertEndOfLine(fixedCode, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode)));
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
     }
 
     /// <summary>
@@ -1299,7 +1303,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
     [DataRow("NK", "\r\n")]
     [Requirement("SHARED-FIX-002")]
     [Requirement("SHARED-FIX-007")]
-    public async Task EveryOrderOfTheSingleFixesGivesTheClosingBraceOfATypeThatStartsBehindASiblingsWrappedParameterListALineOfItsOwn(string order, string endOfLine)
+    public async Task EveryOrderOfTheSingleFixesGivesTheClosingBraceOfATypeThatStartsBehindASiblingsWrappedParameterListALineOfItsOwn(string order,
+                                                                                                                                      string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1328,7 +1333,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
                                                         RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzer.DiagnosticId,
                                                         order.Select(name => (Func<SyntaxNode, Location>)(root => root.DescendantNodes()
                                                                                                                       .OfType<MethodDeclarationSyntax>()
-                                                                                                                      .Single(method => method.Identifier.ValueText == name.ToString())
+                                                                                                                      .Single(method => method.Identifier.ValueText
+                                                                                                                                        == name.ToString())
                                                                                                                       .Body
                                                                                                                       .OpenBraceToken
                                                                                                                       .GetLocation()))

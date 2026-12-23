@@ -426,7 +426,8 @@ public class RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzerTests 
                                 }
                                 """;
 
-        await Verify(testData.ReplaceLineEndings("\r\n"), Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData.ReplaceLineEndings("\r\n"),
+                     Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -453,8 +454,12 @@ public class RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzerTests 
                                 }
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject), Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject),
+                     Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -481,8 +486,12 @@ public class RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzerTests 
                                 }
                                 """;
 
-        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject), Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
-        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject), Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject),
+                     Diagnostics(RH5042CommentsMustNotBePlacedAroundAssignmentOperatorAnalyzer.DiagnosticId, MessageFormat));
     }
 
     #endregion // Tests

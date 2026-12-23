@@ -85,8 +85,8 @@ internal static class FormattingPipeline
     /// <summary>
     /// Applies the full formatting pipeline to a whole document and wraps its lines over the maximum line length: behind each
     /// complete run of the phases, the wrap by width breaks such lines, and the phases lay the wrapped document out again,
-    /// until no such line has a break point left (FMT-PIPE-042). A later run may keep the line breaks between the orderings of
-    /// an <c>orderby</c> clause through a mark on the clause, which the output no longer carries
+    /// until no such line has a break point left (FMT-PIPE-042). A later run may keep the line breaks of an <c>orderby</c>
+    /// clause or a <c>for</c> header through a mark on the construct, which the output no longer carries
     /// </summary>
     /// <param name="node">The root of the document</param>
     /// <param name="context">The formatting context</param>
@@ -107,7 +107,7 @@ internal static class FormattingPipeline
         }
 
         return result.Unsupported == null
-                   ? new FormattingResult<SyntaxNode>(WrappedOrderByClauses.UnmarkAll(result.Output), null)
+                   ? new FormattingResult<SyntaxNode>(WidthWrapMarks.UnmarkAll(result.Output), null)
                    : new FormattingResult<SyntaxNode>(node, result.Unsupported);
     }
 

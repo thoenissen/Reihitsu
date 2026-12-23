@@ -192,7 +192,10 @@ internal static class UnusedMemberScan
     private static HashSet<(string TypeName, string FieldName)> GetConstants(Assembly assembly)
     {
         return assembly.GetTypes()
-                       .SelectMany(type => type.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
+                       .SelectMany(type => type.GetFields(BindingFlags.Public
+                                                          | BindingFlags.NonPublic
+                                                          | BindingFlags.Static
+                                                          | BindingFlags.DeclaredOnly))
                        .Where(field => field.IsLiteral)
                        .Select(field => (field.DeclaringType.FullName, field.Name))
                        .ToHashSet();

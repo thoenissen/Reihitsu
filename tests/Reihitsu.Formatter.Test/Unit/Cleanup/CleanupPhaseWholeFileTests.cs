@@ -151,7 +151,9 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
             var actual = CleanupPhase.Execute(node, TestContext.CancellationToken).ToFullString();
 
             // Assert
-            Assert.AreEqual(NormalizeLineEndings("class C\n{\n    int _x;\n\n    int _y;\n}", endOfLine), actual, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings("class C\n{\n    int _x;\n\n    int _y;\n}", endOfLine),
+                            actual,
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
@@ -163,7 +165,8 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
     public void ThrowsWhenCancellationIsRequested()
     {
         // Arrange
-        var root = CSharpSyntaxTree.ParseText(GenerateMembers("   ", "\n"), cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        var root = CSharpSyntaxTree.ParseText(GenerateMembers("   ", "\n"), cancellationToken: TestContext.CancellationToken)
+                                   .GetRoot(TestContext.CancellationToken);
 
         using (var cancellationTokenSource = new CancellationTokenSource())
         {
@@ -232,7 +235,9 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
         {
             var actual = Clean(NormalizeLineEndings(input, endOfLine));
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            actual,
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 

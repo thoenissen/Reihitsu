@@ -58,7 +58,8 @@ internal static class ExpressionBodiedTransformUtilities
         return member switch
                {
                    MethodDeclarationSyntax method => RequiresAsyncExpressionBodyPreservation(method.ReturnType, method.Modifiers),
-                   LocalFunctionStatementSyntax localFunction => RequiresAsyncExpressionBodyPreservation(localFunction.ReturnType, localFunction.Modifiers),
+                   LocalFunctionStatementSyntax localFunction => RequiresAsyncExpressionBodyPreservation(localFunction.ReturnType,
+                                                                                                         localFunction.Modifiers),
                    _ => false,
                };
     }

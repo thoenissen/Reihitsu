@@ -370,7 +370,9 @@ public static class DocumentationCommentUtilities
     /// Line-leading indentation, content after the exterior, the line terminators themselves and every line that
     /// carries no exterior are copied verbatim, which keeps the rewrite confined to the exteriors
     /// </remarks>
-    private static string RewriteDocumentationLines(string commentText, Action<StringBuilder, string, string> rewriteExterior, CancellationToken cancellationToken)
+    private static string RewriteDocumentationLines(string commentText,
+                                                    Action<StringBuilder, string, string> rewriteExterior,
+                                                    CancellationToken cancellationToken)
     {
         if (commentText == null)
         {

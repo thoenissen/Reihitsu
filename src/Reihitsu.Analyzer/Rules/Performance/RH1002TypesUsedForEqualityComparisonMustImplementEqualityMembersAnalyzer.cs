@@ -131,7 +131,10 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     /// <param name="methodSymbol">Method symbol</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Should the diagnostic by reported?</returns>
-    private static bool CheckIfDiagnosticShouldBeReported(SemanticModel semanticModel, InvocationExpressionSyntax invocationExpression, IMethodSymbol methodSymbol, CancellationToken cancellationToken)
+    private static bool CheckIfDiagnosticShouldBeReported(SemanticModel semanticModel,
+                                                          InvocationExpressionSyntax invocationExpression,
+                                                          IMethodSymbol methodSymbol,
+                                                          CancellationToken cancellationToken)
     {
         if (IsRelevantContainingType(semanticModel.Compilation, methodSymbol.ContainingType) == false)
         {
@@ -139,7 +142,8 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
         }
 
         if (_enumerableOnlyMethodNames.Contains(methodSymbol.Name)
-            && SymbolEqualityComparer.Default.Equals(methodSymbol.ContainingType, semanticModel.Compilation.GetTypeByMetadataName("System.Linq.Enumerable")) == false)
+            && SymbolEqualityComparer.Default.Equals(methodSymbol.ContainingType,
+                                                     semanticModel.Compilation.GetTypeByMetadataName("System.Linq.Enumerable")) == false)
         {
             return false;
         }
@@ -150,7 +154,9 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
         }
 
         if (invocationExpression != null
-            && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel, invocationExpression.ArgumentList, methodSymbol.Parameters))
+            && EqualityComparerArgumentUtilities.HasExplicitEqualityComparerArgument(semanticModel,
+                                                                                     invocationExpression.ArgumentList,
+                                                                                     methodSymbol.Parameters))
         {
             return false;
         }
@@ -158,7 +164,11 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
         return GetEqualityComparisonType(methodSymbol) is { } comparisonType
                && LacksEqualityMembers(semanticModel.Compilation, comparisonType)
                && (invocationExpression == null
-                   || IsDelegatedToDictionaryKeyLookup(semanticModel, invocationExpression, methodSymbol, comparisonType, cancellationToken) == false);
+                   || IsDelegatedToDictionaryKeyLookup(semanticModel,
+                                                       invocationExpression,
+                                                       methodSymbol,
+                                                       comparisonType,
+                                                       cancellationToken) == false);
     }
 
     /// <summary>
@@ -185,7 +195,8 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
         return collectionTypeName != null
                && unreducedMethod.Parameters.Length == 1
                && unreducedMethod.Parameters[0].Type is INamedTypeSymbol { Name: "Builder", ContainingType: { } builderContainingType }
-               && SymbolEqualityComparer.Default.Equals(builderContainingType.OriginalDefinition, compilation.GetTypeByMetadataName(collectionTypeName));
+               && SymbolEqualityComparer.Default.Equals(builderContainingType.OriginalDefinition,
+                                                        compilation.GetTypeByMetadataName(collectionTypeName));
     }
 
     /// <summary>
@@ -207,7 +218,11 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     /// <param name="comparisonType">Type used for equality comparison</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the invocation is answered by the dictionary's key lookup</returns>
-    private static bool IsDelegatedToDictionaryKeyLookup(SemanticModel semanticModel, InvocationExpressionSyntax invocationExpression, IMethodSymbol methodSymbol, ITypeSymbol comparisonType, CancellationToken cancellationToken)
+    private static bool IsDelegatedToDictionaryKeyLookup(SemanticModel semanticModel,
+                                                         InvocationExpressionSyntax invocationExpression,
+                                                         IMethodSymbol methodSymbol,
+                                                         ITypeSymbol comparisonType,
+                                                         CancellationToken cancellationToken)
     {
         var compilation = semanticModel.Compilation;
         var unreducedMethod = methodSymbol.ReducedFrom ?? methodSymbol;
@@ -215,7 +230,8 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
         if (unreducedMethod.Name != nameof(Enumerable.Contains)
             || unreducedMethod.Parameters.Length != 2
             || comparisonType is not INamedTypeSymbol { TypeArguments.Length: 2 } keyValuePairType
-            || SymbolEqualityComparer.Default.Equals(keyValuePairType.OriginalDefinition, compilation.GetTypeByMetadataName("System.Collections.Generic.KeyValuePair`2")) == false)
+            || SymbolEqualityComparer.Default.Equals(keyValuePairType.OriginalDefinition,
+                                                     compilation.GetTypeByMetadataName("System.Collections.Generic.KeyValuePair`2")) == false)
         {
             return false;
         }
@@ -255,8 +271,13 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     {
         return type switch
                {
-                   ITypeParameterSymbol typeParameter => typeParameter.ConstraintTypes.Any(constraintType => IsReadOnlyDictionaryInterface(compilation, constraintType, keyAndValueTypes)),
-                   { TypeKind: TypeKind.Interface } => IsImplicitlyConvertibleToDictionary(compilation, type, "System.Collections.Generic.IReadOnlyDictionary`2", keyAndValueTypes),
+                   ITypeParameterSymbol typeParameter => typeParameter.ConstraintTypes.Any(constraintType => IsReadOnlyDictionaryInterface(compilation,
+                                                                                                                                           constraintType,
+                                                                                                                                           keyAndValueTypes)),
+                   { TypeKind: TypeKind.Interface } => IsImplicitlyConvertibleToDictionary(compilation,
+                                                                                           type,
+                                                                                           "System.Collections.Generic.IReadOnlyDictionary`2",
+                                                                                           keyAndValueTypes),
                    _ => false
                };
     }
@@ -287,7 +308,10 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     /// <param name="dictionaryInterfaceName">Fully qualified metadata name of the generic dictionary interface</param>
     /// <param name="keyAndValueTypes">Key and value type arguments</param>
     /// <returns><see langword="true"/> if the type converts to the constructed dictionary interface</returns>
-    private static bool IsImplicitlyConvertibleToDictionary(Compilation compilation, ITypeSymbol type, string dictionaryInterfaceName, ImmutableArray<ITypeSymbol> keyAndValueTypes)
+    private static bool IsImplicitlyConvertibleToDictionary(Compilation compilation,
+                                                            ITypeSymbol type,
+                                                            string dictionaryInterfaceName,
+                                                            ImmutableArray<ITypeSymbol> keyAndValueTypes)
     {
         if (compilation.GetTypeByMetadataName(dictionaryInterfaceName) is not { } dictionaryInterface)
         {
@@ -309,7 +333,8 @@ public class RH1002TypesUsedForEqualityComparisonMustImplementEqualityMembersAna
     /// <returns><see langword="true"/> if the containing type is relevant to this rule</returns>
     private static bool IsRelevantContainingType(Compilation compilation, INamedTypeSymbol containingType)
     {
-        return Array.Exists(_relevantContainingTypes, typeName => SymbolEqualityComparer.Default.Equals(containingType, compilation.GetTypeByMetadataName(typeName)));
+        return Array.Exists(_relevantContainingTypes,
+                            typeName => SymbolEqualityComparer.Default.Equals(containingType, compilation.GetTypeByMetadataName(typeName)));
     }
 
     /// <summary>

@@ -109,7 +109,8 @@ public static class OrderingDeclarationUtilities
         }
 
         if (memberDeclaration is ExtensionBlockDeclarationSyntax
-            || (memberDeclaration is ConstructorDeclarationSyntax constructorDeclaration && constructorDeclaration.Modifiers.Any(SyntaxKind.StaticKeyword))
+            || (memberDeclaration is ConstructorDeclarationSyntax constructorDeclaration
+                && constructorDeclaration.Modifiers.Any(SyntaxKind.StaticKeyword))
             || (memberDeclaration is BaseTypeDeclarationSyntax typeDeclaration && typeDeclaration.Modifiers.Any(SyntaxKind.PartialKeyword)))
         {
             return OrderingAccessibilityGroup.None;
@@ -131,7 +132,8 @@ public static class OrderingDeclarationUtilities
     /// <param name="memberDeclaration">Declaration</param>
     /// <param name="accessibilityGroup">The accessibility group</param>
     /// <returns><see langword="true"/> if the declaration takes part in the comparison</returns>
-    public static bool TryGetStaticOrderingAccessibilityGroup(MemberDeclarationSyntax memberDeclaration, out OrderingAccessibilityGroup accessibilityGroup)
+    public static bool TryGetStaticOrderingAccessibilityGroup(MemberDeclarationSyntax memberDeclaration,
+                                                              out OrderingAccessibilityGroup accessibilityGroup)
     {
         if (memberDeclaration is ConstructorDeclarationSyntax)
         {
@@ -225,7 +227,10 @@ public static class OrderingDeclarationUtilities
     /// <param name="typeDeclaration">Containing type declaration</param>
     /// <param name="memberDeclaration">Containing member declaration</param>
     /// <returns><see langword="true"/> if both declarations were found</returns>
-    public static bool TryGetContainingTypeAndMember(SyntaxNode root, Diagnostic diagnostic, out TypeDeclarationSyntax typeDeclaration, out MemberDeclarationSyntax memberDeclaration)
+    public static bool TryGetContainingTypeAndMember(SyntaxNode root,
+                                                     Diagnostic diagnostic,
+                                                     out TypeDeclarationSyntax typeDeclaration,
+                                                     out MemberDeclarationSyntax memberDeclaration)
     {
         var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
 
@@ -247,7 +252,9 @@ public static class OrderingDeclarationUtilities
     /// <param name="memberToMove">Member to move</param>
     /// <param name="targetMember">Target member</param>
     /// <returns><see langword="true"/> if the move would relocate a preprocessor directive</returns>
-    public static bool MoveRangeContainsDirectives(TypeDeclarationSyntax typeDeclaration, MemberDeclarationSyntax memberToMove, MemberDeclarationSyntax targetMember)
+    public static bool MoveRangeContainsDirectives(TypeDeclarationSyntax typeDeclaration,
+                                                   MemberDeclarationSyntax memberToMove,
+                                                   MemberDeclarationSyntax targetMember)
     {
         return OrderingMoveSafety.MoveRangeContainsDirectives(typeDeclaration, typeDeclaration.Members, memberToMove, targetMember);
     }
@@ -268,7 +275,10 @@ public static class OrderingDeclarationUtilities
     /// <param name="memberToMove">Member to move</param>
     /// <param name="targetMember">Target member</param>
     /// <returns><see langword="true"/> if the move changes initializer execution order or the layout</returns>
-    public static bool ChangesMemberOrder(TypeDeclarationSyntax typeDeclaration, INamedTypeSymbol typeSymbol, MemberDeclarationSyntax memberToMove, MemberDeclarationSyntax targetMember)
+    public static bool ChangesMemberOrder(TypeDeclarationSyntax typeDeclaration,
+                                          INamedTypeSymbol typeSymbol,
+                                          MemberDeclarationSyntax memberToMove,
+                                          MemberDeclarationSyntax targetMember)
     {
         var members = typeDeclaration.Members;
         var memberToMoveIndex = members.IndexOf(memberToMove);

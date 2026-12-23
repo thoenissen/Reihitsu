@@ -205,7 +205,8 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
 
             while (nextLineIndex < sourceText.Lines.Count
                    && nonFormattableLineIndices.Contains(nextLineIndex) == false
-                   && DocumentationAnalysisUtilities.IsDocumentationLine(FormattingTextAnalysisUtilities.GetLineText(sourceText, sourceText.Lines[nextLineIndex])))
+                   && DocumentationAnalysisUtilities.IsDocumentationLine(FormattingTextAnalysisUtilities.GetLineText(sourceText,
+                                                                                                                     sourceText.Lines[nextLineIndex])))
             {
                 nextLineIndex++;
             }

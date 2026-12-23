@@ -200,7 +200,10 @@ internal sealed class BlankLineBreakSpacingRewriter : CSharpSyntaxRewriter
             else if (EndsWithClosingBrace(previousSection))
             {
                 var firstToken = section.GetFirstToken();
-                var updatedToken = _editor.EnsureBlankLinesAtSeparationPoints(firstToken, previousSection.GetLastToken().TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine));
+                var updatedToken = _editor.EnsureBlankLinesAtSeparationPoints(firstToken,
+                                                                              previousSection.GetLastToken()
+                                                                                             .TrailingTrivia
+                                                                                             .Any(SyntaxTriviaUtilities.EndsLine));
 
                 updatedSection = updatedToken == firstToken
                                      ? section

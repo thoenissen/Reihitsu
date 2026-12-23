@@ -344,7 +344,9 @@ public class IndentationRewriterWholeFileTests : FormatterTestsBase
         {
             var actual = RunIndent(NormalizeLineEndings(input, endOfLine), endOfLine, TestContext.CancellationToken);
 
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), actual, $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            actual,
+                            $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }
     }
 
