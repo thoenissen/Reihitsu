@@ -4,13 +4,14 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-REGION-001 (retired), FMT-REGION-008 (added), FMT-REGION-002 (changed: repeats the description as written), FMT-REGION-005, FMT-REGION-006, and FMT-REGION-007 (references and examples changed), SHARED-REGGROUP-007 and SHARED-REGGROUP-008 (added), RH7302-006, RH7306-005, RH7307-003, RH7308-004, and RH7311-004 (added), RH7302-001, RH7306-001, RH7307-001, RH7308-001, and RH7311-001 (changed: they except a prescribed name), SHARED-REGGROUP-002 (clarified: a type whose name starts with a lower-case letter is matched like every other), FMT-TAB-002, FMT-INDENT-010, and FMT-PIPE-028 (examples and wording changed) |
+| Affected requirements | FMT-REGION-001 (retired), FMT-REGION-008 (added), FMT-REGION-002 (changed: repeats the description as written), FMT-REGION-005, FMT-REGION-006, and FMT-REGION-007 (references and examples changed), SHARED-REGGROUP-007 and SHARED-REGGROUP-008 (added), RH7302-006, RH7306-005, RH7307-003, RH7308-004, and RH7311-004 (added), RH7302-001, RH7306-001, RH7307-001, RH7308-001, and RH7311-001 (changed: they except a prescribed name), SHARED-TYPEREGION-006 (changed: which declaration a region in a type's header belongs to), SHARED-REGGROUP-002 (clarified: a type whose name starts with a lower-case letter is matched like every other), FMT-TAB-002, FMT-INDENT-010, and FMT-PIPE-028 (examples and wording changed) |
 
 ## What
 
 - **The formatter keeps the casing of region names.** It writes `#region`, one space, and the trimmed description as before, and repeats the description behind the `#endregion`, but it no longer capitalizes the first letter.
 - **The rules that read a region's name leave out a name that the grouping rules prescribe.** RH7401–RH7404 and RH7409–RH7412 ask that an override lies in a region named after its base type, and an implementation in a region named after its interface. When a member of the type prescribes a name in this way, RH7302, RH7306, and RH7307 do not report a region that carries it, RH7308 does not report the members in it, and RH7311 does not compare two prescribed names that differ only in casing. This list of rules is complete.
-- **In a branch the build does not compile, the name of any base type or interface that the type has in that build is enough** for RH7302, RH7306, and RH7307 to leave the region out. A base list that the build excludes does not count.
+- **In a branch the build does not compile, the name of any base type or interface that the type has in that build is enough** for RH7302, RH7306, and RH7307 to leave the region out. The same holds for a region that the build compiles and that encloses an excluded branch; there RH7311 counts the name as prescribed too. A base list that the build excludes does not count.
+- **A region that opens in the header of a type declaration**, between its first token and its `{`, is a region of that type for these rules, as it already is for RH7401–RH7412.
 - RH7302 keeps reporting every other description that starts with a lower-case letter, and its code fix keeps capitalizing it.
 
 ## Why
@@ -204,6 +205,34 @@ For a type whose name starts with a lower-case letter, no layout was free of dia
 
    Before: RH7302 reports both regions. After: only `#region fields`.
 
+   A region in a nested type that the build excludes as a whole is judged by the compiled type around it. In a build without `FEATURE`:
+
+   ```csharp
+   // input
+   class myBase
+   {
+       public virtual void M()
+       {
+       }
+   }
+
+   class C : myBase
+   {
+   #if FEATURE
+       class Nested
+       {
+           #region myBase
+
+           int _a;
+
+           #endregion
+       }
+   #endif
+   }
+   ```
+
+   Before: RH7302 reports the region. After: nothing, because `C` has the base type `myBase`, although `Nested` has none.
+
 6. RH7308 — a member in a region whose name a member of the type prescribes is not reported:
 
    ```csharp
@@ -272,6 +301,181 @@ For a type whose name starts with a lower-case letter, no layout was free of dia
 
    Before: RH7311 reports `#region myBase`. After: nothing. An exact repeat is still reported, also of a prescribed name, and so is a pair of which only one name is prescribed.
 
+8. RH7302, RH7306, and RH7307 — a region that the build compiles, that encloses an excluded branch, and that is named after any base type or interface of the type is left out, whatever the excluded code is. In a build without `FEATURE`:
+
+   ```csharp
+   // input
+   class myBase
+   {
+       public virtual void M()
+       {
+       }
+   }
+
+   interface iFoo
+   {
+   }
+
+   class C : myBase, iFoo
+   {
+       #region myBase
+
+   #if FEATURE
+       public override void M()
+       {
+       }
+   #endif
+
+       #endregion
+
+       #region iFoo
+
+       int _a;
+
+   #if FEATURE
+       int _b;
+   #endif
+
+       #endregion
+
+       #region fields
+
+   #if FEATURE
+       int _c;
+   #endif
+
+       #endregion
+   }
+
+   class D : myBase
+   {
+   #if FEATURE
+       public override void M()
+       {
+       }
+   #endif
+
+       #region myBase
+
+       int _a;
+
+       #endregion
+   }
+   ```
+
+   Before: RH7302 reports all four regions. After: `#region fields`, which names no base type or interface, and `#region myBase` in `D`, which encloses no excluded branch. With `Implementation` in place of `myBase`, RH7306 leaves out the `#region` and the `#endregion` of `C`; the same holds for RH7307 with `Member`.
+
+9. RH7311 — such a region counts as one with a prescribed name when another region differs from it only in casing. In a build without `FEATURE`:
+
+   ```csharp
+   // input
+   class myBase
+   {
+       public virtual void M()
+       {
+       }
+   }
+
+   interface MyBase
+   {
+       void N();
+   }
+
+   class C : myBase, MyBase
+   {
+       #region MyBase
+
+       public void N()
+       {
+       }
+
+       #endregion
+
+       #region myBase
+
+   #if FEATURE
+       public override void M()
+       {
+       }
+   #endif
+
+       #endregion
+   }
+
+   class D : myBase, MyBase
+   {
+       #region MyBase
+
+       public void N()
+       {
+       }
+
+       #endregion
+
+       #region myBase
+
+       int _a;
+
+       #endregion
+   }
+   ```
+
+   Before: RH7311 reports `#region myBase` in `C` and in `D`. After: only the one in `D`, which encloses no excluded branch.
+
+10. RH7302, RH7306, RH7307, RH7308, and RH7311 — a region that opens between the first token of a type declaration and its `{` is judged as a region of that type:
+
+    ```csharp
+    // input
+    class myBase
+    {
+        public virtual void M()
+        {
+        }
+    }
+
+    #region myBase
+
+    class C
+        #region myBase
+        : myBase
+        #endregion
+    {
+        public override void M()
+        {
+        }
+
+        class N
+            #region myBase
+        {
+            int _a;
+
+            #endregion
+        }
+    }
+
+    #endregion
+    ```
+
+    Before: RH7302 reports all three regions. After: the one in front of `C`, and the one of `N`, because `N` overrides nothing of `myBase`.
+
+    ```csharp
+    // input
+    abstract class Event
+    {
+        public abstract string Name { get; }
+    }
+
+    class Created : Event
+    #region Event
+    {
+        public override string Name => "";
+
+        #endregion
+    }
+    ```
+
+    Before: RH7308 reports `Name`, although RH7402 asks for a region `Event` and accepts this one. After: nothing.
+
 Unchanged: the rule pages, the diagnostics of RH7401–RH7412, and the diagnostics on a region named after a type that only an excluded base list names (*An excluded base list does not count* below).
 
 ## Decisions
@@ -292,9 +496,17 @@ The maintainer decided that RH7302, RH7306, and RH7307 judge the name alone: wha
 
 The maintainer decided this for RH7302, RH7306, and RH7307. The member that asks for the name lies in the same branch, so the build does not know it; reporting the name would leave a project that is built with and without the branch no name free of diagnostics. The exception reads only the base types and interfaces that the type has in the analyzed build.
 
+### A compiled region around an excluded branch is treated like a region in the branch
+
+The maintainer decided this for RH7302, RH7306, RH7307, and RH7311; the list is complete. Such a region is often the one that holds the override under `#if`: RH7401 asks for its name in the build that compiles the branch, and the build that excludes it does not know the member. What the excluded code is does not matter, because it is not parsed. RH7311 counts the name as prescribed in a pair that differs only in casing; an exact repeat stays reported. A region without an excluded branch inside it stays reported when no compiled member asks for its name, also when an excluded branch elsewhere in the type holds the override, and so does `#region fields` around an excluded branch. RH7308 does not change: in a region `Event` that holds the override of `Event` under `#if`, it keeps reporting a member of another kind that the build compiles.
+
+### A region that opens in the header of a type belongs to that type
+
+The maintainer decided that a region that opens between the first token of a type declaration and its `{` counts as a region of that type for RH7302, RH7306, RH7307, RH7308, and RH7311, as it already does for RH7401–RH7412, and that a region in front of the whole declaration does not. Two answers to the question which type a region belongs to would let RH7402 accept a region whose name RH7308 then reports. SHARED-TYPEREGION-006 states the rule once for all of these rules.
+
 ### An excluded base list does not count
 
-The maintainer decided that RH7302, RH7306, and RH7307 keep reporting a region named after its base type when `#if` excludes the whole type declaration or its base list. The analyzed build does not know that base type, and the excluded text is not parsed for a base list. In a build without `FEATURE`, RH7302 reports both regions, before and after this change:
+The maintainer decided that RH7302, RH7306, and RH7307 keep reporting a region named after its base type when `#if` excludes the whole type declaration or its base list. The analyzed build does not know that base type, and the excluded text is not parsed for a base list. A nested type that is excluded as a whole is the exception: its region belongs to the compiled type around it, so the region is left out when that outer type has the base type of that name, and stays reported otherwise. In a build without `FEATURE`, RH7302 reports both regions, before and after this change:
 
 ```csharp
 class myBase
@@ -356,7 +568,9 @@ A name stays prescribed when the grouping rule that asks for it is turned off. A
 
 - **Match the region name after capitalizing it**, so that RH7401 accepts `#region MyBase` for `myBase` — rejected by the maintainer: the region's name would no longer be the type's name.
 - **Keep the capitalization in the formatter and skip prescribed names** — rejected by the maintainer's decision. The formatter also works on syntax alone and cannot tell which type a member comes from.
-- **Leave out every region named after a base type or an interface of the type, also in code the build compiles** — rejected: when no member comes from that type, no rule asks for the name, and the decision keeps RH7302 for every other description.
+- **Leave out every region named after a base type or an interface of the type, also one without an excluded branch in or around it** — rejected: when no member comes from that type, no rule asks for the name, and the decision keeps RH7302 for every other description.
 - **Judge a region in an excluded branch by the members the build compiles only** — rejected by the maintainer: the region would be reported in one build, and the capitalized name would make RH7401 report the member in the other.
+- **Judge a compiled region around an excluded branch by the members the build compiles** — rejected by the maintainer: the build without the override reports `#region myBase`, and the capitalized name makes RH7401 report the member in the other build.
+- **Keep judging a region in the header of a type as one outside it** — rejected by the maintainer: RH7401–RH7412 already accept such a region as one of the type.
 - **Read the base list out of the excluded text**, so that the regions of `D` and `E` above are left out too — rejected by the maintainer: it needs a parser for disabled text.
 - **Leave RH7308 and RH7311 as they are** — rejected by the maintainer: both contradict the grouping rules in the same way as RH7302 does.
