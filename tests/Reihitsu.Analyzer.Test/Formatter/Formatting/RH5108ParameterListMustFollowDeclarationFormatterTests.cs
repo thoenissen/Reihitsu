@@ -126,11 +126,9 @@ public class RH5108ParameterListMustFollowDeclarationFormatterTests : FormatterT
                                  internal class C
                                  {
                                      private readonly Func<int, int> _lambda = (int x) => x;
-
                                      private readonly Func<int, int, int> _wrapped = (int x,
                                                                                       int y) => x + y;
-
-                                     private readonly Func<int, int> _method = delegate (int x)
+                                     private readonly Func<int, int> _method = delegate(int x)
                                                                                {
                                                                                    return x;
                                                                                };
@@ -140,7 +138,10 @@ public class RH5108ParameterListMustFollowDeclarationFormatterTests : FormatterT
                                  {
                                      extension(int value)
                                      {
-                                         public int Twice() => value * 2;
+                                         public int Twice()
+                                         {
+                                             return value * 2;
+                                         }
                                      }
                                  }
                                  """;

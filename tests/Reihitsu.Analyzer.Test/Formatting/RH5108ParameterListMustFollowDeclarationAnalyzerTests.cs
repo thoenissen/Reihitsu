@@ -1,6 +1,9 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -1497,6 +1500,84 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
+    /// Verifies that a list whose first parameter is empty, which parses but does not compile, is not reported, whatever the
+    /// list belongs to: an empty parameter has no token, so there is no location for a diagnostic. The rows are the
+    /// placements of the comma behind the empty parameter and of the parameter behind it, a list of empty parameters only,
+    /// and a comment or a directive in the gap, each under LF and CRLF line endings
+    /// </summary>
+    /// <param name="parameterList">Parameter list every owner gets</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("(, int b)", DisplayName = "On the line of the opening parenthesis")]
+    [DataRow("(,\n        int b)", DisplayName = "On the line of the opening parenthesis, the second parameter below")]
+    [DataRow("(\n        , int b)", DisplayName = "Below the opening parenthesis")]
+    [DataRow("(\n        ,\n        int b)", DisplayName = "Below the opening parenthesis, the second parameter below it")]
+    [DataRow("(\n        ,)", DisplayName = "Below the opening parenthesis, every parameter empty")]
+    [DataRow("( // c\n        , int b)", DisplayName = "Below the opening parenthesis, behind a comment")]
+    [DataRow("(\n#pragma warning disable CS0168\n        , int b)", DisplayName = "Below the opening parenthesis, behind a directive")]
+    [Requirement("SHARED-DIAG-007")]
+    [Requirement("RH5108-002")]
+    public async Task ListWithAnEmptyFirstParameterIsNotReportedForEveryKindOfList(string parameterList)
+    {
+        var testData = WriteListOfEveryOwner(parameterList);
+        var compilationUnit = SyntaxFactory.ParseCompilationUnit(testData, options: new CSharpParseOptions(LanguageVersion.Latest));
+        var emptyFirstParameters = compilationUnit.DescendantNodes()
+                                                  .OfType<ParameterListSyntax>()
+                                                  .Count(list => list.Parameters.Count == 2 && list.Parameters[0].Span.IsEmpty);
+
+        Assert.AreEqual(17, emptyFirstParameters, "Every owner must hold a list with an empty first parameter.");
+
+        await Verify(ConvertEndOfLine(testData, "\n"), test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        await Verify(ConvertEndOfLine(testData, "\r\n"), test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that a list whose first parameter is empty because the parser skips the token written there is not reported,
+    /// under LF and CRLF line endings
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-DIAG-007")]
+    [Requirement("RH5108-002")]
+    public async Task ListWithASkippedTokenInPlaceOfTheFirstParameterIsNotReported(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void N(
+                                        5, int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine), test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that a first parameter that is incomplete but holds a token is still reported on its first token, whatever
+    /// the list belongs to, each under LF and CRLF line endings
+    /// </summary>
+    /// <param name="parameterList">Parameter list every owner gets, with markup for the diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("(\n        {|RH5108:int|}, int b)", DisplayName = "Type without a name")]
+    [DataRow("(\n        {|RH5108:ref|}, int b)", DisplayName = "Modifier alone")]
+    [DataRow("(\n        {|RH5108:[|}A], int b)", DisplayName = "Attribute list alone")]
+    [Requirement("RH5108-001")]
+    [Requirement("RH5108-002")]
+    public async Task IncompleteFirstParameterWithATokenIsReportedForEveryKindOfList(string parameterList)
+    {
+        var testData = WriteListOfEveryOwner(parameterList);
+
+        await Verify(ConvertEndOfLine(testData, "\n"), test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        await Verify(ConvertEndOfLine(testData, "\r\n"), test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
     /// Verifies the interface example of RH5108-001: the parameter list of an interface, which parses but does not compile,
     /// is reported, and the fix joins the first parameter to the opening parenthesis, under LF and CRLF line endings
     /// </summary>
@@ -2404,6 +2485,77 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Writes a document that holds the given parameter list once for every kind of owner, and for a lambda in a local
+    /// declaration, a field, and an argument
+    /// </summary>
+    /// <param name="parameterList">Parameter list, with its parentheses</param>
+    /// <returns>The document, which need not compile</returns>
+    private static string WriteListOfEveryOwner(string parameterList)
+    {
+        const string template = """
+                                using System;
+
+                                delegate void D$list$;
+
+                                record R$list$;
+
+                                record struct T$list$;
+
+                                union U$list$;
+
+                                class P$list$
+                                {
+                                }
+
+                                struct S$list$
+                                {
+                                }
+
+                                interface I$list$
+                                {
+                                }
+
+                                static class E
+                                {
+                                    extension$list$
+                                    {
+                                    }
+                                }
+
+                                class C
+                                {
+                                    Func<int, int, int> _field = $list$ => 0;
+
+                                    C$list$
+                                    {
+                                    }
+
+                                    public static C operator +$list$ => null;
+
+                                    public static implicit operator int$list$ => 0;
+
+                                    void M$list$
+                                    {
+                                        void L$list$
+                                        {
+                                        }
+
+                                        Func<int, int, int> f = $list$ => 0;
+                                        Func<int, int, int> g = delegate $list$ { return 0; };
+
+                                        N($list$ => 0);
+                                    }
+                                }
+                                """;
+
+        return template.Replace("$list$", parameterList);
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 
