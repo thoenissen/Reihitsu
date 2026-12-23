@@ -455,7 +455,6 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 class D;
                                 #if X
                                 #endif
-
                                 """;
 
         AssertRuleResult(input, expected);
@@ -1344,24 +1343,24 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the end-of-file example of FMT-STRUCT-031: a semicolon that ends the file gives the output of the same file
-    /// without the semicolon, whether or not a line break follows it; a directive in front of it keeps the line break that ends
-    /// its line, and a comment in front of it ends the file without a line break
+    /// without the semicolon, whether or not a line break follows it; a directive or a comment in front of it ends the file
+    /// without a line break
     /// </summary>
     /// <param name="input">The class with the semicolon at the end of the file</param>
     /// <param name="expected">The class without it</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
     [DataRow("class A\n{\n    int _x;\n}\n#if X\n#endif\n;",
-             "class A\n{\n    int _x;\n}\n#if X\n#endif\n",
+             "class A\n{\n    int _x;\n}\n#if X\n#endif",
              DisplayName = "directive, without a final line break")]
     [DataRow("class A\n{\n    int _x;\n}\n#if X\n#endif\n;\n",
-             "class A\n{\n    int _x;\n}\n#if X\n#endif\n",
+             "class A\n{\n    int _x;\n}\n#if X\n#endif",
              DisplayName = "directive, with a final line break")]
     [DataRow("class A\n{\n    int _x;\n}\n#pragma warning disable CS0169\n;",
-             "class A\n{\n    int _x;\n}\n#pragma warning disable CS0169\n",
+             "class A\n{\n    int _x;\n}\n#pragma warning disable CS0169",
              DisplayName = "pragma, without a final line break")]
     [DataRow("class A\n{\n    int _x;\n}\n#nullable enable\n;   ",
-             "class A\n{\n    int _x;\n}\n#nullable enable\n",
+             "class A\n{\n    int _x;\n}\n#nullable enable",
              DisplayName = "nullable, whitespace behind the semicolon")]
     [DataRow("class A\n{\n    int _x;\n}\n// c\n;",
              "class A\n{\n    int _x;\n}\n\n// c",
@@ -1372,6 +1371,9 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     [DataRow("class A\n{\n    int _x;\n}\n// c\n;   ",
              "class A\n{\n    int _x;\n}\n\n// c",
              DisplayName = "comment, whitespace behind the semicolon")]
+    [DataRow("class A\n{\n    int _x;\n}\n\n/// x\n;",
+             "class A\n{\n    int _x;\n}\n\n/// x",
+             DisplayName = "documentation comment, without a final line break")]
     public void SpecificationExampleOfTheSemicolonAtTheEndOfTheFileLeavesTheFinalLineBreakToCleanup(string input, string expected)
     {
         AssertRuleResult(input, expected);
