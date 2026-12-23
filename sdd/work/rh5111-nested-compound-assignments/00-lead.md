@@ -23,6 +23,7 @@ The issues share one mechanism: which assignments RH5111 judges.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Start | The harness did not register the agent definitions under `.claude/agents/`, because the repository was attached during the session | Spawn every role as a general-purpose agent that reads its wrapper and role file, with the wrapper's model tier and effort passed as arguments | Role separation and tiers stay as defined; only the tool allow-list is stated in the prompt instead of enforced | Process only | - |
 
 ## Follow-up candidates
 
