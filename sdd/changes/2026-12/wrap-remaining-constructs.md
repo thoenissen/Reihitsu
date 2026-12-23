@@ -4,14 +4,14 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-089 to FMT-BREAK-101, FMT-INDENT-042 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-082, FMT-BREAK-083, SHARED-CHAIN-002 (changed); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024, FMT-PIPE-027, FMT-PIPE-042 (changed: the layout of a `for` header and a tuple); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
+| Affected requirements | FMT-BREAK-089 to FMT-BREAK-101, FMT-INDENT-042 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-082, FMT-BREAK-083, SHARED-CHAIN-002 (changed); FMT-BREAK-017, FMT-BREAK-021, FMT-BREAK-046, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-082, FMT-PIPE-024, FMT-PIPE-042, SHARED-CHAIN-002 (changed: a construct in a `for` header that cannot stand on one line); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024, FMT-PIPE-027, FMT-PIPE-042 (changed: the layout of a `for` header and a tuple); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
 | Depends on | [The wrap by width](wrap-by-width.md) |
 
 ## What
 
 - **New break points.** A line longer than the maximum line length is also wrapped at a chain of binary operators (FMT-BREAK-089), a conditional expression (FMT-BREAK-091), a chain of `or` and `and` patterns (FMT-BREAK-092), a collection expression, a list, positional, or property pattern, and a `{ key, value }` element of a collection initializer (FMT-BREAK-093), an array initializer (FMT-BREAK-095), and a base list (FMT-BREAK-096). Each gets the multi-line form it has today, except that an array initializer gets one element per line. The order is the one of the other break points: the outermost first, and of two side by side the last (FMT-BREAK-079, FMT-BREAK-080). The one new exception is a `case` label, whose pattern breaks before its `when` guard (FMT-BREAK-098).
 - **One line or stacked.** A construct the author broke in part is broken fully as soon as one of its lines is too long, whichever line that is, a line between the braces of a block or an initializer inside it included (FMT-BREAK-077). A method chain is such a construct (FMT-BREAK-082).
-- **`for` headers are on one line or one part per line.** A header that fits stands on one line, also when the author wrapped it. A header that is too long, or one of whose parts has to span several lines, gets its initializers, its condition, and its incrementors on a line each, an empty one included, and what stands inside a part is wrapped only when the line of that part is still too long (FMT-BREAK-099, FMT-INDENT-042).
+- **`for` headers are on one line or one part per line.** A header that fits stands on one line, also when the author wrapped it. A header that is too long, or one of whose parts has to span several lines, gets its initializers, its condition, and its incrementors on a line each, an empty one included, and what stands inside a part is wrapped only when the line of that part is still too long (FMT-BREAK-099, FMT-INDENT-042). An operator chain, a method chain, or an array initializer in a header that cannot stand on one line itself is stacked, however short its lines are.
 - **Tuples stand on one line.** Nothing in a tuple or on the left side of a deconstruction is wrapped because of its length, and the line breaks an author wrote there are joined, also when the line becomes too long. A tuple that cannot stand on one line gets one element per line (FMT-BREAK-100).
 - **Lines within the limit.** The layouts of `for` headers and tuples are the part of this change that also reaches them.
 - **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a tuple type (FMT-BREAK-097), and an operator directly in an index or in the size of an array (FMT-BREAK-101). What stands inside or in front of them is wrapped.
@@ -2517,6 +2517,8 @@ class C
 }
 ```
 
+An operator chain, a method chain, or an array initializer in a `for` header that cannot stand on one line comes out stacked from each of these fixes that lays it out (item 29), since its layout depends on no line length.
+
 ### 24. CLI and Playground
 
 | Input | Before (`main`) | After |
@@ -3035,6 +3037,415 @@ class C
 }
 ```
 
+### 29. Formatter · operator chains, method chains, and arrays in a `for` header that cannot stand on one line
+
+An operator chain, a method chain, or an array initializer in a `for` header is stacked completely when a line break has to stay in it — code between braces, a comment that keeps a line break, a nested `? :`, or a string over several lines —, however short its lines are. A construct inside it that can stand on one line stays on one line. The same construct in the header of an `if`, a `while`, or a `foreach`, or in a statement, keeps the author's layout as before.
+
+Input:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Order
+{
+    public string Owner { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(List<Order> orders, dynamic access, dynamic module, int limit)
+    {
+        for (var index = 0; index < limit && orders.Skip(index).Any(order => { return access.Permits(order.Owner, module.Owner, module.Name); }); index++)
+        {
+        }
+
+        for (var index = 0; index < limit && orders.Any(order => { return order.IsActive; }); index++)
+        {
+        }
+
+        for (var index = 0; module.IsActive /* c */ && access.Permits(module.Name) && module.IsKnown; index++)
+        {
+        }
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Order
+{
+    public string Owner { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(List<Order> orders, dynamic access, dynamic module, int limit)
+    {
+        for (var index = 0; index < limit && orders.Skip(index).Any(order =>
+                                                                    {
+                                                                        return access.Permits(order.Owner,
+                                                                                              module.Owner,
+                                                                                              module.Name);
+                                                                    }); index++)
+        {
+        }
+
+        for (var index = 0; index < limit && orders.Any(order =>
+                                                        {
+                                                            return order.IsActive;
+                                                        }); index++)
+        {
+        }
+
+        for (var index = 0; module.IsActive /* c */ && access.Permits(module.Name) && module.IsKnown; index++)
+        {
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Order
+{
+    public string Owner { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(List<Order> orders, dynamic access, dynamic module, int limit)
+    {
+        for (var index = 0;
+             index < limit
+             && orders.Skip(index)
+                      .Any(order =>
+                           {
+                               return access.Permits(order.Owner,
+                                                     module.Owner,
+                                                     module.Name);
+                           });
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             index < limit
+             && orders.Any(order =>
+                           {
+                               return order.IsActive;
+                           });
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             module.IsActive /* c */
+             && access.Permits(module.Name)
+             && module.IsKnown;
+             index++)
+        {
+        }
+    }
+}
+```
+
+The other places in a header, and what the rule does not reach: a method chain, an array and its row, a string over two lines, and a tuple on one side; an operator chain in front of a comment, a comparison with a number, an operator directly in an index, code between the braces, and a `while` statement on the other.
+
+Input:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, int limit)
+    {
+        for (var name = names.Where(item => { return item.Length > 3; }).OrderBy(item => item.Length).First(); limit > 0; limit--)
+        {
+        }
+
+        for (int[,] table = { { 1, 2 }, { 3, names.Sum(item => { return item.Length; }) } }; limit > 0; limit--)
+        {
+        }
+
+        for (var index = 0; index < limit; index = Math.Max(index + limit + 1, // the next one
+                                                             limit))
+        {
+        }
+    }
+
+    void N(List<string> names, int[] values, string text, int limit)
+    {
+        for (var index = 0; index < limit && text != @"first
+second" && index != 9; index++)
+        {
+        }
+
+        for (var index = 0; names.Count(item => { return item.Length > 3 && item != text; }) > 0; index++)
+        {
+        }
+
+        for (var index = 0; index < limit; index = values[index + 1 + names.Sum(item => { return item.Length; })])
+        {
+        }
+
+        for (var pair = (limit + names.Sum(item => { return item.Length; }) + 1, 2); pair.Item1 > limit; limit++)
+        {
+        }
+
+        while (limit > 0 && names.Any(item => { return item.Length > limit; }) && text != null)
+        {
+        }
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, int limit)
+    {
+        for (var name = names.Where(item =>
+                                    {
+                                        return item.Length > 3;
+                                    }).OrderBy(item => item.Length).First(); limit > 0; limit--)
+        {
+        }
+
+        for (int[,] table = {
+                                { 1, 2 },
+                                {
+                                    3, names.Sum(item =>
+                                                 {
+                                                     return item.Length;
+                                                 })
+                                }
+                            }; limit > 0; limit--)
+        {
+        }
+
+        for (var index = 0; index < limit; index = Math.Max(index + limit + 1, // the next one
+                                                            limit))
+        {
+        }
+    }
+
+    void N(List<string> names, int[] values, string text, int limit)
+    {
+        for (var index = 0; index < limit && text != @"first
+second" && index != 9; index++)
+        {
+        }
+
+        for (var index = 0; names.Count(item =>
+                                        {
+                                            return item.Length > 3 && item != text;
+                                        }) > 0; index++)
+        {
+        }
+
+        for (var index = 0; index < limit; index = values[index + 1 + names.Sum(item =>
+                                                                                {
+                                                                                    return item.Length;
+                                                                                })])
+        {
+        }
+
+        for (var pair = (limit + names.Sum(item =>
+                                           {
+                                               return item.Length;
+                                           }) + 1, 2); pair.Item1 > limit; limit++)
+        {
+        }
+
+        while (limit > 0 && names.Any(item =>
+                                      {
+                                          return item.Length > limit;
+                                      }) && text != null)
+        {
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, int limit)
+    {
+        for (var name = names.Where(item =>
+                                    {
+                                        return item.Length > 3;
+                                    })
+                             .OrderBy(item => item.Length)
+                             .First();
+             limit > 0;
+             limit--)
+        {
+        }
+
+        for (int[,] table = {
+                                { 1, 2 },
+                                {
+                                    3,
+                                    names.Sum(item =>
+                                              {
+                                                  return item.Length;
+                                              })
+                                }
+                            };
+             limit > 0;
+             limit--)
+        {
+        }
+
+        for (var index = 0;
+             index < limit;
+             index = Math.Max(index + limit + 1, // the next one
+                              limit))
+        {
+        }
+    }
+
+    void N(List<string> names, int[] values, string text, int limit)
+    {
+        for (var index = 0;
+             index < limit
+             && text != @"first
+second"
+             && index != 9;
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             names.Count(item =>
+                         {
+                             return item.Length > 3 && item != text;
+                         }) > 0;
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             index < limit;
+             index = values[index + 1 + names.Sum(item =>
+                                                  {
+                                                      return item.Length;
+                                                  })])
+        {
+        }
+
+        for (var pair = (limit
+                         + names.Sum(item =>
+                                     {
+                                         return item.Length;
+                                     })
+                         + 1,
+                         2);
+             pair.Item1 > limit;
+             limit++)
+        {
+        }
+
+        while (limit > 0 && names.Any(item =>
+                                      {
+                                          return item.Length > limit;
+                                      }) && text != null)
+        {
+        }
+    }
+}
+```
+
+A line break that the wrap writes next to a comment decides the layout as an authored one does: the `or` chain fits behind the broken argument list, so it stays on its line.
+
+Input:
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic module)
+    {
+        for (var index = 0; access.Permits(module.DisplayName, /* the owner */ module.Owner) is 1000 or 2000 or 3; index++)
+        {
+        }
+
+        for (var index = 0; index < 9 /* all */ && module.IsActive; index++)
+        {
+        }
+    }
+}
+```
+
+Before (`main`):
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic module)
+    {
+        for (var index = 0; access.Permits(module.DisplayName, /* the owner */ module.Owner) is 1000 or 2000 or 3; index++)
+        {
+        }
+
+        for (var index = 0; index < 9 /* all */ && module.IsActive; index++)
+        {
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic module)
+    {
+        for (var index = 0;
+             access.Permits(module.DisplayName, /* the owner */
+                            module.Owner) is 1000 or 2000 or 3;
+             index++)
+        {
+        }
+
+        for (var index = 0; index < 9 /* all */ && module.IsActive; index++)
+        {
+        }
+    }
+}
+```
+
 ## Decisions
 
 ### The order, the forms, and authored layout — maintainer, 1.9.0 question round, questions 3 and 4, answer A each
@@ -3119,6 +3530,22 @@ What follows from the rule and from unchanged requirements:
 - A comment in front of the first part or behind the last one that keeps its line break gives every part its own line as well, since the header cannot stand on one line.
 - A code fix joins a header that formatting broke because of its length, as the maintainer decided for `orderby` clauses ([The wrap by width](wrap-by-width.md), question 12), and SHARED-FIX-014 demands it: a fix knows no maximum line length.
 
+### Constructs in a `for` header that cannot stand on one line — maintainer, eighth batch, question 15, answer A
+
+An operator chain, a method chain, or an array initializer in a `for` header that cannot stand on one line, because of code between braces or a comment that keeps a line break, is stacked completely, however short its lines are. The list of the three is complete, since the other constructs already behave so. `if`, `while`, `foreach`, and statements are unchanged.
+
+Without the rule, formatting a header twice gave two layouts: the first run stacked the chain because a line between the braces was too long, and the second one joined it, because the first had wrapped that line. The answer lets only the line breaks that have to stay decide.
+
+What follows from the answer, from the earlier ones, and from unchanged requirements:
+
+- What decides is the line break that has to stay, not what keeps it. A nested `? :` and a string over several lines keep a header on several lines like code between braces and a comment (above), so a chain around one of them is stacked too.
+- Where one of the other constructs did not behave so, it now does: an `or` or `and` pattern chain is stacked also when the line break stands inside one of its patterns.
+- A chain is stacked only when the line break stands inside it. An operand, a row, or an element that can stand on one line stays on one line.
+- An operator directly in an index or in the size of an array and a comparison with a literal still stay on their line (questions 1, 12, and 14), since they are no break points; a chain with one call has nothing to stack. Code between braces is laid out as anywhere else.
+- A tuple in a header is part of the header, so a chain in it follows the rule. A tuple in any other statement keeps its layout.
+- A line break the wrap writes next to a comment stays in the next run like an authored one. The header is laid out again as soon as the wrap writes it, so both runs give the same layout.
+- A code fix gives such a construct the same layout, since the rule depends on no length.
+
 ### `case` labels — maintainer, second batch, question 3, answer B
 
 The pattern breaks before its `when` guard, as the parameter list of a primary constructor breaks before its base list. The guard breaks only when its own line is still too long.
@@ -3167,6 +3594,8 @@ The maintainer's answers and the two issues name no other construct. The line br
 - **Keeping the operator chain or the array around a long line between braces as written** — rejected by the maintainer: the construct is on several lines anyway.
 - **Leaving the calls behind a lambda's block or behind arguments on several lines on their last line when a line of the method chain is too long** — rejected by the maintainer: the chain is on one line or stacked.
 - **Giving an empty part of a `for` header no line of its own, or breaking the header only between two parts with code** — rejected by the maintainer: every part gets its line.
+- **Keeping an operator chain, a method chain, or an array initializer in a `for` header on the lines around the braces or the comment while its lines fit** — rejected by the maintainer (question 15, answer B): the construct is on several lines anyway, and stacked it shows its operands, calls, or elements one below the other.
+- **Keeping the line breaks an earlier run wrote in a `for` header** — rejected: they cannot be told from authored ones, which are joined.
 - **Laying out the right side of a deconstruction on one line, or the code between braces in a tuple or a `for` header without a wrap** — rejected by the maintainer: both are laid out as anywhere else.
 - **Breaking the `when` guard of a `case` label before its pattern** — rejected by the maintainer: the `when` gets a line of its own in any case.
 - **Breaking a tuple into one element per line, or only a deconstruction that declares its variables, or keeping an authored wrap in a tuple** — rejected by the maintainer: a tuple is on one line where it can stand on one.

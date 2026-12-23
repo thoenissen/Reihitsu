@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `DeclarationSemicolonLineBreakRewriter`, `AttachedPartLineStartRewriter`, `AttachedPartGapUtilities`, `ContinuationJoinRewriter`, `JoinedGap`, `JoinedGapUtilities`, `JoinedConstructUtilities`, `JoinedConstructJoinRewriter`, `JoinedConstructLineBreakRewriter`, `JoinedLineStarts` |
-| Uses | FMT-BLANK-001, FMT-INDENT-012, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-042, FMT-PIPE-002, FMT-PIPE-042, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-SPACE-040, FMT-SPACE-044, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-021, FMT-UNSUP-024, SHARED-CHAIN-001, SHARED-CHAIN-005, SHARED-FIX-014 |
+| Uses | FMT-BLANK-001, FMT-INDENT-012, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-042, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-042, FMT-SPACE-002, FMT-SPACE-021, FMT-SPACE-024, FMT-SPACE-029, FMT-SPACE-030, FMT-SPACE-031, FMT-SPACE-040, FMT-SPACE-044, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-017, FMT-STRUCT-021, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-021, FMT-UNSUP-024, SHARED-CHAIN-001, SHARED-CHAIN-005, SHARED-FIX-014 |
 
 This spec covers the line breaks of the joins that put a token onto the line of the code in front of it: declaration semicolons, attached parts, the closing parenthesis of an argument list, and the continuations behind keywords, operators, and names. It also covers two constructs whose authored line breaks are all joined: the header of a `for` statement, with the lines it gets when it does not fit on one, and a tuple. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -3353,26 +3353,31 @@ class C
 
 ### FMT-BREAK-099 — The header of a `for` statement is on one line or one part per line
 
-The header of a `for` statement — from the `for` keyword through the header's closing parenthesis — MUST stand on one line when it can and that line is within the maximum line length. Otherwise, each of its three parts — the initializers, the condition, and the incrementors — MUST start a line of its own, also when it is empty: the first part stays behind the opening parenthesis, a line break stands behind each `;`, and the later parts align under the first (FMT-INDENT-042). Which of the two layouts a header has follows from its code, its comments, and its length, never from the line breaks the author wrote in it.
+The header of a `for` statement — from the `for` keyword through the header's closing parenthesis — MUST stand on one line when it can and that line is within the maximum line length. Otherwise, each of its three parts — the initializers, the condition, and the incrementors — MUST start a line of its own, also when it is empty: the first part stays behind the opening parenthesis, a line break stands behind each `;`, and the later parts align under the first (FMT-INDENT-042). Which of the two layouts a header has, and what is broken inside a part, follows from its code, its comments, its length, and the line breaks that have to stay in it, never from the other line breaks an author or an earlier run of the formatter wrote there.
 
 - **Authored line breaks.** Every line break between two tokens of the header, between the parts or inside one, MUST be removed, and the blank lines of its gap with it, apart from those the third and the last bullet name. The join takes precedence over every requirement that keeps or completes a line break the author wrote inside a construct of the header, such as FMT-BREAK-012, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, and SHARED-CHAIN-005. The length is measured on the line the join gives.
-- **A header that is too long.** The header is a break point (FMT-BREAK-077) that contains its parts, so the line breaks behind the `;` come first, and what stands inside a part — a chain, a list, an operator chain, a conditional expression, and every other break point — MUST be broken only when the line of that part is still longer than the maximum (FMT-BREAK-079). An authored wrap inside a part whose line fits is therefore joined, also when the header as a whole does not fit on one line.
+- **A header that is too long.** The header is a break point (FMT-BREAK-077) that contains its parts, so the line breaks behind the `;` come first, and what stands inside a part — a chain, a list, an operator chain, a conditional expression, and every other break point — MUST be broken only when the line of that part is still longer than the maximum (FMT-BREAK-079), or when the construct itself cannot stand on one line (*A construct that cannot stand on one line*). An authored wrap inside a part whose line fits is therefore joined, also when the header as a whole does not fit on one line.
 - **A header that cannot stand on one line.** Each part MUST start its own line, however short the lines are, when a line break is left in the header after the joins, one of these:
   - the line break of a gap that holds a comment, a directive, or disabled text (FMT-BREAK-001);
   - the line breaks of a construct that spans several lines also when it is written on one line, as the requirements that lay it out state: the braces and the statements of a lambda's block (FMT-BREAK-002, FMT-BREAK-006), the elements of an object initializer (FMT-BREAK-021), the arms of a switch expression (FMT-BREAK-060), the branches of a nested conditional expression (FMT-BREAK-018), a tuple that cannot stand on one line (FMT-BREAK-100), and what these make of a construct around them, such as an argument list that holds one of them and a second argument (FMT-BREAK-013);
   - a line break inside the text of a string or of a comment (FMT-PIPE-002).
 
   The other line breaks of the header are still removed.
+- **A construct that cannot stand on one line.** Every construct in the header that is a break point (FMT-BREAK-077) and holds, between its first and its last token and at any depth, one of the line breaks the bullet above names MUST get its whole multi-line form, the one the wrap by width gives it, however short its lines are and whatever the maximum line length. The line breaks between the braces of a block, an initializer, or a switch expression inside the construct count. An operator chain therefore starts a line at every operator (FMT-BREAK-089), a member-access chain in front of every link behind its first invoked link (FMT-BREAK-082), and an array initializer at every element (FMT-BREAK-095); a pattern chain starts a line at every combinator (FMT-BREAK-092), also when the line break stands inside one of its patterns, such as in a string; every other break point already gets this form from the requirement that lays it out. This holds wherever the joins of this requirement reach: in each of the three parts, in the arguments of a call, in an index, in an interpolation, where FMT-BREAK-044 allows a line break, and in a tuple (FMT-BREAK-100). It does not hold for these:
+  - a construct that can stand on one line inside one that cannot, such as the operand `index < limit` of a condition, a row of an array, or an element of a list: it holds none of these line breaks and is judged by the length of its line alone. A line break in front of the construct's first token or behind its last one is not inside it;
+  - a construct that is no break point, such as a comparison with a literal (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a chain with one call (FMT-BREAK-082), and an operator directly in an index or an array size (FMT-BREAK-101). It keeps the line break that has to stay, with what the requirement that lays it out writes for such a line break, such as SHARED-CHAIN-005 for a chain with one call behind a comment, and nothing else in it is broken;
+  - a construct between the braces the last bullet names, which is laid out as anywhere else.
+- **A line break the wrap writes next to a comment.** When the wrap by width breaks a gap of the header that holds a comment, outside the braces the last bullet names, the line break has to stay from then on (FMT-BREAK-001), as if the author had written it, since the next run of the formatter cannot join it either. The formatter MUST then lay out the header again with that line break in it: it MUST join the other line breaks the wrap wrote in the header, and break again only what the length or the bullet above still breaks. A header therefore gets the same layout whether the author or the wrap broke the line next to the comment.
 - **Several initializers or incrementors.** The initializers are one part, and so are the incrementors, however many there are. The gaps behind the commas between them are no gaps of a break point: they are joined like every other gap of the header and MUST NOT be broken because of the length.
 - **An empty part.** A header without an initializer, a condition, or an incrementor stands on one line like any other when it can and that line fits, such as `for (;;)` and `for (; isActive;)`. Otherwise its empty parts get their lines like the others: the first `;` stays behind the opening parenthesis when there is no initializer, the second `;` stands alone on its line when there is no condition, and the closing parenthesis stands alone on its line when there is no incrementor. Behind an incrementor, the closing parenthesis stays on the incrementor's line, and each `;` stays on the line of the part it ends.
-- **The line breaks stay in the run.** The phases that lay out the wrapped document again (FMT-PIPE-042) MUST keep the line breaks the wrap wrote in a header, behind a `;` and inside a part, although they join the same line breaks when an author wrote them. Where another line break moves a header the wrap has broken to columns in which it fits, the formatter MUST join it again.
+- **The line breaks stay in the run.** The phases that lay out the wrapped document again (FMT-PIPE-042) MUST keep the line breaks the wrap wrote in a header, behind a `;` and inside a part, although they join the same line breaks when an author wrote them, apart from the join the bullet above asks for. Where another line break moves a header the wrap has broken to columns in which it fits, the formatter MUST join it again, apart from a line break that has to stay.
 - **Code between braces.** The code between the braces of a block, of an initializer FMT-BREAK-021 always lays out over several lines, or of a switch expression inside the header is laid out as anywhere else: a wrap the author wrote there stays, and a line that is too long is wrapped.
 
 This holds for the `for` statement only. The headers of `foreach`, `while`, `if`, `using`, and every other statement keep an authored wrap and are wrapped because of their length like any other line; so is the body of the `for` statement.
 
 A code fix lays a header out without a maximum line length (SHARED-FIX-014), so it joins a header the formatter broke because of its length, and formatting the document breaks it again.
 
-Why: The three parts of the header are read as one, and a line break inside one of them puts the next part far to the right behind the end of the broken one. A header on several lines is therefore read by its parts, one below the other, and a mix of one line and several is not. The maintainer decided the layouts, that a header an author wrapped is joined where it fits, that the parts break before what stands inside them, that one part that has to span several lines gives every part a line of its own, and that an empty part gets its line too: a header that is not on one line then always has its three parts one below the other. No rule reports a wrapped header; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: The three parts of the header are read as one, and a line break inside one of them puts the next part far to the right behind the end of the broken one. A header on several lines is therefore read by its parts, one below the other, and a mix of one line and several is not. The maintainer decided the layouts, that a header an author wrapped is joined where it fits, that the parts break before what stands inside them, that one part that has to span several lines gives every part a line of its own, and that an empty part gets its line too: a header that is not on one line then always has its three parts one below the other. The maintainer also decided that an operator chain, a method chain, or an array initializer in a header is stacked when code between braces or a comment keeps it on several lines: a header is one line or stacked, and so is what stands in it. Because the header's line breaks are joined before it is laid out, a construct that was stacked only because a line in it was too long would come out in another layout in the next run, once that line is wrapped; the line breaks that stay are the same in every run, so they decide (FMT-PIPE-004). No rule reports a wrapped header; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example — with the maximum line length 80; the first header fits, the second is joined and fits, the third one's joined line has 87 characters, and in the last two a part's line is still too long; the headers of the `foreach` and the `while` statement are wrapped like any other line:
 
@@ -3659,6 +3664,269 @@ class C
 }
 ```
 
+Example — with the maximum line length 80; in the first two headers, the block of a lambda keeps the `&&` chain on several lines, and in the first one also the method chain, while `index < limit` stands on one line; the third header is too long, and so is the line of its condition, whose first operator stands behind a comment:
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Order
+{
+    public string Owner { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(List<Order> orders, dynamic access, dynamic module, int limit)
+    {
+        for (var index = 0; index < limit && orders.Skip(index).Any(order => { return access.Permits(order.Owner, module.Owner, module.Name); }); index++)
+        {
+        }
+
+        for (var index = 0; index < limit && orders.Any(order => { return order.IsActive; }); index++)
+        {
+        }
+
+        for (var index = 0; module.IsActive /* c */ && access.Permits(module.Name) && module.IsKnown; index++)
+        {
+        }
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+using System.Linq;
+
+class Order
+{
+    public string Owner { get; set; }
+
+    public bool IsActive { get; set; }
+}
+
+class C
+{
+    void M(List<Order> orders, dynamic access, dynamic module, int limit)
+    {
+        for (var index = 0;
+             index < limit
+             && orders.Skip(index)
+                      .Any(order =>
+                           {
+                               return access.Permits(order.Owner,
+                                                     module.Owner,
+                                                     module.Name);
+                           });
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             index < limit
+             && orders.Any(order =>
+                           {
+                               return order.IsActive;
+                           });
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             module.IsActive /* c */
+             && access.Permits(module.Name)
+             && module.IsKnown;
+             index++)
+        {
+        }
+    }
+}
+```
+
+Example — with the maximum line length 80; the method chain, the array and its second row, the condition with the string over two lines, and the chain in the tuple cannot stand on one line and are stacked; the first row and the `+` chain in front of the comment can; the comparison with `0`, the operators directly in the index, and the operator between the braces stay on their lines, and so does the `&&` chain of the `while` statement:
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, int limit)
+    {
+        for (var name = names.Where(item => { return item.Length > 3; }).OrderBy(item => item.Length).First(); limit > 0; limit--)
+        {
+        }
+
+        for (int[,] table = { { 1, 2 }, { 3, names.Sum(item => { return item.Length; }) } }; limit > 0; limit--)
+        {
+        }
+
+        for (var index = 0; index < limit; index = Math.Max(index + limit + 1, // the next one
+                                                             limit))
+        {
+        }
+    }
+
+    void N(List<string> names, int[] values, string text, int limit)
+    {
+        for (var index = 0; index < limit && text != @"first
+second" && index != 9; index++)
+        {
+        }
+
+        for (var index = 0; names.Count(item => { return item.Length > 3 && item != text; }) > 0; index++)
+        {
+        }
+
+        for (var index = 0; index < limit; index = values[index + 1 + names.Sum(item => { return item.Length; })])
+        {
+        }
+
+        for (var pair = (limit + names.Sum(item => { return item.Length; }) + 1, 2); pair.Item1 > limit; limit++)
+        {
+        }
+
+        while (limit > 0 && names.Any(item => { return item.Length > limit; }) && text != null)
+        {
+        }
+    }
+}
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class C
+{
+    void M(List<string> names, int limit)
+    {
+        for (var name = names.Where(item =>
+                                    {
+                                        return item.Length > 3;
+                                    })
+                             .OrderBy(item => item.Length)
+                             .First();
+             limit > 0;
+             limit--)
+        {
+        }
+
+        for (int[,] table = {
+                                { 1, 2 },
+                                {
+                                    3,
+                                    names.Sum(item =>
+                                              {
+                                                  return item.Length;
+                                              })
+                                }
+                            };
+             limit > 0;
+             limit--)
+        {
+        }
+
+        for (var index = 0;
+             index < limit;
+             index = Math.Max(index + limit + 1, // the next one
+                              limit))
+        {
+        }
+    }
+
+    void N(List<string> names, int[] values, string text, int limit)
+    {
+        for (var index = 0;
+             index < limit
+             && text != @"first
+second"
+             && index != 9;
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             names.Count(item =>
+                         {
+                             return item.Length > 3 && item != text;
+                         }) > 0;
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             index < limit;
+             index = values[index + 1 + names.Sum(item =>
+                                                  {
+                                                      return item.Length;
+                                                  })])
+        {
+        }
+
+        for (var pair = (limit
+                         + names.Sum(item =>
+                                     {
+                                         return item.Length;
+                                     })
+                         + 1,
+                         2);
+             pair.Item1 > limit;
+             limit++)
+        {
+        }
+
+        while (limit > 0 && names.Any(item =>
+                                      {
+                                          return item.Length > limit;
+                                      }) && text != null)
+        {
+        }
+    }
+}
+```
+
+Example — with the maximum line length 80; the wrap first breaks the pattern chain, which stands last on the line, and then the argument list, whose line break stands next to a comment; with that line break, the pattern chain fits on its line and is joined; the second header fits on one line, so nothing breaks next to its comment:
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic module)
+    {
+        for (var index = 0; access.Permits(module.DisplayName, /* the owner */ module.Owner) is 1000 or 2000 or 3; index++)
+        {
+        }
+
+        for (var index = 0; index < 9 /* all */ && module.IsActive; index++)
+        {
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(dynamic access, dynamic module)
+    {
+        for (var index = 0;
+             access.Permits(module.DisplayName, /* the owner */
+                            module.Owner) is 1000 or 2000 or 3;
+             index++)
+        {
+        }
+
+        for (var index = 0; index < 9 /* all */ && module.IsActive; index++)
+        {
+        }
+    }
+}
+```
+
 Example — with the maximum line length 80; the header in front fits on one line; every other one is too long or holds a lambda's block, and its empty parts get a line of their own:
 
 ```csharp
@@ -3787,7 +4055,7 @@ A tuple expression and the parenthesized names behind a `var` — in a deconstru
 - **Wherever the tuple stands.** The tuple may be a value, an argument, an operand, or the target of a deconstruction, whether its elements are existing variables (`(first, second) = …`) or declare them (`(string first, string second) = …`). The names behind a `var` are those of `var (first, second) = …`, `foreach (var (first, second) in …)`, and `is var (first, second)`.
 - **A tuple expression, not a tuple type.** `(string First, string Second) pair` is a type, which FMT-BREAK-097 leaves as written, and a positional pattern (`is (1, 2)`) is FMT-BREAK-022's and FMT-BREAK-093's.
 - **A construct around the tuple.** It is a break point like any other, and it counts a line break the join removes as FMT-BREAK-063 states: an argument list, an array initializer, and a conditional expression are judged on the line the tuple becomes, and a collection expression gets one element per line.
-- **A tuple that cannot stand on one line.** Every element behind the first MUST start a line of its own — under the first one in a tuple expression (FMT-INDENT-012), and as a continuation line, one level deeper than the line its construct starts on, for the names behind a `var` (FMT-INDENT-034) — however the author wrote the tuple, when a line break is left between its parentheses after the joins: the line break of a gap that holds a comment, a directive, or disabled text, a line break of a construct that spans several lines also when it is written on one line, or one inside the text of a string or of a comment, as FMT-BREAK-099 names them. The other line breaks inside the elements are still removed. A construct around the tuple counts it as one that spans several lines (FMT-BREAK-013).
+- **A tuple that cannot stand on one line.** Every element behind the first MUST start a line of its own — under the first one in a tuple expression (FMT-INDENT-012), and as a continuation line, one level deeper than the line its construct starts on, for the names behind a `var` (FMT-INDENT-034) — however the author wrote the tuple, when a line break is left between its parentheses after the joins: the line break of a gap that holds a comment, a directive, or disabled text, a line break of a construct that spans several lines also when it is written on one line, or one inside the text of a string or of a comment, as FMT-BREAK-099 names them. The other line breaks inside the elements are still removed, but in a tuple inside a `for` header, a construct that holds a line break which has to stay is stacked as FMT-BREAK-099 states. A construct around the tuple counts it as one that spans several lines (FMT-BREAK-013).
 - **The other side of a deconstruction.** What stands behind the `=` of a deconstruction and is no tuple is laid out as on the right side of any other assignment: a wrap the author wrote there stays, and a break point on a line that is too long is broken. The same holds for the collection a `foreach` statement iterates.
 - **Code between braces.** The code between the braces of a block, of an initializer FMT-BREAK-021 always lays out over several lines, or of a switch expression inside the tuple is laid out as anywhere else: a wrap the author wrote there stays, and a line that is too long is wrapped.
 
