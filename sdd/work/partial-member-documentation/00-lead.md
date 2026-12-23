@@ -68,6 +68,7 @@ Batch 2, in repair round 1: the maintainer chose the recommended option.
 | 12 | Audit 1, finding 1 | RH8203 on a part whose `<include>` of `<inheritdoc/>` stands in front of such a separator: `main` reports it, a declaration in one part is not reported | Like the declaration in one part, for both parts; narrows decision 5, whose other RH8203 reports stay. List it in the PR as Before and After | Keeping `main`'s report would need a second expansion only to keep a report on content the compiler ignores | Answered pattern of the recorded answer for RH8203 (`sdd/changes/2026-11/documentation-rules-reported-elements.md`, each part is judged on its own) | follows |
 | 13 | Repair round 1, spec author | RH8203 on an `<inheritdoc/>` written directly in a later documentation comment, in front of the separator (`09-spec-author.md`): extend decision 12 to it, or leave it | Leave it as on `main`; follow-up candidate | RH8203 is not one of the issue's rules, neither the run nor the repair changes this output, and extending would rebuild how RH8203 reads later comments | The output does not change; a case outside the issue is not asked (`squad/maintainer.md`) | - |
 | 14 | Repair round 1, implementer | Decision 13 again: RH8203 on an `<inheritdoc/>` written directly in a later documentation comment, in front of the separator | Replaces decision 13. RH8203 gives a part the verdict of a declaration in one part here too: not reported, on either part (option A in `09-spec-author.md`). `GetInheritdocOfPart` and its syntax branch go away. List it in the PR as Before and After | The reason of decision 13 turned out false: the repair does change this output, and `11-implementer.md` shows that keeping it needs code of its own, which adds a report `main` does not make on malformed XML. Decision 12 has the same case from an `<include>` | Answered pattern of the recorded answer for RH8203, as in decision 12 | follows |
+| 15 | Repair round 1, implementer | `PartialMemberDocumentationTests` has 3099 lines of code, RH2111 allows 3000 | Split the class by subject; no test or expected value changes. The test implementer owns it, not the cleaner | A suppression is not allowed, and a split is structure of a test | Tests only | follows |
 
 ## Follow-up candidates
 
@@ -81,9 +82,9 @@ None. The answer of batch 2 replaces decisions 12 to 14: RH8203's outputs are th
 
 ## Open worklist — repair round 1
 
-- Done: spec author (`14`), test implementer (`15`).
-- Implementer (`16`): the 26 failing RH8203 rows of `13` and `15`; the Release build error RH7110 that `15` names is the implementer's or the cleaner's.
+- Done: implementer (`16`).
+- Test implementer (`17`): split of the test class (decision 15).
 
 ## Next step
 
-After the worklist: cleaner (`17`), spec checker (`18`), auditor on the repair only (`19`), validator (`20`). Spawn the roles by their `subagent_type`.
+Cleaner (`18`), spec checker (`19`), auditor on the repair only (`20`), validator (`21`). Spawn the roles by their `subagent_type`.
