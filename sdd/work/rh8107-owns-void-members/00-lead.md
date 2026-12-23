@@ -41,4 +41,4 @@ None yet.
 
 ## Next step
 
-Tests written (`04-test-implementer.md`, commit `1e52984`; one red test, RH8106-003). Next: the implementer (`05-implementer.md`), then the cleaner.
+Implemented (`05-implementer.md`, commit `28fee54`). Next: the cleaner (`06-cleaner.md`), the spec checker (`07-spec-checker.md`), then section 6 of `squad/lead.md` and the auditor.
