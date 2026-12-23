@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-089 to FMT-BREAK-101, FMT-INDENT-042 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-082, FMT-BREAK-083, SHARED-CHAIN-002 (changed); FMT-BREAK-017, FMT-BREAK-021, FMT-BREAK-046, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-082, FMT-PIPE-024, FMT-PIPE-042, SHARED-CHAIN-002 (changed: a construct in a `for` header that cannot stand on one line); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024, FMT-PIPE-027, FMT-PIPE-042 (changed: the layout of a `for` header and a tuple); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
+| Affected requirements | FMT-BREAK-089 to FMT-BREAK-101, FMT-INDENT-042 (added); FMT-BREAK-086 (retired); FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-082, FMT-BREAK-083, SHARED-CHAIN-002 (changed); FMT-BREAK-017, FMT-BREAK-021, FMT-BREAK-046, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-082, FMT-PIPE-024, FMT-PIPE-042, SHARED-CHAIN-002 (changed: a construct in a `for` header that cannot stand on one line); FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-046, FMT-BREAK-087, FMT-PIPE-014 (changed: a construct on a line over the limit); FMT-BLANK-019, FMT-BREAK-041, FMT-BREAK-051, FMT-BREAK-056, FMT-BREAK-059, FMT-BREAK-063, FMT-INDENT-034, FMT-PIPE-024, FMT-PIPE-027, FMT-PIPE-042 (changed: the layout of a `for` header and a tuple); RH5308-007 (added); RH5111-004, RH5111-006 (changed: the code around the construct); the non-goals of `formatter/line-breaks.md` and `formatter/line-breaks-lists-expressions.md` |
 | Depends on | [The wrap by width](wrap-by-width.md) |
 
 ## What
@@ -17,7 +17,7 @@
 - **What stays no break point.** A comparison with `null`, `true`, `false`, or a number (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a tuple type (FMT-BREAK-097), and an operator directly in an index or in the size of an array (FMT-BREAK-101). What stands inside or in front of them is wrapped.
 - **Nothing is held back any more.** Until now a call inside or in front of one of these constructs stayed on its long line (FMT-BREAK-086). Every one of them is now a break point or never will be, so the requirement is retired.
 - **Otherwise, nothing changes within the limit.** A wrap the author wrote on lines that fit stays outside `for` headers and tuples, and so does an array's arrangement in rows.
-- **Code fixes.** They still never wrap a line because of its length (SHARED-FIX-014), but they format as the formatter does, so they join the line breaks in a `for` header or a tuple they lay out, or that holds what they lay out (FMT-PIPE-024), and give a header or a tuple that cannot stand on one line its new layout.
+- **Code fixes.** They still never wrap a line because of its length (SHARED-FIX-014), but they format as the formatter does, so they join the line breaks in a `for` header or a tuple they lay out, or that holds what they lay out (FMT-PIPE-024), and give a header or a tuple that cannot stand on one line its new layout. The one fix withheld there is that of RH5308 for a conditional in parentheses that is a branch of another one (RH5308-007).
 - **Documentation.** The CLI README lists the new places and the layout of the two constructs. This repository's own files are now formatted with the default maximum line length, so the instructions to pass a length to `scripts/format.sh` are gone.
 
 No analyzer reports an over-long line, a wrapped `for` header, or a wrapped tuple, and no rule page changes.
@@ -3529,6 +3529,175 @@ second" or "third" or null)
 }
 ```
 
+The RH5111 fix joins the line breaks in the construct it lays out for every kind of construct, an assignment behind a `?.` and a lambda's parameter included (FMT-PIPE-024, RH5111-004). For these two, it now also joins the line breaks that formatting joins in an argument (FMT-BREAK-015), as it did for every other assignment.
+
+Input:
+
+```csharp
+class Module
+{
+    public int Value;
+}
+
+class C
+{
+    void M(Module module, int limit)
+    {
+        for (var index = 0; index < limit; module?.Value
+                                                   = Sum(index,
+                                                         limit))
+        {
+        }
+
+        for (var sum = (int first, int second
+                                    = 1
+                                      + 2) => first + second; limit > 0; limit--)
+        {
+        }
+
+        var pair = (module?.Value
+                    = Sum(1,
+                          limit), 1);
+
+        First(module?.Value
+              = (
+                  limit));
+    }
+
+    int First(int? value)
+    {
+        return 0;
+    }
+
+    int Sum(int first, int second)
+    {
+        return first + second;
+    }
+}
+```
+
+Before (`main`), the RH5111 fix on each reported construct:
+
+```csharp
+class Module
+{
+    public int Value;
+}
+
+class C
+{
+    void M(Module module, int limit)
+    {
+        for (var index = 0; index < limit; module?.Value = Sum(index,
+                                                               limit))
+        {
+        }
+
+        for (var sum = (int first, int second = 1
+                                                + 2) => first + second; limit > 0; limit--)
+        {
+        }
+
+        var pair = (module?.Value = Sum(1,
+                                        limit), 1);
+
+        First(module?.Value = (
+            limit));
+    }
+
+    int First(int? value)
+    {
+        return 0;
+    }
+
+    int Sum(int first, int second)
+    {
+        return first + second;
+    }
+}
+```
+
+After:
+
+```csharp
+class Module
+{
+    public int Value;
+}
+
+class C
+{
+    void M(Module module, int limit)
+    {
+        for (var index = 0; index < limit; module?.Value = Sum(index, limit))
+        {
+        }
+
+        for (var sum = (int first, int second = 1 + 2) => first + second; limit > 0; limit--)
+        {
+        }
+
+        var pair = (module?.Value = Sum(1, limit), 1);
+
+        First(module?.Value = (limit));
+    }
+
+    int First(int? value)
+    {
+        return 0;
+    }
+
+    int Sum(int first, int second)
+    {
+        return first + second;
+    }
+}
+```
+
+The RH5308 fix is no longer offered for a conditional in parentheses that is a branch of another one, in a `for` header or a tuple (RH5308-007); the diagnostic stays, and formatting the document corrects it. For the inner conditionals in
+
+```csharp
+class C
+{
+    void M(bool a, bool b, int limit, int count)
+    {
+        for (var index = a ? limit : (b
+                                          ? count : limit); index < count; index++)
+        {
+        }
+
+        var pair = (a ? limit : ((b
+                                      ? count : limit)), 1);
+    }
+}
+```
+
+the fixes on `main`, applied together with those of the conditionals around them, gave
+
+```csharp
+class C
+{
+    void M(bool a, bool b, int limit, int count)
+    {
+        for (var index = a
+                             ? limit
+                             : (b
+                                    ? count
+                                    : limit); index < count; index++)
+        {
+        }
+
+        var pair = (a
+                        ? limit
+                        : ((b
+                                ? count
+                                : limit)), 1);
+    }
+}
+```
+
+and now only the fixes of the conditionals around them are offered.
+
 ## Decisions
 
 ### The order, the forms, and authored layout — maintainer, 1.9.0 question round, questions 3 and 4, answer A each
@@ -3627,7 +3796,7 @@ What follows from the answer, from the earlier ones, and from unchanged requirem
 - An operator directly in an index or in the size of an array and a comparison with a literal still stay on their line (questions 1, 12, and 14), since they are no break points; a chain with one call has nothing to stack. Code between braces is laid out as anywhere else.
 - A tuple in a header is part of the header, so a chain in it follows the rule. A tuple in any other statement keeps its layout.
 - A line break the wrap writes next to a comment, or a phase because of the wrap, stays in the next run like an authored one. The header is laid out again as soon as it is written, so both runs give the same layout.
-- A code fix gives such a construct the same layout, since the rule depends on no length.
+- A code fix gives such a construct the same layout, since the rule depends on no length. The one exception is a conditional in parentheses that is a branch of another one, whose RH5308 fix is withheld (RH5308-007): the formatter spreads it because of the conditional around it, which the fix does not format, and the input is rare.
 
 ### `case` labels — maintainer, second batch, question 3, answer B
 

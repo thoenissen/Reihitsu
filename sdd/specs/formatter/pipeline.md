@@ -2681,15 +2681,17 @@ The node-level entry points MUST give the phases the facts in the table below ab
 | Target position | For the target of a context: the column of the target's first token in the document as FMT-PIPE-017 counts it, and the target marked in the root by an annotation on its first token (FMT-PIPE-022) | none | none | the target |
 | Documentation boundary | Whether the root is something other than a compilation unit; when it is, one line break in front of a single-line documentation comment that leads the root is kept while the root's leading blank lines are removed | yes | yes | yes |
 | Chain continuation | Whether the root's parent continues the root's member-access chain (SHARED-CHAIN-001), so that the root is not the outermost node of its chain | none | the target | none |
-| One-line property | Whether the root is an accessor or an accessor list of a property, indexer, or event declaration that stands on one line apart from its attribute lists; it counts only while the root itself holds no line break, in its text or its leading trivia | none | the target | none |
-| List element | Whether the root is, or lies inside, an element of an argument, attribute-argument, parameter, type-parameter, function-pointer-parameter, tuple, attribute, or type-argument list, with no construct between the root and that element that lays out the lines inside it: a brace scope, an initializer, an anonymous object, a switch expression, a collection expression, a recursive, list, or parenthesized pattern, an accessor list, an interpolation hole, or a query body | none | the target | none |
-| Joined construct | Whether the root is, or lies inside, the header of a `for` statement or a tuple, whose line breaks FMT-BREAK-099 or FMT-BREAK-100 joins, with no block, no initializer FMT-BREAK-021 always lays out over several lines, and no switch expression between the root and that header or tuple | none | the target | none |
-| `for` header | Whether the joined construct is a `for` header: whether the root is, or lies inside, the header of a `for` statement, with none of the braces the joined-construct fact names between the two; a tuple between them makes no difference | none | the target | none |
-| Index or array size | Whether the root stands directly in an index or an array size, as FMT-BREAK-101 defines it for an operator | none | the target | none |
-| Element-access arguments | Whether the root is a bracketed argument list that holds an index, as FMT-BREAK-014 defines it | none | the target | none |
-| Case-label pattern | Whether a `case` label introduces the root as its pattern, directly or through `and`, `or`, and `not` patterns | none | the target | none |
-| Assigned collection initializer | Whether the root is a collection initializer on the right of an assignment | none | the target | none |
+| One-line property | Whether the root is an accessor or an accessor list of a property, indexer, or event declaration that stands on one line apart from its attribute lists; it counts only while the root itself holds no line break, in its text or its leading trivia | none | the target | the context |
+| List element | Whether the root is, or lies inside, an element of an argument, attribute-argument, parameter, type-parameter, function-pointer-parameter, tuple, attribute, or type-argument list, with no construct between the root and that element that lays out the lines inside it: a brace scope, an initializer, an anonymous object, a switch expression, a collection expression, a recursive, list, or parenthesized pattern, an accessor list, an interpolation hole, or a query body | none | the target | the context |
+| Joined construct | Whether the root is, or lies inside, the header of a `for` statement or a tuple, whose line breaks FMT-BREAK-099 or FMT-BREAK-100 joins, with no block, no initializer FMT-BREAK-021 always lays out over several lines, and no switch expression between the root and that header or tuple | none | the target | the context |
+| `for` header | Whether the joined construct is a `for` header: whether the root is, or lies inside, the header of a `for` statement, with none of the braces the joined-construct fact names between the two; a tuple between them makes no difference | none | the target | the context |
+| Index or array size | Whether the root stands directly in an index or an array size, as FMT-BREAK-101 defines it for an operator | none | the target | the context |
+| Element-access arguments | Whether the root is a bracketed argument list that holds an index, as FMT-BREAK-014 defines it | none | the target | the context |
+| Case-label pattern | Whether a `case` label introduces the root as its pattern, directly or through `and`, `or`, and `not` patterns | none | the target | the context |
+| Assigned collection initializer | Whether the root is a collection initializer on the right of an assignment | none | the target | the context |
 | Followed by disabled text | Whether disabled text lies, in the document, in the leading trivia of the token behind the root's last token, the end-of-file token included | none | the target | the context |
+
+The facts about the construct the root stands in — from the one-line property to the assigned collection initializer in the table — MUST be decided for a context exactly as for a target: a context can itself stand inside a `for` header, a tuple, or a list element, as the member-access chain around an assignment behind a `?.` and the parameter list of a lambda do, which the RH5111 fix passes. Two rows hold none for a context because no caller passes one they would describe: a context never continues the chain around it, since the RH5111 fix passes the outermost node of the chain, and the depth anchor is excluded as FMT-PIPE-036 and FMT-PIPE-041 state.
 
 These decisions MUST read the facts instead of the neighbour or the ancestor they would read if the root were part of the document:
 
@@ -2704,7 +2706,7 @@ No fact describes the code in front of the root beyond the column at which its l
 
 What follows the root's last token MUST be decided as at the end of a file, apart from the followed-by-disabled-text fact: the node-in-document entry points write back the target's trailing trivia from the document (FMT-PIPE-010), and the caller of `FormatNode` decides what follows the node. Disabled text behind the root is the one exception: another build configuration can read a semicolon in it behind an empty type at the end of the root, and converting that type would give that build a second one (FMT-STRUCT-018). `FormatNode` gets no such fact, so for it the root is followed by nothing, as at the end of a file.
 
-Why: A fact that holds a node or trivia of the document carries positions in a tree the root no longer belongs to, and a rule that forbids reading them cannot be enforced. The values in the table are what the phases use: where the root stands and where its first line begins, whether the root is the `if` of an `else if` on its `else`'s line or a statement on its label's line, and, for the construct the root stands in, the one answer each line-break decision takes from the root's ancestors. A decision that got no fact would decide as if the root were a construct of its own: a target inside an argument would get its interior wraps kept rather than joined. Any other fact about the code in front of the root would decide nothing that reaches the result: the node-in-document entry points have the indentation phase lay out the target's other lines from the column the written-back trivia leaves its first token in (FMT-PIPE-017), and the caller of `FormatNode` decides what stands around the node (FMT-PIPE-012).
+Why: A fact that holds a node or trivia of the document carries positions in a tree the root no longer belongs to, and a rule that forbids reading them cannot be enforced. The values in the table are what the phases use: where the root stands and where its first line begins, whether the root is the `if` of an `else if` on its `else`'s line or a statement on its label's line, and, for the construct the root stands in, the one answer each line-break decision takes from the root's ancestors. A decision that got no fact would decide as if the root were a construct of its own: a target inside an argument would get its interior wraps kept rather than joined. The same holds for a context: its target is laid out as a part of it, so a context in a `for` header that got no fact would keep the wraps inside the target that formatting the document joins. Any other fact about the code in front of the root would decide nothing that reaches the result: the node-in-document entry points have the indentation phase lay out the target's other lines from the column the written-back trivia leaves its first token in (FMT-PIPE-017), and the caller of `FormatNode` decides what stands around the node (FMT-PIPE-012).
 
 Example — `FormatNodeInDocumentAsync` with the statement `Call(1,  2);` as target, behind `var a = 1;` without a blank line: the target's leading trivia is written back as it stands, so no blank line is inserted, where document-level formatting inserts one (FMT-BLANK-001):
 
@@ -2731,6 +2733,61 @@ class C
 ```
 
 `FormatNode` with the same statement returns `        Call(1, 2);`: its caller decides what stands in front of the node.
+
+Example — `FormatNodeInDocumentWithContextAsync` with the assignment `.Value = Sum(…)` as target and the conditional access `module?.Value = Sum(…)` around it as context: the context lies inside the header of a `for` statement, so every line break in the target is joined (FMT-BREAK-099), as formatting the document joins it. In the second statement no construct of the table stands around the context, so the line break between the arguments stays:
+
+```csharp
+class Module
+{
+    public int Value;
+}
+
+class C
+{
+    void M(Module module, int limit)
+    {
+        for (var index = 0; index < limit; module?.Value
+                                               = Sum(index,
+                                                     limit))
+        {
+        }
+
+        module?.Value
+            = Sum(1,
+                  limit);
+    }
+
+    int Sum(int first, int second)
+    {
+        return first + second;
+    }
+}
+```
+
+```csharp
+class Module
+{
+    public int Value;
+}
+
+class C
+{
+    void M(Module module, int limit)
+    {
+        for (var index = 0; index < limit; module?.Value = Sum(index, limit))
+        {
+        }
+
+        module?.Value = Sum(1,
+                            limit);
+    }
+
+    int Sum(int first, int second)
+    {
+        return first + second;
+    }
+}
+```
 
 ### FMT-PIPE-025 — No phase decides a line break or a blank line from a later phase's
 
