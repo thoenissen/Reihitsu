@@ -43,5 +43,5 @@ First batch (questions 1 to 3 of `01-spec-author.md`); the maintainer answered a
 ## State
 
 - The run continues in a second session; the first spec-author spawn ran in the first one, so `scripts/usage.sh` may not show it (state this in the run's note).
-- Last step finished: implementer, `tests pass` (`06-implementer.md`, 9ae1446).
-- Next step: cleaner (`07-cleaner.md`), then spec checker, then the auditor.
+- Last step finished: cleaner, `clean`, Release build green (`07-cleaner.md`).
+- Next step: spec checker (`08-spec-checker.md`), then the auditor (`09-auditor.md`, full audit).
