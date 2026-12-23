@@ -44,7 +44,7 @@ First batch, answered 2026-12-23: the recommended option, A, for every question.
 | 1 | Skeptic | Must change doc entry 2 say that RH5201 or RH5203 can report code behind a list once the fix joined the list? | Yes, one sentence, written by the spec author together with the maintainer's answers | It completes the record | RH5108-003 decides the output unchanged | 85fc82a |
 | 2 | Skeptic | Is the column of the code behind a lambda's list (item 3 of `01-spec-author.md`) an output question? | No, left out of the batch | RH5108-003, unchanged, gives exactly one output | Same | - |
 | 3 | Skeptic | Does the analyzer check every `ParameterListSyntax`, or keep a list of owners? | Every `ParameterListSyntax` | RH5108-001 states that the parentheses decide; a list of owners can drift from it | Both give the same diagnostics for every owner (`02-skeptic.md`) | b0205dc |
-| 4 | Implementer | Is the expected text of `VerifyFormatterFixesTheListOfALambdaAnAnonymousMethodAndAnExtensionBlock` wrong? | Yes; the test implementer corrects it | FMT-BLANK-022, FMT-SPACE-043, and FMT-STRUCT-004 decide the three differences against the test | Unchanged requirements demand the output; the formatter is not changed | open |
+| 4 | Implementer | Is the expected text of `VerifyFormatterFixesTheListOfALambdaAnAnonymousMethodAndAnExtensionBlock` wrong? | Yes; the test implementer corrects it | FMT-BLANK-022, FMT-SPACE-043, and FMT-STRUCT-004 decide the three differences against the test | Unchanged requirements demand the output; the formatter is not changed | e2f74a8 |
 | 5 | Implementer | Is the diagnostic without a location, for an empty first parameter in code that does not compile, fixed in this run? | Yes, as an adjacent fix with a test: such a list is not reported | The defect is one condition in the handler this run changes, and the run spreads it to the new lists | SHARED-DIAG-007 forbids a diagnostic without a source location, and RH5108-002 allows no location but the first token of the first parameter, which an empty parameter does not have; so only "not reported" is left | open |
 
 ## Follow-up candidates
@@ -55,4 +55,4 @@ First batch, answered 2026-12-23: the recommended option, A, for every question.
 
 Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Last step: implementer (`05-implementer.md`, b0205dc; one test disputed). Next: test implementer, fresh, for decisions 4 and 5 (`06-test-implementer.md`); then the implementer, fresh, for decision 5 (`07-implementer.md`); then the cleaner (`08-cleaner.md`).
+Last step: test implementer (`06-test-implementer.md`, e2f74a8; 8 cases fail, all for decision 5). Next: implementer, fresh, for decision 5 (`07-implementer.md`); then the cleaner (`08-cleaner.md`), the spec checker (`09-spec-checker.md`).
