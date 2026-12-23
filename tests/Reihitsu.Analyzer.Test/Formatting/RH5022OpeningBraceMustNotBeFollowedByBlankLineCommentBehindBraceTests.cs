@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -604,6 +605,26 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
                                 """";
 
         await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies a brace that the parser inserts into incomplete code is not taken for an opening brace, so the blank line below the
+    /// declaration or below a comment on a line of its own is not reported while the code is being typed
+    /// </summary>
+    /// <param name="code">Code whose opening brace is missing</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C\n// note\n\nint x; }")]
+    [DataRow("class C // note\n\nint x; }")]
+    [DataRow("class C\n/* note */\n\nint x; }")]
+    [DataRow("class C\n\n\nint x; }")]
+    [DataRow("namespace N\n// note\n\nclass C { }")]
+    [Requirement("RH5022-001")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyBlankLineBelowMissingBraceIsNotReported(string code)
+    {
+        await Verify(code, static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        await Verify(ConvertEndOfLine(code, "\r\n"), static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
     #endregion // Tests

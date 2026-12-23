@@ -209,5 +209,43 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineFormatterTests : Form
         await VerifyFormatter(input, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter keeps the blank line that a directive below the brace's line needs, although the analyzer
+    /// reports it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("SHARED-BLANK-011")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterKeepsReportedBlankLineThatDirectiveNeeds()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  { /** a */ /* b */ /// c
+                              {|RH5022:
+                              |}#if NEVER
+                                      a--;
+                              #endif
+                                  }
+
+                                  void N(int a)
+                                  {
+                                      a++;
+
+                                      /* b */ /// c
+
+                              #if NEVER
+                                      a--;
+                              #endif
+                                  }
+                              }
+                              """;
+
+        await VerifyFormatterKeepsReportedShape(source);
+    }
+
     #endregion // Tests
 }

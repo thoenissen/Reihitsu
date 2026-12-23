@@ -836,6 +836,91 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
         await Verify(ConvertEndOfLine(testData, "\r\n"), ConvertEndOfLine(fixedData, "\r\n"));
     }
 
+    /// <summary>
+    /// Verifies that removing a region below an opening brace keeps the blank line in front of the region where the comments behind
+    /// the brace make it necessary and a directive or a comment follows the region
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="content">Line behind the region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/** a */ /* b */ /// c", "#pragma warning disable CS0168")]
+    [DataRow("/** a\n     b */ /* c */ /// d", "#pragma warning disable CS0168")]
+    [DataRow("/** a */ /* b\n     c */ /// d", "#pragma warning disable CS0168")]
+    [DataRow("/** a */ /* b */ /// c", "        // d")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-011")]
+    public async Task VerifyFixKeepsBlankLineThatTheLineBehindTheRegionNeeds(string comment, string content)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M(int a)
+                             { {{comment}}
+
+                                 {|RH7303:#region R|}
+
+                                 {|RH7303:#endregion // R|}
+
+                         {{content}}
+                                 a++;
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              void M(int a)
+                              { {{comment}}
+
+                          {{content}}
+                                  a++;
+                              }
+                          }
+                          """;
+
+        await Verify(ConvertEndOfLine(testData, "\n"), ConvertEndOfLine(fixedData, "\n"));
+        await Verify(ConvertEndOfLine(testData, "\r\n"), ConvertEndOfLine(fixedData, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that removing a region below an opening brace leaves no blank line where, without the removed directive lines, code
+    /// follows, whatever comments stand behind the brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-011")]
+    public async Task VerifyFixRemovesBlankLineInFrontOfCodeBelowDocumentationCommentBehindOrdinaryComment()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    { /** a */ /* b */ /// c
+
+                                        {|RH7303:#region R|}
+
+                                        {|RH7303:#endregion // R|}
+
+                                        a++;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     { /** a */ /* b */ /// c
+                                         a++;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, "\n"), ConvertEndOfLine(fixedData, "\n"));
+        await Verify(ConvertEndOfLine(testData, "\r\n"), ConvertEndOfLine(fixedData, "\r\n"));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

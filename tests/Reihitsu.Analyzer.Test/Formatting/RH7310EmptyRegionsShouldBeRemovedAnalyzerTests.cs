@@ -1378,6 +1378,79 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
     }
 
+    /// <summary>
+    /// Verifying that removing an empty region below an opening brace keeps the blank line in front of the region where the comments
+    /// behind the brace make it necessary and a directive or a comment follows the region
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <param name="content">Line behind the region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/** a */ /* b */ /// c", "#pragma warning disable CS0169")]
+    [DataRow("/** a\n     b */ /* c */ /// d", "#pragma warning disable CS0169")]
+    [DataRow("/** a */ /* b\n     c */ /// d", "#pragma warning disable CS0169")]
+    [DataRow("/** a */ /* b */ /// c", "    // d")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-011")]
+    public async Task CodeFixKeepsTheBlankLineThatTheLineBehindTheRegionNeeds(string comment, string content)
+    {
+        var testData = $$"""
+                         class C
+                         { {{comment}}
+
+                             {|RH7310:#region R|}
+
+                             #endregion // R
+
+                         {{content}}
+                             int _x;
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          { {{comment}}
+
+                          {{content}}
+                              int _x;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifying that removing an empty region below an opening brace leaves no blank line where, without the removed directive
+    /// lines, code follows, whatever comments stand behind the brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-011")]
+    public async Task CodeFixRemovesTheBlankLineInFrontOfCodeBelowADocumentationCommentBehindAnOrdinaryComment()
+    {
+        const string testData = """
+                                class C
+                                { /** a */ /* b */ /// c
+
+                                    {|RH7310:#region R|}
+
+                                    #endregion // R
+
+                                    int _x;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 { /** a */ /* b */ /// c
+                                     int _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
