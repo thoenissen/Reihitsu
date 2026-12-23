@@ -59,6 +59,9 @@ Batch 2 (`04-spec-author.md`, *Output questions* 1 to 5; options as labeled ther
 | 16 | Spec amendment | Which lines does RH7303-006 pass over for decision 13? | Above the `#endregion`, lines with a `#region` or an `#endregion`; below it, `#endregion` lines only, as `06-spec-author.md` wrote it | A `#region` directly below would make the comment the heading of the next region | Withholding a fix for a rare input class | 4efded1 |
 | 17 | Spec amendment | The RH7310 comment check looks only at the last comment of the line, so `/* a */ // b` directly above the `#region` does not withhold the fix. | Adjacent fix in this run, in the check both rules share, with a test for each rule | Few lines, in a component the run changes, cheaper here; safety of a comment | The unchanged RH7310-005 already withholds the fix | – |
 | 18 | Tests | The same RH7310 comment check withholds the fix for a `/** a */` comment behind code directly above the `#region`, although RH7310-005 keeps it. | Adjacent fix with decision 17, pinned for both rules | Same check, same few lines | The unchanged RH7310-005 already keeps the fix | – |
+| 19 | Implementer | The three disputed tests of `08-implementer.md`: the blank line in front of `}`, the unformatted RH7309 message, the shared signature in the cost test. | The implementer is right on all three; the test implementer corrects inputs and expectations, without weakening what each test proves | SHARED-FIX-007 removes a blank line left at the end of a body; RH7309's message is unchanged; the cost input makes the compiler's own driver quadratic | Unchanged requirements decide each output | – |
+| 20 | Implementer | A `#endregion` that no `#region` opens is now reported inside an element; `main` never reported it, so decision 7's "as on `main`" was wrong for it. | The report stays; the change doc lists it, and no text claims it is as before. Named in the PR | RH7303-001 on `main` already demands a report for every `#endregion` inside executable code, each on its own, so `main` fell short of it; answer 1A gives the same for the new places | An unchanged requirement gives exactly this output. The code does not compile (CS1028) | – |
+| 21 | Implementer | Fix All of RH7303 and RH7310 removes the lines of all regions in one step instead of merging single fixes; nothing pins it for RH7310. | Accepted; a test with one Fix All application over two empty regions at the end of a file pins RH7310 | Fix All gives what the single fixes give (SHARED-FIX-002) | An unchanged requirement decides it | – |
 
 ## Follow-up candidates
 
@@ -66,4 +69,4 @@ None yet.
 
 ## Next step
 
-Implementer.
+Test implementer (decisions 19, 20, 21) and spec author (decision 20) in parallel; the implementer again if a corrected test fails; then the cleaner.
