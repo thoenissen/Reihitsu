@@ -2009,6 +2009,41 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix is applied when a pragma line above a member ends in an identifier whose last character is
+    /// <c>U+FEFF</c>: the identifier stays as written, and the whitespace behind it is removed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-CLEAN-011")]
+    public async Task FixKeepsTheByteOrderMarkOfAnIdentifierAtTheEndOfAPragmaLine(string endOfLine)
+    {
+        const string byteOrderMark = "\uFEFF";
+        const string testData = $$"""
+                                  class {|RH5404:C|} { int _a;
+                                  #pragma warning disable CS0169{{byteOrderMark}}
+                                      int _b;
+                                  #pragma warning restore CS0169{{byteOrderMark}}···
+                                      int _c;
+                                  }
+                                  """;
+        const string fixedData = $$"""
+                                   class C
+                                   {
+                                       int _a;
+                                   #pragma warning disable CS0169{{byteOrderMark}}
+                                       int _b;
+                                   #pragma warning restore CS0169{{byteOrderMark}}
+                                       int _c;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

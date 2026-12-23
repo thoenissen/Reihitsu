@@ -20,6 +20,12 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     /// </summary>
     private const string CleanupPhaseName = "CleanupPhase";
 
+    /// <summary>
+    /// The character <c>U+FEFF</c>, which the compiler reads as whitespace between two tokens, but as the last character of an
+    /// identifier directly in front of it
+    /// </summary>
+    private const string ByteOrderMark = "\uFEFF";
+
     #endregion // Constants
 
     #region Fields
@@ -330,7 +336,8 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     /// <summary>
     /// Verifies that every character the compiler reads as whitespace between two tokens is removed at the end of a directive's
     /// line: behind the last token, at the end of a message, at the end of a comment, behind text the compiler skips, and at the end
-    /// of a string that is not closed
+    /// of a string that is not closed, with a space in front of the character and, where the line does not end in an identifier,
+    /// also without one
     /// </summary>
     /// <param name="whitespace">The code point of the whitespace character</param>
     [TestMethod]
@@ -345,9 +352,110 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     {
         const string code = "\n\nclass C\n{\n    int x;\n}";
 
-        foreach (var directive in new[] { "#nullable enable", "#warning a", "#nullable enable // c", "#pragma foo bar", "#pragma foo \"a" })
+        string[] endingInAnIdentifier = ["#nullable enable", "#pragma foo bar", "#pragma warning disable CS0169", "#define FOO"];
+        string[] endingInAnotherText = ["#warning a", "#nullable enable // c", "#pragma foo \"a", "#pragma foo \"a\"", "#pragma warning disable 0169"];
+
+        foreach (var directive in endingInAnIdentifier.Concat(endingInAnotherText))
         {
             AssertRuleResult($"{directive} {(char)whitespace}{code}", $"{directive}{code}");
+        }
+
+        foreach (var directive in endingInAnotherText)
+        {
+            AssertRuleResult($"{directive}{(char)whitespace}{code}", $"{directive}{code}");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a whitespace character the compiler does not read as part of an identifier is removed directly behind the
+    /// identifier that ends a directive's line
+    /// </summary>
+    /// <param name="whitespace">The code point of the whitespace character</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow(0x000B, DisplayName = "Vertical tab")]
+    [DataRow(0x000C, DisplayName = "Form feed")]
+    [DataRow(0x001A, DisplayName = "Substitute character")]
+    [DataRow(0x00A0, DisplayName = "No-break space")]
+    [DataRow(0x3000, DisplayName = "Ideographic space")]
+    public void WhitespaceCharacterDirectlyBehindAnIdentifierIsRemoved(int whitespace)
+    {
+        const string code = "\n\nclass C\n{\n    int x;\n}";
+
+        foreach (var directive in new[] { "#pragma warning disable CS0169", "#define FOO", "#nullable enable", "#pragma foo bar" })
+        {
+            AssertRuleResult($"{directive}{(char)whitespace}{code}", $"{directive}{code}");
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a <c>U+FEFF</c> directly behind the identifier that ends a directive's line stays, because it is the last
+    /// character of the identifier, and that the whitespace behind it is removed
+    /// </summary>
+    /// <param name="directive">The directive line up to the <c>U+FEFF</c></param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow("#pragma warning disable CS0169", DisplayName = "Pragma warning with a code")]
+    [DataRow("#pragma warning disable", DisplayName = "Pragma warning without a code")]
+    [DataRow("#define FOO", DisplayName = "Define")]
+    [DataRow("#undef FOO", DisplayName = "Undef")]
+    [DataRow("#pragma foo bar", DisplayName = "Skipped text")]
+    [DataRow("#pragma foo \u00E9", DisplayName = "Identifier outside the ASCII range")]
+    [DataRow("#pragma foo 'a", DisplayName = "Identifier behind a quotation mark")]
+    [DataRow("#pragma foo /* a", DisplayName = "Identifier behind the start of a block comment")]
+    [DataRow("#pragma foo \"a\"u8", DisplayName = "Suffix of a string")]
+    public void ByteOrderMarkDirectlyBehindAnIdentifierStays(string directive)
+    {
+        const string code = "\n\nclass C\n{\n    int x;\n}";
+        var expected = $"{directive}{ByteOrderMark}{code}";
+
+        AssertRuleResult(expected);
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{directive}{ByteOrderMark}{ShowWhitespace(whitespace)}{code}", expected);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a <c>U+FEFF</c> directly behind an identifier stays at the end of a condition and of the directives in a branch
+    /// the build does not compile, and that the whitespace behind it is removed
+    /// </summary>
+    /// <param name="directive">The directive in the branch, up to the <c>U+FEFF</c></param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [DataRow("#define FOO", DisplayName = "Define")]
+    [DataRow("#pragma foo bar", DisplayName = "Skipped text")]
+    public void ByteOrderMarkDirectlyBehindAnIdentifierStaysInConditionsAndInactiveDirectives(string directive)
+    {
+        const string front = $"class C\n{{\n#if NEVER{ByteOrderMark}";
+        const string middle = $"\n    disabled   \n#elif ALSO_NEVER{ByteOrderMark}";
+        const string behind = "\n#endif\n    int x;\n}";
+        var expected = $"{front}\n{directive}{ByteOrderMark}{middle}{behind}";
+
+        AssertRuleResult(expected);
+
+        foreach (var whitespace in _lineEndWhitespace.Select(ShowWhitespace))
+        {
+            AssertRuleResult($"{front}{whitespace}\n{directive}{ByteOrderMark}{whitespace}{middle}{whitespace}{behind}", expected);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a <c>U+FEFF</c> directly behind the identifier that ends the file stays, and that the whitespace behind it is
+    /// removed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    public void ByteOrderMarkDirectlyBehindAnIdentifierThatEndsTheFileStays()
+    {
+        const string expected = $"class C\n{{\n    int _x;\n}}\n\n#pragma warning restore CS0169{ByteOrderMark}";
+
+        AssertRuleResult(expected);
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{expected}{ShowWhitespace(whitespace)}", expected);
         }
     }
 
