@@ -47,7 +47,7 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 | 9 | Skeptic | SHARED-DOC-020 names merged extension blocks next to partial parts as checked one by one? | Yes | Same cause as the parts of a partial type | Covered by 2A; wording only | c1e7a05 |
 | 10 | Skeptic | SHARED-DOC-021 states that a missing description of `value` is not reported? | Yes | The title can be read otherwise | Today's output | c1e7a05 |
 | 11 | Skeptic | RH8202-001 *Why* is false for a constant, a field, and an enum member | Corrected; the rule-page text is output question 2 | They do have a value | No diagnostic changes | c1e7a05 |
-| 12 | Skeptic (architecture finding) | The pairing loop is copied in RH8102 and RH8109, the name filter in RH8103 and RH8110 | One shared helper each, in this run, without a new type | The run changes both copies the same way; small, in components it changes | Refactoring; the outputs are pinned by the rules' tests | pending |
+| 12 | Skeptic (architecture finding) | The pairing loop is copied in RH8102 and RH8109, the name filter in RH8103 and RH8110 | One shared helper each, in this run, without a new type | The run changes both copies the same way; small, in components it changes | Refactoring; the outputs are pinned by the rules' tests | 58d5f9d |
 | 13 | Skeptic | Ask the output questions before the skeptic's amendment is written (departure from section 5)? | Yes; one spec-author pass carries out the amendment and the answers | The amendment is decided and changes neither question; saves one spawn | Order of work only | - |
 | 14 | Spec author | RH8101-001 references SHARED-DOC-021? | Yes | Decision 10 binds RH8101 | Clarification; output as today | c1e7a05 |
 
@@ -64,5 +64,7 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - For the issue manager: this change carries out two items of thoenissen/Reihitsu#1449 (`value` on an indexer with a setter; RH8202 on explicit implementations), to be noted there.
 - Done: amendment, `04-spec-author.md` at 45033cf, change doc `Status: Accepted`; no open output question.
 - Done: tests, `05-test-implementer.md` at e150c4c (87 tests, 73 red, 14 green; no output question).
-- Next step: implementer, `06-implementer.md`; then cleaner, spec checker, auditor, validator.
+- Done: implementation, `06-implementer.md` at a7c0263 (production in 58d5f9d, +95/-81 lines, no new type); documentation tests, architecture and self-hosting tests green.
+- Watch: `DocumentationAnalysisUtilities` is close to the 500-line limit of a type (about 488 by the implementer's count); check the Release build again after every merge of `main`.
+- Next step: cleaner, `07-cleaner.md`; then the spec checker, the auditor, the validator.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
