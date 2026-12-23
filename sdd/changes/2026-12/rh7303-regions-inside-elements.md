@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-TYPEREGION-007 (new), SHARED-TYPEREGION-008 (new), SHARED-TYPEREGION-005, SHARED-TYPEREGION-006, RH7303-001, RH7303-002, RH7303-004, RH7303-005, RH7303-006 (new), RH7304-001, RH7304-005, RH7309-005, RH7310-001, RH7310-002, RH7310-004, SHARED-FIX-007 |
+| Affected requirements | SHARED-TYPEREGION-007 (new), SHARED-TYPEREGION-008 (new), SHARED-TYPEREGION-005, SHARED-TYPEREGION-006, RH7303-001, RH7303-002, RH7303-004, RH7303-005, RH7303-006 (new), RH7304-001, RH7304-005, RH7309-005, RH7310-001, RH7310-002, RH7310-004, RH7310-005, SHARED-FIX-007 |
 
 ## What
 
@@ -13,7 +13,7 @@
 - **SHARED-TYPEREGION-008**: in a file with top-level statements, a region that holds a top-level statement or a part of one, or stands between two of them, is inside an element with both directives. Every other region of the file is judged as in any other file.
 - **SHARED-TYPEREGION-006**: the top-level regions of a type are the pairs, as the compiler pairs them, whose two directives both lie between the type's own members. A pair with one directive elsewhere is left out as a whole. Before, the requirement did not decide a type in which a region crosses the start or the end of a member. A `#region` without an `#endregion` between the members still counts as enclosing everything behind it, as before.
 - **RH7303** reports every directive inside an element, and its fix removes both lines of a region whose two directives are reported. **RH7304** and **RH7310** report no region with a directive inside an element. The rules that read a type's regions — RH7305, RH7305A, RH7308, RH7309, RH7311, RH7401 to RH7412, and the ordering rules RH7102, RH7103, RH7109, and RH7110 — no longer count such a region.
-- **RH7303-006**: the RH7303 fix is withheld where a comment at the end of the region would stand directly above the code behind it, as the RH7310 fix is already.
+- **RH7303-006**: the RH7303 fix is withheld where nothing but lines of region directives, whichever regions they belong to, stands between a comment and the code behind the region, so the comment would stand directly above that code. The RH7310 fix is already withheld in the same case for the one region it removes. **RH7310-005** now says, as the fix does already, that a `/* */` comment over several lines counts; it counts for RH7303 as well.
 - **RH7309-005**: the RH7309 fix is withheld when a region directive between two of the regions it reorders has its partner elsewhere.
 - **SHARED-FIX-007**: a fix that removes region lines on the first or the last lines of a file leaves no blank line at the start and no line break at the end. Before, the requirement named only the start and the end of a body.
 
@@ -544,7 +544,29 @@ class C
 }
 ```
 
-Before: both directives are reported, and the fix leaves `// About the end of Work` directly above `N();`. After: both are reported, and no fix is offered. The same holds for a comment directly above a region that holds nothing and is directly followed by code. With a blank line or a closing brace below the `#endregion`, the fix is offered as before.
+Before: both directives are reported, and the fix leaves `// About the end of Work` directly above `N();`. After: both are reported, and no fix is offered. The same holds for a `/* */` comment over several lines, and for a comment directly above a region that holds nothing and is directly followed by code. It also holds for each of several regions that hold only each other:
+
+```csharp
+class C
+{
+    void M()
+    {
+        N();
+        // The setup follows
+        #region Setup
+        #region Inner
+        #endregion
+        #endregion
+        N();
+    }
+
+    void N()
+    {
+    }
+}
+```
+
+Before: all four directives are reported, and Fix All leaves `// The setup follows` directly above the second `N();`. After: all four are reported, and no fix is offered. With a blank line or a closing brace below the `#endregion`, the fix is offered as before.
 
 ### 20. RH7303 and RH7310 — the fix on the first and the last lines of a file
 
@@ -593,9 +615,25 @@ The maintainer decided that both directives of a region that starts inside a mem
 
 The maintainer decided that such a file's regions are reported when they hold a top-level statement or stand between two of them, with both directives. Regions around usings only, around types only, and between the members of a type are not reported. `reihitsu-format` still refuses such a file for them (FMT-UNSUP-023), and its own message names the region.
 
+### A region that ends directly behind the type it starts in is reported as a whole
+
+The maintainer decided that both directives of a region that starts in the header of a type, an extension block, or a namespace and ends directly behind that declaration are reported and removed together, as for a member. The region encloses nothing but the rest of the declaration it starts in.
+
+### A region that holds a part of a top-level statement is reported as a whole
+
+The maintainer decided that a region that holds only a part of a top-level statement is reported with both directives, like one that holds a whole statement, and that the fix is offered.
+
+### Using directives and extern alias directives count as elements
+
+The maintainer decided that a region directive inside a using directive or an extern alias directive is reported. These two kinds are the complete list; a region around whole directives is not reported.
+
+### The fix leaves no blank line at the start and no line break at the end of a file
+
+The maintainer decided that the RH7303 and RH7310 fixes remove the blank lines and line breaks that the removal leaves at the two edges of a file. Left in place, RH5028 and RH5603 would report them.
+
 ### The type rules leave out a pair, not a directive
 
-A region with one directive inside an element and the other between declarations is left out as a pair. The compiler pairs the directives, so the one that is left belongs to no other region. Leaving out each directive on its own would let the `#endregion` that is left close the region around it. In change 17 with an expression body, `int M() =>`, `#region Work`, `1;`, RH7305 does not report `C` today; leaving out each directive on its own would add a report on a type whose members all lie in `Methods`.
+The maintainer decided that a region with one directive inside an element and the other between declarations is left out as a pair by the rules that read a type's regions, so the region around it ends where the compiler ends it. The compiler pairs the directives, so the one that is left belongs to no other region. Leaving out each directive on its own would let the `#endregion` that is left close the region around it. In change 17 with an expression body, `int M() =>`, `#region Work`, `1;`, RH7305 does not report `C` today; leaving out each directive on its own would add a report on a type whose members all lie in `Methods`.
 
 ## Alternatives considered
 
@@ -603,5 +641,9 @@ A region with one directive inside an element and the other between declarations
 - **Report only the `#region` of a region that ends directly behind its member** — rejected: it leaves the usual form of a region in an expression body or an initializer without a fix.
 - **Report every region in a file with top-level statements** — rejected: it asks to remove the regions around the members of a type, for which RH7305 asks.
 - **Report every position the formatter refuses** — rejected: the formatter also refuses a region between a member of an enum and its comma, and every region of a file with top-level statements. Those regions group declarations.
+- **Report only the `#region` of a region that ends directly behind the type it starts in, and only the directive inside a statement of a region that holds a part of one** — rejected: the user would get a report without a fix for a region that groups no declaration.
+- **Leave regions inside a using directive or an extern alias directive unreported** — rejected: such a region groups no directive.
+- **Leave the line breaks at the edges of a file to RH5028 and RH5603** — rejected: the fix would leave a second correction behind.
+- **Judge each region alone for the comment** — rejected: with one empty region directly inside another, both fixes would be offered and Fix All would leave the comment on other code.
 - **Keep offering the RH7303 fix next to a comment at the end of the region** — rejected: the comment would then describe the code behind the region.
 - **Move the blocks across a region directive that belongs to neither** — rejected: the region would enclose other members than the author wrote; RH7309 still reports the order, and such a shape is rare.
