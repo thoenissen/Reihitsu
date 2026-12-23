@@ -313,9 +313,9 @@ class C
 
 ### FMT-STRUCT-006 — The converted body keeps the expression's trivia
 
-When the formatter converts an expression body under FMT-STRUCT-004 or FMT-STRUCT-005, an expression written on a later line than the arrow MUST join the created `return` keyword, also when blank lines stand between the arrow and the expression, a comment behind the removed semicolon MUST be carried into the block rather than dropped, and a directive or disabled text in front of it MUST travel into the created statement, in front of its `;` (FMT-STRUCT-007). The layout of the comments the converted body carries is kept as FMT-PIPE-013 states. A comment, a directive, or disabled text between the token in front of the arrow and the arrow, or between the arrow and the expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), and so is a comment between the expression and the semicolon (FMT-UNSUP-017), so the conversion never meets one: the arrow it removes carries whitespace and line breaks at most, and the gap in front of the semicolon, which becomes the `;` of the created statement, carries no comment. A directive or disabled text between the expression and the semicolon travels inside the created statement, as FMT-STRUCT-007 states.
+When the formatter converts an expression body under FMT-STRUCT-004 or FMT-STRUCT-005, an expression written on a later line than the arrow MUST join the created `return` keyword, also when blank lines stand between the arrow and the expression, a comment in the trailing trivia of the removed semicolon MUST follow the created closing brace, outside the block, as it followed the semicolon, and a directive or disabled text in front of the semicolon MUST travel into the created statement, in front of its `;` (FMT-STRUCT-007). The trailing trivia moves as a whole (FMT-STRUCT-026), so this holds for every comment in it and for every member the two requirements convert. A comment in the leading trivia of the token behind the semicolon, such as one on a line of its own below the member, belongs to that token and does not move to the brace, and a member that keeps its expression body, such as a property, keeps the comment behind its semicolon. The layout of the comments the converted body carries is kept as FMT-PIPE-013 states. A comment, a directive, or disabled text between the token in front of the arrow and the arrow, or between the arrow and the expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), and so is a comment between the expression and the semicolon (FMT-UNSUP-017), so the conversion never meets one: the arrow it removes carries whitespace and line breaks at most, and the gap in front of the semicolon, which becomes the `;` of the created statement, carries no comment. A directive or disabled text between the expression and the semicolon travels inside the created statement, as FMT-STRUCT-007 states.
 
-Why: The arrow and the semicolon disappear, so whatever trivia they carried needs a new owner. The line break after the arrow is layout only and has no meaning inside a `return` statement, and a blank line there separates nothing, so the join does not depend on it — the line-break phase joins every `return` and its value across line breaks and blank lines alike (FMT-BREAK-041); for a body converted to an expression statement the blank line disappears as well. A comment does carry meaning, and FMT-PIPE-002 forbids losing it. A comment in front of the arrow or behind it had no single owner: the new opening brace, the line in front of the created statement, and the place behind `return` each needed a case of their own, and a comment on the arrow's line ended up directly in front of the brace, so the formatter refuses both places instead (FMT-UNSUP-012, FMT-UNSUP-013). A comment in front of the semicolon would stand in front of the `;` of the created statement, where the formatter refuses a comment (FMT-UNSUP-017), so the formatter refuses it in front of the semicolon of every expression body it converts as well; a directive there stays supported in a statement, so it travels with the semicolon (FMT-STRUCT-007). A comment that describes the body belongs above the member.
+Why: The arrow and the semicolon disappear, so whatever trivia they carried needs a new owner. The line break after the arrow is layout only and has no meaning inside a `return` statement, and a blank line there separates nothing, so the join does not depend on it — the line-break phase joins every `return` and its value across line breaks and blank lines alike (FMT-BREAK-041); for a body converted to an expression statement the blank line disappears as well. A comment does carry meaning, and FMT-PIPE-002 forbids losing it. A comment behind the semicolon stands behind the whole member, not behind a statement, so it stands behind the whole member in the output as well, where the closing brace is the member's last token. A comment in front of the arrow or behind it had no single owner: the new opening brace, the line in front of the created statement, and the place behind `return` each needed a case of their own, and a comment on the arrow's line ended up directly in front of the brace, so the formatter refuses both places instead (FMT-UNSUP-012, FMT-UNSUP-013). A comment in front of the semicolon would stand in front of the `;` of the created statement, where the formatter refuses a comment (FMT-UNSUP-017), so the formatter refuses it in front of the semicolon of every expression body it converts as well; a directive there stays supported in a statement, so it travels with the semicolon (FMT-STRUCT-007). A comment that describes the body belongs above the member.
 
 Example:
 
@@ -349,6 +349,62 @@ class C
     int Third()
     {
         return 3;
+    }
+}
+```
+
+Example — the comments behind the semicolon of `Get`, `Run`, and `Sum` follow the created closing brace; `// about Last` leads the next member and stays above it, and `P` keeps its expression body and the comment behind it:
+
+```csharp
+class C
+{
+    int Get() => 42; // why
+
+    void Run() => Sum(1,
+                      2); /* a */ // b
+
+    int Sum(int a, int b) => a + b; /* c */ int _x;
+
+    int P => _x; // p
+
+    int Next() => 1;
+    // about Last
+    int Last() => 2;
+}
+```
+
+```csharp
+class C
+{
+    int Get()
+    {
+        return 42;
+    } // why
+
+    void Run()
+    {
+        Sum(1,
+            2);
+    } /* a */ // b
+
+    int Sum(int a, int b)
+    {
+        return a + b;
+    } /* c */
+
+    int _x;
+
+    int P => _x; // p
+
+    int Next()
+    {
+        return 1;
+    }
+
+    // about Last
+    int Last()
+    {
+        return 2;
     }
 }
 ```
@@ -1566,7 +1622,7 @@ A token a structural transform creates MUST carry no elastic trivia — the zero
 
 The trivia a transform carries over keeps what the author wrote:
 
-- The whitespace in front of and between the comments the transform carries over — the comments that lead or trail a braced statement, and a comment that FMT-STRUCT-006 carries in front of the converted statement's semicolon — stays as the author wrote it; the transform writes none there and drops none.
+- The whitespace in front of and between the comments the transform carries over — the comments that lead or trail a braced statement, and the comments behind a converted expression body's `;`, which FMT-STRUCT-006 puts behind the created `}` — stays as the author wrote it; the transform writes none there and drops none.
 - The trailing trivia of a braced statement stays on the statement, its line break included, so a line break ends the statement's line in front of the inserted `}` exactly when the author wrote one.
 - The trailing trivia of the `;` that a converted expression body ends with moves to the created `}`, its line break included.
 
@@ -1699,6 +1755,32 @@ class C
             Foo(); /* a */ // b
         }
     }
+}
+```
+
+The same holds for the comments behind the `;` of a converted expression body:
+
+```csharp
+class C
+{
+    int A() => 1;    // x
+
+    int B() => 2;// y
+}
+```
+
+```csharp
+class C
+{
+    int A()
+    {
+        return 1;
+    }    // x
+
+    int B()
+    {
+        return 2;
+    }// y
 }
 ```
 
