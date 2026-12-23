@@ -36,4 +36,4 @@ None yet.
 
 ## Next step
 
-The run was paused and continues in a second session, which took over the claim (branch and draft PR above); `scripts/prepare.sh` ran there. The first session's unverified spec draft is commit `a3c50f0f`. Next: a fresh `spec-author` checks and completes or replaces that draft and writes `01-spec-author.md`; then the skeptic.
+The run continues in a second session, which took over the claim. Spec author done (`01-spec-author.md`, commit `530360e1`): RH8106-001 changed, RH8106-003 added. Next: the skeptic (`02-skeptic.md`), then the output-question batch before the test implementer: decide or ask whether the case of several `<returns>` elements on a `void` member is resolved by the recorded answer.
