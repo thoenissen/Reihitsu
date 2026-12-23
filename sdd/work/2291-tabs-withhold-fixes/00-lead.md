@@ -73,6 +73,8 @@ Third batch, answered "as recommended":
 | 16 | Implementer | The casing Fix All now also skips a document with a hiding carrier from the start, so its diagnostic no longer blocks another that wants the same name | Accepted; the auditor checks it | One condition for every fix, asked of the diagnostic's own document | SHARED-FIX-012 already offers no fix there | 73b8ecd |
 | 17 | Implementer | Asking the open output question while the cleaner runs, instead of after it | Asked with the cleaner's spawn | The cleaner changes form only, so no answer affects it, and the maintainer waits less | Internal | _none_ |
 | 18 | Cleaner | The spec worklist and the tests of the third answer run at the same time | Two agents in parallel in the shared tree | They write separate paths, `sdd/specs` and `sdd/changes` against `tests/` | Internal | _none_ |
+| 19 | Spec author | `BlankLineCodeFixUtilities` is not named as a code owner of SHARED-FIX-016 | Accepted: it owns `shared/statement-blank-lines.md`, and a type owns one spec | `sdd/README.md` | Internal | 5389934 |
+| 20 | Merge | `origin/main` (2ad336e) is merged before the spec check instead of after it | Merged; the spec author resolved the `Uses` row of `pipeline.md`, a test implementer the RH5108 tests | The spec check then reads the tree the auditor reads | No expected value changed | the merge commit |
 
 ## Follow-up candidates
 
@@ -81,11 +83,8 @@ Third batch, answered "as recommended":
 
 ## State
 
-Cleaner done (`07-cleaner.md`, clean). All output questions are answered. Running at the same time:
+`origin/main` (2ad336e) merged; conflicts resolved (`08-spec-author.md`, *Merge of main*; `10-test-implementer.md`). Running at the same time: cleaner (`11-cleaner.md`) and spec checker (`12-spec-checker.md`).
 
-- spec author (`08-spec-author.md`): the third answer in SHARED-FIX-016 and the change doc's `Decisions`; the two RH5102 examples of SHARED-FIX-013, whose diagnostic covers the argument list; code owners in `shared/code-fixes.md` and `sdd/specs/README.md`, `ReihitsuCodeFixProviderBase` (SHARED-FIX-015) and `BlankLineCodeFixUtilities` (SHARED-FIX-016);
-- test implementer (`09-test-implementer.md`): the kept tab of the third answer.
-
-Next step: cleaner on the new tests, spec checker, then section 6 of the playbook (merge `main`, Release build, auditor).
+Next step: auditor (`13-auditor.md`), full audit, with the SHA of `origin/main` in its prompt; then the validator.
 
 With the run's note: delete `squad/deferred/tab-refusal-for-kept-parts-stated-twice.md`; update the entry `argument-list-parts-and-guard-copies.md`, which quotes a deleted check.

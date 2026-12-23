@@ -43,7 +43,9 @@ public class RH8106ElementReturnValueDocumentationMustHaveTextAnalyzer : Diagnos
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not MemberDeclarationSyntax declaration)
+        // The returns elements of a void member have to be removed, not filled in, so RH8107 alone judges them
+        if (context.Node is not MemberDeclarationSyntax declaration
+            || DocumentationAnalysisUtilities.IsVoidReturnType(declaration))
         {
             return;
         }

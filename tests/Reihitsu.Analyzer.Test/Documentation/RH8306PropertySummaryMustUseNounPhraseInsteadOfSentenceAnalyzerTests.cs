@@ -593,13 +593,13 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
 
     /// <summary>
     /// Verifies the specification example of a partial property both of whose parts carry a summary that reads as a
-    /// sentence: it is reported once, on the summary of the defining part
+    /// sentence: both summaries are reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8306-001")]
-    [Requirement("SHARED-DIAG-012")]
-    public async Task VerifyPartialPropertyWithTwoSentenceSummariesIsReportedOnceOnTheDefiningPart()
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialPropertyWithTwoSentenceSummariesIsReportedOnBothParts()
     {
         const string testData = """
                                 public partial class C
@@ -607,46 +607,46 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
                                     /// {|#0:<summary>Gets the value.</summary>|}
                                     public partial int P { get; }
 
-                                    /// <summary>Gets the value.</summary>
+                                    /// {|#1:<summary>Gets the value.</summary>|}
                                     public partial int P => 0;
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData, Diagnostics(RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
     /// Verifies that a partial property both of whose parts carry a summary that reads as a sentence, with the
-    /// implementing part first, is reported once, on the summary of the defining part
+    /// implementing part first, is reported on both summaries
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8306-001")]
-    [Requirement("SHARED-DIAG-012")]
-    public async Task VerifyPartialPropertyWithImplementingPartFirstIsReportedOnceOnTheDefiningPart()
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialPropertyWithImplementingPartFirstIsReportedOnBothParts()
     {
         const string testData = """
                                 public partial class C
                                 {
-                                    /// <summary>Gets the value.</summary>
+                                    /// {|#0:<summary>Gets the value.</summary>|}
                                     public partial int P => 0;
 
-                                    /// {|#0:<summary>Gets the value.</summary>|}
+                                    /// {|#1:<summary>Gets the value.</summary>|}
                                     public partial int P { get; }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData, Diagnostics(RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer.DiagnosticId, MessageFormat, 2));
     }
 
     /// <summary>
     /// Verifies the specification example of a partial property whose implementing part alone carries a summary that
-    /// reads as a sentence: it is reported once, on that summary
+    /// reads as a sentence: that summary is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8306-001")]
-    [Requirement("SHARED-DIAG-012")]
+    [Requirement("SHARED-DIAG-004")]
     public async Task VerifyPartialPropertyWithSentenceSummaryOnTheImplementingPartIsReportedThere()
     {
         const string testData = """
@@ -665,12 +665,12 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
 
     /// <summary>
     /// Verifies that a partial property whose defining part alone carries a summary that reads as a sentence is
-    /// reported once, on that summary
+    /// reported on that summary
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8306-001")]
-    [Requirement("SHARED-DIAG-012")]
+    [Requirement("SHARED-DIAG-004")]
     public async Task VerifyPartialPropertyWithSentenceSummaryOnTheDefiningPartIsReportedThere()
     {
         const string testData = """
@@ -711,11 +711,12 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
 
     /// <summary>
     /// Verifies that a partial property whose defining part lies in generated code, with a summary that reads as a
-    /// sentence on both parts, is reported once, on the summary of the implementing part
+    /// sentence on both parts, is reported on the summary of the implementing part only
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-DIAG-012")]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-001")]
     public async Task VerifyPartialPropertyWithGeneratedDefiningPartIsReportedOnTheImplementingPart()
     {
         const string implementingPart = """
@@ -741,11 +742,12 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
 
     /// <summary>
     /// Verifies that a partial property whose implementing part lies in generated code, with a summary that reads as a
-    /// sentence on both parts, is reported once, on the summary of the defining part
+    /// sentence on both parts, is reported on the summary of the defining part only
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-DIAG-012")]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-001")]
     public async Task VerifyPartialPropertyWithGeneratedImplementingPartIsReportedOnTheDefiningPart()
     {
         const string definingPart = """
@@ -833,6 +835,796 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the summary of an indexer is checked like the summary of a property, whatever
+    /// its accessibility and also for an explicit interface implementation
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("RH8306-004")]
+    public async Task VerifyIndexerSummaryIsCheckedLikeAPropertySummary()
+    {
+        const string testData = """
+                                interface I
+                                {
+                                    int this[string key] { get; }
+                                }
+
+                                class C : I
+                                {
+                                    /// {|#0:<summary>Value.</summary>|}
+                                    public int this[int i] => 0;
+
+                                    /// {|#1:<summary>Gets the value at the index</summary>|}
+                                    private int this[long i] => 0;
+
+                                    /// <summary>Value at the index</summary>
+                                    public int this[byte i] => 0;
+
+                                    /// <inheritdoc/>
+                                    public int this[short i] => 0;
+
+                                    /// {|#2:<summary>Value of the key.</summary>|}
+                                    int I.this[string key] => 0;
+                                }
+                                """;
+
+        await Verify(testData, Diagnostics(RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies that the summary of an indexer that starts with a narrating verb and ends with a period is reported once
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("RH8306-004")]
+    public async Task VerifyIndexerSummaryThatIsNarratingSentenceIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// {|RH8306:<summary>Gets the value at the index.</summary>|}
+                                    public int this[int i] => 0;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that summaries of indexers ending with a sentence terminator are reported, except a question mark on a
+    /// Boolean or nullable Boolean indexer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-002")]
+    public async Task VerifyIndexerSummariesEndingLikeSentencesAreReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// {|RH8306:<summary>Is the bit set?</summary>|}
+                                    public int this[int i] => 0;
+
+                                    /// <summary>Is the bit set?</summary>
+                                    public bool this[char i] => false;
+
+                                    /// <summary>Is the bit known?</summary>
+                                    public bool? this[byte i] => null;
+
+                                    /// {|RH8306:<summary>Entry!</summary>|}
+                                    public bool this[long i] => false;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a summary ending with a question mark is not reported on an indexer that returns a Boolean by reference
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-002")]
+    public async Task VerifyQuestionOnRefBooleanIndexerIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private bool _bit;
+
+                                    /// <summary>Is the bit set?</summary>
+                                    public ref bool this[int i] => ref _bit;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a summary ending with a question mark is reported on an indexer of type <c>dynamic</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-002")]
+    public async Task VerifyQuestionOnDynamicIndexerIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// {|RH8306:<summary>Is the bit set?</summary>|}
+                                    public dynamic this[int i] => null;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a narrating verb as the first word of an indexer summary is reported, also on a Boolean indexer, while
+    /// the verb further along is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-003")]
+    public async Task VerifyIndexerSummariesStartingWithNarratingVerbsAreReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// {|RH8306:<summary>Indicates whether the bit is set?</summary>|}
+                                    public bool this[int i] => false;
+
+                                    /// <summary>Entry that represents the user</summary>
+                                    public string this[long i] => null;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the summary of an indexer is reported in every kind of type that can hold an indexer with a body
+    /// </summary>
+    /// <param name="type">Head of the type declaration that holds the indexer</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C")]
+    [DataRow("struct C")]
+    [DataRow("record C")]
+    [DataRow("record struct C")]
+    [DataRow("union C(int, string)")]
+    [Requirement("RH8306-001")]
+    public async Task VerifyIndexerSummaryIsReportedInEveryTypeWithBody(string type)
+    {
+        var testData = $$"""
+                         {{type}}
+                         {
+                             /// {|RH8306:<summary>Gets the entry.</summary>|}
+                             public int this[int i] => 0;
+                         }
+                         """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the summary of an indexer in a nested type is reported next to that of the enclosing type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    public async Task VerifyIndexerSummaryInNestedTypeIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// {|RH8306:<summary>Value.</summary>|}
+                                    public int this[int i] => 0;
+
+                                    class N
+                                    {
+                                        /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                        public int this[int i] => 0;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the summary of an interface indexer without a body is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    public async Task VerifyIndexerSummaryInInterfaceIsReported()
+    {
+        const string testData = """
+                                interface I
+                                {
+                                    /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                    int this[string key] { get; }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the summary of a <c>readonly</c> indexer in a <c>ref struct</c> is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    public async Task VerifyReadOnlyIndexerSummaryInRefStructIsReported()
+    {
+        const string testData = """
+                                ref struct S
+                                {
+                                    /// {|RH8306:<summary>Sets the value</summary>|}
+                                    public readonly int this[int i]
+                                    {
+                                        get => 0;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the summary of an indexer in an extension block is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    public async Task VerifyIndexerSummaryInExtensionBlockIsReported()
+    {
+        const string testData = """
+                                static class E
+                                {
+                                    extension(string value)
+                                    {
+                                        /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                        public int this[long i] => 0;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the summary of an abstract indexer is reported and that a question on a virtual nullable Boolean
+    /// indexer is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("RH8306-002")]
+    public async Task VerifyAbstractAndVirtualIndexerSummariesAreChecked()
+    {
+        const string testData = """
+                                abstract class C
+                                {
+                                    /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                    public abstract int this[int i] { get; }
+
+                                    /// <summary>Is it set?</summary>
+                                    public virtual bool? this[long i] => null;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the summary of an indexer in a delimited documentation comment is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("RH8306-004")]
+    public async Task VerifyIndexerSummaryInDelimitedCommentIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /** {|RH8306:<summary>Value.</summary>|} */
+                                    public int this[int i] => 0;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the diagnostic covers the whole summary of an indexer when the summary spans several lines and is
+    /// followed by other documentation elements and an attribute list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-004")]
+    public async Task VerifyIndexerSummaryOverSeveralLinesIsReportedAsAWhole()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// {|RH8306:<summary>
+                                    /// Gets the value
+                                    /// at the index.
+                                    /// </summary>|}
+                                    /// <param name="i">Index.</param>
+                                    /// <returns>Returns the value.</returns>
+                                    [System.Obsolete]
+                                    public int this[int i] => 0;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that each of several summaries of an indexer that read as a sentence is reported, and the noun phrase
+    /// between them is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("RH8306-004")]
+    public async Task VerifyEverySentenceSummaryOfAnIndexerIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// {|RH8306:<summary>Value.</summary>|}
+                                    /// <summary>Entry</summary>
+                                    /// {|RH8306:<summary>Gets it</summary>|}
+                                    public int this[int i] => 0;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an indexer without documentation, with a nested summary, or with a summary without text is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    public async Task VerifyIndexerWithoutTopLevelSummaryTextIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public int this[int i] => 0;
+
+                                    /// <remarks><summary>Value.</summary></remarks>
+                                    public int this[long i] => 0;
+
+                                    /// <summary/>
+                                    public int this[byte i] => 0;
+
+                                    /// <summary>   </summary>
+                                    public int this[char i] => 0;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a summary with an inline reference is reported on an explicit interface implementation of an indexer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    public async Task VerifyInlineReferenceInIndexerSummaryCountsAsAWord()
+    {
+        const string testData = """
+                                interface I
+                                {
+                                    int this[string key] { get; }
+                                }
+
+                                class C : I
+                                {
+                                    /// {|RH8306:<summary>Value <see cref="C"/>.</summary>|}
+                                    int I.this[string key] => 0;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the summary of an indexer is not reported when the documentation mode is none
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DOC-008")]
+    public async Task VerifyNoDiagnosticForIndexerWhenDocumentationModeIsNone()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// <summary>Gets the value.</summary>
+                                    public int this[int i] => 0;
+                                }
+                                """;
+
+        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: each summary of one part of a partial property that reads as a sentence is reported,
+    /// and the noun phrase on the other part is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-004")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyEverySentenceSummaryOfOnePropertyPartIsReported()
+    {
+        const string testData = """
+                                partial class P
+                                {
+                                    /// {|RH8306:<summary>Gets the width.</summary>|}
+                                    /// {|RH8306:<summary>Gets the height.</summary>|}
+                                    public partial int Width { get; }
+
+                                    /// <summary>Width</summary>
+                                    public partial int Width => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that both parts of a partial property are reported when they lie in two files
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialPropertyInTwoFilesIsReportedOnBothParts()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// {|RH8306:<summary>Gets the size.</summary>|}
+                                    public partial int Size { get; }
+                                }
+                                """;
+
+        const string implementingPart = """
+                                        public partial class C
+                                        {
+                                            /// {|RH8306:<summary>Gets the length.</summary>|}
+                                            public partial int Size => 0;
+                                        }
+                                        """;
+
+        await Verify(testData, test => test.TestState.Sources.Add(implementingPart));
+    }
+
+    /// <summary>
+    /// Verifies that both parts of a partial property and of a partial indexer are reported in every other kind of partial
+    /// type
+    /// </summary>
+    /// <param name="type">Kind of the partial type that holds the members</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("struct")]
+    [DataRow("record")]
+    [DataRow("record struct")]
+    [DataRow("interface")]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialMembersAreReportedOnBothPartsInEveryPartialType(string type)
+    {
+        var testData = $$"""
+                         public partial {{type}} C
+                         {
+                             /// {|RH8306:<summary>Gets the size.</summary>|}
+                             public partial int Size { get; }
+
+                             /// {|RH8306:<summary>Gets the length.</summary>|}
+                             public partial int Size => default;
+
+                             /// {|RH8306:<summary>Gets the item.</summary>|}
+                             public partial int this[int i] { get; }
+
+                             /// {|RH8306:<summary>Gets the entry.</summary>|}
+                             public partial int this[int i] => default;
+                         }
+                         """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a summary ending with a question mark is not reported on either part of a partial Boolean property or
+    /// indexer
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("RH8306-002")]
+    public async Task VerifyQuestionOnBothPartsOfPartialBooleanMembersIsNotReported()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// <summary>Is it open?</summary>
+                                    public partial bool IsOpen { get; }
+
+                                    /// <summary>Is it closed?</summary>
+                                    public partial bool IsOpen => default;
+
+                                    /// <summary>Is it set?</summary>
+                                    public partial bool this[int i] { get; }
+
+                                    /// <summary>Is it on?</summary>
+                                    public partial bool this[int i] => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a partial indexer both of whose parts carry a summary that reads as a sentence:
+    /// both summaries are reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialIndexerWithTwoSentenceSummariesIsReportedOnBothParts()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// {|RH8306:<summary>Gets the item.</summary>|}
+                                    public partial int this[int i] { get; }
+
+                                    /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                    public partial int this[int i] => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that both parts of a partial indexer are reported when the implementing part comes first
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialIndexerWithImplementingPartFirstIsReportedOnBothParts()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                    public partial int this[int i] => default;
+
+                                    /// {|RH8306:<summary>Gets the item.</summary>|}
+                                    public partial int this[int i] { get; }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that both parts of a partial indexer are reported when the names of their parameters differ
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialIndexerWithDifferentParameterNamesIsReportedOnBothParts()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// {|RH8306:<summary>Gets the item.</summary>|}
+                                    public partial int this[int i] { get; }
+
+                                    /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                    public partial int this[int j] => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a partial indexer whose implementing part alone carries a summary that reads as a sentence is reported on
+    /// that summary
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialIndexerWithSentenceSummaryOnTheImplementingPartIsReportedThere()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// <summary>Item</summary>
+                                    public partial int this[int i] { get; }
+
+                                    /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                    public partial int this[int i] => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a partial indexer whose defining part alone carries a summary that reads as a sentence is reported on that
+    /// summary
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialIndexerWithSentenceSummaryOnTheDefiningPartIsReportedThere()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// {|RH8306:<summary>Gets the item.</summary>|}
+                                    public partial int this[int i] { get; }
+
+                                    /// <summary>Entry</summary>
+                                    public partial int this[int i] => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a partial indexer whose two summaries both read as noun phrases is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    public async Task VerifyPartialIndexerWithNounPhraseSummariesIsNotReported()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// <summary>Item</summary>
+                                    public partial int this[int i] { get; }
+
+                                    /// <summary>Entry</summary>
+                                    public partial int this[int i] => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a partial indexer with documentation on its implementing part alone is reported there
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyPartialIndexerWithOneUndocumentedPartIsReportedOnTheOther()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    public partial int this[int i] { get; }
+
+                                    /// {|RH8306:<summary>Entry.</summary>|}
+                                    public partial int this[int i] => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that each summary of the implementing part of a partial indexer that reads as a sentence is reported, and the
+    /// noun phrase on the defining part is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-004")]
+    [Requirement("SHARED-DIAG-004")]
+    public async Task VerifyEverySentenceSummaryOfOneIndexerPartIsReported()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// <summary>Item</summary>
+                                    public partial int this[int i] { get; }
+
+                                    /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                    /// {|RH8306:<summary>Value.</summary>|}
+                                    public partial int this[int i] => default;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a partial indexer whose defining part lies in generated code, with a summary that reads as a sentence on
+    /// both parts, is reported on the summary of the implementing part only
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-001")]
+    public async Task VerifyPartialIndexerWithGeneratedDefiningPartIsReportedOnTheImplementingPart()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// {|RH8306:<summary>Gets the entry.</summary>|}
+                                    public partial int this[int i] => 0;
+                                }
+                                """;
+
+        const string generatedPart = """
+                                     public partial class C
+                                     {
+                                         /// <summary>Gets the item.</summary>
+                                         public partial int this[int i] { get; }
+                                     }
+                                     """;
+
+        await Verify(testData, test => test.TestState.Sources.Add(("/0/C.g.cs", generatedPart)));
+    }
+
+    /// <summary>
+    /// Verifies that a partial indexer whose implementing part lies in generated code, with a summary that reads as a sentence
+    /// on both parts, is reported on the summary of the defining part only
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DIAG-001")]
+    public async Task VerifyPartialIndexerWithGeneratedImplementingPartIsReportedOnTheDefiningPart()
+    {
+        const string testData = """
+                                public partial class C
+                                {
+                                    /// {|RH8306:<summary>Gets the item.</summary>|}
+                                    public partial int this[int i] { get; }
+                                }
+                                """;
+
+        const string generatedPart = """
+                                     public partial class C
+                                     {
+                                         /// <summary>Gets the entry.</summary>
+                                         public partial int this[int i] => 0;
+                                     }
+                                     """;
+
+        await Verify(testData, test => test.TestState.Sources.Add(("/0/C.g.cs", generatedPart)));
     }
 
     #endregion // Tests

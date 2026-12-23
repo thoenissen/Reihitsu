@@ -38,3 +38,9 @@ _None._
 ## Follow-up candidates
 
 _None._
+
+## Merge of main
+
+- `sdd/specs/formatter/pipeline.md`: only the `Uses` row conflicted. It is the union of both sides: SHARED-FIX-015 and FMT-RAW-010 from the branch, FMT-STRUCT-006 from `main`. The text references all three.
+- Every line that `main` adds under `sdd/` and `documentation/` was searched for tabs, copied line starts, and conditions that withhold a fix, and the code-fix and formatter changes were read: nothing is stale under SHARED-FIX-015 or SHARED-FIX-016, so no other file changes. No added example holds a tab. The RH8309 fix moves text inside one documentation comment, and the RH5111 fix formats the construct; neither copies the start of a line. The conditions the new texts state for a fix stand next to the shared ones, as SHARED-FIX-015 applies to every fix without being listed.
+- The `Uses` rows of all specs were compared with their references by a script of my own; the architecture tests are not run, as instructed, and have to run on the merged tree.

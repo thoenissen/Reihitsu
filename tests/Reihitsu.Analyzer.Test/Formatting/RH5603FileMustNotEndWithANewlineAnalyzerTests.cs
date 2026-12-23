@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -273,6 +274,88 @@ public class RH5603FileMustNotEndWithANewlineAnalyzerTests : BatchCodeFixTestsBa
         const string testData = "class C\n{\n}\n   ";
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the line breaks behind a directive or a documentation comment at the end of the file are one diagnostic and
+    /// are all deleted, in a file with code and in one without, and that the line break in front of the last line stays
+    /// </summary>
+    /// <param name="content">The text up to the last non-whitespace character</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5603-001")]
+    [Requirement("RH5603-003")]
+    [Requirement("RH5603-004")]
+    [DataRow("class C\n{\n}\n#if NEVER\nint ignored;\n#endif", DisplayName = "End of disabled text")]
+    [DataRow("class C\n{\n}\n\n#pragma warning restore CS1591", DisplayName = "Directive")]
+    [DataRow("class C\n{\n}\n\n#pragma warning restore CS1591 // end", DisplayName = "Directive with a comment")]
+    [DataRow("class C\n{\n}\n\n/// x", DisplayName = "Documentation comment")]
+    [DataRow("class C\n{\n}\n\n/** x */", DisplayName = "Delimited documentation comment")]
+    [DataRow("#pragma warning disable CS1591", DisplayName = "Directive without code")]
+    [DataRow("#if NEVER\nint ignored;\n#endif", DisplayName = "Disabled text without code")]
+    [DataRow("/// x", DisplayName = "Documentation comment without code")]
+    public async Task VerifyTrailingLineBreaksBehindADirectiveOrADocumentationCommentAreDetectedAndDeleted(string content)
+    {
+        foreach (var tail in new[] { "\n", "\n\n", "\n   \n" })
+        {
+            var testData = $"{content}{{|#0:{tail}|}}";
+
+            await Verify(testData, content, Diagnostics(RH5603FileMustNotEndWithANewlineAnalyzer.DiagnosticId, MessageFormat));
+            await Verify(testData.Replace("\n", "\r\n", StringComparison.Ordinal),
+                         content.Replace("\n", "\r\n", StringComparison.Ordinal),
+                         Diagnostics(RH5603FileMustNotEndWithANewlineAnalyzer.DiagnosticId, MessageFormat));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a file that ends with the last character of a directive or a documentation comment is not reported
+    /// </summary>
+    /// <param name="source">The source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5603-002")]
+    [DataRow("class C\n{\n}\n#if NEVER\nint ignored;\n#endif", DisplayName = "End of disabled text")]
+    [DataRow("class C\n{\n}\n\n#pragma warning restore CS1591 // end", DisplayName = "Directive with a comment")]
+    [DataRow("class C\n{\n}\n\n/// x", DisplayName = "Documentation comment")]
+    [DataRow("#pragma warning disable CS1591", DisplayName = "Directive without code")]
+    public async Task VerifyNoDiagnosticsWhenFileEndsWithADirectiveOrADocumentationComment(string source)
+    {
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that a file of nothing but line breaks and whitespace is reported from its first line break on, and that the fix
+    /// keeps only the whitespace in front of that line break
+    /// </summary>
+    /// <param name="testData">The source with the marked diagnostic</param>
+    /// <param name="fixedData">The fixed source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5603-001")]
+    [Requirement("RH5603-003")]
+    [Requirement("RH5603-004")]
+    [DataRow("{|#0:\n\n|}", "", DisplayName = "Two line breaks")]
+    [DataRow("{|#0:\r\n\r\n|}", "", DisplayName = "Two CRLF line breaks")]
+    [DataRow("   {|#0:\n|}", "   ", DisplayName = "Whitespace in front of the line break")]
+    [DataRow("{|#0:\n   \n|}", "", DisplayName = "Whitespace-only line between two line breaks")]
+    public async Task VerifyFileOfLineBreaksAndWhitespaceIsDetectedAndFixed(string testData, string fixedData)
+    {
+        await Verify(testData, fixedData, Diagnostics(RH5603FileMustNotEndWithANewlineAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that an empty file and a file that ends in whitespace without a line break behind it are not reported
+    /// </summary>
+    /// <param name="source">The source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5603-001")]
+    [DataRow("", DisplayName = "Empty file")]
+    [DataRow("   ", DisplayName = "Whitespace")]
+    [DataRow("\n   ", DisplayName = "Whitespace behind a line break")]
+    public async Task VerifyNoDiagnosticsWhenAFileWithoutContentDoesNotEndWithALineBreak(string source)
+    {
+        await Verify(source);
     }
 
     #endregion // Tests
