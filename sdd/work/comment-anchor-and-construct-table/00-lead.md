@@ -31,15 +31,22 @@ Batch 1 (shape questions 1 to 4 of `01-spec-author.md`, on #1098), answered 2026
 | 5 | Spec author | `checked` / `typeof` with a line break in front of their parenthesis, in front of `switch`, inside a list element | Joined | Answered pattern of 4A: the break splits one element without structuring it | Covered by answer 4A; listed in the PR | 1c9aeb7 |
 | 6 | Spec author | RH5401 and RH5419 offer their fix where only such a break kept the member on several lines | Accept | Unchanged RH5401-004 and RH5419-004 demand it | Demanded by unchanged requirements | 1c9aeb7 |
 | 7 | Spec author | SHARED-COMMENT-009 with its own chain model; `is`/`as` named in RH5049-001; boundary stated once in SHARED-COMMENT-006; property and positional clause as two constructs | As drafted | One statement per rule | Internal | 1c9aeb7 |
+| 8 | Skeptic | Architecture finding: the list-element join and the owner of FMT-BREAK-046 would both decide an array initializer's brace | Change the structure in this run: the brace is decided by the owner of FMT-BREAK-046, on the lines the other requirements leave; the join predicts nothing | Refusing the class would change answer 4A, and a judgment in the join predicts later rewriters. Escalation 9 when it needs more than about 100 production lines or a new type | FMT-BREAK-046, FMT-BREAK-063 and FMT-PIPE-004, unchanged, demand the one-pass result | - |
+| 9 | Skeptic | Architecture finding: FMT-PIPE-024's *List element* row states the wide boundary | Amend it to the boundary of SHARED-COMMENT-006; one table for both, the wide question of FMT-INDENT-013 derived from it | One statement of the boundary | RH5206-003, unchanged, demands the layout the file gets | - |
+| 10 | Skeptic | FMT-BREAK-015 on which lines a brace is judged; FMT-INDENT-013 which tokens count | Clarify both | Readings could drift | No output changes | - |
+| 11 | Skeptic | Rows missing in the change doc | Add all: `a?[0]` / comment / `.B()`; namespace or type prefix as a link; `} switch`; two switch expressions behind each other; a joined line the wrap by width breaks; the RH5206, RH5302 and RH5308 results | A changed test value must be decided | #1097 ("any link", element access is none), answer 4A, or an unchanged requirement gives each; listed in the PR | - |
+| 12 | Skeptic | 16 existing analyzer tests assert the old verdict, the issue names two | All 16 change | Each asserts a verdict the issues or answers changed | Decided by #1097, #1098, 3A | - |
 
 ## Open output questions (batch 2, before the test implementer)
 
 - RH5049 rule page, first sentence of *Description* (`02-spec-author.md`).
+- #1097: a comment inside a dotted name in a pattern (`03-skeptic.md`, question 1).
+- #1098: a line break between a multi-line string and `switch` (`03-skeptic.md`, question 2).
 
 ## Follow-up candidates
 
-None yet.
+- RH5206, two switch expressions behind each other on one line: the fix makes no progress (`03-skeptic.md`) — `register`: damages no code, no corpus hit.
 
 ## State
 
-Spec draft done (02). Skeptic (handover 03) running, resumed once after a usage limit; then batch 2. `origin/main` has moved to cfbcf32; merge before the auditor.
+Skeptic done (03). Spec author amendment (fresh, handover 04), then batch 2, then the test implementer. `origin/main` moved to cfbcf32; merge before the auditor.
