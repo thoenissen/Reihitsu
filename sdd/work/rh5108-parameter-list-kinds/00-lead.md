@@ -27,7 +27,15 @@ Run on `main` at dedcf313 with `scripts/apply-fix.sh --diagnostics-only RH5108` 
 
 ## Maintainer answers
 
-_None yet._
+First batch, answered 2026-12-23: the recommended option, A, for every question.
+
+| Question | Number in `01-spec-author.md` | Answer |
+|---|---|---|
+| 1 - class and struct primary constructors | 1 | A: both are reported and fixed |
+| 2 - parenthesized lambdas and anonymous methods | 2 | A: both are reported and fixed |
+| 3 - extension blocks | 4 | A: reported and fixed |
+| 4 - interfaces | 5 | A: reported and fixed |
+| 5 - rule page | 6 | A: the new opening sentences and the longer list of kinds, without interfaces |
 
 ## Decisions taken
 
@@ -35,8 +43,7 @@ _None yet._
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | Must change doc entry 2 say that RH5201 or RH5203 can report code behind a list once the fix joined the list? | Yes, one sentence, written by the spec author together with the maintainer's answers | It completes the record | RH5108-003 decides the output unchanged | open |
 | 2 | Skeptic | Is the column of the code behind a lambda's list (item 3 of `01-spec-author.md`) an output question? | No, left out of the batch | RH5108-003, unchanged, gives exactly one output | Same | - |
-
-How the analyzer picks the lists (no owner list, or one) is decided after the answers.
+| 3 | Skeptic | Does the analyzer check every `ParameterListSyntax`, or keep a list of owners? | Every `ParameterListSyntax` | RH5108-001 states that the parentheses decide; a list of owners can drift from it | Both give the same diagnostics for every owner (`02-skeptic.md`) | open |
 
 ## Follow-up candidates
 
@@ -46,6 +53,4 @@ How the analyzer picks the lists (no owner list, or one) is decided after the an
 
 Resumed in a second session, with the role subagents available; `main` is still at dedcf313, so the intake check stands. The session designates another branch, but the maintainer's prompt names this one, so the run stays on it.
 
-Last step: skeptic (`02-skeptic.md`; both issues: proceed). Waiting for the maintainer's answers to the first batch. Its numbers, with the number in `01-spec-author.md`: 1 = 1 (class, struct), 2 = 2 (lambda, anonymous method), 3 = 4 (extension block), 4 = 5 (interface), 5 = 6 (rule page). Option letters are the same.
-
-Next: record the answers, spec author with the answers and decision 1 (large and cold: fresh agent), `Status: Accepted`, then the test implementer.
+Last step: the maintainer answered the first batch, A throughout. Next: spec author (fresh, `03-spec-author.md`): `Status: Accepted`, the answers under `Decisions`, decision 1. Then the test implementer (`04-test-implementer.md`).
