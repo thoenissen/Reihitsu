@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -259,23 +260,73 @@ public class RH5031RegionDirectivesShouldBePrecededByABlankLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies a trailing comment on the opening brace line removes the brace exemption and region directives inside a
-    /// skipped branch are not reported
+    /// Verifies a comment behind the opening brace keeps the brace exemption, while a comment on a line of its own and code behind
+    /// the brace do not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5031-001")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyCommentBehindBraceKeepsExemptionAndCommentOnItsOwnLineDoesNot()
+    {
+        const string testCode = """
+                                class C
+                                { // note
+                                    #region R
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+
+                                class D
+                                { /* a
+                                     b */
+                                    #region R
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+
+                                class E
+                                { // note
+                                    // own line
+                                    {|RH5031:#region R|}
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+
+                                class F
+                                { /* a */ int _x;
+                                    {|RH5031:#region R|}
+
+                                    int _y;
+
+                                    #endregion // R
+                                }
+                                """;
+
+        await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies region directives inside a skipped branch are not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5031-001")]
     [Requirement("SHARED-BLANK-005")]
     [Requirement("SHARED-BLANK-007")]
-    public async Task VerifyTrailingBraceCommentRemovesExemptionAndDisabledDirectivesAreNotReported()
+    public async Task VerifyDirectivesInSkippedBranchAreNotReported()
     {
         const string testCode = """
                                 class C
-                                { // trailing
-                                    {|RH5031:#region R|}
+                                {
                                     int _x;
-
-                                    #endregion // R
                                 #if NEVER
                                     int _y;
                                     #region D
@@ -289,6 +340,170 @@ public class RH5031RegionDirectivesShouldBePrecededByABlankLineAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies a region or end-region directive directly below an opening brace is not reported behind any kind of comment on the
+    /// brace's line, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// note")]
+    [DataRow("/* a */ // b")]
+    [DataRow("/* a\n     b */")]
+    [DataRow("/// a")]
+    [DataRow("/** a */")]
+    [DataRow("/** a\n     b */")]
+    [DataRow("/** a */ // b")]
+    [Requirement("RH5031-001")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyDirectiveDirectlyBelowBraceWithCommentIsNotReported(string comment)
+    {
+        var testCode = $$"""
+                         class C
+                         { {{comment}}
+                             #region R
+
+                             int _x;
+
+                             #endregion // R
+                         }
+
+                         #region S
+
+                         class D
+                         { {{comment}}
+                             #endregion // S
+
+                             int _x;
+                         }
+                         """;
+
+        await Verify(ConvertEndOfLine(testCode, "\n"));
+        await Verify(ConvertEndOfLine(testCode, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies a <c>///</c> comment behind the brace keeps the exemption and a second <c>///</c> line below it removes it, whether
+    /// or not the parser reads both lines as one documentation comment
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode the code is parsed with</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(DocumentationMode.None)]
+    [DataRow(DocumentationMode.Parse)]
+    [DataRow(DocumentationMode.Diagnose)]
+    [Requirement("RH5031-001")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifySecondDocumentationLineBelowBraceRemovesExemptionInEveryDocumentationMode(DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class E
+                                { /// a
+                                    #region R
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+
+                                class F
+                                { /// a
+                                  /// b
+                                    {|RH5031:#region R|}
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+                                """;
+
+        await Verify(testCode,
+                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode)));
+    }
+
+    /// <summary>
+    /// Verifies the fix inserts the empty line where code stands behind the comment on the brace's line, also when the comment spans
+    /// lines, and leaves the directive directly below a brace with a comment as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5031-001")]
+    [Requirement("RH5031-003")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyFixInsertsEmptyLineOnlyWhereCodeStandsBehindCommentOnBraceLine(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                { // note
+                                    #region R
+
+                                    int _x;
+
+                                    #endregion // R
+                                }
+
+                                class D
+                                { /* a */ int _x;
+                                    {|RH5031:#region R|}
+
+                                    int _y;
+
+                                    #endregion // R
+                                }
+
+                                class E
+                                { /* a
+                                     b */ int _x;
+                                    {|RH5031:#region R|}
+
+                                    int _y;
+
+                                    #endregion // R
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 { // note
+                                     #region R
+
+                                     int _x;
+
+                                     #endregion // R
+                                 }
+
+                                 class D
+                                 { /* a */ int _x;
+
+                                     #region R
+
+                                     int _y;
+
+                                     #endregion // R
+                                 }
+
+                                 class E
+                                 { /* a
+                                      b */ int _x;
+
+                                     #region R
+
+                                     int _y;
+
+                                     #endregion // R
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the fix inserts one empty line directly above each reported directive
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -299,7 +514,8 @@ public class RH5031RegionDirectivesShouldBePrecededByABlankLineAnalyzerTests : B
     {
         const string testCode = """
                                 class C
-                                { // trailing
+                                { // note
+                                    // own line
                                     {|RH5031:#region R|}
                                     int _x;
                                     {|RH5031:#endregion // R|}
@@ -307,7 +523,8 @@ public class RH5031RegionDirectivesShouldBePrecededByABlankLineAnalyzerTests : B
                                 """;
         const string fixedCode = """
                                  class C
-                                 { // trailing
+                                 { // note
+                                     // own line
 
                                      #region R
                                      int _x;

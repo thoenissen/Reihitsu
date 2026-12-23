@@ -5,7 +5,7 @@
 | ID prefix | FMT-BLANK |
 | Status | Active |
 | Code owners | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `BraceBlankLinePolicy` |
-| Uses | FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-019, FMT-BREAK-022, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-BREAK-064, FMT-BREAK-099, FMT-BREAK-100, FMT-DOC-001, FMT-DOC-003, FMT-INDENT-025, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-025, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030, FMT-UNSUP-020, FMT-UNSUP-023, RH5011-002, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-BLANK-009, SHARED-COMMENT-012, SHARED-USING-011 |
+| Uses | FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-019, FMT-BREAK-022, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-BREAK-064, FMT-BREAK-099, FMT-BREAK-100, FMT-DOC-001, FMT-DOC-003, FMT-INDENT-025, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-025, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030, FMT-UNSUP-020, FMT-UNSUP-023, RH5011-002, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-BLANK-009, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-COMMENT-012, SHARED-USING-011 |
 
 This spec covers `BlankLinePhase`: where the formatter inserts a blank line (before statements and comments, after closing braces and `break`, around region directives, between members, behind the using block and the head of a file-scoped namespace), where it removes one (next to braces, closing brackets, chained keywords, and documentation comments, between a comment and the brace or bracket behind it, and between two fields of one group), and how it collapses runs of blank lines. The phase runs after the line-break and switch-brace phases (FMT-PIPE-001), so it decides every blank line on the lines the output keeps. What counts as a blank line, the closing-brace and terminal-`break` rules, and the region-directive rules are shared with the analyzer and specified in SHARED-BLANK.
 
@@ -503,7 +503,7 @@ class C
 
 ### FMT-BLANK-007 — No blank lines inside braces or at the start of a file
 
-The formatter MUST remove every blank line directly after an opening brace, directly before a closing brace, and before the first line of the file.
+The formatter MUST remove every blank line directly after an opening brace, also one below a comment that stands behind the brace on its line (SHARED-BLANK-010), directly before a closing brace, and before the first line of the file. A blank line that SHARED-BLANK-011 keeps stays.
 
 Why: Braces already delimit their content; a blank line next to them adds height without separating anything. The formatter mirrors RH5022, RH5024, and RH5028.
 
@@ -563,6 +563,86 @@ class C
     #region A
 
     #endregion // A
+}
+```
+
+Below a comment behind the brace, whatever follows the blank line; the blank line below a comment on a line of its own stays:
+
+```csharp
+class C
+{ // note
+
+    #region A
+
+    int _a;
+
+    #endregion // A
+
+    void M(int a)
+    { /* a
+         b */
+
+        a++;
+    }
+
+    void N(int a)
+    { // note
+        // own line
+
+        a++;
+    }
+}
+```
+
+```csharp
+class C
+{ // note
+    #region A
+
+    int _a;
+
+    #endregion // A
+
+    void M(int a)
+    { /* a
+         b */
+        a++;
+    }
+
+    void N(int a)
+    { // note
+        // own line
+
+        a++;
+    }
+}
+```
+
+Several comments behind the brace are no exception, also when an ordinary comment follows a documentation comment:
+
+```csharp
+class C
+{ /** a */ // b
+
+    int _x;
+
+    void M(int a)
+    { /** a */ /* b */
+
+        a++;
+    }
+}
+```
+
+```csharp
+class C
+{ /** a */ // b
+    int _x;
+
+    void M(int a)
+    { /** a */ /* b */
+        a++;
+    }
 }
 ```
 
@@ -821,7 +901,7 @@ class D
 
 ### FMT-BLANK-010 — No blank line after a documentation comment
 
-The formatter MUST remove the blank lines between a documentation comment and the next line of its token's leading trivia, whether that line holds the documented code or another comment. When that next line is an active `#region` or `#endregion` directive, the formatted output MUST have exactly one blank line between the documentation comment and the directive, the line SHARED-BLANK-005 requires above the directive (FMT-BLANK-013), whether the input has none, one, or several there.
+The formatter MUST remove the blank lines between a documentation comment and the next line of its token's leading trivia, whether that line holds the documented code or another comment. When that next line is an active `#region` or `#endregion` directive, the formatted output MUST have exactly one blank line between the documentation comment and the directive, the line SHARED-BLANK-005 requires above the directive (FMT-BLANK-013), whether the input has none, one, or several there. The exception is a directive that stands directly below an opening brace with the comment behind it (SHARED-BLANK-010): SHARED-BLANK-005 requires no blank line there, so the blank lines go, as everywhere else directly after an opening brace (FMT-BLANK-007). Whether the comment stands behind the brace is read on the lines the output keeps: a `///` comment that FMT-DOC-001 moves from behind the brace onto a line of its own has the blank line between it and the directive. A blank line that SHARED-BLANK-011 keeps stays.
 
 Why: A documentation comment belongs to the code below it; a blank line would visually detach it. The formatter mirrors RH8302. The blank line above a region directive belongs to the directive, not to the comment, and RH8302 does not report it either; without it, the output would carry the shape RH5031 reports.
 
@@ -903,6 +983,57 @@ class C
     #endregion // A
 
     int B;
+}
+```
+
+Example — a delimited documentation comment behind the opening brace stays on the brace's line, so the directive below it needs no blank line:
+
+```csharp
+class C
+{ /** Doc */
+
+    #region A
+
+    int _a;
+
+    #endregion // A
+}
+```
+
+```csharp
+class C
+{ /** Doc */
+    #region A
+
+    int _a;
+
+    #endregion // A
+}
+```
+
+Example — a `///` comment behind the opening brace moves onto a line of its own (FMT-DOC-001), so the directive below it has the blank line:
+
+```csharp
+class C
+{ /// a
+    #region R
+
+    int _x;
+
+    #endregion // R
+}
+```
+
+```csharp
+class C
+{
+    /// a
+
+    #region R
+
+    int _x;
+
+    #endregion // R
 }
 ```
 
@@ -1881,7 +2012,7 @@ One case puts a comment on its own line although no such line break stands behin
 
 The comments on the token's line are glued to it when the first of them is an ordinary comment. When the first of them is a documentation comment, none of them is glued, and FMT-BLANK-011 applies above it as above a comment on its own line. The formatter MUST NOT insert the blank line of FMT-BLANK-011 above a comment glued to a token, and MUST decide the blank lines above the first glued comment as it decides the blank lines directly before that token:
 
-- where FMT-BLANK-007, FMT-BLANK-008, or FMT-BLANK-019 removes the blank lines directly before the token — every opening and closing brace other than the opening brace of a block statement that follows another statement, the `else`, `catch`, `finally`, and do-statement `while` keywords, the closing bracket of a collection expression or a list pattern, and the closing parenthesis of a parenthesized pattern or a positional pattern clause — it MUST remove the blank lines above the glued comment;
+- where FMT-BLANK-007, FMT-BLANK-008, or FMT-BLANK-019 removes the blank lines directly before the token — every opening and closing brace other than the opening brace of a block statement that follows another statement, the `else`, `catch`, `finally`, and do-statement `while` keywords, the closing bracket of a collection expression or a list pattern, and the closing parenthesis of a parenthesized pattern or a positional pattern clause — it MUST remove the blank lines above the glued comment, also below a `///` comment where SHARED-BLANK-011 otherwise keeps one;
 - above the opening brace of a block statement that follows another statement, FMT-BLANK-017 decides, and above the first token of any other statement, the statement requirements decide: the blank line they insert goes above the glued comment, and the author's blank line is kept where they insert none;
 - above the first token of a member declaration, of the element behind a using block or behind the head of a file-scoped namespace, and of a switch section behind a section that ends with a closing brace, FMT-BLANK-021 to FMT-BLANK-025 decide: the blank line they insert goes above the glued comment — FMT-BLANK-022 inserts one above a comment glued to a field or a field-like event behind a declaration of its own group too —, and where none of them inserts one, the author's are kept, collapsed to one (FMT-BLANK-014), apart from those FMT-BLANK-007 removes behind an opening brace;
 - above any other token — such as the closing parenthesis of an argument list — no requirement decides the blank lines directly before the token, so none is inserted and the author's are kept, collapsed to one (FMT-BLANK-014).

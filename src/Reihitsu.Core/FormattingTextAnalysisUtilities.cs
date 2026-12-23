@@ -131,32 +131,63 @@ public static class FormattingTextAnalysisUtilities
     }
 
     /// <summary>
-    /// Gets the line indices whose last non-whitespace token matches the specified predicate
+    /// Gets the indices of the lines whose line break ends the line of an opening brace, so that the line behind each of them
+    /// is the line directly below a brace (<see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/>). Behind a delimited
+    /// comment that spans lines, it is the comment's last line, not the line on which the brace stands. A brace that the
+    /// parser inserted, because incomplete code lacks it, ends no line
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="sourceText">Source text</param>
-    /// <param name="predicate">Predicate evaluated for each token</param>
-    /// <returns>The matching line indices</returns>
-    public static HashSet<int> GetLineIndicesEndingWithToken(SyntaxNode root, SourceText sourceText, Func<SyntaxToken, bool> predicate)
+    /// <returns>The line indices</returns>
+    public static HashSet<int> GetOpeningBraceLineEndIndices(SyntaxNode root, SourceText sourceText)
     {
         var lineIndices = new HashSet<int>();
+        var openBrace = default(SyntaxToken);
 
         foreach (var token in root.DescendantTokens())
         {
-            if (predicate(token) == false)
+            // A token without text and trivia, such as one the parser inserted, separates nothing. The end of the file always
+            // decides a last brace
+            if (token.FullSpan.IsEmpty
+                && token.IsKind(SyntaxKind.EndOfFileToken) == false)
             {
                 continue;
             }
 
-            var line = sourceText.Lines.GetLineFromPosition(token.Span.End);
-
-            if (string.IsNullOrWhiteSpace(sourceText.ToString(TextSpan.FromBounds(token.Span.End, line.End))))
+            // Each brace is decided at the token behind it, which the walk reaches anyway: a search for that token from the root
+            // would take time that grows with the depth of every brace
+            if (openBrace.IsKind(SyntaxKind.OpenBraceToken)
+                && TokenGapAnalysis.TryFindOpeningBraceLineEnd(openBrace.TrailingTrivia, token.LeadingTrivia, out var lineEnd, out _))
             {
-                lineIndices.Add(line.LineNumber);
+                lineIndices.Add(sourceText.Lines.GetLineFromPosition(lineEnd.FullSpan.Start).LineNumber);
             }
+
+            openBrace = token.IsKind(SyntaxKind.OpenBraceToken) && token.IsMissing == false
+                            ? token
+                            : default;
         }
 
         return lineIndices;
+    }
+
+    /// <summary>
+    /// Determines whether a run of blank lines has to keep a blank line, because a directive below it may not compile
+    /// otherwise, applying <see cref="TokenGapAnalysis.IsBlankLineRequiredForDirective"/> to positions in the text
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="runStart">The position at which the first line of the run starts</param>
+    /// <param name="contentSearchStart">
+    /// The position from which the content behind the run is searched. It lies behind <paramref name="runStart"/> when the
+    /// caller removes lines in between
+    /// </param>
+    /// <returns><see langword="true"/> if a blank line has to stay; otherwise, <see langword="false"/></returns>
+    public static bool IsBlankLineRequiredForDirective(SyntaxNode root, int runStart, int contentSearchStart)
+    {
+        var leadingTrivia = root.FindToken(runStart).LeadingTrivia;
+
+        return TokenGapAnalysis.IsBlankLineRequiredForDirective(leadingTrivia,
+                                                                leadingTrivia.Count(trivia => trivia.FullSpan.Start < runStart),
+                                                                leadingTrivia.Count(trivia => trivia.FullSpan.Start < contentSearchStart));
     }
 
     /// <summary>

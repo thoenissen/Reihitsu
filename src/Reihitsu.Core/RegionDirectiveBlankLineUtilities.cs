@@ -17,10 +17,11 @@ public static class RegionDirectiveBlankLineUtilities
     /// <summary>
     /// Removes whole directive lines from a text, together with the blank lines the removal leaves at the start of a body,
     /// at the end of a body, or doubled between two lines (SHARED-FIX-007, <i>Removed directive line</i>). The start of a
-    /// body is the line behind a line whose last token is an opening brace, and its end the line in front of a line whose
-    /// first token is a closing brace, whatever construct the braces belong to. Where the removal joins blank lines that a
-    /// removed line separated, the blank lines in front of the first removed line stay and the others go. No blank line is
-    /// inserted, and a blank line that no removed line touches stays
+    /// body is the line directly below an opening brace, also with a comment behind the brace (SHARED-BLANK-010), except where a
+    /// directive may need the blank line there (SHARED-BLANK-011), which is then one between two lines. Its end is the line
+    /// in front of a line whose first token is a closing brace, whatever construct the braces belong to. Where the removal
+    /// joins blank lines that a removed line separated, the blank lines in front of the first removed line stay and the
+    /// others go. No blank line is inserted, and a blank line that no removed line touches stays
     /// </summary>
     /// <param name="root">Syntax root of the text</param>
     /// <param name="sourceText">Source text</param>
@@ -30,12 +31,13 @@ public static class RegionDirectiveBlankLineUtilities
     {
         var lines = sourceText.Lines;
         var removedLines = new HashSet<int>(removedLineIndices);
+        var openBraceLineEndIndices = FormattingTextAnalysisUtilities.GetOpeningBraceLineEndIndices(root, sourceText);
 
         for (var lineIndex = 0; lineIndex < lines.Count; lineIndex++)
         {
             if (removedLines.Contains(lineIndex) == false
                 && FormattingTextAnalysisUtilities.IsBlankLine(sourceText, lineIndex)
-                && IsBlankLineLeftOverByRemoval(root, sourceText, removedLines, removedLineIndices, lineIndex))
+                && IsBlankLineLeftOverByRemoval(root, sourceText, removedLines, removedLineIndices, openBraceLineEndIndices, lineIndex))
             {
                 removedLines.Add(lineIndex);
             }
@@ -54,21 +56,21 @@ public static class RegionDirectiveBlankLineUtilities
     /// <summary>
     /// Determines whether a region or end region directive is missing the blank line that must precede it. This is the one
     /// statement of the rule: the line directly above the directive has to be blank, unless the directive stands on the
-    /// first line or the line above ends with an opening brace. Nothing else on the line above, such as a conditional
-    /// directive, and no other directive in the same gap exempts it. The analyzer and its code fix read the facts from the
+    /// first line or directly below an opening brace, with or without a comment behind the brace (SHARED-BLANK-010). Nothing
+    /// else on the line above, such as a conditional directive, and no other directive in the same gap exempts it. The analyzer and its code fix read the facts from the
     /// source text, the formatter reads them from the trivia around the directive
     /// </summary>
     /// <param name="hasLineAbove">Whether a line stands above the directive, that is whether it is not on the first line</param>
     /// <param name="isLineAboveBlank">Whether the line directly above the directive holds nothing but whitespace</param>
-    /// <param name="doesLineAboveEndWithOpenBrace">
-    /// Whether the last content of the line directly above the directive is an opening brace, with no comment behind it
+    /// <param name="isDirectlyBelowOpenBrace">
+    /// Whether the directive stands on the line directly below an opening brace that ends its line
     /// </param>
     /// <returns><see langword="true"/> when a blank line must be inserted before the directive</returns>
-    public static bool IsMissingRequiredBlankLineBefore(bool hasLineAbove, bool isLineAboveBlank, bool doesLineAboveEndWithOpenBrace)
+    public static bool IsMissingRequiredBlankLineBefore(bool hasLineAbove, bool isLineAboveBlank, bool isDirectlyBelowOpenBrace)
     {
         return hasLineAbove
                && isLineAboveBlank == false
-               && doesLineAboveEndWithOpenBrace == false;
+               && isDirectlyBelowOpenBrace == false;
     }
 
     /// <summary>
@@ -77,15 +79,15 @@ public static class RegionDirectiveBlankLineUtilities
     /// </summary>
     /// <param name="sourceText">Source text</param>
     /// <param name="directiveLineIndex">Zero-based line index of the directive</param>
-    /// <param name="openBraceEndLineIndices">Line indices whose last token is an opening brace</param>
+    /// <param name="openBraceLineEndIndices">Indices of the lines whose line break ends the line of an opening brace</param>
     /// <returns><see langword="true"/> when a blank line must be inserted before the directive</returns>
-    public static bool IsMissingRequiredBlankLineBefore(SourceText sourceText, int directiveLineIndex, ISet<int> openBraceEndLineIndices)
+    public static bool IsMissingRequiredBlankLineBefore(SourceText sourceText, int directiveLineIndex, ISet<int> openBraceLineEndIndices)
     {
         var hasLineAbove = directiveLineIndex > 0;
 
         return IsMissingRequiredBlankLineBefore(hasLineAbove,
                                                 hasLineAbove && FormattingTextAnalysisUtilities.IsBlankLine(sourceText, directiveLineIndex - 1),
-                                                hasLineAbove && openBraceEndLineIndices.Contains(directiveLineIndex - 1));
+                                                hasLineAbove && openBraceLineEndIndices.Contains(directiveLineIndex - 1));
     }
 
     /// <summary>
@@ -158,19 +160,22 @@ public static class RegionDirectiveBlankLineUtilities
 
     /// <summary>
     /// Determines whether a kept blank line has to go with the removal: it belongs to a run of blank and removed lines that
-    /// a removed line touches, and it is either doubled by the removal, or the run starts behind a line whose last token is
-    /// an opening brace, or ends in front of a line whose first token is a closing brace
+    /// a removed line touches, and it is either doubled by the removal, or the run starts directly below an
+    /// opening brace and what the removal leaves behind it needs no blank line there (SHARED-BLANK-011), or ends in front of
+    /// a line whose first token is a closing brace
     /// </summary>
     /// <param name="root">Syntax root of the text</param>
     /// <param name="sourceText">Source text</param>
     /// <param name="removedLines">Lines removed so far, the blank lines this removal already takes included</param>
     /// <param name="removedLineIndices">Zero-based indices of the lines the caller removes</param>
+    /// <param name="openBraceLineEndIndices">Indices of the lines whose line break ends the line of an opening brace</param>
     /// <param name="lineIndex">Zero-based index of the blank line</param>
     /// <returns><see langword="true"/> when the blank line has to be removed</returns>
     private static bool IsBlankLineLeftOverByRemoval(SyntaxNode root,
                                                      SourceText sourceText,
                                                      ISet<int> removedLines,
                                                      ISet<int> removedLineIndices,
+                                                     ISet<int> openBraceLineEndIndices,
                                                      int lineIndex)
     {
         var lines = sourceText.Lines;
@@ -191,11 +196,14 @@ public static class RegionDirectiveBlankLineUtilities
             runEnd++;
         }
 
+        var contentStart = lines[runEnd].EndIncludingLineBreak;
         var touchesRemoval = TouchesRemoval(removedLineIndices, runStart, runEnd, lineIndex, out var isDoubled);
 
         return touchesRemoval
                && (isDoubled
-                   || (runStart > 0 && IsLastTokenOfLine(root, lines[runStart - 1], SyntaxKind.OpenBraceToken))
+                   || (runStart > 0
+                       && openBraceLineEndIndices.Contains(runStart - 1)
+                       && FormattingTextAnalysisUtilities.IsBlankLineRequiredForDirective(root, lines[runStart].Start, contentStart) == false)
                    || (runEnd < lines.Count - 1 && IsFirstTokenOfLine(root, lines[runEnd + 1], SyntaxKind.CloseBraceToken)));
     }
 
@@ -263,28 +271,6 @@ public static class RegionDirectiveBlankLineUtilities
 
         return line.Start
                + FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line)).Length;
-    }
-
-    /// <summary>
-    /// Determines whether the last token on a line is of the given kind
-    /// </summary>
-    /// <param name="root">Syntax root</param>
-    /// <param name="line">Line</param>
-    /// <param name="kind">Kind of the token</param>
-    /// <returns><see langword="true"/> if the last token on the line is of the given kind</returns>
-    private static bool IsLastTokenOfLine(SyntaxNode root, TextLine line, SyntaxKind kind)
-    {
-        var token = root.FindToken(line.End > line.Start ? line.End - 1 : line.Start);
-
-        if (token.Span.End > line.End
-            || token.Span.End <= line.Start)
-        {
-            token = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
-        }
-
-        return token.IsKind(kind)
-               && token.SpanStart >= line.Start
-               && token.Span.End <= line.End;
     }
 
     /// <summary>
