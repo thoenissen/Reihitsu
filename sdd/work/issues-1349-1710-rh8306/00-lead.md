@@ -38,10 +38,10 @@ First batch (questions 1 to 3 of `01-spec-author.md`); the maintainer answered a
 
 ## Follow-up candidates
 
-None yet.
+- `register` (cleanup: private duplicate of a check): `IsBooleanType` in the RH8306 analyzer and `IsBooleanOrNullableBoolean` in `CognitiveComplexityWalker` are the same `bool`/`bool?` check (`06-implementer.md`).
 
 ## State
 
 - The run continues in a second session; the first spec-author spawn ran in the first one, so `scripts/usage.sh` may not show it (state this in the run's note).
-- Last step finished: test implementer, `tests written` (`05-test-implementer.md`, cc950b7).
-- Next step: implementer (`06-implementer.md`), then cleaner.
+- Last step finished: implementer, `tests pass` (`06-implementer.md`, 9ae1446).
+- Next step: cleaner (`07-cleaner.md`), then spec checker, then the auditor.
