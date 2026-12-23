@@ -31,6 +31,8 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Start | The session does not know the role types of `.claude/agents/`, because the repository was attached after the session started; how are the roles spawned? | Each role is a fresh `general-purpose` agent that reads its wrapper and role file, with the wrapper's model and effort passed as arguments and its tool list stated in the prompt | The role files are agent-neutral; the wrapper adds only model, effort, and tools. The tool list is an instruction here, not enforced | Internal process | - |
+| 2 | Skeptic | Which check decides that a comment documents nothing? | The existing one, `CommentPositionUtilities`; no new check in RH8309 | It already decides SHARED-COMMENT-001 | Structure only | - |
+| 3 | Skeptic | Which tag names does RH8309-010 cover? | Those RH8309-001 covers; one clause says so | The requirement could be read to include `<Remarks>` | Spec wording; no output changes | - |
 
 ## Follow-up candidates
 
@@ -46,4 +48,7 @@ The first session was stopped on the maintainer's request, because it had starte
 
 - Second session: the maintainer approved taking over the claim, so it is no escalation; the branch and pull request stay the ones above. The role types of `.claude/agents/` are available. The round 8 decisions are known only from agent-written text and go into the first batch of output questions.
 
-Next: a fresh spec author, which checks and completes or replaces the draft and writes `01-spec-author.md`. No question has been put to the maintainer yet.
+- Done: spec author (`01-spec-author.md`), skeptic (`02-skeptic.md`, verdict `output question`).
+- Open: the first batch of output questions, put to the maintainer in the chat: questions 1, 2, 6, and 7 as `02-skeptic.md` words them (2 merged with the input of `01-spec-author.md`), questions 3, 4, and 5 as `01-spec-author.md` words them. The option labels are those of the handovers. No answer yet.
+
+Next: record the answers under *Maintainer answers*, then a follow-up to the spec author with the answers and the internal points of `02-skeptic.md` (the reason in RH8309-008 and the change doc, the tag names RH8309-010 covers, RH8309-006 for `/**`), then the test implementer.
