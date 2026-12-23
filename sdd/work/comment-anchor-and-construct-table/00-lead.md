@@ -20,6 +20,12 @@ Batch 1 (shape questions 1 to 4 of `01-spec-author.md`, on #1098), answered 2026
 - 3A: a comment outside the delimiters is reported for all five constructs; the list of five is complete.
 - 4A: the formatter joins the four shown line breaks inside list elements, in every list whose elements it joins; the exceptions the question lists stay as they are.
 
+Batch 2 (questions 1 to 3 of *Open output questions* below), answered "as recommended": 1A, 2A, 3A.
+
+- 1A (#1097): the first sentence of the RH5049 page's *Description* also names `is` and `as`; title and message stay.
+- 2A (#1097): a comment inside a dotted name anywhere in a pattern is reported by the seven region rules, behind `is`, `not`, and `or` alike; a dotted name in a pattern is a name, not a chain.
+- 3A (#1098): inside a list element, the formatter joins the line break between a string over several lines (verbatim, raw, interpolated; complete list) and `switch`; the break in front of such a string stays, and the string's own lines do not change.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -38,9 +44,9 @@ Batch 1 (shape questions 1 to 4 of `01-spec-author.md`, on #1098), answered 2026
 | 12 | Skeptic | 16 existing analyzer tests assert the old verdict, the issue names two | All 16 change | Each asserts a verdict the issues or answers changed | Decided by #1097, #1098, 3A | - |
 | 13 | Spec author | Placement of the amended rules: FMT-BREAK-046 states the brace join, FMT-PIPE-024 decides by the root's first token, a type-position name is stated by its cause | As drafted | One statement per rule | No output beyond the decided ones | 541838c |
 
-## Open output questions (batch 2, before the test implementer)
+## Open output questions
 
-Asked 2026-12-23 as questions 1 to 3 in this order; no answer yet. `04-spec-author.md` names the places each answer changes.
+None open. Batch 2, answered above, was: `04-spec-author.md` names the places each answer changes.
 
 - RH5049 rule page, first sentence of *Description* (`02-spec-author.md`).
 - #1097: a comment inside a dotted name in a pattern (`03-skeptic.md`, question 1).
@@ -52,4 +58,4 @@ Asked 2026-12-23 as questions 1 to 3 in this order; no answer yet. `04-spec-auth
 
 ## State
 
-Amendment done (04). Waiting for the answers to batch 2. Then: record them, spec author (fresh) writes them in and sets the change doc to Accepted, then the test implementer. The tests must prove the one-pass result for an array initializer whose element holds a line break. `origin/main` moved to cfbcf32; merge before the auditor.
+Batch 2 answered. Spec author (fresh, handover 05) writes the answers in and sets the change doc to Accepted; then the test implementer (06). The tests must prove the one-pass result for an array initializer whose element holds a line break. `origin/main` moved to cfbcf32; merge before the auditor.
