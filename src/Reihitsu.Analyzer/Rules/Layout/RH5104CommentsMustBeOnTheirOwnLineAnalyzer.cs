@@ -150,11 +150,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzer : DiagnosticAnalyzerBase
         var sourceText = context.Tree.GetText(context.CancellationToken);
         var codeLines = GetCodeLines(syntaxRoot, sourceText);
 
-        // Skipped tokens are visited, because the comments next to a syntax error belong to them
-        var tokens = syntaxRoot.DescendantTokens(static node => node is not StructuredTriviaSyntax or SkippedTokensTriviaSyntax,
-                                                 descendIntoTrivia: true);
-
-        foreach (var comment in tokens.SelectMany(GetOrdinaryComments))
+        foreach (var comment in syntaxRoot.DescendantTokens().SelectMany(GetOrdinaryComments))
         {
             // Each line of a run of /// lines is a comment of its own
             var reportedSpans = CommentPositionUtilities.GetCommentLocations(comment)
