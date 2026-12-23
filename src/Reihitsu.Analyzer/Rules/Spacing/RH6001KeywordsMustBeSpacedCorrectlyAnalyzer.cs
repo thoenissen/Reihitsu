@@ -45,6 +45,7 @@ public class RH6001KeywordsMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBas
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
         var root = context.Tree.GetRoot(context.CancellationToken);
+        var sourceText = context.Tree.GetText(context.CancellationToken);
 
         foreach (var token in root.DescendantTokens())
         {
@@ -66,10 +67,12 @@ public class RH6001KeywordsMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBas
             var nextToken = token.GetNextToken();
 
             // A line break before the parenthesis - also the one that ends a `///` comment behind the keyword
-            // (SHARED-BLANK-008) - separates the keyword, so no space is missing (RH6001-002)
+            // (SHARED-BLANK-008) - separates the keyword, so no space is missing (RH6001-002). A comment that touches the
+            // keyword leaves the side unreported (SHARED-SPACING-001)
             if (nextToken.IsKind(SyntaxKind.OpenParenToken) == false
                 || token.TrailingTrivia.Any(SyntaxKind.WhitespaceTrivia)
-                || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(token, nextToken))
+                || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(token, nextToken)
+                || AdjacentTokenSpacingUtilities.TouchesCommentBehind(token, sourceText))
             {
                 continue;
             }

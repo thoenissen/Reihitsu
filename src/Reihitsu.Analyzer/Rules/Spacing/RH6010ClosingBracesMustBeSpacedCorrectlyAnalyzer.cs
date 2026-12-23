@@ -54,7 +54,8 @@ public class RH6010ClosingBracesMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyz
             }
 
             if (token.SpanStart == 0
-                || char.IsWhiteSpace(sourceText[token.SpanStart - 1]))
+                || char.IsWhiteSpace(sourceText[token.SpanStart - 1])
+                || AdjacentTokenSpacingUtilities.TouchesCommentInFront(token, sourceText))
             {
                 continue;
             }

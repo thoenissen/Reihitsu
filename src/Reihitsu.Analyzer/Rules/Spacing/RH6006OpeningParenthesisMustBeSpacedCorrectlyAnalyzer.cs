@@ -1,10 +1,10 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
-using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Spacing;
 
@@ -48,18 +48,9 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer : DiagnosticA
 
         foreach (var token in root.DescendantTokens().Where(currentToken => currentToken.IsKind(SyntaxKind.OpenParenToken)))
         {
-            var start = token.Span.End;
-            var end = start;
-
-            while (end < sourceText.Length
-                   && (sourceText[end] == ' ' || sourceText[end] == '\t'))
+            if (AdjacentTokenSpacingUtilities.GetWhitespaceBehind(token, sourceText) is { } whitespaceSpan)
             {
-                end++;
-            }
-
-            if (end > start)
-            {
-                context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, TextSpan.FromBounds(start, end))));
+                context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, whitespaceSpan)));
             }
         }
     }
