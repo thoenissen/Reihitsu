@@ -55,6 +55,9 @@ The neighbour tables shown with the questions belong to the answers: a part with
 | 5 | Skeptic | Architecture finding: which documentation a part is judged by is decided privately in RH8203 | One shared owner in the run, which RH8203 uses too | Three or more copies otherwise; analyzer-only code, so escalation 9 does not apply | RH8203's reports stay | follows |
 | 6 | Skeptic | Correct the draft (`02-skeptic.md`, Premise 1 to 3, and `Internal choices`) before or after the answers | After, in one follow-up of the spec author with the answers | The answers may rewrite the same requirement; the questions already carry the corrected facts | The questions are asked with the corrections | follows |
 | 7 | Skeptic | Ask question 2 (RH8020 and siblings) or keep it in the register | Ask it with question 1 | Marked `shape`, a neighbour with the same mechanism | It is asked | - |
+| 8 | Spec amendment | A defining part with only `<remarks>` next to an implementing `<inheritdoc/>`: reported by the summary rules, not named in question 2 | Reported. Follows answer 2A (each part by its own comment); list it in the PR under Review notes as Before and After | The answer's reason gives exactly this one output; `Read` in question 1 shows the same pair | Answered pattern of 2A | ec71830 |
+| 9 | Spec amendment | SHARED-DOC-020 names its rules by the cause or as a list; RH8017 and RH8018 get the sentence too | By the cause; clarified for both | The cause covers them | No report of the two rules changes | ec71830 |
+| 10 | Spec amendment | Accept the change doc | Accepted | Skeptic ran, its corrections and both answers are in | Every listed change is covered by answers 1A and 2A | ec71830 |
 
 ## Follow-up candidates
 
@@ -68,4 +71,4 @@ None.
 
 ## Next step
 
-Spec author follow-up (fresh agent, `03-spec-author.md`): answers 1A and 2A, the corrections of `02-skeptic.md`, `Status: Accepted`. Then the test implementer. Spawn the roles by their `subagent_type`.
+Test implementer (`04-test-implementer.md`), then the implementer with decision 5 (one shared owner), cleaner, spec checker. Spawn the roles by their `subagent_type`.
