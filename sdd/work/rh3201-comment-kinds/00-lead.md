@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | spec author: amendment from the second batch and decisions 4 to 6, `Status: Accepted`; then test implementer |
+| Next step | spec author carries out decision 7 and sets `Status: Accepted`; then test implementer, implementer, cleaner, spec checker, auditor, validator |
 
 ## Lane
 
@@ -51,6 +51,8 @@ Second batch. The maintainer chose every recommended option.
 | 4 | Skeptic | Which *Internal choices* of `03-skeptic.md` to take | All six: one statement of the boundary, by its cause; the same-line gap closed; the reach of `Uses SHARED-COMMENT-001` limited; one tag moved; the change doc completed | Each is right on the evidence there | No output changes; the added change-doc entries follow 1A, 2A, decision 2 | — |
 | 5 | Skeptic | `_b` of question 1 in `02-spec-author.md` | Not asked: reported, as today | 2A names it: the comment shares its last line with code | Answered by 2A | — |
 | 6 | Spec | Several comments on a neighbouring line without code; an empty `//` behind a directive; an empty multi-line `/* */` as a neighbour; runs of empty comments at a block's edge | As the change doc and input 4 of `03-skeptic.md` state | Follow 1A, 4A, 2A, and 1A with decision 2; list them in the PR's review notes | Answered patterns | — |
+| 7 | Spec amendment | Question 1 of `04-spec-author.md`: an empty line below a second comment that follows a comment behind code | A: reported, as today | The reason of the second batch's 1A (the formatter writes a blank line there, after which the `//` is reported) gives exactly this output; list it in the PR's review notes | Answered pattern, second batch 1A | — |
+| 8 | Spec amendment | `/* */ /** */` on one line between comment lines | The `/* */` stays reported, as today | 2A names empty comments only, and the unchanged definition excludes `/** */` | Answered by 2A and an unchanged non-goal | — |
 
 ## Follow-up candidates
 
