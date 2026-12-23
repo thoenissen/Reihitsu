@@ -13,7 +13,12 @@
 
 ## Maintainer answers
 
-Batch 1 (shape questions 1 to 4 of `01-spec-author.md`) asked; no answer yet.
+Batch 1 (shape questions 1 to 4 of `01-spec-author.md`, on #1098), answered 2026-12-23: 1A, 2A, 3A, 4A.
+
+- 1A: everything between a construct's opening and closing brace belongs to the construct; none of the four inputs is reported.
+- 2A: the clauses of a query behind its first `from` clause count like the arms of a `switch` expression; neither input is reported.
+- 3A: a comment outside the delimiters is reported for all five constructs; the list of five is complete.
+- 4A: the formatter joins the four shown line breaks inside list elements, in every list whose elements it joins; the exceptions the question lists stay as they are.
 
 ## Decisions taken
 
@@ -29,4 +34,4 @@ None yet.
 
 ## State
 
-Waiting for the maintainer's answers to batch 1. Then: record them, and give the full draft for both issues to the spec author (its context is about 200 thousand tokens, so a fresh agent), then the skeptic.
+Spec author (fresh agent, full draft for both issues, handover 02), then the skeptic.
