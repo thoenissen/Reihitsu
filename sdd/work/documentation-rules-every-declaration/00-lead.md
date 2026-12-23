@@ -52,7 +52,8 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 | 14 | Spec author | RH8101-001 references SHARED-DOC-021? | Yes | Decision 10 binds RH8101 | Clarification; output as today | c1e7a05 |
 | 15 | Spec checker | SHARED-DOC-015, second paragraph, reads against SHARED-DOC-021 for `value` on a settable property when read alone; amend? | No | Its coverage sentence hands `value` to SHARED-DOC-021 | Spec wording only | - |
 | 16 | Lead | Spawn the issue manager only to note on thoenissen/Reihitsu#1449 that two of its items are carried out? | No; the PR names them and links the issue with `Refs` | No candidate is marked `issue` | Tracker only | - |
-| 17 | Lead | `origin/main` moved after the audit (thoenissen/Reihitsu#2455, #2457, #2459, #2460, #2466) and conflicts in SHARED-DIAG-004: merge and re-audit? | Merge; the spec author resolves the conflict, then cleaner, spec checker on the merged requirement, and validator on the merged tree; no second audit | Both sides changed one paragraph and the `Uses` row of one spec, and added ledger entries; no code or test file is changed by both | Spec wording; the outputs of both sides are decided | pending |
+| 17 | Lead | `origin/main` moved after the audit (thoenissen/Reihitsu#2455, #2457, #2459, #2460, #2466) and conflicts in SHARED-DIAG-004: merge and re-audit? | Merge; the spec author resolves the conflict, then cleaner, spec checker on the merged requirement, and validator on the merged tree; no second audit | Both sides changed one paragraph and the `Uses` row of one spec, and added ledger entries; no code or test file is changed by both | Spec wording; the outputs of both sides are decided | 7b089ba |
+| 18 | Spec author | SHARED-DOC-020 says each part of a partial member is checked; SHARED-DIAG-013 says nothing is reported on the defining part of a partial constructor. Amend? | Yes, as recommended: SHARED-DOC-020 names the exception and the spec uses SHARED-DIAG-013 | Two requirements must not contradict each other as written | The code follows the unchanged SHARED-DIAG-013; no output changes | pending |
 
 ## Follow-up candidates
 
@@ -77,6 +78,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Repair round 1: spec checker done, `12-spec-checker.md` at 220c85f, consistent, no findings.
 - Audited SHA: 7a1f6ac, `13-auditor.md` at 9221eb5, verdict pass; #1 and #2 closed. One repair round used.
 - Done: validator, `14-validator.md` at 9d2ebf8, pass on 23984d4 (the first run was cut off by a usage limit and repeated in full).
-- `origin/main` at 6ff1143 conflicts in `sdd/specs/shared/diagnostics.md`. The lead's own merge attempt was aborted; nothing of it is on the branch.
-- Next step: spec author merges `origin/main` and resolves the conflict, `15-spec-author.md`; then `16-cleaner.md`, `17-spec-checker.md`, `18-validator.md`; then publish (`squad/lead.md`, section 8), with a register entry for the RH8104 case.
+- Done: `origin/main` 6ff1143 merged by the spec author in 7b089ba, `15-spec-author.md`; no output question.
+- Next step: spec author carries out decision 18 (in `15-spec-author.md`); then `16-cleaner.md`, `17-spec-checker.md`, `18-validator.md`; then publish (`squad/lead.md`, section 8), with a register entry for the RH8104 case.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
