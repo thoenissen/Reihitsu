@@ -279,6 +279,37 @@ public class BlankLineThatDirectiveNeedsTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the blank line goes where a comment glued to the closing brace follows it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    [Requirement("SHARED-BLANK-011")]
+    public void BlankLineAboveCommentGluedToClosingBraceIsRemoved()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int a)
+                                 { /** a */ /* b */ /// c
+
+                                 /* d */ }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int a)
+                                    { /** a */ /* b */ /// c
+                                    /* d */ }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies that the blank line in front of a directive goes when the ordinary comment is the brace's own trailing trivia, when
     /// a line break stands between the two comments, when no ordinary comment stands in front of the <c>///</c> comment, and when a
     /// delimited comment ends the line

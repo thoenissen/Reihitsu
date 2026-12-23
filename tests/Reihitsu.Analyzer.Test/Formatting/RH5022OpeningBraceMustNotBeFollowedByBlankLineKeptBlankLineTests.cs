@@ -88,6 +88,30 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineKeptBlankLineTests : 
     }
 
     /// <summary>
+    /// Verifies the blank line is reported and no fix is offered when a comment glued to the closing brace follows it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5022-001")]
+    [Requirement("RH5022-004")]
+    [Requirement("SHARED-BLANK-011")]
+    public async Task VerifyBlankLineAboveCommentGluedToClosingBraceIsReportedWithoutFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    { /** a */ /* b */ /// c
+                                {|RH5022:
+                                |}    /* d */ }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"));
+    }
+
+    /// <summary>
     /// Verifies the documentation mode of a project that writes a documentation file neither changes the reported line nor offers
     /// the fix
     /// </summary>
