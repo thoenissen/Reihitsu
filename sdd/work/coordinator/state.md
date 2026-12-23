@@ -9,6 +9,7 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Decisions
 
+- 2026-12-23 · maintainer: plan for maximum parallel work over the next ~22 h (budget); runs may start on the failing main and rebase onto the fix.
 - 2026-12-22 · 1.10.0 runs started before the v1.9.0 tag, merged after it (R2 R3 R5 R7 R8 R9).
 
 ## Plan
@@ -17,7 +18,7 @@ Open issues: 22 on milestone 18 (2026-12-23).
 
 Merged (early runs, after the v1.9.0 tag): #2440 (R2 #1078), #2445 (R3 #2040 #1556), #2443 (R8 #1280), #2442 (R9 #1080).
 
-Runs in progress: #2444 (R5 `#960 #1579`; cleanup.md, pipeline.md, formatter-architecture.md, shared/code-fixes.md, CleanupPhase), #2441 (R7 #1433; RH5104 analyzer and fix, CommentPositionUtilities).
+Merged since: #2444 (R5 `#960 #1579`), #2441 (R7 #1433). Runs in progress: none with a PR (R1, R11 given 2026-12-23 (a)).
 
 Start-now set (given 2026-12-23 (a), origin/main 4d58ae3a): R1 `#962 #1533 #2111` (documentation-comments.md, blank-lines.md, indentation.md, line-breaks-statements.md, DocumentationCommentFormattingPhase, Core doc utilities) · R11 #1160 (new rule; registries resx/Designer/package README/spec index, horizontal-spacing.md, SpacingPolicy).
 
@@ -35,9 +36,10 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-23 (c): batch — main 64c0b2e8 (fix pending in another session). Given: R1 `#962 #1533 #2111`, R11 #1160, R4 `#1097 #1098`, R10 #2291, R6 #2107, R14 #1082 (no shared files). Planning agent for 1.11.0/1.12.0/Backlog runs beside 1.10.0 → inventory/plan-parallel.md. 2 issues without milestone (#2446 #2447): next triage.
 Status 2026-12-23 (b): #2444 (R5) and #2441 (R7) merged; main fails tests after the merges (contradiction between merged PRs), analyzed in a separate session by the maintainer. Hold: no new run is given until main is green again; the fix PR joins the next batch as a predecessor of runs touching its files.
 Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early runs merged, 2 in progress; start-now R1 and R11; R4 and R10 wait for #2441, R6 and R14 for #2444.
 
 ## Next
 
-When the main fix has merged and main is green: `/coordinator batch` (frees R4 `#1097 #1098`, R10 #2291, R6 #2107, R14 #1082; R1 and R11 already given). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+When inventory/plan-parallel.md exists: ask the maintainer whether 1.11.0/1.12.0/Backlog runs start beside 1.10.0 (and when they merge), then give its start-now set. On merges `/coordinator batch`. `/coordinator triage` for #2446 #2447. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
