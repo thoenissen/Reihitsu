@@ -7,7 +7,7 @@
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
 | Uses | FMT-DOC-013, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
-This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, and when a description lacks a name. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
+This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
 ## Non-goals
 
@@ -1251,9 +1251,11 @@ public class C<T>
 
 A rule that checks whether the `<param>` elements of a declaration's documentation comment match the declaration's parameters, or its `<typeparam>` elements the declaration's type parameters, MUST pair the elements at the top level of the comment, as SHARED-DOC-004 defines the comment, with the parameters by position: the first element with the first parameter, the second element with the second parameter, and so on, counting every element whether or not it has a name. It MUST report an element whose `name` attribute differs from the name of the parameter in the same position, compared as SHARED-DOC-012 compares a `name` attribute with a parameter's name, and an element whose position is after the last parameter. It MUST NOT report an element that has no `name` attribute or whose `name` attribute is empty or only white space, an element nested inside another element, or a parameter that has no element.
 
-This requirement covers a declaration that declares at least one parameter, or at least one type parameter for `<typeparam>` elements, and whose leading trivia has one documentation comment, placed as SHARED-DOC-004 covers and well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace; and a `name` attribute whose value is empty, only white space, or a C# identifier that SHARED-DOC-012 covers. A `<param>` element named `value` on an indexer that has a `set` or `init` accessor is not covered.
+The parameters of a declaration are the ones its own parameter list declares, and its type parameters the ones its own type parameter list declares; for an extension block, the parameter is its receiver. A declaration without such a list has none, so every element with a name is after the last parameter and MUST be reported. This includes a part of a partial type whose parameter list another part carries, and a union, whose case types are types and not parameters. A parameter without a name, such as the receiver of `extension(string)`, still takes its position, and every name differs from it.
 
-Why: Readers and documentation tools take the descriptions in the order they are written, and a reader who scans them against the signature attaches each description to the parameter in its position. A description that names no parameter in its position, or that comes after the last one, describes something the signature does not have there. An element without a name is reported by the rule that requires the name, and a parameter without a description by the rule that requires one, so neither is reported twice.
+This requirement covers a declaration whose leading trivia has one documentation comment, placed as SHARED-DOC-004 covers and well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace; and a `name` attribute whose value is empty, only white space, or a C# identifier that SHARED-DOC-012 covers. Whether the `value` of a `set` or `init` accessor is a parameter is specified by SHARED-DOC-021.
+
+Why: Readers and documentation tools take the descriptions in the order they are written, and a reader who scans them against the signature attaches each description to the parameter in its position. A description that names no parameter in its position, or that comes after the last one, describes something the signature does not have there. That holds just the same when the signature has no parameters at all: the description documents something that does not exist. A partial type's documentation is read part by part in its files, and the compiler warns about a `<param>` element on the part that does not carry the parameter list, and only there. An element without a name is reported by the rule that requires the name, and a parameter without a description by the rule that requires one, so neither is reported twice.
 
 Example — RH8102 and RH8109:
 
@@ -1301,6 +1303,74 @@ public class Pair<TFirst, TSecond>
     /// <param name="class">Class</param>
     /// {|RH8102:<param name="@event">Event</param>|}
     public void P(int @class, int @event)
+    {
+    }
+}
+```
+
+Example — RH8102 and RH8109, on declarations without parameters or type parameters:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+/// {|RH8102:<param name="z">Z</param>|}
+/// {|RH8109:<typeparam name="T">T</typeparam>|}
+public class Service
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// {|RH8102:<param name="a">A</param>|}
+    /// {|RH8109:<typeparam name="T">T</typeparam>|}
+    public void Run()
+    {
+    }
+}
+```
+
+Example — RH8102, on the parts of a partial type; only the first part carries the parameter list:
+
+```csharp
+/// <summary>
+/// Point
+/// </summary>
+/// <param name="x">X</param>
+public partial class Point(int x)
+{
+    public int X { get; } = x;
+}
+
+/// <remarks>
+/// Second part
+/// </remarks>
+/// {|RH8102:<param name="x">X</param>|}
+public partial class Point
+{
+}
+```
+
+Example — RH8102, on extension blocks with and without a named receiver:
+
+```csharp
+/// <summary>
+/// Extensions
+/// </summary>
+public static class Extensions
+{
+    /// <summary>
+    /// Integer values
+    /// </summary>
+    /// <param name="value">Value</param>
+    extension(int value)
+    {
+    }
+
+    /// <summary>
+    /// Text values
+    /// </summary>
+    /// {|RH8102:<param name="value">Value</param>|}
+    extension(string)
     {
     }
 }
@@ -1621,3 +1691,239 @@ public union Result<T>(T, string);
 ```
 
 is not reported: RH8035 does not report `Shape`, although it has no `<summary>`; RH8203 reports neither `<inheritdoc/>`; RH8108 reports nothing for `Result`. With the tag names in lower case the outcome is the same; without the parameter elements, RH8035 reports `Shape` and RH8203 reports the `<inheritdoc/>` of `Holder`.
+
+### SHARED-DOC-020 — Documentation elements are checked on every declaration that can be documented
+
+A rule that uses this requirement MUST check the documentation comment of every declaration that has a documentation entry of its own in the documentation the compiler generates, whatever the kind of the declaration: a class, struct, interface, record, record struct, union, enum, or delegate; a constructor, destructor, method, property, indexer, field, event, operator, or conversion operator; an enum member; and an extension block. Whether the declaration has parameters or type parameters, its accessibility, and whether it explicitly implements an interface member MUST NOT change whether it is checked. Each part of a partial type or member MUST be checked on its own, by the documentation comment that part carries.
+
+A documentation comment in front of code that has no documentation entry of its own — a namespace, an accessor, a parameter, or a local function — MUST NOT be reported.
+
+Why: The element describes something the declaration does not have, or describes it without saying what it is, and that is wrong in every documentation entry a reader opens. A boundary by declaration kind would report an element on a class and pass over the same element on an interface. An explicit implementation is exempt only from having to be documented (SHARED-DOC-009); what is written on it can be wrong like any other documentation. A documentation comment without an entry never reaches the generated documentation, whatever its elements say; the compiler warns about the comment as a whole.
+
+Example — RH8102, RH8103, RH8109, RH8110, and RH8202:
+
+```csharp
+using System;
+
+/// <summary>
+/// Contract
+/// </summary>
+/// {|RH8103:<param>Unnamed</param>|}
+/// {|RH8202:<value>Contract</value>|}
+public interface IContract
+{
+    /// <summary>
+    /// Count
+    /// </summary>
+    /// {|RH8102:<param name="count">Count</param>|}
+    /// {|RH8110:<typeparam>Unnamed</typeparam>|}
+    int Count { get; }
+}
+
+/// <summary>
+/// Color
+/// </summary>
+/// {|RH8102:<param name="shade">Shade</param>|}
+public enum Color
+{
+    /// <summary>
+    /// Red
+    /// </summary>
+    /// {|RH8102:<param name="shade">Shade</param>|}
+    /// {|RH8103:<param>Unnamed</param>|}
+    /// {|RH8109:<typeparam name="T">Type</typeparam>|}
+    /// {|RH8110:<typeparam>Unnamed</typeparam>|}
+    /// {|RH8202:<value>Red</value>|}
+    Red
+}
+
+/// <summary>
+/// Service
+/// </summary>
+public class Service : IContract
+{
+    /// <summary>
+    /// Size
+    /// </summary>
+    /// {|RH8109:<typeparam name="T">Type</typeparam>|}
+    private int _size;
+
+    /// <summary>
+    /// Creates the service
+    /// </summary>
+    /// {|RH8110:<typeparam>Unnamed</typeparam>|}
+    public Service()
+    {
+        _size = 1;
+    }
+
+    /// <summary>
+    /// Releases the service
+    /// </summary>
+    /// {|RH8103:<param>Unnamed</param>|}
+    ~Service()
+    {
+    }
+
+    /// <summary>
+    /// Changed
+    /// </summary>
+    /// {|RH8102:<param name="handler">Handler</param>|}
+    public event EventHandler Changed;
+
+    /// <summary>
+    /// Count
+    /// </summary>
+    /// {|RH8202:<value>Count</value>|}
+    int IContract.Count => _size;
+
+    /// <summary>
+    /// Raises the event
+    /// </summary>
+    public void Raise() => Changed?.Invoke(this, EventArgs.Empty);
+}
+```
+
+Example — RH8102, RH8103, RH8109, RH8110, and RH8202, on extension blocks:
+
+```csharp
+using System.Collections.Generic;
+
+/// <summary>
+/// Extensions
+/// </summary>
+public static class Extensions
+{
+    /// <summary>
+    /// Lists
+    /// </summary>
+    /// {|RH8109:<typeparam name="TItem">Element</typeparam>|}
+    /// {|RH8110:<typeparam>Unnamed</typeparam>|}
+    /// {|RH8102:<param name="list">List</param>|}
+    /// {|RH8103:<param>Unnamed</param>|}
+    /// {|RH8202:<value>Lists</value>|}
+    extension<T>(List<T> values)
+    {
+    }
+
+    /// <summary>
+    /// Sets
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="values">Values</param>
+    extension<T>(HashSet<T> values)
+    {
+    }
+}
+```
+
+Example — documentation comments without a documentation entry of their own:
+
+```csharp
+/// <param name="a">On a namespace</param>
+/// <value>On a namespace</value>
+namespace N
+{
+    public class C
+    {
+        public int Size
+        {
+            /// <param name="b">On an accessor</param>
+            /// <value>On an accessor</value>
+            get => 0;
+        }
+
+        public void Run(
+            /// <typeparam name="T">On a parameter</typeparam>
+            int a)
+        {
+            /// <param>On a local function</param>
+            void Local()
+            {
+            }
+
+            Local();
+        }
+    }
+}
+```
+
+is not reported.
+
+### SHARED-DOC-021 — The `value` of a setter is a parameter
+
+A rule that pairs `<param>` elements with parameters as SHARED-DOC-015 specifies MUST count the `value` of a `set` or `init` accessor as a parameter named `value` that follows the parameters of the declaration: it is the only parameter of a property that has such an accessor, and the last one of such an indexer. A `<param name="value">` element in that position MUST NOT be reported, and an element with another name in that position MUST be reported. A property or indexer without a `set` or `init` accessor, and an event, whatever its accessors, MUST NOT have this parameter, so a `<param name="value">` element behind their parameters is reported.
+
+This requirement covers what SHARED-DOC-015 covers, except a comment on a property or indexer with a `set` or `init` accessor in which an element named `value` stands in any position other than the one directly behind the declaration's parameters.
+
+Why: The setter really has a parameter named `value`, and the compiler binds the element to it, so the element describes something that exists. Without a setter, and on an event, the compiler binds the element to nothing and warns about it.
+
+Example — RH8102:
+
+```csharp
+using System;
+
+/// <summary>
+/// Box
+/// </summary>
+public class Box
+{
+    /// <summary>
+    /// Size
+    /// </summary>
+    /// <param name="value">New size</param>
+    public int Size { get; set; }
+
+    /// <summary>
+    /// Width
+    /// </summary>
+    /// <param name="value">Initial width</param>
+    public int Width { get; init; }
+
+    /// <summary>
+    /// Count
+    /// </summary>
+    /// {|RH8102:<param name="value">Count</param>|}
+    public int Count { get; }
+
+    /// <summary>
+    /// Weight
+    /// </summary>
+    /// {|RH8102:<param name="other">Weight</param>|}
+    public int Weight { get; set; }
+
+    /// <summary>
+    /// Changed
+    /// </summary>
+    /// {|RH8102:<param name="value">Handler</param>|}
+    public event EventHandler Changed
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="index">Index</param>
+    /// <param name="value">New item</param>
+    public int this[int index]
+    {
+        get => index;
+        set
+        {
+        }
+    }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="index">Index</param>
+    /// {|RH8102:<param name="value">Item</param>|}
+    public int this[long index] => 0;
+}
+```
