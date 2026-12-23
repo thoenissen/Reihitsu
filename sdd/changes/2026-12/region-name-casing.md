@@ -10,7 +10,7 @@
 
 - **The formatter keeps the casing of region names.** It writes `#region`, one space, and the trimmed description as before, and repeats the description behind the `#endregion`, but it no longer capitalizes the first letter.
 - **The rules that read a region's name leave out a name that the grouping rules prescribe.** RH7401–RH7404 and RH7409–RH7412 ask that an override lies in a region named after its base type, and an implementation in a region named after its interface. When a member of the type prescribes a name in this way, RH7302, RH7306, and RH7307 do not report a region that carries it, RH7308 does not report the members in it, and RH7311 does not compare two prescribed names that differ only in casing. This list of rules is complete.
-- **In a branch the build does not compile, the name of any base type or interface of the type is enough** for RH7302, RH7306, and RH7307 to leave the region out.
+- **In a branch the build does not compile, the name of any base type or interface that the type has in that build is enough** for RH7302, RH7306, and RH7307 to leave the region out. A base list that the build excludes does not count.
 - RH7302 keeps reporting every other description that starts with a lower-case letter, and its code fix keeps capitalizing it.
 
 ## Why
@@ -171,7 +171,7 @@ For a type whose name starts with a lower-case letter, no layout was free of dia
 
    Before: RH7306 reports the `#region` and the `#endregion`. After: neither. With `Member` in place of `Implementation`, the same holds for RH7307.
 
-5. RH7302, RH7306, and RH7307 — in a branch the build does not compile, a region named after any base type or interface of the type is left out, whatever it holds. In a build without `FEATURE`:
+5. RH7302, RH7306, and RH7307 — in a branch the build does not compile, a region named after any base type or interface that the type has in that build is left out, whatever it holds. In a build without `FEATURE`:
 
    ```csharp
    // input
@@ -272,7 +272,7 @@ For a type whose name starts with a lower-case letter, no layout was free of dia
 
    Before: RH7311 reports `#region myBase`. After: nothing. An exact repeat is still reported, also of a prescribed name, and so is a pair of which only one name is prescribed.
 
-Unchanged: the rule pages, and the diagnostics of RH7401–RH7412.
+Unchanged: the rule pages, the diagnostics of RH7401–RH7412, and the diagnostics on a region named after a type that only an excluded base list names (*An excluded base list does not count* below).
 
 ## Decisions
 
@@ -290,7 +290,51 @@ The maintainer decided that RH7302, RH7306, and RH7307 judge the name alone: wha
 
 ### In a branch the build does not compile, the name of a base type or an interface is enough
 
-The maintainer decided this for RH7302, RH7306, and RH7307. The member that asks for the name lies in the same branch, so the build does not know it; reporting the name would leave a project that is built with and without the branch no name free of diagnostics. The exception needs no knowledge of the other build, only the base types and interfaces of the type.
+The maintainer decided this for RH7302, RH7306, and RH7307. The member that asks for the name lies in the same branch, so the build does not know it; reporting the name would leave a project that is built with and without the branch no name free of diagnostics. The exception reads only the base types and interfaces that the type has in the analyzed build.
+
+### An excluded base list does not count
+
+The maintainer decided that RH7302, RH7306, and RH7307 keep reporting a region named after its base type when `#if` excludes the whole type declaration or its base list. The analyzed build does not know that base type, and the excluded text is not parsed for a base list. In a build without `FEATURE`, RH7302 reports both regions, before and after this change:
+
+```csharp
+class myBase
+{
+    public virtual void M()
+    {
+    }
+}
+
+#if FEATURE
+class D : myBase
+{
+    #region myBase
+
+    public override void M()
+    {
+    }
+
+    #endregion
+}
+#endif
+
+class E
+#if FEATURE
+    : myBase
+#endif
+{
+#if FEATURE
+    #region myBase
+
+    public override void M()
+    {
+    }
+
+    #endregion
+#endif
+}
+```
+
+The accepted cost: in a project built with and without `FEATURE`, such a region has no name free of diagnostics, because RH7401 asks for `#region myBase` in the build that compiles it.
 
 ### The rule page of RH7302 stays unchanged
 
@@ -314,4 +358,5 @@ A name stays prescribed when the grouping rule that asks for it is turned off. A
 - **Keep the capitalization in the formatter and skip prescribed names** — rejected by the maintainer's decision. The formatter also works on syntax alone and cannot tell which type a member comes from.
 - **Leave out every region named after a base type or an interface of the type, also in code the build compiles** — rejected: when no member comes from that type, no rule asks for the name, and the decision keeps RH7302 for every other description.
 - **Judge a region in an excluded branch by the members the build compiles only** — rejected by the maintainer: the region would be reported in one build, and the capitalized name would make RH7401 report the member in the other.
+- **Read the base list out of the excluded text**, so that the regions of `D` and `E` above are left out too — rejected by the maintainer: it needs a parser for disabled text.
 - **Leave RH7308 and RH7311 as they are** — rejected by the maintainer: both contradict the grouping rules in the same way as RH7302 does.

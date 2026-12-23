@@ -760,7 +760,9 @@ class C : iAdd<C>
 
 For RH7302, RH7306, and RH7307, the description of a directive in a branch that `#if` excludes from the analyzed build MUST also count as a prescribed region name when it matches (SHARED-REGGROUP-002) any base type or any interface of the directive's type (SHARED-REGGROUP-007), direct or inherited. This MUST NOT depend on what the region holds or on the kind of the type, so the base interface of an interface counts as well. For a directive that the analyzed build compiles, the name of a base type or an interface alone MUST NOT count.
 
-Why: The member that asks for the name usually lies in the same excluded branch, and the analyzed build does not know its members. Reporting the name would ask for another one that RH7401–RH7404 or RH7409–RH7412 then report in the build that compiles the branch, so a project built both ways would have no name without a diagnostic. The base types and interfaces of the type are known in every build, so the name can be recognized without working out another build. Whether a member in the branch really asks for the name stays open there, so the region is left out also when it holds only a field. In code the build compiles, the members are known and decide.
+The base types and interfaces are those the directive's type has in the analyzed build. A base list that the build excludes MUST NOT add to them, whether `#if` excludes only the base list or the whole type declaration. A directive in a type declaration that is excluded as a whole belongs to the compiled type around it (SHARED-REGGROUP-007), so the base types and interfaces of that type decide, and none do when no type is around it.
+
+Why: The member that asks for the name usually lies in the same excluded branch, and the analyzed build does not know its members. Reporting the name would ask for another one that RH7401–RH7404 or RH7409–RH7412 then report in the build that compiles the branch, so a project built both ways would have no name without a diagnostic. The base types and interfaces the type has in the analyzed build are known, so a name that matches one is recognized without working out another build. Whether a member in the branch really asks for the name stays open there, so the region is left out also when it holds only a field. In code the build compiles, the members are known and decide. A base list in an excluded branch is disabled text, and reading it would take a parser for that text, so a region named after a type that only such a base list names stays reported; in a project built both ways, that region has no name without a diagnostic, which is the accepted cost.
 
 Example — RH7302 in a build that does not define `FEATURE`. The region that holds only a field is left out as well, and so are the name of an inherited base type and the name of the base interface of `J`; `fields` names no base type or interface:
 
@@ -817,7 +819,47 @@ interface J : iFoo
 }
 ```
 
-while the same name in code the build compiles is reported when no member asks for it:
+while a region is reported when the build excludes the whole type declaration, as for `D`, or its base list, as for `E`:
+
+```csharp
+class myBase
+{
+    public virtual void M()
+    {
+    }
+}
+
+#if FEATURE
+class D : myBase
+{
+    {|RH7302:#region myBase|}
+
+    public override void M()
+    {
+    }
+
+    #endregion
+}
+#endif
+
+class E
+#if FEATURE
+    : myBase
+#endif
+{
+#if FEATURE
+    {|RH7302:#region myBase|}
+
+    public override void M()
+    {
+    }
+
+    #endregion
+#endif
+}
+```
+
+and the same name in code the build compiles is reported when no member asks for it:
 
 ```csharp
 interface iFoo
