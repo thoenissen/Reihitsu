@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-SPACING |
 | Status | Active |
-| Code owners | — |
+| Code owners | `AdjacentTokenSpacingUtilities`, `SameLinePrecedingWhitespaceAnalysis` |
 | Uses | SHARED-OPSPACE-001 |
 
 This spec covers the spacing rules that check the whitespace directly next to a token — whitespace that must not be there, a missing space, or both — where a comment stands next to that token on its line: what such a rule does not report, and what it still reports and fixes on the token's other side. Each rule that uses this spec states which tokens and which sides it checks; it names the requirements of this spec it follows.
