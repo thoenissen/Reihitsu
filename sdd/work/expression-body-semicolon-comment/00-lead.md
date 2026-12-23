@@ -31,4 +31,4 @@ _None yet._
 
 ## State
 
-Last step: lane claimed. Next: spec author (shape question first).
+Last step: spec author, `shape question` (01-spec-author.md). Waiting for the maintainer: output question 1, A (comment behind the closing brace, today) or B (comment on the statement line). Next: route the answer to the spec author (fresh; the first one is large) for the full draft. With A, no visible change and no change doc; narrow the lane after the diff exists.
