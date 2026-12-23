@@ -142,11 +142,12 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Removes the blank lines directly below the opening brace in front of a token (FMT-BLANK-007). The line directly below
     /// the brace is the one <see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/> finds, so the line break that ends the
-    /// brace's line and every comment behind the brace stay
+    /// brace's line and every comment behind the brace stay. Blank lines of which a directive below may need one stay as well
+    /// (SHARED-BLANK-011)
     /// </summary>
     /// <param name="token">The token behind the brace</param>
     /// <param name="openBrace">The facts about the brace</param>
-    /// <returns>The token without the blank lines, or the original if there is none</returns>
+    /// <returns>The token without the blank lines, or the original if none is removed</returns>
     private static SyntaxToken RemoveBlankLinesBelowOpeningBrace(SyntaxToken token, PrecedingTokenFacts openBrace)
     {
         var trivia = token.LeadingTrivia;
@@ -173,6 +174,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
         }
 
         return contentLineStartIndex == lineBelowStartIndex
+               || TokenGapAnalysis.IsBlankLineRequiredForDirective(trivia, lineBelowStartIndex, contentLineStartIndex)
                    ? token
                    : token.WithLeadingTrivia(trivia.Take(lineBelowStartIndex).Concat(trivia.Skip(contentLineStartIndex)));
     }
@@ -426,7 +428,8 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Removes blank lines that appear after a documentation comment in leading trivia
+    /// Removes blank lines that appear after a documentation comment in leading trivia, except where a directive below may
+    /// need one (SHARED-BLANK-011)
     /// </summary>
     /// <param name="trivia">The leading trivia to update</param>
     /// <param name="documentationCommentIndex">The documentation comment index</param>
@@ -446,7 +449,8 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
                                             documentationCommentEndsWithLineBreak,
                                             out var firstEndOfLineIndex,
                                             out var removeUntil,
-                                            out var indentationTrivia) == false)
+                                            out var indentationTrivia) == false
+            || TokenGapAnalysis.IsBlankLineRequiredForDirective(trivia, documentationCommentIndex + 1, removeUntil + 1))
         {
             return trivia;
         }
@@ -476,6 +480,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Removes blank lines that appear after every documentation comment in a token's leading trivia
+    /// (<see cref="RemoveBlankLinesAfterDocumentationComment"/>)
     /// </summary>
     /// <param name="token">The token to update</param>
     /// <returns>The updated token</returns>

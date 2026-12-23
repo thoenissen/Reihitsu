@@ -211,6 +211,60 @@ public readonly struct TokenGapAnalysis
     }
 
     /// <summary>
+    /// Determines whether a run of blank lines has to keep a blank line, because a directive below it may not compile
+    /// otherwise. This is the one statement of the rule (SHARED-BLANK-011): an ordinary delimited comment in a token's
+    /// leading trivia ends the state in which the compiler accepts a directive, and the line break of a <c>///</c> comment
+    /// behind it does not restore that state, because it belongs to the comment's text. Any directive, comment, or disabled
+    /// text behind the run keeps the line; directly in front of the token, no directive can follow. The code fixes read the
+    /// rule through <see cref="FormattingTextAnalysisUtilities.IsBlankLineRequiredForDirective"/>, the formatter reads it
+    /// from the trivia
+    /// </summary>
+    /// <param name="leadingTrivia">The leading trivia that holds the run</param>
+    /// <param name="runStartIndex">The index at which the first line of the run starts</param>
+    /// <param name="contentSearchStartIndex">
+    /// The index from which the content behind the run is searched, over further whitespace and line breaks. It lies behind
+    /// <paramref name="runStartIndex"/> when the caller removes trivia in between
+    /// </param>
+    /// <returns><see langword="true"/> if a blank line has to stay; otherwise, <see langword="false"/></returns>
+    public static bool IsBlankLineRequiredForDirective(SyntaxTriviaList leadingTrivia, int runStartIndex, int contentSearchStartIndex)
+    {
+        if (runStartIndex <= 0
+            || leadingTrivia[runStartIndex - 1].IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
+        {
+            return false;
+        }
+
+        var contentIndex = contentSearchStartIndex;
+
+        while (contentIndex < leadingTrivia.Count
+               && (leadingTrivia[contentIndex].IsKind(SyntaxKind.WhitespaceTrivia)
+                   || leadingTrivia[contentIndex].IsKind(SyntaxKind.EndOfLineTrivia)))
+        {
+            contentIndex++;
+        }
+
+        if (contentIndex >= leadingTrivia.Count
+            || (SyntaxTriviaUtilities.IsCommentTrivia(leadingTrivia[contentIndex]) == false
+                && SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia(leadingTrivia[contentIndex]) == false))
+        {
+            return false;
+        }
+
+        // Only a line break of its own restores the state, so the search for the ordinary comment passes documentation comments
+        var commentIndex = runStartIndex - 2;
+
+        while (commentIndex >= 0
+               && (leadingTrivia[commentIndex].IsKind(SyntaxKind.WhitespaceTrivia)
+                   || SyntaxTriviaUtilities.IsDocumentationCommentTrivia(leadingTrivia[commentIndex])))
+        {
+            commentIndex--;
+        }
+
+        return commentIndex >= 0
+               && leadingTrivia[commentIndex].IsKind(SyntaxKind.MultiLineCommentTrivia);
+    }
+
+    /// <summary>
     /// Determines whether the specified list of trivia constitutes a blank line
     /// </summary>
     /// <param name="triviaLine">The trivia items that form a single logical line</param>

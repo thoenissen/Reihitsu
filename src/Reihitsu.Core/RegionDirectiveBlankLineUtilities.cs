@@ -17,10 +17,11 @@ public static class RegionDirectiveBlankLineUtilities
     /// <summary>
     /// Removes whole directive lines from a text, together with the blank lines the removal leaves at the start of a body,
     /// at the end of a body, or doubled between two lines (SHARED-FIX-007, <i>Removed directive line</i>). The start of a
-    /// body is the line directly below an opening brace, also with a comment behind the brace (SHARED-BLANK-010), and its end
-    /// the line in front of a line whose first token is a closing brace, whatever construct the braces belong to. Where the removal joins blank lines that a
-    /// removed line separated, the blank lines in front of the first removed line stay and the others go. No blank line is
-    /// inserted, and a blank line that no removed line touches stays
+    /// body is the line directly below an opening brace, also with a comment behind the brace (SHARED-BLANK-010), except where a
+    /// directive may need the blank line there (SHARED-BLANK-011), which is then one between two lines. Its end is the line
+    /// in front of a line whose first token is a closing brace, whatever construct the braces belong to. Where the removal
+    /// joins blank lines that a removed line separated, the blank lines in front of the first removed line stay and the
+    /// others go. No blank line is inserted, and a blank line that no removed line touches stays
     /// </summary>
     /// <param name="root">Syntax root of the text</param>
     /// <param name="sourceText">Source text</param>
@@ -157,7 +158,8 @@ public static class RegionDirectiveBlankLineUtilities
     /// <summary>
     /// Determines whether a kept blank line has to go with the removal: it belongs to a run of blank and removed lines that
     /// a removed line touches, and it is either doubled by the removal, or the run starts directly below an
-    /// opening brace, or ends in front of a line whose first token is a closing brace
+    /// opening brace and what the removal leaves behind it needs no blank line there (SHARED-BLANK-011), or ends in front of
+    /// a line whose first token is a closing brace
     /// </summary>
     /// <param name="root">Syntax root of the text</param>
     /// <param name="sourceText">Source text</param>
@@ -186,11 +188,14 @@ public static class RegionDirectiveBlankLineUtilities
             runEnd++;
         }
 
+        var contentStart = lines[runEnd].EndIncludingLineBreak;
         var touchesRemoval = TouchesRemoval(removedLineIndices, runStart, runEnd, lineIndex, out var isDoubled);
 
         return touchesRemoval
                && (isDoubled
-                   || (runStart > 0 && openBraceLineEndIndices.Contains(runStart - 1))
+                   || (runStart > 0
+                       && openBraceLineEndIndices.Contains(runStart - 1)
+                       && FormattingTextAnalysisUtilities.IsBlankLineRequiredForDirective(root, lines[runStart].Start, contentStart) == false)
                    || (runEnd < lines.Count - 1 && IsFirstTokenOfLine(root, lines[runEnd + 1], SyntaxKind.CloseBraceToken)));
     }
 

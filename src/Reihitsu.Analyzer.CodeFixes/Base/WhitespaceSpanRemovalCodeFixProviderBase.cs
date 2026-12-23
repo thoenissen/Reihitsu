@@ -16,7 +16,8 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// inspects the reported diagnostic span and withholds the fix unless that span is whitespace-only, so a future
 /// analyzer reporting a non-whitespace span degrades to no fix being offered instead of deleting code. The removed
 /// span is the reported span unless a derived rule widens it through <see cref="GetRemovalSpan"/>, which may add
-/// only whitespace-only lines, so the deletion stays whitespace-only whenever the guard lets it through. RH6004
+/// only whitespace-only lines, so the deletion stays whitespace-only whenever the guard lets it through. A derived rule
+/// may withhold the fix for more spans through <see cref="CanOfferFix"/>. RH6004
 /// derives from this class directly; blank-line rules derive from it through
 /// <see cref="BlankLineSpanRemovalCodeFixProviderBase"/>, which widens the span to the whole run of blank lines for
 /// the rules that name the run
@@ -73,6 +74,17 @@ public abstract class WhitespaceSpanRemovalCodeFixProviderBase : ReihitsuCodeFix
     }
 
     /// <summary>
+    /// Determines whether the fix is offered for a reported span that holds only whitespace. By default it always is
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="diagnosticSpan">Diagnostic span, which holds only whitespace</param>
+    /// <returns><see langword="true"/> if the whitespace can be removed; otherwise, <see langword="false"/></returns>
+    private protected virtual bool CanOfferFix(SyntaxNode root, TextSpan diagnosticSpan)
+    {
+        return true;
+    }
+
+    /// <summary>
     /// Applies the code fix by removing the span <see cref="GetRemovalSpan"/> gives for the diagnostic span
     /// </summary>
     /// <param name="document">Document</param>
@@ -107,12 +119,19 @@ public abstract class WhitespaceSpanRemovalCodeFixProviderBase : ReihitsuCodeFix
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+        var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+
+        if (root == null)
+        {
+            return;
+        }
 
         foreach (var diagnostic in context.Diagnostics)
         {
             var span = diagnostic.Location.SourceSpan;
 
-            if (FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, span) == false)
+            if (FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, span) == false
+                || CanOfferFix(root, span) == false)
             {
                 continue;
             }
