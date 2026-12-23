@@ -1,9 +1,7 @@
 ﻿using System;
-using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -78,32 +76,28 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the fix is not offered when deleting the space would glue the parenthesis to a comment
+    /// Verifies that the whitespace between an opening parenthesis and a comment on its line is not
+    /// reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixIsNotOfferedWhenSpaceSeparatesAComment()
+    [Requirement("RH6006-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyWhitespaceBehindAnOpeningParenthesisInFrontOfACommentIsNotReported()
     {
         const string testData = """
-                                internal class TestClass
+                                class C
                                 {
-                                    int Method()
+                                    void M(int a)
                                     {
-                                        return ( /* keep */0);
+                                        M( /* c */ a);
+                                        M( // c
+                                            a);
                                     }
                                 }
                                 """;
 
-        var actions = await GetCodeFixActionsAsync(testData,
-                                                   RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId,
-                                                   root =>
-                                                   {
-                                                       var openParen = root.DescendantTokens().First(token => token.IsKind(SyntaxKind.OpenParenToken) && token.GetNextToken().IsKind(SyntaxKind.NumericLiteralToken));
-
-                                                       return Location.Create(root.SyntaxTree, new TextSpan(openParen.Span.End, 1));
-                                                   });
-
-        Assert.IsEmpty(actions);
+        await Verify(testData);
     }
 
     /// <summary>

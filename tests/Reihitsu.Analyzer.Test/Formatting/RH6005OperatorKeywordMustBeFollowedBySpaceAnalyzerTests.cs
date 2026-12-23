@@ -84,34 +84,59 @@ public class RH6005OperatorKeywordMustBeFollowedBySpaceAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Verifies that a comment alone after the <c>operator</c> keyword of an operator and of a conversion operator
-    /// does not separate it, and that the fix inserts the space directly after the keyword, in front of the comment
+    /// Verifies that a space missing between the <c>operator</c> keyword of an operator or a conversion operator, a comment,
+    /// and the next token is not reported, while a keyword directly in front of the next token is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6005-001")]
     [Requirement("RH6005-003")]
-    [Requirement("RH6005-004")]
-    public async Task VerifyCommentAloneAfterOperatorKeywordIsDetectedAndFixed()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyOperatorKeywordGluedToACommentIsNotReported()
     {
         const string testData = """
-                                internal class TestClass
+                                class C
                                 {
-                                    public static TestClass {|#0:operator|}/* note */-(TestClass left, TestClass right) => left;
+                                    public static C {|RH6005:operator|}+(C a, C b) => a;
 
-                                    public static explicit {|#1:operator|}/* note */long(TestClass value) => 0;
+                                    public static C operator/* note */-(C a, C b) => a;
+
+                                    public static implicit {|RH6005:operator|}(int, int)(C c) => (0, 0);
+
+                                    public static explicit operator/* note */long(C c) => 0;
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the requirement's fix example: the fix inserts one space behind each reported keyword, the keyword in front
+    /// of a tuple type included
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6005-004")]
+    public async Task VerifyFixInsertsOneSpaceAfterTheOperatorKeyword()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    public static C {|RH6005:operator|}+(C a, C b) => a;
+
+                                    public static implicit {|RH6005:operator|}(int, int)(C c) => (0, 0);
                                 }
                                 """;
         const string fixedData = """
-                                 internal class TestClass
+                                 class C
                                  {
-                                     public static TestClass operator /* note */-(TestClass left, TestClass right) => left;
+                                     public static C operator +(C a, C b) => a;
 
-                                     public static explicit operator /* note */long(TestClass value) => 0;
+                                     public static implicit operator (int, int)(C c) => (0, 0);
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6005OperatorKeywordMustBeFollowedBySpaceAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(testData, fixedData);
     }
 
     /// <summary>

@@ -123,29 +123,22 @@ public class RH6010ClosingBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that a closing brace directly after a block comment is reported, and that the fix inserts the space
-    /// between the comment and the brace
+    /// Verifies that a space missing between a comment and a closing brace is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6010-001")]
-    [Requirement("RH6010-004")]
-    public async Task VerifyClosingBraceAfterBlockCommentIsDetectedAndFixed()
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyClosingBraceGluedToACommentIsNotReported()
     {
         const string testData = """
                                 internal class TestClass
                                 {
-                                    int Property { get; set; /* note */{|#0:}|}
+                                    int Property { get; set; /* note */}
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     int Property { get; set; /* note */ }
-                                 }
-                                 """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6010ClosingBracesMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData);
     }
 
     /// <summary>
@@ -167,7 +160,7 @@ public class RH6010ClosingBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that every brace of the requirement's example is reported, the closing brace of an array initializer in an
+    /// Verifies that every glued brace of the requirement's example that follows no comment is reported, the closing brace of an array initializer in an
     /// interpolation hole included
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -181,7 +174,7 @@ public class RH6010ClosingBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                 {
                                     int P { get; set;{|RH6010:}|}
                                     int Q { get; set;  }
-                                    int R { get; set; /* note */{|RH6010:}|}
+                                    int R { get; set; /* note */}
 
                                     void M(int a)
                                     {
@@ -208,7 +201,6 @@ public class RH6010ClosingBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                 class C
                                 {
                                     int P { get; set;{|RH6010:}|}
-                                    int R { get; set; /* note */{|RH6010:}|}
 
                                     void M(int a)
                                     {
@@ -221,7 +213,6 @@ public class RH6010ClosingBracesMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                  class C
                                  {
                                      int P { get; set; }
-                                     int R { get; set; /* note */ }
 
                                      void M(int a)
                                      {

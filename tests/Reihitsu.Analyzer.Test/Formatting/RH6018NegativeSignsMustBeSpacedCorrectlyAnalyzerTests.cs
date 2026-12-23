@@ -328,6 +328,29 @@ public class RH6018NegativeSignsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
+    /// Verifies that the whitespace between a unary minus and a comment on its line is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6018-001")]
+    [Requirement("SHARED-SPACING-001")]
+    public async Task VerifyWhitespaceBehindAUnaryMinusInFrontOfACommentIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        var p = - /* c */ a;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that a directive on the next line of the gap after a unary minus keeps the diagnostic and withholds the fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
