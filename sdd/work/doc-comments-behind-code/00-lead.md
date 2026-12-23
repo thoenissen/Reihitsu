@@ -69,6 +69,15 @@ Second batch (questions 1 to 6 of `03-skeptic.md`, as posted with the difference
 
 Differences of the posted batch from the handover: 1 also showed the namespace neighbour; 3 also showed the declaration neighbour; 4 showed both members in one input, with B converting only the accessor of `P`, and said that converting `A` is not offered because the comment would then document the next member; 5 used later lines aligned below the first comment as its input.
 
+Third batch: the maintainer answered 1A and 2B.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | Blank line below `{ /** a */ // b` of a type or an enum, once the comment has moved | A: removed. `{ /** a */` alone also loses it; `/** a */ // b` written on its own line keeps it |
+| 2 | Spaces behind a using directive whose documentation comment moved above it, in front of an ordinary comment | B: one space |
+
+The message also told the maintainer how F1 and F2 of `08-spec-author.md` are repaired, including that both `/** a */` and `/// c` of F2 go above their directive.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -94,9 +103,4 @@ Differences of the posted batch from the handover: 1 also showed the namespace n
 
 ## State
 
-The disputed tests are updated (`07-test-implementer.md`), and the real outputs match the change doc (`08-spec-author.md`). The third batch is posted, and all role work waits for the answers:
-
-- 1: the blank line below `{ /** a */ // b` of a type or an enum (07, *Open output question*; A removes it, B keeps it).
-- 2: two spaces left behind the using directive whose comment moved (08, F3; A two spaces, B one space).
-
-Next, with the answers, in this order: test implementer (regression tests for F1 and F2 with a second run each, question 1's assertion back in the RH5022 test, question 2), implementer (F1, F2, the answers), spec author (examples, any limit that is left), then the cleaner. This is a repair before the first audit, not one of the three repair rounds.
+All three batches are answered. Order of the repair before the first audit: spec author (`09-spec-author.md`: answers of batch 3 and the F2 example), test implementer (`10-test-implementer.md`), implementer (`11-implementer.md`), then the cleaner. A limit that is left after F1 is specified only when its output is stable.
