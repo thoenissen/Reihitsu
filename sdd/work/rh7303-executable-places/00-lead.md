@@ -37,6 +37,10 @@ Batch 2 (`04-spec-author.md`, *Output questions* 1 to 5; options as labeled ther
 - **4A** — the rules that read a type's regions leave a crossing region out as a pair, so the outer region ends where the compiler ends it. The header-region rows were shown as consequences of batch 1.
 - **5A** — the RH7303 and RH7310 fixes leave no blank line at the start and no line break at the end of the file.
 
+Batch 3 (asked after `main` changed the formatter at a file's end; the maintainer answered "as recommended"):
+
+- **Batch 3, A** — where a directive of any kind ends the file after the removal, the RH7303 and RH7310 fixes remove its line break too. It replaces the sentence of batch 2, question 5, that such a directive keeps its line break.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -74,13 +78,6 @@ None yet.
 
 1. Spec checker, `12-spec-checker.md`: findings 1 and 2, both in the change doc, to the spec author.
 
-## Open output question (batch 3)
-
-`main` at 2ad336e (merged as e403d43, Release build green) brought `sdd/changes/2026-12/directive-final-line-break.md`: the formatter now removes the final line break behind a trailing directive too, and RH5603 reports it. Batch 2, 5A was asked with the sentence that a directive that ends the file after the removal keeps its own line break; its reason ("`reihitsu-format` removes them anyway") now speaks against that sentence. Asked:
-
-- **A** (recommended) — the RH7303 and RH7310 fixes remove that line break too.
-- **B** — the line break stays, as built; RH5603 reports it.
-
 ## Next step
 
-Wait for the answer. A: spec author (SHARED-FIX-007, its example, RH7303-004 if needed, change doc 20), test implementer, implementer, cleaner, spec checker; then the full audit. B: the full audit.
+Carry out batch 3, A: spec author (SHARED-FIX-007 with its example, every place that repeats the exception, change doc 20 and its `Decisions`), test implementer, implementer, cleaner, spec checker; then the full audit. Not a repair round: it carries out an answer.
