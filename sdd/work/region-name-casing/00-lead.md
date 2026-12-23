@@ -43,6 +43,8 @@ Second batch, answered with the recommended option A:
 | 8 | Spec author | RH7308: whether other members in a region with a prescribed name (a field in `Created`'s `#region Event`) stay reported | Not reported; follows maintainer answer 1 (the rules ignore the required name). List it in the PR as an input with before and after | The label is a type's name there | Covered by the answered pattern | ed38dfe |
 | 9 | Spec author | Excluded branch: the base interface of an interface counts too | Yes; follows maintainer answer 3 ("any base type or interface of the type"). List it in the PR | The answer names no exception | Covered by the answer | ed38dfe |
 | 10 | Spec author | RH7405-RH7408 count the property of a positional record parameter as an override, SHARED-REGGROUP-007 does not | The shared owner keeps the two uses apart; RH7405-RH7408 keep today's diagnostics, and a test pins that | Decision 3 must not change those rules | Their diagnostics stay as on `main` | e6d03b0 |
+| 11 | Spec author | Whether the excluded base list (`E` in SHARED-REGGROUP-008) gets a test | Yes, one test; overrides the earlier "no test changes" | The example half has no test (08-spec-author.md) | Pins the maintainer's answer 6 | pending |
+| 12 | Spec author | A region in a nested type that is excluded as a whole is judged by the compiled type around it, so it is left out when that outer type has the base type of that name | As built; follows maintainer answers 3 and 6. List it in the PR as an input with before and after | The build knows only the outer type, and the region lies in its excluded branch | Covered by the answers | e6d03b0 |
 
 ## Follow-up candidates
 
@@ -51,9 +53,9 @@ Second batch, answered with the recommended option A:
 
 ## Open worklist
 
-- 07-spec-checker.md, findings 1 and 2, with maintainer answer 6: spec author (08). No code or test changes.
+- One test for the excluded base list (decision 11): test implementer (09).
 
 ## State
 
-- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01, 03), skeptic (02), test implementer (04), implementer (05), cleaner (06, Release build clean), spec checker (07: two findings), both batches of output questions (answered). Change doc is `Accepted`.
-- Next: spec author (08), spec checker (09), then section 6 and the auditor (10), validator (11).
+- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01, 03, 08), skeptic (02), test implementer (04), implementer (05), cleaner (06, Release build clean), spec checker (07; its findings are repaired in 4856077), both batches of output questions (answered). Change doc is `Accepted`.
+- Next: test implementer (09), cleaner (10), spec checker (11), then section 6 and the auditor (12), validator (13).
