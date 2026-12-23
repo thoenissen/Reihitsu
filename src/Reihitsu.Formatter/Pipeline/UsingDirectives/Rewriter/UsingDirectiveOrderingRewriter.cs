@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 using Reihitsu.Formatter.Pipeline.UsingDirectives.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.UsingDirectives.Rewriter;
@@ -82,16 +83,20 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
         var canonical = UsingGrouping.ComputeCanonicalOrder(usingDirectives);
 
-        if (ReferenceEquals(canonical[0], originalFirst) == false)
-        {
-            DetachHeaderOfOriginalFirst(originalFirst,
-                                        scopeIndentation,
-                                        ref firstLeadingTriviaPrefix,
-                                        ref canonical,
-                                        directivesStartingTheirLine,
-                                        sourceIndices,
-                                        directivesWithBlankLineAboveComment);
-        }
+        DetachHeaderOfOriginalFirst(originalFirst,
+                                    scopeIndentation,
+                                    ref firstLeadingTriviaPrefix,
+                                    ref canonical,
+                                    directivesStartingTheirLine,
+                                    sourceIndices,
+                                    directivesWithBlankLineAboveComment);
+        LeadLastDirectiveWithItsDocumentationComments(usingDirectives.Last().GetLastToken().GetNextToken(includeZeroWidth: true),
+                                                      scopeIndentation,
+                                                      canonical,
+                                                      directivesStartingTheirLine,
+                                                      sourceIndices,
+                                                      directivesWithBlankLineAboveComment,
+                                                      endOfLine);
 
         var originalBlockTerminalTrivia = UsingTrailingTriviaBuilder.GetTrailingLayoutTrivia(usingDirectives.Last().GetTrailingTrivia());
         var result = new List<UsingDirectiveSyntax>();
@@ -136,7 +141,8 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Creates the trailing trivia of a directive of the organized block. A directive in front of another one gets a line break
     /// of its own where <see cref="UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak"/> asks for it, which it decides from
-    /// the gap between the two, their groups, and whether they were neighbours in the source
+    /// the gap between the two, their groups, and whether they were neighbours in the source. The directive that was the last one
+    /// before keeps its trailing trivia
     /// </summary>
     /// <param name="canonical">The directives in canonical order</param>
     /// <param name="usingIndex">The index of the directive in the canonical order</param>
@@ -152,6 +158,13 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     {
         var current = canonical[usingIndex];
         var isLast = usingIndex == canonical.Count - 1;
+
+        // What stands behind the block was written behind this directive
+        if (isLast && sourceIndices[current] == usingIndex)
+        {
+            return current.GetTrailingTrivia();
+        }
+
         var requiresSeparatingLineBreak = false;
 
         if (isLast == false)
@@ -328,6 +341,11 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                                                     Dictionary<UsingDirectiveSyntax, int> sourceIndices,
                                                     HashSet<UsingDirectiveSyntax> directivesWithBlankLineAboveComment)
     {
+        if (ReferenceEquals(canonical[0], originalFirst))
+        {
+            return;
+        }
+
         var (header, remainder) = UsingLeadingTriviaBuilder.SplitOriginalFirstHeaderTrivia(originalFirst.GetLeadingTrivia());
 
         if (header.Count > 0)
@@ -360,6 +378,71 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
             canonical = canonical.ConvertAll(current => ReferenceEquals(current, originalFirst) ? detachedFirst : current);
         }
+    }
+
+    /// <summary>
+    /// Places each documentation comment behind a directive that sorting makes the last one on a line of its own above that
+    /// directive when the comment would document the type behind the block there (FMT-USING-006, FMT-DOC-015). Every other
+    /// comment stays behind the directive. The first comment that leads the directive gets a blank line above it; behind
+    /// comments on lines of their own that already lead the directive, no blank line is added
+    /// </summary>
+    /// <param name="tokenBehindBlock">The token behind the block</param>
+    /// <param name="scopeIndentation">The indentation of the scope that holds the directives</param>
+    /// <param name="canonical">The directives in canonical order</param>
+    /// <param name="directivesStartingTheirLine">The directives that start their line in the source</param>
+    /// <param name="sourceIndices">The source index of every directive</param>
+    /// <param name="directivesWithBlankLineAboveComment">The directives with a blank line above their leading comment</param>
+    /// <param name="endOfLine">Preferred end-of-line sequence</param>
+    private static void LeadLastDirectiveWithItsDocumentationComments(SyntaxToken tokenBehindBlock,
+                                                                      SyntaxTriviaList scopeIndentation,
+                                                                      List<UsingDirectiveSyntax> canonical,
+                                                                      HashSet<UsingDirectiveSyntax> directivesStartingTheirLine,
+                                                                      Dictionary<UsingDirectiveSyntax, int> sourceIndices,
+                                                                      HashSet<UsingDirectiveSyntax> directivesWithBlankLineAboveComment,
+                                                                      string endOfLine)
+    {
+        var last = canonical[canonical.Count - 1];
+        var trailingTrivia = last.GetTrailingTrivia();
+
+        if (sourceIndices[last] == canonical.Count - 1
+            || trailingTrivia.Any(KeptDocumentationComments.IsDocumentationComment) == false
+            || DocumentationCommentUtilities.GetDeclarationStartingWith(tokenBehindBlock) == null)
+        {
+            return;
+        }
+
+        var firstDocumentingIndex = DocumentationCommentUtilities.GetFirstDocumentingIndex(trailingTrivia.AddRange(tokenBehindBlock.LeadingTrivia),
+                                                                                           KeptDocumentationComments.IsDocumentationComment);
+        var documentationComments = trailingTrivia.Skip(firstDocumentingIndex)
+                                                  .Where(KeptDocumentationComments.IsDocumentationComment)
+                                                  .ToList();
+
+        if (documentationComments.Count == 0)
+        {
+            return;
+        }
+
+        var lead = UsingLeadingTriviaBuilder.InsertDocumentationLines(last.GetLeadingTrivia(),
+                                                                      documentationComments,
+                                                                      directivesStartingTheirLine.Contains(last) ? null : scopeIndentation,
+                                                                      endOfLine,
+                                                                      out var isLedByInsertedLine);
+        var ledDirective = last.WithLeadingTrivia(lead)
+                               .WithTrailingTrivia(trailingTrivia.Where(trivia => documentationComments.Contains(trivia) == false));
+
+        if (directivesStartingTheirLine.Contains(last))
+        {
+            directivesStartingTheirLine.Add(ledDirective);
+        }
+
+        if (isLedByInsertedLine
+            || directivesWithBlankLineAboveComment.Contains(last))
+        {
+            directivesWithBlankLineAboveComment.Add(ledDirective);
+        }
+
+        sourceIndices[ledDirective] = sourceIndices[last];
+        canonical[canonical.Count - 1] = ledDirective;
     }
 
     /// <summary>

@@ -50,8 +50,8 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzer : DiagnosticAnalyzerBase
     /// <returns>The ordinary comments of the token</returns>
     private static IEnumerable<SyntaxTrivia> GetOrdinaryComments(SyntaxToken token)
     {
-        var documentingCommentsStart = CommentPositionUtilities.GetDocumentingCommentsStart(token,
-                                                                                            SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+        var documentingCommentsStart = DocumentationCommentUtilities.GetDocumentingCommentsStart(token,
+                                                                                                 SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
         return token.LeadingTrivia
                     .Where(trivia => (trivia.FullSpan.Start >= documentingCommentsStart

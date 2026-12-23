@@ -2,9 +2,11 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Data.Enumerations;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 using Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 
 namespace Reihitsu.Formatter.Pipeline.StructuralTransforms;
@@ -79,12 +81,35 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
         return rewriters;
     }
 
-    #endregion // Methods
+    /// <summary>
+    /// Determines whether a transform may remove the token a comment stands in front of: the closing brace of an accessor
+    /// list or of an accessor block, behind a statement of its own, or a semicolon. The comments there stay as parsed until
+    /// the transforms have run, because a conversion refuses to delete a brace that holds one (FMT-STRUCT-012,
+    /// FMT-STRUCT-015), and a comment in front of a removed semicolon documents the declaration behind it (FMT-STRUCT-031,
+    /// FMT-DOC-001)
+    /// </summary>
+    /// <param name="token">The token behind the comment</param>
+    /// <returns><see langword="true"/> if the documentation-comment phase decides the comments</returns>
+    private static bool IsRemovableToken(SyntaxToken token)
+    {
+        return token.Kind() switch
+               {
+                   SyntaxKind.SemicolonToken => true,
+                   SyntaxKind.CloseBraceToken => token.Parent is AccessorListSyntax
+                                                 || (token.Parent is BlockSyntax { Parent: AccessorDeclarationSyntax } block
+                                                     && token.GetPreviousToken().Parent?.Parent == block),
+                   _ => false
+               };
+    }
 
-    #region IFormattingPhase
-
-    /// <inheritdoc/>
-    public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
+    /// <summary>
+    /// Runs every transform on a root in order
+    /// </summary>
+    /// <param name="root">Root node</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The transformed root</returns>
+    private static SyntaxNode Transform(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
         var current = root;
 
@@ -96,6 +121,21 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
         }
 
         return current;
+    }
+
+    #endregion // Methods
+
+    #region IFormattingPhase
+
+    /// <inheritdoc/>
+    public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
+    {
+        // A brace the transforms insert goes behind a comment that documents nothing, as behind an ordinary one (FMT-STRUCT-026)
+        return KeptDocumentationComments.Rewrite(root,
+                                                 context,
+                                                 IsRemovableToken,
+                                                 settledRoot => Transform(settledRoot, context, cancellationToken),
+                                                 cancellationToken);
     }
 
     #endregion // IFormattingPhase

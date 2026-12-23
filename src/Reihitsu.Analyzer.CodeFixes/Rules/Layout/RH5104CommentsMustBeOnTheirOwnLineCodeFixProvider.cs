@@ -11,7 +11,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
-using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Utilities;
@@ -177,7 +176,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
         var firstToken = root.FindToken(lineStart);
 
         return firstToken.SpanStart < commentStart
-               && CommentPositionUtilities.GetDeclarationStartingWith(firstToken) != null
+               && DocumentationCommentUtilities.GetDeclarationStartingWith(firstToken) != null
                && SyntaxFactory.ParseLeadingTrivia(commentText).Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
     }
 

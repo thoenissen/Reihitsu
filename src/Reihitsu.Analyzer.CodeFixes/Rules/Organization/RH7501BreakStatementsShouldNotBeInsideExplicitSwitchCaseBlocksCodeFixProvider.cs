@@ -12,7 +12,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
-using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Organization;
 using Reihitsu.Core;
 
@@ -86,7 +85,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
     /// between the token in front of the <c>break</c> and the closing brace, no comment that moves with the <c>break</c>
     /// spans several lines (<see cref="SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines"/> over the trivia that move
     /// and the <c>break</c> statement), and no documentation comment of either form, <c>///</c> or <c>/** */</c>, in every
-    /// documentation mode (<see cref="CommentPositionUtilities.IsDocumentationComment"/>), stands behind the token in front
+    /// documentation mode (<see cref="DocumentationCommentUtilities.IsDocumentationComment"/>), stands behind the token in front
     /// of the <c>break</c> on its line, on a line that moves with it, inside the <c>break</c> statement, behind it on its
     /// line, or behind the closing brace on its line
     /// </summary>
@@ -139,7 +138,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
                                                            .Concat(breakStatementTrivia)
                                                            .Concat(GetTriviaBehindTokenOnItsLine(lastBreakToken))
                                                            .Concat(GetTriviaBehindTokenOnItsLine(closeBraceToken))
-                                                           .Any(CommentPositionUtilities.IsDocumentationComment) == false;
+                                                           .Any(DocumentationCommentUtilities.IsDocumentationComment) == false;
     }
 
     /// <summary>

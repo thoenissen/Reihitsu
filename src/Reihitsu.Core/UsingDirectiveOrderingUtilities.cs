@@ -178,9 +178,10 @@ public static class UsingDirectiveOrderingUtilities
     }
 
     /// <summary>
-    /// Determines whether a comment leads the using directive: the first trivia of its leading trivia that is
+    /// Determines whether a comment leads the using directive: the first trivia behind the line of the token in front that is
     /// neither whitespace nor a line break is a comment — single-line or delimited, ordinary or documentation,
-    /// on a line of its own or on the directive's line. A blank line in front of that comment does not split
+    /// on a line of its own or on the directive's line. A documentation comment behind the previous directive trails that
+    /// directive and leads nothing (SHARED-USING-008). A blank line in front of a leading comment does not split
     /// the directive's group from the group of its predecessor (SHARED-USING-011); the analyzers and the
     /// formatter share this predicate so both decide the same directives
     /// </summary>
@@ -188,19 +189,22 @@ public static class UsingDirectiveOrderingUtilities
     /// <returns><see langword="true"/> if a comment leads the directive; otherwise, <see langword="false"/></returns>
     public static bool IsLedByComment(UsingDirectiveSyntax usingDirective)
     {
-        var leadingTrivia = usingDirective.GetLeadingTrivia();
-        var firstSignificantTriviaIndex = SyntaxTriviaUtilities.FindFirstSignificantTriviaIndex(leadingTrivia);
+        var predecessorTrailingTrivia = usingDirective.GetFirstToken().GetPreviousToken().TrailingTrivia;
+        var firstSignificantTrivia = usingDirective.GetLeadingTrivia()
+                                                   .Skip(CountTriviaTrailingPredecessor(predecessorTrailingTrivia, usingDirective))
+                                                   .FirstOrDefault(static trivia => IsLayoutTrivia(trivia) == false);
 
-        return firstSignificantTriviaIndex >= 0
-               && SyntaxTriviaUtilities.IsCommentTrivia(leadingTrivia[firstSignificantTriviaIndex]);
+        return SyntaxTriviaUtilities.IsCommentTrivia(firstSignificantTrivia);
     }
 
     /// <summary>
     /// Determines whether a blank line stands directly above the using directive, or, when trivia such as a comment
     /// leads it, directly above the first of that trivia. The line breaks in front of that point are the one that
-    /// ends the line of the directive's predecessor, when the predecessor's trailing trivia holds it, and those in
-    /// the layout at the start of the directive's own leading trivia; two or more of them leave a blank line. Parsed
-    /// source always ends a line in the trailing trivia of its last token, but inside the formatter's pipeline that
+    /// ends the line of the directive's predecessor, when the predecessor's trailing trivia or a documentation comment behind
+    /// it holds it, and those in the layout behind it at the start of the directive's own leading trivia; two or more of them
+    /// leave a blank line. Parsed
+    /// source always ends a line in the trailing trivia of its last token, or behind a documentation comment there, but inside
+    /// the formatter's pipeline that
     /// line break can stand in the successor's leading trivia instead, so counting both sides keeps one line break
     /// from reading as a blank line. RH7207 and the using-directive phase share this measurement, so both decide the
     /// same blank lines (SHARED-USING-008, SHARED-USING-011)
@@ -210,15 +214,14 @@ public static class UsingDirectiveOrderingUtilities
     /// <returns><see langword="true"/> if a blank line stands directly above the directive or its leading trivia; otherwise, <see langword="false"/></returns>
     public static bool HasBlankLineAbove(UsingDirectiveSyntax predecessor, UsingDirectiveSyntax usingDirective)
     {
+        var predecessorTrailingTrivia = predecessor.GetTrailingTrivia();
         var leadingTrivia = usingDirective.GetLeadingTrivia();
-        var firstSignificantTriviaIndex = SyntaxTriviaUtilities.FindFirstSignificantTriviaIndex(leadingTrivia);
-        var layoutTriviaCount = firstSignificantTriviaIndex < 0 ? leadingTrivia.Count : firstSignificantTriviaIndex;
-        var lineBreakCount = predecessor.GetTrailingTrivia().Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia)) ? 1 : 0;
+        var trailingCount = CountTriviaTrailingPredecessor(predecessorTrailingTrivia, usingDirective);
+        var layoutBehindPredecessor = leadingTrivia.Skip(trailingCount).TakeWhile(IsLayoutTrivia);
 
-        lineBreakCount += leadingTrivia.Take(layoutTriviaCount)
-                                       .Count(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
-
-        return lineBreakCount >= 2;
+        return predecessorTrailingTrivia.Concat(leadingTrivia.Take(trailingCount))
+                                        .Concat(layoutBehindPredecessor)
+                                        .Count(SyntaxTriviaUtilities.EndsLine) >= 2;
     }
 
     /// <summary>
@@ -353,6 +356,41 @@ public static class UsingDirectiveOrderingUtilities
         scope = usingDirective?.Parent;
 
         return usingDirective != null && scope is CompilationUnitSyntax or BaseNamespaceDeclarationSyntax;
+    }
+
+    /// <summary>
+    /// Counts the leading trivia of a using directive that trail its predecessor (SHARED-USING-008): when a documentation
+    /// comment starts on the predecessor's line, that comment and everything behind it on the line, the line break included.
+    /// The parser gives them to the directive behind them, unlike an ordinary comment there
+    /// </summary>
+    /// <param name="predecessorTrailingTrivia">Trailing trivia of the token in front of the directive</param>
+    /// <param name="usingDirective">Using directive</param>
+    /// <returns>The number of trivia at the start of the leading trivia that trail the predecessor</returns>
+    private static int CountTriviaTrailingPredecessor(SyntaxTriviaList predecessorTrailingTrivia, UsingDirectiveSyntax usingDirective)
+    {
+        var leadingTrivia = usingDirective.GetLeadingTrivia();
+
+        if (usingDirective.GetFirstToken().GetPreviousToken().IsKind(SyntaxKind.None)
+            || predecessorTrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine)
+            || SyntaxTriviaUtilities.IsDocumentationCommentTrivia(leadingTrivia.FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)) == false)
+        {
+            return 0;
+        }
+
+        var triviaOnLineCount = leadingTrivia.TakeWhile(static trivia => SyntaxTriviaUtilities.EndsLine(trivia) == false).Count();
+
+        return Math.Min(triviaOnLineCount + 1, leadingTrivia.Count);
+    }
+
+    /// <summary>
+    /// Determines whether a trivia is whitespace or a line break
+    /// </summary>
+    /// <param name="trivia">Trivia</param>
+    /// <returns><see langword="true"/> if the trivia is whitespace or a line break</returns>
+    private static bool IsLayoutTrivia(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+               || trivia.IsKind(SyntaxKind.EndOfLineTrivia);
     }
 
     /// <summary>

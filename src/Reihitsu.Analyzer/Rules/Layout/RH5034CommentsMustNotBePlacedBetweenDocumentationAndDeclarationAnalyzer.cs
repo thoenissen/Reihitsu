@@ -2,7 +2,7 @@
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
-using Reihitsu.Analyzer.Core;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
 
@@ -48,7 +48,7 @@ public class RH5034CommentsMustNotBePlacedBetweenDocumentationAndDeclarationAnal
 
         for (var triviaIndex = 0; triviaIndex < commentIndex; triviaIndex++)
         {
-            if (CommentPositionUtilities.IsDocumentingComment(leadingTrivia[triviaIndex]))
+            if (DocumentationCommentUtilities.DocumentsDeclaration(leadingTrivia[triviaIndex]))
             {
                 return true;
             }
