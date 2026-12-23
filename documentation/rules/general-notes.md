@@ -34,7 +34,7 @@ Some violations can only be corrected by hand. A code fix is offered only where 
 
 ## Files with tab characters
 
-While a file contains a tab character in its code, no code fix is offered in it, except the one of [RH5601](RH5601.md), which replaces the tabs with spaces. Apply that fix to the whole file first; the other code fixes are then offered. This also applies when RH5601 is turned off. A tab inside a string or a comment does not matter.
+While a file contains a tab character in its code, no code fix is offered in it, except the one of [RH5601](RH5601.md), which replaces the tabs with spaces. Apply that fix to the whole file first; the other code fixes are then offered. This also applies when RH5601 is turned off: turn it on, or replace the tabs another way. A tab inside a string or a comment does not matter, except on the line of a preprocessor directive such as `#region` or `#pragma`.
 
 ## Turning a rule off
 

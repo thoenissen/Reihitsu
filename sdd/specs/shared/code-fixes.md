@@ -1989,13 +1989,13 @@ class C
 
 Where a rule's spec names the construct its fix lays out and that construct's parts under this requirement, the fix MUST lay out the construct as `FormatNodeInDocumentAsync` lays it out in its layout-only mode, with the construct as the target and those parts as its parts (FMT-PIPE-035). Each part then keeps its own code, apart from the line breaks a join removes inside it, and moves as one piece with its first token, apart from a later line laid out from a token that a join moves, which keeps its offset to that token (FMT-PIPE-035), and the construct's own tokens and the gaps around the parts are laid out as the formatter lays out the construct around the parts as they are kept. The lines above each part — the comment, documentation-comment, and directive lines on their own lines between the line in front of the part and the part's first line — stay with the part: they keep their text and move with it (FMT-PIPE-037), unless the rule's spec states that the formatter lays them out, as RH5303-005 and RH5304-004 do. In particular:
 
-- **A tab in a string or a comment.** A tab that RH5601 does not report (RH5601-002) MUST NOT withhold the fix, wherever it stands, also in front of a later line of a part, in front of a line above a part, or in front of a part's first token on that token's line (SHARED-FIX-015). It counts as one column, as every whitespace character does, so the fix MUST lay out the construct as it does with a space in place of the tab. The tab itself stays where the layout-only mode keeps the text it stands in as written — inside a comment or a literal, and in front of a line that keeps its column, such as a later line of a verbatim string, a later line of a comment that spans lines other than a `///` comment, and a line of disabled text (FMT-PIPE-035, FMT-PIPE-037). It is written as a space where the formatter writes the whitespace it stands in: in the indentation that the compiler strips from a raw string literal (FMT-RAW-010), also where the literal does not move, and in front of the `///` marker of a later line of a documentation comment (FMT-INDENT-008).
+- **A tab in a string or a comment.** A tab that RH5601 does not report (RH5601-002) MUST NOT withhold the fix, wherever it stands, also in front of a later line of a part, in front of a line above a part, or in front of a part's first token on that token's line (SHARED-FIX-015). It counts as one column, as every whitespace character does, so the fix MUST lay out the construct as it does with a space in place of the tab. The tab itself stays where the layout-only mode keeps the text it stands in as written — inside a comment or a literal, and in front of a line that keeps its column, such as a later line of a verbatim string, a later line of a comment that spans lines other than a `///` comment, and a line of disabled text (FMT-PIPE-035, FMT-PIPE-037). It is written as a space where the formatter writes the whitespace it stands in: in the indentation that the compiler strips from a raw string literal (FMT-RAW-010), wherever in the construct the literal stands and also where it does not move, and in front of the `///` marker of a later line of a documentation comment (FMT-INDENT-008).
 - **Line endings.** A line break a part keeps gets the document's line ending, as SHARED-FIX-008 states for a line break a fix keeps in the code it changes.
 - **Nested constructs.** A construct inside a part that the same rule reports keeps its code with the part, apart from the line breaks a join removes inside it (FMT-PIPE-035). Where it is still reported after one application of the fix to the outer construct, it stays as written until its own fix runs; a Fix All corrects both in one application (SHARED-FIX-002).
 
 Each rule spec that uses this requirement names its construct and its parts; this requirement specifies the outcome only for those.
 
-Why: The diagnostic of these rules is about the layout of a construct — where its parts start and where its delimiters go — and not about the code inside a part; formatting the parts as well would change code the diagnostic is not about (SHARED-FIX-006). The decisions that depend on the parts belong to the formatter's phases, so the fix leaves them to the formatter's layout-only mode instead of predicting them (FMT-PIPE-035). A tab in a string or a comment is the author's text, or indentation that the compiler strips, so it gives no reason to withhold the fix, and counting it as one column, as every rule counts a character, needs no rule of its own for tabs. The comment and directive lines above a part go with that part, not with the construct around it, so they keep their text and move with it, as the part's own lines do (FMT-PIPE-037); a rule whose diagnostic judges the column of a comment above an element, as RH5303 and RH5304 do, has that comment's line laid out instead, because its fix has to correct what it reports (SHARED-FIX-001).
+Why: The diagnostic of these rules is about the layout of a construct — where its parts start and where its delimiters go — and not about the code inside a part; formatting the parts as well would change code the diagnostic is not about (SHARED-FIX-006). The decisions that depend on the parts belong to the formatter's phases, so the fix leaves them to the formatter's layout-only mode instead of predicting them (FMT-PIPE-035). A tab in a string or a comment is the author's text, or indentation that the compiler strips, so it gives no reason to withhold the fix, and counting it as one column, as every rule counts a character, needs no rule of its own for tabs. The indentation the compiler strips from a raw string literal is written as spaces also in a part that does not move, because one treatment for every literal needs no special case in the formatter, and the value stays; the maintainer decided this. The comment and directive lines above a part go with that part, not with the construct around it, so they keep their text and move with it, as the part's own lines do (FMT-PIPE-037); a rule whose diagnostic judges the column of a comment above an element, as RH5303 and RH5304 do, has that comment's line laid out instead, because its fix has to correct what it reports (SHARED-FIX-001).
 
 Example — the RH5101 fix keeps the spacing inside an argument:
 
@@ -2614,13 +2614,13 @@ A code fix MUST NOT be offered when the document of its diagnostic holds a tab t
 - **Where the tab stands.** It does not matter where in the document the tab stands: on a line the fix changes, on another line, or in another member.
 - **Every fix but one.** This holds for the code fix of every rule, whatever the fix writes, a rename and the removal of whitespace included. The one exception is the code fix of RH5601 itself. No other fix is excepted.
 - **RH5601 turned off.** A tab counts wherever RH5601 would report it if the rule were on. That the rule is turned off for the project, that a `#pragma warning disable RH5601` covers the tab, or that a `[SuppressMessage]` suppresses the diagnostic does not matter.
-- **A tab RH5601 does not report.** A tab in the text of a literal or a comment, in front of a later line of a `///` comment, or in disabled text (RH5601-002) MUST NOT withhold a fix, wherever it stands, unless the rule's own spec states a condition for it, as RH5202-008 does for the raw string literals that rule is about.
+- **A tab RH5601 does not report.** A tab that RH5601 does not report (RH5601-002) MUST NOT withhold a fix, wherever it stands. The one exception is the RH5202 fix, for which RH5202-008 states a condition of its own. As explanation only: RH5601 does not report a tab in the text of a literal, in a comment, in front of the `///` of a later line of a documentation comment, or in disabled text, but it does report one on the line of a preprocessor directive, a comment behind the directive, a region name, and the message of a `#warning` included, so such a tab withholds the fixes.
 - **Other documents the fix changes.** Only the document of the diagnostic decides. A tab in another document that the fix changes, such as one in which a rename changes a use of the name, MUST NOT withhold the fix, and the fix leaves that tab as written.
 - **Fix All.** A Fix All, at any scope, MUST leave every diagnostic uncorrected whose document holds such a tab, whether it applies fixes it registers one by one or applies them to the document without registering them, and corrects the other diagnostics in its scope as usual. The fix of a diagnostic in another document still changes a document that holds such a tab, as the previous bullet states.
 
 The fix MUST decide this when it registers, before it offers an action, and by RH5601's definition of a reported tab, not by a definition of its own.
 
-Why: The width of a tab depends on the reader's editor, so each fix that writes a line break or an indentation next to one had to decide how many columns it counts, whether it is copied, or whether it withholds the fix, and each fix decided it on its own. One rule for every fix, without a list of the fixes it applies to, makes that question go away: RH5601 reports the tab, its fix replaces every tab it reports, and the other fixes are then offered. The tabs are found by their place in the code and not by the severity of RH5601, because a fix that has to work where RH5601 is off would still need to handle tabs. A tab in a literal or a comment is the author's text, or indentation that the compiler strips, and a fix keeps it or moves it as every other character. A rename replaces a name in another document and lays out nothing there, so a tab there does not matter, and the user would not see which document withholds the fix. The maintainer decided this.
+Why: The width of a tab depends on the reader's editor, so each fix that writes a line break or an indentation next to one had to decide how many columns it counts, whether it is copied, or whether it withholds the fix, and each fix decided it on its own. One rule for every fix, without a list of the fixes it applies to, makes that question go away: RH5601 reports the tab, its fix replaces every tab it reports, and the other fixes are then offered. The tabs are found by their place in the code and not by the severity of RH5601, because a fix that has to work where RH5601 is off would still need to handle tabs. A tab that RH5601 does not report, such as one in a literal or a comment, is the author's text, or indentation that the compiler strips, so it gives no reason to withhold a fix. A comment on a directive's line is no exception to be made here: RH5601 reports the tab and its fix replaces it, and a second definition would let the two drift apart. A rename replaces a name in another document and lays out nothing there, so a tab there does not matter, and the user would not see which document withholds the fix. The maintainer decided this.
 
 In the examples, `→` marks a tab.
 
@@ -2728,6 +2728,53 @@ class C
 }
 ```
 
+Example — a comment on the line of a directive, for RH5103:
+
+```csharp
+class C
+{
+    #region A
+
+    void M(int a, int b)
+    {
+        a++; {|RH5103:b++;|}
+    }
+
+    #endregion // A→B
+}
+```
+
+is reported, and no code fix is offered, because RH5601 reports the tab. The other side: with the tab in a comment that is on no directive's line, the fix is offered:
+
+```csharp
+class C
+{
+    #region A // B
+
+    void M(int a, int b) // a→b
+    {
+        a++; {|RH5103:b++;|}
+    }
+
+    #endregion // A
+}
+```
+
+```csharp
+class C
+{
+    #region A // B
+
+    void M(int a, int b) // a→b
+    {
+        a++;
+        b++;
+    }
+
+    #endregion // A
+}
+```
+
 Example — a tab in another document that the fix changes, for RH4109. The first document holds the diagnostic, the second only a use of the field:
 
 ```csharp
@@ -2767,6 +2814,48 @@ class B
 ```
 
 With a tab in front of `public` in the first document, no code fix is offered.
+
+### SHARED-FIX-016 — A fix copies the whitespace at the start of a line without its tabs
+
+When a code fix starts a line it writes with a copy of the whitespace at the start of another line, it MUST write one space in the copy for each tab that RH5601 would report there (RH5601-001), and MUST copy every other whitespace character as written. The line the whitespace is copied from stays as written, its tabs included. This holds for every code fix, and wherever a requirement says that a fix repeats or copies the whitespace of a line.
+
+The whitespace a fix copies holds a tab only where the line begins inside a comment or a string literal that starts on an earlier line, because every other tab withholds the fix (SHARED-FIX-015). A tab that a fix leaves where it stands, or moves with the line it stands on (SHARED-FIX-007, *Moved code*), is no copy, and this requirement does not cover it.
+
+Why: On the line it is copied from, such a tab is part of a comment or a string, which RH5601 does not report; in the copy it would be code, which RH5601 reports. The fix would write what another rule reports, and no other fix would be offered in the file until RH5601's fix has run, not even the same fix for the next diagnostic (SHARED-FIX-015). One space counts the tab as one column, as every whitespace character counts, so the copy has the width the fix gives it for a line that starts with spaces. The maintainer decided this.
+
+Example — `→` marks a tab. The block opens on a line that begins inside a verbatim string, for RH5103, applied to both diagnostics:
+
+```csharp
+using System;
+
+class C
+{
+    string _s = @"a
+→b" + F(() => {
+        int i = 0; {|RH5103:i++;|} {|RH5103:i--;|}
+    });
+
+    static string F(Action a) => null;
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    string _s = @"a
+→b" + F(() => {
+        int i = 0;
+     i++;
+     i--;
+    });
+
+    static string F(Action a) => null;
+}
+```
+
+Both statements start behind five spaces: one for the tab, and the four of one indentation level (SHARED-STMT-007). With a space in place of the tab in the string, the fix gives the same.
 
 ### SHARED-FIX-010 — A fix whose formatting the formatter refuses is withheld
 

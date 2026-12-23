@@ -686,7 +686,7 @@ class C
 
 ### FMT-USING-011 — A header changes no directive's indentation
 
-In a block it reorders, the directive that takes the block's first position MUST start at the whitespace that stands at the start of the line on which the block's original first directive stands, kept as written, a tab included. When a comment leads that directive (FMT-USING-008), its first comment MUST start at that whitespace instead, and the lines below that comment keep their own. When the original first directive moves away from the top, it MUST keep the whitespace at the start of its own line, and every comment that moves with it (FMT-USING-009) the whitespace at the start of its own line. This holds:
+In a block it reorders, the directive that takes the block's first position MUST start at the whitespace that stands at the start of the line on which the block's original first directive stands, kept as written. When a comment leads that directive (FMT-USING-008), its first comment MUST start at that whitespace instead, and the lines below that comment keep their own. When the original first directive moves away from the top, it MUST keep the whitespace at the start of its own line, and every comment that moves with it (FMT-USING-009) the whitespace at the start of its own line. This holds:
 
 - whether or not comments stand above the original first directive — a header kept at the top (FMT-USING-009) changes no directive's indentation, and its own lines stay as written;
 - whether or not a blank line separates those comments from the directive, so on both sides of the split FMT-USING-009 makes;
@@ -694,7 +694,7 @@ In a block it reorders, the directive that takes the block's first position MUST
 
 A directive that shared its line with its predecessor is placed as SHARED-USING-010 states.
 
-Why: The comments above the first directive are a header or belong to one directive (FMT-USING-009); they say nothing about where the block is indented. The same block without them is organized with every directive at the original first directive's whitespace, and the comments must not change that. The RH7201–RH7207 code fixes take this phase's output as their final layout (FMT-PIPE-030), so a directive the phase leaves in column 0 stays there in the fix's result; in a namespace with a body that is not the column the formatter gives it (SHARED-FIX-007). The whitespace is kept as written, a tab included, as the fix keeps it in front of the same block without the comments; replacing a tab is the preparation phase's decision, not this phase's (SHARED-FIX-007, *Whitespace in front of the changed code*).
+Why: The comments above the first directive are a header or belong to one directive (FMT-USING-009); they say nothing about where the block is indented. The same block without them is organized with every directive at the original first directive's whitespace, and the comments must not change that. The RH7201–RH7207 code fixes take this phase's output as their final layout (FMT-PIPE-030), so a directive the phase leaves in column 0 stays there in the fix's result; in a namespace with a body that is not the column the formatter gives it (SHARED-FIX-007). The whitespace is kept as written, as the fix keeps it in front of the same block without the comments (SHARED-FIX-007, *Whitespace in front of the changed code*).
 
 Example — the output of `OrganizeUsingDirectivesInDocumentAsync` with the namespace as scope, as the RH7203 fix passes it; the header stays at the top, and both directives stand in column 4:
 
@@ -792,7 +792,7 @@ namespace N
 }
 ```
 
-The same holds without the header: both blocks above without `// Header` are organized with both directives in column 4. When the namespace's lines are indented with a tab instead of four spaces, the tab stays in front of `// Header`, `using System;`, and `using System.Linq;`.
+The same holds without the header: both blocks above without `// Header` are organized with both directives in column 4. When the namespace's lines are indented with two spaces instead of four, the two spaces stay in front of `// Header`, `using System;`, and `using System.Linq;`.
 
 In a file-scoped namespace, or a compilation unit, whose directives are indented, the directives keep that indentation as well:
 

@@ -5,7 +5,7 @@
 | ID prefix | SHARED-ATTR |
 | Status | Active |
 | Code owners | `AttributeTargetRuleAnalyzerBase`, `TargetAttributePlacementAnalyzerBase`, `TargetAttributePlacementCodeFixProviderBase`, `TargetAttributeListShapeAnalyzerBase`, `TargetAttributeListShapeCodeFixProviderBase`, `AttributeTargetUtilities`, `AttributeListMergeSeparators` |
-| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011 |
+| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016 |
 
 This spec covers the rules that check attribute lists by the target the attributes apply to: how the target of an attribute list is resolved, how a placement rule decides whether a list is placed on its own line or on the line of what follows it, how a list-shape rule decides whether a list holds one attribute or the lists of one target are merged, where the diagnostic is, and what the placement and list-shape fixes produce. Each rule that uses this spec names its target, the declarations that carry it, its placement or its list shape, and any exception of its own. The formatter's counterparts are FMT-BREAK-027 for the placement, and FMT-STRUCT-028, FMT-STRUCT-029, and FMT-BREAK-032 for the list shape.
 
@@ -864,9 +864,9 @@ Example: see SHARED-ATTR-013 and SHARED-ATTR-015.
 
 ### SHARED-ATTR-017 — The split fix starts each further list on a new line
 
-The code fix of a rule that requires one attribute per list MUST replace the reported list with one list per attribute, in the order the attributes were written, each list with the reported list's specifier, and MUST change nothing else (SHARED-FIX-006). Between its brackets, each list MUST hold nothing but the reported list's specifier, when it has one, and the list's attribute: the specifier as written, from the target name through the whitespace behind its colon, and the attribute as written, from its first token through its last. Whitespace and line breaks that stand in the reported list behind its `[`, in front of or behind a comma, or in front of its `]` belong to no list the fix writes. The first list stays where the reported list starts. Each list after the first MUST start a new line, behind the whitespace that stands at the start of the line on which the reported list starts, as written. What stands in front of the reported list on its line — a comment or another attribute list — stays in front of the first list, and what follows the reported list on its line — a comment, whitespace, another attribute list, or the declaration the list belongs to — stays behind the last list. The line breaks between the new lists are the only line breaks the fix writes, and they MUST use the line ending SHARED-FIX-008 specifies.
+The code fix of a rule that requires one attribute per list MUST replace the reported list with one list per attribute, in the order the attributes were written, each list with the reported list's specifier, and MUST change nothing else (SHARED-FIX-006). Between its brackets, each list MUST hold nothing but the reported list's specifier, when it has one, and the list's attribute: the specifier as written, from the target name through the whitespace behind its colon, and the attribute as written, from its first token through its last. Whitespace and line breaks that stand in the reported list behind its `[`, in front of or behind a comma, or in front of its `]` belong to no list the fix writes. The first list stays where the reported list starts. Each list after the first MUST start a new line, behind the whitespace that stands at the start of the line on which the reported list starts, copied as SHARED-FIX-016 states. What stands in front of the reported list on its line — a comment or another attribute list — stays in front of the first list, and what follows the reported list on its line — a comment, whitespace, another attribute list, or the declaration the list belongs to — stays behind the last list. The line breaks between the new lists are the only line breaks the fix writes, and they MUST use the line ending SHARED-FIX-008 specifies.
 
-This holds wherever the list stands: every other line, its indentation, the comments and directives on it, and whitespace at the end of a line stay as written, also where the braces around the list are indented differently from the list, a comment or a directive above or below the list stands in another column, a line ends in whitespace, or the list shares its line with other code, except where SHARED-ATTR-022 withholds the fix for a list behind a `{` on its line that is still open there, where SHARED-ATTR-023 withholds it for a line break the fix would copy or keep in another line ending, and where SHARED-ATTR-025 withholds it for a list that holds a syntax error. The whitespace in front of each further list is a copy of the whitespace at the start of the reported list's line, character for character.
+This holds wherever the list stands: every other line, its indentation, the comments and directives on it, and whitespace at the end of a line stay as written, also where the braces around the list are indented differently from the list, a comment or a directive above or below the list stands in another column, a line ends in whitespace, or the list shares its line with other code, except where SHARED-ATTR-022 withholds the fix for a list behind a `{` on its line that is still open there, where SHARED-ATTR-023 withholds it for a line break the fix would copy or keep in another line ending, and where SHARED-ATTR-025 withholds it for a list that holds a syntax error.
 
 Why: The fix makes only the change the diagnostic asks for: the attributes keep their order and their target, and each further attribute gets a line of its own at the indentation the reported list's line already has. The code around the list is a layout the author chose, and placing the declaration or a neighbouring list on a line of its own is the job of the placement rules, which report it on their own. The whitespace between the attributes of the reported list only separated them inside one list; a created list holds a single attribute, so it has nothing left to separate, while the specifier and each attribute are the author's code and stay as written.
 
@@ -1076,6 +1076,41 @@ The list in front of the reported one, the list behind it, the comment, and the 
 
 Example — line endings: in a document whose line breaks are all CRLF, the line break the fix inserts between `[A]` and `[B]` is CRLF, and every other line break stays as it was. In a document whose line breaks are all a lone `\r`, the inserted line break is `\n`.
 
+Example — `→` marks a tab. RH5506, the line of the reported list begins inside a comment, behind a tab, which the fix copies as one space (SHARED-FIX-016):
+
+```csharp
+/* a
+→*/ {|RH5506:[A, B]|}
+class C
+{
+}
+
+class AAttribute : System.Attribute
+{
+}
+
+class BAttribute : System.Attribute
+{
+}
+```
+
+```csharp
+/* a
+→*/ [A]
+ [B]
+class C
+{
+}
+
+class AAttribute : System.Attribute
+{
+}
+
+class BAttribute : System.Attribute
+{
+}
+```
+
 ### SHARED-ATTR-018 — The merge fix moves the attributes into the first list
 
 The code fix of a rule that requires one list per target MUST merge every list of the reported list's target on that declaration (SHARED-ATTR-015) into the first of them, so that one application clears every diagnostic of that target on the declaration. The first list keeps its place and its specifier, holds the attributes of all merged lists in the order they were written, and is followed by one space. The other merged lists are removed together with the whitespace and line breaks around them. A token that followed a merged list — a list of another target or the declaration itself — MUST move onto the line of the code before it, with one space in between, unless that code still ends its line; then the token keeps its line breaks and indentation.
@@ -1255,9 +1290,9 @@ class C
 
 ### SHARED-ATTR-021 — The separate-line fix is withheld when the enclosing brace is off its depth column
 
-The code fix of a rule that requires the list on its own line MUST NOT be offered for a list outside every initializer and anonymous object (SHARED-ATTR-009) when the innermost opening brace that encloses the list, of the kinds SHARED-ATTR-008 counts, stands on a line that is not indented four spaces for each scope level, as SHARED-ATTR-008 counts them, that encloses that brace: one for each enclosing brace of those kinds, and one more inside the statements of a switch section, so the brace of a block among a section's statements is at the column of those statements. The diagnostic is still reported. A list whose innermost enclosing brace stands on a line indented that way is fixed as SHARED-ATTR-008 states, as in its examples.
+The code fix of a rule that requires the list on its own line MUST NOT be offered for a list outside every initializer and anonymous object (SHARED-ATTR-009) when the innermost opening brace that encloses the list, of the kinds SHARED-ATTR-008 counts, stands on a line that is not indented four spaces for each scope level, as SHARED-ATTR-008 counts them, that encloses that brace: one for each enclosing brace of those kinds, and one more inside the statements of a switch section, so the brace of a block among a section's statements is at the column of those statements. The indentation is counted in characters: every whitespace character in front of the line's first character that is not whitespace counts as one column, a tab in a comment or a string that starts on an earlier line included. The diagnostic is still reported. A list whose innermost enclosing brace stands on a line indented that way is fixed as SHARED-ATTR-008 states, as in its examples.
 
-Why: SHARED-ATTR-008 indents the declaration by its nesting depth, which matches the formatter only where the enclosing brace sits at its own depth. A brace the formatter aligns to something else, such as a lambda's block aligned to the lambda in a wrapped argument (FMT-INDENT-028), puts the declaration in a column the nesting depth cannot give, and computing that column would repeat the formatter's indentation in the fix. Such a brace around an attribute list is rare.
+Why: SHARED-ATTR-008 indents the declaration by its nesting depth, which matches the formatter only where the enclosing brace sits at its own depth. A brace the formatter aligns to something else, such as a lambda's block aligned to the lambda in a wrapped argument (FMT-INDENT-028), puts the declaration in a column the nesting depth cannot give, and computing that column would repeat the formatter's indentation in the fix. Such a brace around an attribute list is rare. A tab counts as one column as in every other fix (SHARED-FIX-013), so this check needs no tab width of its own; the maintainer decided this.
 
 Example — RH5513:
 
@@ -1279,6 +1314,70 @@ class C
     void Run(int a, Action f)
     {
     }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — `→` marks a tab. RH5513, the line of the enclosing brace begins inside a comment, behind three spaces and a tab, four characters, which is the column of its depth. The fix is offered:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    /* a
+   →*/ {
+        {|RH5513:[A]|} void L()
+        {
+        }
+    }
+}
+
+class AAttribute : Attribute
+{
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    /* a
+   →*/ {
+        [A]
+        void L()
+        {
+        }
+    }
+}
+
+class AAttribute : Attribute
+{
+}
+```
+
+The other side: behind a single tab, the brace's line is indented by one character:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    /* a
+→*/ {
+        {|RH5513:[A]|} void L()
+        {
+        }
+    }
+}
+
+class AAttribute : Attribute
+{
 }
 ```
 

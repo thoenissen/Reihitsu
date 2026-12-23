@@ -2,19 +2,20 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-015 (new), SHARED-FIX-007, SHARED-FIX-013, SHARED-STMT-007, SHARED-BRACE-003, SHARED-ATTR-009, SHARED-ATTR-017, SHARED-ATTR-021, SHARED-ATTR-026, RH3004-006, RH3005-009, RH5110-003, RH7004-007, FMT-PIPE-035, FMT-PIPE-037; wording or examples only: SHARED-ATTR-008, SHARED-OPSPACE-004, RH3201-005, RH3201-007, RH3201-008, RH5011-006, RH5103-004, RH5104-004, RH5202-009, RH5602-004, and the fix examples of RH6003, RH6004, RH6006 to RH6008, RH6011 to RH6015, RH6017 to RH6022 |
+| Affected requirements | SHARED-FIX-015 (new), SHARED-FIX-016 (new), SHARED-FIX-007, SHARED-FIX-013, SHARED-STMT-007, SHARED-BRACE-003, SHARED-ATTR-009, SHARED-ATTR-017, SHARED-ATTR-021, SHARED-ATTR-026, RH3004-006, RH3005-009, RH5110-003, RH5402-003, RH7004-004, RH7004-007, RH8303-006, SHARED-TRAIL-003, FMT-PIPE-035, FMT-PIPE-037; wording or examples only: FMT-USING-011, RH5202-008, SHARED-ATTR-008, SHARED-OPSPACE-004, RH3201-005, RH3201-007, RH3201-008, RH5011-006, RH5103-004, RH5104-004, RH5202-009, RH5602-004, and the fix examples of RH6003, RH6004, RH6006 to RH6008, RH6011 to RH6015, RH6017 to RH6022 |
 
 ## What
 
 - **A tab RH5601 reports withholds every fix.** While a file holds a tab that RH5601 (Tab characters must not be used) reports, no code fix is offered in it, except the fix of RH5601. The tab may stand anywhere in the file. The list of exceptions is complete: a rename and a fix that only deletes whitespace are withheld as well. The diagnostics stay reported (SHARED-FIX-015).
 - **RH5601 turned off changes nothing.** A tab counts wherever RH5601 would report it if it were on.
 - **Only the file of the diagnostic counts.** A tab in another file that a fix changes withholds nothing.
-- **Any other tab withholds nothing.** A tab in a string, a comment, or disabled text no longer withholds a fix, also where a line behind it moves. It counts as one column, as every character does. The one exception is the RH5202 fix for a raw string literal that holds a tab-indented one in an interpolation hole (RH5202-008), which is not changed.
+- **Any other tab withholds nothing.** A tab that RH5601 does not report — in a string, in disabled text, or in a comment that is not on the line of a preprocessor directive — no longer withholds a fix, also where a line behind it moves. It counts as one column, as every character does. The one exception is the RH5202 fix for a raw string literal that holds a tab-indented one in an interpolation hole (RH5202-008), which is not changed.
+- **A copied line start holds no tab.** A fix that starts a new line with a copy of the whitespace of a line that begins inside a comment or a string writes one space for each tab in it, so it writes no tab into the code (SHARED-FIX-016).
 - **The tab conditions of the single fixes go.** No requirement of a fix states any longer how it counts, copies, or refuses a tab in the code.
 
-The formatter's output, the diagnostics, and the CLI do not change.
+The formatter's output for a whole document, the diagnostics, and the CLI do not change.
 
 ## Why
 
@@ -65,6 +66,7 @@ The same holds for the other fixes and the other places of a tab:
 | RH6003 (Semicolons must be spaced correctly), `a++→;` | offered: `a++;` | none |
 | RH5602 (Code must not contain trailing whitespace), `a++;→` | offered: `a++;` | none |
 | RH5103, tabs only in `"a→b"`, in `// a→b`, in disabled text, or in front of a later line of a `///` comment | offered | offered, the same result |
+| RH5103, a tab in `#endregion // A→B`, `#region A→B`, or `#pragma warning disable CS0168 // a→b` | offered | none, because RH5601 reports a tab on the line of a directive |
 
 The rows are examples; the change covers every rule with a code fix.
 
@@ -181,7 +183,7 @@ Before: no code fix is offered. After:
 
 ### 5. The fixes that lay out a construct around its parts · a raw string literal the fix does not move
 
-The RH5110 fix (Generic type constraints should be on their own line with proper indentation) keeps the body of the type. A raw string literal in it does not move, and its indentation is still written as spaces, because the formatter that lays out the declaration writes it so:
+The RH5110 fix (Generic type constraints should be on their own line with proper indentation), like the other fixes that lay out a construct around code they keep, such as RH5404, writes the indentation of every tab-indented raw string literal in the construct as spaces, one for each tab, however far from the diagnostic it stands. RH5110 keeps the body of the type. A raw string literal in it does not move, and its indentation is still written as spaces, because the formatter that lays out the declaration writes it so:
 
 ```csharp
 class E<T> where T : class
@@ -268,9 +270,67 @@ The other cases:
 |---|---|---|
 | RH5404, a later line of a `/* */` comment or a line of disabled text inside a member, with a tab in front of it | none | offered; the line stays as written |
 | RH7004 and RH3004, a later line of a `///` comment inside the moved statements, with a tab in front of its marker | none | offered; the line moves with the statements and keeps its tab |
-| RH5513 (Method attributes must be on their own line) and the other separate-line attribute rules, a tab in a comment in front of the enclosing `{` on its line (`→*/ {`) | the tab counts as four columns when the fix checks the brace's depth | it counts as one, so the fix is offered or withheld where the number of characters matches the depth or does not |
 
-### 7. The RH7004 fix · a using declaration behind the end of a comment whose last line starts with a tab
+### 7. RH5513 and the other separate-line attribute rules · a tab in front of the enclosing brace, in a comment
+
+RH5513 (Method attributes must be on their own line); the list stands in a block whose `{` belongs in column 4, and the brace's line begins inside a comment:
+
+```csharp
+class C
+{
+    void M()
+    /* a
+   →*/ {
+        [A] void L()
+        {
+        }
+    }
+}
+```
+
+The fix is offered where the brace's line is indented by the column of its depth. The tab counted as four columns and now counts as one:
+
+| Whitespace in front of `*/ {` | Before | After |
+|---|---|---|
+| one tab | offered | none |
+| three spaces and a tab, as in the example | none | offered: `[A]` and `void L()` each on a line of its own, in column 8 |
+| four spaces | offered | offered |
+| one space | none | none |
+
+### 8. Every fix that starts a line with a copy of another line's indentation · that line begins inside a comment or a string, behind a tab
+
+RH5103, with two diagnostics; the block opens on a line that begins inside a verbatim string:
+
+```csharp
+    string _s = @"a
+→b" + F(() => {
+        int i = 0; i++; i--;
+    });
+```
+
+Before:
+
+```csharp
+    string _s = @"a
+→b" + F(() => {
+        int i = 0;
+→    i++;
+→    i--;
+    });
+```
+
+After, the copied tab is written as one space:
+
+```csharp
+    string _s = @"a
+→b" + F(() => {
+        int i = 0;
+     i++;
+     i--;
+    });
+```
+
+RH7004, with a declaration behind the end of a comment:
 
 ```csharp
         /* a
@@ -278,26 +338,81 @@ The other cases:
         s.Flush();
 ```
 
-Before: no code fix is offered. After, the braces repeat the whitespace at the start of the declaration's line:
+Before: no code fix is offered. After:
 
 ```csharp
         /* a
 →*/ using (var s = new MemoryStream())
-→{
+ {
             s.Flush();
-→}
+ }
 ```
 
-The tabs in front of the braces are then code, which RH5601 reports.
+The other cases, each with a line that begins with `→*/` behind a line `/* a`:
 
-### 8. The general notes of the rule documentation
+| Input | Before | After |
+|---|---|---|
+| RH5402 (Braces for multi-line statements must not share line), `→*/ if (a > 0) {` | `→{` | one space, `{` |
+| RH5506 (Class attribute lists must use one attribute per list) and the other rules of that kind, `→*/ [A, B]` | `→[B]` | one space, `[B]` |
+| RH5002 (If statements should be preceded by a blank line), the other statement blank-line rules, and RH5011 (break-Statement should be followed by a blank line), a list that opens on `→*/ {` | `→    if` | five spaces, `if` |
+| RH5410 (Final array initializer items must not have trailing commas), and RH5409 and RH5411 for the other lists, a list that opens on `→*/ int[] _x = {` | `→};` | one space, `};` |
+| RH8303 (Element documentation header must be preceded by blank line), a comment behind `int _x;` whose member starts on `→*/ int _y;` | `→/// <summary>` | one space, `/// <summary>` |
+
+The rows are examples; the change covers every fix that copies the start of such a line into code. With a space in place of the tab, each fix gave the output of the last column before, and still does.
+
+### 9. RH5404 and the other fixes that lay out a construct around its parts · a raw string literal in a construct whose line starts in column 0
+
+This brings the code back to FMT-PIPE-035, whose decision does not change. It is listed because the fixes that section 4 newly offers reach it.
+
+```csharp
+namespace N;
+
+class E { string _s = """
+  a
+    b
+  """; int _y; }
+```
+
+Before, the literal lost columns of its content, and its value changed from `a⏎  b` to `a⏎b`:
+
+```csharp
+namespace N;
+
+class E
+{
+    string _s = """
+a
+b
+""";
+    int _y;
+}
+```
+
+After, the value stays:
+
+```csharp
+namespace N;
+
+class E
+{
+    string _s = """
+                a
+                  b
+                """;
+    int _y;
+}
+```
+
+With tabs in place of the two spaces, no code fix was offered before; after, the result is the same.
+
+### 10. The general notes of the rule documentation
 
 `documentation/rules/general-notes.md` gets a section in front of "Turning a rule off":
 
 ```text
 ## Files with tab characters
 
-While a file contains a tab character in its code, no code fix is offered in it, except the one of RH5601, which replaces the tabs with spaces. Apply that fix to the whole file first; the other code fixes are then offered. This also applies when RH5601 is turned off. A tab inside a string or a comment does not matter.
+While a file contains a tab character in its code, no code fix is offered in it, except the one of RH5601, which replaces the tabs with spaces. Apply that fix to the whole file first; the other code fixes are then offered. This also applies when RH5601 is turned off: turn it on, or replace the tabs another way. A tab inside a string or a comment does not matter, except on the line of a preprocessor directive such as `#region` or `#pragma`.
 ```
 
 ## Decisions
@@ -318,9 +433,33 @@ The maintainer decided this (section 4), for every fix that withheld itself for 
 
 The maintainer decided this (section 3). A rename only replaces a name in the other file, and the user would not see which file withholds the fix.
 
+### A tab in a comment or in disabled text withholds nothing
+
+The maintainer decided this for a tab in front of a later line of a `///` comment (section 6), for every fix that withheld itself for it. A later line of a `/* */` comment, disabled text, and a comment in front of a brace follow from the decision about strings: the tab is the author's text, and the fix leaves it as written.
+
+### RH5202 keeps its condition for a nested raw string literal
+
+The maintainer decided that the outer fix of RH5202 (Raw string literals should be formatted correctly) stays withheld while a raw string literal in one of its holes is indented with tabs (RH5202-008), as an exception to the decision about strings. The way out is the inner literal's own fix, the shape is rare, and offering the outer fix would need extra code to find the inner literal's indentation.
+
+### The indentation of a raw string literal is written as spaces wherever it stands in the construct
+
+The maintainer decided this (section 5). One treatment for literals that move and literals that do not needs no special case in the formatter, and the value stays.
+
+### A fix writes a copied tab as one space
+
+The maintainer decided this (section 8), for every such fix. The fix then writes no tab that RH5601 reports, so it never withholds the next fix, and the tab counts as one column as everywhere else in this change.
+
+### The attribute rules count a tab in front of the enclosing brace as one column
+
+The maintainer decided this (section 7).
+
+### The general notes name the directive lines and the way out where RH5601 is off
+
+The maintainer decided the text in section 10.
+
 ### This change replaces earlier decisions about tabs
 
-The moved statement that repeats a tab (SHARED-STMT-007), the refusal for a tab in front of a line of a kept part (SHARED-FIX-013) and in front of kept code (RH5110-003), and the attribute fixes that kept or counted a tab were decided in earlier changes. In the code, those tabs now withhold the fix as a whole; in strings and comments, they withhold nothing.
+The moved statement that repeats a tab as written (SHARED-STMT-007), the refusal for a tab in front of a line of a kept part (SHARED-FIX-013) and in front of kept code (RH5110-003), and the attribute fixes that kept or counted a tab were decided in earlier changes. In the code, those tabs now withhold the fix as a whole; in strings and comments, they withhold nothing.
 
 ## Alternatives considered
 
@@ -328,3 +467,8 @@ The moved statement that repeats a tab (SHARED-STMT-007), the refusal for a tab 
 - **Withholding a fix only for a tab on a line it changes** — rejected by the maintainer: each fix would have to find the lines it changes, and every fix would keep its tab handling next to other lines.
 - **Counting only the tabs RH5601 reports with the project's configuration** — rejected by the maintainer: the fixes would have to keep handling tabs where the rule is off.
 - **Withholding a fix for a tab in any file it changes** — rejected by the maintainer.
+- **Withholding a fix for a tab in front of a later line of a `///` comment** — rejected by the maintainer: it would keep the tab checks in the single fixes.
+- **Copying a tab at the start of a line as written** — rejected by the maintainer: the first fix would write a tab that RH5601 reports, and the next one would not be offered.
+- **Withholding a fix that copies such a line start** — rejected by the maintainer: it keeps a tab check in every such fix.
+- **Writing four spaces for a copied tab** — rejected: it counts this tab differently from every other tab RH5601 does not report.
+- **Leaving a raw string literal that does not move as written, or withholding the fix for it** — rejected by the maintainer: the first needs a special case in the formatter, and the second a tab check in the fixes.
