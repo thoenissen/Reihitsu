@@ -363,7 +363,7 @@ For a type whose name starts with a lower-case letter, no layout was free of dia
    }
    ```
 
-   Before: RH7302 reports all four regions. After: `#region fields`, which names no base type or interface, and `#region myBase` in `D`, which encloses no excluded branch. With `Implementation` in place of `myBase`, RH7306 leaves out the `#region` and the `#endregion` of `C`; the same holds for RH7307 with `Member`.
+   Before: RH7302 reports all four regions. After: `#region fields`, which names no base type or interface, and `#region myBase` in `D`, which encloses no excluded branch. An excluded branch that is empty, or that lies in the body of a member or in a nested type inside the region, counts too. With `Implementation` in place of `myBase`, RH7306 leaves out the `#region` and the `#endregion` of `C`; the same holds for RH7307 with `Member`.
 
 9. RH7311 — such a region counts as one with a prescribed name when another region differs from it only in casing. In a build without `FEATURE`:
 
@@ -476,6 +476,35 @@ For a type whose name starts with a lower-case letter, no layout was free of dia
 
     Before: RH7308 reports `Name`, although RH7402 asks for a region `Event` and accepts this one. After: nothing.
 
+    The same holds for a region between the `}` of a type and a `;` behind it, and for one in front of the `;` of a type without braces:
+
+    ```csharp
+    // input
+    class myBase
+    {
+        public virtual void M()
+        {
+        }
+    }
+
+    partial class C : myBase
+    {
+        public override void M()
+        {
+        }
+    }
+    #region myBase
+    #endregion
+    ;
+
+    partial class C
+    #region myBase
+    #endregion
+    ;
+    ```
+
+    Before: RH7302 reports both regions. After: neither, because both belong to `C`, which overrides a member of `myBase`.
+
 Unchanged: the rule pages, the diagnostics of RH7401–RH7412, and the diagnostics on a region named after a type that only an excluded base list names (*An excluded base list does not count* below).
 
 ## Decisions
@@ -502,7 +531,7 @@ The maintainer decided this for RH7302, RH7306, RH7307, and RH7311; the list is 
 
 ### A region that opens in the header of a type belongs to that type
 
-The maintainer decided that a region that opens between the first token of a type declaration and its `{` counts as a region of that type for RH7302, RH7306, RH7307, RH7308, and RH7311, as it already does for RH7401–RH7412, and that a region in front of the whole declaration does not. Two answers to the question which type a region belongs to would let RH7402 accept a region whose name RH7308 then reports. SHARED-TYPEREGION-006 states the rule once for all of these rules.
+The maintainer decided that a region that opens between the first token of a type declaration and its `{` counts as a region of that type for RH7302, RH7306, RH7307, RH7308, and RH7311, as it already does for RH7401–RH7412, and that a region in front of the whole declaration does not. Two answers to the question which type a region belongs to would let RH7402 accept a region whose name RH7308 then reports. For the same reason, a region between the `}` or the header of a type and a `;` that ends the declaration belongs to that type too. SHARED-TYPEREGION-006 states the rule once for all of these rules.
 
 ### An excluded base list does not count
 
