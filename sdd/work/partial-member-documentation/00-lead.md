@@ -43,13 +43,20 @@ None yet.
 |---|---|---|---|---|---|---|
 | 1 | Lane | Bug fix, as the issue proposes, or behavior change | Behavior change | The three rule specs leave the case uncovered | The visible outputs go to the maintainer as output questions | this commit |
 | 2 | Spawning | The session does not register the agent types under `.claude/agents/`, because the repository was attached after the session started | Spawn `general-purpose` agents with the model and effort of the role's wrapper, the wrapper's instructions, and its tool list stated in the prompt | Same job and tier; only the tool allow-list is not enforced by the harness | Process only | this commit |
+| 3 | Spec author | Shape question first, or the full draft at once | Keep the full draft | It exists; an answer other than the draft's rewrites SHARED-DOC-020 and its examples only | The question itself is asked before the test implementer | 99d929e |
+| 4 | Spec author | One shared requirement or one paragraph per rule spec | Shared requirement SHARED-DOC-020 | One statement of the rule | Spec structure only | 99d929e |
 
 ## Follow-up candidates
 
-None yet.
+| Candidate | Handover | Mark | Condition |
+|---|---|---|---|
+| RH8020 and its sibling summary rules: defining part without a summary, implementing part with one, not reported | 01 | register | no damage, no corpus hit |
+| RH8101: `<param>` of a primary-constructor parameter on another part of the partial type, not reported | 01 | register | no damage, no corpus hit |
+
+## Open output questions
+
+One, in `01-spec-author.md`: whose comment a part of a partial member is judged by (RH8101, RH8105, RH8108). Asked after the skeptic.
 
 ## Next step
 
-The run moves to a new session, at the maintainer's request, because this one started without the repository. The new session takes over this branch and thoenissen/Reihitsu#2458. The spec author was started and stopped before it wrote anything, so its stage starts from the beginning. Decision 2 applied to the old session only: spawn the roles by their `subagent_type`.
-
-Spec author, then skeptic, then the output questions before the test implementer.
+Skeptic (`02-skeptic.md`), then the output questions, then the test implementer. Spawn the roles by their `subagent_type`.
