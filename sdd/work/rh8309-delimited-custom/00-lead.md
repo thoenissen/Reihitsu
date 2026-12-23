@@ -30,6 +30,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Start | The session does not know the role types of `.claude/agents/`, because the repository was attached after the session started; how are the roles spawned? | Each role is a fresh `general-purpose` agent that reads its wrapper and role file, with the wrapper's model and effort passed as arguments and its tool list stated in the prompt | The role files are agent-neutral; the wrapper adds only model, effort, and tools. The tool list is an instruction here, not enforced | Internal process | - |
 
 ## Follow-up candidates
 
