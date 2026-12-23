@@ -28,6 +28,8 @@
 | 2 | Skeptic | Architecture finding: which line lies directly below an opening brace is decided by RH5022 and, differently, by `RegionDirectiveBlankLineUtilities.IsLastTokenOfLine` (RH7303, RH7310 fixes) | Change the structure in this run: one shared decision in `Reihitsu.Core`, read by both, once question 1 is answered with A. Since answer 1A, the SHARED-BLANK-005 decision (RH5031, formatter) is the same decision and reads it too | The change exposes the difference: the fixes would leave a line RH5022 reports. A narrow fix would add a second statement of the rule; no new reasoning, only one cheap check in one place | SHARED-FIX-007, *Removed directive line*, already demands that the line behind an opening brace goes | pending |
 | 3 | Skeptic | RH5022-001 is ambiguous for `{ /// a` followed by `/// b` and a blank line | Restate: only a line break inside a delimited comment does not end the line; a `///` line below the brace's line is a line of its own. Add the shape to the not-reported example | Makes the rule independent of the documentation mode | Shown in question 1 (method `O`; `///` named) | pending |
 | 4 | Skeptic | RH5022-005 | Superseded by answer 1A: the exception goes, and its ID with it, since it never reached `main` | Answer 1A | Decided by the maintainer | pending |
+| 5 | Spec rework | `{ /** Doc */` (and `{ /// doc`) in front of a region directive, not named by answer 1A | Answered pattern of 1A: like `{ // note`, no blank line; listed in the PR with its input and output | 1A's reason, "`{ // note` then behaves exactly like `{`", and question 1's complete list of comment kinds give exactly one output | Covered by the answer's reason | b8e5c1f |
+| 6 | Spec rework | The RH5404 fix's result below the reported type's brace changes with 1A | Follows 1A: the fix lays out as the formatter does | SHARED-FIX-007 | Unchanged requirement demands it | b8e5c1f |
 
 ## Follow-up candidates
 
@@ -35,4 +37,4 @@
 
 ## Next step
 
-Spec author reworks the draft on the answers (`03-spec-author.md`), then the skeptic on the reworked part, then the test implementer.
+Second skeptic on the reworked part (`04-skeptic.md`), then the test implementer.
