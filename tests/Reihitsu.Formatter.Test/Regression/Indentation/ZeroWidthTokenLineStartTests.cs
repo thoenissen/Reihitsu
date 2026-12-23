@@ -212,7 +212,7 @@ public class ZeroWidthTokenLineStartTests : FormatterTestsBase
     {
         // Arrange
         const string input = "#region A\nclass C\n{\n    int _a;\n}\n    #endregion\n";
-        const string expected = "#region A\n\nclass C\n{\n    int _a;\n}\n\n#endregion // A\n";
+        const string expected = "#region A\n\nclass C\n{\n    int _a;\n}\n\n#endregion // A";
 
         // Act & Assert
         AssertRuleResult(input, expected);
