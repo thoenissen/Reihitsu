@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
@@ -26,119 +25,57 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
     #region Methods
 
     /// <summary>
-    /// Applies the code fix: the lines from the <c>#region</c> through its <c>#endregion</c> are removed, together with
-    /// the blank lines the removal leaves at the edge of a body or doubled (SHARED-FIX-007)
+    /// Applies the code fix: the lines from each reported <c>#region</c> through its <c>#endregion</c> are removed, together with
+    /// the blank lines the removal leaves at the edge of a body or of the file, or doubled (SHARED-FIX-007)
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="regionTrivia">Region directive trivia</param>
+    /// <param name="diagnostics">Diagnostics to correct</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxTrivia regionTrivia, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          ImmutableArray<Diagnostic> diagnostics,
+                                                          CancellationToken cancellationToken)
     {
-        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+        var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
-        if (root == null
-            || RegionDirectiveUtilities.TryFindMatchingDirective(root, regionTrivia, out var endRegionTrivia) == false)
+        if (syntaxRoot == null)
         {
             return document;
         }
 
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-        var regionLineNumber = sourceText.Lines.GetLineFromPosition(regionTrivia.SpanStart).LineNumber;
-        var endRegionLineNumber = sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber;
+        var reportedPositions = new HashSet<int>(diagnostics.Select(static diagnostic => diagnostic.Location.SourceSpan.Start));
         var removedLines = new HashSet<int>();
 
-        for (var lineNumber = regionLineNumber; lineNumber <= endRegionLineNumber; lineNumber++)
+        foreach (var (regionTrivia, endRegionTrivia) in GetRemovableRegions(syntaxRoot, sourceText))
         {
-            removedLines.Add(lineNumber);
+            if (reportedPositions.Contains(regionTrivia.SpanStart) == false)
+            {
+                continue;
+            }
+
+            var regionLineNumber = sourceText.Lines.GetLineFromPosition(regionTrivia.SpanStart).LineNumber;
+            var endRegionLineNumber = sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber;
+
+            removedLines.UnionWith(Enumerable.Range(regionLineNumber, endRegionLineNumber - regionLineNumber + 1));
         }
 
-        var updatedText = RegionDirectiveBlankLineUtilities.RemoveDirectiveLines(root, sourceText, removedLines);
-
-        return document.WithText(updatedText);
+        return document.WithText(RegionDirectiveBlankLineUtilities.RemoveDirectiveLines(syntaxRoot, sourceText, removedLines));
     }
 
     /// <summary>
-    /// Determines whether removing the region would leave a comment directly above other code (RH7310-005): a comment starts
-    /// the line directly above the <c>#region</c>, with no blank line between them, and the line directly below the
-    /// <c>#endregion</c> holds more than whitespace and does not start with a closing brace. A closing brace there is the
-    /// one that encloses the region, and a comment left directly above it describes no other code
+    /// Gets the region pairs whose lines the fix can remove when the pair is reported: a pair is left out when a comment above it
+    /// would stand directly above the code below it afterwards (RH7310-005)
     /// </summary>
+    /// <param name="syntaxRoot">Syntax root</param>
     /// <param name="sourceText">Source text</param>
-    /// <param name="regionTrivia">Region directive trivia</param>
-    /// <param name="endRegionTrivia">The matching end-region directive trivia</param>
-    /// <returns><see langword="true"/> if the removal would move a comment onto other code; otherwise, <see langword="false"/></returns>
-    private static bool WouldLeaveCommentAboveCode(SourceText sourceText, SyntaxTrivia regionTrivia, SyntaxTrivia endRegionTrivia)
+    /// <returns>The removable region pairs</returns>
+    private static IEnumerable<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> GetRemovableRegions(SyntaxNode syntaxRoot, SourceText sourceText)
     {
-        var endRegionLineNumber = sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber;
-
-        if (endRegionLineNumber + 1 >= sourceText.Lines.Count)
-        {
-            return false;
-        }
-
-        var followingLine = sourceText.ToString(sourceText.Lines[endRegionLineNumber + 1].Span).TrimStart();
-
-        if (followingLine.Length == 0
-            || followingLine[0] == '}')
-        {
-            return false;
-        }
-
-        return StartsLineDirectlyBelowComment(regionTrivia);
-    }
-
-    /// <summary>
-    /// Determines whether a comment starts the line directly above a directive, read from the leading trivia that holds the
-    /// directive: only whitespace stands in front of the directive on its line, and the line above holds nothing but a
-    /// comment behind its indentation, with no blank line between them. A comment behind code on the line above belongs to
-    /// the trailing trivia of the code's token, so it does not count
-    /// </summary>
-    /// <param name="directiveTrivia">The directive trivia</param>
-    /// <returns><see langword="true"/> if a comment starts the line directly above the directive; otherwise, <see langword="false"/></returns>
-    private static bool StartsLineDirectlyBelowComment(SyntaxTrivia directiveTrivia)
-    {
-        var leadingTrivia = directiveTrivia.Token.LeadingTrivia;
-        var triviaIndex = SkipWhitespaceBackward(leadingTrivia, leadingTrivia.IndexOf(directiveTrivia) - 1);
-        var lineBreakIndex = -1;
-
-        // A comment ends its line with a separate line break, except a single-line documentation comment, which carries
-        // that line break in its own text
-        if (triviaIndex >= 0
-            && leadingTrivia[triviaIndex].IsKind(SyntaxKind.EndOfLineTrivia))
-        {
-            lineBreakIndex = triviaIndex;
-            triviaIndex = SkipWhitespaceBackward(leadingTrivia, triviaIndex - 1);
-        }
-
-        if (triviaIndex < 0
-            || SyntaxTriviaUtilities.IsCommentTrivia(leadingTrivia[triviaIndex]) == false
-            || SyntaxTriviaUtilities.EndsWithLineBreak(leadingTrivia[triviaIndex]) == (lineBreakIndex >= 0))
-        {
-            return false;
-        }
-
-        triviaIndex = SkipWhitespaceBackward(leadingTrivia, triviaIndex - 1);
-
-        return triviaIndex < 0
-               || SyntaxTriviaUtilities.EndsLine(leadingTrivia[triviaIndex]);
-    }
-
-    /// <summary>
-    /// Moves backward over whitespace trivia
-    /// </summary>
-    /// <param name="triviaList">The trivia list</param>
-    /// <param name="triviaIndex">The index to start at</param>
-    /// <returns>The index of the nearest trivia at or in front of <paramref name="triviaIndex"/> that is not whitespace, or a negative value</returns>
-    private static int SkipWhitespaceBackward(SyntaxTriviaList triviaList, int triviaIndex)
-    {
-        while (triviaIndex >= 0
-               && triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia))
-        {
-            triviaIndex--;
-        }
-
-        return triviaIndex;
+        return RegionDirectiveUtilities.GetRegionPairs(syntaxRoot, includeDirective: null)
+                                       .Where(pair => RegionDirectiveBlankLineUtilities.WouldRemovalLeaveCommentAboveCode(sourceText,
+                                                                                                                          pair.Region,
+                                                                                                                          pair.EndRegion) == false);
     }
 
     #endregion // Methods
@@ -151,7 +88,9 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // Which blank lines and line breaks several removals leave is known only for all of them together, so one removal takes
+        // the lines of every region (SHARED-FIX-002, SHARED-FIX-007)
+        return CreateFixAllProvider(static (context, document, diagnostics) => ApplyCodeFixAsync(document, diagnostics, context.CancellationToken));
     }
 
     #endregion // CodeFixProvider
@@ -170,16 +109,14 @@ public class RH7310EmptyRegionsShouldBeRemovedCodeFixProvider : ReihitsuCodeFixP
 
         var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
+        var removablePositions = new HashSet<int>(GetRemovableRegions(root, sourceText).Select(static pair => pair.Region.SpanStart));
+
         foreach (var diagnostic in context.Diagnostics)
         {
-            var regionTrivia = root.FindTrivia(diagnostic.Location.SourceSpan.Start);
-
-            if (regionTrivia.IsKind(SyntaxKind.RegionDirectiveTrivia)
-                && RegionDirectiveUtilities.TryFindMatchingDirective(root, regionTrivia, out var endRegionTrivia)
-                && WouldLeaveCommentAboveCode(sourceText, regionTrivia, endRegionTrivia) == false)
+            if (removablePositions.Contains(diagnostic.Location.SourceSpan.Start))
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7310Title,
-                                                          token => ApplyCodeFixAsync(context.Document, regionTrivia, token),
+                                                          token => ApplyCodeFixAsync(context.Document, [diagnostic], token),
                                                           nameof(RH7310EmptyRegionsShouldBeRemovedCodeFixProvider)),
                                         diagnostic);
             }

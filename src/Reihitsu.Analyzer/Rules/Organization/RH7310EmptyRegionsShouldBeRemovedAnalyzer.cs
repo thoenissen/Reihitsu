@@ -1,6 +1,5 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -115,41 +114,34 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzer : DiagnosticAnalyzerBase
     }
 
     /// <summary>
-    /// Analyzes a <see cref="SyntaxKind.RegionDirectiveTrivia"/> occurrence
+    /// Analyzes the region pairs of a file, which are paired once for all of them
     /// </summary>
     /// <param name="context">Context</param>
-    private void OnRegion(SyntaxNodeAnalysisContext context)
+    private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
-        if (context.Node is not RegionDirectiveTriviaSyntax node)
+        var root = context.Tree.GetRoot(context.CancellationToken);
+        var pairs = RegionDirectiveUtilities.GetRegionPairs(root, includeDirective: null);
+        var insideDirectives = RegionDirectiveUtilities.GetDirectivesInsideElements(root, pairs);
+
+        foreach (var (regionTrivia, endRegionTrivia) in pairs)
         {
-            return;
+            if (insideDirectives.Contains(regionTrivia))
+            {
+                continue;
+            }
+
+            var contentSpan = TextSpan.FromBounds(regionTrivia.Span.End, endRegionTrivia.Span.Start);
+
+            if (ContainsContent(root, contentSpan)
+                || ContainsComment(root, contentSpan)
+                || ContainsNestedRegion(root, contentSpan)
+                || ContainsDisabledCodeOrDirective(root, contentSpan))
+            {
+                continue;
+            }
+
+            context.ReportDiagnostic(CreateDiagnostic(regionTrivia.GetLocation()));
         }
-
-        var regionTrivia = node.ParentTrivia;
-
-        if (RegionDirectiveUtilities.IsWithinElementBody(regionTrivia))
-        {
-            return;
-        }
-
-        var root = context.Node.SyntaxTree.GetRoot(context.CancellationToken);
-
-        if (RegionDirectiveUtilities.TryFindMatchingDirective(root, regionTrivia, out var endRegionTrivia) == false)
-        {
-            return;
-        }
-
-        var contentSpan = TextSpan.FromBounds(regionTrivia.Span.End, endRegionTrivia.Span.Start);
-
-        if (ContainsContent(root, contentSpan)
-            || ContainsComment(root, contentSpan)
-            || ContainsNestedRegion(root, contentSpan)
-            || ContainsDisabledCodeOrDirective(root, contentSpan))
-        {
-            return;
-        }
-
-        context.ReportDiagnostic(CreateDiagnostic(node.GetLocation()));
     }
 
     #endregion // Methods
@@ -161,7 +153,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzer : DiagnosticAnalyzerBase
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaAction(OnRegion, SyntaxKind.RegionDirectiveTrivia);
+        context.RegisterSyntaxTreeAction(OnSyntaxTree);
     }
 
     #endregion // DiagnosticAnalyzer
