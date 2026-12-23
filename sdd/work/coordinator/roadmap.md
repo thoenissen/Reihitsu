@@ -2,7 +2,7 @@
 
 Condensed from the Phase 6 roadmap (decided by the maintainer 2026-11-16, additions through 2026-11-21) and its themes T1–T16. Open issue lists checked against GitHub on 2026-11-21. Notation: `(OQ)` = needs an output question; `→` = runs after. Run lists are the planned order; `start` and `batch` re-derive the real graph against `main`. Long-term, no release: #122 (Visual Studio extension, vNext).
 
-## 1.10.0 — comments, blank lines, doc-comment formatting, directive and comment line ends (milestone 18)
+## 1.10.0 (active since 2026-12-23; plan in state.md) — comments, blank lines, doc-comment formatting, directive and comment line ends (milestone 18)
 
 #2340 (moved from 1.9.0 on 2026-12-22): remove the `Microsoft.Net.Compilers.Toolset` reference and `DOTNET_ROLL_FORWARD=LatestMajor` once a stable .NET SDK ships Roslyn 5.13; own run, no predecessor; check at each 1.10.0 batch.
 

@@ -1,17 +1,42 @@
 # Coordinator state
 
-Active milestone: none. Branch: `coordinator`.
+Active milestone: **1.10.0** (milestone 18). Branch: `coordinator`.
+Theme (roadmap): comments, blank lines, doc-comment formatting, directive and comment line ends.
 
-Milestone numbers: Backlog = 20, 1.10.0 = 18, 1.11.0 = 19, 1.12.0 = 21, vNext = 2. 1.9.0 = 17 (finished, to be closed on GitHub).
+Milestone numbers: Backlog = 20, 1.10.0 = 18, 1.11.0 = 19, 1.12.0 = 21, vNext = 2. Released: v1.9.0 (finish: TRIVIA-FREE: 1801 / 1971 passed (91.4 %), src 953/1018, Scruffy 848/953). Milestone 1.9.0 (17) still open on GitHub, 0 issues: the maintainer closes it.
+
+Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `coordinator` at d8447c87~1). Runs R1–R22 as named there.
 
 ## Decisions
 
+- 2026-12-22 · 1.10.0 runs started before the v1.9.0 tag, merged after it (R2 R3 R5 R7 R8 R9).
+
 ## Plan
+
+Open issues: 22 on milestone 18 (2026-12-23).
+
+Merged (early runs, after the v1.9.0 tag): #2440 (R2 #1078), #2445 (R3 #2040 #1556), #2443 (R8 #1280), #2442 (R9 #1080).
+
+Runs in progress: #2444 (R5 `#960 #1579`; cleanup.md, pipeline.md, formatter-architecture.md, shared/code-fixes.md, CleanupPhase), #2441 (R7 #1433; RH5104 analyzer and fix, CommentPositionUtilities).
+
+Start-now set (given 2026-12-23 (a), origin/main 4d58ae3a): R1 `#962 #1533 #2111` (documentation-comments.md, blank-lines.md, indentation.md, line-breaks-statements.md, DocumentationCommentFormattingPhase, Core doc utilities) · R11 #1160 (new rule; registries resx/Designer/package README/spec index, horizontal-spacing.md, SpacingPolicy).
+
+After-merge list:
+- #2441 (R7) → R4 `#1097 #1098` (CommentPositionUtilities, comment-placement.md); → R10 #2291 (R2 R8 merged)
+- #2444 (R5) → R6 #2107 (pipeline.md); → R14 #1082 (cleanup.md, CleanupPhase)
+- R1 → R12 #1148, R13 #961, R15 #1563
+- R4 + R6 → R16 #1661
+- R10 + R7 + R11 → R17 #2290
+- R1 + R11 → R18 #1077 (R2 merged)
+- R1 + R12 → R19 #2363
+- R13 + R14 + R6 → R20 #959
+- R16 + R19 + R15 + R20 → R21 #1572 (last)
+- R22 #2340 blocked until a stable .NET SDK ships Roslyn 5.13 (also shares scripts/lib/dotnet-env.sh).
 
 ## Status
 
-Status 2026-12-23 (d): finished 1.9.0, notes given (history of `coordinator` at d8447c87), TRIVIA-FREE: 1801 / 1971 passed (91.4 %) (src 953/1018, Scruffy 848/953; v1.8.0 on the same tool: 10 / 1939).
+Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early runs merged, 2 in progress; start-now R1 and R11; R4 and R10 wait for #2441, R6 and R14 for #2444.
 
 ## Next
 
-`/bump-version 1.9.0`, merge it, publish the GitHub release with the new tag `v1.9.0` on the bump commit, close milestone 1.9.0 on GitHub, then `/coordinator start 1.10.0` (merge the early 1.10.0 PRs #2440–#2445 after the tag; roadmap.md 1.10.0 has the plan).
+On merges `/coordinator batch` (#2441 frees R4 `#1097 #1098` and R10 #2291; #2444 frees R6 #2107 and R14 #1082). Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
