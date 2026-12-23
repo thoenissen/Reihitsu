@@ -75,12 +75,17 @@ Differences of the posted batch from the handover: 1 also showed the namespace n
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | Architecture finding 1: "documents a declaration" has an owner in `Reihitsu.Core` and another in `Reihitsu.Analyzer`, and they disagree | Change the structure in this run: one owner in `Reihitsu.Core`, which the formatter and the analyzers both read; no third copy | A narrow fix would add a copy of the rule; both components are ones the run changes | Structure only; the outputs are those of answers 1 to 7 and SHARED-COMMENT-001 | pending |
 | 2 | Skeptic | Architecture finding 2: each component decides on its own which line a comment behind code belongs to | Fix narrowly: each component reads the owner of decision 1 and states no rule of its own; anything left over goes to the register as a cleanup | A shared layout component over seven phases is larger than the issues need | Structure only | pending |
-| 3 | Skeptic | Requested amendments A1 to A8 | Accept all; A1, A5, and A6 are written on the answers to the second batch. A fresh spec author writes them in one pass | They fix contradictions between the draft and specs the run keeps | A2 brings RH7207 in line with answer 1's layout; every output in question is in the second batch | pending |
+| 3 | Skeptic | Requested amendments A1 to A8 | Accept all; A1, A5, and A6 are written on the answers to the second batch. A fresh spec author writes them in one pass | They fix contradictions between the draft and specs the run keeps | A2 brings RH7207 in line with answer 1's layout; every output in question is in the second batch | 666f406 |
+| 4 | Spec amendment | RH7207 now reports a blank line behind such a comment between two directives of one group | Take it; list it in the PR | Answered pattern: batch 1, answer 1 (the comment is laid out like `//`); the `//` twin is reported and the formatter removes the line | Answer 1's reason gives exactly this output | 666f406 |
+| 5 | Spec amendment | `a++;    /** e */` at the end of a line keeps its spaces | Take it; list it in the PR | Answered pattern: batch 2, answer 6 (as with `/* */`, which keeps them) | Answer 6's reason gives exactly this output | 666f406 |
+| 6 | Spec amendment | An ordinary comment behind the directive of answer 1C stays there | Take it | The unchanged part of FMT-USING-006 demands it | An unchanged requirement decides it | 666f406 |
+| 7 | Spec amendment | Change doc | Accepted | No open output question; every visible change is answered, or covered by decisions 4 to 6 | Answered | 666f406 |
 
 ## Follow-up candidates
 
 - `register` (03-skeptic.md, #962): the RH5405 fix on `if (a > 0) a++; /// x` in front of `b++;` writes an empty line between the comment and the new `}`. Damages no code, no corpus hit in `src/`.
+- Undecided until the code exists (04-spec-author.md, #962): `/// x` on its own line at the end of a file keeps the final line break, against FMT-CLEAN-005. Resolved with the end-of-file change of the run, otherwise `register`.
 
 ## State
 
-Both batches are answered. Next: a fresh spec author amends the draft with the second batch's answers and A1 to A8 (`04-spec-author.md`) and sets the change doc to Accepted, then the test implementer. The change doc is accepted by the lead under that condition.
+The change doc is accepted and the specs are complete (`04-spec-author.md`). Next: test implementer (`05-test-implementer.md`), then the implementer.
