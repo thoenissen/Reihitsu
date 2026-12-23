@@ -38,6 +38,11 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
     [DataRow("var x = (Get(a, «b\n                        + c»), d);", "var x = (Get(a, b + c), d);", DisplayName = "Argument in an argument list inside a tuple")]
     [DataRow("«for (var i = 0;\n             i < 3;\n             i++)\n        {\n        }»", "for (var i = 0; i < 3; i++)\n        {\n        }", DisplayName = "Statement with a for header")]
     [DataRow("«for (var i = Get(() => { return 1; }); i; i++)\n        {\n        }»", "for (var i = Get(() =>\n                         {\n                             return 1;\n                         });\n             i;\n             i++)\n        {\n        }", DisplayName = "Statement with a for header that holds a block")]
+    [DataRow("for (var i = 0;\n             «a && b && Get(() => { return 1; })»;\n             i++)\n        {\n        }", "for (var i = 0;\n             a\n             && b\n             && Get(() =>\n                    {\n                        return 1;\n                    });\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in a for header")]
+    [DataRow("for (var i = 0;\n             «a.B(1).C(() => { return 1; }).D()»;\n             i++)\n        {\n        }", "for (var i = 0;\n             a.B(1)\n              .C(() =>\n                 {\n                     return 1;\n                 })\n              .D();\n             i++)\n        {\n        }", DisplayName = "Method chain around a block in a for header")]
+    [DataRow("for (var i = «new[] { a, b, new A { B = 1 } }»;\n             j;\n             i++)\n        {\n        }", "for (var i = new[]\n                     {\n                         a,\n                         b,\n                         new A\n                         {\n                             B = 1\n                         }\n                     };\n             j;\n             i++)\n        {\n        }", DisplayName = "Array initializer around an object initializer in a for header")]
+    [DataRow("for (var i = («a && b && Get(() => { return 1; })»,\n                      d);\n             j;\n             i++)\n        {\n        }", "for (var i = (a\n                      && b\n                      && Get(() =>\n                             {\n                                 return 1;\n                             }),\n                      d);\n             j;\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in a tuple in a for header")]
+    [DataRow("for (var i = 0;\n             v[Get(«a + b + Get(() => { return 1; })»)];\n             i++)\n        {\n        }", "for (var i = 0;\n             v[Get(a\n                   + b\n                   + Get(() =>\n                         {\n                             return 1;\n                         }))];\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in an argument in an index in a for header")]
     [DataRow("«var x = (a, // c\n                 b, d);»", "var x = (a, // c\n                 b,\n                 d);", DisplayName = "Statement with a tuple that holds a comment")]
     public async Task TargetInAForHeaderOrATupleIsJoined(string input, string expected)
     {
@@ -46,7 +51,8 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the other side: a target behind a block, an initializer, or a switch expression inside the header or the tuple, and one in
-    /// a construct that is neither, keeps its wrap
+    /// a construct that is neither, keeps its wrap, and an operator chain around a block is not stacked in a tuple outside a header or
+    /// directly in an index or an array size
     /// </summary>
     /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c></param>
     /// <param name="expected">The statement after formatting the target</param>
@@ -58,6 +64,9 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
     [DataRow("var x = (a switch\n                 {\n                     _ => «c\n                          + d»\n                 },\n                 e);", "var x = (a switch\n                 {\n                     _ => c\n                          + d\n                 },\n                 e);", DisplayName = "Arm of a switch expression in a tuple")]
     [DataRow("foreach (var i in Get«(a,\n                              b)»)\n        {\n        }", "foreach (var i in Get(a,\n                              b))\n        {\n        }", DisplayName = "Header of a foreach statement")]
     [DataRow("var (a, b) = Get«(c,\n                         d)»;", "var (a, b) = Get(c,\n                         d);", DisplayName = "Behind the equals sign of a deconstruction")]
+    [DataRow("var x = («a && b && Get(() => { return 1; })», c);", "var x = (a && b && Get(() =>\n                               {\n                                   return 1;\n                               }), c);", DisplayName = "Operator chain around a block in a tuple outside a for header")]
+    [DataRow("for (var i = 0;\n             v[«a + b + Get(() => { return 1; })»];\n             i++)\n        {\n        }", "for (var i = 0;\n             v[a + b + Get(() =>\n                           {\n                               return 1;\n                           })];\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in an index in a for header")]
+    [DataRow("for (var i = 0;\n             new int[«a + b + Get(() => { return 1; })»];\n             i++)\n        {\n        }", "for (var i = 0;\n             new int[a + b + Get(() =>\n                                 {\n                                     return 1;\n                                 })];\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in an array size in a for header")]
     public async Task TargetBehindBracesOrInAnotherConstructKeepsItsWrap(string input, string expected)
     {
         await AssertFormatsTarget(input, expected);
