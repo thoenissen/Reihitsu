@@ -63,5 +63,6 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 - Done: skeptic, `03-skeptic.md` at 4f00980, verdict `output question`.
 - For the issue manager: this change carries out two items of thoenissen/Reihitsu#1449 (`value` on an indexer with a setter; RH8202 on explicit implementations), to be noted there.
 - Done: amendment, `04-spec-author.md` at 45033cf, change doc `Status: Accepted`; no open output question.
-- Next step: test implementer, `05-test-implementer.md`; then the implementer (with decision 12, the shared helpers).
+- Done: tests, `05-test-implementer.md` at e150c4c (87 tests, 73 red, 14 green; no output question).
+- Next step: implementer, `06-implementer.md`; then cleaner, spec checker, auditor, validator.
 - Parallel runs with claims in neighbouring rules, from the list of open pull requests: thoenissen/Reihitsu#1293 (RH8107), #1349 and #1710 (RH8306), #1711 (partial member documentation), #1352 (RH8309). Check for overlap when merging `main`.
