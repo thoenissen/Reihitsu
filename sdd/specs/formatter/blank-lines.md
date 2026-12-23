@@ -618,6 +618,34 @@ class C
 }
 ```
 
+Several comments behind the brace are no exception, also when an ordinary comment follows a documentation comment:
+
+```csharp
+class C
+{ /** a */ // b
+
+    int _x;
+
+    void M(int a)
+    { /** a */ /* b */
+
+        a++;
+    }
+}
+```
+
+```csharp
+class C
+{ /** a */ // b
+    int _x;
+
+    void M(int a)
+    { /** a */ /* b */
+        a++;
+    }
+}
+```
+
 ### FMT-BLANK-008 — No blank line before an opening brace or a chained keyword
 
 The formatter MUST remove the blank lines directly before an opening brace and before the `else`, `catch`, `finally`, and do-statement `while` keywords. This does not apply to the opening brace of a block statement that follows another statement (FMT-BLANK-017).
@@ -873,7 +901,7 @@ class D
 
 ### FMT-BLANK-010 — No blank line after a documentation comment
 
-The formatter MUST remove the blank lines between a documentation comment and the next line of its token's leading trivia, whether that line holds the documented code or another comment. When that next line is an active `#region` or `#endregion` directive, the formatted output MUST have exactly one blank line between the documentation comment and the directive, the line SHARED-BLANK-005 requires above the directive (FMT-BLANK-013), whether the input has none, one, or several there. The exception is a directive that stands directly below an opening brace with the comment behind it (SHARED-BLANK-010): SHARED-BLANK-005 requires no blank line there, so the blank lines go, as everywhere else directly after an opening brace (FMT-BLANK-007).
+The formatter MUST remove the blank lines between a documentation comment and the next line of its token's leading trivia, whether that line holds the documented code or another comment. When that next line is an active `#region` or `#endregion` directive, the formatted output MUST have exactly one blank line between the documentation comment and the directive, the line SHARED-BLANK-005 requires above the directive (FMT-BLANK-013), whether the input has none, one, or several there. The exception is a directive that stands directly below an opening brace with the comment behind it (SHARED-BLANK-010): SHARED-BLANK-005 requires no blank line there, so the blank lines go, as everywhere else directly after an opening brace (FMT-BLANK-007). Whether the comment stands behind the brace is read on the lines the output keeps: a `///` comment that FMT-DOC-001 moves from behind the brace onto a line of its own has the blank line between it and the directive.
 
 Why: A documentation comment belongs to the code below it; a blank line would visually detach it. The formatter mirrors RH8302. The blank line above a region directive belongs to the directive, not to the comment, and RH8302 does not report it either; without it, the output would carry the shape RH5031 reports.
 
@@ -980,6 +1008,32 @@ class C
     int _a;
 
     #endregion // A
+}
+```
+
+Example — a `///` comment behind the opening brace moves onto a line of its own (FMT-DOC-001), so the directive below it has the blank line:
+
+```csharp
+class C
+{ /// a
+    #region R
+
+    int _x;
+
+    #endregion // R
+}
+```
+
+```csharp
+class C
+{
+    /// a
+
+    #region R
+
+    int _x;
+
+    #endregion // R
 }
 ```
 

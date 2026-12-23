@@ -12,18 +12,20 @@ A comment behind an opening brace, of any kind, belongs to the brace's line. For
 
 - RH5022 reports the blank line directly below the brace also when a comment stands behind the brace, and its code fix deletes the run of blank lines. Until now it reported the line only when nothing but whitespace followed the brace. What follows the blank line does not matter; a `#region` or `#endregion` directive is no exception.
 - RH5031 no longer asks for a blank line above a region directive that stands directly below such a brace.
-- The formatter no longer inserts that blank line and removes one that stands there. In front of anything but a region directive it already removed it.
+- The formatter no longer inserts that blank line and removes one that stands there. In front of anything but a region directive it already removed it, with one exception: where the last comment on the brace's line is an ordinary one that follows a documentation comment, as in `{ /** a */ // b`, it kept the line. It now removes it there too, whatever follows the line.
 - Every code fix that removes a region directive line takes the blank line it leaves below such a brace with it, also when the comment spans lines.
 
 Which line lies directly below an opening brace is stated once, in SHARED-BLANK-010.
 
-A comment on a line of its own below the brace is not part of the brace's line. The blank line below it is not reported and stays, and RH5031 still asks for one between it and a region directive. The comment behind the brace itself is not reported and not moved.
+A comment on a line of its own below the brace is not part of the brace's line. The blank line below it is not reported and stays, and RH5031 still asks for one between it and a region directive. What happens to the comment behind the brace itself does not change: RH5104 reports an ordinary comment there, and RH5022 leaves it in place.
 
 ## Why
 
-The blank line sits directly below the brace and separates nothing, whether or not a comment stands behind the brace. The formatter removed it everywhere but in front of a region directive (FMT-BLANK-007), so analyzer and formatter disagreed, and the mirrored rules already look past such a comment: RH5024 reports the blank line above `} // note`, and RH5025 the one above `{ // note`.
+The blank line sits directly below the brace and separates nothing, whether or not a comment stands behind the brace. In front of anything but a region directive, the formatter removed it behind almost every comment (FMT-BLANK-007), so analyzer and formatter disagreed, and the mirrored rules already look past such a comment: RH5024 reports the blank line above `} // note`, and RH5025 the one above `{ // note`.
 
 In front of a region directive, SHARED-BLANK-005 counted the brace's line with a comment as content and required the blank line. The brace is the section boundary there with or without the comment, so the requirement treats both alike.
+
+Where the last comment on the brace's line is an ordinary one that follows a documentation comment, the formatter kept the blank line, although FMT-BLANK-007 already demanded its removal. With RH5022 reporting the line, the formatter's own output would carry a diagnostic.
 
 ## Visible output changes
 
@@ -141,7 +143,101 @@ class C
 
 and its code fix and the formatter insert the blank line; after, RH5031 does not report it, and the formatter leaves it unchanged. On the command line, `--check` therefore reports a file that holds the first form and passes one that holds the second.
 
-### RH5404 · the formatted type holds such a brace
+### The formatter · an ordinary comment behind a documentation comment on the brace's line
+
+```csharp
+class C
+{ /** a */ // b
+
+    int _x;
+
+    void M(int a)
+    { /** a */ /* b */
+
+        a++;
+    }
+}
+```
+
+Before: the formatter leaves the code unchanged. After:
+
+```csharp
+class C
+{ /** a */ // b
+    int _x;
+
+    void M(int a)
+    { /** a */ /* b */
+        a++;
+    }
+}
+```
+
+The same holds whatever stands below the blank line, for every kind of brace, and when another comment stands in front of the two or one of them spans lines. RH5022 reports the blank line in the input, as below every comment behind a brace. On the command line, `--check` therefore reports a file that holds the first form.
+
+A code fix that lays out such a brace through the formatter changes its result in the same way; this was checked for RH3202, RH3208, RH5111, RH5201, RH5205, RH5206, RH5301, RH5302, RH5404, and RH7101. For example, the RH5301 fix on this initializer:
+
+```csharp
+class C
+{
+    int X { get; set; }
+
+    int Y { get; set; }
+
+    void M()
+    {
+        var c = new C
+           { /** a */ // b
+
+              X = 1,
+              Y = 2
+           };
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    int X { get; set; }
+
+    int Y { get; set; }
+
+    void M()
+    {
+        var c = new C
+                { /** a */ // b
+
+                    X = 1,
+                    Y = 2
+                };
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    int X { get; set; }
+
+    int Y { get; set; }
+
+    void M()
+    {
+        var c = new C
+                { /** a */ // b
+                    X = 1,
+                    Y = 2
+                };
+    }
+}
+```
+
+### RH5404 · the formatted type holds such a brace above a region directive
 
 The RH5404 fix lays out the reported type through the formatter, so its result changes with the formatter's:
 
@@ -281,9 +377,13 @@ The maintainer decided this: the blank line between `{ // note` and a `#region` 
 
 The maintainer decided this: such a blank line is not reported and stays, with or without a comment behind the brace.
 
-### The comment behind the brace gets a rule of its own
+### The formatter follows for every comment behind the brace
 
-The maintainer decided that this change handles only the blank lines. That a comment should not stand behind an opening brace is a matter for a new rule, in a change of its own.
+The first decision covers every kind of comment behind the brace, also several on its line, and FMT-BLANK-007 already demanded the removal of every blank line directly after an opening brace. Both give one output for `{ /** a */ // b`: the formatter removes the blank line below it.
+
+### The comment behind the brace is not part of this change
+
+The maintainer decided that this change handles only the blank lines. That a comment should not stand behind an opening brace needs no new rule for ordinary comments: RH5104 already reports a `//` or `/* */` comment there, as it does behind any other code, and its code fix moves the comment of `{ // note` above the brace. RH5104 does not report a documentation comment behind a brace (RH5104-001), and this change leaves that as it is.
 
 ### The line break that ends the brace's line is read from the text
 
@@ -302,4 +402,4 @@ RH8302-002 is unchanged: behind a documentation comment, a blank line in front o
 - **Leave the line unreported and state the exclusion in RH5022-001** — rejected: the analyzer would stay silent on a blank line of the rule's own construct that the formatter removes.
 - **Keep the blank line in front of a region directive as an exception of RH5022** — rejected: `{ // note` would behave differently from `{`, for the sake of a blank line that separates nothing.
 - **Report the blank line below a comment on a line of its own as well** — rejected: the author's comment stands between the brace and the blank line, so the line is not directly below the brace.
-- **Report only a `//` comment behind the brace** — rejected: the reason holds for every comment, and the formatter treats them alike.
+- **Report only a `//` comment behind the brace** — rejected: the reason holds for every comment, and FMT-BLANK-007 makes no difference between them.
