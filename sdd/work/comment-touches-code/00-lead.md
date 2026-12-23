@@ -77,6 +77,6 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: spec follow-up (`08-spec-author.md`, 1e562df); no output question is open
-- Next: fresh spec author merges `origin/main` (conflicts in `formatter/pipeline.md` and `formatter/structural-transforms.md`; `09-spec-author.md`), then cleaner (`10-cleaner.md`), spec checker, auditor, validator
+- Last step: `origin/main` (6ff1143) merged (`09-spec-author.md`, 3e10c61); no output question is open
+- Next: implementer for the build break of the merge (`10-implementer.md`), test implementer for the stale merged test (`11-test-implementer.md`), then cleaner (`12-cleaner.md`), spec checker, auditor, validator
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
