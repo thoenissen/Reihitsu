@@ -747,6 +747,95 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
         await Verify(testData, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that removing a region below an opening brace also removes the blank line this leaves directly below the brace when
+    /// a comment behind the brace spans lines
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* a\n     b */")]
+    [DataRow("/* a\n\n     b */")]
+    [DataRow("/* a\n     b */ // c")]
+    [DataRow("/* a\n     b */ /** c */")]
+    [DataRow("/** a\n     b */")]
+    [DataRow("/** a\n     b */ // c")]
+    [DataRow("/** a */ /* b\n     c */")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyFixRemovesBlankLineLeftBelowBraceWithCommentThatSpansLines(string comment)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M(int a)
+                             { {{comment}}
+
+                                 {|RH7303:#region R|}
+
+                                 a++;
+
+                                 {|RH7303:#endregion // R|}
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              void M(int a)
+                              { {{comment}}
+                                  a++;
+                              }
+                          }
+                          """;
+
+        await Verify(ConvertEndOfLine(testData, "\n"), ConvertEndOfLine(fixedData, "\n"));
+        await Verify(ConvertEndOfLine(testData, "\r\n"), ConvertEndOfLine(fixedData, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that removing a region keeps the blank line below a comment on a line of its own, or below code, that stands between
+    /// the opening brace and the region
+    /// </summary>
+    /// <param name="firstLines">Text from behind the opening brace to the blank line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// note\n        // own line")]
+    [DataRow("/// a\n      /// b")]
+    [DataRow("/* a\n         b */ a--;")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyFixKeepsBlankLineThatIsNotDirectlyBelowTheBraceLine(string firstLines)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             void M(int a)
+                             { {{firstLines}}
+
+                                 {|RH7303:#region R|}
+
+                                 a++;
+
+                                 {|RH7303:#endregion // R|}
+                             }
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              void M(int a)
+                              { {{firstLines}}
+
+                                  a++;
+                              }
+                          }
+                          """;
+
+        await Verify(ConvertEndOfLine(testData, "\n"), ConvertEndOfLine(fixedData, "\n"));
+        await Verify(ConvertEndOfLine(testData, "\r\n"), ConvertEndOfLine(fixedData, "\r\n"));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

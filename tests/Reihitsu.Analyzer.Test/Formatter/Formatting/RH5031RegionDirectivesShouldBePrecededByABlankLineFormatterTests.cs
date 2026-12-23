@@ -243,5 +243,79 @@ public class RH5031RegionDirectivesShouldBePrecededByABlankLineFormatterTests : 
                               Diagnostics(RH5031RegionDirectivesShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter leaves a region directive directly below an opening brace with a comment behind it, which the
+    /// analyzer does not report, and separates one from a comment on a line of its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-013")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task VerifyFormatterKeepsRegionDirectlyBelowCommentBehindBrace()
+    {
+        const string input = """
+                             class C
+                             { // note
+                                 #region R
+
+                                 int _x;
+
+                                 #endregion // R
+                             }
+
+                             class D
+                             { /** a */ // b
+                                 #region R
+
+                                 int _x;
+
+                                 #endregion // R
+                             }
+
+                             class E
+                             { // note
+                                 // own line
+                                 {|RH5031:#region R|}
+
+                                 int _x;
+
+                                 #endregion // R
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 { // note
+                                     #region R
+
+                                     int _x;
+
+                                     #endregion // R
+                                 }
+
+                                 class D
+                                 { /** a */ // b
+                                     #region R
+
+                                     int _x;
+
+                                     #endregion // R
+                                 }
+
+                                 class E
+                                 { // note
+                                     // own line
+
+                                     #region R
+
+                                     int _x;
+
+                                     #endregion // R
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

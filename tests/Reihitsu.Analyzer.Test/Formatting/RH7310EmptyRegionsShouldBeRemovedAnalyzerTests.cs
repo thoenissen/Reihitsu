@@ -1303,6 +1303,81 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifying that removing an empty region below an opening brace also removes the blank line this leaves directly below the
+    /// brace when a comment behind the brace spans lines
+    /// </summary>
+    /// <param name="comment">Text behind the opening brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* a\n     b */")]
+    [DataRow("/* a\n\n     b */")]
+    [DataRow("/* a\n     b */ // c")]
+    [DataRow("/* a\n     b */ /** c */")]
+    [DataRow("/** a\n     b */")]
+    [DataRow("/** a\n     b */ // c")]
+    [DataRow("/** a */ /* b\n     c */")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task CodeFixRemovesTheBlankLineLeftBelowABraceWithACommentThatSpansLines(string comment)
+    {
+        var testData = $$"""
+                         class C
+                         { {{comment}}
+
+                             {|RH7310:#region R|}
+
+                             #endregion // R
+
+                             int _x;
+                         }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          { {{comment}}
+                              int _x;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifying that removing an empty region keeps the blank line below a comment on a line of its own that stands between the
+    /// opening brace and the region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-010")]
+    public async Task CodeFixKeepsTheBlankLineBelowACommentOnItsOwnLineBelowTheBrace()
+    {
+        const string testData = """
+                                class C
+                                { // note
+                                    // own line
+
+                                    {|RH7310:#region R|}
+
+                                    #endregion // R
+
+                                    int _x;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 { // note
+                                     // own line
+
+                                     int _x;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
