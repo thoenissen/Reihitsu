@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-REGGROUP |
 | Status | Active |
-| Code owners | `MembersShouldBeGroupedByRegionsAnalyzerBase`, `NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyzerBase`, `OverrideMemberUtilities`, `InterfaceImplementationUtilities` |
+| Code owners | `MembersShouldBeGroupedByRegionsAnalyzerBase`, `NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyzerBase`, `OverrideMemberUtilities`, `InterfaceImplementationUtilities`, `PrescribedRegionNameUtilities` |
 | Uses | SHARED-DIAG-001, SHARED-DIAG-006, SHARED-DIAG-008, SHARED-DIAG-009, SHARED-REGDESC-001, SHARED-TYPEREGION-006 |
 
 This spec covers what the rules that group members by the type they come from share: which type declarations they check, how a region's name is matched against a type, which type an override comes from (RH7401–RH7408), which interface an implementation comes from (RH7409–RH7412), when a region is an override region (RH7405–RH7408), where the diagnostic is, and which region names are prescribed by these rules, so that the rules that read a region's name (RH7302, RH7306, RH7307, RH7308, RH7311) can leave them out. Which members a rule checks, and whether it asks for a region or forbids one, is each rule's own spec. Which top-level regions a type declaration has, when a member lies in one, and which region judges a member that lies in a region nested in one, is SHARED-TYPEREGION-006.

@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 using Reihitsu.Core.Enumerations;
@@ -223,32 +224,36 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer : 
     }
 
     /// <summary>
-    /// Tries to get the name of the region that judges the member: the innermost region that encloses it, when the member
-    /// lies in a top-level region (SHARED-TYPEREGION-006)
+    /// Tries to get the directive and the name of the region that judges the member: the innermost region that encloses it,
+    /// when the member lies in a top-level region (SHARED-TYPEREGION-006)
     /// </summary>
     /// <param name="memberDeclaration">Member declaration</param>
     /// <param name="regions">Regions of the type with their nesting depth</param>
+    /// <param name="regionDirective">Directive of the innermost enclosing region</param>
     /// <param name="regionName">Name of the innermost enclosing region</param>
     /// <returns><see langword="true"/> if the member lies in a top-level region and its innermost region has a name</returns>
-    private static bool TryGetContainingRegionName(MemberDeclarationSyntax memberDeclaration,
-                                                   IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions,
-                                                   out string regionName)
+    private static bool TryGetContainingRegion(MemberDeclarationSyntax memberDeclaration,
+                                               IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> regions,
+                                               out RegionDirectiveTriviaSyntax regionDirective,
+                                               out string regionName)
     {
+        regionDirective = null;
         regionName = string.Empty;
 
         if (RegionDirectiveUtilities.TryFindInnermostContainingRegion(memberDeclaration, regions, out var region) == false
-            || region.Region.GetStructure() is not RegionDirectiveTriviaSyntax regionDirective)
+            || region.Region.GetStructure() is not RegionDirectiveTriviaSyntax directive)
         {
             return false;
         }
 
-        regionName = RegionDirectiveUtilities.GetRegionDescription(regionDirective);
+        regionDirective = directive;
+        regionName = RegionDirectiveUtilities.GetRegionDescription(directive);
 
         return string.IsNullOrEmpty(regionName) == false;
     }
 
     /// <summary>
-    /// Analyzes the type declaration
+    /// Analyzes the type declaration. A member in a region whose name a grouping rule prescribes is not reported (RH7308-004)
     /// </summary>
     /// <param name="context">Context</param>
     private void OnTypeDeclaration(SyntaxNodeAnalysisContext context)
@@ -270,9 +275,10 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer : 
             var memberKind = GetMemberKind(memberDeclaration);
 
             if (string.IsNullOrEmpty(memberKind)
-                || TryGetContainingRegionName(memberDeclaration, regions, out var regionName) == false
+                || TryGetContainingRegion(memberDeclaration, regions, out var regionDirective, out var regionName) == false
                 || TryResolveExpectedKinds(regionName, out var expectedKinds) == false
-                || expectedKinds.Contains(memberKind))
+                || expectedKinds.Contains(memberKind)
+                || PrescribedRegionNameUtilities.IsPrescribed(regionDirective, regionName, context.SemanticModel, context.CancellationToken))
             {
                 continue;
             }

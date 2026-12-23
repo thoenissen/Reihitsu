@@ -11,14 +11,14 @@ namespace Reihitsu.Formatter.Pipeline.RegionFormatting.Utilities;
 /// <summary>
 /// The region phase's naming step. It pairs each <c>#region</c> with its <c>#endregion</c> and writes the text of both,
 /// with no whitespace between the number sign and the keyword: a <c>#region</c> with a description as <c>#region</c>, one
-/// space, and the capitalized, trimmed description, with the matching <c>#endregion</c> comment; a region without a
+/// space, and the trimmed description as written, with the matching <c>#endregion</c> comment; a region without a
 /// description as the bare keyword, with the text behind its <c>#endregion</c> kept behind one space. It replaces only
 /// directive trivia and never changes directive placement
 /// </summary>
 /// <remarks>
 /// Unlike the layout steps around it, this one deliberately reaches directives inside a branch the
-/// compiler skipped. RH7301 and RH7302 report those directives, so refusing to name them would leave
-/// a diagnostic the formatter declines to fix. The layout steps have no such counterpart — the
+/// compiler skipped. RH7301 reports an <c>#endregion</c> there that does not repeat its description, so refusing
+/// to name it would leave a diagnostic the formatter declines to fix. The layout steps have no such counterpart — the
 /// blank-line rules stay silent inside disabled code — which is why they skip it instead
 /// </remarks>
 internal static class RegionNamingRewriter
@@ -28,7 +28,7 @@ internal static class RegionNamingRewriter
     /// <summary>
     /// Writes every paired region directive in its canonical form, with no whitespace between the number sign and the
     /// keyword (FMT-REGION-002, FMT-REGION-004, FMT-REGION-007): a described <c>#region</c> as <c>#region</c>, one
-    /// space, and the capitalized description (FMT-REGION-001, FMT-REGION-007) with its <c>#endregion</c> comment
+    /// space, and the trimmed description as written (FMT-REGION-007, FMT-REGION-008) with its <c>#endregion</c> comment
     /// (FMT-REGION-002); an undescribed <c>#region</c> as the bare keyword, and its <c>#endregion</c> as the bare keyword
     /// or the keyword, one space, and its trimmed text (FMT-REGION-004)
     /// </summary>
@@ -67,10 +67,8 @@ internal static class RegionNamingRewriter
             }
             else
             {
-                var capitalizedName = CapitalizeFirstLetter(regionName);
-
-                canonicalRegion = BuildRegionTrivia(regionDirective, capitalizedName);
-                canonicalEndRegion = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia(endRegionDirective, capitalizedName);
+                canonicalRegion = BuildRegionTrivia(regionDirective, regionName);
+                canonicalEndRegion = RegionDirectiveUtilities.CreateCanonicalEndRegionTrivia(endRegionDirective, regionName);
             }
 
             AddReplacementIfChanged(replacements, region, canonicalRegion);
@@ -122,33 +120,18 @@ internal static class RegionNamingRewriter
     }
 
     /// <summary>
-    /// Returns the given text with its first letter capitalized
-    /// </summary>
-    /// <param name="text">The text to capitalize</param>
-    /// <returns>The text with the first letter in upper case</returns>
-    private static string CapitalizeFirstLetter(string text)
-    {
-        if (text.Length == 0 || char.IsUpper(text[0]))
-        {
-            return text;
-        }
-
-        return char.ToUpperInvariant(text[0]) + text.Substring(1);
-    }
-
-    /// <summary>
     /// Builds a replacement <c>#region</c> trivia: the keyword, one space, and the given name, or the bare keyword when
     /// the name is empty. Whitespace between the keyword and the name and behind the name is not written
     /// </summary>
     /// <param name="original">The original region directive</param>
-    /// <param name="newName">The new region name, trimmed, or an empty string for a region without a description</param>
+    /// <param name="name">The region name, trimmed, or an empty string for a region without a description</param>
     /// <returns>The replacement trivia</returns>
-    private static SyntaxTrivia BuildRegionTrivia(RegionDirectiveTriviaSyntax original, string newName)
+    private static SyntaxTrivia BuildRegionTrivia(RegionDirectiveTriviaSyntax original, string name)
     {
         var cleanKeyword = original.RegionKeyword.WithTrailingTrivia(SyntaxTriviaList.Empty);
-        var messageTrivia = newName.Length == 0
+        var messageTrivia = name.Length == 0
                                 ? SyntaxTriviaList.Empty
-                                : SyntaxFactory.TriviaList(SyntaxFactory.PreprocessingMessage(" " + newName));
+                                : SyntaxFactory.TriviaList(SyntaxFactory.PreprocessingMessage(" " + name));
         var newEndToken = original.EndOfDirectiveToken.WithLeadingTrivia(messageTrivia);
         var newDirective = original.WithRegionKeyword(cleanKeyword).WithEndOfDirectiveToken(newEndToken);
 
