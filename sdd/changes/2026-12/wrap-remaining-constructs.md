@@ -3039,7 +3039,7 @@ class C
 
 ### 29. Formatter · operator chains, method chains, and arrays in a `for` header that cannot stand on one line
 
-An operator chain, a method chain, or an array initializer in a `for` header is stacked completely when a line break has to stay in it — code between braces, a comment that keeps a line break, a nested `? :`, or a string over several lines —, however short its lines are. A plain string over several lines that ends the construct does not stack it, since the line break stands inside its last token: `text != @"…"` keeps its line, while the `!=` in front of an interpolated string over several lines, which consists of several tokens, starts one. A construct inside it that can stand on one line stays on one line. The same construct in the header of an `if`, a `while`, or a `foreach`, or in a statement, keeps the author's layout as before.
+An operator chain, a method chain, or an array initializer in a `for` header is stacked completely when a line break has to stay in it — code between braces, a comment that keeps a line break, a nested `? :`, or a string over several lines —, however short its lines are. A plain string over several lines that ends the construct does not stack it, since the line break stands inside its last token: `text != @"…"` keeps its line, while the `!=` in front of an interpolated string over several lines, which consists of several tokens, starts one. A conditional expression that ends with a plain string over several lines is spread as before (FMT-BREAK-018). A construct inside it that can stand on one line stays on one line. The same construct in the header of an `if`, a `while`, or a `foreach`, or in a statement, keeps the author's layout as before.
 
 Input:
 
