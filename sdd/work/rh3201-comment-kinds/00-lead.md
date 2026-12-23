@@ -6,8 +6,8 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | repair round 2 of 3: auditor on the repair (20), validator (21), publish |
-| Audited | c5fb100: findings 1 and 2 closed, finding 3 new; repair round 2 of 3 running |
+| Next step | validator (21), then publish (`squad/lead.md`, section 8): register entries, run note, delete `sdd/work`, trigger commit, PR text, ready |
+| Audited | 19df86e: pass; repair rounds used: 2 of 3 |
 
 ## Lane
 
