@@ -76,4 +76,4 @@ None yet.
 
 ## Next step
 
-Test implementer (decision 24), then a fresh spec checker on the repair, then the full audit.
+A fresh spec checker on the repair of round 1, then the full audit.
