@@ -1214,7 +1214,9 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <param name="outputKind">Output kind of the compilation</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyDiagnostics(string source, DocumentationMode documentationMode, OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary)
+    private static async Task VerifyDiagnostics(string source,
+                                                DocumentationMode documentationMode,
+                                                OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary)
     {
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {
@@ -1222,7 +1224,9 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
                          test =>
                          {
                              test.TestState.OutputKind = outputKind;
-                             test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode));
+                             test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode));
                          });
         }
     }
@@ -1238,7 +1242,11 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
     /// <param name="iterations">The number of passes the fix takes, or <see langword="null"/> for the default</param>
     /// <param name="outputKind">Output kind of the compilation</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyMovedComments(string source, string fixedSource, DocumentationMode documentationMode, int? iterations = null, OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary)
+    private static async Task VerifyMovedComments(string source,
+                                                  string fixedSource,
+                                                  DocumentationMode documentationMode,
+                                                  int? iterations = null,
+                                                  OutputKind outputKind = OutputKind.DynamicallyLinkedLibrary)
     {
         if (documentationMode == DocumentationMode.None)
         {
@@ -1258,7 +1266,9 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
                              test.FixedState.MarkupHandling = MarkupMode.Allow;
                              test.NumberOfIncrementalIterations = iterations;
                              test.NumberOfFixAllIterations = iterations;
-                             test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution, projectId, documentationMode));
+                             test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                      projectId,
+                                                                                                                      documentationMode));
                          });
         }
     }

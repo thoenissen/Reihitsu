@@ -242,13 +242,17 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests
     /// <param name="message">Message of a failure</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task AssertDiagnosticsAsync(CSharpCompilation compilation, int expectedCount, string message, CancellationToken cancellationToken)
+    private static async Task AssertDiagnosticsAsync(CSharpCompilation compilation,
+                                                     int expectedCount,
+                                                     string message,
+                                                     CancellationToken cancellationToken)
     {
         var diagnosticIds = await AnalyzeAsync(compilation, cancellationToken).ConfigureAwait(false);
         var reportedCount = diagnosticIds.Count(static id => id == RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId);
 
         Assert.AreEqual(expectedCount, reportedCount, message);
-        Assert.IsEmpty(diagnosticIds.Where(static id => id != RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId), $"{message} Another diagnostic was reported.");
+        Assert.IsEmpty(diagnosticIds.Where(static id => id != RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId),
+                       $"{message} Another diagnostic was reported.");
     }
 
     /// <summary>
@@ -262,7 +266,10 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests
     /// <param name="documentationMode">Documentation mode of the syntax trees</param>
     /// <param name="getExpectedCount">Returns the number of RH5104 diagnostics of an input of the given size</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertAnalysisGrowsLinearlyAsync(Func<int, string> createSource, int baseSize, DocumentationMode documentationMode, Func<int, int> getExpectedCount)
+    private async Task AssertAnalysisGrowsLinearlyAsync(Func<int, string> createSource,
+                                                        int baseSize,
+                                                        DocumentationMode documentationMode,
+                                                        Func<int, int> getExpectedCount)
     {
         var cancellationToken = TestContext.CancellationToken;
         var largeSize = baseSize * LinearCostVerifier.GrowthFactor;
@@ -273,8 +280,14 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests
             var baseInput = Parse(createSource(baseSize), endOfLine, documentationMode);
             var largeInput = Parse(createSource(largeSize), endOfLine, documentationMode);
 
-            await AssertDiagnosticsAsync(baseInput, getExpectedCount(baseSize), $"The diagnostics of the base input under {endingName} line endings.", cancellationToken).ConfigureAwait(false);
-            await AssertDiagnosticsAsync(largeInput, getExpectedCount(largeSize), $"The diagnostics of the large input under {endingName} line endings.", cancellationToken).ConfigureAwait(false);
+            await AssertDiagnosticsAsync(baseInput,
+                                         getExpectedCount(baseSize),
+                                         $"The diagnostics of the base input under {endingName} line endings.",
+                                         cancellationToken).ConfigureAwait(false);
+            await AssertDiagnosticsAsync(largeInput,
+                                         getExpectedCount(largeSize),
+                                         $"The diagnostics of the large input under {endingName} line endings.",
+                                         cancellationToken).ConfigureAwait(false);
 
             await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                               endingName,
@@ -285,7 +298,8 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests
                                                               1,
                                                               false,
                                                               () => AnalyzeAsync(baseInput, cancellationToken),
-                                                              () => AnalyzeAsync(largeInput, cancellationToken)).ConfigureAwait(false);
+                                                              () => AnalyzeAsync(largeInput, cancellationToken))
+                                    .ConfigureAwait(false);
         }
     }
 
