@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH3201-001, RH3201-002 |
 
@@ -13,7 +13,7 @@ RH3201 does not report an empty comment that is the paragraph break of a comment
 - the empty line may be a `//` or a `/* */` comment;
 - the lines around it may hold `//` comments, `/* */` comments, and `///` or `/** */` comments that document nothing, on one line or as part of a comment that spans several lines.
 
-In return, the exception reaches only a line that holds nothing but empty comments, each of which starts and ends on it. An empty `//` behind code, behind a directive, or behind a comment that has text is reported by RH3201-001 also when the lines above and below it are `//` comments. A neighbouring comment that starts behind code or shares its last line with code does not count.
+In return, the exception reaches only a line that holds nothing but empty comments, each of which starts and ends on it. An empty `//` behind code, behind a directive, or behind a comment that has text is reported by RH3201-001 also when the lines above and below it are `//` comments. A neighbouring comment that follows code or shares its last line with code does not count.
 
 RH3201-001 reports every empty comment that RH3201-002 does not exempt, so the boundary is stated once.
 
@@ -624,6 +624,20 @@ The maintainer decided that such a comment counts like one on a single line, unl
 ### A comment that starts behind code does not count
 
 The maintainer decided that an empty line next to a comment that starts behind code stays reported. Such a comment is a remark on the code in front of it, not a paragraph of the prose below it.
+
+A second comment that starts on the last line of such a comment follows this answer: it continues the remark on the code, and the formatter separates it from the comment below with a blank line in the same way, after which the empty comment is reported anyway. The empty line below it therefore stays reported:
+
+```csharp
+class C
+{
+    int _a; /* First,
+               continued. */ /* More,
+                                continued. */
+    {|RH3201://|}
+    // Second.
+    int _b;
+}
+```
 
 ### A line of several empty comments is one empty line
 
