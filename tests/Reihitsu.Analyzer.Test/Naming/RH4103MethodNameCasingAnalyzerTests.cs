@@ -1919,6 +1919,129 @@ public class RH4103MethodNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4103M
                      });
     }
 
+    /// <summary>
+    /// Verifies that a Fix All renames a method whose overload would receive the same name and stands in a document that holds
+    /// a tab RH5601 reports: the two renames do not conflict, so the methods are no group, and only the overload is left as it is
+    /// </summary>
+    /// <param name="otherPath">Path of the document that lets no fix be offered, which sorts in front of or behind the other document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-015")]
+    [DataRow("/0/Other.cs", DisplayName = "Withheld document first")]
+    [DataRow("/0/Test1.cs", DisplayName = "Withheld document last")]
+    public async Task FixAllRenamesAMethodWhoseOverloadStandsInADocumentWithATab(string otherPath)
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  public int {|RH4103:compute|}()
+                                  {
+                                      return 1;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public partial class C
+                                   {
+                                       public int Compute()
+                                       {
+                                           return 1;
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   public partial class C
+                                   {
+                                   →public int {|RH4103:compute|}(int value)
+                                   →{
+                                   →→return value;
+                                   →}
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add((otherPath, ExpandWhitespaceMarkers(otherSource)));
+                         test.FixedState.Sources.Add((otherPath, ExpandWhitespaceMarkers(otherSource)));
+
+                         // The diagnostic that keeps no fix is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All renames a method whose overload would receive the same name and stands in a document that holds
+    /// a hiding carrier: the two renames do not conflict, so the methods are no group, and only the overload is left as it is
+    /// </summary>
+    /// <param name="otherPath">Path of the document that lets no fix be offered, which sorts in front of or behind the other document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-012")]
+    [DataRow("/0/Other.cs", DisplayName = "Withheld document first")]
+    [DataRow("/0/Test1.cs", DisplayName = "Withheld document last")]
+    public async Task FixAllRenamesAMethodWhoseOverloadStandsInADocumentWithAHidingCarrier(string otherPath)
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  public int {|RH4103:compute|}()
+                                  {
+                                      return 1;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public partial class C
+                                   {
+                                       public int Compute()
+                                       {
+                                           return 1;
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   public partial class C
+                                   {
+                                       public int {|RH4103:compute|}(int value)
+                                       {
+                                   #if !X
+                                           /*
+                                   #else
+                                           var s = @"
+                                           */
+                                           int c = 1; //";
+                                   #endif
+                                           return value;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add((otherPath, otherSource));
+                         test.FixedState.Sources.Add((otherPath, otherSource));
+
+                         // The diagnostic that keeps no fix is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
