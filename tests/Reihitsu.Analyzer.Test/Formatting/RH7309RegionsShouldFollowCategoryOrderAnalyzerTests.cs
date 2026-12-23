@@ -1669,6 +1669,39 @@ public class RH7309RegionsShouldFollowCategoryOrderAnalyzerTests : BatchCodeFixT
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that a region that opens in the header of the type takes part in the comparison of the type's regions
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegionThatOpensInTheHeaderIsComparedWithTheRegionsOfTheType()
+    {
+        const string testData = """
+                                interface IFoo
+                                {
+                                    void N();
+                                }
+
+                                class C : IFoo
+                                #region IFoo
+                                {
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7309:#region Fields|}
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

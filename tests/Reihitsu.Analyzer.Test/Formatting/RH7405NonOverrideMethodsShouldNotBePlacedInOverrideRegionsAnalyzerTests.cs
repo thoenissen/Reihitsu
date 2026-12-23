@@ -957,6 +957,55 @@ public class RH7405NonOverrideMethodsShouldNotBePlacedInOverrideRegionsAnalyzerT
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that a region that opens in the header of the type is one of the type, so a method in it that overrides
+    /// nothing is reported, while a region in front of the type is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task OverrideRegionInTheHeaderIsARegionOfTheType()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : B
+                                #region B
+                                {
+                                    public override void M()
+                                    {
+                                    }
+
+                                    public void {|RH7405:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+
+                                #region B
+                                class D : B
+                                {
+                                    public override void M()
+                                    {
+                                    }
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

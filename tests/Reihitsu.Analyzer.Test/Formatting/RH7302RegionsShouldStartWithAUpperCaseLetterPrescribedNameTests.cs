@@ -745,13 +745,14 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
     }
 
     /// <summary>
-    /// Verifies that a region in front of the type, in its base list, in its parameter list, or behind its closing
-    /// brace does not belong to the type and is reported
+    /// Verifies that a region in front of the first token of the type, also in front of its attribute list, and a region
+    /// behind the last token of the type, a closing brace or a semicolon, does not belong to the type and is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-REGGROUP-007")]
-    public async Task RegionsOutsideTheBracesOfTheTypeAreReported()
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsInFrontOfAndBehindTheTypeAreReported()
     {
         const string testData = """
                                 class myBase
@@ -762,17 +763,9 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
                                 }
 
                                 {|RH7302:#region myBase|}
-                                class C(
-                                    {|RH7302:#region myBase|}
-                                    int value
-                                    #endregion
-                                    )
-                                    {|RH7302:#region myBase|}
-                                    #endregion
-                                    : myBase
+                                [System.Serializable]
+                                class C : myBase
                                 {
-                                    int _a = value;
-
                                     public override void M()
                                     {
                                     }
@@ -781,6 +774,159 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
 
                                 {|RH7302:#region myBase|}
                                 #endregion
+                                partial class D : myBase
+                                {
+                                    public override void M()
+                                    {
+                                    }
+                                };
+                                {|RH7302:#region myBase|}
+                                #endregion
+
+                                partial class D;
+                                {|RH7302:#region myBase|}
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region belongs to the type wherever it opens between the first token of the declaration and the
+    /// opening brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-007")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsInTheHeaderOfTheTypeBelongToTheType()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                [System.Serializable]
+                                #region myBase
+                                #endregion
+                                sealed
+                                #region myBase
+                                #endregion
+                                class C<T>(
+                                    #region myBase
+                                    int value
+                                    #endregion
+                                    )
+                                    #region myBase
+                                    #endregion
+                                    :
+                                    #region myBase
+                                    #endregion
+                                    myBase
+                                    #region myBase
+                                    #endregion
+                                    where T : class
+                                    #region myBase
+                                {
+                                    int _a = value;
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region in front of the type is reported, a region in its header belongs to the
+    /// type, and a region in the header of a nested type belongs to the nested type, whose members ask for no such name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-007")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionInAHeaderIsJudgedByTheTypeOfThatHeader()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                {|RH7302:#region myBase|}
+
+                                class C
+                                    #region myBase
+                                    : myBase
+                                    #endregion
+                                {
+                                    public override void M()
+                                    {
+                                    }
+
+                                    class N
+                                        {|RH7302:#region myBase|}
+                                    {
+                                        int _a;
+
+                                        #endregion
+                                    }
+
+                                    enum E
+                                        {|RH7302:#region myBase|}
+                                        #endregion
+                                    {
+                                        A
+                                    }
+                                }
+
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region between the closing brace or the header of a type and the semicolon that ends its declaration
+    /// belongs to the type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-007")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionInFrontOfTheTrailingSemicolonBelongsToTheType()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                partial class C : myBase
+                                {
+                                    public override void M()
+                                    {
+                                    }
+                                }
+                                #region myBase
+                                #endregion
+                                ;
+
+                                partial class C
+                                #region myBase
+                                #endregion
+                                ;
                                 """;
 
         await Verify(testData);
@@ -1251,6 +1397,441 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterPrescribedNameTests : A
 
                                     #endregion
                                 #endif
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a compiled region that encloses an excluded branch and is named after a base
+    /// type or an interface is not reported, while another name, and a region whose excluded override lies outside it, are
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7302-006")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task CompiledRegionAroundAnExcludedBranchNamedAfterABaseTypeOrInterfaceIsNotReported()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                interface iFoo
+                                {
+                                }
+
+                                class C : myBase, iFoo
+                                {
+                                    #region myBase
+
+                                #if FEATURE
+                                    public override void M()
+                                    {
+                                    }
+                                #endif
+
+                                    #endregion
+
+                                    #region iFoo
+
+                                    int _a;
+
+                                #if FEATURE
+                                    int _b;
+                                #endif
+
+                                    #endregion
+
+                                    {|RH7302:#region fields|}
+
+                                #if FEATURE
+                                    int _c;
+                                #endif
+
+                                    #endregion
+                                }
+
+                                class D : myBase
+                                {
+                                #if FEATURE
+                                    public override void M()
+                                    {
+                                    }
+                                #endif
+
+                                    {|RH7302:#region myBase|}
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the specification example: in the build that compiles the branches, no region encloses an
+    /// excluded one, so the members decide
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-007")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task CompiledRegionAroundACompiledBranchIsJudgedByTheMembers()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                interface iFoo
+                                {
+                                }
+
+                                class C : myBase, iFoo
+                                {
+                                    #region myBase
+
+                                #if FEATURE
+                                    public override void M()
+                                    {
+                                    }
+                                #endif
+
+                                    #endregion
+
+                                    {|RH7302:#region iFoo|}
+
+                                    int _a;
+
+                                #if FEATURE
+                                    int _b;
+                                #endif
+
+                                    #endregion
+
+                                    {|RH7302:#region fields|}
+
+                                #if FEATURE
+                                    int _c;
+                                #endif
+
+                                    #endregion
+                                }
+
+                                class D : myBase
+                                {
+                                #if FEATURE
+                                    public override void M()
+                                    {
+                                    }
+                                #endif
+
+                                    #region myBase
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await VerifyWithPreprocessorSymbols(testData, "FEATURE");
+    }
+
+    /// <summary>
+    /// Verifies that a compiled region named after an interface is not reported when it encloses an excluded branch,
+    /// whichever branch that is, also when it is empty, and wherever in the region it lies
+    /// </summary>
+    /// <param name="content">Content of the region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("#if FEATURE\n#endif", DisplayName = "Empty branch")]
+    [DataRow("#if FEATURE\nint _a;\n#else\nint _b;\n#endif", DisplayName = "Excluded if with a compiled else")]
+    [DataRow("#if !FEATURE\nint _a;\n#else\nint _b;\n#endif", DisplayName = "Excluded else")]
+    [DataRow("#if !FEATURE\nint _a;\n#else\n#endif", DisplayName = "Empty excluded else")]
+    [DataRow("#if !FEATURE\nint _a;\n#elif FEATURE\nint _b;\n#endif", DisplayName = "Excluded elif")]
+    [DataRow("#if !FEATURE\nint _a;\n#elif !OTHER\nint _b;\n#endif", DisplayName = "Excluded elif whose condition is true")]
+    [DataRow("#if !FEATURE\n#if FEATURE\n#endif\n#endif", DisplayName = "Branch nested in a compiled branch")]
+    [DataRow("void N()\n{\n#if FEATURE\nreturn;\n#endif\n}", DisplayName = "Branch in the body of a member")]
+    [DataRow("class Nested\n{\n#if FEATURE\nint _a;\n#endif\n}", DisplayName = "Branch in a nested type")]
+    [DataRow("#region Inner\n#if FEATURE\n#endif\n#endregion", DisplayName = "Branch in a nested region")]
+    [DataRow("#region Inner\n#endregion\n#if FEATURE\n#endif", DisplayName = "Branch behind a nested region")]
+    [DataRow("#if FEATURE\n#region Inner\n#endregion\n#endif", DisplayName = "Branch that holds a region")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task KindContentAndPlaceOfTheEnclosedExcludedBranchDoNotMatter(string content)
+    {
+        var testData = $$"""
+                         interface iFoo
+                         {
+                         }
+
+                         class C : iFoo
+                         {
+                             #region iFoo
+                         {{content}}
+                             #endregion
+                         }
+                         """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a compiled region named after an interface is reported when no branch inside it is excluded: it holds
+    /// none, only a compiled one, or a directive that opens no branch
+    /// </summary>
+    /// <param name="content">Content of the region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("int _a;", DisplayName = "No directive")]
+    [DataRow("#if !FEATURE\nint _a;\n#endif", DisplayName = "Compiled if")]
+    [DataRow("#pragma warning disable\nint _a;", DisplayName = "Pragma")]
+    [DataRow("#region Inner\nint _a;\n#endregion", DisplayName = "Nested region")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task CompiledRegionWithoutAnExcludedBranchInsideIsReported(string content)
+    {
+        var testData = $$"""
+                         interface iFoo
+                         {
+                         }
+
+                         class C : iFoo
+                         {
+                             {|RH7302:#region iFoo|}
+                         {{content}}
+                             #endregion
+                         }
+                         """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an excluded branch outside the two directives of the region does not count: right in front of the
+    /// region, right behind it, in the region around it, or as the other branch of the directive around it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task ExcludedBranchNextToOrAroundTheRegionDoesNotCount()
+    {
+        const string testData = """
+                                interface iFoo
+                                {
+                                }
+
+                                class C : iFoo
+                                {
+                                #if FEATURE
+                                #endif
+                                    {|RH7302:#region iFoo|}
+                                    #endregion
+                                #if FEATURE
+                                #endif
+
+                                    int _a;
+
+                                    #region Outer
+                                    {|RH7302:#region iFoo|}
+                                    #endregion
+                                #if FEATURE
+                                #endif
+                                    #endregion
+
+                                    int _b;
+
+                                #if FEATURE
+                                    int _c;
+                                #else
+                                    {|RH7302:#region iFoo|}
+                                    #endregion
+                                #endif
+
+                                    int _d;
+
+                                #if !FEATURE
+                                    {|RH7302:#region iFoo|}
+                                    #endregion
+                                #else
+                                    int _e;
+                                #endif
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that around an excluded branch the names of inherited base types and interfaces count, in a class and in an
+    /// interface, and for a region in the body of a member as well as for one in the header of the type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-008")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task InheritedTypesCountForARegionAroundAnExcludedBranchWhereverItLies()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                interface iFoo
+                                {
+                                }
+
+                                interface IBar : iFoo
+                                {
+                                }
+
+                                class B : myBase
+                                {
+                                }
+
+                                class C : B, IBar
+                                #region iFoo
+                                {
+                                #if FEATURE
+                                    int _a;
+                                #endif
+
+                                    #endregion
+
+                                    void N()
+                                    {
+                                        #region myBase
+                                #if FEATURE
+                                        M();
+                                #endif
+                                        #endregion
+                                    }
+                                }
+
+                                interface J : IBar
+                                {
+                                    #region iFoo
+
+                                #if FEATURE
+                                    void N();
+                                #endif
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the boundary around an excluded branch: a longer description, another casing, a region in a nested type or
+    /// an enum without that base type, a type whose base list is excluded, and a region outside every type are reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task RegionAroundAnExcludedBranchWithAnotherNameOrInAnotherTypeIsReported()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                {|RH7302:#region myBase|}
+
+                                class C : myBase
+                                {
+                                    {|RH7302:#region myBase members|}
+                                #if FEATURE
+                                #endif
+                                    #endregion
+
+                                    {|RH7302:#region mybase|}
+                                #if FEATURE
+                                #endif
+                                    #endregion
+
+                                    enum E
+                                    {
+                                        {|RH7302:#region myBase|}
+                                #if FEATURE
+                                #endif
+                                        #endregion
+                                        A
+                                    }
+
+                                    class Nested
+                                    {
+                                        {|RH7302:#region myBase|}
+                                #if FEATURE
+                                #endif
+                                        #endregion
+                                    }
+                                }
+
+                                class D
+                                #if FEATURE
+                                    : myBase
+                                #endif
+                                {
+                                    {|RH7302:#region myBase|}
+                                #if FEATURE
+                                #endif
+                                    #endregion
+                                }
+
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region in an excluded branch in the header of a type belongs to that type, so the name of its base
+    /// type is enough, while in the header of a nested type without that base type it is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-008")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task ExcludedRegionInTheHeaderOfATypeBelongsToThatType()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C
+                                #if FEATURE
+                                    #region myBase
+                                    #endregion
+                                #endif
+                                    : myBase
+                                {
+                                    class N
+                                #if FEATURE
+                                        {|RH7302:#region myBase|}
+                                        #endregion
+                                #endif
+                                    {
+                                    }
                                 }
                                 """;
 

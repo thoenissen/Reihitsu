@@ -527,5 +527,98 @@ public class RH7307RegionDescriptionsShouldNotBeMemberOrMembersAnalyzerTests : A
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that both directives of a compiled region around an excluded branch are left out when they name a base
+    /// type, and that both are reported in a type without that base type and in a region without an excluded branch
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task CompiledRegionAroundAnExcludedBranchNamedAfterABaseTypeIsNotReported()
+    {
+        const string testData = """
+                                class Member
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Member
+                                {
+                                    #region Member
+
+                                #if FEATURE
+                                    public override void M()
+                                    {
+                                    }
+                                #endif
+
+                                    #endregion // Member
+
+                                    {|RH7307:#region Member|}
+
+                                    int _a;
+
+                                    {|RH7307:#endregion // Member|}
+                                }
+
+                                class D
+                                {
+                                    {|RH7307:#region Member|}
+
+                                #if FEATURE
+                                    int _a;
+                                #endif
+
+                                    {|RH7307:#endregion // Member|}
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that opens in the header of the type belongs to the type, and one that opens in the header of
+    /// a nested type to the nested type, whose members ask for no such name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    [Requirement("SHARED-REGGROUP-007")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionInAHeaderIsJudgedByTheTypeOfThatHeader()
+    {
+        const string testData = """
+                                class Member
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Member
+                                #region Member
+                                {
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion // Member
+
+                                    class N
+                                    {|RH7307:#region Member|}
+                                    {
+                                        int _a;
+
+                                        {|RH7307:#endregion // Member|}
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 }

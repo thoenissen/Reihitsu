@@ -1209,6 +1209,101 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a member in a region with a prescribed name that opens in the header of the type
+    /// is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionWithAPrescribedNameInTheHeaderIsNotChecked()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                #region Event
+                                {
+                                    public override string Name => "";
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that opens in the header of a nested type is judged by the nested type, which overrides
+    /// nothing, and not by the type around it, whose override asks for the name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-REGGROUP-007")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionInTheHeaderOfANestedTypeIsJudgedByTheNestedType()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                {
+                                    public override string Name => "";
+
+                                    class Nested
+                                    #region Event
+                                    {
+                                        int {|RH7308:_a|};
+
+                                        #endregion
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an override in an excluded branch inside the region prescribes no name, so a
+    /// member of another kind that the build compiles is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task RegionAroundAnExcludedOverrideIsChecked()
+    {
+        const string testData = """
+                                class Event
+                                {
+                                    public virtual string Name => "";
+                                }
+
+                                class Created : Event
+                                {
+                                    #region Event
+
+                                #if FEATURE
+                                    public override string Name => "a";
+                                #else
+                                    public string {|RH7308:Path|} => "";
+                                #endif
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods
