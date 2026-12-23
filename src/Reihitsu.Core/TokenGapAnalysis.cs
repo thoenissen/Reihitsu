@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -164,6 +165,114 @@ public readonly struct TokenGapAnalysis
         }
 
         return sawLineBreak && lineHasContent == false;
+    }
+
+    /// <summary>
+    /// Finds the line break that ends the line of an opening brace, and so the line directly below the brace. This is the one
+    /// statement of the rule (SHARED-BLANK-010): the brace ends its line when nothing but whitespace and comments of any kind
+    /// stands between it and the first line break outside the text of a delimited comment. A <c>///</c> comment ends with its
+    /// line, so a further <c>///</c> line is a line of its own, although the parser may join both lines in one trivia. The
+    /// analyzers and code fixes read the rule through
+    /// <see cref="FormattingTextAnalysisUtilities.GetOpeningBraceLineEndIndices"/>, the formatter reads it from the trivia
+    /// </summary>
+    /// <param name="braceTrailingTrivia">The trailing trivia of the brace</param>
+    /// <param name="nextTokenLeadingTrivia">The leading trivia of the token behind the brace</param>
+    /// <param name="lineEnd">The trivia whose first line break ends the brace's line; it starts on the line that break ends</param>
+    /// <param name="lineBelowStartIndex">
+    /// The index in <paramref name="nextTokenLeadingTrivia"/> at which the line directly below the brace starts; <c>-1</c>
+    /// when the brace does not end its line, or when that line is a further line of <paramref name="lineEnd"/>
+    /// </param>
+    /// <returns><see langword="true"/> if the brace ends its line; otherwise, <see langword="false"/></returns>
+    public static bool TryFindOpeningBraceLineEnd(SyntaxTriviaList braceTrailingTrivia,
+                                                  SyntaxTriviaList nextTokenLeadingTrivia,
+                                                  out SyntaxTrivia lineEnd,
+                                                  out int lineBelowStartIndex)
+    {
+        lineEnd = default;
+        lineBelowStartIndex = -1;
+
+        for (var gapIndex = 0; gapIndex < braceTrailingTrivia.Count + nextTokenLeadingTrivia.Count; gapIndex++)
+        {
+            var leadingIndex = gapIndex - braceTrailingTrivia.Count;
+            var trivia = leadingIndex < 0
+                             ? braceTrailingTrivia[gapIndex]
+                             : nextTokenLeadingTrivia[leadingIndex];
+            var isComment = SyntaxTriviaUtilities.IsCommentTrivia(trivia);
+
+            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                || (isComment && SyntaxTriviaUtilities.EndsWithLineBreak(trivia)))
+            {
+                var holdsFurtherLine = isComment
+                                       && LineEndingUtilities.SplitLines(trivia.ToFullString()).Count > 2;
+
+                lineEnd = trivia;
+                lineBelowStartIndex = holdsFurtherLine ? -1 : Math.Max(leadingIndex + 1, 0);
+
+                return true;
+            }
+
+            if (isComment == false
+                && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
+            {
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether a run of blank lines has to keep a blank line, because a directive below it may not compile
+    /// otherwise. This is the one statement of the rule (SHARED-BLANK-011): an ordinary delimited comment in a token's
+    /// leading trivia ends the state in which the compiler accepts a directive, and the line break of a <c>///</c> comment
+    /// behind it does not restore that state, because it belongs to the comment's text. Any directive, comment, or disabled
+    /// text behind the run keeps the line; directly in front of the token, no directive can follow. The code fixes read the
+    /// rule through <see cref="FormattingTextAnalysisUtilities.IsBlankLineRequiredForDirective"/>, the formatter reads it
+    /// from the trivia
+    /// </summary>
+    /// <param name="leadingTrivia">The leading trivia that holds the run</param>
+    /// <param name="runStartIndex">The index at which the first line of the run starts</param>
+    /// <param name="contentSearchStartIndex">
+    /// The index from which the content behind the run is searched, over further whitespace and line breaks. It lies behind
+    /// <paramref name="runStartIndex"/> when the caller removes trivia in between
+    /// </param>
+    /// <returns><see langword="true"/> if a blank line has to stay; otherwise, <see langword="false"/></returns>
+    public static bool IsBlankLineRequiredForDirective(SyntaxTriviaList leadingTrivia, int runStartIndex, int contentSearchStartIndex)
+    {
+        if (runStartIndex <= 0
+            || leadingTrivia[runStartIndex - 1].IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
+        {
+            return false;
+        }
+
+        var contentIndex = contentSearchStartIndex;
+
+        while (contentIndex < leadingTrivia.Count
+               && (leadingTrivia[contentIndex].IsKind(SyntaxKind.WhitespaceTrivia)
+                   || leadingTrivia[contentIndex].IsKind(SyntaxKind.EndOfLineTrivia)))
+        {
+            contentIndex++;
+        }
+
+        if (contentIndex >= leadingTrivia.Count
+            || (SyntaxTriviaUtilities.IsCommentTrivia(leadingTrivia[contentIndex]) == false
+                && SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia(leadingTrivia[contentIndex]) == false))
+        {
+            return false;
+        }
+
+        // Only a line break of its own restores the state, so the search for the ordinary comment passes documentation comments
+        var commentIndex = runStartIndex - 2;
+
+        while (commentIndex >= 0
+               && (leadingTrivia[commentIndex].IsKind(SyntaxKind.WhitespaceTrivia)
+                   || SyntaxTriviaUtilities.IsDocumentationCommentTrivia(leadingTrivia[commentIndex])))
+        {
+            commentIndex--;
+        }
+
+        return commentIndex >= 0
+               && leadingTrivia[commentIndex].IsKind(SyntaxKind.MultiLineCommentTrivia);
     }
 
     /// <summary>

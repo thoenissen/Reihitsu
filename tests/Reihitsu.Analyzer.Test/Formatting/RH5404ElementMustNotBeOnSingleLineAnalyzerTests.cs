@@ -3565,6 +3565,94 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix leaves no blank line between the reported type's opening brace with a comment behind it and a region
+    /// directive, whether or not the input holds one
+    /// </summary>
+    /// <param name="blankLine">Blank line in front of the directive, or nothing</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "Blank line")]
+    [DataRow("", DisplayName = "No blank line")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-BLANK-005")]
+    [Requirement("FMT-BLANK-007")]
+    public async Task VerifyFixLeavesNoBlankLineBetweenCommentBehindBraceAndRegionDirective(string blankLine)
+    {
+        var testData = $$"""
+                         class {|RH5404:C|}
+                         { // note
+                         {{blankLine}}    #region R
+
+                             int _x;
+
+                             #endregion // R
+
+                             int _y; }
+                         """;
+        const string fixedData = """
+                                 class C
+                                 { // note
+                                     #region R
+
+                                     int _x;
+
+                                     #endregion // R
+
+                                     int _y;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that the fix keeps the lines below the opening brace of a type nested in the reported type as written, with and
+    /// without a blank line between the comment behind the brace and a region directive
+    /// </summary>
+    /// <param name="blankLine">Blank line in front of the directive, or nothing</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "Blank line")]
+    [DataRow("", DisplayName = "No blank line")]
+    [Requirement("RH5404-003")]
+    public async Task VerifyFixKeepsLinesBelowCommentBehindBraceOfNestedType(string blankLine)
+    {
+        var testData = $$"""
+                         class {|RH5404:C|}
+                         {
+                             class D
+                             { // note
+                         {{blankLine}}        #region R
+
+                                 int _x;
+
+                                 #endregion // R
+                             }
+
+                             int _y; }
+                         """;
+        var fixedData = $$"""
+                          class C
+                          {
+                              class D
+                              { // note
+                          {{blankLine}}        #region R
+
+                                  int _x;
+
+                                  #endregion // R
+                              }
+
+                              int _y;
+                          }
+                          """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -6,8 +6,8 @@ namespace Reihitsu.Formatter.Test.Regression.BlankLines;
 
 /// <summary>
 /// Full-pipeline tests for a region directive that is the first content after an opening brace: no
-/// blank line follows the brace, and a comment or directive between the brace and the region does not
-/// stand in for the blank line above the region
+/// blank line follows the brace, and a comment on a line of its own or a directive between the brace and
+/// the region does not stand in for the blank line above the region
 /// </summary>
 [TestClass]
 public class RegionDirectlyAfterOpeningBraceTests : FormatterTestsBase
@@ -293,12 +293,12 @@ public class RegionDirectlyAfterOpeningBraceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an opening brace whose line carries a trailing comment is not exempt, so the empty
-    /// region below it gets its blank line
+    /// Verifies that an opening brace whose line carries a trailing comment is exempt like one without a
+    /// comment, so the empty region below it gets no blank line above it
     /// </summary>
     [TestMethod]
     [Requirement("SHARED-BLANK-005")]
-    public void EmptyRegionBelowBraceWithTrailingCommentGetsBlankLine()
+    public void EmptyRegionBelowBraceWithTrailingCommentGetsNoBlankLine()
     {
         // Arrange
         const string input = """
@@ -311,7 +311,6 @@ public class RegionDirectlyAfterOpeningBraceTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 { // x
-
                                     #region A
 
                                     #endregion // A
