@@ -13,7 +13,6 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Spawning | The session does not register the agents of `.claude/agents/` (the repository was attached after the session started) | Spawn `general-purpose` agents that read the role's wrapper and role file, with the model and effort the wrapper sets | The wrapper only sets model, effort, and tools; the role file carries the job | Process only | this file |
 
 ## Follow-up candidates
 
@@ -21,5 +20,7 @@ None yet.
 
 ## Progress
 
-- Done: claim, intake check, lane.
-- Next: spec author.
+- Done: claim (branch and draft PR #2467), intake check, lane.
+- A first spec author was stopped before it wrote anything; no handover, change doc, or spec diff exists.
+- The first session was started without the repository. The run is handed over to a new session that takes over this branch and PR #2467.
+- Next: spec author, from the start.
