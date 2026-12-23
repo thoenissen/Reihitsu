@@ -71,6 +71,7 @@ Batch 3 (asked after `main` changed the formatter at a file's end; the maintaine
 | 24 | Repair 1 | Change 23 is pinned only at the end of a file. | The test implementer pins it inside a type and inside a method body | A visible change without a test | An unchanged requirement decides it | – |
 | 25 | Batch 3 spec | A final directive that stands behind the removed region, not directly in front of it: does its line break go? | It stays as written | The removal does not leave it there, and the fix leaves every other line unchanged, as for code there | RH7303-004's statement decides it; batch 3, A speaks of what the removal leaves | c56966c |
 | 26 | Batch 3 | Does the cleaner run again after 17 and 18? | No | Both roles ran `scripts/format.sh` over their files, which changed nothing in the end, and the Release build has 0 warnings; the production change is +2 / -3 lines | Process only | – |
+| 27 | Audit 1 | Decision 15 said that no cost test can guard RH7310. | Corrected: RH7310 is a syntax-tree action now, so the test implementer adds a cost test for it (audit finding 2) | The auditor showed that `AnalysisCostVerifier` measures it | Tests only | – |
 
 ## Follow-up candidates
 
@@ -79,7 +80,8 @@ None yet.
 ## Repair rounds
 
 1. Spec checker, `12-spec-checker.md`: findings 1 and 2, both in the change doc, to the spec author.
+2. Auditor, `20-auditor.md` (audited df80f08): finding 1 (quadratic paths) — cost tests to the test implementer, code to the implementer; finding 2 (cost test for RH7310) and 3 (test summary and name) to the test implementer; finding 4 (name of `IsWithinElementBody`) to the implementer, with the references in the tests.
 
 ## Next step
 
-Full audit (`20-auditor.md`), base `origin/main` 2ad336e. No output question is open. Then the validator and publishing.
+Round 2: test implementer (`21`), implementer (`22`), cleaner (`23`), spec checker (`24`), auditor on the repair (`25`).
