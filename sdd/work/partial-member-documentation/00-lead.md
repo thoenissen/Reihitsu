@@ -61,13 +61,13 @@ The neighbour tables shown with the questions belong to the answers: a part with
 | 11 | Audit 1, finding 1 | What a part of a partial member with an ordinary comment, a directive, or disabled text between two of its documentation comments is judged by | The same documentation the compiler gives a declaration in one part with the same leading trivia. For an implementing part this is `main`'s output, which stays; for a defining part it follows answer 1A or 2A. List it in the PR as Before and After | Repair round 1. A part judged by its own comment gives the result of the same declaration in one part, and that result is unchanged from `main` | Implementing part: no change against `main`. Defining part: answered pattern of 1A and 2A | follows |
 | 12 | Audit 1, finding 1 | RH8203 on a part whose `<include>` of `<inheritdoc/>` stands in front of such a separator: `main` reports it, a declaration in one part is not reported | Like the declaration in one part, for both parts; narrows decision 5, whose other RH8203 reports stay. List it in the PR as Before and After | Keeping `main`'s report would need a second expansion only to keep a report on content the compiler ignores | Answered pattern of the recorded answer for RH8203 (`sdd/changes/2026-11/documentation-rules-reported-elements.md`, each part is judged on its own) | follows |
 | 13 | Repair round 1, spec author | RH8203 on an `<inheritdoc/>` written directly in a later documentation comment, in front of the separator (`09-spec-author.md`): extend decision 12 to it, or leave it | Leave it as on `main`; follow-up candidate | RH8203 is not one of the issue's rules, neither the run nor the repair changes this output, and extending would rebuild how RH8203 reads later comments | The output does not change; a case outside the issue is not asked (`squad/maintainer.md`) | - |
+| 14 | Repair round 1, implementer | Decision 13 again: RH8203 on an `<inheritdoc/>` written directly in a later documentation comment, in front of the separator | Replaces decision 13. RH8203 gives a part the verdict of a declaration in one part here too: not reported, on either part (option A in `09-spec-author.md`). `GetInheritdocOfPart` and its syntax branch go away. List it in the PR as Before and After | The reason of decision 13 turned out false: the repair does change this output, and `11-implementer.md` shows that keeping it needs code of its own, which adds a report `main` does not make on malformed XML. Decision 12 has the same case from an `<include>` | Answered pattern of the recorded answer for RH8203, as in decision 12 | follows |
 
 ## Follow-up candidates
 
 | Candidate | Handover | Mark | Condition |
 |---|---|---|---|
 | RH8101: `<param>` of a primary-constructor parameter on another part of the partial type, not reported | 01 | register | no damage, no corpus hit |
-| RH8203: `<inheritdoc/>` written directly in a later documentation comment in front of an ordinary comment or directive is reported on a part, but not on a declaration in one part | 09 | register | no damage, no corpus hit |
 
 ## Open output questions
 
@@ -75,10 +75,9 @@ None.
 
 ## Open worklist — repair round 1
 
-- Done: spec author (`09`), test implementer (`10`).
-- Implementer (`11`): finding 1 of `08-auditor.md`, decisions 11 to 13; finding 2 where the change touches that remark anyway.
-- Cleaner (`12`): finding 2, if the remark is still false.
+- Done: spec author (`09`), test implementer (`10`), implementer (`11`: findings 1 and 2).
+- Decision 14: spec author (`12`), test implementer (`13`), implementer (`14`).
 
 ## Next step
 
-Implementer, cleaner, spec checker (`13`), auditor on the repair only (`14`), validator (`15`). Spawn the roles by their `subagent_type`.
+After decision 14: cleaner (`15`), spec checker (`16`), auditor on the repair only (`17`), validator (`18`). Spawn the roles by their `subagent_type`.
