@@ -27,6 +27,9 @@ Behavior change, not the issue's proposed bug lane: RH8203-001 excludes from its
 |---|---|---|---|---|---|---|
 | 1 | Lane | The issue proposes the bug lane | behavior-change | The spec excludes the case, so no requirement is violated today | Process only | this one |
 | 2 | Roles | The wrappers under `.claude/agents/` are not registered as agent types, because the repository was attached after the session started | Spawn each role as `general-purpose` with the model and effort its wrapper sets, and have it read the wrapper and its role file | Keeps role separation and tiers; only the tool allow-list is stated instead of enforced | Process only | this one |
+| 3 | Spec | `D()` over a base type whose only parameterless constructor is static (`02-spec-author.md`, change 4) | Reported | Follows the answer to thoenissen/Reihitsu#1200, Q2: the compiler never resolves a static constructor | Answered pattern; listed in the PR | 638a3e7 |
+| 4 | Spec | `D()` against `B(__arglist)`, and the reverse (change 5) | Reported | Same answer: the compiler treats them as different signatures | Answered pattern; listed in the PR | 638a3e7 |
+| 5 | Spec | Function-pointer types that differ only in `ref` against `in` (change 6) | Not reported | Follows 2A: the compiler refuses two constructors in one class that differ only in them | Answered pattern; listed in the PR | 638a3e7 |
 
 ## Follow-up candidates
 
@@ -34,4 +37,4 @@ None yet.
 
 ## Next step
 
-Running: the spec author's full draft on the answers 1A and 2A. Then: the skeptic, a second batch if one is open, the test implementer.
+Running: the skeptic on the spec diff of 638a3e7 (`03-skeptic.md`). Then: amendments, a second batch if one is open, `Status: Accepted`, the test implementer.
