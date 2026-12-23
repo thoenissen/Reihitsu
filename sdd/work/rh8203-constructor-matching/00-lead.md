@@ -34,7 +34,7 @@ Behavior change, not the issue's proposed bug lane: RH8203-001 excludes from its
 | 7 | Skeptic | A `private protected` base constructor of another assembly (finding 2) | Reported | Follows the answer to thoenissen/Reihitsu#1200, Q2: accessibility counts | Answered pattern; listed in the PR | 827113d |
 | 8 | Skeptic | Every other pair of reference kinds inside a function pointer that the compiler refuses to tell apart, returns included (finding 3); extends row 5 | Not reported | Follows 2A | Answered pattern; listed in the PR | 827113d |
 | 9 | Skeptic | The wording recommendations of `03-skeptic.md` for the change doc and RH8203-003 | Accepted; the change doc is accepted with them | They state the lists by cause and close gaps in the wording | Wording only, no output changes | 827113d |
-| 10 | Skeptic | The issue's example does not compile (CS1729) | The regression test adds an accessible base constructor | The premise holds with it | Test input only | the tests |
+| 10 | Skeptic | The issue's example does not compile (CS1729) | The regression test adds an accessible base constructor | The premise holds with it | Test input only | 8ee2ba6 |
 
 ## Follow-up candidates
 
@@ -42,4 +42,4 @@ None yet.
 
 ## Next step
 
-Running: the test implementer (`05-test-implementer.md`) on the accepted spec (827113d). Then: the implementer, the cleaner, the spec checker, the auditor, the validator.
+Running: the implementer (`06-implementer.md`) on the tests of 8ee2ba6. Then: the cleaner, the spec checker, the auditor, the validator.
