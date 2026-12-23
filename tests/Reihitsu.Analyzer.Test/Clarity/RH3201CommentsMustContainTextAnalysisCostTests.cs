@@ -50,7 +50,8 @@ public class RH3201CommentsMustContainTextAnalysisCostTests
                                                                                                            DocumentationMode.Parse,
                                                                                                            BaseSize,
                                                                                                            static size => $"class C\n{{\n{AnalysisCostVerifier.Repeat("/// a\n//\n", size)}/// a\nint _a;\n}}",
-                                                                                                           static _ => 1).ConfigureAwait(false);
+                                                                                                           static _ => 1)
+                                  .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -65,7 +66,8 @@ public class RH3201CommentsMustContainTextAnalysisCostTests
                                                                                                            DocumentationMode.Parse,
                                                                                                            BaseSize,
                                                                                                            static size => $"class C\n{{\n{AnalysisCostVerifier.Repeat("/* a */ ", size)}\n{AnalysisCostVerifier.Repeat("/* */ ", size)}\n{AnalysisCostVerifier.Repeat("/* b */ ", size)}\nint _a;\n}}",
-                                                                                                           static _ => 0).ConfigureAwait(false);
+                                                                                                           static _ => 0)
+                                  .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -80,7 +82,8 @@ public class RH3201CommentsMustContainTextAnalysisCostTests
                                                                                                            DocumentationMode.Parse,
                                                                                                            BaseSize,
                                                                                                            static size => $"class C\n{{\n// First.\n{AnalysisCostVerifier.Repeat("/* */ /*\n*/ ", size)}{AnalysisCostVerifier.Repeat("/* */ ", size)}\n// Second.\nint _a;\n}}",
-                                                                                                           static size => 2 * size).ConfigureAwait(false);
+                                                                                                           static size => 2 * size)
+                                  .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -95,7 +98,8 @@ public class RH3201CommentsMustContainTextAnalysisCostTests
                                                                                                            DocumentationMode.Parse,
                                                                                                            BaseSize,
                                                                                                            static size => $"class C\n{{\nobject _a = b\n{AnalysisCostVerifier.Repeat("/// a\n.M()\n", size)};\n//\n}}",
-                                                                                                           static _ => 1).ConfigureAwait(false);
+                                                                                                           static _ => 1)
+                                  .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -110,7 +114,8 @@ public class RH3201CommentsMustContainTextAnalysisCostTests
                                                                                                            DocumentationMode.Parse,
                                                                                                            BaseSize,
                                                                                                            static size => $"class C\n{{\nobject _a = 1\n{AnalysisCostVerifier.Repeat("/** a */ + 1\n", size)};\n//\n}}",
-                                                                                                           static _ => 1).ConfigureAwait(false);
+                                                                                                           static _ => 1)
+                                  .ConfigureAwait(false);
     }
 
     #endregion // Tests

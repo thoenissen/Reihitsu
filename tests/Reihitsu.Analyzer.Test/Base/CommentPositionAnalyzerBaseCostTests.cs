@@ -49,7 +49,8 @@ public class CommentPositionAnalyzerBaseCostTests
                                                                                                                              DocumentationMode.Parse,
                                                                                                                              BaseSize,
                                                                                                                              static size => $"class C\n{{\nobject _a = M(\n{AnalysisCostVerifier.Repeat("/** a */\n", size)}1);\n}}",
-                                                                                                                             static size => size).ConfigureAwait(false);
+                                                                                                                             static size => size)
+                                  .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -64,7 +65,8 @@ public class CommentPositionAnalyzerBaseCostTests
                                                                                                                              DocumentationMode.None,
                                                                                                                              BaseSize,
                                                                                                                              static size => $"class C\n{{\nobject _a = M(\n{AnalysisCostVerifier.Repeat("/// a\n", size)}1);\n}}",
-                                                                                                                             static size => size).ConfigureAwait(false);
+                                                                                                                             static size => size)
+                                  .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -79,7 +81,8 @@ public class CommentPositionAnalyzerBaseCostTests
                                                                                                                                         DocumentationMode.None,
                                                                                                                                         BaseSize,
                                                                                                                                         static size => $"class C\n{{\nvoid M(bool a)\n{{\nif (a)\n{AnalysisCostVerifier.Repeat("/// a\n", size)}M(a);\n}}\n}}",
-                                                                                                                                        static size => size).ConfigureAwait(false);
+                                                                                                                                        static size => size)
+                                  .ConfigureAwait(false);
     }
 
     #endregion // Tests

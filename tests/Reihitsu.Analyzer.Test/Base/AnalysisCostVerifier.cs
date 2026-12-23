@@ -89,7 +89,8 @@ internal static class AnalysisCostVerifier
                                                               1,
                                                               true,
                                                               () => AnalyzeAsync<TAnalyzer>(baseInput, cancellationToken),
-                                                              () => AnalyzeAsync<TAnalyzer>(largeInput, cancellationToken)).ConfigureAwait(false);
+                                                              () => AnalyzeAsync<TAnalyzer>(largeInput, cancellationToken))
+                                    .ConfigureAwait(false);
         }
     }
 
