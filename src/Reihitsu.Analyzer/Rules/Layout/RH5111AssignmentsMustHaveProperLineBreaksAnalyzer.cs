@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Analyzer.Rules.Spacing;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
 
@@ -38,17 +39,13 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
     #region Methods
 
     /// <summary>
-    /// Analyzing all <see cref="SyntaxKind.SimpleAssignmentExpression"/> occurrences
+    /// Analyzing all <see cref="AssignmentExpressionSyntax"/> occurrences, whichever operator they have and wherever they
+    /// stand
     /// </summary>
     /// <param name="context">Context</param>
-    private void OnSimpleAssignmentExpression(SyntaxNodeAnalysisContext context)
+    private void OnAssignmentExpression(SyntaxNodeAnalysisContext context)
     {
         var assignment = (AssignmentExpressionSyntax)context.Node;
-
-        if (assignment.Parent is EqualsValueClauseSyntax)
-        {
-            return;
-        }
 
         CheckAssignment(context, assignment.Left, assignment.OperatorToken, assignment.Right, assignment.GetLocation());
     }
@@ -119,31 +116,31 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
     /// </summary>
     /// <param name="context">Analysis context</param>
     /// <param name="target">The assignment target (left-hand side) - can be a token or node</param>
-    /// <param name="equalsToken">The equals token</param>
+    /// <param name="operatorToken">The assignment operator, or the <c>=</c> in front of an initializer, a default value, or an enum member's value</param>
     /// <param name="value">The value expression (right-hand side)</param>
     /// <param name="location">Location for diagnostic reporting</param>
     private void CheckAssignment(SyntaxNodeAnalysisContext context,
                                  SyntaxNodeOrToken target,
-                                 SyntaxToken equalsToken,
+                                 SyntaxToken operatorToken,
                                  ExpressionSyntax value,
                                  Location location)
     {
-        // The gaps around the equals sign are judged as the analyzed build compiles them; a conditional directive there
+        // The gaps around the operator are judged as the analyzed build compiles them; a conditional directive there
         // does not keep the assignment from being reported, and the fix withholds itself (RH5111-005, SHARED-DIAG-008)
         var targetEndLine = target.GetLocation()?.GetLineSpan().EndLinePosition.Line;
-        var equalsLine = equalsToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+        var operatorLine = operatorToken.GetLocation().GetLineSpan().StartLinePosition.Line;
         var valueStartLine = value.GetLocation().GetLineSpan().StartLinePosition.Line;
 
-        // Rule 1: The assignment target and equals operator must be on the same line
-        if (targetEndLine != equalsLine)
+        // Rule 1: The assignment target and operator must be on the same line
+        if (targetEndLine != operatorLine)
         {
             context.ReportDiagnostic(CreateDiagnostic(location));
 
             return;
         }
 
-        // Rule 2: The equals operator and the start of the value must be on the same line
-        if (equalsLine != valueStartLine)
+        // Rule 2: The operator and the start of the value must be on the same line
+        if (operatorLine != valueStartLine)
         {
             context.ReportDiagnostic(CreateDiagnostic(location));
         }
@@ -158,7 +155,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzer : DiagnosticAnaly
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnSimpleAssignmentExpression, SyntaxKind.SimpleAssignmentExpression);
+        context.RegisterSyntaxNodeAction(OnAssignmentExpression, RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer.AssignmentExpressionKinds);
         context.RegisterSyntaxNodeAction(OnVariableDeclaration, SyntaxKind.VariableDeclaration);
         context.RegisterSyntaxNodeAction(OnPropertyDeclaration, SyntaxKind.PropertyDeclaration);
         context.RegisterSyntaxNodeAction(OnParameter, SyntaxKind.Parameter);
