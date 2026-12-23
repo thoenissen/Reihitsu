@@ -16,8 +16,11 @@ The issues share one mechanism: which assignments RH5111 judges.
 
 ## Maintainer answers
 
-- Recorded as agent text under the maintainer's account, so asked again for confirmation as question 1 of batch 1; linked by thoenissen/Reihitsu#1155 (thoenissen/Reihitsu#1120, comment 6271881707): under P11, a nested assignment is RH5111's own construct, so the missing report is the rule's own gap. The spec author checks the comment itself.
-- thoenissen/Reihitsu#1649: no answer yet; whether compound assignments are reported is question 2 of batch 1, the message wording question 3.
+Batch 1 (questions as in 01-spec-author.md), answered in the chat on 2026-12-23:
+
+- **1A** (thoenissen/Reihitsu#1155): a wrapped simple assignment that is the whole value of a declaration's `=` is reported, and the fix joins it.
+- **2A** (thoenissen/Reihitsu#1649): every wrapped compound assignment is reported, for every compound operator and every place an assignment can stand, and the fix joins it; a comment or directive in the gap keeps the report without a fix.
+- **3A** (thoenissen/Reihitsu#1649): the message says "assignment operator" instead of "equals operator", for every report of the rule.
 
 ## Decisions taken
 
@@ -35,4 +38,5 @@ The issues share one mechanism: which assignments RH5111 judges.
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: spec author, shape questions (01). Next step: wait for the maintainer's answers to batch 1 (questions 1 to 3 as in 01), then the spec author's full draft.
+- Last step: answers to batch 1 recorded. Next step: a fresh spec author writes the full draft (02), then the skeptic.
+- Usage: the run was taken over by a second session on 2026-12-23. The usage of the first session (its lead and the first spec author pass) is missing from the usage table; the run's note says so.
