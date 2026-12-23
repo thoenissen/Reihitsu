@@ -45,6 +45,9 @@ None yet.
 | 2 | Spawning | The session does not register the agent types under `.claude/agents/`, because the repository was attached after the session started | Spawn `general-purpose` agents with the model and effort of the role's wrapper, the wrapper's instructions, and its tool list stated in the prompt | Same job and tier; only the tool allow-list is not enforced by the harness | Process only | this commit |
 | 3 | Spec author | Shape question first, or the full draft at once | Keep the full draft | It exists; an answer other than the draft's rewrites SHARED-DOC-020 and its examples only | The question itself is asked before the test implementer | 99d929e |
 | 4 | Spec author | One shared requirement or one paragraph per rule spec | Shared requirement SHARED-DOC-020 | One statement of the rule | Spec structure only | 99d929e |
+| 5 | Skeptic | Architecture finding: which documentation a part is judged by is decided privately in RH8203 | One shared owner in the run, which RH8203 uses too | Three or more copies otherwise; analyzer-only code, so escalation 9 does not apply | RH8203's reports stay | follows |
+| 6 | Skeptic | Correct the draft (`02-skeptic.md`, Premise 1 to 3, and `Internal choices`) before or after the answers | After, in one follow-up of the spec author with the answers | The answers may rewrite the same requirement; the questions already carry the corrected facts | The questions are asked with the corrections | follows |
+| 7 | Skeptic | Ask question 2 (RH8020 and siblings) or keep it in the register | Ask it with question 1 | Marked `shape`, a neighbour with the same mechanism | It is asked | - |
 
 ## Follow-up candidates
 
@@ -55,8 +58,11 @@ None yet.
 
 ## Open output questions
 
-One, in `01-spec-author.md`: whose comment a part of a partial member is judged by (RH8101, RH8105, RH8108). Asked after the skeptic.
+Asked in the chat, waiting for the answers (`1A` to `1D`, `2A` or `2B`); inputs and outputs in `01-spec-author.md` and `02-skeptic.md`:
+
+1. Whose comment a part of a partial member is judged by (RH8101, RH8105, RH8108). A: its own (recommended); B: the implementing part's only; C: an element on either part counts for both; D: only the wrong reports on a complete part go.
+2. RH8020 to RH8025, RH8028, RH8029: A: a defining part whose own comment has no summary is reported, and one whose summary comes from an `<include>` is not (recommended with 1A); B: unchanged.
 
 ## Next step
 
-Skeptic (`02-skeptic.md`), then the output questions, then the test implementer. Spawn the roles by their `subagent_type`.
+Record the answers; spec author follow-up (answers, corrections of `02-skeptic.md`, `Status: Accepted`; the agent is large, so spawn a fresh one); then the test implementer. If 2A, the RH8020 register candidate is part of the run and leaves the table above; if 2B, extend it by the `<include>` row and the full rule list. Spawn the roles by their `subagent_type`.
