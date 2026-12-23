@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakInitializerRewriter`, `LineBreakAssignmentRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `ArrayInitializerBraceLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-PIPE-035, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5308-001, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-012 |
+| Uses | FMT-BLANK-001, FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-PIPE-035, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5308-001, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-006, SHARED-COMMENT-012 |
 
 This spec covers the line breaks of lists and expressions: argument, parameter, attribute, and type-argument lists, list elements, the orderings of an `orderby` clause, assignments, operators, conditionals, chains, initializers, collection expressions, patterns, the arms of switch expressions, base lists, and lambda return types. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -639,9 +639,17 @@ class D<[A(int // c
 
 ### FMT-BREAK-015 — Wraps inside a list element are joined
 
-A line inside an element of an argument, parameter, function-pointer parameter, attribute argument, tuple, or type-argument list that starts at a token other than the element's first token MUST be joined onto the previous line. A gap whose layout another requirement owns MUST NOT be joined by this rule: list boundaries, the opening parenthesis of a parameter list other than that of a parenthesized lambda without an explicit return type (behind a lambda's return type, FMT-BREAK-045 joins it), the opening parenthesis of an argument list (FMT-BREAK-039), the gap in front of an element access, a conditional element access, or a null-forgiving operator and the gap inside a conditional element access (FMT-BREAK-040), operator wraps of binary, conditional, member-access, postfix, `is`-pattern, and assignment expressions (FMT-BREAK-016 to FMT-BREAK-020), multi-line literals, attribute placement, every line inside a nested braced, bracketed, or query construct, and the gaps FMT-BREAK-041 joins, which it joins inside a list element as anywhere else and of which it is the one owner — behind a lambda's modifier, so in front of the `(` of a lambda without a return type in `N(static⏎(int x) => x)`, in front of a lambda's `=>` in `Bar(x⏎=> x + 1)`, and behind a lambda's `=>` in `Bar(x =>⏎x + 1)`, among others. The same holds for the gaps FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-071, and FMT-BREAK-076 join, each the one owner of its gaps inside a list element as anywhere else: behind a relational pattern's operator (`N(o is >⏎1)`), behind a prefix operator (`N(-⏎a)`), next to the `.` or `::` of a name (`N(default(System.⏎String))`), in front of a postfix `++` or `--` (`N(i⏎++)`), in front of an array rank specifier (`void M(int⏎[] a)`), between the type of a declaration expression and its designation (`N(out int⏎x)`, `(int⏎c, int d) = t`), between a recursive or list pattern and its designation (`N(o is { }⏎r)`), on either side of a range's `..` (`xs[1⏎..⏎2]`), and in front of a nullable type's `?`, a pointer type's `*`, or a type argument list's `<` (`N((int⏎?)o)`). The gap between a parameter's type and its name, and between a tuple element's type and its name in a tuple type (`(int⏎a, int b) t;`), is not a declaration FMT-BREAK-056 names: it stays a wrap inside the element, which this rule joins. The operator wrap of a postfix expression is the gap behind its `++`, `--`, or null-forgiving `!`: this rule does not join it. Where a range's `..` stands behind it, FMT-BREAK-071 joins that gap (`xs[i++⏎..j]` becomes `xs[i++..j]`); the gap in front of the operator is FMT-BREAK-053's or FMT-BREAK-040's. This rule joins the opening parenthesis of a parenthesized lambda without an explicit return type only where none of these owners decides its gap, as behind the `:` of a named argument (`N(f:⏎(x) => x)`). The `=` of a parameter's default value is not such an operator wrap: the gap in front of it is a wrap inside the element, and this rule joins it, in a bracketed parameter list as in a parenthesized one (FMT-BREAK-016 defers to it there). The gap behind it is not this rule's: FMT-BREAK-016 places the value, as for every equals-value clause.
+A line inside an element of an argument, parameter, function-pointer parameter, attribute argument, tuple, or type-argument list that starts at a token other than the element's first token MUST be joined onto the previous line. A gap whose layout another requirement owns MUST NOT be joined by this rule: list boundaries, the opening parenthesis of a parameter list other than that of a parenthesized lambda without an explicit return type (behind a lambda's return type, FMT-BREAK-045 joins it), the opening parenthesis of an argument list (FMT-BREAK-039), the gap in front of an element access, a conditional element access, or a null-forgiving operator and the gap inside a conditional element access (FMT-BREAK-040), operator wraps of binary, conditional, member-access, postfix, `is`-pattern, and assignment expressions (FMT-BREAK-016 to FMT-BREAK-020), multi-line literals, attribute placement, a line that starts inside a nested construct that lays out its own lines, the opening brace of a nested construct that another requirement places on a line of its own, and the gaps FMT-BREAK-041 joins, which it joins inside a list element as anywhere else and of which it is the one owner — behind a lambda's modifier, so in front of the `(` of a lambda without a return type in `N(static⏎(int x) => x)`, in front of a lambda's `=>` in `Bar(x⏎=> x + 1)`, and behind a lambda's `=>` in `Bar(x =>⏎x + 1)`, among others. The same holds for the gaps FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-071, and FMT-BREAK-076 join, each the one owner of its gaps inside a list element as anywhere else: behind a relational pattern's operator (`N(o is >⏎1)`), behind a prefix operator (`N(-⏎a)`), next to the `.` or `::` of a name (`N(default(System.⏎String))`), in front of a postfix `++` or `--` (`N(i⏎++)`), in front of an array rank specifier (`void M(int⏎[] a)`), between the type of a declaration expression and its designation (`N(out int⏎x)`, `(int⏎c, int d) = t`), between a recursive or list pattern and its designation (`N(o is { }⏎r)`), on either side of a range's `..` (`xs[1⏎..⏎2]`), and in front of a nullable type's `?`, a pointer type's `*`, or a type argument list's `<` (`N((int⏎?)o)`). The gap between a parameter's type and its name, and between a tuple element's type and its name in a tuple type (`(int⏎a, int b) t;`), is not a declaration FMT-BREAK-056 names: it stays a wrap inside the element, which this rule joins. The operator wrap of a postfix expression is the gap behind its `++`, `--`, or null-forgiving `!`: this rule does not join it. Where a range's `..` stands behind it, FMT-BREAK-071 joins that gap (`xs[i++⏎..j]` becomes `xs[i++..j]`); the gap in front of the operator is FMT-BREAK-053's or FMT-BREAK-040's. This rule joins the opening parenthesis of a parenthesized lambda without an explicit return type only where none of these owners decides its gap, as behind the `:` of a named argument (`N(f:⏎(x) => x)`). The `=` of a parameter's default value is not such an operator wrap: the gap in front of it is a wrap inside the element, and this rule joins it, in a bracketed parameter list as in a parenthesized one (FMT-BREAK-016 defers to it there). The gap behind it is not this rule's: FMT-BREAK-016 places the value, as for every equals-value clause.
 
-Why: A wrap such as `out⏎var value` or `message:⏎"x"` splits one element over two lines without structuring anything. Joining runs before the list layout, so a list that was multi-line only because of such a wrap is laid out as the one-line list it becomes. No analyzer rule reports these wraps; the join is a formatter-only decision.
+A line starts inside a nested construct that lays out its own lines when its first token stands where SHARED-COMMENT-006 takes a comment in front of that token to stand inside the construct: behind the construct's opening delimiter, up to and including its closing delimiter, or in the clauses of a query behind its first `from` clause. The tokens in front of the opening delimiter are not inside the construct, so a line that starts at one of them MUST be joined like any other line inside the element, unless one of the owners above decides its gap:
+
+- **In front of the construct.** The construct's first token behind other code of the element, such as the `new` of an anonymous object or the first token of a switched-on expression behind the `:` of a named argument.
+- **Between the first token and the opening delimiter.** The `switch` keyword of a switch expression, and every token of the switched-on expression or of a pattern's type whose gap no owner above decides, such as the `(` in `checked⏎(a) switch { … }`.
+- **The opening brace itself.** The brace of a property pattern clause that stands on one line and of an array initializer that stands on one line (FMT-BREAK-046) is joined. A brace that another requirement places on a line of its own is not: the brace of a block (FMT-BREAK-002), of a switch expression (FMT-BREAK-008), of an object, collection, or `with` initializer and of an anonymous object (FMT-BREAK-021), of a property pattern clause that spans several lines (FMT-BREAK-022), and of an array initializer that spans several lines (FMT-BREAK-046).
+
+A line that a comment, a directive, or disabled text keeps apart is not joined (FMT-BREAK-001), and FMT-INDENT keeps its column. The same line breaks outside a list element are not this requirement's.
+
+Why: A wrap such as `out⏎var value` or `message:⏎"x"` splits one element over two lines without structuring anything. A line break in front of `switch`, or between a type and the one-line braces behind it, does the same: only the part between the delimiters has lines of its own, and the rules that report comments draw the same boundary (SHARED-COMMENT-006). Joining runs before the list layout, so a list that was multi-line only because of such a wrap is laid out as the one-line list it becomes. No analyzer rule reports these wraps; the join is a formatter-only decision.
 
 Example:
 
@@ -676,6 +684,91 @@ class C
 ```
 
 The arrow of the lambda behind `Bar(` is joined by FMT-BREAK-041, not by this rule; the line breaks behind `out` and behind `message:` are this rule's.
+
+Example — line breaks in front of a construct's opening delimiter are joined, and the braces that another requirement places keep their lines:
+
+```csharp
+class C
+{
+    void M(object o)
+    {
+        Use(o
+            switch
+            {
+                _ => 1
+            });
+        Use(o is string
+            { Length: 1 });
+        Use(new[]
+            { 1 });
+        Use(value:
+            new
+            {
+                First = 1
+            });
+        Use(o is string
+              {
+                  Length: 1
+              });
+    }
+
+    void Use(object value)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(object o)
+    {
+        Use(o switch
+            {
+                _ => 1
+            });
+        Use(o is string { Length: 1 });
+        Use(new[] { 1 });
+        Use(value: new
+                   {
+                       First = 1
+                   });
+        Use(o is string
+              {
+                  Length: 1
+              });
+    }
+
+    void Use(object value)
+    {
+    }
+}
+```
+
+Example — the other side: a line that a comment keeps apart, and the same line breaks outside a list element, stay:
+
+```csharp
+class C
+{
+    bool M(object o)
+    {
+        Use(o // classify
+            switch
+            {
+                _ => 1
+            });
+
+        var value = o is string
+            { Length: 1 };
+
+        return value;
+    }
+
+    void Use(object value)
+    {
+    }
+}
+```
 
 ### FMT-BREAK-016 — Assignments keep target, operator, and value together
 

@@ -249,24 +249,27 @@ class C
 }
 ```
 
-### SHARED-COMMENT-006 — A gap that a nested construct lays out belongs to that construct
+### SHARED-COMMENT-006 — A comment between the delimiters of a nested construct belongs to that construct
 
-A comment in any other gap inside a region MUST NOT be reported when the token after the comment is a token of a construct, nested in the region, that lays out the lines of its own content. These constructs, and the tokens of each that count, are:
+A comment in any other gap inside a region MUST NOT be reported when it stands inside a construct, nested in the region, that lays out the lines of its own content. A comment stands inside such a construct when the token before the comment is the construct's opening delimiter or a later token, and the token after the comment is its closing delimiter or an earlier one. Where the comment stands between the delimiters does not matter: in front of an element, an arm, or a statement, inside one, in front of the opening delimiter of an inner construct, or directly in front of the closing delimiter. These constructs, and their delimiters, are:
 
-- a block or another brace-delimited body, an accessor list, an object, collection, or array initializer, a list pattern, a parenthesized pattern, and an interpolation — every token, from the opening delimiter on;
-- a collection expression — every token after its own opening bracket; the opening bracket of a collection expression nested in it is one of its tokens;
-- the clauses of a query after its first `from` clause — every token;
-- an anonymous object — every token from its `{` on;
-- a switch expression — every token from its `switch` keyword on;
-- a property or positional pattern — every token from its `{` or `(` on.
+- a block, another brace-delimited body, or an accessor list — its `{` and `}`;
+- an anonymous object, and the initializer of an object creation, a collection, an array, or a `with` expression — its `{` and `}`;
+- a switch expression — the `{` and `}` around its arms;
+- the property clause of a pattern — its `{` and `}` — and the positional clause of a pattern — its `(` and `)` —, each a construct of its own;
+- a list pattern — its `[` and `]` — and a parenthesized pattern — its `(` and `)`;
+- a collection expression — its `[` and `]`;
+- an interpolation — its `{` and `}`.
+
+A query has no delimiters: a comment stands inside it when the token after the comment is a token of the query's clauses behind its first `from` clause.
+
+A comment in front of the opening delimiter of such a construct, or behind its closing delimiter, does not stand inside that construct, so SHARED-COMMENT-004 reports it unless another construct around the comment, SHARED-COMMENT-008, or SHARED-COMMENT-009 keeps it valid. That holds for every token in front of the opening delimiter, whether or not it belongs to the construct's syntax: the `new` of an anonymous object, the expression a switch expression switches on and its `switch` keyword, the type in front of a pattern's clause, and the `=>` in front of a lambda's block.
 
 The region that decides is the innermost region of the rule whose gap contains the comment, so a comment inside a region nested in such a construct is reported for that nested region.
 
-This requirement and SHARED-COMMENT-004 do not cover a comment directly before the `new` of an anonymous object, before a token of the expression a switch expression switches on, or before a token of the type in front of a property or positional pattern, unless that token starts an element of the region (SHARED-COMMENT-005).
+Why: A nested construct lays out the lines between its delimiters on its own terms; a comment above a statement of a lambda block or behind the last member of an initializer describes the code there, not the region around it. The code in front of the opening delimiter is an ordinary part of the element, so a comment there splits the element like a comment in front of any other operand. The clauses of a query stand on lines of their own as the arms of a switch expression do. A lambda's expression body, a type test, or an operand of an operator lays out no lines of its own.
 
-Why: A nested construct with its own lines, such as a lambda block, is laid out on its own terms; a comment above a statement in it describes that statement, not the region around it. A lambda's expression body, a type test, or an operand of an operator lays out no lines of its own, so a comment there still splits the element.
-
-Example — RH5038:
+Example — RH5038, where every comment between a construct's delimiters is not reported:
 
 ```csharp
 using System;
@@ -285,23 +288,40 @@ class C
                 {|RH5038:// inner|}
                 1);
         }));
+        M((Func<int>)(() =>
+        {
+            return items
+                // inside a statement
+                .Length;
+            // end of the block
+        }));
         M(new
-            // values
             {
                 // first
-                First = 1
+                First = 1,
+                Second = new
+                    // in front of an inner construct
+                    {
+                        Third = 1
+                    }
+                // end of the object
             });
-        M(o
-            // classify
-            switch
+        M(o switch
             {
                 // text
                 string => 1,
                 _ => 2
             });
+        M(o is string
+            {
+                // one character
+                Length: 1
+            });
         M(from item in items
             // only positive
-            where item > 0
+            where
+                // inside a clause
+                item > 0
             select item);
         M(from item
             {|RH5038:// source|}
@@ -310,12 +330,77 @@ class C
         M(items ?? [
             // first
             1]);
-        M(items ??
-            {|RH5038:// fallback|}
-            [1]);
         M(jagged ?? [
             // inner
             [1]]);
+    }
+}
+```
+
+Example — RH5038, where every comment in front of an opening delimiter, or behind a closing one, is reported:
+
+```csharp
+using System;
+
+record Point(int X, int Y);
+
+class D
+{
+    public int A;
+}
+
+class C
+{
+    int M(params object[] values) => 0;
+
+    void N(object o, int[] items, D d)
+    {
+        M(o ??
+            {|RH5038:// object|}
+            new { First = 1 });
+        M(new
+            {|RH5038:// members|}
+            { First = 1 });
+        M(new D
+            {|RH5038:// members|}
+            { A = 1 });
+        M(new[]
+            {|RH5038:// numbers|}
+            { 1 });
+        M(o
+            {|RH5038:// classify|}
+            switch
+            {|RH5038:// arms|}
+            { _ => 1 });
+        M(1, items
+            {|RH5038:// count|}
+            .Length switch { _ => 1 });
+        M(o is
+            {|RH5038:// type|}
+            string
+            {|RH5038:// members|}
+            { Length: 1 }
+            {|RH5038:// name|}
+            text);
+        M(o is Point
+            {|RH5038:// positions|}
+            (1, 2)
+            {|RH5038:// members|}
+            { X: 1 });
+        M(items is
+            {|RH5038:// list|}
+            [1]);
+        M(o is
+            {|RH5038:// numbers|}
+            (int or long));
+        M((Func<int>)(() =>
+            {|RH5038:// block|}
+            {
+                return 1;
+            }));
+        M(items ??
+            {|RH5038:// fallback|}
+            [1]);
         M((Func<int, int>)(value =>
             {|RH5038:// projection|}
             value));
@@ -325,15 +410,18 @@ class C
 
 ### SHARED-COMMENT-007 — What counts as a binary operator
 
-A token MUST count as a binary operator exactly when it is the operator of a binary expression: an arithmetic, shift, relational, equality, bitwise, logical, or null-coalescing operator, and the `is` of a type test and the `as` of a conversion. The `is` of a pattern match, the operators inside a pattern, such as `and`, `or`, `not`, and `>`, and the `..` of a range MUST NOT count.
+A token MUST count as a binary operator exactly when it is the operator of a binary expression and neither `is` nor `as`: an arithmetic, shift, relational, equality, bitwise, logical, or null-coalescing operator. An `is` and an `as` MUST NOT count in any form, whatever stands behind them — a type, a name that denotes a constant, such as an enum member, `null`, another constant, or a pattern. The operators inside a pattern, such as `and`, `or`, `not`, and `>`, and the `..` of a range MUST NOT count either.
 
-This requirement does not cover an `is` followed by a name that denotes a constant rather than a type, such as an enum member.
-
-Why: A binary expression joins two operands, and a wrapped one breaks before its operator, so the operator starts the line of the operand it introduces. A pattern is not an operand, so its operators are not wrapped this way.
+Why: A binary expression joins two operands, and a wrapped one breaks before its operator, so the operator starts the line of the operand it introduces. An `is` or an `as` introduces no second operand: it tests or converts the operand in front of it, so a comment next to it splits that one operand. One verdict for every form of `is` also needs nothing but the syntax, which does not tell a type from a constant behind it. A pattern is not an operand, so its operators are not wrapped this way.
 
 Example — RH5038, where a comment directly before a binary operator is not reported (SHARED-COMMENT-008):
 
 ```csharp
+enum Color
+{
+    Red
+}
+
 class C
 {
     int M(params object[] values) => 0;
@@ -347,14 +435,17 @@ class C
             // fallback
             ?? x);
         M(o
-            // text check
+            {|RH5038:// text check|}
             is string);
         M(o
-            // conversion
-            as string);
+            {|RH5038:// red|}
+            is Color.Red);
         M(o
             {|RH5038:// null check|}
             is null);
+        M(o
+            {|RH5038:// conversion|}
+            as string);
         M(o is int
             {|RH5038:// or long|}
             or long);
@@ -393,47 +484,106 @@ class C
 }
 ```
 
-### SHARED-COMMENT-009 — Inside a region, a comment before a later call of a chain stays valid
+### SHARED-COMMENT-009 — Inside a region, a comment before an anchored link of a chain stays valid
 
-A rule that checks a region MUST NOT report a comment directly before a later call of a member-access chain: a member access that is invoked, written with `.`, `?.`, or `!.`, and preceded in its chain by another invoked member access. The comment is directly before the first character of the operator: the `.`, the `?` of `?.`, or the `!` of `!.`. A comment between the `!` and the `.` of `!.`, a comment before the chain's first call, a comment before a later member access that is not invoked, and a comment before an element access are not kept valid by this requirement; SHARED-COMMENT-004 and SHARED-COMMENT-006 decide them like any other comment of the region.
+A rule that checks a region MUST NOT report a comment directly before a link of a member-access chain when at least one other link of the same chain stands in front of the comment. That earlier link is the chain's anchor, whether or not it is a call. For this requirement:
 
-This requirement and SHARED-COMMENT-004 cover a comment inside a member-access chain only when every conditional access of the chain in front of the comment, and a conditional access directly after it, is followed by a call, as in `?.Where(…)`, and the comment is not directly before the `!` of a `!?.` link. They do not cover a comment directly before or directly after a postfix `++` or `--` that a member access follows, nor a comment before a member access written with `->`.
+- A link is a member access or a member binding together with its operator `.`, `?.`, `!.`, `!?.`, or `->`. The comment is directly before the link when it stands before the first character of the operator: the `.`, the `?` of `?.`, the `!` of `!.` and `!?.`, or the `-` of `->`.
+- An argument list and an element access, plain (`[0]`) or conditional (`?[0]`), belong to the element in front of them and are not links, and neither is a null-forgiving `!` that no link operator contains.
+- A postfix `++` or `--` is an operator and not a link. The chain goes on behind it, so a link in front of it still anchors a link behind it.
+- A chain starts at its root, the expression in front of its first link that is itself no member access, no argument list, no element access, and no postfix operator, such as a name, `this`, an object creation, or an expression in parentheses. A link inside the root, inside an argument, or inside an index belongs to another chain and anchors nothing here.
 
-Why: A wrapped fluent chain starts each later call on its own line, so a comment above that line describes the call that follows it. The first call stays on the line of the receiver, and a property read or an element access is part of the element before it, so a comment in front of them still splits the chain.
+A comment between the root and the first link, a comment directly before an argument list, an element access, a null-forgiving `!` that no link operator contains, or a postfix `++` or `--`, a comment between two tokens of a link operator, and a comment between the operator and the member name are not kept valid by this requirement; SHARED-COMMENT-004 and SHARED-COMMENT-006 decide them like any other comment of the region.
+
+Why: A wrapped chain aligns its links with the anchor on the first line, so a comment above a later link's line describes that link and leaves the anchor in place. A comment in front of the first link separates the receiver from the anchor and destroys the chain's layout. An element access or a postfix operator is part of the element before it, so a comment in front of it splits that element.
 
 Example — RH5038:
 
 ```csharp
+#nullable enable
 using System.Linq;
+
+class P
+{
+    public int Q;
+
+    public P? Next;
+
+    public P B() => this;
+}
 
 class C
 {
-    int M(params object[] values) => 0;
+    int M(params object?[] values) => 0;
 
-    void N(int[] items, object o)
+    void N(int[] items, P p)
     {
-        M(items.Where(value => value > 0)
-                // materialize
-                .ToList());
-        M(items?.Where(value => value > 0)
-                 // materialize
-                 ?.ToList());
-        M(o.ToString()
-           // text
-           !.Trim());
-        M(o.ToString()!
-            {|RH5038:// text|}
-            .Trim());
         M(items
             {|RH5038:// only positive|}
             .Where(value => value > 0)
-            .ToList());
-        M(items.Where(value => value > 0).ToList()
-            {|RH5038:// size|}
+            // materialize
+            .ToList()
+            // size
             .Count);
+        M(p.Next
+           // next
+           ?.Next);
+        M(p.Next
+           // next
+           !.B());
+        M(p.Next
+           // next
+           !?.B());
+        M(p.Next!
+            {|RH5038:// inside the operator|}
+            .B());
         M(items.Where(value => value > 0).ToArray()
             {|RH5038:// first|}
             [0]);
+        M(items?.ToArray()
+            {|RH5038:// first|}
+            ?[0]);
+        M(items?[0]
+            {|RH5038:// text|}
+            .ToString());
+        M(items.ToArray()[0]
+               // text
+               .ToString());
+        M(p.B().Q
+            {|RH5038:// increment|}
+            ++.ToString());
+        M(p.B().Q++
+           // text
+           .ToString());
+        M((p.B())
+            {|RH5038:// next|}
+            .Next);
+    }
+}
+```
+
+Example — RH5038, for links written with `->`:
+
+```csharp
+unsafe struct S
+{
+    public S* A() => null;
+
+    public S* B() => null;
+}
+
+unsafe class C
+{
+    int M(S* value) => 0;
+
+    void N(S* p)
+    {
+        M(p
+            {|RH5038:// first|}
+            ->A());
+        M(p->A()
+           // second
+           ->B());
     }
 }
 ```
