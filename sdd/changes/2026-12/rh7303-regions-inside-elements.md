@@ -14,9 +14,11 @@
 - **SHARED-TYPEREGION-006**: the top-level regions of a type are the pairs, as the compiler pairs them, whose two directives both lie between the type's own members. A pair with one directive elsewhere is left out as a whole. Before, the requirement did not decide a type in which a region crosses the start or the end of a member. A `#region` without an `#endregion` between the members still counts as enclosing everything behind it, as before.
 - **RH7303** reports every directive inside an element, and its fix removes both lines of a region whose two directives are reported. **RH7304** and **RH7310** report no region with a directive inside an element. The rules that read a type's regions — RH7305, RH7305A, RH7308, RH7309, RH7311, RH7401 to RH7412, and the ordering rules RH7102, RH7103, RH7109, and RH7110 — no longer count such a region.
 - **RH7303-001, RH7303-005**: an `#endregion` that no `#region` opens is reported inside an element, without a fix, like a `#region` that no `#endregion` closes.
-- **RH7303-006**: the RH7303 fix is withheld where nothing but lines of region directives, whichever regions they belong to, stands between a comment and the code behind the region, so the comment would stand directly above that code. The RH7310 fix is already withheld in the same case for the one region it removes. **RH7310-005** now says, as the fix does already, that a `/* */` comment over several lines counts; it counts for RH7303 as well.
+- **RH7303-006**: the RH7303 fix is withheld where nothing but lines of region directives, whichever regions they belong to, stands between a comment and the code behind the region, so the comment would stand directly above that code. The comment check is the one of the RH7310 fix, which is withheld for a comment above the one region it removes.
+- **RH7310-005**: a comment that starts the line directly above the `#region` withholds the fix, and a comment behind code keeps it, as before. The fix met neither statement for every comment: it missed a second comment on the line and took a `/** */` comment behind code for one that starts the line (change 22). The requirement now also says that a `/* */` comment over several lines counts, as it did for the fix already.
 - **RH7309-005**: the RH7309 fix is withheld when a region directive between two of the regions it reorders has its partner elsewhere.
 - **SHARED-FIX-007**: a fix that removes region lines on the first or the last lines of a file leaves no blank line at the start and no line break at the end. Before, the requirement named only the start and the end of a body.
+- **Fix All of RH7303 and RH7310** gives what the single fixes give one after another, as SHARED-FIX-002 already requires; before, it left blank lines behind where two removed regions stand next to each other or one inside the other (change 23).
 
 The formatter's output does not change. It refuses a file with a region inside a member or a header already; FMT-UNSUP-023 now reads the places between declarations from SHARED-TYPEREGION-005 instead of stating them again.
 
@@ -28,7 +30,7 @@ The same fix moves regions across a region directive whose partner stands elsewh
 
 ## Visible output changes
 
-"Before" is the output on `main`, read with `scripts/apply-fix.sh`, and for change 21, whose input does not compile, by running the analyzer directly. A block without a second block is the input, with the change stated below it.
+"Before" is the output on `main`, read with `scripts/apply-fix.sh`; for change 21, whose input does not compile, by running the analyzer directly; and for change 23 by one Fix All application. A block without a second block is the input, with the change stated below it.
 
 ### 1. RH7303 — a region inside a member or a header
 
@@ -545,7 +547,7 @@ class C
 }
 ```
 
-Before: both directives are reported, and the fix leaves `// About the end of Work` directly above `N();`. After: both are reported, and no fix is offered. The same holds for a `/* */` comment over several lines, and for a comment directly above a region that holds nothing and is directly followed by code. It also holds for each of several regions that hold only each other:
+Before: both directives are reported, and the fix leaves `// About the end of Work` directly above `N();`. After: both are reported, and no fix is offered. The same holds for a `/* */` comment over several lines, and for a comment directly above a region that holds nothing and is directly followed by code. Another comment, a directive such as the `#region` of the next region, or a `)` directly below the `#endregion` counts like code. It also holds for each of several regions that hold only each other:
 
 ```csharp
 class C
@@ -630,6 +632,106 @@ The same holds for such a directive in front of a token of a top-level statement
 
 RH7303-001 decides it: before this change it already required a report for every `#endregion` inside executable code, each directive on its own, and `main` did not meet that for an `#endregion` without a `#region`. The places this change adds follow the same requirement. A `#region` that no `#endregion` closes was reported in a block body and in front of a top-level statement before, without a fix, and still is; the other places inside an element are new for it, as for any region directive.
 
+### 22. RH7310 — the fix next to a line with two comments, or with a `/** */` comment behind code
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+
+    /* a */ // b
+    #region Methods
+    #endregion
+    void N()
+    {
+    }
+}
+```
+
+Before: the `#region` is reported, and the fix leaves `/* a */ // b` directly above `void N()`. After: it is reported, and no fix is offered. The same holds where the first of the two comments starts an earlier line, as in `/* a`, `b */ // c`.
+
+```csharp
+class C
+{
+    int _a; /** a */
+    #region Methods
+    #endregion
+    int _b;
+}
+```
+
+Before: the `#region` is reported, and no fix is offered. After: it is reported, and the fix gives
+
+```csharp
+class C
+{
+    int _a; /** a */
+    int _b;
+}
+```
+
+### 23. RH7303 and RH7310 — Fix All on regions next to each other or inside each other
+
+```csharp
+class C
+{
+    int _a;
+
+    #region Methods
+    #endregion
+
+    #region Properties
+    #endregion
+}
+```
+
+Before: one Fix All application of RH7310 removes the four lines, but leaves a blank line in front of the closing brace:
+
+```csharp
+class C
+{
+    int _a;
+
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    int _a;
+}
+```
+
+Applying the two fixes one after another gives this result before and after. In the same way, where the two regions stand directly below each other, Fix All left the blank line below them behind an opening brace, and both blank lines around them between two members. For RH7303:
+
+```csharp
+class C
+{
+    void M()
+    {
+        #region Outer
+        #region Inner
+
+        M();
+
+        #endregion
+        #endregion
+    }
+}
+```
+
+Before: Fix All leaves a blank line above and below `M();`. After: it leaves none. It also left two blank lines between the code of two regions where the second `#region` stands directly below the first `#endregion`, with a blank line above and below the two directives.
+
+### 24. The rule page of RH7303
+
+*Description* names the places inside a declaration that are reported — a method body, an accessor, a lambda, an expression body, an initializer, a parameter list, the arguments of an attribute, and the header of a type — and says that a region around top-level statements is reported as well. Before, it named only executable code. It names the usings of a file, next to its types, among the regions that are the intended use. *Why is this a problem?* gains the sentence "A region in a parameter list, a base list, or an initializer groups no members at all; it only hides part of a single declaration."
+
+No other rule page changes.
+
 ## Decisions
 
 ### Every region inside a member or a header is reported
@@ -639,6 +741,8 @@ The maintainer decided that RH7303 reports every region directive behind the fir
 ### A region that ends directly behind its member is reported as a whole
 
 The maintainer decided that both directives of a region that starts inside a member and ends directly behind it are reported and removed together, also for a block body. For a region that ends behind the next member, or that starts above a member and ends inside it, only the directive inside the member is reported, and no fix is offered.
+
+The case of an enum member's comma follows from this answer and the one above, and was not asked separately: the comma stands behind the last token of the member and in no header.
 
 ### Regions around usings and types stay in a file with top-level statements
 
@@ -663,6 +767,16 @@ The maintainer decided that the RH7303 and RH7310 fixes remove the blank lines a
 ### The type rules leave out a pair, not a directive
 
 The maintainer decided that a region with one directive inside an element and the other between declarations is left out as a pair by the rules that read a type's regions, so the region around it ends where the compiler ends it. The compiler pairs the directives, so the one that is left belongs to no other region. Leaving out each directive on its own would let the `#endregion` that is left close the region around it. In change 17 with an expression body, `int M() =>`, `#region Work`, `1;`, RH7305 does not report `C` today; leaving out each directive on its own would add a report on a type whose members all lie in `Methods`.
+
+### Changes 18, 19, and 21 to 24 were not asked
+
+The maintainer was not asked about these changes. Each is decided as follows:
+
+- **18 and 19, where a fix is no longer offered**: a fix that would move a region around other members, or a comment onto other code, is unsafe (SHARED-FIX-003), and withholding a fix for a rare class of inputs puts no output in question (`sdd/policy.md`, *Code-fix coverage*). A region that RH7303 reports, or a region with one directive elsewhere, is such a class. The new RH7309 reports in change 18, and the fix that now moves a member with a region inside it, follow from the answer that the type rules leave out a pair, and from RH7309's unchanged requirements.
+- **21**: RH7303-001 already required a report for every `#endregion` inside executable code, and the answer on members and headers extends it to the other places.
+- **22**: the unchanged first statement of RH7310-005 withholds the fix for a comment that starts the line, and its unchanged list of what keeps the fix names a comment behind code. The fix did not meet either for these two inputs. A comment that starts an earlier line withheld the fix already when it stood alone.
+- **23**: SHARED-FIX-002, unchanged, requires that Fix All equals the single fixes one after another.
+- **24**: the page describes what the answers on members and headers and on top-level statements decide.
 
 ## Alternatives considered
 
