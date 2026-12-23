@@ -45,7 +45,17 @@ First batch, asked in this run and answered with the recommended option A for al
 - `register` - RH7405 reports the implementation of an interface in the region RH7409 requires, when a base type and an interface share a simple name; from 02-skeptic.md. No damage to user code, no hit in `src/`; Scruffy not searched.
 - RH7308 (from 01-spec-author.md) is now output question 1 of the first batch.
 
+## Open output questions (batch before the auditor, asked in the chat)
+
+1. RH7302, RH7306, RH7307: a region named after the base type when the excluded branch holds the whole type, or its base list (07-spec-checker.md, finding 1). A: stays reported, as built. B: not reported; needs the base list read from the excluded text.
+
+## Open worklist
+
+- 07-spec-checker.md, finding 2: the `Why:` of SHARED-REGGROUP-008 and the matching sentence of the change doc are false for these two inputs. Goes to a fresh spec author together with the answer, which also gets an entry under the change doc's `Visible output changes` and `Decisions`.
+- With answer B also: test implementer (`RegionInAnExcludedTypeBelongsToTheCompiledTypeAroundIt` and new tests) and implementer.
+
 ## State
 
-- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01, 03), skeptic (02), first batch of output questions (answered), test implementer (04), implementer (05). Change doc is `Accepted`.
-- Next: cleaner (06), spec checker (07), then section 6 and the auditor (08), validator (09).
+- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01, 03), skeptic (02), first batch of output questions (answered), test implementer (04), implementer (05), cleaner (06, Release build clean), spec checker (07: two findings). Change doc is `Accepted`. `origin/main` had not moved.
+- Waiting for the maintainer's answer.
+- Next: the worklist, spec checker again, then section 6 and the auditor, validator.
