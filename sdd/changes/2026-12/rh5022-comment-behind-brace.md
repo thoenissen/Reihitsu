@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5022-001, RH5022-003, RH5022-004, RH5031-001, RH5031-003, RH8302-002, SHARED-BLANK-005, SHARED-BLANK-010 (new), SHARED-BLANK-011 (new), SHARED-DIAG-010, SHARED-FIX-007, FMT-BLANK-007, FMT-BLANK-010 |
+| Affected requirements | RH5022-001, RH5022-003, RH5022-004, RH5031-001, RH5031-003, RH8302-002, SHARED-BLANK-005, SHARED-BLANK-010 (new), SHARED-BLANK-011 (new), SHARED-DIAG-010, SHARED-FIX-007, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-018 |
 
 ## What
 
@@ -17,7 +17,7 @@ A comment behind an opening brace, of any kind, belongs to the brace's line. For
 
 Which line lies directly below an opening brace is stated once, in SHARED-BLANK-010.
 
-One rare class is reported but not rewritten: where the comments above the blank line would make a directive below it a compiler error without that line, and a directive or a comment follows it, the RH5022 fix is withheld, and the formatter and the fixes that remove region directives leave the blank line. SHARED-BLANK-011 states the class. The formatter now also leaves such a line where no brace stands in front of the comments; until now it removed it there.
+One rare class is reported but not rewritten: where the comments above the blank line would make a directive below it a compiler error without that line, and a directive or a comment follows it, the RH5022 fix is withheld, and the formatter and the fixes that remove region directives leave the blank line. SHARED-BLANK-011 states the class. The formatter now also leaves such a line where no brace stands in front of the comments; until now it removed it there. It still removes the line where the comment that follows is glued to a token directly before which it removes blank lines, such as a closing brace (FMT-BLANK-018).
 
 A comment on a line of its own below the brace is not part of the brace's line. The blank line below it is not reported and stays, and RH5031 still asks for one between it and a region directive. What happens to the comment behind the brace itself does not change: RH5104 reports an ordinary comment there, and RH5022 leaves it in place.
 
@@ -410,7 +410,7 @@ class C
 }
 ```
 
-The same holds when a comment follows the blank line. Directly in front of code or a closing brace, the formatter still removes the line, and the RH5022 fix is offered. The RH7303 and RH7310 fixes also leave the line when they remove a region below such a brace and a directive or a comment follows the region; until now their result did not compile when a directive followed the region and the comments stood on one line.
+The same holds when a comment follows the blank line, except that the formatter, as before, removes the line above a comment glued to a token directly before which it removes blank lines, as in `/* d */ }`; RH5022 reports that line below a brace without a code fix. Directly in front of code or a closing brace, the formatter still removes the line, and the RH5022 fix is offered. The RH7303 and RH7310 fixes also leave the line when they remove a region below such a brace and a directive or a comment follows the region; until now their result did not compile when a directive followed the region and the comments stood on one line.
 
 ### Unchanged · a comment on a line of its own
 
@@ -467,7 +467,7 @@ The maintainer decided that this change handles only the blank lines. That a com
 
 ### A blank line that a directive needs is reported but not removed
 
-The first decision names every kind of comment, so RH5022 reports the line also where removing it is unsafe (SHARED-BLANK-011); SHARED-DIAG-010 names the exception. The shape is rare, so the rewrites skip it by one check of the comments and directives around the line, instead of working out whether a directive would really break. Directly in front of code or a closing brace, no directive can break, so the line goes there as the first decision says.
+The first decision names every kind of comment, so RH5022 reports the line also where removing it is unsafe (SHARED-BLANK-011); SHARED-DIAG-010 names the exception. The shape is rare, so the rewrites skip it by one check of the comments and directives around the line, instead of working out whether a directive would really break. Directly in front of code or a closing brace, no directive can break, so the line goes there as the first decision says. The formatter also still removes the line above a comment glued to a closing brace or another token directly before which it removes blank lines: it does so only when the gap holds no directive or disabled text (FMT-BLANK-018), so nothing can break. The fixes use the one check and leave the line there.
 
 ### The line break that ends the brace's line is read from the text
 
